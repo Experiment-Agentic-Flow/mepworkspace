@@ -138,7 +138,7 @@ describe('DupestimateComponent', () => {
     const allEstimates = [est];
 
     component.alive = true;
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -149,6 +149,48 @@ describe('DupestimateComponent', () => {
     const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
     fixture.detectChanges();
     expect(res).toBeTruthy();
+  }));
+
+  it('should return false if CallBack Estimate name Not Taken', async(() => {
+    const est: Estimate = {
+      id: 'abc',
+      name: 'ekp',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: 'Mechanical',
+      status: draft,
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
+    };
+
+    const allEstimates = [est];
+
+    component.alive = true;
+    component.estimates = allEstimates;
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(res).toBeFalsy();
   }));
 
   it('should validate CallBack EstimateId Not Taken', async(() => {
@@ -179,7 +221,7 @@ describe('DupestimateComponent', () => {
     const allEstimates = [est];
 
     component.alive = true;
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -192,18 +234,61 @@ describe('DupestimateComponent', () => {
     expect(res).toBeTruthy();
   }));
 
+  it('should return false if CallBack Estimate id Not Taken', async(() => {
+    const est: Estimate = {
+      id: 'abc',
+      name: 'ekp',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: 'Mechanical',
+      status: draft,
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
+    };
+
+    const allEstimates = [est];
+
+    component.alive = true;
+    component.estimates = allEstimates;
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const res = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
+    fixture.detectChanges();
+    expect(res).toBeFalsy();
+  }));
+
+
   it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -221,17 +306,17 @@ describe('DupestimateComponent', () => {
   });
 
   it('should display labor disabled label when labor units are MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -250,17 +335,17 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are not MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -278,17 +363,17 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are not MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -307,17 +392,17 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -335,17 +420,17 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are MCAA labor and MCAA token has not expired', () => {
-    const authFacade: AuthFacade = TestBed.get(AuthFacade);
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
     authFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureMCAALabor$ = of(true);
 
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of([
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
@@ -364,7 +449,7 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display Labour Units checkbox for EU license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
@@ -379,7 +464,7 @@ describe('DupestimateComponent', () => {
   });
 
   it('should display Labour Units checkbox for non EU license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(DupestimateComponent);
@@ -395,38 +480,38 @@ describe('DupestimateComponent', () => {
 
   describe('without schedule items feature flag', () => {
     it('should not display Labour Units checkbox for EU license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
-  
+
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
-  
+
       const fieldLabourColumn = fixture.debugElement
         .queryAll(By.directive(DxiItemTestDoubleComponent))
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'laborColumn');
-  
+
       expect(fieldLabourColumn.visible).toBeFalsy();
     });
-  
+
     it('should display Labour Units checkbox for non EU license', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
-  
+
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
-  
+
       const fieldLabourColumn = fixture.debugElement
         .queryAll(By.directive(DxiItemTestDoubleComponent))
         .map(c => c.injector.get(DxiItemTestDoubleComponent))
         .find(c => c.dataField === 'laborColumn');
-  
+
       expect(fieldLabourColumn.visible).toBeTruthy();
     });
   });
