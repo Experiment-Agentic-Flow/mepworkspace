@@ -186,6 +186,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   private showNewContentSearchDialog = false;
   isContentSearchFeatureEnabled = false;
   trimbleRedColor = '#A51D25';
+  pricePer$: Observable<string>;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -361,6 +362,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
+
+    // this.pricePer$ = this.contentDataFacade.selectedItemDetails$.pipe(
+    //   takeWhile(() => this.alive),
+    //   map( itemDetails => itemDetails?.priceUnit || '') //We are getting 100.0000 at this point.)
+    // )
+
   }
 
   bindHotkeys() {

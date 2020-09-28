@@ -29,6 +29,7 @@ export class ContentDataFacade {
   gridColumns$: Observable<GridColumn[]>;
   itemDetails$ = this.store.select(contentDataQuery.getItemDetails);
   luckinsItemPrice$ = this.store.select(contentDataQuery.getLuckinsItemPrice);
+  selectedItemDetails$ = this.store.select(contentDataQuery.getSelectedItemDetails);
 
   constructor(private store: Store<ContentDataPartialState>, private contentDataService: ContentDataService) {
     this.loadGridColumns();
