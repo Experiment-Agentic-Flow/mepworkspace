@@ -89,7 +89,10 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
     this.streamDrawingSelected();
     this.streamAuditTrail();
 
-    this.takeoffStateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
+    this.takeoffStateService.isEUContent$.pipe(
+      take(1)
+    ).subscribe(result => this.isEUContent = result);
+
   }
 
   private streamDrawingSelected() {

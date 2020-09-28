@@ -26,4 +26,5 @@ export interface TopazSearchResultsViewModel {
   canPrice: number;
   netPrice: number;
   unitPrice: number;
+  priceLabor:string;
 }
