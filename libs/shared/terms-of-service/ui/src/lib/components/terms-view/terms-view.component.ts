@@ -1,3 +1,4 @@
+import { defaultPdfViewerConfig, PdfViewerConfig } from './../../models/pdf-viewer-config.model';
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
@@ -7,8 +8,15 @@ import { Component, OnInit, Input } from '@angular/core';
 })
 export class TermsViewComponent implements OnInit {
   @Input() pdfUrl: string;
+  @Input() pdfConfig: PdfViewerConfig;
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    if (!this.pdfConfig) {
+      this.pdfConfig = {
+        ...defaultPdfViewerConfig
+      };
+    }
+  }
 }
