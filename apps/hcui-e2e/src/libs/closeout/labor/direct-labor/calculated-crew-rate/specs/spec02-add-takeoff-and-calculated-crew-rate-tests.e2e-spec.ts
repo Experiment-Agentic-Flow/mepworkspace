@@ -33,9 +33,10 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        /*await navigateToSystemsPage();
+        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await addCalculatedCrewRate(1, calculatedCrewRateData.UKData1);
         await addCalculatedCrewRate(2, calculatedCrewRateData.UKData2);
@@ -81,7 +82,7 @@ describe('Spec02 - add takeoff and calculated crew rate tests - region ' + brows
       case 'UK':
       it('Test01 ensure that total labor cost and project total are correct when a new takeoff item is added', async () => {
         await navigateToTicksheetPage();
-        await addItemsToPicklist([commonTakeoffTestData.searchData1.picklistitem], [commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
+        await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await browser.sleep(1000);
         await secondaryNavigationPage.navigateToCalculatedCrewRatePage();
         await browser.sleep(1000);

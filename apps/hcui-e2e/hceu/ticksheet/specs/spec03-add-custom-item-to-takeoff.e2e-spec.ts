@@ -25,8 +25,9 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([customItemData.test1.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([customItemData.test1.system]);*/
     done();
   });
   it('Test01 Verify ability to add new custom item to takeoff', async () => {

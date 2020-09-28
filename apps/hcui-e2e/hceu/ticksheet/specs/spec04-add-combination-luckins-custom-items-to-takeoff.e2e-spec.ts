@@ -23,12 +23,13 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([countBasedItemData.combinedSearch.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([countBasedItemData.combinedSearch.system]);*/
     done();
   });
   it('Test01 Verify ability to add count based item to takeoff', async () => {
-    await addItemsToPicklist([countBasedItemData.combinedSearch.picklistitem], [countBasedItemData.combinedSearch.searchKey], [countBasedItemData.combinedSearch.size], [countBasedItemData.combinedSearch.quantity]);
+    await addItemsToPicklist([countBasedItemData.combinedSearch.searchKey], [countBasedItemData.combinedSearch.size], [countBasedItemData.combinedSearch.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, countBasedItemData.combinedSearch);
   });
   it('Test02 Verify price displayed for count based item in takeoff and summary', async () => {
@@ -38,7 +39,7 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test03 Verify ability to add length based item to takeoff', async () => {
-    await addItemsToPicklist([lengthBasedItemData.combinedSearch.picklistitem], [lengthBasedItemData.combinedSearch.searchKey], [lengthBasedItemData.combinedSearch.size], [lengthBasedItemData.combinedSearch.quantity]);
+    await addItemsToPicklist([lengthBasedItemData.combinedSearch.searchKey], [lengthBasedItemData.combinedSearch.size], [lengthBasedItemData.combinedSearch.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, lengthBasedItemData.combinedSearch);
   });
   it('Test04 Verify price displayed after adding length based item in takeoff and summary', async () => {

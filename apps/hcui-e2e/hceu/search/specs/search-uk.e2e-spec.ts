@@ -6,6 +6,7 @@ import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.u
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { searchData } from "../../../test-data/search-data/search-data";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 
@@ -15,13 +16,15 @@ describe('Verify UK Luckins Search E2E', () => {
   const searchPage = new SearchPage();
   const ticksheetPage = new TicksheetPage();
   const drawingsPage = new DrawingsPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await estimatesPage.navigate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);*/
     await openSearchWindow();
     done();
   });

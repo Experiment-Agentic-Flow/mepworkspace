@@ -9,6 +9,7 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns } from "../../../src/libs/summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Verify Manufacturer details for UK user', () => {
 
@@ -23,13 +24,15 @@ describe('Verify Manufacturer details for UK user', () => {
   const tickSheetPage = new TicksheetPage();
   const summaryPage = new SummaryPage();
   const groupingDropDownList = new GroupingDropDownList();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
-    await addItemsToPicklist(pickListArray, itemCatalogueArray, itemSizeArray, itemQuantityArray);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);*/
+    await addItemsToPicklist(itemCatalogueArray, itemSizeArray, itemQuantityArray);
     done();
   });
 

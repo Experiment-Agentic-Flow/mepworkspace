@@ -9,6 +9,7 @@ import { commonTakeoffTestData } from "../../../test-data/luckins-item-data/comm
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { DeselectOptions } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Duplicate Estimate Tests', () => {
   const estimateName = generateUniqueName('duplicate estimate takeoff e2e');
@@ -17,22 +18,25 @@ describe('Duplicate Estimate Tests', () => {
   const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
   const systemsPage = new SystemsPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
  
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-    await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
+    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+    await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
   it('Test01 Verify items added to takeoff available in duplicate estimate', async () => {
     await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.None]);
-    await drawingsPage.clickSelectSystemButton();
+    await secondaryNavigationPage.clickTakeoffLink();
+    /*await drawingsPage.clickSelectSystemButton();
     await systemsPage.clickBeginTakeoffButton();
-    await takeoffPage.hasPageLoaded();
-    await addLuckinsItemToTakeoff([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.itemName], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+    await takeoffPage.hasPageLoaded();*/
+    await addLuckinsItemToTakeoff([commonTakeoffTestData.searchData.itemName], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0, commonTakeoffTestData.searchData);
     await tickSheetPage.clickNextSummaryButton();
   });

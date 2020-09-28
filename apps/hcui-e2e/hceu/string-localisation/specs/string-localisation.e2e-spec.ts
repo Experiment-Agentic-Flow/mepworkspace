@@ -44,14 +44,14 @@ describe('Verify string localisation across application for '+browserLocale+' br
     done();
   });
 
-  it('Test01 Ensure '+browserLocale+ ' string in Create Estimate & Estimate Setup', async () => {
+  it('Test01 Ensure '+browserLocale+ ' string in Create Estimate', async () => {
     await clickCreateEstimateOrCreateFirstEstimateButton();
     await expect(createEstimatePopUpPage.getSubmitByDateAndTime()).toContain(locale.estimates.dateAndTime);
     await createEstimatePopUpPage.cancelEstimate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await expect(secondaryNavigationPage.getNavigationLinkTexts()).toContain(locale.menu.closeout);
-    await drawingsPage.clickSelectSystemButton();
-    expect(await systemsPage.getSelectSystemsText()).toContain(locale.systems.description);
+    /*await drawingsPage.clickSelectSystemButton();
+    expect(await systemsPage.getSelectSystemsText()).toContain(locale.systems.description);*/
   });
 
   it('Test02 Ensure '+browserLocale+ ' string in Take-Off', async () => {

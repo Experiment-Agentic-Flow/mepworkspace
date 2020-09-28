@@ -27,9 +27,10 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        /*await navigateToSystemsPage();
+        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.UKData1);
         break;

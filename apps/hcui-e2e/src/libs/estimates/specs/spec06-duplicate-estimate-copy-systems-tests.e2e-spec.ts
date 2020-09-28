@@ -47,7 +47,7 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         await login();
         switch (browser.params.login.region) {
             case 'UK':
-                await createNewEstimate(estimateName1, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
+                /*await createNewEstimate(estimateName1, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToSystemsPage();
                 await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
                 await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
@@ -62,7 +62,7 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 await navigateToEstimatesPage();
                 await createNewEstimate(estimateName2, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToEstimatesPage();
-                await duplicateEstimate(estimateName1, duplicateestimateName1, [DeselectOptions.CloseoutInformation]);
+                await duplicateEstimate(estimateName1, duplicateestimateName1, [DeselectOptions.CloseoutInformation]);*/
                 break;
             case 'US':
                 await createNewEstimate(estimateName1, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
@@ -109,16 +109,16 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         }
     });
     it('Test02 ensure systems are copied to duplicate estimate', async () => {
-        await navigateToSystemsPage();
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
+                /*expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('UPS & Standby Power');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Earthing & Lightning Protection');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Circuit Breakers');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');
+                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');*/
                 break;
             case 'US': {
+                await navigateToSystemsPage();
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, 95/5 Solder');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Malleable Iron, Black, 150#, Thread');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Groove');
@@ -136,16 +136,16 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
     it('Test04 ensure systems in original estimate remains same and not corrupted', async () => {
         await navigateToEstimatesPage();
         await estimatesPage.clickOnEstimate(estimateName1);
-        await navigateToSystemsPage();
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
+                /*expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('UPS & Standby Power');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Earthing & Lightning Protection');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Circuit Breakers');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');
+                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');*/
                 break;
             case 'US': {
+                await navigateToSystemsPage();
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, 95/5 Solder');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Malleable Iron, Black, 150#, Thread');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Groove');
@@ -166,8 +166,8 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 break;
             }
         }
-        await navigateToSystemsPage();
-        expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);
+        /*await navigateToSystemsPage();
+        expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);*/
     });
 
 });

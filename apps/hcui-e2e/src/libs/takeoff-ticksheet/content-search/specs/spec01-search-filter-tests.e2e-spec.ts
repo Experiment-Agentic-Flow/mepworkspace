@@ -21,8 +21,8 @@ describe('Spec01 - Search results tests - region ' + browser.params.login.region
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await estimateSetupPage.clickSystemsLink();
-                await addSystems(['Hot water - Uk']);
+                /*await estimateSetupPage.clickSystemsLink();
+                await addSystems(['Hot water - Uk']);*/
                 await navigateToTicksheetPage();
                 break;
         }
