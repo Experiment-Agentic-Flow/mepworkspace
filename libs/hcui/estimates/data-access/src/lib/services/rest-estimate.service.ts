@@ -77,8 +77,8 @@ export class RestEstimateService {
     return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
   }
 
-  // similar with hide-systems implementation, but this is for hidding systems in duplicate estimate popup
-  // the method from hide systems service takes the region and industry from the previous selected estimate
+  // similar to the default hide-systems implementation, but this is for hiding systems in duplicate estimate popup for an estimate which has not been selected
+  // the method from hide systems service takes the region and industry directly from the selected estimate
   checkHideSystems(): Observable<boolean> {
     return combineLatest([
       this.stateService.featureFlagData$,
