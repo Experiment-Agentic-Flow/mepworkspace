@@ -155,6 +155,7 @@ export class TopazSearchService {
               mappedData.priceUnit = attributeSet.data.unitOfMeasure;
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
+              mappedData.priceLabor = attributeSet.data.unitOfMeasurequantity;
             }
           }
 
