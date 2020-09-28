@@ -83,7 +83,9 @@ export class CreateCustomItemService {
           usPrice: unitPrice,
           manufacturerName: luckinsManufacturerName,
           usCatalogueNumber: catalogueNumber,
-          product
+          product,
+          pricePerUnit
+
         } = topazFitting;
 
         const item: CreateJobItemModel = <any>{
@@ -96,7 +98,8 @@ export class CreateCustomItemService {
           luckinsManufacturerName,
           catalogueNumber,
           catalog: Catalog.Topaz,
-          product
+          product,
+          pricePerUnit
         };
         return item;
       })
