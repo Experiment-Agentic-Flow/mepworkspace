@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { SingleOptionListComponent } from './single-option-list.component';
+import { SingleOptionListComponent, SortingCriteria } from './single-option-list.component';
 import { SingleOptionListComponentMocks } from './single-option-list.component.mocks';
 import { using } from 'jasmine-test-cases';
 
@@ -105,6 +105,52 @@ describe('SingleOptionListComponent', () => {
     expect((component as any)._selectedIndex).toEqual(1);
     expect(component.preselectedIndex).toEqual(1);
   });
+
+  using
+    .cases(
+      [[], [], [], SortingCriteria.Ascending],
+      [undefined, undefined, undefined, SortingCriteria.Ascending],
+      [undefined, null, null, SortingCriteria.Ascending],
+      [
+        undefined,
+        SingleOptionListComponentMocks.testUnsortedObjects,
+        SingleOptionListComponentMocks.testSortedObjects,
+        SortingCriteria.Ascending
+      ],
+      [
+        SingleOptionListComponentMocks.testSortedObjects,
+        SingleOptionListComponentMocks.testUnsortedObjectsEdited,
+        SingleOptionListComponentMocks.testSortedObjectsEdited,
+        SortingCriteria.Ascending
+      ],
+      [
+        SingleOptionListComponentMocks.testSortedObjects,
+        SingleOptionListComponentMocks.testUnsortedObjectsNew,
+        SingleOptionListComponentMocks.testSortedObjectsNew,
+        SortingCriteria.Ascending
+      ],
+      [[], [], [], SortingCriteria.Descending],
+      [undefined, undefined, undefined, SortingCriteria.Descending],
+      [
+        undefined,
+        SingleOptionListComponentMocks.testUnsortedObjects,
+        SingleOptionListComponentMocks.testSortedObjectsReverse,
+        SortingCriteria.Descending
+      ]
+    )
+    .it(
+      'test if should sort objects on change',
+      (initialObjects, replacingObjects, resultedObjects, sortingCriteria: SortingCriteria) => {
+        component.properties = ['name', 'code'];
+        component.sortByProperty = 'name';
+        component.sortingCriteria = sortingCriteria;
+
+        component.objects = initialObjects;
+        component.objects = replacingObjects;
+
+        expect(component.objects).toEqual(resultedObjects);
+      }
+    );
 });
 
 describe('SingleOptionListComponent - IT', () => {
