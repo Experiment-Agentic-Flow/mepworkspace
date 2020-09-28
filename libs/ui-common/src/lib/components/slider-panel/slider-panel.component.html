@@ -1,5 +1,5 @@
-<div [class]="slideDirectionClassCss" [class.open]="isOpen"
-     mepFocusTrap [canActivate]="isOpen && canTrapFocus">
+<div [class]="slideDirectionClassCss" [class.open]="_isOpen" [cdkTrapFocus]="_isOpen && canTrapFocus">
+<!--     mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
   <div class="header">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div>
@@ -8,7 +8,7 @@
       </button>
     </div>
   </div>
-  <div class="panel-content">
+  <div class="panel-content" >
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 

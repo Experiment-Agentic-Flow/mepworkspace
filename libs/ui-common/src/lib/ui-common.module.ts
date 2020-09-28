@@ -1,3 +1,4 @@
+import {A11yModule} from '@angular/cdk/a11y';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {UtilsCommonModule} from '@hcworkspace/utils-common';
@@ -17,7 +18,7 @@ export const uiCommonRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), UtilsCommonModule],
+  imports: [CommonModule, RouterModule, TranslocoModule, TranslocoLocaleModule.init(), UtilsCommonModule, A11yModule],
   declarations: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiCommonComponent, UiVersionBannerComponent, SliderPanelComponent],
   exports: [TrimbleButtonComponent, TrimbleInputFieldComponent, TrimbleInfoBoxComponent, UiVersionBannerComponent, SliderPanelComponent]
 })

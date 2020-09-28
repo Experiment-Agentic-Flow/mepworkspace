@@ -4,6 +4,9 @@
   [canTrapFocus]="true"
   [isOpen]="canOpenModal"
   (close)="this.closePanel()"
+  initialFocusOn="txtItemDescription"
+  (open)="open()"
+
 >
   <ng-template #headerTitleTemplate>
     <h1 class="title"> {{ t('createNewItemPanelTitle') }}</h1>
@@ -11,6 +14,11 @@
   <ng-template #panelContent>
     <div id="create-item-form" >
       <form>
+          <div class="form-group">
+            <label>{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
+            <input id="txtItemDescription" class="form-control" name="description" formControlName="description" autocomplete="false" [placeholder]="t('itemDescriptionPlaceholder')"/>
+          </div>
+
         <dx-form
             #createCustomItemForm
             [formData]="createCustomItemViewModel"
@@ -27,7 +35,6 @@
               cssClass="form-row noPadding"
               [label]="{ text: t('itemDescription') }"
               [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') , showClearButton: true, title: this.createCustomItemViewModel.description } "
-              id="txtItemDescription"
               #itemDescriptionTextBox
 
           >
@@ -145,6 +152,7 @@
           <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
           <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>
         </ng-template>
+
       </form>
     </div>
   </ng-template>
