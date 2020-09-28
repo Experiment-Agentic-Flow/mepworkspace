@@ -152,10 +152,9 @@ export class TopazSearchService {
             if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
               mappedData.usPrice = attributeSet.data.usaColumn3Price;
               mappedData.canPrice = attributeSet.data.canColumn3Price;
-              mappedData.priceUnit = attributeSet.data.unitOfMeasure;
+              mappedData.pricePerUnit = attributeSet.data.unitOfMeasurequantity;
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
-              mappedData.priceLabor = attributeSet.data.unitOfMeasurequantity;
             }
           }
 
