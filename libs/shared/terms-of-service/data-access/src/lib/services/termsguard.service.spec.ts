@@ -62,24 +62,23 @@ describe('TermsGuardService', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should redirect to apiError page when featureTerms$ returns true and isTermsAccepted$ returns false', () => {
+  it('should log the user out and return false when featureTerms$ returns true and isTermsAccepted$ returns false', () => {
     const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     termsOfServiceFacade.isTermsAccepted$ = of(false);
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.validAuthentication$ = of(true);
     stateService.featureTerms$ = of(true);
+    const spyOnLogout = spyOn(stateService, 'logout');
 
     const termsGuard: TermsGuardService = TestBed.inject(TermsGuardService);
-    const apiErrorUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(termsGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
 
     const emits = [];
     (termsGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
 
     expect(emits.length).toEqual(1);
-    expect(emits[0]).toEqual(apiErrorUrl);
-    expect(spyOnBuildTree).toHaveBeenCalledWith('apiError');
+    expect(emits[0]).toEqual(false);
+    expect(spyOnLogout).toHaveBeenCalled();
   });
 
   it('should activate the route when validAuthentication$ returns true and eula cookie is set', () => {
