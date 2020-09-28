@@ -40,10 +40,10 @@ describe('DupestimateComponent', () => {
     const authFacadeStub = {
       mcaaAuthDetails$: of({})
     };
-   
+
     const estimateStateServiceStub = {
       isEUContent$: EMPTY,
-      isHideSystems$: EMPTY,
+      hideSystems$: EMPTY,
       featureMCAALabor$: EMPTY,
       featureFlagData$: of({ TruEst_Schedule_Items: true })
     };
@@ -425,7 +425,7 @@ describe('DupestimateComponent', () => {
   });
 
   describe('Systems option on duplicate estimate', () => {
-    it('should display Systems option when isHideSystems is false', () => {
+    it('should display Systems option when hideSystems is false', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.hideSystems$ = of(false);
 
@@ -440,7 +440,7 @@ describe('DupestimateComponent', () => {
       expect(fieldSystemsColumn.visible).toBeTruthy();
     });
 
-    it('should not display Systems option when isHideSystems is true', () => {
+    it('should not display Systems option when hideSystems is true', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.hideSystems$ = of(true);
 
@@ -454,6 +454,10 @@ describe('DupestimateComponent', () => {
 
       expect(fieldSystemsColumn.visible).toBeFalsy();
       expect(fieldSystemsColumn.editorOptions === 'value').toBeFalsy();
+    });
+
+    it('should set Systems to false in DuplicateEstimateviewModel when the form is submitted if hideSystems is true', () => {
+
     });
   });
 });
