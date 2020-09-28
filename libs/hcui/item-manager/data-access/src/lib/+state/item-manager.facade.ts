@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { takeWhile } from 'rxjs/operators';
-import { CreateCustomItemModel } from '../models/create-custom-item.model';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
@@ -95,7 +95,7 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.closeCreateCustomItemModal());
   }
 
-  updateCreateItemFormState(formState: CreateCustomItemModel, itemList: string){
+  updateCreateItemFormState(formState: CreateCustomItemFormModel, itemList: string){
     //itemList will be passed here instead of the dummy
     this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState, itemList} )));
   }

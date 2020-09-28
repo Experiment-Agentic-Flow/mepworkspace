@@ -1,4 +1,4 @@
-import { CreateCustomItemModel } from '../models/create-custom-item.model';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -44,7 +44,7 @@ export interface ItemManagerState  //get response object
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
-  formState: CreateCustomItemModel
+  formState: CreateCustomItemFormModel
 }
 
 export interface ItemManagerPartialState {
