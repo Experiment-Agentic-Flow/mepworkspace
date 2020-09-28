@@ -2,24 +2,13 @@
   <ngx-extended-pdf-viewer
     [src]="pdfUrl"
     [showBorders]="false"
-    [showSidebarButton]="false"
-    [showFindButton]="false"
-    [showPagingButtons]="false"
-    [showZoomButtons]="false"
-    [showPresentationModeButton]="false"
-    [showOpenFileButton]="false"
-    [showPrintButton]="true"
-    [showDownloadButton]="true"
-    [showBookmarkButton]="false"
-    [showSecondaryToolbarButton]="false"
-    [showRotateButton]="false"
-    [showHandToolButton]="false"
-    [showScrollingButton]="false"
-    [showSpreadButton]="false"
-    [showPropertiesButton]="false"
+    [customToolbar]="customToolbar"
     [useBrowserLocale]="true"
     height="90vh"
     zoom="100"
     [filenameForDownload]="'Trimble Terms of Service'"
   ></ngx-extended-pdf-viewer>
 </div>
+
+<ng-template #customToolbar>
+</ng-template>
