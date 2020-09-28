@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -285,6 +285,16 @@ describe('ResultsGridComponent', () => {
       expect(component.searchResults[4].id).toBeNull();
       expect(component.searchResults.length).toEqual(5);
     });
+
+    it('should set component busy status while setting paged search results', () => {
+      component.pageSize = 2;
+      component.paginationMode = 'server';
+      spyOn(component.isComponentBusy, 'emit');
+
+      component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
+
+      expect(component.isComponentBusy.emit).toHaveBeenCalledTimes(2);
+    })
   });
 
   describe('Sorting', () => {
