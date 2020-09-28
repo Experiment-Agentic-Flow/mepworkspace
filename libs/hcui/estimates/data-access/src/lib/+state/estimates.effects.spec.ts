@@ -201,7 +201,7 @@ describe('EstimatesEffects', () => {
 
   // deactivated. I'm seeing build errors in bamboo related to this test
   describe('loadEstimate$', () => {
-    xit('should emit an error action when there has been error retrieving estimate', () => {
+    it('should emit an error action when there has been error retrieving estimate', () => {
       const restEstimateServiceStub = TestBed.get(RestEstimateService);
       restEstimateServiceStub.getEstimate = () => cold('#', null, 'error');
 
@@ -382,6 +382,6 @@ describe('EstimatesEffects', () => {
       expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
 
     });
-    
+
   });
 });

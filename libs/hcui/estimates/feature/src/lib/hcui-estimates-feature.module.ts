@@ -4,7 +4,6 @@ import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
-import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule, DxRadioGroupModule } from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
@@ -53,7 +52,7 @@ export const estimatesRoutes: Route[] = [
     TranslocoLocaleModule.init()
   ],
   declarations: [
-    EstimatesComponent, CreateComponent, EstimatesnavComponent,
+    EstimatesComponent, CreateComponent,
     ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
     EstimateNameComponent,
     DupestimateComponent
