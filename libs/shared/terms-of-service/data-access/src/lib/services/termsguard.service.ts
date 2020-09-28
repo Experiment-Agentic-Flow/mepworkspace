@@ -25,7 +25,8 @@ export class TermsGuardService implements CanActivate {
           if (isTermsAccepted) {
             return of(true);
           }
-          return this.buildTree('apiError');
+          this.stateService.logout();
+          return of(false);
         } else if (valid) {
           if (!eulaAccepted) {
             return this.buildTree('eula');
