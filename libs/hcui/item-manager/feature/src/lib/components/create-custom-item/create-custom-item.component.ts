@@ -106,7 +106,7 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
   }
 
-  open() {
+  onOpen() {
     const elem = this.renderer.selectRootElement('#txtItemDescription');
     console.log(elem);
     elem.focus();
