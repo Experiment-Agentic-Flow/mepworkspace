@@ -1,13 +1,12 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff,addExistingCustomItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
+import { createNewCustomItem, addCustomItemToTakeoff, addExistingCustomItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
@@ -17,7 +16,6 @@ describe('Verify Adding Custom Item to Takeoff', () => {
   const createNewItemPopUpPage = new CreateNewItemPopUpPage();
   const searchPage = new SearchPage();
   const tickSheetPage = new TicksheetPage();
-  const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -26,8 +24,6 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
     await secondaryNavigationPage.clickTakeoffLink();
-    /*await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([customItemData.test1.system]);*/
     done();
   });
   it('Test01 Verify ability to add new custom item to takeoff', async () => {

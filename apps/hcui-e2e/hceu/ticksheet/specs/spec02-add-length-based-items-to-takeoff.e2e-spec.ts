@@ -1,11 +1,10 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist, addLuckinsItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
+import { addItemsToPicklist, addLuckinsItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { lengthBasedItemData } from "../../../test-data/luckins-item-data/length-based-item-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
@@ -13,7 +12,6 @@ import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 describe('Add length based luckins Items to takeoff', () => {
   const estimateName = generateUniqueName('length based item e2e');
   const tickSheetPage = new TicksheetPage();
-  const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -22,8 +20,6 @@ describe('Add length based luckins Items to takeoff', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickTakeoffLink();
-    /*await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([lengthBasedItemData.lengthBasedSearch1.system]);*/
     done();
   });
   it('Test01 Verify ability to add length based item to takeoff', async () => {

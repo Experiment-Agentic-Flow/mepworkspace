@@ -5,7 +5,6 @@ import { EstimateMeasurementUnits, EstimateLaborUnits,CreateEstimatePopUpPage } 
 import { stringLocalisationData } from "../../../test-data/localisation/string-localisation-data";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { DrawingsPage } from "../../../src/libs/drawings/pages/drawings.page";
-import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
@@ -26,7 +25,6 @@ describe('Verify string localisation across application for '+browserLocale+' br
   const estimatesPage = new EstimatesPage();
   const createEstimatePopUpPage = new CreateEstimatePopUpPage();
   const drawingsPage = new DrawingsPage();
-  const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
   const tickSheetPage = new TicksheetPage();
   const summaryPage = new SummaryPage();
@@ -50,8 +48,6 @@ describe('Verify string localisation across application for '+browserLocale+' br
     await createEstimatePopUpPage.cancelEstimate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await expect(secondaryNavigationPage.getNavigationLinkTexts()).toContain(locale.menu.closeout);
-    /*await drawingsPage.clickSelectSystemButton();
-    expect(await systemsPage.getSelectSystemsText()).toContain(locale.systems.description);*/
   });
 
   it('Test02 Ensure '+browserLocale+ ' string in Take-Off', async () => {
