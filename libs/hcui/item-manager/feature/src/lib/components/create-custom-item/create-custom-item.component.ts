@@ -1,8 +1,15 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, Renderer2} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild
+} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { CreateCustomItemFormModel } from '../../../../../data-access/src/lib/models/create-custom-item-form.model';
 
@@ -12,8 +19,10 @@ import { CreateCustomItemFormModel } from '../../../../../data-access/src/lib/mo
   styleUrls: ['./create-custom-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestroy {
+export class CreateCustomItemComponent implements OnInit, OnDestroy {
+  @ViewChild('txtItemDescription') txtItemDescription;
   @Input() canOpenModal: boolean;
+
   isChanged = false;
   quantityIs: Array<string> = ['Count based', 'Length based'];
   createCustomItemViewModel: CreateCustomItemFormModel;
@@ -33,8 +42,7 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
   constructor(private itemManagerFacade: ItemManagerFacade,
               private translocoService: TranslocoService,
               private applicationSettingsApiService: ApplicationSettingsApiService,
-              private formBuilder: FormBuilder,
-              private renderer: Renderer2) {
+              private formBuilder: FormBuilder) {
 
 
 
@@ -47,6 +55,7 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
         this.customItemForm = this.formBuilder.group({
           description: [this.createCustomItemViewModel.description, [Validators.required, Validators.maxLength(100)]],
           price: [this.createCustomItemViewModel.price, [Validators.min(0), Validators.max(99999)]],
+          pricePer: this.createCustomItemViewModel.pricePer,
           labor: this.createCustomItemViewModel.labor,
           quantityPerUnit: this.createCustomItemViewModel.quantityPerUnit,
           sizeOne:this.createCustomItemViewModel.sizeOne,
@@ -64,58 +73,34 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
     applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
   }
 
-  ngAfterViewInit(): void {
-  // this.customItemForm.valueChanges.subscribe(x => console.log('value:', x, 'form: ', this.customItemForm));
-  // this.customItemForm.statusChanges.subscribe(y => console.log('status: ', y, 'Errors: ', this.customItemForm.errors));
-
-  }
-
-  ngOnInit() {
-    return this.formBuilder.group({
-      description: '',
-      price: null,
-      labor: null,
-      quantityPerUnit: null,
-      sizeOne:'',
-      sizeTwo: '',
-      sizeThree: '',
-      material: '',
-      itemType: '',
-      manufacturer: '',
-      quantityIs: null
-    });
-  }
+  ngOnInit() { }
 
   closePanel() {
     this.itemManagerFacade.closeCreateCustomItemModal();
   }
 
-  public ngOnDestroy(): void{
+  public ngOnDestroy(): void {
     this.alive = false;
 
     //Nope, don't do this. We need the modal to remain open if the user navigates away and the comes back
     //this.itemManagerFacade.closeCreateCustomItemModal(); //close on navigate elsewhere  if open ?
   }
 
-  public formUpdate($event: any){
-    //this will preserve the the form in the store for the selected item list.
-    this.itemManagerFacade.updateCreateItemFormState(this.createCustomItemViewModel, this.selectedItemListId);
-  }
-
   clearForm(){
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.customItemForm.reset();
+    this.txtItemDescription.nativeElement.focus();
   }
 
   onOpen() {
-    const elem = this.renderer.selectRootElement('#txtItemDescription');
-    console.log(elem);
-    elem.focus();
+    this.txtItemDescription.nativeElement.focus();
   }
 
   private static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
       price: null,
+      pricePer: null,
       labor: null,
       quantityPerUnit: null,
       sizeOne:'',
@@ -126,6 +111,11 @@ export class CreateCustomItemComponent implements OnInit, AfterViewInit, OnDestr
       manufacturer: '',
       quantityIs: null
     };
+  }
+
+  //Happens when you change any field on the form.
+  public onChange($event) {
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 }
 

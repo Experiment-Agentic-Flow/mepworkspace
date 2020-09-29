@@ -4,150 +4,98 @@
   [canTrapFocus]="true"
   [isOpen]="canOpenModal"
   (close)="this.closePanel()"
-  initialFocusOn="txtItemDescription"
   (open)="onOpen()"
-
 >
   <ng-template #headerTitleTemplate>
-    <h1 class="title"> {{ t('createNewItemPanelTitle') }}</h1>
+    <h2 class="title"> {{ t('createNewItemPanelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
     <div id="create-item-form" >
-      <form>
-          <div class="form-group">
-            <label>{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
-            <input id="txtItemDescription" class="form-control" name="description" formControlName="description" autocomplete="false" [placeholder]="t('itemDescriptionPlaceholder')"/>
+      <form [formGroup] ="customItemForm" (change)="onChange($event)">
+
+        <!--Item Description-->
+        <div class="form-group">
+          <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
+          <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" formControlName="description" type="search" [placeholder]="t('itemDescriptionPlaceholder')"/>
+        </div>
+
+        <!--Pricing And Labor-->
+        <h3 class="pt-3 mb-1">Pricing and Labor</h3>
+        <div class="row">
+          <div class="form-group col-md-4">
+            <label for="txtPrice">{{ t('priceLabel') }}</label>
+            <input id="txtPrice" class="form-control" name="price" formControlName="price" autocomplete="false" [placeholder]="t('pricePlaceholder')"/>
           </div>
 
-        <dx-form
-            #createCustomItemForm
-            [formData]="createCustomItemViewModel"
-            [showColonAfterLabel]="false"
-            labelLocation="top"
-            [showValidationSummary]="true"
-            (onFieldDataChanged)="formUpdate($event)"
-            [colCount]="1"
+          <div class="form-group col-md-4">
+            <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
+            <input id="txtPricePer" class="form-control" name="pricePer" formControlName="pricePer" autocomplete="false" [placeholder]="t('pricePerPlaceholder')"/>
+          </div>
 
-        >
-          <!--Item Description-->
-          <dxi-item
-              dataField="description"
-              cssClass="form-row noPadding"
-              [label]="{ text: t('itemDescription') }"
-              [editorOptions]="{ placeholder: t('itemDescriptionPlaceholder') , showClearButton: true, title: this.createCustomItemViewModel.description } "
-              #itemDescriptionTextBox
+<!--          Remove this, there is an easy way to do this in bootstrap without creating an element. -->
+          <div class="form-group col-xs-4"></div>
+        </div>
+        <div class="form-group">
+          <label for="txtLabor">{{ t('laborLabel') }}</label>
+          <input id="txtLabor" class="form-control" name="description" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
+        </div>
 
-          >
-            <dxi-validation-rule type="required" message="{{ t('itemNameRequired') }}">
-            </dxi-validation-rule>
-            <dxi-validation-rule type="stringLength" message="{{ t('itemNameLength') }}" max="100">
-            </dxi-validation-rule>
-          </dxi-item>
 
-          <!--Pricing And Labor-->
-          <dxi-item itemType="group" caption="Pricing And Labor" [colCount]="3">
-            <dxi-item
-                dataField="price"
-                cssClass="noPadding"
-                [label]="{ text: t('priceLabel') }"
-                [editorOptions]="{ placeholder: t('pricePlaceholder') }"
-                [colSpan]="1"
-            >
-              <dxi-validation-rule type="range" min="0.000" max="99999.00" message="{{ t('priceRangeErrorMessage') }}">
-              </dxi-validation-rule>
-            </dxi-item>
-            <dxi-item
-                dataField="pricePer"
-                cssClass="noPadding"
-                [label]="{ text: t('pricePerLabel') }"
-                [editorOptions]="{ placeholder: t('pricePerPlaceholder') }"
-                [colSpan]="1"
-            >
-            </dxi-item>
-            <dxi-item itemType="empty" [colSpan]="1"></dxi-item>
-            <dxi-item
-                dataField="labor"
-                cssClass="noPadding"
-                [label]="{ text: t('laborLabel') }"
-                [editorOptions]="{ placeholder: t('laborPlaceholder') }"
-                [colSpan]="3"
-            >
-            </dxi-item>
+        <!--Details: -->
+        <h3 class="pt-3 mb-1">Details</h3>
+        <div class="form-row noPadding noBottomMargin" *ngIf="!isSwissRegion">
+          <div class="form-group col-md-4">
+            <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
+            <input id="txtSizeOne" class="form-control" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
+          </div>
+          <div class="form-group col-md-4">
+            <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
+            <input id="txtSizeTwo" class="form-control" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
+          </div>
+          <div class="form-group col-md-4">
+            <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
+            <input id="txtSizeThree" class="form-control" name="description" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
+          </div>
 
-          </dxi-item>
+        </div>
+        <!-- Material: Show only when industry is not electrical and region is not EU -->
+        <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
+          <label for="txtMaterial">{{ t('materialLabel') }}</label>
+          <input id="txtMaterial" class="form-control" name="material" formControlName="material" autocomplete="false" [placeholder]="t('materialPlaceholder')"/>
+        </div>
 
-          <!--Details-->
-          <dxi-item itemType="group" caption="Details" [colCount]="3">
-            <ng-container *ngIf="!isSwissRegion">
-              <dxi-item
-                      dataField="sizeOne"
-                      class="noPadding"
-                      [label]="{ text: t('sizeOneLabel') }"
-                      [editorOptions]="{ placeholder: t('sizeOnePlaceholder')}"
-                      [colSpan]="1"
-              >
-              </dxi-item>
-              <dxi-item
-                  dataField="sizeTwo"
-                  class="noPadding"
-                  [label]="{ text: t('sizeTwoLabel') }"
-                  [editorOptions]="{ placeholder: t('sizeOnePlaceholder')}"
-                  [colSpan]="1"
-              >
-              </dxi-item>
-              <dxi-item
-                      dataField="sizeThree"
-                      class="noPadding"
-                      [label]="{ text: t('sizeThreeLabel') }"
-                      [editorOptions]="{ placeholder: t('sizeThreePlaceholder')}"
-                      [colSpan]="1"
-              >
-              </dxi-item>
-            </ng-container>
+        <!--Item Type: Show only when region is not EU-->
+        <div class="form-group"   *ngIf="!isEURegion">
+          <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
+          <input id="txtItemType" class="form-control" name="itemType" formControlName="itemType" autocomplete="false" [placeholder]="t('itemTypePlaceholder')"/>
+        </div>
 
-            <!-- Show only when industry is not electrical and region is not EU-->
-            <dxi-item
-                *ngIf="!isElectricalIndustry && !isEURegion"
-                dataField="material"
-                cssClass="noPadding"
-                [label]="{ text: t('materialLabel') }"
-                [editorOptions]="{ placeholder: t('materialPlaceholder') }"
-                [colSpan]="3"
-            >
-            </dxi-item>
+        <div class="form-group">
+          <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
+          <input id="txtManufacturer" class="form-control" name="manufacturer" formControlName="manufacturer" autocomplete="false" [placeholder]="t('manufacturerPlaceholder')"/>
+        </div>
 
-            <!--Show only when region is not EU-->
-            <dxi-item
-                dataField="itemType"
-                cssClass="noPadding"
-                [label]="{ text: t('itemTypeLabel') }"
-                [editorOptions]="{ placeholder: t('itemTypePlaceholder') }"
-                [colSpan]="3"
-            >
-            </dxi-item>
-            <dxi-item
-                dataField="manufacturer"
-                cssClass="noPadding"
-                [label]="{ text: t('manufacturerLabel') }"
-                [editorOptions]="{ placeholder: t('manufacturerPlaceholder') }"
-                [colSpan]="3"
-            >
-            </dxi-item>
-          </dxi-item>
+        <h3 class="pt-3 mb-1">Takeoff</h3>
+        <div class="form-group">
+          <label for="quantity-is">{{ t('quantityIs') }}</label>
+          <ng-select
+              (change)="onChange($event)"
+              [clearable]="false"
+              [searchable]="false"
+              bindLabel="{{ t('quantityIs')}}"
+              bindValue="region"
+              name="quantity-is"
+              id="quantity-is"
+              formControlName="quantityIs">
+            <!-- The below is a workaround to allow for test automation -->
+            <ng-option [value]="item" *ngFor="let item of quantityIs">
+              <span id="{{item.toLowerCase()}}">
+                {{item}}
+              </span>
+            </ng-option>
+          </ng-select>
+        </div>
 
-          <!--Takeoff-->
-          <dxi-item itemType="group" caption="Takeoff">
-            <dxi-item
-                dataField="quantityIs"
-                cssClass="noPadding"
-                editorType="dxSelectBox"
-                [label]="{ text: t('quantityIs') }"
-                [editorOptions]="{ items: quantityIs, value: quantityIs[0] }"
-            >
-            </dxi-item>
-          </dxi-item>
-
-        </dx-form>
         <ng-template #panelFooter>
           <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
           <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ buttonText }}</button>

@@ -1,10 +1,9 @@
-import {Renderer2} from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import {FormBuilder} from '@angular/forms';
-import {ItemManagerFacade} from '@hcworkspace/hcui/item-manager/data-access';
-import {TranslocoService} from '@ngneat/transloco';
-import {of} from 'rxjs';
-import {ApplicationSettingsApiService} from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+import { FormBuilder } from '@angular/forms';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
+import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
@@ -48,10 +47,6 @@ describe('CreateCustomItemComponent', () => {
 
   const formBuilderStub: FormBuilder = <any> {
     group: () => {}
-  };
-
-  const rendererStub: Renderer2 = <any> {
-    selectRootElement: () => {}
   };
 
   beforeEach(async(() => {

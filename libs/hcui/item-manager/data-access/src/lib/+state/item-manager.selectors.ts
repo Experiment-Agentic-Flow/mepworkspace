@@ -61,7 +61,6 @@ export const getSelectedIsItemList = createSelector(getItemManagerState, getSele
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getId, getSelectedIsItemList,
     (state, selectedItemId, ) => {
-    console.log(selectedItemId, state);
     const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === selectedItemId);
   return selectedItemId && cachedForm ?
       cachedForm.formState
@@ -78,7 +77,6 @@ export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state)
 /* When you navigate away from Item Manager, say back to Estimates and the come back to Item Manager, the whole Item Manager state is reloaded.
 * So this is reset to false because that is what is its default value. This needs to be persisted*/
 export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => {
-  console.log(state.createCustomItemModalOpen);
   return state.createCustomItemModalOpen
 });
 
