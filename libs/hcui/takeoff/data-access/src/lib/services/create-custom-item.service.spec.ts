@@ -69,7 +69,7 @@ describe('CreateCustomItemService', () => {
       size: "No Size",
       usCatalogueNumber: "123446556",
       usPrice: "123.89",
-      pricePerUnit: "each",
+      pricePerUnit: "100.0000",
       trimbleLabor: "test labor",
       measureType: "Length",
       product: "Test Type"
