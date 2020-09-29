@@ -27,6 +27,9 @@ describe('System Manager Basic', async () => {
   });
 
   it('Test if the components are shown correctly when a discipline is preselected and system type selected', async () => {
+    // Select Discipline
+    await page.getDiscipline(0).click();
+    
     const systemTypePlaceholder = page.getSystemTypeListPlaceholder();
     const systemNameCodePlaceholder = page.getSystemNameCodeListPlaceholder();
 
@@ -36,7 +39,7 @@ describe('System Manager Basic', async () => {
     expect(page.getSystemTypeList().count()).toBeGreaterThan(0);
     expect(page.getSystemNameCodeList().count()).toBe(0);
 
-    //Select a SystemType
+    // Select a SystemType
     await page.getSystemType(0).click();
 
     await browserWaitHelper.verifyElementClickability(page.getNewButton());
@@ -50,7 +53,7 @@ describe('System Manager Basic', async () => {
     expect(page.getSystemNameCodeList().count()).toBeGreaterThan(0);
     expect(page.getInputButtons().count()).toBe(0);
 
-    //Deselect the SystemType
+    // Deselect the SystemType
     await page.getSystemType(0).click();
 
     await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
@@ -64,7 +67,7 @@ describe('System Manager Basic', async () => {
     expect(page.getSystemNameCodeList().count()).toBe(0);
     expect(page.getInputButtons().count()).toBe(0);
 
-    //Deselect the Discipline
+    // Deselect the Discipline
     await page.getDiscipline(0).click();
 
     await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
