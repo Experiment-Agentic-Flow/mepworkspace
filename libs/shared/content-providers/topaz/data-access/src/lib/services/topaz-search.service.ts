@@ -146,7 +146,6 @@ export class TopazSearchService {
             if (attributeSet.data.typeName === TOPAZ_STRINGS.LABOR_ACCUBID) {
               mappedData.trimbleLabor = attributeSet.data.accubidLabor;
               mappedData.laborUnit = attributeSet.data.uom;
-
             }
             
             if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
@@ -162,6 +161,14 @@ export class TopazSearchService {
       }
     }
 
+    // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on ACCUBID uom
+    if(mappedData && !mappedData.pricePerUnit && !!mappedData.laborUnit) {
+      const uoms = { E: "1", C: "100", M: "1000" };
+      if ( mappedData.laborUnit in uoms ) {
+        mappedData.pricePerUnit = uoms[mappedData.laborUnit];
+      }
+    }
+
     if(mappedData && mappedData.manufacturerName) {
       let splitManufacturer = mappedData.manufacturerName.split(" - ");
       if(splitManufacturer[0] === splitManufacturer[1]) {
@@ -172,6 +179,10 @@ export class TopazSearchService {
     return mappedData;
 
   }
+
+  // private determinePricePerUnit(data): string {
+
+  // }
 
   private getValueAsTranslatedString(value: any): string{
     if (!value || typeof value === 'string'){

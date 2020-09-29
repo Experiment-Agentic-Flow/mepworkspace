@@ -1159,20 +1159,20 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.alive = false;
   }
 
-  formatTotalValue(unit: number, quantity: number, digits: number) {
-    const number = unit * quantity;
-    let formattedResult: string | number;
-    if (number || number === 0) {
-      formattedResult = number;
-    } else {
-      formattedResult = '';
-    }
-    formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    });
-    return formattedResult;
-  }
+  // formatTotalValue(unit: number, quantity: number, digits: number) {
+  //   const number = unit * quantity;
+  //   let formattedResult: string | number;
+  //   if (number || number === 0) {
+  //     formattedResult = number;
+  //   } else {
+  //     formattedResult = '';
+  //   }
+  //   formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
+  //     minimumFractionDigits: digits,
+  //     maximumFractionDigits: digits
+  //   });
+  //   return formattedResult;
+  // }
 
   startNewTakeoff() {
     if (this.isEditing) {
@@ -1427,10 +1427,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
           return 'Ft'; // feet
         }
       }
-      // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
       else if (this.industry === DiscriminatorIndustry.Electrical) {
-        fitting.pricePerUnit
-        // return fitting.shortDescription;
+        return fitting.pricePerUnit;
       }
     }
   }
