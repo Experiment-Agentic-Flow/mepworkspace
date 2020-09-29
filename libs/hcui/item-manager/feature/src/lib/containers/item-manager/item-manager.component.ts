@@ -82,6 +82,7 @@ export class ItemManagerComponent implements OnInit {
     );
 
     this.header$ = itemManagerFacade.header$;
+    this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
   }
 
   isItemListUrl = () => this.router.url.includes('/itemmanager/lists/');
@@ -121,7 +122,6 @@ export class ItemManagerComponent implements OnInit {
     } else {
       this.itemManagerFacade.closeCreateCustomItemModal();
     }
-    this.sidePanelOpen = !this.sidePanelOpen;
   }
 
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
