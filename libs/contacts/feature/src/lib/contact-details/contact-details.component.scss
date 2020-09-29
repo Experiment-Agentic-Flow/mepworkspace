@@ -1,63 +1,92 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'libs/ui-common/src/lib/styles/font.scss';
 
-#contactContainer{
+#contactContainer {
   background-color: $col_gray_half;
   width: 376px;
-}  
+}
 
-#contactsPageTitle{
+#contactsPageTitle {
   margin-top: 16px;
   margin-bottom: 16px;
 }
-  
-#contactDetailsWrapper{
+
+#contactDetailsWrapper {
   margin-top: 16px;
   margin-bottom: 24px;
 }
 
-#contactForm{
+#contactForm {
   width: 344px;
 }
-  
-#contactDetailsGroupTitle{
-  margin-bottom: 8px; 
+
+#contactDetailsGroupTitle {
+  margin-bottom: 8px;
 }
-  
-.contact-form-input{
+
+.contact-form-input {
   font-size: $font-size-small;
-  margin-bottom: 2px;
-  &:focus{
+  &:focus {
     border-bottom: 1px solid $col_gray_1;
   }
 }
-  
-.contact-form-input-half{
+
+.contact-form-input-half {
   width: 164px;
 }
-  
-#contactFormButtons{
-  margin-top: 8px;
-}
 
-.contact-form-button { 
-  height: 32px; 
-  padding-top: 4px;
-  padding-bottom: 4px;
+.contact-form-button {
+  height: 32px;
+  padding-top: 6.5px;
+  padding-bottom: 6.5px;
 }
 
 #cancelContactButton {
-  margin-right: 8px; 
+  margin-right: 8px;
   min-width: 77px;
 }
 
-#okContactButton {  
+#okContactButton {
   min-width: 77px;
 }
 
-#backToContacts { 
+#backToContacts {
   margin-top: 6px;
-  &:hover{
+  &:hover {
     color: $col_blue;
   }
 }
+
+#contactFormTextDanger {
+  margin-left: 1px;
+  font-size: $font-size-regular;
+  font-weight: $font-weight-semi-bold;
+  cursor: pointer;
+  color: $col_red;
+  position: relative;
+
+  & :hover {
+    color: $col_red_dark !important;
+    background-color: $col_gray_light;
+  }
+  & :active {
+    outline-width: 1px;
+    outline-style: solid;
+    outline-color: $col_red_dim;
+    color: $col_red_dim !important;
+    background-color: $col_gray_half;
+  }
+}
+
+#contactFormTextDanger a {
+  position: absolute;
+  padding: 6.5px 16px 6.5px 16px;
+}
+
+.flex-even-spacing {
+  display: flex;
+  justify-content: space-between;
+
+}
+
+

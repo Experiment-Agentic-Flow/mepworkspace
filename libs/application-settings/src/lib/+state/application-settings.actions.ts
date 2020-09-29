@@ -3,12 +3,14 @@ import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-mod
 
 export enum AppSettingsActionTypes {
   CompanySettingsLoaded = '[ApplicationSettings] Company Settings Loaded',
-  CompanySettingsLoadedSuccess = '[ApplicationSettings] Company Settings Loaded Success',
   LoadCompanySettings = '[ApplicationSettings] Load Company Settings',
-  AddCompanySettings = '[ApplicationSettings] Add Company Settings',
+  SaveCompanySettings = '[ApplicationSettings] Save Company Settings',
   BuildCompanySettings = '[ApplicationSettings] Build Company Settings',
   ApplicationSettingsError = '[ApplicationSettings] Application Settings Error',
   ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
+  SelectRegionForCompanySettings = '[ApplicationSettings] Select Region For Company Settings',
+  SetDefaultIndustrySetting = '[ApplicationSettings] Set Default Industry Setting',
+  CompanySettingsSaved = '[ApplicationSettings] Company Settings Saved',
 
   LoadUserAppSettings = '[ApplicationSettings] Load User App Settings',
   UserAppSettingsLoaded = '[ApplicationSettings] User App Settings Loaded',
@@ -17,8 +19,6 @@ export enum AppSettingsActionTypes {
   SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
   UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
-
-  ReadyForGainsightCall = '[ApplicationSettings] Ready For Gainsight Call'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -26,19 +26,13 @@ export class CompanySettingsLoaded implements Action {
   constructor(public payload: CompanySettings) {}
 }
 
-export class CompanySettingsLoadedSuccess implements Action {
-  readonly type = AppSettingsActionTypes.CompanySettingsLoadedSuccess;
-  constructor(public payload: CompanySettings) {}
-}
-
-export class AddCompanySettings implements Action {
-  readonly type = AppSettingsActionTypes.AddCompanySettings;
+export class SaveCompanySettings implements Action {
+  readonly type = AppSettingsActionTypes.SaveCompanySettings;
   constructor(public payload: CompanySettings) {}
 }
 
 export class LoadCompanySettings implements Action {
   readonly type = AppSettingsActionTypes.LoadCompanySettings;
-  constructor(public payload: string) {}
 }
 
 export class BuildCompanySettings implements Action {
@@ -48,7 +42,6 @@ export class BuildCompanySettings implements Action {
 
 export class ClearCompanySettings implements Action {
   readonly type = AppSettingsActionTypes.ClearCompanySettings;
-  constructor(public payload: string) {}
 }
 
 export class ApplicationSettingsError implements Action {
@@ -85,16 +78,25 @@ export class UserAppSettingsSaveError implements Action {
   constructor(public payload: any) {}
 }
 
-export class ReadyForGainsightCall implements Action {
-  readonly type = AppSettingsActionTypes.ReadyForGainsightCall;
+export class SelectRegionForCompanySettings implements Action {
+  readonly type = AppSettingsActionTypes.SelectRegionForCompanySettings;
+}
+
+export class SetDefaultIndustrySetting implements Action {
+  readonly type = AppSettingsActionTypes.SetDefaultIndustrySetting;
+  constructor(public payload: any) {}
+}
+
+export class CompanySettingsSaved implements Action {
+  readonly type = AppSettingsActionTypes.CompanySettingsSaved;
+  constructor(public payload: CompanySettings) {}
 }
 
 export type ApplicationSettingsAction =
   | LoadCompanySettings
-  | AddCompanySettings
+  | SaveCompanySettings
   | BuildCompanySettings
   | CompanySettingsLoaded
-  | CompanySettingsLoadedSuccess
   | ApplicationSettingsError
   | ClearCompanySettings
   | LoadUserAppSettings
@@ -103,4 +105,6 @@ export type ApplicationSettingsAction =
   | SaveUserAppSettings
   | UserAppSettingsSaved
   | UserAppSettingsSaveError
-  | ReadyForGainsightCall;
+  | SelectRegionForCompanySettings
+  | SetDefaultIndustrySetting
+  | CompanySettingsSaved;

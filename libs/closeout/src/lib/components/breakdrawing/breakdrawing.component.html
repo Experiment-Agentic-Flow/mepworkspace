@@ -1,4 +1,4 @@
-<div class="drawing-breakdown"  *transloco="let ts; read:'closeout.grid'">
+<div class="drawing-breakdown" *transloco="let ts; read:'closeout.grid'">
   <div class="blue-left-border"></div>
 
   <div style="padding: 12px 24px 24px 19px;" *transloco="let t; read:'breakdownFactoring'">
@@ -16,11 +16,9 @@
       <dxo-editing mode="cell" [allowDeleting]="false" [allowUpdating]="true"></dxo-editing>
 
       <!-- Column Definitions-->
-
       <dxi-column dataField="name" headerCellTemplate="nameHeader" [allowEditing]="false"
         [width]="currentColumnWidths.name"  title="name">
       </dxi-column>
-
 
       <dxi-column dataField="initialHours" headerCellTemplate="initialHoursHeader" cellTemplate="initHrs"
         [allowEditing]="false" [width]="currentColumnWidths.initialHours">
@@ -28,28 +26,34 @@
           [attr.data-test-field]="mkc.column.dataField">
           <label> {{  (mkc.data.initialHours) | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }} </label>
         </div>
-
-
       </dxi-column>
+
       <dxi-column dataField="factor" headerCellTemplate="drawingFactorHeader" cellTemplate="defaultCell"
       [allowEditing]="true" [cssClass]="'editable-cell'" [width]="currentColumnWidths.drawingFactor" [editorOptions]="{step:0, format: '#,##0.###'}">
       <dxi-validation-rule type="range" min="0.000" max="10000.000" ignoreEmptyValue="false"
         message="{{ t('factorGrids.validationMessage') }}"></dxi-validation-rule>
       <dxi-validation-rule type="required" message="{{ t('factorGrids.requiredMessage') }}"></dxi-validation-rule>
-    </dxi-column>
-
-      <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="defaultCell"
-        [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
       </dxi-column>
 
-      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader"
-      cellTemplate="defaultCell" [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
+      <dxi-column dataField="adjHoursDisplay" headerCellTemplate="adjHoursDisplayHeader" cellTemplate="adjHrs"
+      [allowEditing]="false" [width]="currentColumnWidths.adjHours" alignment="right">
+        <div *dxTemplate="let mkc of 'adjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        [attr.data-test-field]="mkc.column.dataField">
+          <label>{{ mkc.data.adjHoursDisplay | signedDecimal }} </label>
+        </div>
+      </dxi-column>
+
+      <dxi-column dataField="globalAdjHoursDisplay" headerCellTemplate="globalAdjHoursDisplayHeader" cellTemplate="globalAdjHrs"
+      [allowEditing]="false" [width]="currentColumnWidths.globalAdjHours" alignment="right">
+        <div *dxTemplate="let mkc of 'globalAdjHrs'" [attr.data-test-row]="mkc.rowIndex"
+        [attr.data-test-field]="mkc.column.dataField">
+          <label>{{ mkc.data.globalAdjHoursDisplay | signedDecimal }}</label>
+        </div>
       </dxi-column>
 
       <dxi-column dataField="totalHours" headerCellTemplate="totalHoursHeader" cellTemplate="defaultCell"
         [allowEditing]="false" [width]="currentColumnWidths.totalHours">
       </dxi-column>
-
 
       <!-- Column Header Templates-->
       <div *dxTemplate="let cell of 'defaultHeaderCell'" [attr.data-test-header]="cell.column.dataField">
@@ -64,13 +68,11 @@
         {{ t('factorGrids.globalHours') }}</div>
       <div *dxTemplate="let cell of 'totalHoursHeader'" [attr.data-test-header]="cell.column.dataField">{{ t('factorGrids.totalDrawingHours') }}</div>
 
-
       <!-- Cell Templates-->
       <div *dxTemplate="let cell of 'defaultCell'" [attr.data-test-row]="cell.rowIndex" class="dx-user-name-cell"
         [attr.data-test-field]="cell.column.dataField" title="{{cell.text}}">
         {{ cell.text | translocoDecimal:{ minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </div>
-
     </dx-data-grid>
   </div>
 </div>

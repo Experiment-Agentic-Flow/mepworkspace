@@ -1,8 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { MantaEmailRequest, AttachedFile } from '../../models/send-quote.model';
-import { VendorInfo } from "../../models/vendor-info.model";
 import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
+import { Contact } from '@hcworkspace/contacts/data-access';
+import { Observable } from 'rxjs';
+import { SummaryFacade } from '../../+state/summary.facade';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-send-quote',
@@ -17,8 +20,8 @@ export class SendQuoteComponent implements OnInit {
   @Input() sendQuoteModel: MantaEmailRequest;
   @Input() numSelected: number;
 
-  @ViewChild('sendQuoteTitle', {static:false}) titleEdit: ElementRef;
-  @ViewChild('additionalAttachmentUpload', {static:false}) additionalAttachmentUpload: ElementRef;
+  @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
+  @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;
@@ -30,11 +33,17 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
+  selectedContacts:Contact[];
+  contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
-
-  constructor(private translocoService: TranslocoService) { }
+  constructor(
+    private translocoService: TranslocoService,
+    private summaryFacade:SummaryFacade,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
+    this.summaryFacade.loadContacts();
     this.translateTemplate();
   }
 
@@ -64,6 +73,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
+    this.selectedContacts = [];
   }
 
   addVendor() {
@@ -222,6 +232,21 @@ export class SendQuoteComponent implements OnInit {
       this.sendQuoteModel.htmlContent = this.replaceAll(this.sendQuoteModel.htmlContent, this.sender.email, this.sendQuoteModel.fromAddress);
     }
     this.sender.email = this.sendQuoteModel.fromAddress;
+  }
+
+  contactsChanged(event){
+    const contacts = event.map(contact => {
+      let name = [contact.firstName,contact.lastName].join(' ');
+      if(contact.company){
+        name = [name,`(${contact.company})`].join(' ');
+      }
+      return {
+        vendorName : name.trim(),
+        vendorEmail: contact.email
+      }
+    });
+
+    this.sendQuoteModel.vendors = contacts;
   }
 
   // Helper function to work around JS not having a replace all function (yet)

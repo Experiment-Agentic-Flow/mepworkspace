@@ -12,11 +12,13 @@ import { Router } from '@angular/router';
   styleUrls: ['./schedule-items.component.scss']
 })
 export class ScheduleItemsComponent {
-  @ViewChild(ScheduleItemsListComponent, { static: false }) scheduleItemsListComponent;
+  @ViewChild(ScheduleItemsListComponent) scheduleItemsListComponent;
 
   showExportOption$: Observable<boolean>;
   nextLocation$: Observable<string[]>;
   disableNextBtn$: Observable<boolean>;
+  hideSystems$: Observable<boolean>;
+  takeoffLink$: Observable<string[]>;
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, navService: ScheduleItemsNavigationService, public router: Router) {
     this.nextLocation$ = navService.menuEstimateSetupItems$.pipe(
@@ -28,6 +30,11 @@ export class ScheduleItemsComponent {
     );
 
     this.disableNextBtn$ = this.scheduleItemsFacade.anyPendingOptimisticEdits$;
+
+    this.takeoffLink$ = navService.menuItems$.pipe(
+      map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
+    );
+    this.hideSystems$ = navService.hideSystems$;
   }
 
   exportToExcel() {

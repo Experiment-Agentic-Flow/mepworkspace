@@ -4,7 +4,7 @@
 
 export const environment = {
   production: true,
-  apiUrl: 'https://stb-mepschemadataservice.mepdevelopment.com/api/v1/',
+  apiUrl: 'https://mepschemadataservice.trimbleplatform.com/api/v1/',
   trimbleIdentityUrl:
-    'https://identity-stg.trimble.com/userinfo-v2?schema=openid'
+    'https://identity.trimble.com/userinfo-v2?schema=openid'
 };

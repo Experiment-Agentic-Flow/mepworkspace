@@ -1,0 +1,49 @@
+<!-- Case where we show all items -->
+<div *ngIf="breadcrumbList && maxItemsShown >= breadcrumbList.length" class="navigation-breadcrumbs">
+  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
+
+    <div *ngIf="i < (breadcrumbList.length - 1)" class="breadcrumb-inactive">
+      <a (click)="itemClicked(i)">{{crumb.name}}</a>
+      <div class="breadcrumb-separator">
+        <i class="ticons ticons-chevron_right"></i>
+      </div>
+    </div>
+
+    <div *ngIf="i === (breadcrumbList.length - 1)" class="breadcrumb-active">
+      {{crumb.name}}
+    </div>
+  </div>
+</div>
+
+<!-- Case where we have too many items to show -->
+<div *ngIf="breadcrumbList && maxItemsShown < breadcrumbList.length" class="navigation-breadcrumbs">
+  <div class="breadcrumb" *ngFor="let crumb of breadcrumbList; let i = index">
+
+    <div *ngIf="i === 0 || ((i > breadcrumbList.length - maxItemsShown) && (i != breadcrumbList.length - 1))" class="breadcrumb-inactive">
+      <a (click)="itemClicked(i)">{{crumb.name}}</a>
+      <div class="breadcrumb-separator">
+        <i class="ticons ticons-chevron_right"></i>
+      </div>
+    </div>
+
+    <div *ngIf="i === (breadcrumbList.length - maxItemsShown)" class="breadcrumb-ellipsis">
+      <div class="breadcrumb-ellipsis-content">
+        ...
+        <div class="breadcrumb-ellipsis-dropdown">
+          <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
+          <div class="breadcrumb-ellipsis-item" *ngFor="let hiddenItem of breadcrumbList | slice:1:(breadcrumbList.length - maxItemsShown + 1); let j = index">
+            <a (click)="itemClicked(j + 1)">{{hiddenItem.name}}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="breadcrumb-separator">
+        <i class="ticons ticons-chevron_right"></i>
+      </div>
+    </div>
+
+    <div *ngIf="i === (breadcrumbList.length - 1)" class="breadcrumb-active">
+      {{crumb.name}}
+    </div>
+  </div>
+</div>

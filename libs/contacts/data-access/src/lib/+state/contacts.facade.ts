@@ -9,6 +9,7 @@ import { Contact } from "../models/contact";
 export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
+  isBusy$ =  this.store.select(contactsQuery.getStatus);
 
   constructor(private store: Store<ContactsPartialState>) { }
 
@@ -16,7 +17,11 @@ export class ContactsFacade {
     this.store.dispatch(ContactsActions.loadContacts());
   }
 
-  createContact(contact: Contact) {
-    this.store.dispatch(ContactsActions.createContact({ payload: contact }));
+  saveContact(contact: Contact) {
+    this.store.dispatch(ContactsActions.saveContact({ payload: contact }));
   }
+
+  deleteContact(contactId: string) {
+    this.store.dispatch(ContactsActions.deleteContact( {payload: contactId }));
+  } 
 }

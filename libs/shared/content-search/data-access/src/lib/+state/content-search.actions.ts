@@ -40,14 +40,19 @@ export const loadFilterCategoriesSuccess = createAction(
 );
 export const loadFilterCategoriesFailed = createAction('[Content Search] LOAD_FILTER_CATEGORIES_FAILED');
 
-export const loadFilterSubCategories = createAction('[Content Search] LOAD_FILTER_SUB_CATEGORIES',
-  (payload: { filterId: string, filterKey: string, filterValue: any, parentFilters: SearchFilterCategory[] }) => ({ payload })
+export const loadFilterSubCategories = createAction(
+  '[Content Search] LOAD_FILTER_SUB_CATEGORIES',
+  (payload: { filterId: string; filterKey: string; filterValue: any; parentFilters: SearchFilterCategory[] }) => ({
+    payload
+  })
 );
 
 export const loadFilterSubCategoriesSuccess = createAction(
   '[Content Search] LOAD_FILTER_SUB_CATEGORIES_SUCCESS',
   (payload: { parentFilterId: string; filters: SearchFilterCategory[] }) => ({ payload })
 );
+
+export const cancelLoadFilterSubCategories = createAction('[Content Search] CANCEL_LOAD_FILTER_SUB_CATEGORIES');
 
 export const loadFilterSubCategoriesFailed = createAction('[Content Search] LOAD_FILTER_SUB_CATEGORIES_FAILED');
 
@@ -56,13 +61,14 @@ export const updatedSelectedFilters = createAction(
   (payload: string[]) => ({ payload })
 );
 
-export const updateFilterLoading = createAction('[Content Search] UPDATE_FILTER_CATEGORIES_LOADING',
+export const updateFilterLoading = createAction(
+  '[Content Search] UPDATE_FILTER_CATEGORIES_LOADING',
   (payload: boolean) => ({ payload })
 );
 
-export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH',
-  (payload: string) => ({ payload })
-);
+export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH', (payload: string) => ({
+  payload
+}));
 
 const contentSearchActions = union({
   updateSearchTerm,
@@ -81,6 +87,7 @@ const contentSearchActions = union({
 
   loadFilterCategories,
   loadFilterCategoriesSuccess,
+  cancelLoadFilterSubCategories,
   loadFilterCategoriesFailed,
   updatedSelectedFilters,
   loadFilterSubCategories,

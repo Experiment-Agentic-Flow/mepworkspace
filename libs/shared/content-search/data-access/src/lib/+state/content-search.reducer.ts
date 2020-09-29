@@ -1,6 +1,5 @@
 import * as ContentSearchActions from './content-search.actions';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { Guid } from 'guid-typescript';
 import { ContentProvider } from '../models/content-provider';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
@@ -62,7 +61,7 @@ export function contentSearchReducer(
         searchTerm: action.payload,
         isSearching: true,
         selectedSearchResultsKeys: [],
-        selectedFilterKeys: [],
+        selectedFilterKeys: []
       };
       break;
     }
@@ -70,7 +69,7 @@ export function contentSearchReducer(
       state = {
         ...state,
         searchResults: [...action.payload],
-        isSearching: false,
+        isSearching: false
       };
       break;
     }
@@ -97,7 +96,7 @@ export function contentSearchReducer(
     case ContentSearchActions.loadPagedSearchResults.type: {
       state = {
         ...state,
-        isSearching: true,
+        isSearching: true
       };
       break;
     }
@@ -107,7 +106,7 @@ export function contentSearchReducer(
         searchResults: [...action.payload.data],
         totalResultsCount: action.payload.totalCount,
         pageNumber: action.payload.pageNumber,
-        isSearching: false,
+        isSearching: false
       };
       break;
     }
@@ -130,19 +129,15 @@ export function contentSearchReducer(
       state = {
         ...state,
         filterCategories: [...state.filterCategories],
-        isLoadingFilters: true,
+        isLoadingFilters: true
       };
       break;
     }
     case ContentSearchActions.loadFilterCategoriesSuccess.type: {
       state = {
         ...state,
-        filterCategories: action.payload.map(filter => ({
-          ...filter,
-          id: Guid.create().toString(),
-          hasChildren: true
-        })),
-        isLoadingFilters: false,
+        filterCategories: [...action.payload.map(filter => ({ ...filter }))],
+        isLoadingFilters: false
       };
       break;
     }
@@ -156,31 +151,31 @@ export function contentSearchReducer(
     case ContentSearchActions.updatedSelectedFilters.type: {
       state = {
         ...state,
-        selectedFilterKeys: [...action.payload],
+        selectedFilterKeys: [...action.payload]
       };
       break;
     }
     case ContentSearchActions.loadFilterSubCategoriesSuccess.type: {
       state = {
         ...state,
-        isLoadingFilters: false,
+        isLoadingFilters: false
       };
-      updateFilterWithsubcategories(action.payload.parentFilterId, state.filterCategories, action.payload.filters);
+      updateFilterWithsubcategories(state.filterCategories, action.payload.filters, action.payload.parentFilterId);
       break;
     }
     case ContentSearchActions.loadFilterSubCategoriesFailed.type: {
       state = {
         ...state,
         filterCategories: [...state.filterCategories],
-        isLoadingFilters: false,
+        isLoadingFilters: false
       };
       break;
     }
     case ContentSearchActions.updateFilterLoading.type: {
       state = {
         ...state,
-       filterCategories: [...state.filterCategories],
-       isLoadingFilters: action.payload,
+        filterCategories: [...state.filterCategories],
+        isLoadingFilters: action.payload
       };
       break;
     }
@@ -202,24 +197,22 @@ export function contentSearchReducer(
  * Find and replace a filter in the tree with a copy that includes the loaded subcategories.
  * */
 function updateFilterWithsubcategories(
-  parentFilterId: string,
   allFilters: SearchFilterCategory[],
-  children: SearchFilterCategory[]
+  children: SearchFilterCategory[],
+  parentFilterId: string
 ) {
-  const stack: Array<SearchFilterCategory> = [...allFilters];
-  let currentFilterLevel = allFilters;
-  while (stack.length > 0) {
-    const filter = stack.pop();
-    if (filter.id === parentFilterId) {
-      const filterIndex = currentFilterLevel.indexOf(filter);
-      const newFilter = { ...filter, children: children.map(filter => ({ ...filter, id: Guid.create().toString() })) };
-      currentFilterLevel[filterIndex] = newFilter;
-      return;
-    }
+  const categoryFilters = [...allFilters];
+  const parentFilterIndex = categoryFilters.findIndex(filter => filter.id === parentFilterId);
 
-    if (filter.children) {
-      currentFilterLevel = filter.children;
-      stack.push(...filter.children);
-    }
+  if (parentFilterIndex > -1) {
+    categoryFilters[parentFilterIndex].children = children;
+  } else {
+    const childFilters = [];
+    categoryFilters.forEach(filter => {
+      if (!!filter.children) {
+        childFilters.push(...filter.children);
+      }
+    });
+    updateFilterWithsubcategories(childFilters, children, parentFilterId);
   }
 }

@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+import '@angular/localize/init';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -423,8 +424,8 @@ describe('ElementSelectorShellComponent', () => {
       });
 
       // Should see why is called multiple times
-      // expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
-      expect((component as any).handlerService.toggleWarning).toHaveBeenCalled();
+      expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
+      //expect((component as any).handlerService.toggleWarning).toHaveBeenCalled();
       expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(sendErrorHandlingInfoCalledTimes);
     });
 

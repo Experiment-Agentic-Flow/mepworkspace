@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { AddPartModel } from '../../model/addPart.model';
 import { DomSanitizer } from '@angular/platform-browser';
 import { LogsFacade } from '@hcworkspace/logger';
-import { takeWhile } from 'rxjs/operators';
+import { takeWhile, take } from 'rxjs/operators';
 import {
   SystemViewModel,
   ManufacturerViewModel,
@@ -57,6 +57,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
   }
 
   //need to know the selectedpicklistid even when it's new and we don't have the id yet back from mongo
+  //Called from ngOnInit
   initSystemUpdate() {
     this.adminPicklistService.picklistToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklist => {
       if (picklist) {
@@ -95,7 +96,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
     this.partUniqueModel = { fittingEntryIdVal: this.fittingEntryId, selectedPicklistId: this.selectedPicklist.id };
     this.BDPartUniqueEmit.emit(this.partUniqueModel);
 
-    this.adminPicklistService.partUnique$.pipe(takeWhile(() => this.alive)).subscribe(part => {
+    this.adminPicklistService.partUnique$.pipe(take(1)).subscribe(part => {
       this.resultPartUnique = part;
     });
     if (!this.resultPartUnique) {
@@ -117,7 +118,7 @@ export class SearchItemComponent implements OnInit, OnDestroy {
 
     this.contentDataService
       .getContentData(catalogBody)
-      .pipe(takeWhile(() => this.alive))
+      .pipe(take(1))
       .subscribe(results => {
         this.searchResults = results as SearchResultsViewModel[];
       });

@@ -1,51 +1,73 @@
 import { Injectable } from '@angular/core';
-import { Effect, Actions, ofType } from '@ngrx/effects';
+import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, combineLatest, switchMap } from 'rxjs/operators';
-import { AuthActionTypes, AuthFacade, CustomerActionTypes, LicenseActionTypes, LicenseFacade, SendGainsightInfo } from '@hcworkspace/persist';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import {
+  AuthActionTypes,
+  AuthFacade,
+  CustomerActionTypes,
+  LicenseActionTypes,
+  LicenseFacade,
+  SendGainsightInfo,
+  CustomerSelected,
+  NewCustomerSelection,
+  CustomerClaimAdded,
+  CheckoutLicense,
+  GetSession,
+  RequestInitialFeatureFlags,
+  LoadFeatureFlagsByGroup,
+  RequestTrial
+} from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/takeoff';
+import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
-import { AppSettingsActionTypes } from '@hcworkspace/application-settings';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
+import {
+  AppSettingsActionTypes,
+  LoadCompanySettings,
+  CompanySettingsLoaded,
+  ClearCompanySettings,
+  CompanySettingsSaved
+} from '@hcworkspace/application-settings';
 
 @Injectable()
 export class OrchestrationEffects {
-  constructor(private actions$: Actions, private router: Router,
+  constructor(
+    private actions$: Actions,
+    private router: Router,
     private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
-    private licenseFacade: LicenseFacade) { }
+    private licenseFacade: LicenseFacade
+  ) {}
 
-
-    @Effect()
-    navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
-      ofType(EstimatesActionTypes.EstimateSelected),
-      switchMap(() => {
-        return of(new CollapseTicksheetPanel(false));
-      }),
-      tap(() => {
-        this.router.navigate(['drawings'], { state: { waitForResolver: true } });
-      })
-    );
-
+  @Effect()
+  navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
+    ofType(EstimatesActionTypes.EstimateSelected),
+    switchMap(() => {
+      return of(new CollapseTicksheetPanel(false));
+    }),
+    tap(() => {
+      this.router.navigate(['drawings'], { state: { waitForResolver: true } });
+    })
+  );
 
   @Effect({ dispatch: false })
   navigateToEstimateSetup$ = this.actions$.pipe(
-
-    filter((action) => action.type === EstimatesActionTypes.EstimateCreated ||
-    action.type === EstimatesActionTypes.EstimateDuplicated),
+    filter(
+      action =>
+        action.type === EstimatesActionTypes.EstimateCreated || action.type === EstimatesActionTypes.EstimateDuplicated
+    ),
     switchMapTo(this.licenseFacade.featureScheduleItems$),
-    tap((scheduleItemsFeatureFlag) => {
-      if (scheduleItemsFeatureFlag){
-        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } })
-      }
-      else{
-        this.router.navigate(['drawings'], { state: { waitForResolver: false } })
+    tap(scheduleItemsFeatureFlag => {
+      if (scheduleItemsFeatureFlag) {
+        this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } });
+      } else {
+        this.router.navigate(['drawings'], { state: { waitForResolver: false } });
       }
     })
   );
@@ -53,16 +75,9 @@ export class OrchestrationEffects {
   @Effect()
   customSizeAdded$ = this.actions$.pipe(
     ofType(PicklistsActionTypes.CustomSizeAdded),
-    map((action:CustomSizeAdded) =>{
-      return new TakeoffSetCustomSize(action.sizeId)}
-    )
-  );
-
-
-  @Effect({ dispatch: false })
-  navigateToEstimates$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerSelected),
-    tap(() => this.router.navigate(['estimates'], { state: { from: 'customers' } }))
+    map((action: CustomSizeAdded) => {
+      return new TakeoffSetCustomSize(action.sizeId);
+    })
   );
 
   @Effect({ dispatch: false })
@@ -76,60 +91,127 @@ export class OrchestrationEffects {
   );
 
   @Effect({ dispatch: false })
-  licenseLoadError$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.LicenseLoadError),
-    tap(() => this.router.navigate(['login']))
+  userAccessError$ = this.actions$.pipe(
+    ofType(
+      LicenseActionTypes.LicenseLoadError,
+      LicenseActionTypes.FeatureFlagError,
+      CustomerActionTypes.CustomerLoadError,
+      CustomerActionTypes.CustomerSelectedError,
+      AppSettingsActionTypes.ApplicationSettingsError
+    ),
+    tap(() => this.router.navigate(['apiError']))
   );
-
-  @Effect({ dispatch: false })
-  customerLoadError$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerLoadError),
-    tap(() => this.router.navigate(['licenseError']))
-  )
-
-  @Effect({ dispatch: false })
-  customerSelectError$ = this.actions$.pipe(
-    ofType(CustomerActionTypes.CustomerSelectedError),
-    tap(() => this.router.navigate(['licenseError']))
-  )
-
-  @Effect({ dispatch: false })
-  trialRequestSucess$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.TrialRequestSuccess),
-    tap(() => this.router.navigate(['estimates']))
-  )
 
   @Effect({ dispatch: false })
   createTrialError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
-      this.router.navigate(['licenseError']),
-      window.open(environment.trimbleEcom, '_blank');
+      this.router.navigate(['licenseError']), window.open(environment.trimbleEcom, '_blank');
     })
-  )
+  );
 
   @Effect({ dispatch: false })
   apiError$ = this.actions$.pipe(
-    ofType(CloseoutActionTypes.ApiErrorCloseout,EstimatesActionTypes.ApiErrorEstimates,TakeoffActionTypes.ApiErrorTakeoff),
-    combineLatest(this.authFacade.isAuthenticated$),
-    filter(([action, authed]) => authed == true),
-    tap(([errorString, auth] : [any, boolean]) => {
+    ofType(
+      CloseoutActionTypes.ApiErrorCloseout,
+      EstimatesActionTypes.ApiErrorEstimates,
+      TakeoffActionTypes.ApiErrorTakeoff
+    ),
+    withLatestFrom(this.authFacade.isAuthenticated$),
+    filter(([action, authed]) => authed === true),
+    tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
     })
-  )
-
+  );
 
   @Effect()
   priceUpdateApplied$ = this.actions$.pipe(
     ofType(SummaryActionTypes.ApplyPricingUpdateSuccess),
-    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload)))
+    map((action: ApplyPricingUpdateSuccess) => new LoadEstimate(action.payload))
+  );
+
+  @Effect({ dispatch: false })
+  sameCustomerSelection$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.SameCustomerSelection),
+    tap(() => this.router.navigate(['estimates']))
+  );
 
   @Effect()
-  sendGainsightInfo$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.ReadyForGainsightCall),
-    map(() => new SendGainsightInfo()))
+  customerSelection$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.NewCustomerSelection),
+    map((action: NewCustomerSelection) => new CustomerSelected(action.payload))
+  );
 
-   navigateApiError(errorString: any) {
+  @Effect()
+  requestTrial$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.NoCustomerAvailable),
+    map(() => new RequestTrial())
+  );
+
+  @Effect({ dispatch: false })
+  trialRequestSuccess$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.TrialRequestSuccess),
+    tap(() => this.router.navigate(['customers']))
+  );
+
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.CustomerClaimAdded),
+    map((action: CustomerClaimAdded) => new CheckoutLicense(action.payload))
+  );
+
+  @Effect()
+  clearCompanySettings$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.LicenseCheckedOut),
+    map(() => new ClearCompanySettings())
+  );
+
+  @Effect()
+  checkSessionAcquired$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.ClearCompanySettings),
+    map(() => new GetSession())
+  );
+
+  @Effect()
+  fetchFlags$ = this.actions$.pipe(
+    ofType(AuthActionTypes.SessionAcquired),
+    map(() => new RequestInitialFeatureFlags())
+  );
+
+  @Effect()
+  loadAppSettings$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+    map(() => new LoadCompanySettings())
+  );
+
+  @Effect({ dispatch: false })
+  selectRegion$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SelectRegionForCompanySettings),
+    tap(() => this.router.navigate(['region']))
+  );
+
+  @Effect()
+  fetchFlagsByRegion$ = this.actions$.pipe(
+    ofType<CompanySettingsLoaded | CompanySettingsSaved>(
+      AppSettingsActionTypes.CompanySettingsLoaded,
+      AppSettingsActionTypes.CompanySettingsSaved
+    ),
+    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimate$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    tap(() => this.router.navigate(['estimates']))
+  );
+
+  loadContacts$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SummaryActionTypes.LoadContacts),
+      map(() => ContactsLoadContactsAction())
+  ));
+
+  navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
   }

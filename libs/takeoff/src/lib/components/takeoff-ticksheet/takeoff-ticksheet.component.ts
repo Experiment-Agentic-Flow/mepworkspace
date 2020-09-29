@@ -36,11 +36,15 @@ import {
   Discriminator
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '../../application-services/state.service';
-import { TakeoffFacade } from '../../+state/takeoff.facade';
+import {
+  StateService,
+  TakeoffFacade,
+  CreateCustomItemService,
+  CustomMultiSizeDataViewModel,
+  CreateJobItemMultiSizeViewModel
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CreateCustomItemService } from '../../services/create-custom-item.service';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import {
   PicklistsFacade,
@@ -50,12 +54,10 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
-import { CustomMultiSizeDataViewModel } from '../../models/custom-size-data-view.model';
-import { CreateJobItemMultiSizeViewModel } from '../../models/create-job-item-view.model';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
-  styleUrls: ['./takeoff-ticksheet.component.scss', './content-search.scss'],
+  styleUrls: ['./takeoff-ticksheet.component.scss'],
   providers: [TranslocoDecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -72,6 +74,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   @Input() showScaleInstructions: boolean;
   @Input() selectedEstimateId: string;
   @Input() currency$: Observable<string>;
+
   @Output() takeoffTicksheetCanvasEvent = new EventEmitter<CanvasCommandRequest>();
   @Output() takeoffTicksheetDataEvent = new EventEmitter();
   @Output() scaleChangedEvent = new EventEmitter<Scale>();
@@ -128,12 +131,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //ref: https://www.w3schools.com/jsref/tryit.asp?filename=tryjsref_date_obj
   sortDate = new Date(1970, 5, 1, 0, 0, 0, 0);
   sortOrder = 'desc';
-  @ViewChild('ticksheetGridView', { static: false }) tickSheetDataGrid;
+  @ViewChild('ticksheetGridView') tickSheetDataGrid;
   @ViewChild('tbQuantity', { static: true }) tbQuantity; // Should be static false, wrapped in transloco div.
   @ViewChild('sizesSelectBox', { static: true }) sizesSelectBox;
 
   isManageDrawingsAllowed$: Observable<boolean>;
   isStartTakeoffAllowed$: Observable<boolean>;
+  showCountLengthColumn$: Observable<boolean>;
   takeoffSaving$ = this.takeoffFacade.takeoffSaving$;
   takeoffLoaded$ = this.takeoffFacade.loaded$;
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
@@ -178,7 +182,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   estimateId: string;
   isEUContent = false;
   isCHLicense = false;
-  isContentSearchFeatureEnabled = false;
+  private showNewContentSearchDialog = false;
 
   constructor(
     private estimatesFacade: EstimatesFacade,
@@ -336,11 +340,19 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         takeWhile(() => this.alive),
         map(flags => flags && flags.TruEst_ContentSearch)
       )
-      .subscribe(isFeatureEnabled => {
-        this.isContentSearchFeatureEnabled = isFeatureEnabled;
+      .subscribe(showNewSearch => {
+        this.showNewContentSearchDialog = showNewSearch;
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
+    this.showCountLengthColumn$ = combineLatest([
+      this.drawingsFacade.allDrawings$,
+      this.ticksheetStateService.isCountLengthEnabled$
+    ]).pipe(
+      map(([allDrawings, isCountLengthEnabled]) => {
+        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
+      })
+    );
   }
 
   bindHotkeys() {
@@ -435,7 +447,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
 
-    if (this.isContentSearchFeatureEnabled) {
+    if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
       this.isContentSearchVisible = true;
     } else {
@@ -452,7 +464,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
               searchWords: itemName,
               unitsOriginID: null,
               manufacturerID: null,
-              industry: selectedEstimate.industry
             };
             this.contentDataFacade.loadAll(catalogBody);
           } else {
@@ -1249,7 +1260,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       catalogueNumber: null,
       pricePerUnit: null
     };
-
     if (event.fittingEntryId) {
       options.type = event.type;
       options.fittingEntryId = options.itemId = event.fittingEntryId;
@@ -1340,6 +1350,14 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.takeoffFacade.updateRun(options, null, this.isEUContent);
   }
 
+  addNewTakeoffDrawTypeChanged(event) {
+    const options: AuditTrailRecord = {
+      type: event
+    };
+
+    this.takeoffFacade.updateRun(options, null, this.isEUContent);
+  }
+
   cancelNewTakeoff() {
     this.takeoffFacade.runCancelled();
   }
@@ -1379,11 +1397,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.region === Discriminator.US || this.region === Discriminator.CA) {
       if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (fitting.type === "count") {
-          return "E"; // each
-        }
-        else {
-          return "Ft"; // feet
+        if (fitting.type === 'count') {
+          return 'E'; // each
+        } else {
+          return 'Ft'; // feet
         }
       }
       // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
@@ -1391,7 +1408,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return fitting.shortDescription;
       }
     }
-  };
+  }
 
   @HostListener('window:mouseup', ['$event'])
   mouseUp(event) {

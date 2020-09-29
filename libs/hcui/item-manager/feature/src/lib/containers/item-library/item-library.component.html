@@ -1,21 +1,34 @@
-<itemmanager-content-pane *ngIf="folders.length > 0 || itemLists.length > 0" [folders]="folders" [itemLists]="itemLists"
-  (onClickElement)="setActiveElement($event)" [activeElement]="activeElement"
-  (setHasNewElement)="setHasNewElement($event)" [hasNewElement]="hasNewElement">
-</itemmanager-content-pane>
+<div id="itemLibraryContainer" [mepBusy]="!isLoadingDone" mepBusySize="large" mepBusyPosition="centre">
+  <mep-itemmanager-content-pane
+    *ngIf="isLoadingDone && childFolders && childFolders.length > 0; else showNoItems"
+    [folders]="folders"
+    [itemLists]="itemLists"
+    (onClickElement)="setActiveElement($event)"
+    [activeElement]="activeElement"
+    (setHasNewElement)="setHasNewElement($event)"
+    [hasNewElement]="hasNewElement"
+  >
+  </mep-itemmanager-content-pane>
 
-<dx-popup #ItemLibraryModal
-          [width]="392"
-          [height]="192"
-          [showTitle]="false"
-          [dragEnabled]="false"
-          [shading]="true"
-          [closeOnOutsideClick]="true"
-          class="itemManagerDxPopup"
-          [showCloseButton]="true"
-          [visible]="modalParameters"
-          (onHidden)="onModalHidden($event)"
->
-  <div *dxTemplate="let data of 'content'">
-    <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
-  </div>
-</dx-popup>
+  <ng-template #showNoItems>
+    <mep-no-items *ngIf="isLoadingDone"></mep-no-items>
+  </ng-template>
+
+  <dx-popup
+    #ItemLibraryModal
+    [width]="392"
+    [height]="192"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="true"
+    class="itemManagerDxPopup"
+    [showCloseButton]="true"
+    [visible]="modalParameters"
+    (onHidden)="onModalHidden($event)"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <mep-item-manager-modal [data]="modalParameters"></mep-item-manager-modal>
+    </div>
+  </dx-popup>
+</div>

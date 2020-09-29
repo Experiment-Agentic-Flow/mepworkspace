@@ -1,0 +1,87 @@
+@import '../../../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../../../trimbleStyles/colors.scss';
+
+.navigation-breadcrumbs {
+  display: flex;
+  width: 100%;
+}
+
+.breadcrumb {
+  background-color: transparent;
+  padding: 0;
+  margin: 0;
+  border: none;
+  display: flex;
+  white-space: nowrap;
+}
+
+.breadcrumb-active {
+  height: 19px;
+  color: $col_gray_dark_2;
+  font-family: $primary-font;
+  font-weight: 600;
+}
+
+.breadcrumb-inactive {
+  display: flex;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+a {
+  color: $col_gray_dark_2;
+  &:hover {
+    color: $col_gray_dark_2;
+  }
+}
+
+.breadcrumb-separator {
+  margin-top: -1px;
+  padding-left: 2px;
+  padding-right: 2px;
+  font-weight: bold;
+  height: 100%;
+  font-size: 24px;
+  color: $col_gray_5;
+}
+
+.breadcrumb-ellipsis {
+  font-size: 24px;
+  cursor: pointer;
+  display: flex;
+
+  & .breadcrumb-ellipsis-content {
+    margin-top: -10px;
+  }
+}
+
+.breadcrumb-ellipsis-dropdown {
+  display: none;
+  position: absolute;
+  top: 32px;
+  background-color: white;
+  font-size: 14px;
+  font-weight: normal;
+  padding: 8px 0;
+  box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+  z-index: 9;
+}
+
+.breadcrumb-ellipsis-content:hover .breadcrumb-ellipsis-dropdown {
+  display: block;
+}
+
+.breadcrumb-ellipsis-item {
+  white-space: nowrap;
+  padding: 4px 16px;
+}
+
+.breadcrumb-ellipsis-item:hover {
+  background-color: #f3f3f7;
+}
+
+.breadcrumb-ellipsis-item:hover a {
+  text-decoration: underline;
+}

@@ -84,6 +84,7 @@ export class CreateNewItemPopUpPage {
       case 'UK':
         await this.enterFieldValue(CreateNewItemFormFields.Labour, labour);
         break;
+      case 'CH':
       case 'US':
         await this.enterFieldValue(CreateNewItemFormFields.Labor, labour);
         break;

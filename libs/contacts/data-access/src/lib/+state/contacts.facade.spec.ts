@@ -1,20 +1,22 @@
-import { ContactsState, ContactsPartialState } from "./contacts.reducer";
+import { first } from 'rxjs/operators';
+import { ContactsState, ContactsPartialState } from './contacts.reducer';
 
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
-import { TestBed } from "@angular/core/testing";
-import { Store } from "@ngrx/store";
-import { ContactsFacade } from "./contacts.facade";
-import { of } from "rxjs";
-import { contactsQuery } from "./contacts.selectors";
+import { TestBed } from '@angular/core/testing';
+import { Store } from '@ngrx/store';
+import { ContactsFacade } from './contacts.facade';
+import { of } from 'rxjs';
+import { contactsQuery } from './contacts.selectors';
 
 import { EMPTY } from 'rxjs';
-import { Contact } from "../models/contact";
+import { Contact } from '../models/contact';
 import * as ContactsActions from './contacts.actions';
 
-describe("ContactsFacade", () => {
+describe('ContactsFacade', () => {
   const initialState: ContactsState = {
     contacts: [],
-    loadedContactsStatus: false
+    loadedContactsStatus: false,
+    isBusy: false
   };
 
   let store: MockStore<ContactsPartialState>;
@@ -29,37 +31,38 @@ describe("ContactsFacade", () => {
         })
       ]
     });
-    store = TestBed.get(Store);
+    store = TestBed.inject(Store) as MockStore<ContactsPartialState>;
   });
 
   it('contacts$ should return the contacts loaded', () => {
-    const dummyContacts: Contact[] =
-      [
-        { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null },
-        { "id": "5000", "firstName": "Dummy", "lastName": "Dummy", "email": "dummy.dummy@dummy.dummy", "company": "CovrigiSRL" }
-      ];
+    const dummyContacts: Contact[] = [
+      { id: '2000', firstName: 'Errata', lastName: 'Impex', email: 'errataImpex@ei.ro', company: null },
+      { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
+    ];
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contactsQuery.getContacts) {
-        return of(dummyContacts)
+        return of(dummyContacts);
       }
       return EMPTY;
     });
     const facade = new ContactsFacade(store);
     let contacts = [];
-    facade.contacts$.subscribe(receivedContacts => contacts = receivedContacts);
+    facade.contacts$.subscribe(receivedContacts => (contacts = receivedContacts));
     expect(contacts).toEqual(dummyContacts);
   });
 
   it('loadedContacts$ should return true if contacts are loaded', () => {
     spyOn(store, 'select').and.callFake(selector => {
       if (selector === contactsQuery.getLoadedContactsStatus) {
-        return (of(true));
+        return of(true);
       }
       return EMPTY;
     });
     const facade = new ContactsFacade(store);
     let loadedContactsStatus;
-    facade.loadedContactsStatus$.subscribe(receivedLoadedContactsStatus => loadedContactsStatus = receivedLoadedContactsStatus);
+    facade.loadedContactsStatus$.subscribe(
+      receivedLoadedContactsStatus => (loadedContactsStatus = receivedLoadedContactsStatus)
+    );
     expect(loadedContactsStatus).toEqual(true);
   });
 
@@ -74,14 +77,44 @@ describe("ContactsFacade", () => {
     expect(action).toEqual(ContactsActions.loadContacts());
   });
 
-  it('createContact() should dispatch create contact action', () => {
+  it('saveContact() should dispatch save contact action', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const facade = new ContactsFacade(store);
-    const contact: Contact = { id: '1cd2d', firstName: 'Kon', lastName: 'Lay', email: 'kon.lay@dcu.com', company: 'Amazon' };
+    const contact: Contact = {
+      id: '1cd2d',
+      firstName: 'Kon',
+      lastName: 'Lay',
+      email: 'kon.lay@dcu.com',
+      company: 'Amazon'
+    };
 
-    facade.createContact(contact);
+    facade.saveContact(contact);
     const action = dispatchSpy.calls.first().args[0];
 
-    expect(action).toEqual(ContactsActions.createContact({ payload: contact }));
+    expect(action).toEqual(ContactsActions.saveContact({ payload: contact }));
+  });
+
+  it('deleteContact() shoud dispatch a delete contact action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new ContactsFacade(store);
+    const contactId = 'id';
+
+    facade.deleteContact(contactId);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(ContactsActions.deleteContact({ payload: contactId }));
+  });
+
+  it('isBusy$ should return true if status is set on true', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === contactsQuery.getStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new ContactsFacade(store);
+    let isBusy;
+    facade.isBusy$.subscribe(receivedStatus => (isBusy = receivedStatus));
+    expect(isBusy).toEqual(true);
   });
 });

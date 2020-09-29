@@ -1,3 +1,5 @@
+import {ToastService} from '@hcworkspace/utils-common';
+import {ItemManagerFacade} from './item-manager.facade';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from '../services/item-manager.service';
 import { Injectable } from '@angular/core';
@@ -6,7 +8,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import {map, catchError, concatMap, withLatestFrom, tap, switchMap} from 'rxjs/operators';
+import { map, catchError, concatMap, withLatestFrom, switchMap} from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -16,7 +18,10 @@ export class ItemManagerEffects {
       private dataPersistence: DataPersistence<ItemManagerPartialState>,
       private translocoService: TranslocoService,
       private itemManagerService: ItemManagerService,
-      private regionService: MepFeatureApi) {}
+      private itemManagerFacade: ItemManagerFacade,
+      private regionService: MepFeatureApi,
+      private toastService: ToastService
+  ) {}
 
   loadFolder$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.loadFolder.type),
@@ -66,6 +71,23 @@ export class ItemManagerEffects {
         })
       );
     })
+  ));
+
+  deleteFolder$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteFolder),
+    withLatestFrom(this.itemManagerFacade.selectedItemId$, this.itemManagerFacade.isSelectedItemList$),
+    concatMap(([_, selectedId, isList]) => {
+      return this.itemManagerService.deleteFolder(selectedId).pipe(
+        map( _ => ItemManagerActions.deleteFolderSuccess(selectedId)),
+        catchError(_ => {
+          const errMessageKey = isList
+              ? 'itemManager.deleteItemListDialog.deleteItemListErrorMessage'
+              : 'itemManager.deleteFolderDialog.deleteFolderErrorMessage';
+          this.toastService.error(this.translocoService.translate(errMessageKey));
+          return of(ItemManagerActions.deleteFolderError(this.translocoService.translateObject(errMessageKey)));
+        }))
+      }
+    )
   ));
 
   loadItemList$ = createEffect(() => this.actions$.pipe(

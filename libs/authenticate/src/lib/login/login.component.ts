@@ -31,7 +31,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       authData = as;
     });  
 
-    const authToken = authData.accessToken;
+    const authToken = authData.token.accessToken;
     this.credentialService.isSessionValid(authToken).pipe(takeWhile(() => this.alive)).subscribe(sessionToken => {
       if (sessionToken != null) {
         this.store.dispatch(new SetToken(sessionToken));

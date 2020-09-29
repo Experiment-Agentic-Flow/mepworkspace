@@ -20,7 +20,7 @@ import { SocketsConfig } from './config/sockets.config';
   exports:[SocketComponent, ConnectedStatusComponent]
 })
 export class SocketsModule {
-  static forRoot(config: SocketsConfig): ModuleWithProviders {
+  static forRoot(config: SocketsConfig): ModuleWithProviders<SocketsModule> {
     return {
       ngModule: SocketsModule,
       providers: [{ provide: SocketsConfig, useValue: config }]

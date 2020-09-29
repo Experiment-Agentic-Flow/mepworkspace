@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -9,12 +9,13 @@ import { ContentSearchConfigurationService } from '../../services/content-search
 @Component({
   selector: 'mep-content-search',
   templateUrl: './content-search.component.html',
-  styleUrls: ['./content-search.component.scss'],
+  styleUrls: ['./content-search.component.scss']
 })
 export class ContentSearchComponent implements OnInit, OnDestroy {
   contentSearchOptions: ContentSearchOptions;
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
+  showBreadcrumb$: Observable<boolean>;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -26,6 +27,11 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
 
     this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$.pipe(
       map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
+    );
+
+    this.showBreadcrumb$ = contentSearchFacade.selectedFilterCategories$.pipe(
+      withLatestFrom(this.showFilterPanel$),
+      map(([selectedFilters, showFilterPanel]) => selectedFilters && selectedFilters.length > 0 && showFilterPanel)
     );
   }
 
@@ -41,7 +47,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     this.contentSearchFacade.cancelSearch();
   }
 
-  onActionClicked = (e: { actionKey: string, data: any; }) => {
+  onActionClicked = (e: { actionKey: string; data: any }) => {
     this.eventPublisherService.publishEvent(e.actionKey, e.data);
-  }
+  };
 }

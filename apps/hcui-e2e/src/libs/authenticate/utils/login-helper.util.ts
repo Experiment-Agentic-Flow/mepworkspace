@@ -32,8 +32,8 @@ async function loginHoneyComb() {
 
 export async function login() {
     await loginHoneyComb();
-    await acceptEula();
     await selectCustomer();
+    await acceptEula();
     await browserWaitUntilUrlIs(EstimatesPage.pageUrl, 60000);
 }
 
@@ -49,7 +49,7 @@ export async function loginWithoutRegion(customerName: string,secondCustFlag:boo
 export async function acceptEula(): Promise<void> {
     const termsOfServicePage = new TermsOfServicePage();
 
-    if (await browserWaitUntilUrlIs(TermsOfServicePage.pageUrl, 5000).catch(() => false)) {
+    if (await browserWaitUntilUrlIs(TermsOfServicePage.pageUrl, 10000).catch(() => false)) {
         await termsOfServicePage.clickAcceptButton();
     }
 }

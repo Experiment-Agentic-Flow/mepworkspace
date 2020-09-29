@@ -1,4 +1,4 @@
-<div [mepBusy]="isSubmitted"  mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
+<div [mepBusy]="(isBusy$ | async)" mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
   <div class="row">
     <div class="d-flex justify-content-left col">
       <a id="backToContacts" class="btn btn-link" (click)="onCancel()">
@@ -6,7 +6,7 @@
       </a>
     </div>
     <div class="d-flex justify-content-center col">
-      <h1 id="contactsPageTitle">{{ t('createNewContact') }}</h1>
+      <h1 id="contactsPageTitle" #contactsPageTitle ></h1>
     </div>
     <div class="col"></div>
   </div>
@@ -16,6 +16,7 @@
         <h4 id="contactDetailsGroupTitle">{{ t('details') }}</h4>
         <form [formGroup]="contactForm" id="contactForm" (ngSubmit)="onSubmit()">
           <div class="d-flex">
+            <input type="hidden" name="id" formControlName="id" />
             <div class="form-group">
               <label>{{ t('firstName') }}</label>
               <input
@@ -43,24 +44,28 @@
             <label>{{ t('company') }}</label>
             <input class="contact-form-input form-control" name="company" formControlName="company" />
           </div>
-
-          <div id="contactFormButtons" class="d-flex justify-content-end">
-            <button
-              class="btn btn-secondary  contact-form-button"
-              type="button"
-              id="cancelContactButton"
-              (click)="onCancel()"
-            >
-              {{ t('cancel') }}
-            </button>
-            <button
-              class="btn btn-primary contact-form-button"
-              type="submit"
-              id="okContactButton"
-              [disabled]="!contactForm.valid"
-            >
-              {{ t('create') }}
-            </button>
+          <div class="flex-even-spacing">
+            <div id="contactFormTextDanger" class="left">
+              <a *ngIf="contactForm.get('id').value" (click)="deleteContact()" id="deleteAnchor"> {{t('delete')}} </a>
+            </div>
+            <div class="right">
+              <button
+                class="btn btn-secondary contact-form-button"
+                type="button"
+                id="cancelContactButton"
+                (click)="onCancel()"
+              >
+                {{ t('cancel') }}
+              </button>
+              <button
+                class="btn btn-primary contact-form-button"
+                type="submit"
+                id="okContactButton"
+                #okContactButton
+                [disabled]="!contactForm.valid"
+              >
+              </button>
+            </div>
           </div>
         </form>
       </div>
