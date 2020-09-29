@@ -645,6 +645,7 @@
     "addNewFolder": "Ajouter un nouveau dossier",
     "addNewItemList": "Ajouter une nouvelle liste d'articles",
     "addNewTakeoffList": "Ajouter une nouvelle liste de saisie",
+    "createItem": "Créer un article",
     "editFolder": "Modifier le dossier",
     "editItemList": "Modifier la liste d'articles",
     "editTakeoffList": "Modifier la liste de saisie",
@@ -788,7 +789,7 @@
     "noContactsFound":"Aucun contact trouvé",
     "failedDeleteContact": "[Failed to delete the contact]",
     "failedSaveContact": "[Failed to save the contact]",
-    "failedLoadContacts": "[Failed to load contacts]"                            
+    "failedLoadContacts": "[Failed to load contacts]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",

@@ -33,6 +33,8 @@ export class ItemManagerComponent implements OnInit {
   itemFilters: string[] = [];
   selectedFilter: string;
   header : string;
+  sidePanelOpen = false;
+
   _navDataItems: NavigationElement[] = [
     {
       path: '/itemmanager',
@@ -137,7 +139,12 @@ export class ItemManagerComponent implements OnInit {
   }
 
   createCustomItem() {
-    this.itemManagerFacade.openCreateCustomItemModal();
+    if (!this.sidePanelOpen) {
+      this.itemManagerFacade.openCreateCustomItemModal();
+    } else {
+      this.itemManagerFacade.closeCreateCustomItemModal();
+    }
+    this.sidePanelOpen = !this.sidePanelOpen;
   }
 
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])
