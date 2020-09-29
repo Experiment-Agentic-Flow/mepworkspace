@@ -20,14 +20,14 @@ import {
   EstimateViewModel,
   LaborUnits,
   MeasurementSystem,
-  ContentLanguages
+  ContentLanguages,
+  StateService
 } from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 import { By } from '@angular/platform-browser';
-import { StateService } from '../../application-services/state.service';
 
 describe('NewestimateComponent', () => {
   beforeEach(async(() => {

@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -21,7 +21,6 @@ import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/dat
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
-import { StateService } from '../../application-services/state.service';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
