@@ -1,18 +1,11 @@
+import {Directive, Input} from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import {TranslocoService} from '@ngneat/transloco';
-import {of} from 'rxjs';
-
 import { SliderPanelComponent } from './slider-panel.component';
 
-const translocoServiceStub: TranslocoService = <any>{
-  translate() { },
-  config: {
-    availableLangs: ['en-GB', 'en-US'],
-    defaultLang: 'en-US',
-    reRenderOnLangChange: false
-  },
-  langChanges$: of()
-};
+@Directive({ selector: '[cdkTrapFocus]' })
+class CdkTrapFocusStubDirective {
+  @Input() cdkTrapFocus;
+}
 
 describe('SliderPanelComponent', () => {
   let component: SliderPanelComponent;
@@ -20,10 +13,7 @@ describe('SliderPanelComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SliderPanelComponent ],
-      providers:[
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-      ]
+      declarations: [ SliderPanelComponent, CdkTrapFocusStubDirective ],
     })
     .compileComponents();
   }));
