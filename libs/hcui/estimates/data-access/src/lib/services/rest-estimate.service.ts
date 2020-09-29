@@ -2,9 +2,7 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map, take, switchMap } from 'rxjs/operators';
-import { LogsFacade } from '@hcworkspace/logger';
-// Avoid circular dep from persist LicenseFacade
-import { LicenseFacade } from '../../../../../../persist/src/lib/+state/license/license.facade';
+import { StateService } from '../application-services/state.service';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
@@ -13,10 +11,11 @@ import { EstimatesConfig } from '../config/estimatesConfig';
   providedIn: 'root'
 })
 export class RestEstimateService {
-
-  constructor(@Inject(EstimatesConfig) private env: EstimatesConfig, private httpClient: HttpClient,
-    private logsFacade: LogsFacade, private licenseFacade: LicenseFacade) {
-  }
+  constructor(
+    @Inject(EstimatesConfig) private env: EstimatesConfig,
+    private httpClient: HttpClient,
+    private stateService: StateService
+  ) {}
 
   getEstimates(): Observable<Estimate[]> {
     return this.httpClient.get<Estimate[]>(this.env.estimateURI + '/list');
@@ -27,9 +26,11 @@ export class RestEstimateService {
   }
 
   getFirstDrawingForEstimate(estimateId: string) {
-    return this.httpClient.get<[{ estimateId: string, thumbnailPath: string, rotation: number }]>(`${this.env.drawingsURI}/drawing/list/${estimateId}/1`).pipe(
-      map(drawings => drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })
-    );
+    return this.httpClient
+      .get<[{ estimateId: string; thumbnailPath: string; rotation: number }]>(
+        `${this.env.drawingsURI}/drawing/list/${estimateId}/1`
+      )
+      .pipe(map(drawings => (drawings.length > 0 ? drawings[0] : { estimateId, thumbnailPath: null, rotation: null })));
   }
 
   getThumbNails(payload: string[]): Observable<DrawingView[]> {
@@ -37,7 +38,7 @@ export class RestEstimateService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.licenseFacade.featureScheduleItems$.pipe(
+    return this.stateService.featureScheduleItems$.pipe(
       take(1),
       switchMap(featureScheduleItems => {
         const url = this.env.estimateURI + '?copyJobItems=' + !featureScheduleItems;
@@ -63,11 +64,12 @@ export class RestEstimateService {
   }
 
   saveConfigureMaterialsandItemsSeed() {
-    return this.httpClient.get(this.env.systemURI + '/setupTenantSystems').pipe(
+    return this.httpClient
+      .get(this.env.systemURI + '/setupTenantSystems')
+      .pipe
       //catchError(this.handleError('saveConfigureMaterialsandItemsSeed', null))
-    );
+      ();
   }
-
 
   transferEstimateToContractManagement(estimateId: string): Observable<boolean> {
     return this.httpClient.post<boolean>(this.env.contractManagementURI + '/honeycomb/estimates/' + estimateId, null);
