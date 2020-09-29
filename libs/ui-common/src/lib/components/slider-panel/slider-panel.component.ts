@@ -1,13 +1,12 @@
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   ContentChild,
   EventEmitter,
   Input,
   OnInit,
-  Output, Renderer2,
-  TemplateRef, ViewChild
+  Output,
+  TemplateRef,
 } from '@angular/core';
 
 import { TranslocoService } from '@ngneat/transloco';
@@ -56,6 +55,6 @@ export class SliderPanelComponent implements OnInit {
     this.close.emit(true);
   }
 
-  constructor(private translocoService: TranslocoService) {
+  constructor() {
   }
 }
