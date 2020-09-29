@@ -8,7 +8,7 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
-import { SortingCriteria } from 'libs/teklamep/shared/single-option-list/src/lib/single-option-list/single-option-list.component';
+import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
