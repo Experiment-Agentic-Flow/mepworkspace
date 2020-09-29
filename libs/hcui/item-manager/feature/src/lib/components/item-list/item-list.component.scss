@@ -17,23 +17,19 @@
   white-space: pre-wrap !important;
 }
 
-#item-list {
+#itemListGrid {
   height: 100%;
 }
 
-.dropdown-cell i {
+.item-list-dropdown-cell i {
   margin-left: auto;
   font-size: 24px;
-  margin-top: 8px;
+  margin-top: 4px;
   margin-right: -3px;
 }
 
-:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
-  background-color: $col_white;
-  & div.dx-template-wrapper {
-    background-color: $col_white;
-    display: flex;
-  }
+:host ::ng-deep #itemListGrid .item-list-dropdown-cell {
+  display: flex;
 }
 
 :host ::ng-deep .dx-datagrid-rowsview .dx-row {
@@ -42,4 +38,97 @@
 
 :host ::ng-deep .dx-datagrid div.dx-datagrid-headers {
   border-top: none;
+}
+
+// Override selected row/cell styles similar to summary priced items grid
+:host ::ng-deep #itemListGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused) {
+  & > tr > td {
+    background-color: $col_blue_pale;
+  }
+  & > td {
+    background-color: $col_blue_pale;
+  }
+  & > tr > td.editable-cell {
+    background-color: $col_blue_pale;
+    & div.dx-template-wrapper {
+      background-color: $col_blue_pale;
+    }
+  }
+  & > td.editable-cell {
+    background-color: $col_blue_pale;
+    & div.dx-template-wrapper {
+      background-color: $col_blue_pale;
+    }
+  }
+  & > tr > td.item-list-selection-cell {
+    background-color: $col_gray_half;
+  }
+  & > td.item-list-selection-cell {
+    background-color: $col_gray_half;
+  }
+}
+:host ::ng-deep #itemListGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
+  & > tr > td {
+    background-color: $col_yellow_pale_darkened;
+  }
+  & > td {
+    background-color: $col_yellow_pale_darkened;
+  }
+  & > tr > td.editable-cell {
+    background-color: $col_blue_pale;
+    & div.dx-template-wrapper {
+      background-color: $col_blue_pale;
+    }
+  }
+  & > td.editable-cell {
+    background-color: $col_blue_pale;
+    & div.dx-template-wrapper {
+      background-color: $col_blue_pale;
+    }
+  }
+  & > tr > td.item-list-selection-cell {
+    background-color: $col_gray_half;
+  }
+  & > td.item-list-selection-cell {
+    background-color: $col_gray_half;
+  }
+}
+
+:host ::ng-deep #itemListGrid td.item-list-selection-cell {
+  background-color: $col_gray_half;
+  height: 32px;
+  &:hover {
+    cursor: pointer;
+    background-color: $col_gray_half;
+  }
+}
+
+.item-list-header-cell,
+.item-list-header-cell-right {
+  width: 100%;
+  color: $col_gray_8;
+  white-space: nowrap;
+  line-height: 18px;
+}
+
+:host ::ng-deep #itemListGrid tr.dx-header-row td div.dx-datagrid-text-content {
+  height: 24px;
+  & div {
+    font-weight: 400;
+    &.item-list-header-cell-right {
+      text-align: right;
+    }
+  }
+}
+
+:host ::ng-deep #itemListGrid tr.dx-header-row td {
+  height: 24px;
+}
+
+:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  height: 32px;
+  & div.dx-template-wrapper {
+    height: 32px;
+    line-height: 32px;
+  }
 }

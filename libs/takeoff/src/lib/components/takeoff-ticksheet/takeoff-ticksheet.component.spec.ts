@@ -3,8 +3,8 @@ import { TakeoffTicksheetComponent } from './takeoff-ticksheet.component';
 import { LogsFacade } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { ContentDataService, ContentDataFacade, SearchItemComponent } from '@hcworkspace/content-data';
+import { EstimatesFacade, Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { ContentDataService, ContentDataFacade, SearchItemComponent, DataFilter } from '@hcworkspace/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, DrawingScaleComponent } from '@hcworkspace/drawings';
@@ -249,7 +249,8 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      isCountLengthEnabled: of(false)
+      isCountLengthEnabled: of(false),
+      hideSystems$: EMPTY
     };
 
     const contentSearchServiceStub: ContentSearchService = <any>{
@@ -1292,6 +1293,51 @@ describe('TakeoffTicksheetComponent', () => {
       expect(spySelectPicklist).toHaveBeenCalled();
     });
 
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is no activeAuditTrail and hideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.hideSystems$ = of(true);
+      subject.enableOST = true;
+      subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
+
+      const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
+        expect(arguments[2]).not.toEqual(null);
+      });
+
+      const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
+      const addSystemSpy = spyOn(subject, 'addNewTakeoffSystemChanged');
+
+      subject.ngOnInit();
+      subject.startNewTakeoff();
+      expect(spyStartRun).toHaveBeenCalled();
+      expect(spyResetPicklist).toHaveBeenCalled();
+      expect(addSystemSpy).toHaveBeenCalledWith(null);
+    });
+
+    it('startNewTakeoff should start a new run with no options and call addNewTakeoffSystemChanged() with null if there is an empty activeAuditTrail and hideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.activeAuditTrail = [];
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.hideSystems$ = of(true);
+      subject.enableOST = true;
+      subject.activeDrawing = { id: 'myDrawing', name: 'myDrawingName', estimateId: 'estimateId' };
+
+      const spyStartRun = spyOn(subject.takeoffFacade, 'startRun').and.callFake(function() {
+        expect(arguments[2]).not.toEqual(null);
+      });
+
+      const spyResetPicklist = spyOn(subject.picklistFacade, 'resetSelectedPicklist');
+      const addSystemSpy = spyOn(subject, 'addNewTakeoffSystemChanged');
+
+      subject.ngOnInit();
+      subject.startNewTakeoff();
+      expect(spyStartRun).toHaveBeenCalled();
+      expect(spyResetPicklist).toHaveBeenCalled();
+      expect(addSystemSpy).toHaveBeenCalledWith(null);
+    });
+
     it('should update the newTakeoff object if the addNewTakeoffSystemChanged is changed to a valid value', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
@@ -1310,6 +1356,28 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       subject.addNewTakeoffSystemChanged('picklistId2|systemId2');
+      expect(spyUpdateRun).toHaveBeenCalled();
+    });
+
+    it('should set the picklist id and system id with estimate id when hideSystems is true', () => {
+      const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.hideSystems$ = of(true);
+      subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+      subject.enableOST = true;
+      subject.activeAuditTrail = null;
+      subject.ngOnInit();
+
+      const spyUpdateRun = spyOn(subject.takeoffFacade, 'updateRun').and.callFake(function() {
+        expect(arguments[0]).not.toEqual(null);
+        expect(arguments[0].systemId).not.toBe(null);
+        expect(arguments[0].systemName).not.toBe(null);
+        expect(arguments[0].systemColor).toBe('#A51D25');
+        expect(arguments[0].picklistId).not.toBe(null);
+        expect(arguments[0].picklistName).not.toBe(null);
+      });
+
+      subject.addNewTakeoffSystemChanged(null);
       expect(spyUpdateRun).toHaveBeenCalled();
     });
 
@@ -1606,10 +1674,10 @@ describe('TakeoffTicksheetComponent', () => {
     const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
     subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
 
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
     subject.ngOnInit();
@@ -2838,11 +2906,45 @@ describe('TakeoffTicksheetComponent', () => {
         );
       });
 
+      it('should not display Takeoff List column when hideSystems is true', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.hideSystems$ = of(true);
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.ngAfterViewInit();
+
+        expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith(
+          'flatId',
+          'visible',
+          false
+        );
+      });
+
+      it('should display Takeoff List column when hideSystems is false', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.hideSystems$ = of(false);
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.ngAfterViewInit();
+
+        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith(
+          'flatId',
+          'visible',
+          false
+        );
+      });
+
       it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2856,6 +2958,26 @@ describe('TakeoffTicksheetComponent', () => {
 
         // Assert
         expect(contentDataService.searchItemProvided).toHaveBeenCalledWith('custom-item-name');
+      });
+
+      it('should pass the industry to the ContentDataFacade when searching straight from takeoff grid', () => {
+        const contentDataFacade = TestBed.inject(ContentDataFacade);
+        spyOn(contentDataFacade, 'loadAll');
+
+        let estimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimates$ = of(<Estimate>{
+          industry: DiscriminatorIndustry.Electrical
+        });
+
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        fixture.componentInstance.searchAndCreateCustomItem( {itemName: 'test', picklistId: 'testId'} );
+
+        expect(contentDataFacade.loadAll).toHaveBeenCalledWith(<DataFilter>{
+          searchWords: 'test',
+          unitsOriginID: null,
+          manufacturerID: null,
+          industry: DiscriminatorIndustry.Electrical
+        });
       });
     });
 

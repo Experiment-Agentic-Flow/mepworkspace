@@ -20,6 +20,7 @@
         valueExpr: 'picklistId',
         placeholder: t('enterName')
       }"
+      [visible]="!(hideSystems$ | async)"
     >
       <dxi-validation-rule type="required" message="{{ t('jobItemRequired') }}"></dxi-validation-rule>
     </dxi-item>

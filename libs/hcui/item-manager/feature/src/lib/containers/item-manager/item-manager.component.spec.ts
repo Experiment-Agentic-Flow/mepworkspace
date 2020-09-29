@@ -39,9 +39,7 @@ describe('ItemManagerComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { },
-      selectedItemFilter$: of({}),
-      selectedItemFilters$: of([]),
+      setSelectedArea() { }
     };
 
     const regionServiceStub = <any>{
@@ -90,166 +88,19 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set navitems to an empty array if the selectedItemFilters length is greater than 0', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of(["test"]);
-
+    it('should set navitems to the _navItems array', () => {
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
+      const navStub = { path: '/itemmanager', name: "test1", area: AreaType.ItemLibrary, childElements: [] };
+      const expected = [ { ...navStub }, {...navStub, name: "test2" } ];
+      component._navDataItems = expected;
       component.header$ = of('');
 
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.navDataItems).toEqual([]);
-    }));
-
-    it('should set itemFilters to the selectedItemFilters emitted from the ItemManagerFacade if selectedItems length is greater than 0', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of(["test"]);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-
-      fixture.detectChanges();
-      tick(10);
+      component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.itemFilters).toEqual(["test"]);
-    }));
-
-    it('should set navitems to the _navItems array if the selectedItemFilters length is 0', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of([]);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-      component._navDataItems = [
-        {
-          path: '/itemmanager',
-          name: "test1",
-          area: AreaType.ItemLibrary,
-          childElements: []
-        },
-        {
-          path: 'takeofflists',
-          name: "test2",
-          area: AreaType.TakeoffLists,
-          childElements: []
-        }
-      ]
-
-
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.navDataItems).toEqual([
-        {
-          path: '/itemmanager',
-          name: "test1",
-          area: AreaType.ItemLibrary,
-          childElements: []
-        },
-        {
-          path: 'takeofflists',
-          name: "test2",
-          area: AreaType.TakeoffLists,
-          childElements: []
-        }
-      ]);
-    }));
-
-    it('should set navitems to the _navItems array if the selectedItemFilters is null', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of(null);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-      component._navDataItems = [
-        {
-          path: '/itemmanager',
-          name: "test1",
-          area: AreaType.ItemLibrary,
-          childElements: []
-        },
-        {
-          path: 'takeofflists',
-          name: "test2",
-          area: AreaType.TakeoffLists,
-          childElements: []
-        }
-      ]
-
-
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.navDataItems).toEqual([
-        {
-          path: '/itemmanager',
-          name: "test1",
-          area: AreaType.ItemLibrary,
-          childElements: []
-        },
-        {
-          path: 'takeofflists',
-          name: "test2",
-          area: AreaType.TakeoffLists,
-          childElements: []
-        }
-      ]);
-    }));
-
-    it('should set itemFilters to the and empty array if selectedItems length is 0', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of([]);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.itemFilters).toEqual([]);
-    }));
-
-    it('should set itemFilters to the and empty array if selectedItems is null', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilters$ = <any>of(null);
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.itemFilters).toEqual([]);
-    }));
-
-    it('should set the selectedFilter to the same as the selectedItemFilter in state', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.selectedItemFilter$ = of("Test slected item");
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-      component.header$ = of('');
-
-      fixture.detectChanges();
-      tick(10);
-      fixture.detectChanges();
-
-      expect(component.selectedFilter).toEqual("Test slected item");
-    }));
+      expect(component.navDataItems).toEqual(expected);
+    });
   });
 
   describe('Add New Button', () => {
@@ -298,6 +149,23 @@ describe('ItemManagerComponent', () => {
 
       const addNewDropDown = fixture.debugElement.nativeElement.querySelector('#itemMgrAddNewDropDown');
       expect(addNewDropDown).toBeNull();
+    }));
+
+    it('should NOT show the nav sidebar when the active area is Item List', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: true, type: AreaType.ItemLists });
+      itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.activeComponent = <any>{ addItem() { } }
+      component.header$ = of('');
+
+      fixture.detectChanges();
+      tick(10);
+      fixture.detectChanges();
+
+      const navSidebar = fixture.debugElement.nativeElement.querySelector('#itemMgrNavSidebar');
+      expect(navSidebar).toBeNull();
     }));
 
     it('should call addItem on the active component when clicked and the active area is Takeoff Lists', fakeAsync(async () => {
@@ -370,6 +238,7 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     }));
+    
   });
 
   describe('onActivate', () => {
@@ -429,21 +298,6 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent.deleteItem).toHaveBeenCalled();
     });
-  });
-
-  describe('setSelectedFilter', () => {
-    it('should call the itemManagerFacade setting the filter to the value passed in from when the add item is clicked and an item type selected', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      itemManagerFacadeStub.setSelectedItemFilter = jasmine.createSpy('setSelectedItemFilter');
-
-
-      const fixture = TestBed.createComponent(ItemManagerComponent);
-      const component = fixture.componentInstance;
-
-      component.setSelectedFilter("Test item type");
-
-      expect(itemManagerFacadeStub.setSelectedItemFilter).toHaveBeenCalledWith("Test item type");
-    }));
   });
 
   describe('mousedown', () => {
