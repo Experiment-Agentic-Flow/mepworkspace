@@ -1,11 +1,11 @@
 import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffPartView, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 
 @Injectable({ providedIn: 'root' })

@@ -342,7 +342,7 @@ describe('DetachedTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.startRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'startRun');
 
@@ -358,7 +358,7 @@ describe('DetachedTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.updateRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'updateRun');
 

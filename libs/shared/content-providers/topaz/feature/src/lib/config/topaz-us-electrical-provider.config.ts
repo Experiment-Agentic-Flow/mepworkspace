@@ -1,15 +1,18 @@
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
-import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
-import { filter, take, tap } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
+
 
 @Injectable({ providedIn: 'root' })
-export class TopazElectricalProviderConfig extends ContentProviderConfig {
-  constructor(searchProvider: TopazSearchProvider, private translocoService: TranslocoService) {
+export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
+
+  constructor(
+    searchProvider: TopazSearchProvider,
+    private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Topaz Electrical';
+    this.providerName = 'Topaz Electrical (US)';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -37,11 +40,11 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
   private getGridColumns() {
     return <any>[
       {
-        dataField: 'catalogueNumber',
+        dataField: 'usCatalogueNumber',
         caption: this.translocoService.translate('topazProvider.catalogueNumber')
       },
       {
-        dataField: 'description',
+        dataField: 'longDescription',
         caption: this.translocoService.translate('topazProvider.description')
       },
       {
@@ -49,24 +52,25 @@ export class TopazElectricalProviderConfig extends ContentProviderConfig {
         caption: this.translocoService.translate('topazProvider.size')
       },
       {
-        dataField: 'type',
+        dataField: 'itemType',
         caption: this.translocoService.translate('topazProvider.itemType')
       },
       {
-        dataField: 'manufacturer',
+        dataField: 'manufacturerName',
         caption: this.translocoService.translate('topazProvider.manufacturer')
       },
       {
-        dataField: 'priceLaborUnit',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit')
+        dataField: 'priceLabor',
+        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        cellTextAlign: 'right'
       },
       {
-        dataField: 'price',
+        dataField: 'usPrice',
         caption: this.translocoService.translate('topazProvider.price'),
         cellTextAlign: 'right'
       },
       {
-        dataField: 'laborHours',
+        dataField: 'trimbleLabor',
         caption: this.translocoService.translate('topazProvider.laborHours')
       }
     ];
