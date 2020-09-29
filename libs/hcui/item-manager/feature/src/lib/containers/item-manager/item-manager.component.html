@@ -31,7 +31,7 @@
     </div>
 
     <div class="button-container">
-      <button *ngIf="this.isItemListUrl()" class="btn create-custom-item" (click)="createCustomItem()">
+      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="btn btn-ghost" (click)="createCustomItem()">
         <i class="ticons ticons-add"></i>
         <span>{{ t('createCustomItem.createNewItemPanelTitle') }}</span>
       </button>

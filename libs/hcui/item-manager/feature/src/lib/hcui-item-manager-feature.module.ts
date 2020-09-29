@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import {NgSelectModule} from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -90,7 +91,8 @@ export const itemManagerRoutes: Routes = [
     SharedUiModule,
     ReactiveFormsModule,
     UtilsCommonModule,
-    UiCommonModule
+    UiCommonModule,
+    NgSelectModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [

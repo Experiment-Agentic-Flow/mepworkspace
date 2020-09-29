@@ -1,6 +1,7 @@
 ﻿export interface CreateCustomItemFormModel {
   description: string,
   price: number,
+  pricePer: string,
   labor: number
   quantityPerUnit: number
   sizeOne: string,

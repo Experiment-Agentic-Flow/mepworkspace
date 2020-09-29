@@ -50,7 +50,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   currentFolderInfo$: Observable<ItemManagerObject>;
 
   constructor(private itemManagerFacade: ItemManagerFacade, private route: ActivatedRoute, private regionService: MepFeatureApi) {
-    console.log(this.visibleColumns);
     this.regionService.region$
     .pipe(takeWhile( () => this.alive))
     .subscribe(region => {
@@ -69,8 +68,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
           previous.name === current.name
       })
     );
-
-    //this.itemManagerFacade.selectedPartListForSelectedItem$.pipe(takewhil)
   }
 
   ngOnInit() {
