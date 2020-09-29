@@ -59,7 +59,7 @@ export class TicksheetPage {
   itemDescriptionEnterItem = browser.element(by.css('[bindlabel="itemName"]'));
   itemDescriptionSearchAndCreateItem = browser.element(by.id('createNewItemDivNewTakeoff'));
 
-  sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ticksheetItemSelect grid-takeoff grid-takeoff-size"]'));
+  sizeDropDownList = element(by.id('main-content')).element(by.tagName('mep-add-takeoff')).element(by.css('[class^="ng-dropdown-panel ng-select ticksheetItemSelect grid-takeoff"]'));
   sizeDropDownListOptions = this.sizeDropDownList.all(by.css('[class^="ng-option"]'));
   itemDropDownListOption = element.all(by.css('.ng-dropdown-panel-items .ng-option'));
 
@@ -133,7 +133,7 @@ export class TicksheetPage {
 
   async clickMenuButton(): Promise<void> {
     await this.menuButton.click();
-    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 120000);
+    await browserWaitUntilElementIsClickable(this.navigationMenu.summaryLink, 5000);
   }
 
   async isEstimateSetUpLinkDisplayed(): Promise<boolean> {

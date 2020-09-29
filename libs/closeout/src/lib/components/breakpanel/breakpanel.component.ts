@@ -1,10 +1,11 @@
 import { Component, OnInit, ViewChild, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { DxFormComponent } from 'devextreme-angular';
-import { takeWhile } from 'rxjs/operators'
+import { takeWhile, take } from 'rxjs/operators'
 import * as _ from 'lodash';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 export class LocalizedBreakdownType {
   text: string;
@@ -19,7 +20,7 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();
   @Output() hideBreakdownType: EventEmitter<string> = new EventEmitter();
   breakdownType: LocalizedBreakdownType[] = []
-  @ViewChild(DxFormComponent, { static: false }) panelform: DxFormComponent;
+  @ViewChild(DxFormComponent) panelform: DxFormComponent;
   breakdownTypeSelected: string;
   translator: any;
   alive = true;
@@ -27,9 +28,11 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   enableTrashIcon: boolean;
   enableDropdown: boolean;
   selectedBreakdownVal: string;
-  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) {
+  hideSystems: boolean;
+  constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService, private closeoutStateService: CloseoutStateService) {
     this.onValueChanged = this.onValueChanged.bind(this);
-    this.translator = translocoService.translateObject('breakdownFactoring');
+    this.translator = this.translocoService.translateObject('breakdownFactoring');
+    this.closeoutStateService.hideSystems$.pipe(take(1)).subscribe(hideSystems => this.hideSystems = hideSystems);
 
     this.breakdownType = this.getBreakdownTypes();
   }
@@ -59,16 +62,20 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   }
 
   getBreakdownTypes(): LocalizedBreakdownType[] {
-    return [
-      {
+    const breakdownList: LocalizedBreakdownType[] = [];
+
+    if(!this.hideSystems){
+      breakdownList.push({
         value: BreakdownType.System.toString(),
         text: this.translator[BreakdownType.System.toLowerCase()]
-      },
-      {
-        value: BreakdownType.Drawing.toString(),
-        text: this.translator[BreakdownType.Drawing.toLowerCase()]
-      }
-    ]
+      },)
+    }
+
+    breakdownList.push({
+      value: BreakdownType.Drawing.toString(),
+      text: this.translator[BreakdownType.Drawing.toLowerCase()]
+    })
+    return breakdownList;
   }
 
   initShowDefineBreakdownDDL() {

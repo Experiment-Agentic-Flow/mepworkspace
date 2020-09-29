@@ -74,9 +74,9 @@ describe('BusyDirective', () => {
       component.position = 'top';
       fixture.detectChanges();
 
-      expect(spinner.styles['left']).toBe('50%');
-      expect(spinner.styles['top']).toBe('0px');
-      expect(spinner.styles['transform']).toBe('translate(-50%, -0px)');
+      expect(spinner.styles['left']).toEqual('50%');
+      expect(spinner.styles['top']).toEqual('0px');
+      expect(spinner.styles['transform']).toEqual('translate(-50%, 0px)');
     });
   });
 

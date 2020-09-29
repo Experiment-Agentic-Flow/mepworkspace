@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'plat-mepauthenticate',
+  selector: 'mep-mepauthenticate',
   template: `
     <p>
       mepauthenticate works!

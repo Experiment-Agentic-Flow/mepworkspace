@@ -22,7 +22,7 @@ import { LuckinsConfig } from './config/luckins.config';
   ]
 })
 export class LuckinsModule {
-  static forRoot(config: LuckinsConfig): ModuleWithProviders {
+  static forRoot(config: LuckinsConfig): ModuleWithProviders<LuckinsModule> {
     return {
       ngModule: LuckinsModule,
       providers: [{ provide: LuckinsConfig, useValue: config }]

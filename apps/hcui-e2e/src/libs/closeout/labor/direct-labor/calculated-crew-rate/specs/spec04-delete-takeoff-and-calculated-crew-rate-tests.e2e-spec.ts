@@ -63,7 +63,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
     done();
   })
 
-  it('Test01 ensure that total labor cost and project total are correct when labor value for a takeoff item is edited in summary ', async () => {
+  it('Test01 ensure that total labor cost and project total are correct when a takeof item is deleted', async () => {
     await navigateToTicksheetPage();
     await ticksheetPage.deleteTakeoffItem(0);
     await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
@@ -74,12 +74,12 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
         break;
       case 'UK':
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '19.00');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '30.65');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '31.10');
         break;
     }
   })
 
-  it('Test02 ensure that total labor cost and project total are correct when foreman is edited', async () => {
+  it('Test02 ensure that total labor cost and project total are correct when foreman is edited after deletion of takeoff item', async () => {
     switch (browser.params.login.region) {
       case 'US':
         await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
@@ -95,7 +95,7 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
           ['2', '301.99']);
         await browser.sleep(1000);
         expect(await closeoutDirectLaborPage.getTotalLaborCost()).toEqual(browser.params.login.currency + '47.64');
-        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '59.29');
+        expect(await closeoutDirectLaborPage.getProjectTotal()).toEqual(browser.params.login.currency + '59.74');
         break;
     }
   })

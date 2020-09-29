@@ -71,7 +71,7 @@ describe('Content Search Reducer', () => {
 
   describe('updateSearchTerm', () => {
     it('should update the existing search term in state', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories:[], searchTerm: 'search-term-1' };
+      const initialState: ContentSearchState = <any>{ filterCategories: [], searchTerm: 'search-term-1' };
       const action = ContentSearchActions.updateSearchTerm('search-term-2');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -80,7 +80,7 @@ describe('Content Search Reducer', () => {
     });
 
     it('should flag the search as being in progress', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories:[], isSearching: false };
+      const initialState: ContentSearchState = <any>{ filterCategories: [], isSearching: false };
       const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -88,7 +88,7 @@ describe('Content Search Reducer', () => {
     });
 
     it('should clear any selected search results', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedSearchResultsKeys: ['1'] };
+      const initialState: ContentSearchState = <any>{ filterCategories: [], selectedSearchResultsKeys: ['1'] };
       const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -96,7 +96,7 @@ describe('Content Search Reducer', () => {
     });
 
     it('should clear any selected filters', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories:[], selectedFilterKeys: ['1'] };
+      const initialState: ContentSearchState = <any>{ filterCategories: [], selectedFilterKeys: ['1'] };
       const action = ContentSearchActions.updateSearchTerm('search-term');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
@@ -247,37 +247,7 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.filterCategories).not.toBe(initialState.filterCategories);
-      expect(newState.filterCategories).toEqual(<any>[
-        { id: jasmine.any(String), filterHeading: 'filter-heading', hasChildren: true }
-      ]);
-    });
-
-    it('should mark the the filter categories as having children', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [] };
-      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>[
-        { filterHeading: 'filter-heading-a' },
-        { filterHeading: 'filter-heading-b' }
-      ]);
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.filterCategories).toEqual(<any>[
-        { id: jasmine.any(String), filterHeading: 'filter-heading-a', hasChildren: true },
-        { id: jasmine.any(String), filterHeading: 'filter-heading-b', hasChildren: true }
-      ]);
-    });
-
-    it('should set a unique filterId', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [] };
-      const action = ContentSearchActions.loadFilterCategoriesSuccess(<any>[
-        { filterHeading: 'filter-heading-a' },
-        { filterHeading: 'filter-heading-b' }
-      ]);
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.filterCategories.map(filter => filter.id)).toEqual(<any>[
-        jasmine.any(String),
-        jasmine.any(String)
-      ]);
+      expect(newState.filterCategories).toEqual(<any>[{ filterHeading: 'filter-heading', hasChildren: true }]);
     });
 
     it('should update the filter loading flag as not loading', () => {
@@ -320,23 +290,27 @@ describe('Content Search Reducer', () => {
             children: [childFilterForUpdate]
           },
           { id: 'filter-c' }
-        ]
+        ],
+        selectedFilterKeys: ['filter-b', 'sub-category-filter-1']
       };
       const action = ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{
-        parentFilterId: 'sub-category-filter-1',
-        filters: [{ filerHeading: 'sub-category-filter-heading' }]
+        filters: [{ filerHeading: 'sub-category-filter-heading' }],
+        parentFilterId: 'sub-category-filter-1'
       });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
-      expect(newState.filterCategories[1].children[0]).not.toBe(childFilterForUpdate);
       expect(newState.filterCategories[1].children[0].children).toEqual(<any>[
-        { id: jasmine.any(String), filerHeading: 'sub-category-filter-heading' }
+        { filerHeading: 'sub-category-filter-heading' }
       ]);
     });
 
     it('should update the filter loading flag as not loading', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: true };
-      const action = ContentSearchActions.loadFilterSubCategoriesSuccess({ parentFilterId: '', filters: [] });
+      const initialState: ContentSearchState = <any>{
+        filterCategories: [{ id: 'filter-a' }],
+        selectedFilterKeys: ['filter-a'],
+        isLoadingFilters: true
+      };
+      const action = ContentSearchActions.loadFilterSubCategoriesSuccess({ filters: [], parentFilterId: 'filter-a' });
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isLoadingFilters).toEqual(false);

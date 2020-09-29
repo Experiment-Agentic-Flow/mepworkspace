@@ -1,5 +1,6 @@
 @import '../../../../../../trimbleStyles/font.scss';
 @import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../trimbleStyles/inputs.scss';
 
 :host ::ng-deep .dx-overlay-content {
   min-width: 300px !important;
@@ -142,7 +143,8 @@
   border: 2px solid #ffd200 !important;
 }
 
-:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container, :host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
+:host ::ng-deep .show-tooltip.ng-select-focused > .ng-select-container,
+:host ::ng-deep .show-tooltip.ng-select > .ng-select-container {
   border: 2px solid $col_red_light !important;
   background-color: #fff !important;
 }
@@ -170,7 +172,8 @@
   background-color: #fffae4;
 }
 
-.add-takeoff-section {
+.add-takeoff-section,
+.grid-takeoff-draw-header {
   border-left: 1px solid #e2e2e7;
   border-right: 1px solid #e2e2e7;
   border-top: 1px solid #e2e2e7;
@@ -287,6 +290,9 @@
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
+    &.decouple-color .dx-template-wrapper {
+      padding-left: 5px !important;
+    }
   }
 
   & .grid-takeoff-picklist-uk {
@@ -299,15 +305,25 @@
     & .dx-template-wrapper {
       padding-left: 16px !important;
     }
+    &.decouple-color .dx-template-wrapper {
+      padding-left: 5px !important;
+    }
   }
 
-
   & .grid-takeoff-item {
-    width: 150px;
+    width: 120px;
 
     & .ng-value-container {
       padding-left: 8px !important;
     }
+  }
+
+  & .grid-takeoff-item-with-draw {
+    width: 140px;
+  }
+
+  & .grid-takeoff-item-with-draw-uk {
+    width: 90px;
   }
 
   & .grid-takeoff-long-description {
@@ -320,6 +336,10 @@
 
   & .grid-takeoff-size {
     width: 90px;
+  }
+
+  & .grid-takeoff-size-uk-with-draw {
+    width: 45px;
   }
 
   & .grid-takeoff-catalogNr {
@@ -348,7 +368,8 @@
   position: relative; // Required for correct placement of ng-select dropdown
 }
 
-.row.add-takeoff-header .grid-takeoff.add-takeoff-section {
+.row.add-takeoff-header .grid-takeoff.add-takeoff-section,
+.row.add-takeoff-header .grid-takeoff.grid-takeoff-draw-header {
   height: 32px !important;
 }
 
@@ -411,7 +432,8 @@
   min-width: auto !important;
   width: auto !important;
 
-  & .dx-popover-arrow, & .dx-popover-arrow:after {
+  & .dx-popover-arrow,
+  & .dx-popover-arrow:after {
     height: 4px;
     width: 8px;
   }
@@ -419,5 +441,64 @@
   & .dx-popover-arrow:after {
     background-color: $col-trimble-gray;
     border: 0;
+  }
+}
+
+.grid-takeoff-draw-header,
+.grid-takeoff-draw-input {
+  width: 45px;
+}
+
+#addNewTakeoffDrawSelect {
+  width: 47px;
+
+  ::ng-deep .ng-select-container {
+    width: 51px;
+    color: $col_blue;
+    .ng-input {
+      color: $col_blue;
+      input {
+        color: $col_blue;
+      }
+    }
+
+    .ng-arrow-wrapper{
+      visibility: visible;
+    }
+  }
+  .ticons {
+    &:before {
+      vertical-align: middle;
+    }
+    font-size: 14px;
+  }
+  ::ng-deep .ng-option.ng-option-selected{
+    &:before {
+      font-size: 15px;
+    }
+  }
+  span {
+    vertical-align: middle;
+  }
+
+  ::ng-deep .ng-dropdown-panel.ng-select-bottom {
+    width: 150px;
+  }
+  ::ng-deep .ng-option-selected{
+    color: $col_blue !important;
+    ::ng-deep .ng-option-label{
+      color: $col_blue !important;
+      font-weight: bold!important;
+    }
+    ::ng-deep  .ng-option-text{
+      font-weight: bold!important;
+
+    }
+  }
+
+  ::ng-deep .ng-option {
+    .ng-option-text {
+      margin-left: 5px;
+    }
   }
 }

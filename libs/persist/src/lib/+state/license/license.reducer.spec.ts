@@ -1,4 +1,9 @@
-import { LicenseSingleLoaded, InitialFeatureFlagSuccess, FeatureFlagSuccess } from './license.actions';
+import {
+  LicenseSingleLoaded,
+  InitialFeatureFlagSuccess,
+  FeatureFlagSuccess,
+  NewCustomerSelection
+} from './license.actions';
 import { License } from '@hcworkspace/meplicense';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -67,14 +72,33 @@ describe('License Reducer', () => {
 
     const action = new FeatureFlagSuccess(expectedFlags);
     const initialState = <any>{
-      flagsLoaded: false,
+      flagsByGroupLoaded: false,
       featureData: null
     };
 
     const result: LicenseState = licenseReducer(initialState, action);
 
-    expect(result.flagsLoaded).toBeTruthy();
+    expect(result.flagsByGroupLoaded).toEqual(true);
     expect(result.featureData).toBeDefined();
     expect(result.featureData).toEqual(expectedFlags);
+  });
+
+  it('should reset state on NewCustomerSelection action', () => {
+    const action = new NewCustomerSelection(<any>{});
+    const currentState = <any>{
+      loaded: true,
+      customerClaimAcquired: true,
+      flagsLoaded: true,
+      flagsByGroupLoaded: true,
+      featureData: <any>{
+        IndirectLabor: true,
+        TruestEventLog: false,
+        TruEst_Application_Settings: true
+      }
+    };
+
+    const result: LicenseState = licenseReducer(currentState, action);
+
+    expect(result).toEqual(initialStateLicense);
   });
 });

@@ -86,4 +86,16 @@ describe('ApplicationSettings Selectors', () => {
     const result = applicationSettingsQuery.getUserAppDataLoaded(storeState);
     expect(result).toBeFalsy();
   });
+
+  it('getIsValidRegion should return true when the region is not null or undefined', () => {
+    const result = applicationSettingsQuery.getIsValidRegion(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it('getIsValidRegion should return false when the region is null or undefined', () => {
+    const result = applicationSettingsQuery.getIsValidRegion(storeStateNotLoaded);
+
+    expect(result).toBe(false);
+  });
 });

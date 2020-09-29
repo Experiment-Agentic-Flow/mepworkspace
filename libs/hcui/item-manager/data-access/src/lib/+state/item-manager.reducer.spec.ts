@@ -1,10 +1,10 @@
-import {AreaType} from '../models/area-type';
-import {TakeoffList} from '../models/takeoff-list.model';
-import { ItemManagerState, initialState, itemManagerReducer } from './item-manager.reducer';
+import { AreaType } from '../models/area-type';
+import { TakeoffList } from '../models/takeoff-list.model';
+import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
-import { Breadcrumb } from 'libs/share/src/lib/models/breadcrumb.model';
+import { Breadcrumb } from '../models/breadcrumb.model';
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -184,6 +184,19 @@ describe('Item Manager Reducer', () => {
       });
     });
 
+    describe('Delete Folder', () => {
+      it('should remove a folder in the list of child folders', () => {
+        let initialState: ItemManagerState = <any>{
+          childFolders: [{ name:'Folder1', id:'1111'},{ name:'Folder1', id:'2222'}],
+        };
+        const initialAction = ItemManagerActions.deleteFolderSuccess('1111');
+        const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+        // Assert
+        expect(newState.childFolders.length).toBe(1);
+        expect(newState.childFolders[0].name === "def");
+      });
+    });
     describe ('Item List', () =>{
       it('should load item list', () => {
         let initialState: ItemManagerState = <any> {
