@@ -337,19 +337,6 @@ describe('Item Manager Reducer', () => {
       });
     });
 
-    describe('Set Selected Item Filter', () => {
-      it('should set the selected item filter string into store', () => {
-        const selectedFilter: string = 'Copper';
-        const initialState : ItemManagerState = <any>{
-          selectedFilter: ""
-        };
-
-        const action = ItemManagerActions.setSelectedItemFilter(selectedFilter);
-        const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.selectedFilter).toBe(selectedFilter);
-      });
-    });
-
     describe('Unknown Action', () => {
       it('should return the initial state', () => {
         const initialState: ItemManagerState = <any>{};
