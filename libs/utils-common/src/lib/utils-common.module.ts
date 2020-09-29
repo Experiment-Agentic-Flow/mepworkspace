@@ -8,12 +8,11 @@ import { UtilsConfig } from './config/models/UtilsConfig';
 import { UtilsConfigService } from './config/services/utils-config.service';
 
 import { CookieService } from 'ngx-cookie-service';
-import { FocusTrapDirective } from './directives/focus-trap.directive';
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [BusyDirective, VersionComponent, FocusTrapDirective],
-  exports: [BusyDirective, VersionComponent, FocusTrapDirective],
+  declarations: [BusyDirective, VersionComponent],
+  exports: [BusyDirective, VersionComponent],
   providers:[
     ToastService,
     CookieService,
