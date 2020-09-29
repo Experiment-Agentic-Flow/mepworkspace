@@ -31,9 +31,9 @@
     </div>
 
     <div class="button-container">
-      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="btn btn-ghost" (click)="createCustomItem()">
+      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="btn btn-ghost create-new-item" (click)="createCustomItem()">
         <i class="ticons ticons-add"></i>
-        <span>{{ t('createCustomItem.createNewItemPanelTitle') }}</span>
+        {{ t('createCustomItem.createNewItemPanelTitle') }}
       </button>
 
       <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>

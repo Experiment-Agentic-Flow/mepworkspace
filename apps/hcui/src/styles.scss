@@ -558,6 +558,24 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   text-decoration: underline;
 }
 
+.btn-ghost {
+  color: $col_blue;
+
+  &:active {
+    color: $col_trimble_blue;
+    border:2px solid $col_trimble_blue;
+    box-shadow: none;
+  }
+
+  &:hover {
+    color: $col_blue_dark;
+    background-color: $col-gray-light;
+  }
+
+  &:disabled {
+    color: #83B1D1;
+  }
+
 .eulapopup{
   overflow-y:scroll;
 }
@@ -632,20 +650,5 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   transform: translate(-50%, -50%);
 }
 
-.btn-ghost {
-  color: $col_blue;
 
-  &:active {
-    color: $col_trimble_blue;
-    border:2px solid $col_trimble_blue;
-  }
-
-  &:hover {
-    color: $col_blue_dark;
-    background-color: $col-gray-2;
-  }
-
-  &:disabled {
-    color: #83B1D1;
-  }
 }
