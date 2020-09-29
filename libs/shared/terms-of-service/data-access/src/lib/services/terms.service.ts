@@ -4,7 +4,6 @@ import { HttpClient } from '@angular/common/http';
 import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
 import { TermsConfig } from '../config/termsConfig';
-import { map } from 'rxjs/operators';
 import { AcceptedTerms } from '../models/accepted-terms.model';
 
 @Injectable({ providedIn: 'root' })
@@ -13,7 +12,7 @@ export class TermsService {
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
-  headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
+  headers = { headers: { 'No-Toast-On-Error': 'true' } };
 
   getTermsOfService(sku: string): Observable<Terms> {
     const language = this._getBrowserCultureLang();
