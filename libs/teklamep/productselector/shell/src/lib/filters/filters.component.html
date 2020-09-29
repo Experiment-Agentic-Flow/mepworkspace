@@ -1,5 +1,6 @@
 <div class="filters-container" *transloco="let t">
-  <div class="dx-field">
+  <!-- DECOMMENT WHEN SEARCH IS ADDED BACK
+  <div class="dx-field"> 
     <div class="filter-label">
       {{ t(isPumpSelector ? 'searchPumps' : 'searchValves') }}
     </div>
@@ -18,8 +19,9 @@
         <dxi-button name="clear"></dxi-button>
         <dxi-button name="searchIcon" location="after" [options]="searchButton"></dxi-button>
       </dx-autocomplete>
-    </div>
+    </div> 
   </div>
+  -->
   <div class="dx-field">
     <div class="filter-label">{{ t('category') }}</div>
     <div>
