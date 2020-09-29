@@ -13,7 +13,7 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
-import { openSwissSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
+import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
@@ -50,20 +50,7 @@ describe('Verify Swiss Login', () => {
     expect(await estimateSetupPage.scheduleItemsLink.isPresent()).toBe(false);
   });
 
-  /*it('Test02 Ensure default US Systems are not displayed in Systems screen (for time being)', async () => {
-    await drawingsPage.clickSelectSystemButton();
-    expect(await systemsPage.isUSDefaultSystemsDisplayed()).toBe(false);
-  });
-
-  it('Test03 Ensure default UK specific Systems are displayed in Systems screen (for time being)', async () => {
-    await systemsPage.clickAddSystemButton();
-    await systemsPage.clickSelectSystemDropdown();
-    expect(await systemsPage.getAllSystems()).toEqual(systemsData.swissSystems);
-    await systemsPage.clickCancelSystemButton();
-  }); */
-
-  it('Test04 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
-    //await addSystemAndNavigateToTakeOff([searchData.searchInputData.swissSystem]);
+  it('Test02 Ensure Size Column is not displayed when adding items to takeoff and in takeoff grid', async () => {
     await secondaryNavigationPage.clickTakeoffLink();
     expect(await tickSheetPage.isSizeColumnDisplayedInGrid()).toBe(false);
     await tickSheetPage.clickStartTakeoffButton();
@@ -71,8 +58,8 @@ describe('Verify Swiss Login', () => {
     await tickSheetPage.clickCancelTakeoffButton();
   });
 
-  it('Test05 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
-    await openSwissSearchWindow();
+  it('Test03 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
+    await openSearchWindow();
     await searchPage.hasPageLoaded();
     await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);
@@ -82,20 +69,20 @@ describe('Verify Swiss Login', () => {
     await tickSheetPage.clickNextSummaryButton();
   });
 
-  it('Test06 Ensure Item Type and Size columns are not displayed in Summary page', async () => {
+  it('Test04 Ensure Item Type and Size columns are not displayed in Summary page', async () => {
     await summaryPage.hasPageLoaded();
     expect(await summaryPage.getAllColumnHeaders().count()).toEqual(13);
     expect(await summaryPage.isItemTypeColumnDisplayed()).toBe(false);
     expect(await summaryPage.isSizeColumnDisplayed()).toBe(false);
   });
 
-  it('Test07 Ensure only specific Groupings are displayed for Swiss user in Summary screen', async () => {
+  it('Test05 Ensure only specific Groupings are displayed for Swiss user in Summary screen', async () => {
     await groupingDropDownList.clickGroupSelectBox(0);
     expect(await groupingDropDownList.getAllGroupByColumnElementsInDropDownList(0).count()).toEqual(4);
     expect(await groupingDropDownList.getAllGroupByColumnNamesDisplayedInDropDownList(0)).toEqual(['Drawing', 'Manufacturer', 'Supplier','Quote']);
   });
 
-  it('Test08 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
+  it('Test06 Ensure cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen - Average Crew Rate', async () => {
     await secondaryNavigationPage.clickCloseoutLink();
     await closeoutPage.clickDirectLaborStartButton();
     expect(await closeoutDirectLabourPage.isCostColumnTitleDisplayed()).toBe(true);
@@ -108,7 +95,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(1);
   }); 
 
-  it('Test09 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
+  it('Test07 Ensure description, quantity, cost, burden, total columns are displayed and fringe is not displayed in Direct Labour screen -  Calculated Crew Rate', async () => {
     await closeoutDirectLabourPage.clickRateTableDropdown();
     await closeoutDirectLabourPage.clickCalculatedCrewRateDropdown();
     expect(await closeoutDirectLabourPage.isDescriptionColumnTitleDisplayed()).toBe(true);
@@ -125,7 +112,7 @@ describe('Verify Swiss Login', () => {
     expect(await closeoutDirectLabourPage.isTotalColumnTextboxesDisplayed()).toBe(3);
   }); 
 
-  it('Test10 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
+  it('Test08 Ensure burden,fringe and hourly cost columns are not displayed in Indirect Labour screen', async () => {
     await closeoutPage.clickLaborTab();
     await closeoutPage.clickIndirectLaborStartButton();
     expect(await closeoutIndirectLabourPage.isHoursColumnTitleDisplayed()).toBe(true);
@@ -143,7 +130,7 @@ describe('Verify Swiss Login', () => {
     await secondaryNavigationPage.clickEstimateLink(estimateName);
   });
 
-  it('Test 011 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
+  it('Test 09 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
     await estimatesPage.openDuplicateEstimatePopUp(estimateName);
     expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(false);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(false);

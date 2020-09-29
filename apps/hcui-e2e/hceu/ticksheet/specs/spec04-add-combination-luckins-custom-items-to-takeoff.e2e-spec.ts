@@ -1,11 +1,10 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { openSearchWindow, createNewCustomItem, addCustomItemToTakeoff,addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
+import { openSearchWindow, createNewCustomItem, addCustomItemToTakeoff, addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { countBasedItemData } from "../../../test-data/luckins-item-data/count-based-item-data";
 import { lengthBasedItemData } from "../../../test-data/luckins-item-data/length-based-item-data";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
@@ -15,7 +14,6 @@ import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 describe('Add combination of luckins and cutom items to takeoff', () => {
   const estimateName = generateUniqueName('ticksheet e2e');
   const tickSheetPage = new TicksheetPage();
-  const drawingsPage = new DrawingsPage();
   const takeoffPage = new TakeoffPage();
   const summaryPage = new SummaryPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -24,8 +22,6 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickTakeoffLink();
-    /*await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([countBasedItemData.combinedSearch.system]);*/
     done();
   });
   it('Test01 Verify ability to add count based item to takeoff', async () => {

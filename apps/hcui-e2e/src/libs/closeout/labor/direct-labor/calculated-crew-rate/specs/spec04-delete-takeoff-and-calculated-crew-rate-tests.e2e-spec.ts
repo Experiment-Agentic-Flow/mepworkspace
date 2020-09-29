@@ -9,7 +9,7 @@ import { CloseoutDirectLaborPage, RateTables } from "../../pages/closeout-direct
 import { CloseoutLaborPage } from "../../../pages/closeout-labor.page";
 import { CloseoutDirectLaborCalculatedCrewRatePage, CalculatedCrewRateUSGridColumns, CalculatedCrewRateUKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../../../ticksheet/utils/upload-takeoff-item-helper.util";
@@ -33,8 +33,6 @@ describe('Spec04 - delete takeoff and calculated crew rate tests - region ' + br
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        /*await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
         await secondaryNavigationPage.clickTakeoffLink();
         await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);

@@ -6,7 +6,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage, navigateToSystemsPage, navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { commonTakeoffTestData } from "../../../../../test-data/luckins-item-data/common-takeoff-test-data";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../search/utils/search-helper.util";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
@@ -26,8 +26,6 @@ describe('Spec01 - add new priced item and material final pricing  tests - regio
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
         await secondaryNavigationPage.clickTakeoffLink();
-        /*await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);*/
         await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await addItemsToPicklist([commonTakeoffTestData.searchData1.searchKey], [commonTakeoffTestData.searchData1.size], [commonTakeoffTestData.searchData1.quantity]);
         await browser.sleep(1000);
