@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -13,6 +13,7 @@ import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, Est
 import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
+import { StateService } from '../../application-services/state.service';
 
 type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
 
