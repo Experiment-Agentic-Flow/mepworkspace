@@ -1,40 +1,121 @@
 <mep-create-custom-item [canOpenModal]="itemManagerFacade.createCustomItemModalState$ | async"></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
-  *transloco="let t; read:'summary.grid'"
-  id="item-list"
-  [dataSource]="data"
-  [showBorders]="true"
-  (onCellPrepared)="onCellPrepared($event)"
+    id="itemListGrid"
+    #itemListGrid
+    [dataSource]="data"
+    [showBorders]="true"
+    (onCellPrepared)="onCellPrepared($event)"
+    (onCellClick)="updateRowSelection($event)"
+    (onContentReady)="onGridReady($event)"
+    [columnAutoWidth]="true"
   >
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
-    <dxo-editing mode="cell"></dxo-editing>
+    <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+    <dxo-selection mode="single"></dxo-selection>
 
-    <div *ngFor="let column of visibleColumns">
-      <dxi-column *ngIf="column.template !== 'dropdownCell'" cellTemplate="{{column.template}}"
-      dataField="{{column.name}}" caption="{{ il(column.name) }}"></dxi-column>
-      <dxi-column *ngIf="column.template === 'dropdownCell'" cellTemplate="{{column.template}}"
-      dataField="{{column.name}}" caption="{{ il(column.name) }}">
-        <dxo-lookup [dataSource]="column.source" displayExpr="name" valueExpr="id"></dxo-lookup>
-      </dxi-column>
+    <!-- isGridRendered: strange issue where this selection cell was causing skeletal .dx-freespace-row to appear while grid content was rendering -->
+    <dxi-column
+      *ngIf="isGridRendered"
+      [cssClass]="'item-list-selection-cell'"
+      [allowEditing]="false"
+      width="16">
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="itemDescription">
+    </dxi-column>
+
+    <dxi-column
+      *ngIf="isMaterialVisible"
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="material">
+    </dxi-column>
+
+    <dxi-column
+      *ngIf="isItemTypeVisible"
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="itemType">
+    </dxi-column>
+
+    <dxi-column
+      *ngIf="isSizeVisible"
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="dropdownCell"
+      dataField="size">
+      <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="manufacturer">
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="rightAlignHeaderCell"
+      cellTemplate="precisionTwoCell"
+      dataField="price">
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="rightAlignHeaderCell"
+      cellTemplate="precisionThreeCell"
+      dataField="labor">
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="priceLaborUnit"
+      alignment="left">
+    </dxi-column>
+
+    <dxi-column
+      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="dropdownCell"
+      dataField="quantityIs">
+        <dxo-lookup [dataSource]="visibleColumns[11].source" displayExpr="name" valueExpr="id"></dxo-lookup>
+    </dxi-column>
+
+    <div *dxTemplate="let cell of 'defaultCell'">
+      {{cell.text}}
     </div>
 
-    <ng-template *dxTemplate="let cell of 'defaultCell'">
-      {{cell.text}}
-    </ng-template>
+    <div *dxTemplate="let cell of 'defaultHeaderCell'" class="item-list-header-cell">
+      {{il(cell.column.dataField)}}
+    </div>
 
-    <ng-template *dxTemplate="let cell of 'precisionTwoCell'">
+    <div *dxTemplate="let cell of 'rightAlignHeaderCell'" class="item-list-header-cell-right">
+      {{il(cell.column.dataField)}}
+    </div>
+
+    <div *dxTemplate="let cell of 'precisionTwoCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
-    </ng-template>
+    </div>
 
-    <ng-template *dxTemplate="let cell of 'precisionThreeCell'">
+    <div *dxTemplate="let cell of 'precisionThreeCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
-    </ng-template>
+    </div>
 
-    <ng-template *dxTemplate="let cell of 'dropdownCell'" class="dropdown-cell">
+    <div *dxTemplate="let cell of 'dropdownCell'" class="item-list-dropdown-cell">
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
-    </ng-template>
+    </div>
+
 
   </dx-data-grid>
 </div>

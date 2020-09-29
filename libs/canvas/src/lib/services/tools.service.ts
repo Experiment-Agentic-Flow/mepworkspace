@@ -1,9 +1,11 @@
+import { HideSystemsService } from './../../../../../apps/hcui/src/app/services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
   CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
+import { take } from 'rxjs/operators';
 
 
 
@@ -13,7 +15,8 @@ import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
 })
 export class ToolsService {
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
+  }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
     let command = null;

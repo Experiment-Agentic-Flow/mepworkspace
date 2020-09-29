@@ -697,21 +697,15 @@
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
   "itemList": {
-    "id": "ID",
-    "itemName": "Item Name",
-    "detailedMaterial": "Detailed Material",
-    "itemType": "Item Type",
-    "jointType": "Joint Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "multiplier": "Multiplier",
-    "netPrice": "Net Price",
-    "trimbleLabor": "Trimble\nLabor",
-    "customLabor": "Custom\nLabor",
-    "mcaaLabor": "MCAA\nLabor",
-    "takeoffList": "Takeoff List",
-    "countLength": "Count/Length"
+    "itemDescription": "Description de l'article",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Dimension",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "quantityIs": "La quantité est"
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",

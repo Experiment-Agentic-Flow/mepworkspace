@@ -154,34 +154,6 @@ describe('PicklistsEffects', () => {
   });
 
   describe('loadPicklistsForTenant$', () => {
-    it('should dispatch an action contains the list of successfully retrieved picklists for tenant when there is no industry details', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
-        estimates: any;
-        picklists: any;
-      }>;
-
-      store.setState({
-        ...initialState,
-        estimates: {
-          estimateList: [],
-          selectedId: '1'
-        }
-      });
-
-      const emits = [];
-      const response = [<PickListSetupViewModel>{ id: '1' }];
-      const picklistService = TestBed.get(PicklistService);
-      spyOn(picklistService, 'getEstimateTenantSetup')
-        .withArgs('1', null)
-        .and.returnValue(of(response));
-
-      subject.loadPicklistsForTenant$.subscribe(result => emits.push(result));
-
-      actions$.next(new PicklistsActions.LoadPicklistsForTenant());
-      expect(emits[0]).toEqual(new PicklistsActions.PicklistsLoadedForTenant(response));
-    });
-
     it('should dispatch an action contains the list of successfully retrieved picklists for tenant when industry is electrical', () => {
       const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
       const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
@@ -220,7 +192,7 @@ describe('PicklistsEffects', () => {
       store.setState({
         ...initialState,
         estimates: {
-          estimateList: [],
+          estimateList: [{ id: '1', industry: DiscriminatorIndustry.Mechanical }],
           selectedId: '1'
         }
       });
@@ -485,7 +457,7 @@ describe('PicklistsEffects', () => {
         luckinsManufacturerName: 'luckinsManufacturerName',
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Topaz,
-        product: "test"        
+        product: "test"
       };
 
       store.setState({

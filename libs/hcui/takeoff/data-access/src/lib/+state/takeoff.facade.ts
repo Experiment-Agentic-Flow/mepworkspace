@@ -144,7 +144,7 @@ export class TakeoffFacade {
     this.store.dispatch(new StartNewRun(drawingId, estimateId, options));
   }
 
-  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean) {
+  updateRun(options: AuditTrailRecord, canvasMetrics: CanvasObject[], isUkLicense: boolean){
     this.store.dispatch(new NewRunUpdated(options, canvasMetrics, isUkLicense));
   }
 

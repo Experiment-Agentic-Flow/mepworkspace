@@ -38,9 +38,6 @@ const getCurrentFolderInfo = createSelector(
 );
 
 export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
-export const getPartFilters = createSelector( getItemManagerState, (state) => state.partFilters);
-export const getSelectedPartFilter = createSelector( getItemManagerState, (state) => state.selectedFilter);
-
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
 //For some reason id is set to the value i am interested in.
@@ -89,8 +86,6 @@ export const itemManagerQuery = {
   getParentFolders,
   getCurrentFolderInfo,
   getPartList,
-  getPartFilters,
-  getSelectedPartFilter,
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,

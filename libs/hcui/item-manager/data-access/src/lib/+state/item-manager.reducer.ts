@@ -10,7 +10,6 @@ import {
   setActiveArea,
   setSelectedItem,
   loadItemListSuccess,
-  setSelectedItemFilter,
   setBreadCrumbs,
   setHeader,
   openCreateCustomItemModal,
@@ -30,8 +29,6 @@ export interface ItemManagerState  //get response object
   parentFolders: ItemManagerObject[]; //need id, name
   isItemList: boolean;
   partList: PartViewModel[];
-  partFilters: string[];
-  selectedFilter: string;
   childFolders: ItemManagerObject[];
   takeoffLists: ItemManagerObject[];
   activeArea: ActiveArea | null;
@@ -58,8 +55,6 @@ export const initialState: ItemManagerState = {
   parentFolders: [], //need id, name
   isItemList: false,
   partList: [],
-  partFilters: [],
-  selectedFilter: null,
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
@@ -81,8 +76,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         name: action.payload.name,
         childFolders: [...action.payload.childFolders],
         parentFolders: [...action.payload.parentFolders],
-        partFilters: [],
-        selectedFilter: null,
         activeArea: null,
         partList: [],
         isItemList: action.payload.isItemList
@@ -116,29 +109,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case loadItemListSuccess.type: {
-
-      //Mocky McMockFace
-      let mockFilters = ['Copper', 'Cast Iron', 'Carbon Steel'];
-      let selectedFilter = 'Copper';
-
       state = {
           ...state,
           id: action.payload.id,
           name: action.payload.name,
           childFolders: [...action.payload.childFolders],
           parentFolders: [...action.payload.parentFolders],
-          partFilters: action.payload.childFolders.map(x => x.name),
-          selectedFilter: (action.payload.childFolders && action.payload.childFolders.length > 0) ? action.payload.childFolders[0].name : "",
           partList: [...action.payload.partList],
           isItemList: action.payload.isItemList
-      };
-      break;
-    }
-
-    case setSelectedItemFilter.type: {
-      state = {
-        ...state,
-        selectedFilter: action.payload
       };
       break;
     }
