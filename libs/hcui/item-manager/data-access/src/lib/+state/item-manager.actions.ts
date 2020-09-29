@@ -77,11 +77,6 @@ export const loadItemListError = createAction(
   (payload: any) => ({payload})
 );
 
-export const setSelectedItemFilter = createAction(
-  '[Item Manager] Set Selected Item Filter',
-  (payload: string) => ({payload})
-);
-
 export const loadTakeoffLists = createAction (
   '[Item Manager] Load Takeoff Lists'
 );
@@ -175,7 +170,6 @@ const allItemManagerActions = union({
   loadItemList,
   loadItemListSuccess,
   loadItemListError,
-  setSelectedItemFilter,
   loadTakeoffLists,
   loadTakeoffListsSuccess,
   loadTakeoffListsFailed,

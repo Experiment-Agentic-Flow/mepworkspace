@@ -204,30 +204,6 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual(mockPartList);
   });
 
-  it('should return part filters', () => {
-    let storeState = {
-      itemManager: {  
-        partFilters: [
-          "Copper",
-          "Iron",
-          "Part"
-        ]
-      }
-    };
-    const results = itemManagerQuery.getPartFilters(storeState);    
-    expect(results).toEqual(["Copper", "Iron", "Part"]);
-  });
-
-  it('should return selected part filter', () => {
-    let storeState = {
-      itemManager: {  
-        selectedFilter: "Copper"
-      }
-    };
-    const results = itemManagerQuery.getSelectedPartFilter(storeState);    
-    expect(results).toEqual("Copper");
-  });
-
   it('should return selected item id', () => {
     let storeState = {
       itemManager: {  

@@ -220,23 +220,6 @@ describe('RegionSelectionComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
 
-    it('should set isSubmitEnabled to true and industry to Mechanical as default if the industry flag is false', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
-      appSettingsStateService.isIndustryRequired$ = of(false);
-
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.companySettingsModel.region = 'US';
-      component.industryRegions = ['US'];
-      component.isSubmitEnabled = false;
-
-      component.onRegionChanged(null);
-
-      expect(component.isSubmitEnabled).toEqual(true);
-      expect(component.companySettingsModel.industry).toEqual('Mechanical');
-    });
   });
 
   describe(' in Edit mode', () => {
