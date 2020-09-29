@@ -91,10 +91,16 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
     })
 
     afterAll(async (done) => {
-        await deleteEstimate(estimateName1);
-        await deleteEstimate(estimateName2);
-        await deleteEstimate(duplicateestimateName1);
-        await deleteEstimate(duplicateestimateName2);
+        switch (browser.params.login.region) {
+            case 'UK':
+            break;
+            case 'US':
+                await deleteEstimate(estimateName1);
+                await deleteEstimate(estimateName2);
+                await deleteEstimate(duplicateestimateName1);
+                await deleteEstimate(duplicateestimateName2);
+            break;
+        }
         done();
     })
 
@@ -129,13 +135,17 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         }
     });
     it('Test03 ensure closeout information is not copied to duplicate estimate', async () => {
-        await navigateToCloseoutPage();
-        await closeoutLaborPage.startOrReviewDirectLabor();
-        expect(await closeoutDirectLaborPage.getAvgCrewRateCostColumnTextboxesvalue()).toEqual('0.00');
+        switch (browser.params.login.region) {
+            case 'UK':
+            break;
+            case 'US':
+                await navigateToCloseoutPage();
+                await closeoutLaborPage.startOrReviewDirectLabor();
+                expect(await closeoutDirectLaborPage.getAvgCrewRateCostColumnTextboxesvalue()).toEqual('0.00');
+            break;
+        }
     });
     it('Test04 ensure systems in original estimate remains same and not corrupted', async () => {
-        await navigateToEstimatesPage();
-        await estimatesPage.clickOnEstimate(estimateName1);
         switch (browser.params.login.region) {
             case 'UK':
                 /*expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
@@ -143,15 +153,17 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Earthing & Lightning Protection');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Circuit Breakers');
                 expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');*/
-                break;
+            break;
             case 'US': {
+                await navigateToEstimatesPage();
+                await estimatesPage.clickOnEstimate(estimateName1);
                 await navigateToSystemsPage();
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, 95/5 Solder');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Malleable Iron, Black, 150#, Thread');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Groove');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Butt Weld');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, Press');
-                break;
+            break;
             }
         }
     });
@@ -159,11 +171,13 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         await navigateToEstimatesPage();
         switch (browser.params.login.region) {
             case 'UK':
-                await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.CloseoutInformation]);
-                break;
+                //await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.CloseoutInformation]);
+            break;
             case 'US': {
                 await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.ScheduleItems,DeselectOptions.CloseoutInformation]);
-                break;
+                await navigateToSystemsPage();
+                expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);
+            break;
             }
         }
         /*await navigateToSystemsPage();

@@ -160,6 +160,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await closeoutPage.clickFinalPricingTab();
                 expect(await closeoutFinalPricingPage.getEstimateTotal()).toContain(browser.params.login.currency + '8,697.58');
                 expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('10.000');
+                await closeoutFinalPricingPage.clickOnBackToAllEstimatesButton();
             break;
             case 'US':
                  // Verifying Calculated Crew Rate
