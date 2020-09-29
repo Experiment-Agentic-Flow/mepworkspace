@@ -1,7 +1,9 @@
+import { PdfViewerConfig } from './../../models/pdf-viewer-config.model';
 import { NgxExtendedPdfViewerModule } from 'ngx-extended-pdf-viewer';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TermsViewComponent } from './terms-view.component';
+import { defaultPdfViewerConfig } from '../../models/pdf-viewer-config.model';
 
 describe('TermsViewComponent', () => {
   let component: TermsViewComponent;
@@ -22,5 +24,21 @@ describe('TermsViewComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set pdfConfig to defaultPdfViewerConfig when pdfConfig input is not undefined', () => {
+    expect(component.pdfConfig).toEqual(defaultPdfViewerConfig);
+  });
+
+  it('should set pdfConfig with input value', () => {
+    const inputPdfConfig: PdfViewerConfig = {
+      ...defaultPdfViewerConfig,
+      showBookmarkButton: true
+    };
+
+    component.pdfConfig = inputPdfConfig;
+    component.ngOnInit();
+
+    expect(component.pdfConfig).toEqual(inputPdfConfig);
   });
 });
