@@ -217,4 +217,23 @@ describe('ApplicationSettings Facade', () => {
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(false);
   });
+
+  it('industry$ should return the industry provided by selector from store', () => {
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === applicationSettingsQuery.getIndustry) {
+        return of(settings.industry);
+      }
+      return EMPTY;
+    });
+
+    facade = new ApplicationSettingsFacade(store);
+
+    const emits = [];
+    facade.industry$.subscribe(industry => {
+      emits.push(industry);
+    });
+
+    expect(emits[0]).not.toBeNull();
+    expect(emits[0]).toEqual(settings.industry);
+  });
 });
