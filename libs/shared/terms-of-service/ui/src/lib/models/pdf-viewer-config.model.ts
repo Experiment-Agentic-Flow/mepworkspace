@@ -33,7 +33,7 @@ export const defaultPdfViewerConfig: PdfViewerConfig = {
   showRotateButton: false,
   showBorders: false,
   useBrowserLocale: true,
-  zoom: '80',
+  zoom: 'auto',
   height: '75vh',
   filenameForDownload: 'Trimble Terms of Service'
 };
