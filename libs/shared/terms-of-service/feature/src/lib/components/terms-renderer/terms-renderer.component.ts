@@ -12,7 +12,6 @@ export class TermsRendererComponent implements OnInit {
   pdfViewerConfiguration: PdfViewerConfig = {
     ...defaultPdfViewerConfig,
     showDownloadButton: true,
-    showPrintButton: true,
     height: '90vh'
   };
 

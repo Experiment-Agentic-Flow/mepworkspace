@@ -9,7 +9,6 @@ import { AcceptedTerms } from '../models/accepted-terms.model';
 
 @Injectable({ providedIn: 'root' })
 export class TermsService {
-  readonly blobType = "blob";
   constructor(@Inject(TermsConfig) private config: TermsConfig, private httpClient: HttpClient) {}
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
@@ -23,16 +22,5 @@ export class TermsService {
 
   acceptTermsOfService(acceptedTerms: AcceptedTerms): Observable<any> {
     return this.httpClient.put<any>(this.config.termsURI + '/terms/accepted', acceptedTerms, this.headers);
-  }
-
-  openTerms(url: string){
-
-    return this.httpClient.get(url, {
-      responseType: this.blobType
-    }).pipe(map(
-      (res) => {
-        return new Blob([res], { type: 'application/pdf' });
-      })
-    );
   }
 }
