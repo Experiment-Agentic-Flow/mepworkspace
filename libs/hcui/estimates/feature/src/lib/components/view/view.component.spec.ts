@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -18,7 +18,6 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { Currency } from '@hcworkspace/utils-common';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/data-access';
-import { StateService } from '../../application-services/state.service';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
