@@ -26,19 +26,18 @@ export class SingleOptionListComponent implements OnInit {
   @Input() properties: string[];
   @Input() allItemsDisabled = false;
   @Input() emptyListPlaceholder: string;
-  @Input() sortByProperty: string;
+  @Input() sortingProperty: string;
   @Input() sortingCriteria = SortingCriteria.Ascending;
 
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
-  selectedProperty: string[];
   preselectedIndex = -1;
 
   private _objects: [];
   private _selectedIndex: number;
 
   @Input() set objects(value: []) {
-    this.sortArrayAndRefreshSelectedIndex(value, this.sortByProperty, this.sortingCriteria);
+    this.sortAndRefreshSelectedIndex(value);
     this._objects = value;
   }
   get objects(): [] {
@@ -56,7 +55,7 @@ export class SingleOptionListComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.sortArrayAndRefreshSelectedIndex(this._objects, this.sortByProperty, this.sortingCriteria);
+    this.sortAndRefreshSelectedIndex(this._objects);
   }
 
   /**
@@ -133,34 +132,32 @@ export class SingleOptionListComponent implements OnInit {
   }
 
   /**
-   * Sorts the elements of a given array by a specific property and criteria, also refreshing the this.selectedIndex accordingly
+   * Sorts the elements of a given array by sorting property and criteria, also refreshing the this.selectedIndex accordingly
    * (in consideration to the this.objects array)
-   * @param array The array that want to be sorted (in place)
-   * @param byProperty The property that should be taken into consideration when sorting
-   * @param criteria Sorting criteria (ex: ascending, descending)
+   * @param data The array that want to be sorted (in place)
    */
-  private sortArrayAndRefreshSelectedIndex(array: [], byProperty: string, criteria: SortingCriteria) {
-    if (!array?.length) return;
+  private sortAndRefreshSelectedIndex(data: []) {
+    if (!data?.length) return;
 
     if (this._objects) {
-      const valueToSelect = this.getValueToSelect(array);
+      const valueToSelect = this.getValueToSelect(data);
       this.onSelect(this.selectedIndex);
-      this.sortArray(array, byProperty, criteria);
-      this.onSelect(array.indexOf(valueToSelect));
+      this.sortData(data, this.sortingProperty, this.sortingCriteria);
+      this.onSelect(data.indexOf(valueToSelect));
     } else {
-      this.sortArray(array, byProperty, criteria);
+      this.sortData(data, this.sortingProperty, this.sortingCriteria);
     }
   }
 
   /**
    * Sorts the elements of a given array by a specific property and criteria
-   * @param array The array that want to be sorted (in place)
+   * @param data The array that want to be sorted (in place)
    * @param byProperty The property that should be taken into consideration when sorting
    * @param criteria Sorting criteria (ex: ascending, descending)
    */
-  private sortArray(array: [], byProperty: string, criteria: SortingCriteria) {
+  private sortData(data: [], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
-    array.sort(function(first: any, second: any): number {
+    data.sort(function(first: any, second: any): number {
       const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
       return result * criteriaNumber;
     });
@@ -168,22 +165,22 @@ export class SingleOptionListComponent implements OnInit {
 
   /**
    * Returns the value of the element that should be selected after sorting the array, in consideration to the currently selected element value
-   * @param array array that will be sorted
+   * @param data array that will be sorted
    * @returns value that should be selected after the sorting (as never)
    */
-  private getValueToSelect(array: []): never {
+  private getValueToSelect(data: []): never {
     let valueToSelect: never;
-    const arraySize = array.length;
+    const arraySize = data.length;
     const objectsSize = this._objects.length;
 
     // Special case when adding or editing an element
     const listElementChanged = objectsSize === arraySize || objectsSize + 1 === arraySize;
     if (listElementChanged) {
-      const arrayStr = this.stringifyArray(array, this.properties);
-      const objectsStr = this.stringifyArray(this._objects, this.properties);
+      const arrayStr = this.stringifyData(data, this.properties);
+      const objectsStr = this.stringifyData(this._objects, this.properties);
       const difference = arrayStr.filter(x => !objectsStr.includes(x));
       if (difference.length === 1) {
-        valueToSelect = array[arrayStr.indexOf(difference[0])];
+        valueToSelect = data[arrayStr.indexOf(difference[0])];
       }
     }
 
@@ -192,15 +189,15 @@ export class SingleOptionListComponent implements OnInit {
 
   /**
    * Stringifies elements of an array, returning an array of strings
-   * @param array The array that should be stringified
+   * @param data The array that should be stringified
    * @param properties Properties of array elements that should be stringified
    * @returns An array of strings
    */
-  private stringifyArray(array: [], properties: string[]): string[] {
+  private stringifyData(data: [], properties: string[]): string[] {
     if (!properties) return [];
 
     const arrayStr = [];
-    array.forEach(element => {
+    data.forEach(element => {
       let elementStr = '';
       properties.forEach(property => {
         elementStr += element[property];

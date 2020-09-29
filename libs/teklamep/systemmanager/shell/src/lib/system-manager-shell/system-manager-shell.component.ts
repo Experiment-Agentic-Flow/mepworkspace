@@ -40,7 +40,7 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsVisible = false;
   userInputBorderEnabled = true;
   showLoadingScreenOnDisciplineList = false;
-  sortListsByProperty = 'name';
+  sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
 
   constructor(

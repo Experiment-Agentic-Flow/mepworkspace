@@ -142,7 +142,7 @@ describe('SingleOptionListComponent', () => {
       'test if should sort objects on change',
       (initialObjects, replacingObjects, resultedObjects, sortingCriteria: SortingCriteria) => {
         component.properties = ['name', 'code'];
-        component.sortByProperty = 'name';
+        component.sortingProperty = 'name';
         component.sortingCriteria = sortingCriteria;
 
         component.objects = initialObjects;
