@@ -146,14 +146,14 @@ describe('NewestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'ekp' });
+    const callbackResult = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'ekp' });
     fixture.detectChanges();
-    expect(res).toBeTruthy();
+    expect(callbackResult).toBeTruthy();
   }));
 
   it('should return false if CallBack EstimateId is Not Taken', async(() => {
 
-    const est: Estimate = {
+    const estimate: Estimate = {
       id: 'abc',
       name: 'string',
       isDeleted: false,
@@ -177,16 +177,16 @@ describe('NewestimateComponent', () => {
       contentLanguage: 'en'
     };
 
-    const allEstimates = [est];
+    const allEstimates = [estimate];
 
-    component.estimateViewModel = {...est};
+    component.estimateViewModel = {...estimate};
     component.estimateViewModel.id = 'abcd';
     component.estimates = allEstimates;
     component.alive = true;
 
-    const res = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
+    const callbackResult = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
     fixture.detectChanges();
-    expect(res).toBe(false);
+    expect(callbackResult).toBe(false);
   }));
 
   it('should validate CallBack Estimate name Not Taken', async(() => {
@@ -228,14 +228,14 @@ describe('NewestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
+    const callbackResult = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
     fixture.detectChanges();
-    expect(res).toBeTruthy();
+    expect(callbackResult).toBeTruthy();
   }));
 
   it('should return false if CallBack Estimate Name is Not Taken', async(() => {
 
-    const est: Estimate = {
+    const estimate: Estimate = {
       id: 'abc',
       name: 'estimate1',
       isDeleted: false,
@@ -259,16 +259,16 @@ describe('NewestimateComponent', () => {
       contentLanguage: 'en'
     };
 
-    const allEstimates = [est];
+    const allEstimates = [estimate];
 
-    component.estimateViewModel = {...est};
+    component.estimateViewModel = {...estimate};
     component.estimateViewModel.id = 'abcd';
     component.estimates = allEstimates;
     component.alive = true;
 
-    const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'estimate1' });
+    const callbackResult = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'estimate1' });
     fixture.detectChanges();
-    expect(res).toBe(false);
+    expect(callbackResult).toBe(false);
   }));
 
   it('should validate CallBack Estimate date is in range when adding a newestimate', async(() => {
@@ -316,9 +316,9 @@ describe('NewestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
+    const callbackResult = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
     fixture.detectChanges();
-    expect(res).toBeTruthy();
+    expect(callbackResult).toBeTruthy();
   }));
 
   it('should validate CallBack Estimate date is in range when editing an estimate', async(() => {
@@ -370,10 +370,10 @@ describe('NewestimateComponent', () => {
     const dateUiltsStub: any = TestBed.inject(DateutilsService);
     const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
 
-    const res = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
+    const callbackResult = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
     fixture.detectChanges();
     expect(dateUtilsSpy).toHaveBeenCalled();
-    expect(res).toBeTruthy();
+    expect(callbackResult).toBeTruthy();
   }));
 
   it('should validate CallBack Estimate date is outside range when editing or creating a new estimate', async(() => {
@@ -424,11 +424,11 @@ describe('NewestimateComponent', () => {
     const dateUiltsStub: any = TestBed.inject(DateutilsService);
     const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
     let args = { isValid: true, value: maxdate };
-    const res = component.validateCallBackDateRangeValid(args);
+    const callbackResult = component.validateCallBackDateRangeValid(args);
 
     fixture.detectChanges();
     expect(dateUtilsSpy).toHaveBeenCalled();
-    expect(res).toBeTruthy();
+    expect(callbackResult).toBeTruthy();
   }));
 
   it('should Create and Edit estimate on Form Submit', () => {

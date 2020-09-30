@@ -250,7 +250,7 @@ describe('Estimates Reducer', () => {
     ]));
   });
 
-  it('should load estimate on LoadEstimate', () => {
+  it('should set selectedEstimateLoaded to false on LoadEstimate', () => {
     const state = {
       estimateList: [
         { id: 'id1', name: 'estimate1' },

@@ -281,17 +281,17 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const est = new DuplicateEstimateViewModel('id1','estimator1','en');
+      const duplicatedEstimate = new DuplicateEstimateViewModel('id1','estimator1','en');
 
       config.estimateURI = 'http://service/estimates/estimate';
 
       let estimate: Estimate;
 
-      service.duplicateEstimate(est).subscribe(result => estimate = result);
+      service.duplicateEstimate(duplicatedEstimate).subscribe(result => estimate = result);
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/duplicate', null);
 
-      const expected = <any>{ estimate: est };
+      const expected = <any>{ estimate: duplicatedEstimate };
 
       testRequest.flush(expected);
       expect(estimate).toEqual(expected);
@@ -304,7 +304,6 @@ describe('RestEstimateService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const payload: string[] = ['drawing1', 'drawing2'];
-
       config.drawingsURI = 'http://www.drawings.com';
 
       const result = service.getThumbNails(payload);
@@ -342,9 +341,7 @@ describe('RestEstimateService', () => {
     it('should call deleteEstimate() and httpClient delete with correct URL.', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const estimateId: string = 'estimateId';
-
       config.estimateURI = 'http://service/estimates/estimate';
 
       const result = service.deleteEstimate(estimateId);
@@ -360,18 +357,15 @@ describe('RestEstimateService', () => {
     it('should return an observable that emits the result.', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const estimateId: string = 'estimateId';
-
       config.estimateURI = 'http://service/estimates/estimate';
-
       let deleteStatus: boolean;
 
       service.deleteEstimate(estimateId).subscribe(result => deleteStatus = result);
 
       const testRequest = httpTestingController.expectOne(config.estimateURI + '/' + estimateId, null);
-
       testRequest.flush(estimateId);
+
       expect(deleteStatus).toBeTruthy();
     });
   });
@@ -423,7 +417,7 @@ describe('RestEstimateService', () => {
       const service: RestEstimateService = TestBed.inject(RestEstimateService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const est: Estimate = {
+      const estimate: Estimate = {
         id: 'abc',
         name: 'ekp',
         isDeleted: false,
@@ -447,16 +441,13 @@ describe('RestEstimateService', () => {
         contentLanguage: 'en'
       };
 
-      const estimates = [est];
-
+      const estimates = [estimate];
       config.estimateURI = 'http://service/estimates/estimate';
-
       let resultingEstimates: Estimate[];
 
       service.saveEstimates(estimates).subscribe(result => resultingEstimates = result);
 
       const testRequest = httpTestingController.expectOne(config.estimateURI, null);
-
       const expected = <any>{ payload: estimates };
 
       testRequest.flush(expected);
