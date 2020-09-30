@@ -19,10 +19,14 @@ export class TermsGuardService implements CanActivate {
   canActivate() {
     const eulaAccepted = this.cookieService.get('MEPEula') === 'yes' ? true : false;
 
-    return combineLatest([this.stateService.validAuthentication$, this.termsOfServiceFacade.isTermsAccepted$]).pipe(
-      switchMap(([valid, isTermsAccepted]) => {
-        if (isTermsAccepted) {
-          return of(true);
+    return combineLatest([this.stateService.validAuthentication$, this.termsOfServiceFacade.isTermsAccepted$, this.stateService.featureTerms$]).pipe(
+      switchMap(([valid, isTermsAccepted, featureTerms]) => {
+        if (featureTerms) {
+          if (isTermsAccepted) {
+            return of(true);
+          }
+          this.stateService.logout();
+          return of(false);
         } else if (valid) {
           if (!eulaAccepted) {
             return this.buildTree('eula');
