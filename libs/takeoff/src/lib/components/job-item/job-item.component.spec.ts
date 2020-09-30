@@ -23,7 +23,8 @@ describe('JobItemComponent', () => {
   };
 
   const takeoffStateServiceStub = <any>{
-    isCHLicense$: of()
+    isCHLicense$: of(),
+    hideSystems$: of()
   };
 
   beforeEach(async(() => {
@@ -100,7 +101,7 @@ describe('JobItemComponent', () => {
   });
 
   it('should set the visible attributes to false for sizes when is CH license', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isCHLicense$ = of(true);
 
     fixture = TestBed.createComponent(JobItemComponent);
@@ -127,5 +128,21 @@ describe('JobItemComponent', () => {
       .find(c => c.dataField === 'sizeThree');
 
     expect(fieldSizeThree.visible).toBeFalsy();
+  });
+
+  it('should set the visible attribute to false for picklist when hideSystems$ is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.hideSystems$ = of(true);
+
+    fixture = TestBed.createComponent(JobItemComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const fieldPicklistId = fixture.debugElement
+      .queryAll(By.directive(DxiItemTestDoubleComponent))
+      .map(c => c.injector.get(DxiItemTestDoubleComponent))
+      .find(c => c.dataField === 'picklistId');
+
+    expect(fieldPicklistId.visible).toBeFalsy();
   });
 });
