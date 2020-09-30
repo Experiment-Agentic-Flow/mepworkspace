@@ -1,0 +1,127 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { BuildingDataProviderConfig } from './building-data-provider.config';
+import { of } from 'rxjs';
+import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
+
+describe('BuildingDataProviderConfig', () => {
+  beforeEach(() => {
+    const mockBuildingDataSearchProvider = {};
+
+    const translocoServiceStub: TranslocoService = <any>{
+      events$: of({ type: 'translationLoadSuccess' }),
+      translate(item) {
+        return item;
+      }
+    };
+
+    TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        BuildingDataProviderConfig,
+        { provide: BuildingDataSearchProvider, useFactory: () => mockBuildingDataSearchProvider }
+      ]
+    });
+  });
+
+  it('should create', () => {
+    const subject = TestBed.inject(BuildingDataProviderConfig);
+
+    expect(subject).toBeDefined();
+  });
+
+  it('should configure the content name', () => {
+    const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+    expect(subject.providerName).toBeDefined();
+  });
+
+  it('should configure the content search provider', () => {
+    const mockAdapter = TestBed.inject(BuildingDataSearchProvider);
+    const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+    expect(subject.searchProvider).toBe(mockAdapter);
+  });
+
+  describe('Results Component Configuration', () => {
+    it('should display the Item Description column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'longDescription',
+            caption: 'buildingDataProvider.itemDescription'
+          }
+        ])
+      );
+    });
+
+    it('should display the Material column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'materialName',
+            caption: 'buildingDataProvider.material'
+          }
+        ])
+      );
+    });
+
+    it('should display the Install Methold column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'installType',
+            caption: 'buildingDataProvider.installMethod'
+          }
+        ])
+      );
+    });
+
+    it('should display the Product Line column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'productLine',
+            caption: 'buildingDataProvider.productLine'
+          }
+        ])
+      );
+    });
+
+    it('should display the Item Type column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'product',
+            caption: 'buildingDataProvider.itemType'
+          }
+        ])
+      );
+    });
+
+    it('should display the Manufacturer column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
+        jasmine.arrayContaining([
+          {
+            dataField: 'manufacturerName',
+            caption: 'buildingDataProvider.manufacturer'
+          }
+        ])
+      );
+    });
+  });
+});
