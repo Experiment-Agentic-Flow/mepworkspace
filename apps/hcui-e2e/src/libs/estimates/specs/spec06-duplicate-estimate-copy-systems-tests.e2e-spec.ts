@@ -19,7 +19,6 @@ import { addSubContractorGroupWithQuoteAndTaxes } from "../../closeout/sub-contr
 import { subContractorData } from "../../closeout/sub-contractors/test-data/sub-contractor-data";
 import { addLabor } from "../../closeout/labor/utils/add-labor-helper.util";
 import { CloseoutPage } from "../../closeout/pages/closeout.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../src/libs/search/utils/search-helper.util";
 import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { CloseoutLaborPage } from "../../../../src/libs/closeout/labor/pages/closeout-labor.page";
@@ -47,22 +46,6 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         await login();
         switch (browser.params.login.region) {
             case 'UK':
-                await createNewEstimate(estimateName1, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
-                await navigateToCloseoutPage();
-                await addLabor(1, averageCrewRateData.USData1, 1, calculatedCrewRateData.USData1, indirectLaborData.USData4);
-                await closeoutPage.clickRentalEquipmentTab();
-                await addRentalEquipment(rentalEquipmentData.USData3);
-                await closeoutPage.clickGeneralExpensesTab();
-                await addGeneralExpenses(generalExpensesData.USData3);
-                await closeoutPage.clickSubContractorsTab();
-                await addSubContractorGroupWithQuoteAndTaxes(1, subContractorData.USData1);
-                await navigateToEstimatesPage();
-                await createNewEstimate(estimateName2, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToEstimatesPage();
-                await duplicateEstimate(estimateName1, duplicateestimateName1, [DeselectOptions.CloseoutInformation]);
                 break;
             case 'US':
                 await createNewEstimate(estimateName1, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
@@ -91,10 +74,16 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
     })
 
     afterAll(async (done) => {
-        await deleteEstimate(estimateName1);
-        await deleteEstimate(estimateName2);
-        await deleteEstimate(duplicateestimateName1);
-        await deleteEstimate(duplicateestimateName2);
+        switch (browser.params.login.region) {
+            case 'UK':
+            break;
+            case 'US':
+                await deleteEstimate(estimateName1);
+                await deleteEstimate(estimateName2);
+                await deleteEstimate(duplicateestimateName1);
+                await deleteEstimate(duplicateestimateName2);
+            break;
+        }
         done();
     })
 
@@ -109,16 +98,11 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         }
     });
     it('Test02 ensure systems are copied to duplicate estimate', async () => {
-        await navigateToSystemsPage();
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('UPS & Standby Power');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Earthing & Lightning Protection');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Circuit Breakers');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');
                 break;
             case 'US': {
+                await navigateToSystemsPage();
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, 95/5 Solder');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Malleable Iron, Black, 150#, Thread');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Groove');
@@ -129,29 +113,30 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         }
     });
     it('Test03 ensure closeout information is not copied to duplicate estimate', async () => {
-        await navigateToCloseoutPage();
-        await closeoutLaborPage.startOrReviewDirectLabor();
-        expect(await closeoutDirectLaborPage.getAvgCrewRateCostColumnTextboxesvalue()).toEqual('0.00');
-    });
-    it('Test04 ensure systems in original estimate remains same and not corrupted', async () => {
-        await navigateToEstimatesPage();
-        await estimatesPage.clickOnEstimate(estimateName1);
-        await navigateToSystemsPage();
         switch (browser.params.login.region) {
             case 'UK':
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Distribution Equipment');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('UPS & Standby Power');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Earthing & Lightning Protection');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Circuit Breakers');
-                expect(await systemsPage.getAllItemListsDescriptions('Circuit Protection')).toContain('Switch & Fusegear');
-                break;
+            break;
+            case 'US':
+                await navigateToCloseoutPage();
+                await closeoutLaborPage.startOrReviewDirectLabor();
+                expect(await closeoutDirectLaborPage.getAvgCrewRateCostColumnTextboxesvalue()).toEqual('0.00');
+            break;
+        }
+    });
+    it('Test04 ensure systems in original estimate remains same and not corrupted', async () => {
+        switch (browser.params.login.region) {
+            case 'UK':
+            break;
             case 'US': {
+                await navigateToEstimatesPage();
+                await estimatesPage.clickOnEstimate(estimateName1);
+                await navigateToSystemsPage();
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, 95/5 Solder');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Malleable Iron, Black, 150#, Thread');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Groove');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Carbon Steel, Std Wt, Butt Weld');
                 expect(await systemsPage.getAllItemListsDescriptions('Chilled Water (Return)')).toContain('Copper, Type L, Press');
-                break;
+            break;
             }
         }
     });
@@ -159,15 +144,14 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         await navigateToEstimatesPage();
         switch (browser.params.login.region) {
             case 'UK':
-                await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.CloseoutInformation]);
-                break;
+            break;
             case 'US': {
                 await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.ScheduleItems,DeselectOptions.CloseoutInformation]);
-                break;
+                await navigateToSystemsPage();
+                expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);
+            break;
             }
         }
-        await navigateToSystemsPage();
-        expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);
     });
 
 });
