@@ -22,4 +22,8 @@ export class TermsService {
   acceptTermsOfService(acceptedTerms: AcceptedTerms): Observable<any> {
     return this.httpClient.put<any>(this.config.termsURI + '/terms/accepted', acceptedTerms, this.headers);
   }
+
+  getAcceptanceTermsStatus(sku: string): Observable<boolean> {
+    return this.httpClient.get<boolean>(this.config.termsURI + '/terms/status/' + sku, this.headers);
+  }
 }

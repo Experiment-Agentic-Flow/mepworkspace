@@ -18,7 +18,7 @@ export class TermsOfServiceEffects {
 
   loadTermsOfService$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TermsActions.getTermsOfServiceUrl),
+      ofType(TermsActions.getTermsOfService),
       switchMap(action =>
         this.termsService.getTermsOfService(action.sku).pipe(
           map(result => {
@@ -50,6 +50,23 @@ export class TermsOfServiceEffects {
             return TermsActions.acceptedTermsSuccess();
           }),
           catchError(error => of(TermsActions.termsError({ message: 'Failed to accept terms of service', error })))
+        )
+      )
+    )
+  );
+
+  acceptanceTermsStatus$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TermsActions.getAcceptanceTermsStatus),
+      switchMap(action =>
+        this.termsService.getAcceptanceTermsStatus(action.sku).pipe(
+          map((result) => {
+            if (result) {
+              return TermsActions.userHasAcceptedTerms();
+            }
+            return TermsActions.userNeedsToAcceptTerms();
+          }),
+          catchError(error => of(TermsActions.termsError({ message: 'Failed to load accepted terms status', error })))
         )
       )
     )

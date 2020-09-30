@@ -40,4 +40,15 @@ describe('TermsOfService Reducer', () => {
 
     expect(result.termsAccepted).toEqual(true);
   });
+
+  it('should set termsAccepted to true on userHasAcceptedTerms', () => {
+    const previousState: TermsState = <any>{
+      termsAccepted: false
+    };
+
+    const action = TermsActions.userHasAcceptedTerms();
+    const result: TermsState = termsReducer(previousState, action);
+
+    expect(result.termsAccepted).toEqual(true);
+  });
 });
