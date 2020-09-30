@@ -809,5 +809,13 @@
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
     "laborHours": "Main d'oeuvre (Heures)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Description",
+    "material": "Matériel",
+    "installMethod": "Type d'installation",
+    "productLine": "Gamme de produits",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant"
   }
 }
