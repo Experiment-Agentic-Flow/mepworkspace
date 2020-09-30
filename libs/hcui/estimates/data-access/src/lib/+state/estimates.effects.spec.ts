@@ -397,7 +397,7 @@ describe('EstimatesEffects', () => {
   });
 
   describe('deleteEstimate$', () => {
-    it('should emit an error action when there has been error editing an estimate', () => {
+    it('should emit an error action when there has been error deleting an estimate', () => {
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
 
       const deleteEstimateResponse = cold('#', null, 'error');

@@ -157,7 +157,7 @@ describe('DupestimateComponent', () => {
   }));
 
   it('should return false if CallBack Estimate name Not Taken', async(() => {
-    const est: Estimate = {
+    const estimate: Estimate = {
       id: 'abc',
       name: 'ekp',
       isDeleted: false,
@@ -181,7 +181,7 @@ describe('DupestimateComponent', () => {
       contentLanguage: 'en'
     };
 
-    const allEstimates = [est];
+    const allEstimates = [estimate];
 
     component.alive = true;
     component.estimates = allEstimates;
@@ -193,9 +193,9 @@ describe('DupestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
+    const callbackResult = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
     fixture.detectChanges();
-    expect(res).toBeFalsy();
+    expect(callbackResult).toBeFalsy();
   }));
 
   it('should validate CallBack EstimateId Not Taken', async(() => {
@@ -276,9 +276,9 @@ describe('DupestimateComponent', () => {
     const estimatesHot = hot('-a', { a: allEstimates });
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
-    const res = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
+    const callbackResult = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
     fixture.detectChanges();
-    expect(res).toBeFalsy();
+    expect(callbackResult).toBeFalsy();
   }));
 
 
