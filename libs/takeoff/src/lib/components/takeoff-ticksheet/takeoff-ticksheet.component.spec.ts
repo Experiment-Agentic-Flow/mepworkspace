@@ -2322,7 +2322,6 @@ describe('TakeoffTicksheetComponent', () => {
       expect(result).toEqual("Ft");
     });
 
-    // TODO: result values must be added once Topaz is in place
     it('should return a value if CA||US and Electrical', () => {
       const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
@@ -2330,13 +2329,13 @@ describe('TakeoffTicksheetComponent', () => {
       const component = fixture.componentInstance;
       component.ngOnInit();
       const mockFittingData = {
-        shortDescription: "Electrical test"
+        pricePerUnit: "42"
       } as TakeoffPartView;
 
       fixture.detectChanges();
       const result = component.getPricePerValue(mockFittingData);
 
-      expect(result).toEqual("Electrical test");
+      expect(result).toEqual("42");
     });
   });
 
