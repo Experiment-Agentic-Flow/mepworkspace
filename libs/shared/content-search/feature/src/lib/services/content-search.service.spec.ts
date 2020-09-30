@@ -56,7 +56,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   totalCount: number;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
-  isComponentBusy: EventEmitter<boolean>;
+  componentReady: EventEmitter<boolean>;
 }
 
 class MockProviderConfig extends ContentProviderConfig { }
