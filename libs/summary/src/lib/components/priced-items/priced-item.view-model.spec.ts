@@ -1,5 +1,5 @@
 import { VendorQuoteViewModel } from "../../models/priced-item.model";
-import { PricedItemViewModel, round, calculateTotalPrice } from "./priced-item.view-model";
+import { PricedItemViewModel, round, calculateTotalPrice, calculateTotalLaborHours } from "./priced-item.view-model";
 
 describe('Priced Item View Model', () => {
 
@@ -147,6 +147,7 @@ describe('Priced Item View Model', () => {
     }
   });
 
+
   describe('round', () => {
     const testData = [
       { value: 8.88, expected: 8.88 },
@@ -160,11 +161,6 @@ describe('Priced Item View Model', () => {
         expect(result).toBe(testData[i].expected);
       });
     }
-
-    it('should calculate return value of calculateTotalPrice() correctly', () => {
-      const result = calculateTotalPrice(555, 9.435);
-      expect(result).toEqual(5236.43);
-    });
   });
 
   describe('quantity', () => {
@@ -192,4 +188,27 @@ describe('Priced Item View Model', () => {
       expect(subject.quantity).toEqual(30);
     });
   });
+
+  describe('Calculate Totals', () => {
+    it('calculateTotalPrice() should calc with quantity and price', () => {
+      const result = calculateTotalPrice(555, 9.435, 0);
+      expect(result).toEqual(5236.43);
+    });
+
+    it('calculateTotalPrice() should calc with quantity, price and pricePerUnit', () => {
+      const result = calculateTotalPrice(42, 4.2, 100);
+      expect(result).toEqual(1.76);
+    });
+
+    it('calculateTotalLaborHours() should calc with laborHours, laborFactor and quantity', () => {
+      const result = calculateTotalLaborHours(42, 10, 10, 0);
+      expect(result).toEqual(4200);
+    });
+
+    it('calculateTotalLaborHours() should calc with laborHours, laborFactor, quantity, and pricePerUnit', () => {
+      const result = calculateTotalLaborHours(42, 10, 10, 100);
+      expect(result).toEqual(42);
+    });
+  });
+
 });
