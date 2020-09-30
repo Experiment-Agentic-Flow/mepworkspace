@@ -474,6 +474,7 @@
       "netPrice": "Nettopreis",
       "sizeRequired": "Bitte geben Sie eine Abmessung ein",
       "pricePer": "Preis pro",
+      "pricePerUnit": "Preis / Arbeitseinheit",
       "hrs": "Std",
       "draw": "Zeichnen",
       "count":"Anzahl",
