@@ -70,7 +70,6 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     {
       path: 'eula',
-      canActivate: [AccessGuard],
       component: TermsOfServiceComponent,
       resolve: { TermsOfServiceResolverService }
     },
