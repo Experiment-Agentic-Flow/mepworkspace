@@ -6,7 +6,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../est
 import { navigateToSystemsPage, navigateToSummaryPage } from "../../../../../common/utils/navigation-helper.util";
 import { CloseoutDirectLaborPage } from "../../pages/closeout-direct-labor.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../../../ticksheet/utils/upload-takeoff-item-helper.util";
@@ -27,9 +27,8 @@ describe('Spec03 - edit takeoff and average crew rate tests - region ' + browser
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         await secondaryNavigationPage.navigateToAverageCrewRatePage();
         await addAverageCrewRate(1, averageCrewRateData.UKData1);
         break;
