@@ -7,12 +7,19 @@ import { hot } from 'jasmine-marbles';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { DuplicateEstimateViewModel, Estimate, draft, LaborUnits } from '@hcworkspace/hcui/estimates/data-access';
-import { AuthFacade, LicenseFacade, PersistConfigService } from '@hcworkspace/persist';
+import {
+  DuplicateEstimateViewModel,
+  Estimate,
+  draft,
+  LaborUnits,
+  StateService
+} from '@hcworkspace/hcui/estimates/data-access';
+import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
+import { using } from 'jasmine-test-cases';
+import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -41,13 +48,12 @@ describe('DupestimateComponent', () => {
       mcaaAuthDetails$: of({})
     };
 
-    const licenseFacadeStub = {
-      featureMCAALabor$: EMPTY,
-      featureFlagData$: of({ TruEst_Schedule_Items: true })
-    };
-
     const estimateStateServiceStub = {
-      isEUContent$: EMPTY
+      isEUContent$: EMPTY,
+      featureMCAALabor$: EMPTY,
+      featureFlagData$: of({ TruEst_Schedule_Items: true }),
+      region$: of({}),
+      industry$: of({})
     };
 
     TestBed.configureTestingModule({
@@ -57,7 +63,6 @@ describe('DupestimateComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
@@ -285,11 +290,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -313,11 +318,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -342,11 +347,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -370,11 +375,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: true
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -399,11 +404,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -427,11 +432,11 @@ describe('DupestimateComponent', () => {
       mcaaTokenExpired: false
     });
 
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureMCAALabor$ = of(true);
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
 
-    const facadeStub: any = TestBed.inject(EstimatesFacade);
-    facadeStub.allEstimates$ = of([
+    const facadeStub = TestBed.inject(EstimatesFacade);
+    facadeStub.allEstimates$ = of(<any>[
       { id: 'est-id-1', laborUnits: LaborUnits.TrimbleLabor },
       { id: 'est-id-2', laborUnits: LaborUnits.MCAALabor }
     ]);
@@ -482,9 +487,7 @@ describe('DupestimateComponent', () => {
     it('should not display Labour Units checkbox for EU license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false })
+      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -500,9 +503,7 @@ describe('DupestimateComponent', () => {
     it('should display Labour Units checkbox for non EU license', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
-
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
+      stateService.featureFlagData$ = of(<any>{ TruEst_Schedule_Items: false });
 
       const fixture = TestBed.createComponent(DupestimateComponent);
       fixture.detectChanges();
@@ -514,5 +515,79 @@ describe('DupestimateComponent', () => {
 
       expect(fieldLabourColumn.visible).toBeTruthy();
     });
+  });
+
+  describe('Systems option on duplicate estimate', () => {
+    it('should display Systems option when hideSystems is false', () => {
+      component.hideSystems = false;
+
+      const fixture = TestBed.createComponent(DupestimateComponent);
+      fixture.detectChanges();
+
+      const fieldSystemsColumn = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'systems');
+
+      expect(fieldSystemsColumn.visible).toBeTruthy();
+    });
+
+    it('should not display Systems option when hideSystems is true', () => {
+      component.hideSystems = true;
+      fixture.detectChanges();
+
+      const fieldSystemsColumn = fixture.debugElement
+        .queryAll(By.directive(DxiItemTestDoubleComponent))
+        .map(c => c.injector.get(DxiItemTestDoubleComponent))
+        .find(c => c.dataField === 'systems');
+
+      expect(fieldSystemsColumn.visible).toBeFalsy();
+      expect(fieldSystemsColumn.editorOptions === 'value').toBeFalsy();
+    });
+
+    it('should set Systems to false in DuplicateEstimateviewModel when the form is submitted if hideSystems is true', () => {
+      component.hideSystems = true;
+      component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
+      component.duplicateForm = <any>{
+        instance: {
+          resetValues() {},
+          validate() {
+            return { isValid: true };
+          }
+        }
+      };
+      component.onFormSubmit({ preventDefault() {} });
+      fixture.detectChanges();
+      expect(component.model.systems).toEqual(false);
+    });
+  });
+
+  describe('checkHideSystems()', () => {
+    using
+      .cases(
+        ['UK', 'Mechanical', true, true],
+        ['CH', 'Mechanical', true, true],
+        ['CA', 'Electrical', true, true],
+        ['US', 'Electrical', true, true],
+        ['UK', 'Electrical', false, false],
+        ['CH', 'Electrical', false, false],
+        ['US', 'Mechanical', true, false],
+        ['CA', 'Mechanical', true, false]
+      )
+      .it(
+        'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
+        (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
+          const stateService: StateService = TestBed.inject(StateService);
+
+          stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
+          stateService.region$ = of(region);
+          stateService.industry$ = of(industry);
+
+          const emits = [];
+          component.checkHideSystems().subscribe((res: boolean) => emits.push(res));
+
+          expect(emits[0]).toEqual(result);
+        }
+      );
   });
 });

@@ -3,7 +3,7 @@ import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { DrawingsFacade, Drawing } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { HideSystemsService } from '../services/hide-systems.service';

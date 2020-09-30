@@ -203,14 +203,14 @@ describe('SettingsMenuComponent', () => {
     expect(component.industry).toEqual('Electrical');
   });
 
-  it('should render settings cog and the user settings menu when company setting feature flag is switched on', () => {
+  // devnote: this was originally meant to test when there was a company settings flag on the settings cog
+  it('should render settings cog and the user settings menu', () => {
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
 
     component.featureToggleData$ = <Observable<FeatureToggleData>> of({
       TruEst_MCAA_Labor: true,
-      TruEst_CompanySetting: true,
       TRUEST_ITEMMANAGER: true,
       TruEst_Contacts: true
     });
@@ -231,24 +231,6 @@ describe('SettingsMenuComponent', () => {
     expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('ampMenuLink');
   });
 
-  it('should render old settings menu when company settings feature flag is switched off', () => {
-
-    fixture = TestBed.createComponent(SettingsMenuComponent);
-    component = fixture.componentInstance;
-
-    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
-      TruEst_MCAA_Labor: true,
-    });
-
-    fixture.detectChanges();
-
-    const settingsCog = fixture.debugElement.query(By.css('#settings-cog'));
-    const userSettings: HTMLElement = fixture.debugElement.query(By.css('#userSettings')).nativeElement;
-
-    expect(settingsCog).toBeFalsy();
-    expect(userSettings).toBeTruthy();
-  });
-
   describe('Aptrinsic Bot', () => {
     beforeEach(()=> {
       fixture = TestBed.createComponent(SettingsMenuComponent);
@@ -256,7 +238,6 @@ describe('SettingsMenuComponent', () => {
 
       component.featureToggleData$ = <Observable<FeatureToggleData>> of({
         TruEst_MCAA_Labor: true,
-        TruEst_CompanySetting: true,
         TRUEST_ITEMMANAGER: true
       });
     });
@@ -300,7 +281,6 @@ describe('SettingsMenuComponent', () => {
 
       component.featureToggleData$ = <Observable<FeatureToggleData>> of({
         TruEst_MCAA_Labor: true,
-        TruEst_CompanySetting: true,
         TRUEST_ITEMMANAGER: true
       });
 
