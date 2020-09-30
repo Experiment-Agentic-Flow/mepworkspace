@@ -5,7 +5,17 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
-import { DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule, DxRadioGroupModule } from 'devextreme-angular';
+import {
+  DxButtonModule,
+  DxPopupModule,
+  DxMenuModule,
+  DxTextBoxModule,
+  DxFormModule,
+  DxValidationSummaryModule,
+  DxScrollViewModule,
+  DxDropDownButtonModule,
+  DxRadioGroupModule
+} from 'devextreme-angular';
 import { ViewComponent } from './components/view/view.component';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
@@ -13,8 +23,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
 import { StoreModule } from '@ngrx/store';
-import { estimatesReducer, initialStateEst, EstimatesEffects, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
-import { EffectsModule } from '@ngrx/effects';
+import { estimatesReducer, initialStateEst, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { EstimatesResolverService } from './services/estimates-resolver.service';
@@ -27,7 +36,10 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimatesRoutes: Route[] = [
-  { path: '', component: EstimatesComponent, canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
+  {
+    path: '',
+    component: EstimatesComponent,
+    canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -45,16 +57,28 @@ export const estimatesRoutes: Route[] = [
     StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, {
       initialState: initialStateEst
     }),
-    EffectsModule.forFeature([EstimatesEffects]),
-    DxButtonModule, DxPopupModule, DxMenuModule, DxTextBoxModule, DxFormModule, DxValidationSummaryModule, DxScrollViewModule, DxDropDownButtonModule, DxRadioGroupModule,
+    DxButtonModule,
+    DxPopupModule,
+    DxMenuModule,
+    DxTextBoxModule,
+    DxFormModule,
+    DxValidationSummaryModule,
+    DxScrollViewModule,
+    DxDropDownButtonModule,
+    DxRadioGroupModule,
     UtilsCommonModule,
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],
   declarations: [
-    EstimatesComponent, CreateComponent, EstimatesnavComponent,
-    ViewComponent, NewestimateComponent, StartsWithPipe, ContainsPipe,
+    EstimatesComponent,
+    CreateComponent,
+    EstimatesnavComponent,
+    ViewComponent,
+    NewestimateComponent,
+    StartsWithPipe,
+    ContainsPipe,
     EstimateNameComponent,
     DupestimateComponent
   ],
