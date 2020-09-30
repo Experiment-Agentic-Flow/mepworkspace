@@ -2,12 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
+import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -39,10 +40,13 @@ export class SystemManagerShellComponent implements OnInit {
   userInputButtonsVisible = false;
   userInputBorderEnabled = true;
   showLoadingScreenOnDisciplineList = false;
+  sortListsProperty = 'name';
+  sortListsCriteria = SortingCriteria.Ascending;
 
   constructor(
     private readonly dataManager: DataManagerService,
     private readonly controller: SystemManagerRequestController,
+    private cdr: ChangeDetectorRef,
     receiveMessageService: ReceiveMessageHandler
   ) {
     const recieveController = new SystemManagerReceiveController();
@@ -51,9 +55,15 @@ export class SystemManagerShellComponent implements OnInit {
 
   ngOnInit() {
     this.populateLists();
+
     if (this.disciplineList) {
-      this.getSelectedDiscipline();
+      this.preselectedDiscipline = this.getSelectedDiscipline();
+      if (this.preselectedDiscipline) {
+        this.preselectDiscipline(this.preselectedDiscipline);
+      }
     }
+
+    this.cdr.detectChanges();
   }
 
   /**
@@ -232,10 +242,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Gets selected discipline
    */
   private getSelectedDiscipline() {
-    this.preselectedDiscipline = this.dataManager.getSelectedDiscipline();
-    if (this.preselectedDiscipline) {
-      this.preselectDiscipline(this.preselectedDiscipline);
-    }
+    return this.dataManager.getSelectedDiscipline();
   }
 
   /**

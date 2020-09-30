@@ -21,7 +21,7 @@ describe('HideSystemsService', () => {
     get selectedEstimateIndustry$() {
       return EMPTY;
     }
-  };
+  }
 
   beforeEach(() =>
     TestBed.configureTestingModule({
@@ -39,7 +39,7 @@ describe('HideSystemsService', () => {
   );
 
   beforeEach(() => {
-    service = TestBed.get(HideSystemsService);
+    service = TestBed.inject(HideSystemsService);
   });
 
   using
@@ -56,10 +56,10 @@ describe('HideSystemsService', () => {
     .it(
       'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
       (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
-        const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
         spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_Hide_Systems: hideSystems }));
 
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         spyOnProperty(estimatesFacade, 'selectedEstimateRegion$').and.returnValue(of(region));
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(industry));
 
