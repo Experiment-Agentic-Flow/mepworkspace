@@ -1,3 +1,21 @@
 #pdf-viewer ::ng-deep .toolbar {
   z-index: 0 !important;
 }
+
+#pdf-viewer ::ng-deep .toolbar #toolbarContainer {
+  background-color: #F5F5F5 !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none;
+}
+
+#pdf-viewer ::ng-deep .toolbar #toolbarContainer #toolbarViewerRight #download {
+  color: black;
+
+  &:hover, &:focus {
+    background-color: rgba(0,0,0,0);
+    background-image: none;
+    border: none !important;
+    box-shadow: none;
+  }
+}
