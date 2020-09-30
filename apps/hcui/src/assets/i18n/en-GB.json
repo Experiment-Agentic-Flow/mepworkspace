@@ -809,5 +809,13 @@
     "priceLaborUnit": "Price / Labour Unit",
     "price": "Price",
     "laborHours": "Labour (Hours)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "installMethod": "Install Method",
+    "productLine": "Product Line",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer"
   }
 }
