@@ -130,7 +130,7 @@ describe('Verify Swiss Login', () => {
     await secondaryNavigationPage.clickEstimateLink(estimateName);
   });
 
-  it('Test 09 Ensure Schedule Items, Labor Units are not displayed and Systems, Closeout / Tender Information are displayed for Swiss user in Duplicate Estimate UI', async () => {
+  it('Test 09 Ensure Schedule Items, Systems, Labor Units are not displayed and Closeout / Tender Information is displayed for Swiss user in Duplicate Estimate UI', async () => {
     await estimatesPage.openDuplicateEstimatePopUp(estimateName);
     expect(await duplicateEstimatePopUpPage.isScheduleItemsBoxDisplayed()).toBe(false);
     expect(await duplicateEstimatePopUpPage.isSystemsBoxDisplayed()).toBe(false);
