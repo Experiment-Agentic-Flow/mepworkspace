@@ -22,7 +22,7 @@ describe('ResultsPanelComponent', () => {
       pageSize: undefined,
       pageChanged: new EventEmitter(),
       selectionChanged: new EventEmitter(),
-      isComponentBusy: new EventEmitter()
+      componentReady: new EventEmitter()
     };
 
     const componentCreatorServiceStub = <any>{
@@ -110,7 +110,7 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.componentInstance.isComponentBusy = true
+      fixture.componentInstance.isComponentReady = true
       fixture.detectChanges();
 
       const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
@@ -306,16 +306,16 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      resultsComponentMock.isComponentBusy = new EventEmitter();
+      resultsComponentMock.componentReady = new EventEmitter();
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      resultsComponentMock.isComponentBusy.emit(true);
+      resultsComponentMock.componentReady.emit(true);
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.isComponentBusy).toBeTruthy();
+      expect(fixture.componentInstance.isComponentReady).toBeTruthy();
 
       // Dont know why is not getting success.
       // const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
@@ -331,17 +331,17 @@ describe('ResultsPanelComponent', () => {
       contentSearchFacade.isSearching$ = of(false);
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      resultsComponentMock.isComponentBusy = new EventEmitter();
+      resultsComponentMock.componentReady = new EventEmitter();
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.componentInstance.isComponentBusy = true;
+      fixture.componentInstance.isComponentReady = true;
       fixture.detectChanges();
 
-      resultsComponentMock.isComponentBusy.emit(false);
+      resultsComponentMock.componentReady.emit(false);
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.isComponentBusy).toBeFalsy();
+      expect(fixture.componentInstance.isComponentReady).toBeFalsy();
       // const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
 
       // expect(busy.mepBusy).toBeFalsy();

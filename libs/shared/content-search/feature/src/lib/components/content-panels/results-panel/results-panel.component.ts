@@ -16,7 +16,7 @@ import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
   isSearching$: Observable<boolean>;
-  isComponentBusy = false;
+  isComponentReady = false;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
@@ -87,6 +87,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
 
-    component.isComponentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isBusy => (this.isComponentBusy = isBusy));
+    component.componentReady.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentReady => (this.isComponentReady = isComponentReady));
   }
 }

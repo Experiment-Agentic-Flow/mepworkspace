@@ -14,5 +14,5 @@ export interface ISearchResultsPanelComponent {
   selectionChanged: EventEmitter<string[]>;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void; 
-  isComponentBusy: EventEmitter<boolean>;
+  componentReady: EventEmitter<boolean>;
 }
