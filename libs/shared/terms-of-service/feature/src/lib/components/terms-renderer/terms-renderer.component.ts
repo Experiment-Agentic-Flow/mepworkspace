@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
 import { defaultPdfViewerConfig, PdfViewerConfig } from '@hcworkspace/shared/terms-of-service/ui';
@@ -8,14 +9,16 @@ import { defaultPdfViewerConfig, PdfViewerConfig } from '@hcworkspace/shared/ter
   styleUrls: ['./terms-renderer.component.scss']
 })
 export class TermsRendererComponent implements OnInit {
-  pdfUrl$ = this.termsFacade.termsDownloadUrl$;
+  pdfUrl$: Observable<string>;
   pdfViewerConfiguration: PdfViewerConfig = {
     ...defaultPdfViewerConfig,
     showDownloadButton: true,
     height: '90vh'
   };
 
-  constructor(private termsFacade: TermsOfServiceFacade) {}
+  constructor(private termsFacade: TermsOfServiceFacade) {
+    this.pdfUrl$ = this.termsFacade.termsDownloadUrl$;
+  }
 
   ngOnInit() {}
 }
