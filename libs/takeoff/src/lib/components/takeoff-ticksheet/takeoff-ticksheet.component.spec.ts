@@ -1231,29 +1231,29 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(sizeId, 0);
   });
 
-  // it('should return formatted number when formatTotalValue is called', () => {
-  //   const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-  //   const component = fixture.componentInstance;
-  //   component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-  //   const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+  describe('formatPricePerUnit()', () => {
+    it('should return a formatted decimal if numeric', ()=> {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "1000" };
 
-  //   const result = component.formatTotalValue(3, 3, 2);
+      const result = component.formatPricePerUnit(fakeData);
 
-  //   expect(spy).toHaveBeenCalled();
-  //   expect(result).toEqual('9.00');
-  // });
+      expect(result).toEqual("1,000");
+    });
 
-  // it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
-  //   const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-  //   const component = fixture.componentInstance;
-  //   component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-  //   const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+    it('should return the input value if non-numeric', ()=> {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "I hate 2020" };
 
-  //   const result = component.formatTotalValue(undefined, 0, 2);
+      const result = component.formatPricePerUnit(fakeData);
 
-  //   expect(spy).toHaveBeenCalled();
-  //   expect(result).toEqual('');
-  // });
+      expect(result).toEqual("I hate 2020");
+    });
+
+  });
+
 
   describe('add new takeoff event handlers', () => {
     it('startNewTakeoff should start a new run with no options and reset the picklist if there is no activeAuditTrail', () => {
