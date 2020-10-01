@@ -144,7 +144,9 @@
       "loading": "Chargement...",
       "noData": "Pas de données",
       "catalogueNumber": "Numéro d'article",
-      "pricePer": "Prix par"
+      "pricePer": "Unité Main d'œuvre / Prix",
+      "pricePer1": "Unité Main d'œuvre",
+      "pricePer2": "Prix"
     },
     "footer": {
       "summaryLabor": "Total main d'œuvre",
@@ -841,5 +843,13 @@
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
     "laborHours": "Main d'oeuvre (Heures)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Description",
+    "material": "Matériel",
+    "installMethod": "Type d'installation",
+    "productLine": "Gamme de produits",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant"
   }
 }

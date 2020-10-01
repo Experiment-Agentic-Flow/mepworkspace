@@ -25,7 +25,7 @@ export class AccessGuard implements CanActivate {
           if (!isSelectedCustomer) {
             return this.buildTree('customers');
           }
-          if (!isValidRegion) {
+          if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
           }
           return this.buildTree('apiError');

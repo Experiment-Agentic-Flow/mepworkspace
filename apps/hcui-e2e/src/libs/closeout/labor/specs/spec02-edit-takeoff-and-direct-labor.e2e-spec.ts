@@ -6,7 +6,7 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToCloseoutPage, navigateToSystemsPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
 import { CloseoutLaborPage } from "../pages/closeout-labor.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../search/utils/search-helper.util";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
@@ -59,9 +59,8 @@ describe('Spec02 - edit takeoff and direct labor tests - region ' + browser.para
 
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData2.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData2.picklistitem], [commonTakeoffTestData.searchData2.searchKey], [commonTakeoffTestData.searchData2.size], [commonTakeoffTestData.searchData2.quantity]);
+                await secondaryNavigationPage.clickTakeoffLink();
+                await addItemsToPicklist([commonTakeoffTestData.searchData2.searchKey], [commonTakeoffTestData.searchData2.size], [commonTakeoffTestData.searchData2.quantity]);
                 browser.sleep(1000);
                 await secondaryNavigationPage.navigateToCloseoutDirectLaborPage();
                 await closeoutDirectLaborAverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
