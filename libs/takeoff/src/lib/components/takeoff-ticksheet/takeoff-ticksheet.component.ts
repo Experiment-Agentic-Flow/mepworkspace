@@ -363,7 +363,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
         return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
       })
     );
-
   }
 
   bindHotkeys() {
@@ -1160,21 +1159,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.picklistFacade.unloadPricing();
     this.alive = false;
   }
-
-  // formatTotalValue(unit: number, quantity: number, digits: number) {
-  //   const number = unit * quantity;
-  //   let formattedResult: string | number;
-  //   if (number || number === 0) {
-  //     formattedResult = number;
-  //   } else {
-  //     formattedResult = '';
-  //   }
-  //   formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
-  //     minimumFractionDigits: digits,
-  //     maximumFractionDigits: digits
-  //   });
-  //   return formattedResult;
-  // }
 
   startNewTakeoff() {
     if (this.isEditing) {
