@@ -144,7 +144,9 @@
       "loading": "Laden...",
       "noData": "Keine Daten",
       "catalogueNumber": "Katalognummer",
-      "pricePer": "Preis pro"
+      "pricePer": "Preis / Arbeitseinheit",
+      "pricePer1": "Preis",
+      "pricePer2": "Arbeitseinheit"
     },
     "footer": {
       "summaryLabor": "Gesamtstunden",
@@ -809,5 +811,13 @@
     "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
     "laborHours": "Arbeit (Std)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Bezeichnung",
+    "material": "Material",
+    "installMethod": "Installationstyp",
+    "productLine": "Produktlinie",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller"
   }
 }

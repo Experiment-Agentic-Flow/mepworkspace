@@ -59,9 +59,8 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+                await secondaryNavigationPage.clickTakeoffLink();
+                await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
                 await navigateToCloseoutPage();
                 await addLabor(1, averageCrewRateData.UKData1, 1, calculatedCrewRateData.UKData1, indirectLaborData.UKData4);
                 await closeoutPage.clickRentalEquipmentTab();
@@ -117,13 +116,6 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
     it('Test02 ensure that Systems are not copied when an estimate is duplicated', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-                await navigateToSystemsPage();
-                expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
-                await navigateToTicksheetPage();
-                await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.clickTakeoffListSelectCell();
-                expect(await ticksheetPage.isTakeoffListItemDisplayed(commonTakeoffTestData.searchData.picklistitem)).toBe(false);
-                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
                 break;
             case 'US':
                 await navigateToSystemsPage();

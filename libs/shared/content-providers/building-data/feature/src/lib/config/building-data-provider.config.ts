@@ -1,0 +1,66 @@
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { Injectable } from '@angular/core';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { TranslocoService } from '@ngneat/transloco';
+import { take, filter } from 'rxjs/operators';
+import { SharedContentProvidersBuildingDataFeatureModule } from '../shared-content-providers-building-data-feature.module';
+import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
+
+@Injectable({ providedIn: SharedContentProvidersBuildingDataFeatureModule })
+export class BuildingDataProviderConfig extends ContentProviderConfig {
+  constructor(searchProvider: BuildingDataSearchProvider, private translocoService: TranslocoService) {
+    super();
+    this.providerName = 'Buiding Data';
+    this.searchProvider = searchProvider;
+
+    this.translocoService.events$
+      .pipe(
+        filter(event => event.type === 'translationLoadSuccess'),
+        take(1)
+      )
+      .subscribe(() => {
+        this.components = {
+          searchComponent: {},
+
+          filterComponent: {},
+
+          breadcrumbComponent: {},
+
+          resultsComponent: {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
+          }
+        };
+      });
+  }
+
+  private getGridColumns(): GridColumn[] {
+    return [
+      {
+        dataField: 'longDescription',
+        caption: this.translocoService.translate('buildingDataProvider.itemDescription')
+      },
+      {
+        dataField: 'materialName',
+        caption: this.translocoService.translate('buildingDataProvider.material')
+      },
+      {
+        dataField: 'installType',
+        caption: this.translocoService.translate('buildingDataProvider.installMethod')
+      },
+      {
+        dataField: 'productLine',
+        caption: this.translocoService.translate('buildingDataProvider.productLine')
+      },
+      {
+        dataField: 'product',
+        caption: this.translocoService.translate('buildingDataProvider.itemType')
+      },
+      {
+        dataField: 'manufacturerName',
+        caption: this.translocoService.translate('buildingDataProvider.manufacturer')
+      }
+    ];
+  }
+}

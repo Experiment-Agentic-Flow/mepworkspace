@@ -1,6 +1,5 @@
 import { LicenseFacade } from '@hcworkspace/persist';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
-import { MockContentProviderConfig } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { map, filter } from 'rxjs/operators';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
@@ -9,6 +8,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TopazCaElectricalProviderConfig, TopazUsElectricalProviderConfig } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +18,7 @@ export class ContentProviderFactory {
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private mockContentProviderConfig: MockContentProviderConfig,
+    private buildDataProviderConfig: BuildingDataProviderConfig,
     private luckinsProviderConfig: LuckinsProviderConfig,
     private luckinsIghProviderConfig: LuckinsIghProviderConfig,
     private topazUsEleProviderConfig: TopazUsElectricalProviderConfig,
@@ -44,7 +44,7 @@ export class ContentProviderFactory {
           return this.topazUsEleProviderConfig;
         }
       }
-      return this.mockContentProviderConfig;
+      return this.buildDataProviderConfig;
     })
   );
 }
