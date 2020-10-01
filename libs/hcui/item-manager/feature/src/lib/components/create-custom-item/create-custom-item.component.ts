@@ -27,7 +27,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   quantityIs: Array<string> = ['Count based', 'Length based'];
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
-  buttonText = "Create Item";
   alive = true;
 
   isElectricalIndustry = false;
@@ -44,9 +43,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
               private applicationSettingsApiService: ApplicationSettingsApiService,
               private formBuilder: FormBuilder) {
 
-
-
-    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive)).subscribe(itemListId => this.selectedItemListId = itemListId);
+    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
+      .subscribe(itemListId => this.selectedItemListId = itemListId);
 
     //Subscribe to the cached form. if no cache is found then return the empty form
     itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
@@ -83,7 +81,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  clearForm(){
+  clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm.reset();
     this.txtItemDescription.nativeElement.focus();

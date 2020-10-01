@@ -29,14 +29,16 @@ describe('CreateCustomItemComponent', () => {
     partList$: of([]),
     selectedId$: of(),
     activeArea$: of({}),
-    selectCachedCreateCustomItemFormData$: of(),
+    selectCachedCreateCustomItemFormData$: of({}),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
     loadItemList() {},
     setHeader(header: string) {},
-    setBreadcrumbs(breadcrumbs: string) { }
+    setBreadcrumbs(breadcrumbs: string) { },
+    openCreateCustomItemModal: () =>{},
+    closeCreateCustomItemModal: () =>{},
   };
 
   const applicationSettingsApiService: ApplicationSettingsApiService = <any> {
@@ -70,5 +72,14 @@ describe('CreateCustomItemComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('closePanel() should call closeCreateCustomItemModal() method on the item manager facade', () => {
+    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+    const itemManagerFacadeSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
+
+    component.closePanel();
+    fixture.detectChanges();
+    expect(itemManagerFacadeSpy).toHaveBeenCalled();
   });
 });
