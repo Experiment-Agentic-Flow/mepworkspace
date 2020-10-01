@@ -116,6 +116,9 @@
       "@hcworkspace/shared/ui": ["libs/shared/ui/src/index.ts"],
       "@hcworkspace/shared/content-providers/building-data/feature": [
         "libs/shared/content-providers/building-data/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/content-providers/building-data/data-access": [
+        "libs/shared/content-providers/building-data/data-access/src/index.ts"
       ]
     }
   },
