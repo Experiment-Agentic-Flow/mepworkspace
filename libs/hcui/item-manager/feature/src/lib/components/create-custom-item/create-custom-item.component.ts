@@ -81,9 +81,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   public ngOnDestroy(): void {
     this.alive = false;
-
-    //Nope, don't do this. We need the modal to remain open if the user navigates away and the comes back
-    //this.itemManagerFacade.closeCreateCustomItemModal(); //close on navigate elsewhere  if open ?
   }
 
   clearForm(){
