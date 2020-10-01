@@ -289,11 +289,11 @@ describe('ResultsGridComponent', () => {
     it('should set component busy status while setting paged search results', () => {
       component.pageSize = 2;
       component.paginationMode = 'server';
-      spyOn(component.componentReady, 'emit');
+      spyOn(component.componentBusy, 'emit');
 
       component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
 
-      expect(component.componentReady.emit).toHaveBeenCalledTimes(2);
+      expect(component.componentBusy.emit).toHaveBeenCalledTimes(2);
     })
   });
 
