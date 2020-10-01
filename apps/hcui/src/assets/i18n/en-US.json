@@ -144,7 +144,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalog Number",
-      "pricePer": "Price per"
+      "pricePer": "Price / Labor unit",
+      "pricePer1": "Price",
+      "pricePer2": "Labor unit"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -809,5 +811,13 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Description",
+    "material": "Material",
+    "installMethod": "Install Method",
+    "productLine": "Product Line",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer"
   }
 }

@@ -1,35 +1,32 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
 import { searchData } from "../../../test-data/search-data/search-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns } from "../../../src/libs/summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 
 describe('Verify Manufacturer details for UK user', () => {
 
-  const pickListArray = [searchData.searchInputData.picklistitem, searchData.searchInputData.picklistitem];
-  const itemArray = [searchData.searchInputData.spotlightDescription, searchData.searchInputData.reducerDescription];
   const itemCatalogueArray = [searchData.searchInputData.spotlightCatalogue, searchData.searchInputData.reducerCatalogue];
   const itemManufacturerArray = [searchData.searchInputData.spotlightManufacturer, searchData.searchInputData.reducerManufacturer];
   const itemSizeArray = [searchData.searchInputData.spotlightSize, searchData.searchInputData.reducerSize];
   const itemQuantityArray = [searchData.searchInputData.spotlightQuantity, searchData.searchInputData.reducerQuantity];
   const estimateName = generateUniqueName('Luckins Items Manufacturer In Summary e2e');
-  const drawingsPage = new DrawingsPage();
   const tickSheetPage = new TicksheetPage();
   const summaryPage = new SummaryPage();
   const groupingDropDownList = new GroupingDropDownList();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([searchData.searchInputData.system]);
-    await addItemsToPicklist(pickListArray, itemCatalogueArray, itemSizeArray, itemQuantityArray);
+    await secondaryNavigationPage.clickTakeoffLink();
+    await addItemsToPicklist(itemCatalogueArray, itemSizeArray, itemQuantityArray);
     done();
   });
 

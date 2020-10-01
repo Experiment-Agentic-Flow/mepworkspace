@@ -30,7 +30,7 @@ import { CloseoutIndirectLaborPage } from "../../closeout/labor/indirect-labor/p
 import { CloseoutRentalEquipmentPage } from "../../closeout/rental-equipment/pages/closeout-rental-equipment.page";
 import { CloseoutGeneralExpensesPage } from "../../closeout/general-expenses/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../closeout/sub-contractors/pages/closeout-sub-contractor.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../src/libs/search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../../src/libs/search/utils/search-helper.util";
 import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { CloseoutFinalPricingPage } from "../../closeout/final-pricing/pages/final-pricing.page";
@@ -59,9 +59,8 @@ describe('Spec08 - Duplicate Estimate Copy All  - region ' + browser.params.logi
         switch (browser.params.login.region) {
             case 'UK':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-                await navigateToSystemsPage();
-                await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-                await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+                await secondaryNavigationPage.clickTakeoffLink();
+                await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
                 await navigateToCloseoutPage();
                 await addLabor(1, averageCrewRateData.UKData1, 1, calculatedCrewRateData.UKData1, indirectLaborData.UKData4);
                 await closeoutPage.clickRentalEquipmentTab();
@@ -117,13 +116,6 @@ describe('Spec08 - Duplicate Estimate Copy All  - region ' + browser.params.logi
     it('Test02 ensure that Systems are copied correctly when an estimate is duplicated', async () => {
         switch (browser.params.login.region) {
             case 'UK':
-                await navigateToSystemsPage();
-                expect(await systemsPage.isSystemSavedAndDisplayed(commonTakeoffTestData.searchData.system)).toBe(true);
-                await navigateToTicksheetPage();
-                await ticksheetPage.clickStartTakeoffButton();
-                await ticksheetPage.clickTakeoffListSelectCell();
-                expect(await ticksheetPage.isTakeoffListItemDisplayed(commonTakeoffTestData.searchData.picklistitem)).toBe(true);
-                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
                 break;
             case 'US':
                 await navigateToSystemsPage();

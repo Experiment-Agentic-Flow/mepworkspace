@@ -24,7 +24,27 @@
             "tsConfig": "apps/hcui/tsconfig.app.json",
             "assets": [
               "apps/hcui/src/favicon.ico",
-              "apps/hcui/src/assets"
+              "apps/hcui/src/assets",
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+                "output": "/assets"
+              },
+              {
+                "glob": "pdf.worker.js", // or "pdf.worker-es5.js" to support IE11
+                "input": "node_modules/ngx-extended-pdf-viewer/assets",
+                "output": "/assets/"
+             }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
@@ -36,6 +56,8 @@
               "apps/hcui/src/styles.scss"
             ],
             "scripts": [
+              "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
@@ -4094,7 +4116,10 @@
               "libs/hcui/takeoff/data-access/tsconfig.lib.json",
               "libs/hcui/takeoff/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/data-access/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/takeoff/data-access/**"
+            ]
           }
         },
         "test": {
@@ -4185,7 +4210,10 @@
               "libs/shared/terms-of-service/data-access/tsconfig.lib.json",
               "libs/shared/terms-of-service/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/data-access/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/terms-of-service/data-access/**"
+            ]
           }
         },
         "test": {
@@ -4216,7 +4244,10 @@
               "libs/shared/terms-of-service/feature/tsconfig.lib.json",
               "libs/shared/terms-of-service/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/feature/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/terms-of-service/feature/**"
+            ]
           }
         },
         "test": {
@@ -4247,7 +4278,10 @@
               "libs/shared/terms-of-service/ui/tsconfig.lib.json",
               "libs/shared/terms-of-service/ui/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/ui/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/terms-of-service/ui/**"
+            ]
           }
         },
         "test": {
@@ -4274,8 +4308,14 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": ["libs/contacts/ui/tsconfig.lib.json", "libs/contacts/ui/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/contacts/ui/**"]
+            "tsConfig": [
+              "libs/contacts/ui/tsconfig.lib.json",
+              "libs/contacts/ui/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/contacts/ui/**"
+            ]
           }
         },
         "test": {
@@ -4306,7 +4346,10 @@
               "libs/shared/content-providers/topaz/feature/tsconfig.lib.json",
               "libs/shared/content-providers/topaz/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/feature/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/content-providers/topaz/feature/**"
+            ]
           }
         },
         "test": {
@@ -4333,8 +4376,14 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": ["libs/shared/ui/tsconfig.lib.json", "libs/shared/ui/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/shared/ui/**"]
+            "tsConfig": [
+              "libs/shared/ui/tsconfig.lib.json",
+              "libs/shared/ui/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/ui/**"
+            ]
           }
         },
         "test": {
@@ -4349,6 +4398,40 @@
       "schematics": {
         "@nrwl/angular:component": {
           "styleext": "scss"
+        }
+      }
+    },
+    "shared-content-providers-building-data-feature": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/building-data/feature",
+      "sourceRoot": "libs/shared/content-providers/building-data/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/building-data/feature/tsconfig.lib.json",
+              "libs/shared/content-providers/building-data/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/content-providers/building-data/feature/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/building-data/feature/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/building-data/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/building-data/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
         }
       }
     }

@@ -38,9 +38,9 @@ import { TakeoffInstructComponent } from './components/takeoff-instruct/takeoff-
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
 import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
-import { SharedContentProvidersMockContentFeatureModule } from '@hcworkspace/shared/content-providers/mock-content/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
+import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/shared/content-providers/building-data/feature';
 
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
 
@@ -76,7 +76,7 @@ export const ticksheetRoutes: Route[] = [
     TranslocoModule,
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
-    SharedContentProvidersMockContentFeatureModule,
+    SharedContentProvidersBuildingDataFeatureModule,
     SharedContentProvidersLuckinsFeatureModule
   ],
   declarations: [
