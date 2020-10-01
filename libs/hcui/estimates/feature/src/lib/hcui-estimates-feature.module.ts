@@ -4,7 +4,6 @@ import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
-import { EstimatesnavComponent } from './components/estimatesnav/estimatesnav.component';
 import {
   DxButtonModule,
   DxPopupModule,
@@ -74,7 +73,6 @@ export const estimatesRoutes: Route[] = [
   declarations: [
     EstimatesComponent,
     CreateComponent,
-    EstimatesnavComponent,
     ViewComponent,
     NewestimateComponent,
     StartsWithPipe,
