@@ -1,10 +1,9 @@
 <div id="categoryFilters">
-  <div class="category-filter" *ngFor="let filter of filters">
+  <div class="category-filter" *ngFor="let filter of filters" [ngClass]="{ 'expanded-filter': selectedFilterIds.indexOf(filter.id) !== -1 }">
     <mep-category-selector
       id="category-{{filter.id}}"
       [category]="filter"
       [expanded]="selectedFilterIds.indexOf(filter.id) !== -1"
-      [ngClass]="{ 'expanded-filter': selectedFilterIds.indexOf(filter.id) !== -1 }"
       (categoryExpanded)="categoryExpanded($event)"
       (categoryCollapsed)="categoryCollapsed($event)"
       (subCategorySelected)="categorySelected($event)"
