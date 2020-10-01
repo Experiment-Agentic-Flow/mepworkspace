@@ -90,7 +90,6 @@ export class ItemManagerFacade {
   }
 
   updateCreateItemFormState(formState: CreateCustomItemFormModel, itemList: string){
-    //itemList will be passed here instead of the dummy
     this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState, itemList} )));
   }
 }
