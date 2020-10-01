@@ -9,7 +9,7 @@ import { CloseoutDirectLaborPage, RateTables } from "../../pages/closeout-direct
 import { CloseoutLaborPage } from "../../../pages/closeout-labor.page";
 import { CloseoutDirectLaborCalculatedCrewRatePage, CalculatedCrewRateUSGridColumns, CalculatedCrewRateUKGridColumns } from "../pages/closeout-direct-labor-calculated-crew-rate.page";
 import { commonTakeoffTestData } from "../../../../../../../test-data/luckins-item-data/common-takeoff-test-data";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../../../search/utils/search-helper.util";
 import { addSystem } from "../../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../../../ticksheet/utils/upload-takeoff-item-helper.util";
@@ -32,9 +32,8 @@ describe('Spec01 - calculated crew rate tests - region ' + browser.params.login.
     switch (browser.params.login.region) {
       case 'UK':
         await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-        await navigateToSystemsPage();
-        await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-        await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+        await secondaryNavigationPage.clickTakeoffLink();
+        await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
         break;
       case 'US':
         await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);

@@ -1,37 +1,37 @@
 @import 'libs/ui-common/src/lib/styles/colors.scss';
 @import 'libs/ui-common/src/lib/styles/font.scss';
 
-#contactContainer{
+#contactContainer {
   background-color: $col_gray_half;
   width: 376px;
 }
 
-#contactsPageTitle{
+#contactsPageTitle {
   margin-top: 16px;
   margin-bottom: 16px;
 }
 
-#contactDetailsWrapper{
+#contactDetailsWrapper {
   margin-top: 16px;
   margin-bottom: 24px;
 }
 
-#contactForm{
+#contactForm {
   width: 344px;
 }
 
-#contactDetailsGroupTitle{
+#contactDetailsGroupTitle {
   margin-bottom: 8px;
 }
 
-.contact-form-input{
+.contact-form-input {
   font-size: $font-size-small;
-  &:focus{
+  &:focus {
     border-bottom: 1px solid $col_gray_1;
   }
 }
 
-.contact-form-input-half{
+.contact-form-input-half {
   width: 164px;
 }
 
@@ -52,35 +52,35 @@
 
 #backToContacts {
   margin-top: 6px;
-  &:hover{
+  &:hover {
     color: $col_blue;
   }
 }
 
-#contactFormTextDanger{
-  height: 32px;
-  min-width: 77px;
-  padding-top: 6.5px;
-  padding-bottom: 6.5px;
-  text-align: center;
+#contactFormTextDanger {
+  margin-left: 1px;
   font-size: $font-size-regular;
   font-weight: $font-weight-semi-bold;
-  margin-left: 1px;
   cursor: pointer;
   color: $col_red;
+  position: relative;
 
   & :hover {
     color: $col_red_dark !important;
-  };
-
+    background-color: $col_gray_light;
+  }
   & :active {
     outline-width: 1px;
     outline-style: solid;
     outline-color: $col_red_dim;
-    padding: 6.5px 16px 6.5px 16px;
     color: $col_red_dim !important;
-    background-color: $col_gray_light;
+    background-color: $col_gray_half;
   }
+}
+
+#contactFormTextDanger a {
+  position: absolute;
+  padding: 6.5px 16px 6.5px 16px;
 }
 
 .flex-even-spacing {
@@ -88,3 +88,5 @@
   justify-content: space-between;
 
 }
+
+

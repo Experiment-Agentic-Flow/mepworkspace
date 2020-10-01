@@ -3,8 +3,18 @@ import { Store } from '@ngrx/store';
 import { SummaryPartialState } from './summary.reducer';
 import { summaryQuery } from './summary.selectors';
 import {
-  LoadSummary, UpdatePricedItemNetPrice, UpdatePricedItemDiscountMultiplier, UpdatePricedItemLaborHours, UpdateSelectedPricedItems,
-  BulkUpdatePricedItemDiscountMultiplier, SaveSummary, ApplyPricingUpdate, UpdatePricedItemVendor, RequestVendorQuote, SaveAndRefreshPage
+  LoadSummary,
+  UpdatePricedItemNetPrice,
+  UpdatePricedItemDiscountMultiplier,
+  UpdatePricedItemLaborHours,
+  UpdateSelectedPricedItems,
+  BulkUpdatePricedItemDiscountMultiplier,
+  SaveSummary,
+  ApplyPricingUpdate,
+  UpdatePricedItemVendor,
+  RequestVendorQuote,
+  SaveAndRefreshPage,
+  LoadContacts
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 
@@ -64,5 +74,9 @@ export class SummaryFacade {
 
   saveAndRefreshPage() {
     this.store.dispatch(new SaveAndRefreshPage());
+  }
+
+  loadContacts() {
+    this.store.dispatch(new LoadContacts());
   }
 }

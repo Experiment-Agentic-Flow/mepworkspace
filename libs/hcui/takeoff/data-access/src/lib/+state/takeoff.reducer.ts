@@ -249,8 +249,7 @@ export function takeoffReducer(state: TakeoffState = initialTakeoffState, action
 
 function validateRun(run: AuditTrailRecord, isUkLicense: boolean = false) {
   let valid = false;
-  const isItemValid =
-    run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
+  const isItemValid = run.takeoffId && run.quantity > 0 && run.systemId && run.picklistId && run.sizeId && run.fittingEntryId;
 
   if (isUkLicense && isItemValid) {
     //Luckins items are valid only after the price is fetched and unitPrice is not null or undefined

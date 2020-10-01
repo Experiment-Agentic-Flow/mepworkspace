@@ -171,6 +171,13 @@ describe('Estimates Selectors', () => {
       expect(result).toEqual(<any>{ id: 'drawing2', name: 'name-drawing2' });
     });
 
+    it('getSelectedPhysicalDrawing() should return undefined if selectedPhysicalDrawingId is not present in physicalDrawings', () => {
+      storeState.estimates.selectedId = "PRODUCT-3";
+      storeState.selectedPhysicalDrawingId = "drawing3";
+      const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
+      expect(result).toBeUndefined();
+    });
+
     it('getSelectedPhysicalDrawingId() should return the selected physical drawing id', () => {
       const result = estimatesQuery.getSelectedPhysicalDrawingId(storeState);
       expect(result).toEqual('drawing2');
@@ -192,7 +199,7 @@ describe('Estimates Selectors', () => {
     });
 
     it('getSelectedEstimatePhysicalDrawings should return empty array if no physical drawings', () => {
-      storeState.estimates.selectedId = "PRODUCT-AAA";
+      storeState.estimates.estimateList[1].physicalDrawings = null;
       const result = estimatesQuery.getSelectedEstimatePhysicalDrawings(storeState);
 
       expect(result).toEqual([]);
@@ -229,6 +236,13 @@ describe('Estimates Selectors', () => {
       expect(results).toBe(Currency.USD);
     });
 
+    it('getCurrency() should return undefined if isLoaded is false', () => {
+      storeState.estimates.loaded = false;
+      const results = estimatesQuery.getCurrency(storeState);
+
+      expect(results).toBeUndefined();
+    });
+
     it('getCurrentStatus() should return the currentStatus', () => {
       const currentStatus = estimatesQuery.getCurrentStatus(storeState);
       const result = currentStatus('PRODUCT-AAA');
@@ -244,6 +258,12 @@ describe('Estimates Selectors', () => {
     it('getCurrentLaborUnits should return labor units', () => {
       const result = estimatesQuery.getCurrentLaborUnits(storeState);
       expect(result).toBe(LaborUnits.TrimbleLabor);
+    })
+
+    it('getCurrentLaborUnits should return undefined if target is false', () => {
+      storeState.estimates.selectedId = "PRODUCT-DDD";
+      const result = estimatesQuery.getCurrentLaborUnits(storeState);
+      expect(result).toBeUndefined();
     })
 
     it('getIsFinalPricingLoaded() return true when the final pricing has been set on an estimate', () => {
@@ -291,6 +311,29 @@ describe('Estimates Selectors', () => {
       storeState.estimates.loaded = false;
       const industry = estimatesQuery.getIndustry(storeState);
       expect(industry).toBeNull();
+    });
+
+    it('getEstimateLaborChangeSaving() should return true when user change labor units in editing estimate', () => {
+      storeState.estimates.estimateLaborChangeSaving = true;
+      const result = estimatesQuery.getEstimateLaborChangeSaving(storeState);
+      expect(result).toBeTruthy();
+    });
+
+    it('getIsSelectedEstimateImperial() should return true when measurement system is UsScale', () => {
+      const result = estimatesQuery.getIsSelectedEstimateImperial(storeState);
+      expect(result).toBeTruthy();
+    });
+
+    it('getIsSelectedEstimateImperial() should return false when measurement system is not UsScale', () => {
+      storeState.estimates.selectedId = "PRODUCT-AAA";
+      const result = estimatesQuery.getIsSelectedEstimateImperial(storeState);
+      expect(result).toBeFalsy();
+    });
+
+    it('getSelectedEstimateMeasurementSystem() should return undefined if target is false', () => {
+      storeState.estimates.selectedId = "PRODUCT-DDD";
+      const result = estimatesQuery.getSelectedEstimateMeasurementSystem(storeState);
+      expect(result).toBeUndefined();
     });
   });
 });

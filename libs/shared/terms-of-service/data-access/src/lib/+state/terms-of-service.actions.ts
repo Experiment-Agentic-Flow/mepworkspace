@@ -1,11 +1,32 @@
-import { Action } from '@ngrx/store';
+import { createAction, union } from '@ngrx/store';
+import { Terms } from '../models/terms.model';
+import { AcceptedTerms } from '../models/accepted-terms.model';
 
-export enum TermsOfServiceActionTypes {
-  LoadTermsOfService = '[TermsOfService] Load TermsOfService'
-}
+export const termsError = createAction('[TermsOfService] Terms Error', (payload: { message: string; error: any }) => ({
+  payload
+}));
 
-export class LoadTermsOfService implements Action {
-  readonly type = TermsOfServiceActionTypes.LoadTermsOfService;
-}
+export const getTermsOfService = createAction('[TermsOfService] Get Terms Of Service', (sku: string) => ({ sku }));
 
-export type TermsOfServiceActions = LoadTermsOfService;
+export const loadTermsSuccess = createAction('[TermsOfService] Load Terms Success', (payload: Terms) => ({ payload }));
+
+export const acceptTermsOfService = createAction('[TermsOfService] Accept Terms Of Service', (payload: AcceptedTerms) => ({
+  payload
+}));
+export const acceptedTermsSuccess = createAction('[TermsOfService] Accepted Terms Success');
+export const getAcceptanceTermsStatus = createAction('[TermsOfService] Get Acceptance Terms Status', (sku: string) => ({ sku }));
+export const userNeedsToAcceptTerms = createAction('[TermsOfService] User Needs To Accept Terms');
+export const userHasAcceptedTerms = createAction('[TermsOfService] User Has Accepted Terms');
+
+const termsActions = union({
+  getTermsOfService,
+  loadTermsSuccess,
+  termsError,
+  acceptTermsOfService,
+  acceptedTermsSuccess,
+  getAcceptanceTermsStatus,
+  userNeedsToAcceptTerms,
+  userHasAcceptedTerms
+});
+
+export type TermsActionsUnion = typeof termsActions;

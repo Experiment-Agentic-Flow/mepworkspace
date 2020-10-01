@@ -82,8 +82,6 @@ describe('Breakdown Factoring', () => {
         _estimate,
         SystemsResources.SanitaryVent
       );
-      // HON-4691 [Breakdown Factoring] Initial Total Global Hours displays 0.000
-      // HON-4693 [Breakdown Factoring] Initial Adjusted Hours (Global, System, Drawing) cell is blank
       await _breakdownFactoringValidation.InitialGlobalFactorValues();
     });
 
@@ -94,7 +92,6 @@ describe('Breakdown Factoring', () => {
         _estimate,
         SystemsResources.SanitaryVent
       );
-      // HON-4692 [Breakdown Factoring] Plus symbol no longer displays to indicate hours added
       await _breakdownFactoringValidation.UpdatedGlobalFactorValues();
     });
   });

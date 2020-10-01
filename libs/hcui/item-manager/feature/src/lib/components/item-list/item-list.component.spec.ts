@@ -22,6 +22,8 @@ import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { getTestScheduler } from 'jasmine-marbles';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -65,15 +67,12 @@ describe('ItemManagerListComponent', () => {
     ]
   };
 
-
   const regionServiceStub = <any> {
     region$: of('UK')
   }
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
     currentFolderInfo$: of(),
-    selectedItemFilter$: of({}),
-    selectedItemFilters$: of([]),
     partList$: of([]),
     activeArea$: of({}),
     loadFolder() { },
@@ -83,6 +82,10 @@ describe('ItemManagerListComponent', () => {
     loadItemList() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
+  };
+
+  const appSettingsFacadeStub = <any>{
+    companySettings$: of()
   };
 
   beforeEach(async(() => {
@@ -105,6 +108,7 @@ describe('ItemManagerListComponent', () => {
       declarations: [ItemManagerListComponent],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ]
@@ -113,6 +117,8 @@ describe('ItemManagerListComponent', () => {
   }));
 
   beforeEach(() => {
+
+
     fixture = TestBed.createComponent(ItemManagerListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -125,6 +131,96 @@ describe('ItemManagerListComponent', () => {
     expect(component).toBeTruthy();
   });
   describe('Constructor', () => {
+
+    describe('Region, Industry, Visible Columns', () => {
+
+      it('should set the industry and region', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({industry: "tourism", region: "mars"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.industry).toEqual("tourism");
+        expect(component.region).toEqual("mars");
+      });
+
+      it('isMaterialVisible should be true', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "US"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isMaterialVisible).toEqual(true);
+      });
+
+      it('isMaterialVisible should be false', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "CH"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isMaterialVisible).toEqual(false);
+      });
+
+      it('isItemTypeVisible should be true', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({region: "US"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isItemTypeVisible).toEqual(true);
+      });
+
+      it('isItemTypeVisible should be false', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({region: "CH"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isItemTypeVisible).toEqual(false);
+      });
+
+      it('isSizeVisible should be true', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({region: "UK"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isSizeVisible).toEqual(true);
+      });
+
+      it('isSizeVisible should be false', () => {
+        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of({region: "CH"});
+        const fixture = TestBed.createComponent(ItemManagerListComponent);
+        const component = fixture.componentInstance;
+
+        getTestScheduler().flush();
+        fixture.detectChanges();
+
+        expect(component.isSizeVisible).toEqual(false);
+      });
+
+    });
+
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
      
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
@@ -309,12 +405,65 @@ describe('ItemManagerListComponent', () => {
 
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
+      component.region = "UK";
 
       component.ngAfterViewInit();
             
       expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456',Origin.ItemManager,'UK');
     });
   });
+
+  it('onGridReady() should set isGridRendered to true', ()=> {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+    component.isGridRendered = false;
+    
+    component.onGridReady({});
+
+    expect(component.isGridRendered).toEqual(true);
+  });
+
+  describe('updateRowSelection()', () => {
+
+    it('should call selectRowsByIndexes()', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
+    });
+
+    it('should call deselectRows()', fakeAsync(() => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+      flush();
+
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+    }));
+  })
 
   describe('populateNavItems', () => {
 
