@@ -41,7 +41,7 @@ describe('CreateComponent', () => {
   });
 
   it('should set popup visible false', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
@@ -51,7 +51,7 @@ describe('CreateComponent', () => {
   });
 
   it('should set popup visible false on cancel', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
@@ -61,7 +61,7 @@ describe('CreateComponent', () => {
   });
 
   it('should set popup visible true on create', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
