@@ -12,7 +12,7 @@ export class TermsService {
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
-  headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
+  headers = { headers: { 'No-Toast-On-Error': 'true' } };
 
   getTermsOfService(sku: string): Observable<Terms> {
     const language = this._getBrowserCultureLang();
