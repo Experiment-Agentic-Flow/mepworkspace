@@ -1,4 +1,4 @@
-import { async, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { async, TestBed } from '@angular/core/testing';
 import { EMPTY, of, BehaviorSubject } from 'rxjs';
 import { ResultsPanelComponent } from './results-panel.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
@@ -92,25 +92,6 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.detectChanges();
-
-      const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
-
-      expect(busy.mepBusy).toBeTruthy();
-    });
-
-    it('should display a busy spinner if component is busy', () => {
-      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
-
-      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      contentSearchFacade.isSearching$ = of(false);
-
-      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
-      componentCreatorService.loadComponent = () => of(resultsComponentMock);
-
-      const fixture = TestBed.createComponent(ResultsPanelComponent);
-      fixture.componentInstance.isComponentBusy = true
       fixture.detectChanges();
 
       const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);

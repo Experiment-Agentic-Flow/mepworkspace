@@ -21,8 +21,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
-    componentCreatorService: ComponentCreatorService,
-    private changeDetection: ChangeDetectorRef
+    componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
   }
