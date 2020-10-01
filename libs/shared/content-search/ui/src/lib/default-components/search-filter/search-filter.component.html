@@ -4,6 +4,7 @@
       id="category-{{filter.id}}"
       [category]="filter"
       [expanded]="selectedFilterIds.indexOf(filter.id) !== -1"
+      [ngClass]="{ 'expanded-filter': selectedFilterIds.indexOf(filter.id) !== -1 }"
       (categoryExpanded)="categoryExpanded($event)"
       (categoryCollapsed)="categoryCollapsed($event)"
       (subCategorySelected)="categorySelected($event)"
