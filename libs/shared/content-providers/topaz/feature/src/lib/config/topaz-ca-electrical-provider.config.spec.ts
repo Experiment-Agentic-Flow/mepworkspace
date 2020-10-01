@@ -111,7 +111,8 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'priceLabor',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          precision: 0
         }]
       ));
     });
@@ -123,7 +124,8 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'canPrice',
           caption: 'topazProvider.price',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          precision: 2
         }]
       ));
     });
@@ -135,6 +137,7 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'trimbleLabor',
           caption: 'topazProvider.laborHours',
+          precision: 3
         }]
       ));
     });
