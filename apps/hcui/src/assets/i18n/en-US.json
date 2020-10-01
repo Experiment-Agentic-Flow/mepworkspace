@@ -703,7 +703,7 @@
       "itemDescriptionPlaceholder": "Enter item description",
       "itemNameRequired": "Item description is required",
       "itemNameLength": "Max length message",
-      "pricingSectionHeader": "Pricing and Labor",
+      "pricingSectionHeader": "Pricing And Labor",
       "detailsSectionHeader": "Details",
       "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
@@ -726,7 +726,8 @@
       "manufacturerPlaceholder": "Enter manufacturer",
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
-      "clearButtonText": "Clear"
+      "clearButtonText": "Clear",
+      "submitButtonText": "Create Item"
     }
   },
   "itemList": {
