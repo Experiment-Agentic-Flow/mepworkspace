@@ -56,12 +56,6 @@ const getItemDetails = createSelector(
   }
 );
 
-const getSelectedItemDetails = createSelector(
-  getContentDataState, 
-  getItemDetailsLoaded,
-  (state: ContentDataState) => state.itemDetails
-);
-
 const getLuckinsItemPrice = createSelector(
   getContentDataState,
   (state: ContentDataState) => state.price
@@ -74,6 +68,5 @@ export const contentDataQuery = {
   getSelectedContentData,
   getItemDetailsLoaded,
   getItemDetails,
-  getSelectedItemDetails,
   getLuckinsItemPrice
 };
