@@ -367,9 +367,9 @@ describe('ItemManagerComponent', () => {
     }));
   });
 
-  fdescribe ('create new item', () => {
+  describe ('create new item', () => {
 
-    fit('should display the Create Item button when on the Item List url', () =>{
+    it('should display the Create Item button when on the Item List url', () =>{
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const element = fixture.debugElement;
@@ -381,7 +381,7 @@ describe('ItemManagerComponent', () => {
       expect(createButton).toBeTruthy();
     });
 
-    fit('should call openCreateCustomItemModal method on the item manager facade when the create item button is clicked', () =>{
+    it('should call openCreateCustomItemModal method on the item manager facade when the create item button is clicked', () =>{
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
       const element = fixture.debugElement;
