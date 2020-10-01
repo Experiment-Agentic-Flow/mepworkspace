@@ -106,3 +106,10 @@
 .size-box {
   max-width: 79px;
 }
+
+@media only screen and (max-width: 992px) {
+  .size-box {
+    max-width: 74px;
+    padding: 0.374rem;
+  }
+}
