@@ -20,41 +20,47 @@
         </div>
 
         <!--Pricing And Labor-->
-        <h3 class="pt-3 mb-1">Pricing and Labor</h3>
+        <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>
         <div class="row">
-          <div class="form-group col-md-4">
+          <div class="form-group col-md-6">
             <label for="txtPrice">{{ t('priceLabel') }}</label>
             <input id="txtPrice" class="form-control" name="price" formControlName="price" autocomplete="false" [placeholder]="t('pricePlaceholder')"/>
           </div>
 
+          <div class="form-group col-md-6">
+            <label for="txtLabor">{{ t('laborLabel') }}</label>
+            <input id="txtLabor" class="form-control" name="description" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
+          </div>
+        </div>
+        <div class="row">
           <div class="form-group col-md-4">
             <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
             <input id="txtPricePer" class="form-control" name="pricePer" formControlName="pricePer" autocomplete="false" [placeholder]="t('pricePerPlaceholder')"/>
           </div>
+        </div>
 
-<!--          Remove this, there is an easy way to do this in bootstrap without creating an element. -->
-          <div class="form-group col-xs-4"></div>
-        </div>
-        <div class="form-group">
-          <label for="txtLabor">{{ t('laborLabel') }}</label>
-          <input id="txtLabor" class="form-control" name="description" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
-        </div>
 
 
         <!--Details: -->
-        <h3 class="pt-3 mb-1">Details</h3>
-        <div class="form-row noPadding noBottomMargin" *ngIf="!isSwissRegion">
-          <div class="form-group col-md-4">
+        <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
+        <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
+          <div>
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
-            <input id="txtSizeOne" class="form-control" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
+            <input id="txtSizeOne" class="form-control size-box" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
           </div>
-          <div class="form-group col-md-4">
+          <div class="p-2 mt-4">
+            <span>X</span>
+          </div>
+          <div>
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
-            <input id="txtSizeTwo" class="form-control" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
+            <input id="txtSizeTwo" class="form-control size-box" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
           </div>
-          <div class="form-group col-md-4">
+          <div class="p-2 mt-4">
+            <span>X</span>
+          </div>
+          <div>
             <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
-            <input id="txtSizeThree" class="form-control" name="description" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
+            <input id="txtSizeThree" class="form-control size-box" name="description" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
           </div>
 
         </div>
@@ -75,7 +81,7 @@
           <input id="txtManufacturer" class="form-control" name="manufacturer" formControlName="manufacturer" autocomplete="false" [placeholder]="t('manufacturerPlaceholder')"/>
         </div>
 
-        <h3 class="pt-3 mb-1">Takeoff</h3>
+        <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
         <div class="form-group">
           <label for="quantity-is">{{ t('quantityIs') }}</label>
           <ng-select

@@ -100,7 +100,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return <CreateCustomItemFormModel>{
       description: '',
       price: null,
-      pricePer: null,
+      pricePer: "1",
       labor: null,
       quantityPerUnit: null,
       sizeOne:'',
