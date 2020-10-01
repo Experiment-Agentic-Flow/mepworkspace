@@ -62,6 +62,7 @@
 }
 .panel-content {
   margin-bottom: 55px;
+
 }
 
 .panel-footer{
@@ -69,9 +70,16 @@
   justify-content: flex-end;
   position: fixed;
   width: 300px;
-  top: 94.5%;
+  bottom: 0;
   padding: 10px;
   background-color: $col_white;
   border-top: 1px solid $col_gray_2;
   min-height: 60px;
+}
+
+@media only screen and (max-width: 992px) {
+  .panel-content {
+    margin-bottom: 150px;
+    padding-right: 25px;
+  }
 }
