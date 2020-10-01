@@ -34,7 +34,6 @@
 .category-children {
   font-size: 14px;
   padding-left: 10px;
-
   display: flex;
   flex-direction: row;
   flex: 1;
@@ -42,6 +41,7 @@
 }
 
 #scrollViewChildren {
+  width: 100%;
   flex: 0 0 1;
   max-height: 100%;
   overflow-x: auto;
@@ -49,10 +49,10 @@
 }
 
 .category-child {
-  margin: 6px 0px 6px 0px;
+  margin: 6px 0 6px 0;
   cursor: pointer;
 }
 
 .category-child:last-child {
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
