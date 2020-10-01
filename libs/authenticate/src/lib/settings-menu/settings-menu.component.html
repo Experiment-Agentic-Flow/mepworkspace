@@ -1,6 +1,6 @@
 <feature-toggle-provider [features]="featureToggleData$ | async" *transloco="let t; read:'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
-    <ng-container *ngIf="(featureToggleData$ | async).TruEst_CompanySetting; else oldMenu">
+    <ng-container>
 
       <div *ngIf="!isGainsightIconHidden" id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()" [ngClass]="{'menu-active' : isGainsightBotShown}">
         <i class="ticons ticons-help_outline"></i>
@@ -36,7 +36,7 @@
           <div *ngIf="isTrimbleAdmin$ | async">
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
           </div>
-          <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
+          <a id="termsMenuLink" target="_blank" routerLink="/terms">{{ t('termsOfService') }}</a>
           <div *ngIf="(featureToggleData$ | async).TruEst_UKLicense || (featureToggleData$ | async).TruEst_SwissLicense">
             <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
           </div>
@@ -47,40 +47,6 @@
         </div>
       </div>
   </ng-container>
-
-    <ng-template #oldMenu>
-    <div *ngIf="!isGainsightIconHidden" id="gainsight-menu-bot" class="settings-icon-holder gainsight-icon-holder" (click)="toggleGainsightBot()" [ngClass]="{'menu-active' : isGainsightBotShown}">
-      <i class="ticons ticons-help_outline"></i>
-    </div>
-    <div id="userSettings" class="settings-icon-holder" [ngClass]="{'menu-active' : userSettingsPopupVisible}"
-           (click)="openPopover()">
-        <i class="ticons ticons-account_circle"></i>
-      </div>
-    <div class="settings-popover" [hidden]="!userSettingsPopupVisible">
-        <ng-container *ngTemplateOutlet="mcaaToken"></ng-container>
-         <div class="settings-menu">
-          <ng-container *featureToggle="'TruEst_Contacts'">
-            <a id="contactsMenuLink" (click)="clickContactsLink($event)">{{ t('contacts') }}</a>
-          </ng-container>
-          <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
-            <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('itemManager') }}</a>
-          </ng-container>
-          <ng-container *ngIf="isTrimbleAdmin$ | async">
-            <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
-          </ng-container>
-          <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
-          <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>
-          <ng-container *ngIf="(featureToggleData$ | async).TruEst_UKLicense || (featureToggleData$ | async).TruEst_SwissLicense">
-            <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
-          </ng-container>
-        </div>
-
-        <div id="settingsLogout" class="settings-logout" (click)="logout()">
-          <i class="ticons ticons-power"></i>{{ t('signOut') }}
-        </div>
-      </div>
-
-  </ng-template>
 
   <ng-template #mcaaToken>
     <!-- Hide MCAA if no feature flag or if industry is Electrical -->

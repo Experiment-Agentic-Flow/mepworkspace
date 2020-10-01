@@ -1,4 +1,4 @@
-<div id="terms" class="container" *transloco="let t; read: 'eula'">
+<div id="terms" class="container" [mepBusy]="showBusy" mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'eula'">
   <div class="row terms_outer">
     <div class="col-2"></div>
     <div class="col-8">
@@ -682,8 +682,8 @@
             TRIMBLE NOR ITS SUPPLIERS WILL BE LIABLE TO YOU FOR SUCH THIRD-PARTY MATERIALS.
           </p>
         </div>
-        <div *ngIf="showTermsView$ | async">
-          <mep-terms-view [pdfUrl]="pdfUrl"></mep-terms-view>
+        <div *ngIf="(showTermsView$ | async) && (isTermsLoaded$ | async) === true">
+          <mep-terms-view [pdfUrl]="pdfUrl$ | async"></mep-terms-view>
         </div>
         <div id="termsFooter">
           <dx-button

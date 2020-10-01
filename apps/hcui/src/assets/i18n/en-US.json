@@ -144,7 +144,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalog Number",
-      "pricePer": "Price per"
+      "pricePer": "Price / Labor unit",
+      "pricePer1": "Price",
+      "pricePer2": "Labor unit"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -197,7 +199,8 @@
       "additionalAttachments": "Additional Attachments",
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
-      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments"
+      "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
+      "contacts":"Contacts"
     },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
@@ -232,7 +235,8 @@
     "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
-    "editDrawingRotation": "Failed to update the drawing rotation to "
+    "editDrawingRotation": "Failed to update the drawing rotation to ",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -307,7 +311,8 @@
     "exportScheduleItems": "Export schedule items",
     "enterOrTabToCreate": "Enter or tab to create",
     "nextSystems": "Next: Systems",
-    "scheduleItems": "Schedule Items"
+    "scheduleItems": "Schedule Items",
+    "nextTakeOff": "Next: Begin Takeoff"
   },
   "closeout": {
     "totalHours": "Total Hours",
@@ -693,21 +698,15 @@
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
-    "id": "ID",
-    "itemName": "Item Name",
-    "detailedMaterial": "Detailed Material",
+    "itemDescription": "Item Description",
+    "material": "Material",
     "itemType": "Item Type",
-    "jointType": "Joint Type",
     "size": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
-    "multiplier": "Multiplier",
-    "netPrice": "Net Price",
-    "trimbleLabor": "Trimble\nLabor",
-    "customLabor": "Custom\nLabor",
-    "mcaaLabor": "MCAA\nLabor",
-    "takeoffList": "Takeoff List",
-    "countLength": "Count/Length"
+    "labor": "Labor",
+    "priceLaborUnit": "Price / Labor unit",
+    "quantityIs": "Quantity Is"
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -782,7 +781,10 @@
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
     "typeToFilter":"Type to filter",
-    "noContactsFound":"No contacts found"
+    "noContactsFound":"No contacts found",
+    "failedDeleteContact":"Failed to delete the contact",
+    "failedSaveContact":"Failed to save the contact",
+    "failedLoadContacts": "Failed to load contacts"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
@@ -802,12 +804,20 @@
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",
-    "description": "Description",
+    "description": "Item Description",
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Description",
+    "material": "Material",
+    "installMethod": "Install Method",
+    "productLine": "Product Line",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer"
   }
 }

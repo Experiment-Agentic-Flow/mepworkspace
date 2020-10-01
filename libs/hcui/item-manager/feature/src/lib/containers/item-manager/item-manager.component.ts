@@ -24,6 +24,7 @@ export class ItemManagerComponent implements OnInit {
   editedItemIdentifier: string;
   showAddNewButtonNoDropDown$: Observable<boolean>;
   showAddNewButtonWithDropDown$: Observable<boolean>;
+  showNavSidebar$: Observable<boolean>;
   breadcrumbArray = [];
   navDataItems: NavigationElement[];
   activeArea: AreaType;
@@ -32,7 +33,6 @@ export class ItemManagerComponent implements OnInit {
   header$: Observable<string>;
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
-  selectedFilter: string;
   header : string;
   _navDataItems: NavigationElement[] = [
     {
@@ -69,8 +69,9 @@ export class ItemManagerComponent implements OnInit {
     );
     this.showAddNewButtonWithDropDown$ = this.activeArea$.pipe(
       map((activeArea) => activeArea.type === AreaType.ItemLibrary));
+    this.showNavSidebar$ = this.activeArea$.pipe(
+      map((activeArea) => activeArea.type !== AreaType.ItemLists));
 
-    this.navDataItems = this._navDataItems;
     this.selectedItemId$ = itemManagerFacade.selectedItemId$;
     this.breadCrumbs$ = itemManagerFacade.breadCrumbs$.pipe(
       filter(breadcrumbs => !!breadcrumbs),
@@ -81,28 +82,8 @@ export class ItemManagerComponent implements OnInit {
   }
 
   ngOnInit() {
-
-    this.itemManagerFacade.selectedItemFilters$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(selectedItemFilters => {
-        if (selectedItemFilters && selectedItemFilters.length > 0) {
-          this.navDataItems = [];
-          this.itemFilters = selectedItemFilters;
-        }
-        else {
-          this.navDataItems = this._navDataItems;
-          this.itemFilters = [];
-        }
-      });
-
-    this.itemManagerFacade.selectedItemFilter$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(selectedItemFilter => {
-        this.selectedFilter = selectedItemFilter;
-      });
-
+    this.navDataItems = this._navDataItems;
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
-
     this.browserLang = getBrowserCultureLang();
   }
 
@@ -123,10 +104,6 @@ export class ItemManagerComponent implements OnInit {
 
   addNewClicked(addOption?: string) {
     this.activeComponent.addItem(addOption);
-  }
-
-  setSelectedFilter($event) {
-    this.itemManagerFacade.setSelectedItemFilter($event);
   }
 
   deleteButtonClick() {

@@ -39,6 +39,11 @@ const getUserAppData = createSelector(
   (state: ApplicationSettingsState) => state.userAppSettings
 );
 
+const getIndustry = createSelector(
+  getCompanySettings,
+  (companySettings: CompanySettings) => (companySettings ? companySettings.industry : null)
+);
+
 export const applicationSettingsQuery = {
   getCompanySettings,
   getRegionSettings,
@@ -46,5 +51,6 @@ export const applicationSettingsQuery = {
   getRegion,
   getIsValidRegion,
   getUserAppDataLoaded,
-  getUserAppData
+  getUserAppData,
+  getIndustry
 };

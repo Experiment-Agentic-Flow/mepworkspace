@@ -237,6 +237,7 @@
     border-right-width: 0;
     border-bottom-width: 0;
     height: 42px !important;
+    width: 105px;
   }
 
   & #addNewTakeoffItemSelect .ng-select-container {
@@ -295,6 +296,10 @@
     }
   }
 
+  & .grid-takeoff-picklist-draw{
+    width: 135px;
+  }
+
   & .grid-takeoff-picklist-uk {
     width: 90px;
 
@@ -311,7 +316,7 @@
   }
 
   & .grid-takeoff-item {
-    width: 120px;
+    width: 150px;
 
     & .ng-value-container {
       padding-left: 8px !important;
@@ -319,15 +324,31 @@
   }
 
   & .grid-takeoff-item-with-draw {
-    width: 140px;
+    width: 200px !important;
   }
 
   & .grid-takeoff-item-with-draw-uk {
     width: 90px;
   }
 
+  & .grid-takeoff-item-electrical {
+    width: 240px;
+  }
+
+  & .grid-takeoff-item-hide-off-uk {
+    width: 150px;
+  }
+
+  & .grid-takeoff-item-hide-off-ch {
+    width: 155px;
+  }
+
+  & .grid-takeoff-item-hide-off-ch-no-draw {
+    width: 150px;
+  }
+
   & .grid-takeoff-long-description {
-    width: 110px;
+    width: 150px;
 
     & .ng-value-container {
       padding-left: 8px !important;
@@ -339,15 +360,43 @@
   }
 
   & .grid-takeoff-size-uk-with-draw {
-    width: 45px;
+    width: 50px;
+  }
+
+  & .grid-takeoff-size-uk-without-draw {
+    width: 95px;
+  }
+
+  & .grid-takeoff-size-hide-systems {
+    width: 50px;
+  }
+
+  & .grid-takeoff-size-electrical {
+    width: 135px;
+  }
+
+  & .grid-takeoff-size-hide {
+    width: 85px;
+  }
+
+  & .grid-takeoff-catnr-ch-no-draw {
+    width: 200px !important;
+  }
+
+  & .grid-takeoff-catnr-uk {
+    width: 129px !important;
   }
 
   & .grid-takeoff-catalogNr {
     width: 85px;
   }
 
+  & .grid-takeoff-catnr-ch {
+    width: 129px;
+  }
+
   & .grid-takeoff-quantity {
-    width: 67px;
+    width: 72px;
 
     & .dx-texteditor-input {
       text-align: center;
@@ -358,6 +407,14 @@
       height: 40px !important;
       margin: 1px 0;
     }
+  }
+
+  & .grid-takeoff-qty-ch-with-draw {
+    width: 72px;
+  }
+
+  & .grid-takeoff-qty-ch-without-draw {
+    width: 97px;
   }
 }
 
@@ -496,7 +553,7 @@
     }
   }
 
-  ::ng-deep .ng-option-label {
+  ::ng-deep .ng-option {
     .ng-option-text {
       margin-left: 5px;
     }

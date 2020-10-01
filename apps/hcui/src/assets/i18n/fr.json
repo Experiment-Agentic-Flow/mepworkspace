@@ -144,7 +144,9 @@
       "loading": "Chargement...",
       "noData": "Pas de données",
       "catalogueNumber": "Numéro d'article",
-      "pricePer": "Prix par"
+      "pricePer": "Unité Main d'œuvre / Prix",
+      "pricePer1": "Unité Main d'œuvre",
+      "pricePer2": "Prix"
     },
     "footer": {
       "summaryLabor": "Total main d'œuvre",
@@ -197,7 +199,8 @@
       "additionalAttachments": "Pièces jointes supplémentaires",
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
-      "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes"
+      "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
+      "contacts":"Contacts"
     },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
@@ -232,7 +235,8 @@
     "editDrawingName": "Erreur lors de la mise à jour du nom du dessin en ",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
-    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en "
+    "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
+    "nextTakeOff": "Suivant : Commencer la saisie"
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -307,7 +311,8 @@
     "exportScheduleItems": "Exporter les éléments du schéma",
     "enterOrTabToCreate": "Cliquer sur Entrée ou Tab pour créer",
     "nextSystems": "Suivant : Systèmes",
-    "scheduleItems": "Éléments du schéma"
+    "scheduleItems": "Éléments du schéma",
+    "nextTakeOff": "Suivant : Commencer la saisie"
   },
   "closeout": {
     "totalHours": "Heures totales",
@@ -693,21 +698,15 @@
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
   "itemList": {
-    "id": "ID",
-    "itemName": "Item Name",
-    "detailedMaterial": "Detailed Material",
-    "itemType": "Item Type",
-    "jointType": "Joint Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "multiplier": "Multiplier",
-    "netPrice": "Net Price",
-    "trimbleLabor": "Trimble\nLabor",
-    "customLabor": "Custom\nLabor",
-    "mcaaLabor": "MCAA\nLabor",
-    "takeoffList": "Takeoff List",
-    "countLength": "Count/Length"
+    "itemDescription": "Description de l'article",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Dimension",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "quantityIs": "La quantité est"
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
@@ -782,7 +781,10 @@
     "deleteContact": "Supprimer le Contact",
     "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact?",
     "typeToFilter":"Taper pour filter",
-    "noContactsFound":"Aucun contact trouvé"
+    "noContactsFound":"Aucun contact trouvé",
+    "failedDeleteContact": "[Failed to delete the contact]",
+    "failedSaveContact": "[Failed to save the contact]",
+    "failedLoadContacts": "[Failed to load contacts]"                            
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
@@ -809,5 +811,13 @@
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
     "laborHours": "Main d'oeuvre (Heures)"
+  },
+  "buildingDataProvider": {
+    "itemDescription": "Description",
+    "material": "Matériel",
+    "installMethod": "Type d'installation",
+    "productLine": "Gamme de produits",
+    "itemType": "Type d'article",
+    "manufacturer": "Fabricant"
   }
 }

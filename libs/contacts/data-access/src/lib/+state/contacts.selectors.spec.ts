@@ -7,7 +7,8 @@ describe("Contacts Selectors", () => {
     storeState = {
       contacts: {
         contacts : [],
-        loadedContactsStatus: false
+        loadedContactsStatus: false,
+        isBusy: false
       }
     }
   });
@@ -26,6 +27,12 @@ describe("Contacts Selectors", () => {
   it('getLoadedContactsStatus should return the current loaded contacts status', () => {
     storeState.contacts.loadedContactsStatus = true;
     const result = contactsQuery.getLoadedContactsStatus(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it('getStatus should return the current operation status', () => {
+    storeState.contacts.isBusy = true;
+    const result = contactsQuery.getStatus(storeState);
     expect(result).toEqual(true);
   });
 });

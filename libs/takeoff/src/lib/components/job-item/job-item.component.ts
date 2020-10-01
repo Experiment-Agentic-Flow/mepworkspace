@@ -32,6 +32,7 @@ export class JobItemComponent implements OnInit {
   isCHLicense: boolean;
   isSizeTwoDisabled: boolean;
   isSizeThreeDisabled: boolean;
+  hideSystems$ = this.takeoffStateService.hideSystems$;
 
   constructor(private picklistFacade: PicklistsFacade, private takeoffStateService: StateService) {
     this.sizeOneChanged = this.sizeOneChanged.bind(this);

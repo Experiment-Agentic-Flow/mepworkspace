@@ -102,7 +102,7 @@
         </dxi-column>
 
         <dxi-column dataField="manufacturer" caption="{{ t('manufacturer') }}" headerCellTemplate="defaultHeaderCell"
-          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="140" width="140"
+          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="100"
           [allowEditing]="false">
         </dxi-column>
 
@@ -153,9 +153,9 @@
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
-        <dxi-column dataField="pricePerUnit" name="pricePer" caption="{{ t('pricePer') }}"  [allowSorting]="true"
-          cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="80" width="80"
-          [allowEditing]="false">
+        <dxi-column dataField="pricePerUnit" name="pricePer" caption="{{ t('pricePer1') }} / {{ t('pricePer2') }}"  
+          [allowSorting]="true" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="130" width="130"
+          [allowEditing]="false" headerCellTemplate="pricePerHeader">
         </dxi-column>
 
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"
@@ -221,6 +221,9 @@
 
         <div *dxTemplate="let cell of 'netPriceHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('net') }}<br>{{ t('price') }} ({{currencySymbol$ | async}})</div>
+
+        <div *dxTemplate="let cell of 'pricePerHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('pricePer1') }} /<br>{{ t('pricePer2') }}</div>
 
         <div *dxTemplate="let cell of 'laborHoursHeader'" [attr.data-test-header]="cell.column.dataField">
           {{ t('labor') }}<br>({{ ts('hrs') }})
@@ -359,7 +362,11 @@
     </div>
   </div>
 
-  <mep-send-quote #sendQuote [showSendQuotePanel]="showSendQuote" [sendQuoteModel]="sendQuoteModel"
-    [numSelected]="(selectedPricedItems$ | async)?.length" (closeSendQuotePanel)="closeSendQuotePanel()"
-    (sendQuotePanel)="onSendQuotePanel($event)"></mep-send-quote>
+  <mep-send-quote #sendQuote
+    [showSendQuotePanel]="showSendQuote"
+    [sendQuoteModel]="sendQuoteModel"
+    [numSelected]="(selectedPricedItems$ | async)?.length"
+    (closeSendQuotePanel)="closeSendQuotePanel()"
+    (sendQuotePanel)="onSendQuotePanel($event)">
+  </mep-send-quote>
 </div>

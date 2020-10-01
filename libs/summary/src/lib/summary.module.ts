@@ -32,6 +32,8 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 
 export const summaryRoutes: Route[] =
   [
@@ -63,6 +65,8 @@ export const summaryRoutes: Route[] =
     DxTooltipModule,
     NgSelectModule,
     DxListModule,
+    FeatureToggleModule,
+    ContactsUiModule,
     StoreModule.forFeature(SUMMARY_FEATURE_KEY, summaryReducer, { initialState: summaryInitialState }),
     EffectsModule.forFeature([SummaryEffects]),
     TranslocoModule,

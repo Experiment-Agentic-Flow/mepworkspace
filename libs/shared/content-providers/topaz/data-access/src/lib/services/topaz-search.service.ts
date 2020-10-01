@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of, combineLatest } from 'rxjs';
-import { map, take, switchMap, flatMap, tap, concatMap } from "rxjs/operators";
+import { Observable, of, combineLatest, EMPTY, iif, BehaviorSubject } from 'rxjs';
+import { map, take, concatMap, expand, toArray, mergeMap, switchMap, tap } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
@@ -11,27 +11,48 @@ import { TOPAZ_STRINGS } from '../config/topaz-strings';
   providedIn: 'root'
 })
 export class TopazSearchService {
+
+  // force topaz to return the max results possible (128 per request) and use a realistic value in case topaz increases this limit
+  RECORD_COUNT = 500;
+
+  productLines$: Observable<any[]>;
+  productLines: any[];
+  productLinesLoaded: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  productLinesLoaded$ = this.productLinesLoaded.asObservable();
+
   constructor(
     @Inject(TopazDataAccessConfig) private config: TopazDataAccessConfig,
     private httpClient: HttpClient
-  ) { }
+  ) { 
+   
+    this.productLines$  = this.productLinesLoaded$.pipe(   
+      switchMap((loaded) => {
+        if (loaded){
+          return of(this.productLines);
+        }
+        else{
+          return this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE).pipe(
+            map((items) => {
+              this.productLines = items;
+              this.productLinesLoaded.next(true);
+              return this.productLines;
+            }));
+        }
+      }));
+
+  }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
-    return combineLatest([this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE), this.searchHttpRequest(searchTerm)])
+    return combineLatest([this.productLines$, this.getAllItemsBySearchTerm(searchTerm)])
       .pipe(
         take(1),
         map(([productLines, searchResults]) => {
           let x = 0
           const mappedDataList = [];
-          let productLinesList = [];
-
-          if (productLines && productLines.data) {
-            productLinesList = productLines.data;
-          }
-
-          searchResults.data.forEach(item => {
+          
+          searchResults.forEach(item => {
             const mappedData = this.mapTopazToSearchResultViewModel(item);
-            const productLine = productLinesList.find(element => element.id === mappedData.productLineId)
+            const productLine = productLines.find(element => element.id === mappedData.productLineId)
 
             if (productLine && productLine.attributeSets && productLine.attributeSets.length > 0 && productLine.attributeSets[0]) {
               mappedData.productLine = productLine.attributeSets[0].data.name;
@@ -44,30 +65,39 @@ export class TopazSearchService {
       );
   }
 
-  private searchHttpRequest(searchTerm: TopazDataFilter): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?count=${searchTerm.recordCount}&offset=${searchTerm.startRecordIndex}&searchterms=${searchTerm.searchWords}&backend=${this.config.topazDB}`;
-
-    return this.httpClient
-      .get<any[]>(url);
+  
+  
+  private getAllItemsBySearchTerm(searchTerm: TopazDataFilter) {
+    return this.getItemSetBySearchTerm<{ first: number, count:number, more: boolean, data: any[] }>(searchTerm.searchWords,searchTerm.recordCount,searchTerm.startRecordIndex).pipe(
+      expand(( { first,more,count} ) => 
+      (more ? this.getItemSetBySearchTerm<{ first: number, count:number, more: boolean, data: any[] }>
+        (searchTerm.searchWords,searchTerm.recordCount,searchTerm.startRecordIndex + first + count) : EMPTY)),
+      toArray(),
+      map((responses: any[]) => [].concat(...responses.map(r => r.data))),
+    );
   }
 
-  getAllManufacturersForElectricalContent(): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?&query=item.metadata.typeName==${TOPAZ_STRINGS.COMMON_MANUFACTURER}&backend=${this.config.topazDB}`;
-
-    return this.httpClient
-      .get<any[]>(url)
+  private getAllEntitiesByType(entityType) {
+    return this.getEntitySetByType<{ first: number, count:number, more: boolean, data: any[] }>(entityType,this.RECORD_COUNT,0).pipe(
+      expand(( { first,more,count} ) => 
+      (more ? this.getEntitySetByType<{ first: number, count:number, more: boolean, data: any[] }>
+        (entityType,this.RECORD_COUNT,first + count) : EMPTY)),
+      toArray(),
+      map((responses: any[]) => [].concat(...responses.map(r => r.data))),
+    );
   }
 
-  getAllEntitiesByType(typeName): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
 
-    return this.httpClient
-      .get<any[]>(url)
+  private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
+
+    return this.httpClient.get<any[]>(url);
   }
 
-  getManufacturerDetails(manufacturerId: string): Observable<any> {
-    return this.httpClient
-      .get<any>(`${this.config.topazURI}/Entities/${manufacturerId}?backend=${this.config.topazDB}`);
+  getEntitySetByType<T>(typeName,recordCount: number, startRecordIndex: number ): Observable<any> {
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
+
+    return this.httpClient.get<any[]>(url)
   }
 
   getEntityDetails(entityId: string): Observable<any> {
@@ -125,10 +155,18 @@ export class TopazSearchService {
               mappedData.priceUnit = attributeSet.data.unitOfMeasure;
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
+              mappedData.priceLabor = attributeSet.data.unitOfMeasurequantity;
             }
           }
 
         });
+      }
+    }
+
+    if(mappedData && mappedData.manufacturerName) {
+      let splitManufacturer = mappedData.manufacturerName.split(" - ");
+      if(splitManufacturer[0] === splitManufacturer[1]) {
+        mappedData.manufacturerName = splitManufacturer[0];
       }
     }
 

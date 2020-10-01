@@ -1,6 +1,7 @@
 <div id="contact-select-container" *transloco="let t; read: 'contacts'">
   <ng-select
     class="contact-select"
+    [ngModel]="selectedContacts"
     [items]="contacts$ | async"
     [multiple]="true"
     [searchFn]="searchContactFn"

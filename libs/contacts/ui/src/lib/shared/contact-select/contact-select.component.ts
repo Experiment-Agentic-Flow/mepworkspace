@@ -11,6 +11,7 @@ import { map } from 'rxjs/operators';
 })
 export class ContactSelectComponent implements OnInit {
   @Input() contacts$: Observable<Contact[]>;
+  @Input() selectedContacts: Contact[];
   @Output() contactsChanged = new EventEmitter<Contact[]>();
 
   constructor(private router: Router) {}

@@ -1,6 +1,7 @@
-import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded } from './estimates.actions';
+import { EstimatesLoaded, EstimateFirstDrawingLoaded, LoadEstimateSuccess, SelectPhysicalDrawing, ThumbNailsLoaded, ReloadEstimate, EditEstimateError, EstimateLaborUpdated, EstimateFinalPricingLoaded, LoadEstimate, EstimateEdited, EditEstimate, EstimateCreated, EstimateSelected, EstimateDuplicated, LoadEstimates, EstimateDeleted } from './estimates.actions';
 import { EstimatesState, initialStateEst, estimatesReducer } from './estimates.reducer';
 import { MeasurementSystem, Estimate, draft } from '../models';
+import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
 
@@ -16,13 +17,14 @@ describe('Estimates Reducer', () => {
       projectId: string,
       estimateid: string,
       estimatorName: string,
+      laborUnits: LaborUnits,
       dueDate: Date): Estimate => ({
         id,
         name: name || `name-${id}`, isDeleted: isDeleted, measurementSystem: measurementSystem,
         projectId: projectId, estimateid: estimateid, estimatorName: estimatorName,
         dueDate: dueDate,
         createdDate: new Date(),
-        laborUnits: null,
+        laborUnits: laborUnits,
         priceUpdateAvailable: null,
         datePriceUpdateAvailable: new Date(),
         physicalDrawings: [],
@@ -247,4 +249,133 @@ describe('Estimates Reducer', () => {
       }
     ]));
   });
+
+  it('should set selectedEstimateLoaded to false on LoadEstimate', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1' },
+        { id: 'id2', name: 'estimate2' }
+      ],
+      selectedEstimateLoaded: true
+    };
+
+    const result = estimatesReducer(<any>state, new LoadEstimate('id1'));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      { id: 'id1', name: 'estimate1' },
+      { id: 'id2', name: 'estimate2' }
+    ]));
+    expect(result.selectedEstimateLoaded).toBeFalsy();
+  });
+
+  it('should update estimate on EstimateEdited', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1' },
+        { id: 'id2', name: 'estimate2' }
+      ]
+    };
+
+    const updatedEstimate = createEstimates('id1', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date());
+
+    const result = estimatesReducer(<any>state, new EstimateEdited(updatedEstimate));
+
+    expect(result.estimateList).toEqual(jasmine.arrayContaining(<Estimate[]>[
+      updatedEstimate
+    ]));
+  });
+
+  it('should set estimateLaborChangeSaving to true for selected estimate when laborUnits is updated on EditEstimate', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour },
+        { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }
+      ]
+    };
+
+    const updatedEstimate = createEstimates('id1', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
+
+    const result = estimatesReducer(<any>state, new EditEstimate(updatedEstimate));
+
+    expect(result.estimateLaborChangeSaving).toBeTruthy();
+  });
+
+  it('should set selectedPhysicalDrawingId to null on EstimateCreated', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }
+      ]
+    };
+
+    const estimate = createEstimates('id1', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
+
+    const result = estimatesReducer(<any>state, new EstimateCreated(estimate));
+
+    expect(result.selectedPhysicalDrawingId).toBeNull();
+  });
+
+  it('should set selectedPhysicalDrawingId to null on EstimateSelected', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateSelected('id1'));
+
+    expect(result.selectedPhysicalDrawingId).toBeNull();
+  });
+
+  it('should set selectedId to duplicated estimate id on EstimateDuplicated', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }
+      ]
+    };
+
+    const estimate = createEstimates('id2', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
+    const estimateViewModel: DuplicateEstimateViewModel =  {
+      originalId: 'id1',
+      estimatorName: 'name',
+      name: 'estimate1',
+      scheduleItems: false,
+      systems: false,
+      closeout: false,
+      laborColumn: false,
+      duplicate: false,
+      scheduleItemsFlagSet: false,
+      isMCaaAuthenticated: false,
+      contentLanguage: 'en',
+    }
+
+    const result = estimatesReducer(<any>state, new EstimateDuplicated(estimateViewModel, estimate));
+
+    expect(result.selectedId).toBe(estimate.id);
+  });
+
+  it('should set loaded to false on LoadEstimates', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new LoadEstimates());
+
+    expect(result.loaded).toBeFalsy();
+  });
+
+  it('should set selectedId to null on EstimateDeleted', () => {
+    const state = {
+      estimateList: [
+        { id: 'id1', name: 'estimate1', laborUnits: LaborUnits.UKLabour },
+        { id: 'id2', name: 'estimate2', laborUnits: LaborUnits.CHLabour }
+      ]
+    };
+
+    const result = estimatesReducer(<any>state, new EstimateDeleted('id1'));
+
+    expect(result.selectedId).toBeNull();
+  });
+
 });

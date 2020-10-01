@@ -3,8 +3,10 @@ import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { DrawingsFacade, Drawing } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { HideSystemsService } from '../services/hide-systems.service';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -19,9 +21,18 @@ describe('TakeoffStateService', () => {
     const drawingsFacadeStub: DrawingsFacade = <any>{
       allDrawings$: EMPTY
     };
+    const picklistsFacadeStub: PicklistsFacade = <any>{
+      customItem$: EMPTY
+    };
 
     const contentProviderFactoryStub: ContentProviderFactory = <any>{
       contentProvider$: of()
+    };
+
+    const hideSystemsServiceStub = <any>{
+      checkHideSystems() {
+        return of(false);
+      }
     };
 
     TestBed.configureTestingModule({
@@ -29,7 +40,9 @@ describe('TakeoffStateService', () => {
         TakeoffStateService,
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub }
+        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
+        { provide: PicklistsFacade, useFactory: () => picklistsFacadeStub },
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub}
       ]
     });
   });
@@ -117,5 +130,27 @@ describe('TakeoffStateService', () => {
     const subject = TestBed.inject(TakeoffStateService) as TakeoffStateService;
     subject.contentProvider$.subscribe(e => emits.push(e));
     expect(emits[0]).toEqual({});
+  });
+
+  it('should set "customItem$" to value of "customItem$" observable from the picklists facade', () => {
+    const picklistsFacadeFacade = TestBed.get(PicklistsFacade);
+    picklistsFacadeFacade.customItem$ = of({});
+
+    const emits = [];
+    const subject = TestBed.get(TakeoffStateService);
+    subject.customItem$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual({});
+  });
+
+  it('should set "hideSystems$" to value of "checkHideSystems" method from the HideSystemsService', () => {
+    const hideSystemsService = TestBed.inject(HideSystemsService);
+    spyOn(hideSystemsService, "checkHideSystems").and.returnValue(of(true));
+
+    const emits = [];
+    const subject = TestBed.inject(TakeoffStateService);
+    subject.hideSystems$.subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 });
