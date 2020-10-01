@@ -39,7 +39,8 @@ describe('ItemManagerComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { }
+      setSelectedArea() { },
+      createCustomItemModalState$: of()
     };
 
     const regionServiceStub = <any>{
@@ -238,7 +239,7 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     }));
-    
+
   });
 
   describe('onActivate', () => {
