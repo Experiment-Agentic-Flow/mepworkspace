@@ -14,7 +14,7 @@ describe('SharedContentProvidersLuckinsDataAccessModule', () => {
   });
 
   it('should provide the configuration file', () => {
-    const config = TestBed.get(LuckinsDataAccessConfig);
+    const config = TestBed.inject(LuckinsDataAccessConfig);
     expect(config).toBeDefined();
   });
 });
