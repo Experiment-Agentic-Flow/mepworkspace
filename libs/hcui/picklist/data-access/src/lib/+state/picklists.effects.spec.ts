@@ -458,7 +458,7 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Topaz,
         product: "test",
-        pricePerUnit: "100"
+        pricePerUnit: "100.0000"
       };
 
       store.setState({
@@ -511,7 +511,7 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Custom,
         product: "test product",
-        pricePerUnit: "100"
+        pricePerUnit: "100.0000"
       };
 
       store.setState({
