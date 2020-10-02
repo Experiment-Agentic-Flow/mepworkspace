@@ -511,7 +511,7 @@
     "auditTrail":"Stückliste"
   },
   "takeoff": {
-    "takeoffItem": "Stückliste erstellen",
+    "takeoffItem": "Artikel hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
@@ -792,7 +792,7 @@
     "size": "Abmessung",
     "finish": "Ausführung",
     "price": "Preis",
-    "pricePer": "Preis pro"
+    "pricePer": "Preis / Arbeitseinheit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Katalognummer",
