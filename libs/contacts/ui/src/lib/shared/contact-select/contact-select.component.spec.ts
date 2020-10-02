@@ -137,4 +137,24 @@ describe('ContactSelectComponent', () => {
 
     expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
   });
+
+  using
+    .cases(
+      [
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+        'Mike Ralph (Trimble)'
+      ],
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
+      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Ralph (Trimble)'],
+      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Ralph'],
+      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Mike (Trimble)'],
+      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
+    )
+    .it('should retrieve correct name and company value for tooltip', (contact, formattedName) => {
+      const result = component.getContactNameCompanyValue(contact);
+
+      expect(result).toEqual(formattedName);
+    });
 });
