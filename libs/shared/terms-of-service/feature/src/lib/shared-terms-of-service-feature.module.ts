@@ -5,6 +5,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
 import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/terms-of-service/ui';
+import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
@@ -16,6 +17,6 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     UtilsCommonModule,
     SharedTermsOfServiceUiModule
   ],
-  declarations: [TermsOfServiceComponent]
+  declarations: [TermsOfServiceComponent, TermsRendererComponent]
 })
 export class SharedTermsOfServiceFeatureModule {}

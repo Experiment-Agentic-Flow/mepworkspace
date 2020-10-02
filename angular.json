@@ -24,7 +24,27 @@
             "tsConfig": "apps/hcui/tsconfig.app.json",
             "assets": [
               "apps/hcui/src/favicon.ico",
-              "apps/hcui/src/assets"
+              "apps/hcui/src/assets",
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/locale",
+                "output": "/assets"
+              },
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-extended-pdf-viewer/assets/images",
+                "output": "/assets"
+              },
+              {
+                "glob": "pdf.worker.js", // or "pdf.worker-es5.js" to support IE11
+                "input": "node_modules/ngx-extended-pdf-viewer/assets",
+                "output": "/assets/"
+             }
             ],
             "styles": [
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
@@ -36,6 +56,8 @@
               "apps/hcui/src/styles.scss"
             ],
             "scripts": [
+              "node_modules/ngx-extended-pdf-viewer/assets/pdf.js",
+              "node_modules/ngx-extended-pdf-viewer/assets/viewer.js",
               "node_modules/jquery/dist/jquery.min.js",
               "node_modules/lodash/lodash.min.js",
               "node_modules/@iconfu/svg-inject/dist/svg-inject.min.js",
