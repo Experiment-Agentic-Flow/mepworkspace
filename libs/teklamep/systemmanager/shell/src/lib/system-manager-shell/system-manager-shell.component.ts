@@ -17,6 +17,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 })
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
+  private readonly uniqueNameStartingIndex = 2;
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -187,6 +188,7 @@ export class SystemManagerShellComponent implements OnInit {
     if (listProperty === undefined) {
       return;
     }
+    this.setUniqueSystemName(listProperty);
     this.setDisabledStateOnDeleteButtons(false, false);
     this.newButtonDisabled = false;
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
@@ -232,6 +234,79 @@ export class SystemManagerShellComponent implements OnInit {
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
       this.systemNameCodeListDisabled = false;
     }
+  }
+
+  /**
+   * Splits a given string into a name and index pair (ex: "String 3" => ["String", 3])
+   * @param str String to be split into name and index
+   * @param separator Separator to be considered when splitting the string (default = " ")
+   * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
+   */
+  private getStringNameIndex(str: string, separator: string = ' '): [string, number] {
+    const splitString = str.split(separator);
+    const indexSlot = +splitString[splitString.length - 1];
+    const invalidIndexSlot = isNaN(indexSlot);
+    const indexLength = invalidIndexSlot ? 0 : indexSlot.toString().length;
+
+    return invalidIndexSlot ? [str, -1] : [str.substring(0, str.length - indexLength - 1), indexSlot];
+  }
+
+  /**
+   * Sorts the elements of a given array by a specific property and criteria
+   * @param data The array that want to be sorted (in place)
+   * @param byProperty The property that should be taken into consideration when sorting
+   * @param criteria Sorting criteria (ex: ascending, descending)
+   */
+  private sortData(data: any[], byProperty: string, criteria: SortingCriteria) {
+    const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
+    data.sort(function(first: any, second: any): number {
+      const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
+      return result * criteriaNumber;
+    });
+  }
+
+  /**
+   * Ensures that the system name of the list property that will be added or modified is unique
+   * @param listProperty The list property that will be added or modified
+   */
+  private setUniqueSystemName(listProperty: ListProperty) {
+    if (!this.systemNameCodeList) return;
+
+    // ensure that systemNameCodeListAux is sorted in ascending order
+    const systemNameCodeListAux = this.systemNameCodeList;
+    if (this.sortListsCriteria !== SortingCriteria.Ascending) {
+      this.sortData(systemNameCodeListAux, 'name', SortingCriteria.Ascending);
+    }
+
+    // verify if value already exists, if not leave it unchanged
+    const alreadyPresent = systemNameCodeListAux.find(systemNameCode => {
+      return systemNameCode.name === listProperty.name;
+    });
+    if (!alreadyPresent) return;
+
+    // else, start with targetIndex from -1 and find smallest available one
+    const targetNameIndex = this.getStringNameIndex(listProperty.name);
+    for (const systemNameCode of systemNameCodeListAux) {
+      const currentNameIndex = this.getStringNameIndex(systemNameCode.name);
+
+      const targetBiggerThanCurrent = targetNameIndex[0].toLowerCase() > currentNameIndex[0].toLowerCase();
+      if (targetBiggerThanCurrent) {
+        continue;
+      } else if (targetNameIndex[0] === currentNameIndex[0]) {
+        if (targetNameIndex[1] === currentNameIndex[1]) {
+          targetNameIndex[1] = targetNameIndex[1] === -1 ? this.uniqueNameStartingIndex : targetNameIndex[1] + 1;
+        } else if (currentNameIndex[1] < this.uniqueNameStartingIndex) {
+          continue;
+        } else {
+          break;
+        }
+      } else if (!targetBiggerThanCurrent) {
+        break;
+      }
+    }
+
+    listProperty.name =
+      targetNameIndex[1] === -1 ? targetNameIndex[0] : `${targetNameIndex[0]} ${targetNameIndex[1].toString()}`;
   }
 
   /**
