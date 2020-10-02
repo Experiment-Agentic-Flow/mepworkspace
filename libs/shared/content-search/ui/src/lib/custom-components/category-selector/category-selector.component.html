@@ -8,7 +8,7 @@
   </div>
   
   <div id="subCategories" class="category-children" *ngIf="expanded && category.children">
-    <dx-scroll-view id="scrollViewChildren" [scrollByThumb]="scrollByThumb">
+    <dx-scroll-view id="scrollViewChildren" scrollByThumb="scrollByThumb" scrollByContent="true">
       <div class="category-child" (click)="subCategoryClicked(subCategory)" *ngFor="let subCategory of category.children">
         {{ subCategory.filterHeading }}
       </div>
