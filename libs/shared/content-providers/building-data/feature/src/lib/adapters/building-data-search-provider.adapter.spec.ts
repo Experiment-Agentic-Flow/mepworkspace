@@ -25,7 +25,7 @@ describe('BuildingDataSearchProvider', () => {
   describe('Pagination', () => {
     it('should be configured to support client side paging', () => {
       const subject = TestBed.inject(BuildingDataSearchProvider);
-      expect(subject.paginationMode).toEqual('Client');
+      expect(subject.paginationMode).toEqual('client');
     });
 
     it('should be configured for a default page size of 60 records', () => {
