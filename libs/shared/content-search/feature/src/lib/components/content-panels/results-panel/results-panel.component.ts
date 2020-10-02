@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
@@ -16,6 +16,7 @@ import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
   isSearching$: Observable<boolean>;
+  isComponentBusy = false;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
@@ -68,7 +69,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       component.pageSize = provider.searchProvider.pageSize;
       component.paginationMode = provider.searchProvider.paginationMode;
     });
-  }
+  };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
     component.pageChanged
@@ -78,10 +79,14 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         filter(([_, provider]) => provider.searchProvider.paginationMode === 'server'),
         map(([pageParams, _]) => pageParams)
       )
-      .subscribe(pageParams => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
+      .subscribe(pageParams => {
+        this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize);
+      });
 
     component.selectionChanged
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
+
+    component.componentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentBusy => (this.isComponentBusy = isComponentBusy));
   }
 }
