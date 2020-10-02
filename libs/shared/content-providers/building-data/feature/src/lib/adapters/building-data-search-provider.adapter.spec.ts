@@ -7,7 +7,7 @@ import { BuildingDataSearchProvider } from './building-data-search-provider.adap
 describe('BuildingDataSearchProvider', () => {
   beforeEach(() => {
     const buildingDataSearchServiceStub = {
-      search: ()=>{}
+      search: () => {}
     };
     TestBed.configureTestingModule({
       providers: [
@@ -20,6 +20,18 @@ describe('BuildingDataSearchProvider', () => {
   it('should create', () => {
     const subject = TestBed.inject(BuildingDataSearchProvider);
     expect(subject).toBeDefined();
+  });
+
+  describe('Pagination', () => {
+    it('should be configured to support client side paging', () => {
+      const subject = TestBed.inject(BuildingDataSearchProvider);
+      expect(subject.paginationMode).toEqual('Client');
+    });
+
+    it('should be configured for a default page size of 60 records', () => {
+      const subject = TestBed.inject(BuildingDataSearchProvider);
+      expect(subject.pageSize).toEqual(60);
+    });
   });
 
   describe('Keyword Search', () => {
@@ -36,32 +48,31 @@ describe('BuildingDataSearchProvider', () => {
       const callArgs = searchSpy.calls.first().args[0];
       expect(callArgs.searchWords).toEqual('search-term');
     });
-    
+
     it('should perform a building data search for up to 1000 records', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
-          
+
       const subject = TestBed.inject(BuildingDataSearchProvider);
 
       // Act
       const emits = [];
-      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term'}).subscribe();
-      
+      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term' }).subscribe();
+
       // Assert
       const callArgs = searchSpy.calls.first().args[0];
       expect(callArgs.recordCount).toEqual(1000);
     });
 
     it('should perform a building data search with no record offset', () => {
-      
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
       const subject = TestBed.inject(BuildingDataSearchProvider);
 
       // Act
       const emits = [];
-      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term'}).subscribe();
-      
+      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term' }).subscribe();
+
       // Assert
       const callArgs = searchSpy.calls.first().args[0];
       expect(callArgs.startRecordIndex).toEqual(0);
@@ -74,8 +85,8 @@ describe('BuildingDataSearchProvider', () => {
 
       // Act
       const emits = [];
-      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term'}).subscribe();
-      
+      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term' }).subscribe();
+
       // Assert
       const callArgs = searchSpy.calls.first().args[0];
       expect(callArgs.unitsOriginID).toEqual(1);
@@ -83,21 +94,20 @@ describe('BuildingDataSearchProvider', () => {
 
     it('should return the searched building data in the correct format that includes an id property that matches the fitting entry id', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
-      spyOn(searchService, 'search').and.returnValue(of(<any>[
-        { fittingEntryID: 1, longDescription: 'item-a' },
-        { fittingEntryID: 2, longDescription: 'item-b' },
-      ]));
+      spyOn(searchService, 'search').and.returnValue(
+        of(<any>[{ fittingEntryID: 1, longDescription: 'item-a' }, { fittingEntryID: 2, longDescription: 'item-b' }])
+      );
       const subject = TestBed.inject(BuildingDataSearchProvider);
 
       // Act
       const emits = [];
-      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term'}).subscribe(response => emits.push(response));
-      
+      subject.runSearchQuery(<SearchParams>{ searchTerm: 'search-term' }).subscribe(response => emits.push(response));
+
       // Assert
       expect(emits[0]).toEqual({
-        data:[
+        data: [
           { id: 1, fittingEntryID: 1, longDescription: 'item-a' },
-          { id: 2, fittingEntryID: 2, longDescription: 'item-b' },
+          { id: 2, fittingEntryID: 2, longDescription: 'item-b' }
         ]
       });
     });
