@@ -249,7 +249,7 @@
       "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-takeoff-data-access": {
-      "tags": ["scope:<scope-name>", "type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-item-manager-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
