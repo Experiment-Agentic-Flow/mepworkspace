@@ -20,12 +20,12 @@ export class BuildingDataSearchProvider implements ContentSearchProvider {
       recordCount: 1000,
       startRecordIndex: 0,
       productDisciplineID: 2,
-      unitsOriginID: 1 
+      unitsOriginID: 1
     }
     return this.buildingDataSearchService.search(fittingDataFilter).pipe(
       map(items => {
         const mapped: SearchResults = { 
-          data: items.map(item => ({...item, id: item.fittingEntryID})) 
+          data: items.map(item => ({ id: item.fittingEntryID, ...item})) 
         };
         return mapped;
       })
