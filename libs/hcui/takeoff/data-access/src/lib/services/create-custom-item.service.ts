@@ -28,9 +28,7 @@ export class CreateCustomItemService {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (itemId) {
-            this.createTopazCustomItem(itemId);
-          }
+          this.createTopazCustomItem(itemId);
         }
         else {
           this.createBuildingDataCustomItem(itemId);
