@@ -124,7 +124,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   industry: Industry;
   isContentSearchVisible = false;
   hideSystems: boolean;
-  isPriceLaborUnitColumn: boolean = false;
+  isPriceLaborUnitColumn = false;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.

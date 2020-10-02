@@ -180,10 +180,6 @@ export class TopazSearchService {
 
   }
 
-  // private determinePricePerUnit(data): string {
-
-  // }
-
   private getValueAsTranslatedString(value: any): string{
     if (!value || typeof value === 'string'){
       return value;
