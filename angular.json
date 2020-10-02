@@ -41,7 +41,7 @@
                 "output": "/assets"
               },
               {
-                "glob": "pdf.worker.js", // or "pdf.worker-es5.js" to support IE11
+                "glob": "pdf.worker.js",
                 "input": "node_modules/ngx-extended-pdf-viewer/assets",
                 "output": "/assets/"
              }
