@@ -18,20 +18,20 @@ describe('MockContentSearchAdapter', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(MockContentSearchAdapter);
+    const subject = TestBed.inject(MockContentSearchAdapter);
     expect(subject).toBeDefined();
   });
 
   describe('Search Provider', () => {
     it('should provide search results for the specified search term', fakeAsync(() => {
-      const contentApiService = TestBed.get(MockContentService) as MockContentService;
-      contentApiService.searchProducts = jasmine.createSpy('searchProducts').withArgs('search-term').and.returnValue(of(<any>[{ name: 'product-1' }]));
-      const subject = TestBed.get(MockContentSearchAdapter) as MockContentSearchAdapter;
+      const contentApiService = TestBed.inject(MockContentService) as MockContentService;
+      contentApiService.searchProducts = jasmine.createSpy('searchProducts').withArgs('search-term').and.returnValue(of(<any>[{ id: 1, name: 'product-1' }]));
+      const subject = TestBed.inject(MockContentSearchAdapter) as MockContentSearchAdapter;
       const emits = [];
       subject.runSearchQuery({ searchTerm: 'search-term' }).subscribe(results => emits.push(results));
       tick(2000);
 
-      expect(emits[0]).toEqual([{ name: 'product-1' }]);
+      expect(emits[0]).toEqual({ data: [{ id: 1, name: 'product-1' }] });
     }));
   });
 });
