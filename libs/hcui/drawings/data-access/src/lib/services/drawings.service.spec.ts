@@ -3,12 +3,10 @@ import { DrawingsService } from './drawings.service';
 import { DrawingsConfig } from '../config/drawings.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { AuthFacade } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { Drawing } from '../models/drawing-model';
-import { FindValueSubscriber } from 'rxjs/internal/operators/find';
-import { cold, getTestScheduler } from 'jasmine-marbles';
 
 
 describe('DrawingService', () => {

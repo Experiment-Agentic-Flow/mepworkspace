@@ -1,6 +1,6 @@
 import { async, TestBed } from '@angular/core/testing';
 import { DrawingsModule } from './drawings.module';
-import { DrawingsConfig } from './config/drawings.config';
+import { DrawingsConfig } from '../../../hcui/drawings/data-access/src/lib/config/drawings.config';
 
 describe('DrawingsModule', () => {
   beforeEach(async(() => {
