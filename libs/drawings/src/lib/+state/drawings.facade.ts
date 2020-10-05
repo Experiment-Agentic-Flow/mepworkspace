@@ -4,7 +4,7 @@ import { drawingsQuery } from './drawings.selectors';
 import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
 import { switchMap, map, takeWhile } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 
 @Injectable()
 export class DrawingsFacade implements OnDestroy {

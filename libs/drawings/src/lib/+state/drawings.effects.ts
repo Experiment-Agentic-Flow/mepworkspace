@@ -31,7 +31,7 @@ import {
   SaveCalibratedDrawingScaleError
 } from './drawings.actions';
 import { ScalesService } from '../services/scales.service';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -180,19 +180,4 @@ export class DrawingsEffects {
       return new SaveCalibratedDrawingScaleError(error);
     }
   });
-
-
-  // @Effect()
-  // loadUnitsOfMeasurement$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadUnitsOfMeasurement, {
-  //   run: (action: LoadUnitsOfMeasurement, state: DrawingsState) => {
-  //       return this.scalesService.getScalesForTenant()
-  //                                 .map(data => new UnitsOfMeasurementLoaded(data));
-  //   },
-  //   onError: (action: LoadUnitsOfMeasurement, error) => {
-  //     console.error('Error', error);
-  //     return new UnitsOfMeasurementLoadError(error);
-  //   }
-  // });
-
-
 }

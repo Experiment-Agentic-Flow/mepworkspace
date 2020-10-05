@@ -4,7 +4,7 @@ import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { Scale } from '../models/scale-model';
 
 
