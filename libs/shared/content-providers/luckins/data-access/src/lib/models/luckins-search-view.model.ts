@@ -6,4 +6,5 @@ export interface LuckinsSearchResultsViewModel {
   finish: string;
   price: string;
   per: string;
+  manufacturer: string;
 }

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AppSettingsStateService } from '@hcworkspace/application-settings';
+import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Customer, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
+import { Customer, Industry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 
@@ -15,11 +15,15 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   showSwissRegion$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
   license$: Observable<TrimbleLicense>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<Industry>;
+  isSwissRegion$: Observable<boolean>;
 
   constructor(
     private customerFacade: CustomerFacade,
     private licenseFacade: LicenseFacade,
-    private luckinsSetupService: LuckinsSetupService
+    private luckinsSetupService: LuckinsSetupService,
+    private applicationSettingsFacade: ApplicationSettingsFacade
   ) {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
@@ -27,6 +31,9 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.showSwissRegion$ = this.licenseFacade.showSwissRegion$;
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.license$ = this.licenseFacade.license$;
+    this.isEUContent$ = this.licenseFacade.isEUContent$;
+    this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
   }
 
   createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string> {
