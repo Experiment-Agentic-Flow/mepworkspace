@@ -8,7 +8,8 @@ import {
   DxiColumnTestDoubleComponent,
   DxoPagingTestDoubleComponent,
   DxoPagerTestDoubleComponent,
-  DxoSortingTestDoubleComponent
+  DxoSortingTestDoubleComponent,
+  DxoHeaderFilterTestDoubleComponent
 } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
@@ -128,6 +129,50 @@ describe('ResultsGridComponent', () => {
       expect(columns[0].dataField).toEqual('cell-value-a');
       expect(columns[1].dataField).toEqual('cell-value-b');
     });
+
+    it('should configure the grid columns filter to display filter option', () => {
+      component.enableColumnFilter = true;
+      component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }] };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeTruthy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+      expect(component.enableColumnFilter).toBeTruthy();
+
+    });
+
+    it('should configure the grid columns filter to not to display filter option', () => {
+      component.enableColumnFilter = false;
+      component.config = <any>{ columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }] };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+        expect(grid.visible).toBeFalsy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+
+    });
+
   });
 
   describe('Paging', () => {
@@ -300,7 +345,7 @@ describe('ResultsGridComponent', () => {
   describe('Sorting', () => {
     it('should enable the sorting opiton', () => {
       component.paginationMode = 'client';
-      
+
       fixture.detectChanges();
 
       const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
@@ -309,7 +354,7 @@ describe('ResultsGridComponent', () => {
 
     it('should disable the sorting opiton', () => {
       component.paginationMode = 'server';
-      
+
       fixture.detectChanges();
 
       const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
