@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { DrawingsService } from '../services/drawings.service';
+import { DrawingsService } from '../../../../hcui/drawings/data-access/src/lib/services/drawings.service';
 import { concatMap, skip, catchError, mergeMap, mapTo, map, take } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -30,7 +30,7 @@ import {
   EditDrawingRotationError,
   SaveCalibratedDrawingScaleError
 } from './drawings.actions';
-import { ScalesService } from '../services/scales.service';
+import { ScalesService } from '../../../../hcui/drawings/data-access/src/lib/services/scales.service';
 import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 

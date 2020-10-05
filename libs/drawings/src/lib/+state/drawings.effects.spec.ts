@@ -12,7 +12,7 @@ import {
   ConvertDrawingSuccess, DeleteDrawing, DeleteDrawingSuccess, EditDrawingOrder, EditDrawingOrderError, LoadDrawingScales, DrawingScalesLoadError, EditDrawingScale, EditDrawingScaleError, EditDrawingRotation, EditDrawingRotationError, SaveCalibratedDrawingScaleError, SaveCalibratedDrawingScale
 } from './drawings.actions';
 import { DrawingsService } from '../services/drawings.service';
-import { DrawingsConfig } from '../config/drawings.config';
+import { DrawingsConfig } from '../../../../hcui/drawings/data-access/src/lib/config/drawings.config';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
