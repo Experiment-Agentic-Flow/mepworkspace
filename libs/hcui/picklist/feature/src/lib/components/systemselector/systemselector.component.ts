@@ -64,7 +64,7 @@ export class SystemselectorComponent implements OnInit {
   }
 
   //this is when user enters a custom system by typing it in and circumvents the popup
-  onAddNewItem(name) {
+  onAddNewItem = (name) => {
     // if user provided system name, we're done here else throw up a new system form and get the system name
     if (name) {
       const uomNewSystem = this.defaultMeasurementSystem;

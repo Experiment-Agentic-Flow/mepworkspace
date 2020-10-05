@@ -1,4 +1,5 @@
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import {By} from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
@@ -39,7 +40,10 @@ describe('ItemManagerComponent', () => {
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
-      setSelectedArea() { }
+      setSelectedArea() { },
+      createCustomItemModalState$: of(),
+      openCreateCustomItemModal: () => {},
+      closeCreateCustomItemModal: () => {}
     };
 
     const regionServiceStub = <any>{
@@ -238,7 +242,7 @@ describe('ItemManagerComponent', () => {
 
       expect(component.activeComponent.addItem).toHaveBeenCalledWith('itemList');
     }));
-    
+
   });
 
   describe('onActivate', () => {
@@ -362,4 +366,38 @@ describe('ItemManagerComponent', () => {
 
     }));
   });
+
+  describe ('create new item', () => {
+
+    it('should display the Create Item button when on the Item List url', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const element = fixture.debugElement;
+      component.header$ = of('');
+      spyOn(component, 'isItemListUrl').and.returnValue(true);
+      fixture.detectChanges();
+
+      const createButton = element.query(By.css('#btnCreateCustomItem'));
+      expect(createButton).toBeTruthy();
+    });
+
+    it('should call openCreateCustomItemModal method on the item manager facade when the create item button is clicked', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const element = fixture.debugElement;
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+
+      const openPanelSpy = spyOn(itemManagerFacade, 'openCreateCustomItemModal');
+
+      component.header$ = of('');
+      spyOn(component, 'isItemListUrl').and.returnValue(true);
+      fixture.detectChanges();
+
+      const createButton = element.query(By.css('#btnCreateCustomItem'));
+      createButton.triggerEventHandler('click', null);
+      fixture.detectChanges();
+      expect(openPanelSpy).toHaveBeenCalled();
+    });
+
+  })
 });
