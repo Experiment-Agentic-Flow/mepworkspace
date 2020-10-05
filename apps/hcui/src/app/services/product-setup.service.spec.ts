@@ -17,7 +17,7 @@ describe('ProductSetupService', () => {
   }));
 
   beforeEach(() => {
-    service = TestBed.inject(ProductSetupService);
+    service = TestBed.get(ProductSetupService);
   });
 
   it('should be created', () => {
@@ -31,7 +31,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/trimbleFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    const title: Title = TestBed.inject(Title);
+    const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     service.setFavicon('TRUEST');
@@ -50,7 +50,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    const title: Title = TestBed.inject(Title);
+    const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     service.setFavicon('TRIMMET');
@@ -69,7 +69,7 @@ describe('ProductSetupService', () => {
     dummyElement.href = 'assets/favicons/truestFavicon.png';
     document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([dummyElement]);
 
-    const title: Title = TestBed.inject(Title);
+    const title: Title = TestBed.get(Title);
     const titleServiceSpy = spyOn(title, 'setTitle');
 
     service.setGenericPage();
@@ -162,7 +162,7 @@ describe('ProductSetupService', () => {
   it('should return trimmet logo with title when product is TRIMMET and isMenuHidden is true', () => {
     const logo = service.getHeaderIcon('TRIMMET', true);
 
-    expect(logo).toEqual('./assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg');
+    expect(logo).toEqual('./assets/images/trimmetLogo.svg');
   });
 
   it('should return trimble logo when product is not defined', () => {
