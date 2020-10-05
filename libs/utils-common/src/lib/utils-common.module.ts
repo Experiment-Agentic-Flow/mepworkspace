@@ -12,7 +12,7 @@ import { CookieService } from 'ngx-cookie-service';
 @NgModule({
   imports: [CommonModule],
   declarations: [BusyDirective, VersionComponent],
-  exports:[BusyDirective, VersionComponent],
+  exports: [BusyDirective, VersionComponent],
   providers:[
     ToastService,
     CookieService,

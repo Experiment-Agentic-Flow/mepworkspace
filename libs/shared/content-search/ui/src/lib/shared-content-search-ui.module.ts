@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -15,6 +15,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
   imports: [
     CommonModule,
     DxDataGridModule,
+    DxScrollViewModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,
