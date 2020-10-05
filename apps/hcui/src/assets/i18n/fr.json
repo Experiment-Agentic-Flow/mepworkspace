@@ -511,7 +511,7 @@
     "auditTrail":"Liste d'articles"
   },
   "takeoff": {
-    "takeoffItem": "Articles",
+    "takeoffItem": "Ajouter l'article",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
@@ -741,7 +741,7 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Ajouter un article",
+      "addSearchItem": "Ajouter l'article",
       "createNewItem": "Créer un nouvel article"
     },
     "defaultComponents": {
@@ -784,7 +784,7 @@
     "noContactsFound":"Aucun contact trouvé",
     "failedDeleteContact": "[Failed to delete the contact]",
     "failedSaveContact": "[Failed to save the contact]",
-    "failedLoadContacts": "[Failed to load contacts]"                            
+    "failedLoadContacts": "[Failed to load contacts]"
   },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
@@ -792,7 +792,7 @@
     "size": "Dimension",
     "finish": "Finition",
     "price": "Prix",
-    "pricePer": "Prix Par"
+    "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Référence Catalogue",

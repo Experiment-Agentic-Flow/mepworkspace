@@ -741,7 +741,7 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Add Item",
+      "addSearchItem": "Takeoff Item",
       "createNewItem": "Create new item"
     },
     "defaultComponents": {
@@ -792,7 +792,7 @@
     "size": "Size",
     "finish": "Finish",
     "price": "Price",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labor unit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Catalogue Number",
