@@ -24,7 +24,7 @@ export class FeatureFlagGuard implements CanActivate {
         })
       );
     } else {
-      return this.stateService.findFeatureFlag(featureFlag).pipe(
+      return this.stateService.getFeatureFlag(featureFlag).pipe(
         switchMap(hasFeature => {
           return hasFeature ? of(true) : this.buildTree('estimates');
         })

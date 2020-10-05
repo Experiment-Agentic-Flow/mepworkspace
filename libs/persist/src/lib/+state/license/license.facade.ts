@@ -90,7 +90,7 @@ export class LicenseFacade {
     this.store.dispatch(new NewCustomerSelection(customer));
   }
 
-  findFeatureFlag(featureFlagName: string) {
+  getFeatureFlag(featureFlagName: string) {
     switch (featureFlagName) {
       case 'TruEst_Hide_Systems': {
         return this.hideSystems$;
