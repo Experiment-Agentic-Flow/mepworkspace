@@ -353,14 +353,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-    this.showCountLengthColumn$ = combineLatest([
-      this.drawingsFacade.allDrawings$,
-      this.ticksheetStateService.isCountLengthEnabled$
-    ]).pipe(
-      map(([allDrawings, isCountLengthEnabled]) => {
-        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
-      })
-    );
+
+    this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
+    .pipe(
+      map((allDrawings) => {
+      return allDrawings.some(drawing => drawing.isDigitalDrawing);
+    }));
+
   }
 
   bindHotkeys() {
