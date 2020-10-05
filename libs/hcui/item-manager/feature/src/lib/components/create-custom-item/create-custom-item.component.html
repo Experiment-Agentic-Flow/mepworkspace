@@ -17,7 +17,14 @@
         <!--Item Description-->
         <div class="form-group">
           <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
-          <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" formControlName="description" type="search" [placeholder]="t('itemDescriptionPlaceholder')"/>
+          <div id="descriptionContainer">
+            <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" 
+              formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100"
+              title="{{createCustomItemViewModel.description}}"/>
+            <div id="descriptionClear" class="clearIcon" (click)="clearDescription($event)" [ngClass]="{'hidden': !getClearIsVisible()}">
+              <i class="ticons ticons-content_close"></i>
+            </div>
+          </div>
         </div>
 
         <!--Pricing And Labor-->
