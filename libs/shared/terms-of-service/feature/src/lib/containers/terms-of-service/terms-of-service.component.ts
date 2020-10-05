@@ -1,7 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
 import { AcceptedTerms, Terms, TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-terms-of-service',
@@ -9,17 +8,13 @@ import { filter, take, takeWhile } from 'rxjs/operators';
   styleUrls: ['./terms-of-service.component.scss']
 })
 export class TermsOfServiceComponent implements OnInit, OnDestroy {
-  termsOfServiceAccepted = 'no';
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
   termsOfService: Terms = null;
   alive = true;
   showBusy = false;
 
-  constructor(
-    private router: Router,
-    private termsFacade: TermsOfServiceFacade
-  ) {}
+  constructor(private termsFacade: TermsOfServiceFacade) {}
 
   ngOnInit() {
     this.termsFacade.termsOfService$

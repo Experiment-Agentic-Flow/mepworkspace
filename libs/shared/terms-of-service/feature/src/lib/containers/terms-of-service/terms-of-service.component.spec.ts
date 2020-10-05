@@ -21,19 +21,6 @@ describe('TermsOfServiceComponent', () => {
   let component: TermsOfServiceComponent;
   let fixture: ComponentFixture<TermsOfServiceComponent>;
 
-  const cookieStub = {
-    get() {
-      return null;
-    },
-    set() {
-      return null;
-    }
-  };
-
-  const routerStub: Router = <any>{
-    navigate: () => {}
-  };
-
   const termsOfServiceFacadeStub: TermsOfServiceFacade = <any>{
     getTermsOfService() {},
     logout() {},
@@ -47,8 +34,6 @@ describe('TermsOfServiceComponent', () => {
       imports: [DxPopupModule, RouterTestingModule, TranslocoTestingModule, DevextremeTestDoublesModule],
       declarations: [TermsOfServiceComponent, TermsViewComponent],
       providers: [
-        { provide: CookieService, useFactory: () => cookieStub },
-        { provide: Router, useValue: routerStub },
         { provide: TermsOfServiceFacade, useFactory: () => termsOfServiceFacadeStub }
       ]
     }).compileComponents();

@@ -8,7 +8,7 @@ import { switchMap } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class AccessGuard implements CanActivate {
-  constructor(private mepLicenseApi: MepLicenseApi, private router: Router ) {}
+  constructor(private mepLicenseApi: MepLicenseApi, private router: Router) {}
 
   canActivate(): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
     return combineLatest([
@@ -18,7 +18,6 @@ export class AccessGuard implements CanActivate {
       this.mepLicenseApi.isValidRegion$,
       this.mepLicenseApi.flagsByGroupLoaded$,
       this.mepLicenseApi.isTermsAccepted$
-
     ]).pipe(
       switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, flagsByGroupLoaded, isTermsAccepted]) => {
         if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion && flagsByGroupLoaded && isTermsAccepted) {
@@ -30,7 +29,7 @@ export class AccessGuard implements CanActivate {
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
           }
-          if(!isTermsAccepted){
+          if (!isTermsAccepted) {
             this.mepLicenseApi.logout();
             return of(false);
           }
