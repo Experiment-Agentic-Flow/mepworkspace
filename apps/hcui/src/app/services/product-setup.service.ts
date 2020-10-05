@@ -34,7 +34,7 @@ export class ProductSetupService {
       logo = isMenuHidden ? '../assets/images/blueMidBkg_hrz.svg' : '../assets/images/blueMidBkg_logoOnly.svg';
     }
     if (product === this.trimmet) {
-      logo = isMenuHidden ? './assets/images/trimmetLogo.svg' : './assets/images/trimmetLogoOnly.svg';
+      logo = isMenuHidden ? './assets/images/Logo-Metrics-MEP-RGB-1C-White-Horizontal.svg' : './assets/images/trimmetLogoOnly.svg';
     }
     return logo;
   }
