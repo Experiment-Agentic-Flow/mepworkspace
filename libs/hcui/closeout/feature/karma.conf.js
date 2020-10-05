@@ -2,7 +2,7 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../karma.conf');
+const getBaseKarmaConfig = require('../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
@@ -10,16 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/closeout'),
-      thresholds: {
-        emitWarning: false,
-        global: {
-          statements: 98,
-          branches: 89,
-          functions: 96,
-          lines: 98
-        }
-      }
+      dir: join(__dirname, '../../../../coverage/libs/hcui/closeout/feature')
     }
   });
 };

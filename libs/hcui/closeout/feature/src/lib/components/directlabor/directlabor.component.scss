@@ -1,4 +1,4 @@
-@import '../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../../../trimbleStyles/colors.scss';
 
 .direct-labor-container {
   border: 1px solid $col_gray_1;
@@ -43,26 +43,26 @@
   }
 
   & .ng-select-container {
-      border-radius: 0px;
-      height: 32px;
-      min-height: 32px;
-      width: 200px;
-      border: 1px solid $col_gray_1;
+    border-radius: 0;
+    height: 32px;
+    min-height: 32px;
+    width: 200px;
+    border: 1px solid $col_gray_1;
 
-      &:lang(de) {
-        width:235px !important;
-      }      
+    &:lang(de) {
+      width: 235px !important;
+    }
   }
 
   & .ng-dropdown-panel.ng-select-bottom {
     min-width: 200px;
     width: auto;
-    box-shadow: 0 0 6px 0 rgba(0,0,0,0.3);
-    border-radius: 0px;
+    box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
+    border-radius: 0;
   }
 
   & .ng-dropdown-panel-items.scroll-host {
-    padding: 0px; 
+    padding: 0;
   }
 
   & .ng-dropdown-panel-items.scroll-host div.ng-option {
@@ -70,9 +70,9 @@
   }
 
   & .ng-dropdown-panel-items.scroll-host div.ng-option.ng-option-marked {
-    background-color:white;
-    &:hover{
-      background-color: #F3F3F7;
+    background-color: white;
+    &:hover {
+      background-color: #f3f3f7;
     }
   }
 

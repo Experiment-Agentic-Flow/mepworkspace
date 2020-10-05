@@ -4,6 +4,7 @@ export * from './lib/hcui-closeout-data-access.module';
 export * from './lib/models/index';
 
 export * from './lib/services/closeout.service';
+export * from './lib/application-services/closeout-state.service';
 
 export * from './lib/config/closeoutConfig';
 
@@ -12,3 +13,5 @@ export * from './lib/+state/closeout.effects';
 export * from './lib/+state/closeout.facade';
 export * from './lib/+state/closeout.selectors';
 export * from './lib/+state/closeout.reducer';
+
+export * from './lib/utils/signed-decimal.pipe';
