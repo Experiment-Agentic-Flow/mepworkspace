@@ -36,7 +36,6 @@ describe('TermsOfServiceComponent', () => {
 
   const termsOfServiceFacadeStub: TermsOfServiceFacade = <any>{
     getTermsOfService() {},
-    featureTerms$: EMPTY,
     logout() {},
     acceptTermsOfService() {},
     termsOfService$: EMPTY,
@@ -63,36 +62,6 @@ describe('TermsOfServiceComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should accept on accept', () => {
-    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsoOfServiceFacade.featureTerms$ = of(false);
-
-    const cookieService = TestBed.inject(CookieService);
-    const spyOnSet = spyOn(cookieService, 'set');
-
-    fixture = TestBed.createComponent(TermsOfServiceComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.accept();
-    expect(spyOnSet).toHaveBeenCalledWith('MEPEula', 'yes', 1000);
-  });
-
-  it('should navigate to /estimates on accept when featureTerms$ is false', () => {
-    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsoOfServiceFacade.featureTerms$ = of(false);
-
-    const router = TestBed.inject(Router);
-    const spyOnNavigate = spyOn(router, 'navigate');
-
-    fixture = TestBed.createComponent(TermsOfServiceComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.accept();
-    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
-  });
-
   it('should log out on decline', () => {
     const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     const spy = spyOn(termsOfServiceFacade, 'logout');
@@ -104,23 +73,8 @@ describe('TermsOfServiceComponent', () => {
     component.decline();
     expect(spy).toHaveBeenCalled();
   });
-
-  it('should display eula text when TruEst_Terms flag is false', () => {
-    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsOfServiceFacade.featureTerms$ = of(false);
-
-    fixture = TestBed.createComponent(TermsOfServiceComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const termsTextCard = fixture.debugElement.query(By.css('.card-body'));
-    expect(termsTextCard).toBeTruthy();
-  });
-
-  it('should display Terms of Service Pdf when TruEst_Terms flag is true', () => {
-    const termsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsOfServiceFacade.featureTerms$ = of(true);
-
+  
+  it('should display Terms of Service Pdf', () => {
     fixture = TestBed.createComponent(TermsOfServiceComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -135,7 +89,6 @@ describe('TermsOfServiceComponent', () => {
     // in accept() method in terms-of-service component and the date set in the expectation of this test.
     const dateAccepted = new Date(1999,1,1);
     jasmine.clock().mockDate(dateAccepted);
-    termsoOfServiceFacade.featureTerms$ = of(true);
     termsoOfServiceFacade.termsOfService$ = of(<any>{
       id: 'termsId',
       language: 'en-GB',
