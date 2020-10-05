@@ -20,9 +20,8 @@
   border-color: #ddd;
 }
 
-
 :host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
-  background-color: #FFFFFF;
+  background-color: #ffffff;
   // HON-5405 Prevent background-color bleed-through on focused row
   div.dx-template-wrapper {
     background-color: transparent;
