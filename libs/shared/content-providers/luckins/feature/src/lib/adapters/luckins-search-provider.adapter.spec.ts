@@ -16,7 +16,10 @@ describe('LuckinsSearchProvider', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
-      providers: [LuckinsSearchProvider, { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }]
+      providers: [
+        LuckinsSearchProvider, 
+        { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }
+      ]
     });
   });
 
