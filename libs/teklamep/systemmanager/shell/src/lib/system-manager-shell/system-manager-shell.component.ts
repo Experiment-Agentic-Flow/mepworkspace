@@ -252,44 +252,33 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   /**
-   * Sorts the elements of a given array by a specific property and criteria
-   * @param data The array that want to be sorted (in place)
-   * @param byProperty The property that should be taken into consideration when sorting
-   * @param criteria Sorting criteria (ex: ascending, descending)
-   */
-  private sortData(data: any[], byProperty: string, criteria: SortingCriteria) {
-    const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
-    data.sort(function(first: any, second: any): number {
-      const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
-      return result * criteriaNumber;
-    });
-  }
-
-  /**
    * Ensures that the system name of the list property that will be added or modified is unique
    * @param listProperty The list property that will be added or modified
    */
   private setUniqueSystemName(listProperty: ListProperty) {
     if (!this.systemNameCodeList) return;
 
-    // ensure that systemNameCodeListAux is sorted in ascending order
-    const systemNameCodeListAux = this.systemNameCodeList;
-    if (this.sortListsCriteria !== SortingCriteria.Ascending) {
-      this.sortData(systemNameCodeListAux, 'name', SortingCriteria.Ascending);
-    }
-
     // verify if value already exists, if not leave it unchanged
-    const alreadyPresent = systemNameCodeListAux.find(systemNameCode => {
+    const alreadyPresent = this.systemNameCodeList.find(systemNameCode => {
       return systemNameCode.name === listProperty.name;
     });
     if (!alreadyPresent) return;
 
-    // else, start with targetIndex from -1 and find smallest available one
+    // else, ensure that systemNameCodeListAux is sorted in ascending order by name property
+    const systemNameCodeListAux = this.systemNameCodeList;
+    if (this.sortListsCriteria !== SortingCriteria.Ascending || this.sortListsProperty !== 'name') {
+      systemNameCodeListAux.sort(function(first: ListProperty, second: ListProperty): number {
+        return first.name.toLowerCase() < second.name.toLowerCase() ? -1 : 1;
+      });
+    }
+
+    // and, start with targetIndex from -1 finding smallest available one
     const targetNameIndex = this.getStringNameIndex(listProperty.name);
+    const targetNameToLowerCase = targetNameIndex[0].toLowerCase();
     for (const systemNameCode of systemNameCodeListAux) {
       const currentNameIndex = this.getStringNameIndex(systemNameCode.name);
 
-      const targetBiggerThanCurrent = targetNameIndex[0].toLowerCase() > currentNameIndex[0].toLowerCase();
+      const targetBiggerThanCurrent = targetNameToLowerCase > currentNameIndex[0].toLowerCase();
       if (targetBiggerThanCurrent) {
         continue;
       } else if (targetNameIndex[0] === currentNameIndex[0]) {
@@ -300,13 +289,12 @@ export class SystemManagerShellComponent implements OnInit {
         } else {
           break;
         }
-      } else if (!targetBiggerThanCurrent) {
+      } else {
         break;
       }
     }
 
-    listProperty.name =
-      targetNameIndex[1] === -1 ? targetNameIndex[0] : `${targetNameIndex[0]} ${targetNameIndex[1].toString()}`;
+    listProperty.name = `${targetNameIndex[0]} ${targetNameIndex[1].toString()}`;
   }
 
   /**
