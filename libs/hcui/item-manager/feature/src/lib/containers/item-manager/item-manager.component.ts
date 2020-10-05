@@ -85,7 +85,7 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
   }
 
-  isItemListUrl = () => this.router.url.includes('/itemmanager/lists/');
+  isItemListUrl = () => this.router.url.includes('/itemmanager/lists/') || false;
 
   ngOnInit() {
     this.navDataItems = this._navDataItems;
