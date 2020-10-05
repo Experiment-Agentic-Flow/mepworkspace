@@ -14,6 +14,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
+  @Input() enableColumnFilter: boolean;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();

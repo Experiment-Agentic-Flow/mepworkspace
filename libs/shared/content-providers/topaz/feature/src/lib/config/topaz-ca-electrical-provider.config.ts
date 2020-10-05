@@ -40,7 +40,8 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
     return <any>[
       {
         dataField: 'canCatalogueNumber',
-        caption: this.translocoService.translate('topazProvider.catalogueNumber')
+        caption: this.translocoService.translate('topazProvider.catalogueNumber'),
+        allowFiltering: true
       },
       {
         dataField: 'longDescription',
@@ -48,15 +49,18 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'size',
-        caption: this.translocoService.translate('topazProvider.size')
+        caption: this.translocoService.translate('topazProvider.size'),
+        allowFiltering: true
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate('topazProvider.itemType')
+        caption: this.translocoService.translate('topazProvider.itemType'),
+        allowFiltering: true
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate('topazProvider.manufacturer')
+        caption: this.translocoService.translate('topazProvider.manufacturer'),
+        allowFiltering: true
       },
       {
         dataField: 'priceLabor',

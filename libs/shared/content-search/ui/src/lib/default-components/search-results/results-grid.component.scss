@@ -24,3 +24,7 @@
 :host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
   background-color: transparent;
 }
+
+::ng-deep #resultsView .dx-datagrid .dx-column-indicators {
+  padding-top: 13px;
+}
