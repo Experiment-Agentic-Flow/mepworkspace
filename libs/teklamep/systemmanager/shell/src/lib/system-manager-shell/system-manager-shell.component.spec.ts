@@ -501,18 +501,8 @@ describe('SystemManagerShellComponent', () => {
 
   using
     .cases(
-      [
-        undefined,
-        'Cool water',
-        'Cool water',
-        SortingCriteria.Ascending
-      ],
-      [
-        [[]],
-        'Cool water',
-        'Cool water',
-        SortingCriteria.Ascending
-      ],
+      [undefined, 'Cool water', 'Cool water', SortingCriteria.Ascending],
+      [[[]], 'Cool water', 'Cool water', SortingCriteria.Ascending],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Cool water',
@@ -525,6 +515,7 @@ describe('SystemManagerShellComponent', () => {
         'Cool water 3',
         SortingCriteria.Descending
       ],
+      [SystemManagerComponentMocks.testUniqueSystemNameCodeListShuffled, 'Cool water', 'Cool water 3', undefined],
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Awesome system',
@@ -592,12 +583,8 @@ describe('SystemManagerShellComponent', () => {
         component.sortListsCriteria = sortListsCriteria;
         component.systemNameCodeList = systemNameCodeList;
         const initialListProperty: ListProperty = { name: initialListPropertyName, code: 'code' };
-        console.log(systemNameCodeList);
-        console.log(initialListProperty);
 
-        console.log(`Before: ${initialListProperty.name}`);
         (component as any).setUniqueSystemName(initialListProperty);
-        console.log(`After: ${initialListProperty.name}`);
 
         expect(initialListProperty.name).toEqual(expectedListPropertyName);
       }
