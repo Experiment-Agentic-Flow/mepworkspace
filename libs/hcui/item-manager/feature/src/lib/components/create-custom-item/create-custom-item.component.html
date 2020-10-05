@@ -42,19 +42,21 @@
 
         <!--Details: -->
         <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
+
+        <!--Sizes:-->
         <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
           <div>
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
             <input id="txtSizeOne" class="form-control size-box" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
           </div>
-          <div class="p-2 mt-4">
+          <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
             <input id="txtSizeTwo" class="form-control size-box" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
           </div>
-          <div class="p-2 mt-4">
+          <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
@@ -63,6 +65,7 @@
           </div>
 
         </div>
+
         <!-- Material: Show only when industry is not electrical and region is not EU -->
         <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
           <label for="txtMaterial">{{ t('materialLabel') }}</label>

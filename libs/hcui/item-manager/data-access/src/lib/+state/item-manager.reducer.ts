@@ -188,10 +188,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case updateCreateItemFormState.type: {
-      const xcluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.itemList);
+      const excluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.itemList);
       state = {
         ...state,
-        createCustomItemFormState: [...xcluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
+        createCustomItemFormState: [...excluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
       }
     }
   }
