@@ -450,6 +450,17 @@ describe('Orchestration effects', () => {
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
 
+  it('should dispatch CheckoutLicense on TermsActions.acceptedTermsSuccess action', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+
+    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
+  });
+
   it('should dispatch ClearCompanySettings on LicenseCheckedOut action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
