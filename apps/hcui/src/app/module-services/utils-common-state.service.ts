@@ -12,8 +12,8 @@ export class UtilsCommonStateService extends StateService {
     super();
   }
 
-  findFeatureFlag(featureFlagName: string): Observable<boolean> {
-    return this.licenseFacade.findFeatureFlag(featureFlagName);
+  getFeatureFlag(featureFlagName: string): Observable<boolean> {
+    return this.licenseFacade.getFeatureFlag(featureFlagName);
   }
 
   checkHideSystems(): Observable<boolean> {
