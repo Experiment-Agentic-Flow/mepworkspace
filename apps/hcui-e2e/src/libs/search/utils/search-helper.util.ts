@@ -17,7 +17,7 @@ const createNewItemPopUpPage = new CreateNewItemPopUpPage();
 export async function openSearchWindow(): Promise<void> {
   await takeoffPage.hasPageLoaded();
   await ticksheetPage.clickStartTakeoffButton();
-  await searchPage.openSearchWindowAfterSelectingPicklist(searchData.searchInputData.picklistitem);
+  await searchPage.openSearchWindowBeforeSelectingPicklist();
   await searchPage.hasPageLoaded();
 }
 
@@ -36,10 +36,9 @@ export async function addSystemAndNavigateToTakeOff(systems:string[]): Promise<v
   await takeoffPage.hasPageLoaded();
 }
 
-export async function addItemsToPicklist(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void> {
-  for(let i=0;i<pickListContent.length;i++){
-    await ticksheetPage.clickStartTakeoffButton();
-    await searchPage.openSearchWindowAfterSelectingPicklist(pickListContent[i]);
+export async function addItemsToPicklist(itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void> {
+  for(let i=0;i<itemsContent.length;i++){
+    await this.openSearchWindow();
     await searchPage.addItemToPicklist(itemsContent[i]);
     await ticksheetPage.selectSize(itemSizeContent[i]);
     await ticksheetPage.enterQuantity(itemQuanContent[i]);
@@ -74,10 +73,9 @@ export async function addCustomItemToTakeoff(dataArray):Promise<void>{
   await ticksheetPage.enterQuantity(dataArray.quantity);
 }
 
-export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void>{
-    for(let i=0;i<pickListContent.length;i++){
+export async function addLuckinsItemToTakeoff(itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void>{
+    for(let i=0;i<itemsContent.length;i++){
     await ticksheetPage.clickStartTakeoffButton();
-    await ticksheetPage.selectTakeoffListItem(pickListContent[i]);
     await ticksheetPage.selectExistingItem(itemsContent[i]);
     await ticksheetPage.selectSize(itemSizeContent[i]);
     await ticksheetPage.enterQuantity(itemQuanContent[i]);
@@ -86,7 +84,6 @@ export async function addLuckinsItemToTakeoff(pickListContent: string[],itemsCon
 
 export async function addExistingCustomItemToTakeoff(dataArray):Promise<void>{
   await ticksheetPage.clickStartTakeoffButton();
-  await ticksheetPage.selectTakeoffListItem(dataArray.picklistitem);
   await ticksheetPage.selectExistingItem(dataArray.itemName);
   await ticksheetPage.selectSize(dataArray.size);
   await ticksheetPage.enterQuantity(dataArray.quantity);

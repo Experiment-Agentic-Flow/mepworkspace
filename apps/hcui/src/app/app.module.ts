@@ -86,7 +86,7 @@ import {
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
-import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
@@ -127,6 +127,8 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/closeout';
+import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -191,6 +193,7 @@ import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworksp
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

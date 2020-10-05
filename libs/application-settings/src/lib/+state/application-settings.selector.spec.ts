@@ -98,4 +98,11 @@ describe('ApplicationSettings Selectors', () => {
 
     expect(result).toBe(false);
   });
+
+  it('getIndustry should return the industry from the companySettings object from state', () => {
+    const result = applicationSettingsQuery.getIndustry(storeState);
+
+    expect(result).not.toBeNull();
+    expect(result).toBe('Mechanical');
+  });
 });

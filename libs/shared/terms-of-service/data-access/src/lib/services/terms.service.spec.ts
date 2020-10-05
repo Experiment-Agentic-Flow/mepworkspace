@@ -3,6 +3,7 @@ import { TermsService } from './terms.service';
 import { TermsConfig } from '../config/termsConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { Terms } from '../models/terms.model';
+import { HttpResponse } from '@angular/common/http';
 
 describe('TermsService', () => {
   const config: TermsConfig = <any>{};
@@ -50,7 +51,7 @@ describe('TermsService', () => {
 
     const req = httpTestController.expectOne({
       url: config.termsURI + '/terms/accepted',
-      method: 'PUT',
+      method: 'PUT'
     });
 
     req.flush(<any>{});
@@ -58,5 +59,25 @@ describe('TermsService', () => {
     expect(req.request.method).toEqual('PUT');
     expect(req.request.url).toEqual(config.termsURI + '/terms/accepted');
     expect(emissions[0]).toEqual(<any>{});
+  });
+
+  it('should call the /status GET endpoint with sku on getAcceptanceTermsStatus()', () => {
+    config.termsURI = 'https://TermsOfServiceTest';
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const service: TermsService = TestBed.inject(TermsService);
+    const emissions = [];
+    const sku = 'sku';
+    service.getAcceptanceTermsStatus(sku).subscribe(e => emissions.push(e));
+
+    const req = httpTestController.expectOne({
+      url: config.termsURI + '/terms/status/' + sku,
+      method: 'GET'
+    });
+
+    req.event(new HttpResponse<boolean>({ body: false }));
+
+    expect(req.request.method).toEqual('GET');
+    expect(req.request.url).toEqual(config.termsURI + '/terms/status/' + sku);
+    expect(emissions[0]).toEqual(false);
   });
 });

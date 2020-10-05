@@ -3,7 +3,7 @@
     id="searchSpinner"
     class="panel-content"
     data-test="search-spinner"
-    [mepBusy]="isSearching$ | async"
+    [mepBusy]="isComponentBusy || (isSearching$ | async)"
     mepBusySize="medium"
     mepBusyPosition="centre"
   >

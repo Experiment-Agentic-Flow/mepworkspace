@@ -24,7 +24,7 @@ export const termsReducer = createReducer(
     ...state,
     termsOfService: action.payload
   })),
-  on(TermsActions.acceptedTermsSuccess, state => ({
+  on(TermsActions.acceptedTermsSuccess, TermsActions.userHasAcceptedTerms, state => ({
     ...state,
     termsAccepted: true
   }))
