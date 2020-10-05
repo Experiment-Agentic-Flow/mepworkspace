@@ -129,6 +129,8 @@ import { CloseoutStateApiService } from './module-services/closeout-state.servic
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/closeout';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -194,6 +196,7 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

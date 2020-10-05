@@ -1,5 +1,5 @@
+import { defaultPdfViewerConfig, PdfViewerConfig } from './../../models/pdf-viewer-config.model';
 import { Component, OnInit, Input } from '@angular/core';
-import { PDFSource } from 'ng2-pdf-viewer';
 
 @Component({
   selector: 'mep-terms-view',
@@ -8,14 +8,15 @@ import { PDFSource } from 'ng2-pdf-viewer';
 })
 export class TermsViewComponent implements OnInit {
   @Input() pdfUrl: string;
-
-  pdfSource: PDFSource;
+  @Input() pdfConfig: PdfViewerConfig;
 
   constructor() {}
 
   ngOnInit() {
-    this.pdfSource = {
-      url: this.pdfUrl
-    };
+    if (!this.pdfConfig) {
+      this.pdfConfig = {
+        ...defaultPdfViewerConfig
+      };
+    }
   }
 }
