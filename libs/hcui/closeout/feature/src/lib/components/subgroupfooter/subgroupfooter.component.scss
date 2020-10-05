@@ -1,8 +1,8 @@
-@import "../../../../../../apps/hcui/src/styles/colors";
+@import '../../../../../../../../apps/hcui/src/styles/colors';
 
 :host ::ng-deep .numberAlign input {
-    text-align: right;
-  }
+  text-align: right;
+}
 
 .subgroup-footer {
   padding: 10px 21px 0 0;
@@ -32,7 +32,7 @@
   padding-right: 10px;
 }
 
-.total-cost-subgroup{
+.total-cost-subgroup {
   display: inline-block;
   padding-left: 4px;
 }
