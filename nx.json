@@ -249,7 +249,7 @@
       "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-takeoff-data-access": {
-      "tags": ["scope:<scope-name>", "type:data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-item-manager-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
@@ -274,6 +274,12 @@
     },
     "shared-ui": {
       "tags": ["scope:shared", "type:ui"]
+    },
+    "shared-content-providers-building-data-feature": {
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-content-providers-building-data-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }

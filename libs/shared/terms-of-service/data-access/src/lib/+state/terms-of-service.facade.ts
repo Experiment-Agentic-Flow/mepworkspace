@@ -18,11 +18,15 @@ export class TermsOfServiceFacade {
   constructor(private store: Store<TermsPartialState>, private stateService: StateService) {}
 
   getTermsOfService(sku: string) {
-    this.store.dispatch(TermsActions.getTermsOfServiceUrl(sku));
+    this.store.dispatch(TermsActions.getTermsOfService(sku));
   }
 
   acceptTermsOfService(acceptedTerms: AcceptedTerms) {
     this.store.dispatch(TermsActions.acceptTermsOfService(acceptedTerms));
+  }
+
+  getAcceptanceTermsStatus(sku: string) {
+    this.store.dispatch(TermsActions.getAcceptanceTermsStatus(sku));
   }
 
   logout() {

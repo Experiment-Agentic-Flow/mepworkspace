@@ -131,6 +131,10 @@ describe('TermsOfServiceComponent', () => {
 
   it('should call acceptTermsOfService from facade with accepted terms information', () => {
     const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    // the date needs to be mocked, otherwise the test fails due to the gap of milliseconds between the date set
+    // in accept() method in terms-of-service component and the date set in the expectation of this test.
+    const dateAccepted = new Date(1999,1,1);
+    jasmine.clock().mockDate(dateAccepted);
     termsoOfServiceFacade.featureTerms$ = of(true);
     termsoOfServiceFacade.termsOfService$ = of(<any>{
       id: 'termsId',
@@ -146,27 +150,12 @@ describe('TermsOfServiceComponent', () => {
 
     component.accept();
 
-
     expect(spyOnAcceptTerms).toHaveBeenCalledWith(<AcceptedTerms>{
-      dateAccepted: new Date(),
+      dateAccepted: dateAccepted,
       termsId: 'termsId',
       language: 'en-GB',
       majorVersion: 2,
       productSku: 'sku'
     });
-  });
-
-  it('should navigate to estimates page when terms are accepted', () => {
-    const router: Router = TestBed.inject(Router);
-    const spyOnNavigate = spyOn(router, 'navigate');
-
-    const termsoOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-    termsoOfServiceFacade.isTermsAccepted$ = of(true);
-
-    fixture = TestBed.createComponent(TermsOfServiceComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(spyOnNavigate).toHaveBeenCalledWith(['estimates']);
   });
 });
