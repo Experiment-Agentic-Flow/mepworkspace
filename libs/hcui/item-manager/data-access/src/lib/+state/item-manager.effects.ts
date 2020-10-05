@@ -1,5 +1,5 @@
-import {ToastService} from '@hcworkspace/utils-common';
-import {ItemManagerFacade} from './item-manager.facade';
+import { ToastService } from '@hcworkspace/utils-common';
+import { ItemManagerFacade } from './item-manager.facade';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerService } from '../services/item-manager.service';
 import { Injectable } from '@angular/core';

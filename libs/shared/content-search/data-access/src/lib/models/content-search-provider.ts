@@ -2,6 +2,7 @@ import { SearchParams, PagedSearchParams } from './search-params';
 import { Observable } from 'rxjs';
 import { PagedSearchResults } from './paged-search-results';
 import { SearchFilterCategory } from './search-filter-category';
+import { SearchResults } from './search-results';
 
 export interface ContentSearchProvider {
   paginationMode: 'client' | 'server';
@@ -9,7 +10,7 @@ export interface ContentSearchProvider {
 
   filterCategoriesSupported: boolean;
 
-  runSearchQuery?: (searchParams: SearchParams) => Observable<any[]>;
+  runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;
 
   loadFilterCategories?: () => Observable<SearchFilterCategory[]>;
