@@ -16,7 +16,7 @@ import { DrawingsConfig } from '../config/drawings.config';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Scale } from '../models/scale-model';
