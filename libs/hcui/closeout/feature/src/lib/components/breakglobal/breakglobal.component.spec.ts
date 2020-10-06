@@ -1,11 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { of } from 'rxjs';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakglobalComponent } from './breakglobal.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreakglobalComponent', () => {
   let component: BreakglobalComponent;
@@ -19,7 +18,7 @@ describe('BreakglobalComponent', () => {
           id: "-1",
           estimateId: "-1",
           selectedBreakdown: null,
-          globalFactors: [{globalFactor : 1.0, globalAdjHoursDisplay: "-1.000"}],
+          globalFactors: [{ globalFactor: 1.0, globalAdjHoursDisplay: "-1.000" }],
           systemBreakdowns: [],
           drawingBreakdowns: [],
           unfactoredLaborHours: 0,
@@ -29,17 +28,15 @@ describe('BreakglobalComponent', () => {
       }
     };
 
-
-
     TestBed.configureTestingModule({
-      declarations: [ BreakglobalComponent, SignedDecimalPipe ],
-      imports: [ DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule ],
+      declarations: [BreakglobalComponent, SignedDecimalPipe],
+      imports: [DevextremeTestDoublesModule, TranslocoLocaleModule.init(), TranslocoTestingModule],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -55,8 +52,8 @@ describe('BreakglobalComponent', () => {
   it('should call onEditorPreparing to focus', () => {
     var fakePrepare = {
       dataField: "globalFactor",
-      parentType : "dataRow",
-      editorOptions: { onFocusIn : null }
+      parentType: "dataRow",
+      editorOptions: { onFocusIn: null }
     };
 
     expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
@@ -67,16 +64,16 @@ describe('BreakglobalComponent', () => {
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
   });
 
-   it('should update on dataSourceUpdating', () => {
+  it('should update on dataSourceUpdating', () => {
     spyOn(component.globalFactorsChanged, 'emit');
 
     component.dataSourceUpdating("", { globalFactor: 1.4 });
 
     expect(component.updatedBreakdownPayload.globalFactors[0].globalFactor).toEqual(1.4);
     expect(component.globalFactorsChanged.emit).toHaveBeenCalled();
-   });
+  });
 
-   describe('determineColumnWidths()', () => {
+  describe('determineColumnWidths()', () => {
     it('should use the object for English as a default', () => {
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
       const result = component.determineColumnWidths();
@@ -117,7 +114,5 @@ describe('BreakglobalComponent', () => {
       expect(result).toEqual(component.globalBreakColumnWidths.fr);
       expect(component.currentColumnWidths.initialHours).toEqual(2);
     })
-
   })
 });
-

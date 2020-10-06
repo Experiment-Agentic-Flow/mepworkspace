@@ -16,9 +16,7 @@ describe('GetabComponent', () => {
     };
 
     const stateServiceStub = {
-      get featureFlagData$() {
-        return of(featureToggleData);
-      }
+      featureFlagData$: of(featureToggleData)
     };
 
     const closeoutFacade = <any>{

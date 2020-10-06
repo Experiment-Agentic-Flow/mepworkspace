@@ -57,6 +57,7 @@ describe('CrewrateComponent', () => {
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()]

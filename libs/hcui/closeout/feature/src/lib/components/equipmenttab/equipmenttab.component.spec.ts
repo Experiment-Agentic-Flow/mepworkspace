@@ -16,13 +16,11 @@ describe('EquipmenttabComponent', () => {
     };
 
     const featureToggleData: any = {
-      TruEst_UKLicense: false
+      TruEst_UKLicense: true
     };
 
     const stateServiceStub = {
-      get featureFlagData$() {
-        return of(featureToggleData);
-      }
+      featureFlagData$: of(featureToggleData)
     };
 
     const gridServiceStub = {

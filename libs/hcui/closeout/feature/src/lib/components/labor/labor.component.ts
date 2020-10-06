@@ -3,6 +3,7 @@ import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-ac
 import { take, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-labor',

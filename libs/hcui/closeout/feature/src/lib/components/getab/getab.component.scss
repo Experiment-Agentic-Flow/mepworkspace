@@ -1,14 +1,14 @@
-@import "variables";
+@import '../../../styles.scss';
 
 .genexpenses-content {
   padding: 12px 24px 24px 24px;
-  background-color: $col_gray_half; 
-  border: 1px solid #DEDEE0;
+  background-color: $col_gray_half;
+  border: 1px solid #dedee0;
   display: inline-block;
 }
 
-:host ::ng-deep tr.dx-header-row>td.dx-datagrid-action {
-    text-align: left !important;
+:host ::ng-deep tr.dx-header-row > td.dx-datagrid-action {
+  text-align: left !important;
 }
 
 :host ::ng-deep .dx-revert-button {
@@ -22,7 +22,7 @@
   width: 100%;
   height: 85px;
   background-color: white;
-  color: #1f7bb5; 
+  color: #1f7bb5;
   height: 70px;
   padding: 12px;
   margin-bottom: 8px;
@@ -40,7 +40,7 @@
     background-color: gainsboro;
   }
 }
-  
+
 #btnAddGeneralExpense:hover {
   background-color: gainsboro;
 }
@@ -50,7 +50,7 @@
   display: flex;
   justify-content: flex-end;
   padding: 0 24px;
-  border-top: 1px solid #DADADC;
+  border-top: 1px solid #dadadc;
   box-shadow: 0 1px 0 0 $col_gray_1;
   height: 72px;
   margin: 0 -15px;
@@ -70,8 +70,8 @@
 }
 
 .closeout-footer-title {
-font-size: 10px;
-color: $col_gray_dark_2;
+  font-size: 10px;
+  color: $col_gray_dark_2;
 }
 
 .closeout-footer-value {
@@ -81,23 +81,23 @@ color: $col_gray_dark_2;
 }
 
 .closeout-footer-totalcost {
-margin-left: 24px;
+  margin-left: 24px;
 }
 
 .deleteGeneralExpenseIcon {
   margin: -10px;
   padding: 10px 2px;
   cursor: pointer;
-  color: #8C8B96;
+  color: #8c8b96;
 }
 
-:host ::ng-deep  #gridGeneralExpense .dx-highlight-outline::after {  
-  border-color: transparent;  
+:host ::ng-deep #gridGeneralExpense .dx-highlight-outline::after {
+  border-color: transparent;
 }
 
 // Addded during HON-3551, leaving here in case we need to do col header wrapping based on language
 // To use: add these to the dxtemplate div for 'overheadHeader'
-// class="wrapColHeader" [attr.lang]="languageCode" 
+// class="wrapColHeader" [attr.lang]="languageCode"
 // Also: reduce width of french lang column value to force wrapping
 // :host ::ng-deep .wrapColHeader:lang(fr) {
 //   white-space: normal;

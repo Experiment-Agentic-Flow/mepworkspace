@@ -1,7 +1,7 @@
-import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, LOCALE_ID, Inject, Input, ViewChild } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';

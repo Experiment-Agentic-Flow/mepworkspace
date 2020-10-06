@@ -47,10 +47,8 @@ describe('BlendedrateComponent', () => {
   };
 
   const stateServiceStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    }
-  };
+    featureFlagData$: of(featureToggleData)
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -130,7 +128,7 @@ describe('BlendedrateComponent', () => {
 
       it('should show "Total" column', () => {
         const closeoutStateService = TestBed.inject(CloseoutStateService);
-        CloseoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
+        closeoutStateService.featureFlagData$ = of(<any>{ TruEst_SwissLicense: false, TruEst_UKLicense: false })
 
         fixture = TestBed.createComponent(BlendedrateComponent);
         component = fixture.componentInstance;
@@ -332,5 +330,4 @@ describe('BlendedrateComponent', () => {
     const result = component.fetchOpacity();
     expect(result).toEqual(newValue);
   });
-
 });
