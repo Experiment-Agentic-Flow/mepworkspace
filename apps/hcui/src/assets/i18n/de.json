@@ -833,7 +833,7 @@
     "finish": "Ausführung",
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
-    "pricePer": "Preis pro"
+    "pricePer": "Preis / Arbeitseinheit"
   },
   "topazProvider": {
     "catalogueNumber": "Katalognummer",
