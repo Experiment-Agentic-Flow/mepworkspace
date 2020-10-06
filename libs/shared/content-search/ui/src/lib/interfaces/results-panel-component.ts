@@ -13,5 +13,7 @@ export interface ISearchResultsPanelComponent {
   paginationMode: 'client' | 'server';
   selectionChanged: EventEmitter<string[]>;
   setSearchResults: (results: any[]) => void;
-  setPagedSearchResults: (results, pageNumber, totalCount) => void; 
+  setPagedSearchResults: (results, pageNumber, totalCount) => void;
+  componentBusy: EventEmitter<boolean>;
+  enableColumnFilter: boolean;
 }

@@ -54,7 +54,8 @@ describe('Topaz US Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'usCatalogueNumber',
-          caption: 'topazProvider.catalogueNumber'
+          caption: 'topazProvider.catalogueNumber',
+          allowFiltering: true
         }]
       ));
     });
@@ -76,7 +77,8 @@ describe('Topaz US Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'size',
-          caption: 'topazProvider.size'
+          caption: 'topazProvider.size',
+          allowFiltering: true
         }]
       ));
     });
@@ -87,7 +89,8 @@ describe('Topaz US Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'itemType',
-          caption: 'topazProvider.itemType'
+          caption: 'topazProvider.itemType',
+          allowFiltering: true
         }]
       ));
     });
@@ -98,7 +101,8 @@ describe('Topaz US Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'manufacturerName',
-          caption: 'topazProvider.manufacturer'
+          caption: 'topazProvider.manufacturer',
+          allowFiltering: true
         }]
       ));
     });
@@ -108,7 +112,7 @@ describe('Topaz US Electrical Provider Config', () => {
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
-          dataField: 'priceLabor',
+          dataField: 'pricePerUnitQty',
           caption: 'topazProvider.priceLaborUnit',
           cellTextAlign: 'right',
           precision: 0

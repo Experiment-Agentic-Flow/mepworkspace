@@ -14,11 +14,13 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
+  @Input() enableColumnFilter: boolean;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
+  @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
 
-  get pageIndex(){
+  get pageIndex() {
     return this._pageIndex;
   }
 
@@ -32,17 +34,20 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   ngOnInit(): void {}
 
   setSearchResults(results: any[] = []) {
-      this.changePageIndex(0);
-      this.searchResults = [...results];
+    this.changePageIndex(0);
+    this.searchResults = [...results];
   }
 
   setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
-      this.changePageIndex(pageNumber - 1);
-      this.formPagedSearchResults(results, totalCount);
+    this.changePageIndex(pageNumber - 1);
+
+    this.componentBusy.emit(true);
+    this.formPagedSearchResults(results, totalCount);
+    this.componentBusy.emit(false);
   }
 
   //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
-  private changePageIndex(pageIndex: number){
+  private changePageIndex(pageIndex: number) {
     if (this.pageIndex !== pageIndex) {
       this._pageIndex = pageIndex;
       this.isResettingPageIndex = true;
@@ -51,7 +56,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   private formPagedSearchResults(searchResults: any[] = [], totalCount: number) {
     let paddedResults = [];
-
     if (totalCount > 0 && searchResults.length > 0) {
       const emptyItem = { ...searchResults[0] };
       Object.keys(emptyItem).forEach(propertyName => (emptyItem[propertyName] = null));

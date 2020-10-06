@@ -337,6 +337,25 @@ describe('Item Manager Reducer', () => {
       });
     });
 
+    describe('Create Item Side Panel', () => {
+      it('should set createCustomItemModalOpen to true on openCreateCustomItemModal', () =>{
+        const initialState : ItemManagerState = <any>{
+          createCustomItemModalOpen: false
+        };
+        const action = ItemManagerActions.openCreateCustomItemModal();
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.createCustomItemModalOpen).toBe(true);
+      });
+      it('should set createCustomItemModalOpen to false on closeCreateCustomItemModal action', () =>{
+        const initialState : ItemManagerState = <any>{
+          createCustomItemModalOpen: true
+        };
+        const action = ItemManagerActions.closeCreateCustomItemModal();
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+        expect(newState.createCustomItemModalOpen).toBe(false);
+      });
+    });
+
     describe('Unknown Action', () => {
       it('should return the initial state', () => {
         const initialState: ItemManagerState = <any>{};

@@ -37,7 +37,7 @@ export class ContentSearchEffects {
         } else {
           return selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
             map(results => {
-              return ContentSearchActions.loadSearchResultsSuccess(results);
+              return ContentSearchActions.loadSearchResultsSuccess(results.data);
             }),
             catchError(() => {
               return of(ContentSearchActions.loadSearchResultsFailed());
