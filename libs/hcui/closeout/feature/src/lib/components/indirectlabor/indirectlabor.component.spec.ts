@@ -32,9 +32,7 @@ describe('IndirectlaborComponent', () => {
     };
 
     const stateServiceStub = {
-      get featureFlagData$() {
-        return of(featureToggleData);
-      }
+      featureFlagData$: of(featureToggleData)
     };
 
     const gridServiceStub = {

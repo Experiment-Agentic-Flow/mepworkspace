@@ -7,8 +7,8 @@ import { LicenseFacade } from '@hcworkspace/persist';
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
-  featureFlagData$: Observable<FeatureToggleData>;
   hideSystems$: Observable<boolean>;
+  featureFlagData$: Observable<FeatureToggleData>;
 
   constructor(private hideSystemsService: HideSystemsService, private licenseFacade: LicenseFacade) {
     super();

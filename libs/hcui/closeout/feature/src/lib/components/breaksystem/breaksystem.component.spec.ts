@@ -1,12 +1,11 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreaksystemComponent } from './breaksystem.component';
-import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreaksystemComponent', () => {
   let component: BreaksystemComponent;
@@ -48,14 +47,14 @@ describe('BreaksystemComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ BreaksystemComponent, SignedDecimalPipe ],
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      declarations: [BreaksystemComponent, SignedDecimalPipe],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -68,8 +67,8 @@ describe('BreaksystemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', ()=>{
-    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', ()=>{
+  describe('ngOnInit()', () => {
+    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', () => {
       // Values already set during component onInit
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
@@ -79,7 +78,7 @@ describe('BreaksystemComponent', () => {
   it('should update factor and emit with dataSourceUpdating', () => {
     component.updatedBreakdownPayload = dummyPayload;
     spyOn(component.systemBreakdownsChanged, 'emit');
-    component.dataSourceUpdating("7", {factor: 1.8});
+    component.dataSourceUpdating("7", { factor: 1.8 });
     expect(component.updatedBreakdownPayload.systemBreakdowns[0].factor).toEqual(1.8);
     expect(component.systemBreakdownsChanged.emit).toHaveBeenCalledWith(component.updatedBreakdownPayload.systemBreakdowns);
   });
@@ -88,7 +87,7 @@ describe('BreaksystemComponent', () => {
     const fakeEl = {
       dataField: 'factor',
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -99,7 +98,7 @@ describe('BreaksystemComponent', () => {
     const fakeEl = {
       dataField: 'invalid',
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -110,7 +109,7 @@ describe('BreaksystemComponent', () => {
     const fakeEl = {
       dataField: 'factor',
       parentType: 'invalid',
-      editorOptions: {onFocusIn: null}
+      editorOptions: { onFocusIn: null }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -158,6 +157,5 @@ describe('BreaksystemComponent', () => {
       expect(result).toEqual(component.systemBreakColumnWidths.fr);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(2);
     })
-
   })
 });

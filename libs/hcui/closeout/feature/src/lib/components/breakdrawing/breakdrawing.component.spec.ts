@@ -2,11 +2,10 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { of } from 'rxjs';
-import { Breakdown, BreakdownPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { Breakdown, BreakdownPayloadModel, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SignedDecimalPipe } from '../../utils/signed-decimal.pipe';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
@@ -48,14 +47,14 @@ describe('BreakdrawingComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ BreakdrawingComponent, SignedDecimalPipe ],
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      declarations: [BreakdrawingComponent, SignedDecimalPipe],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -68,8 +67,8 @@ describe('BreakdrawingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', ()=>{
-    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', ()=>{
+  describe('ngOnInit()', () => {
+    it('closeoutFacade.breakdown$.subscribe should set a value on updatedBreakdownPayload', () => {
       // Values already set during component onInit
       expect(component.updatedBreakdownPayload.id).toEqual(dummyPayload.id);
       expect(component.updatedBreakdownPayload.estimateId).toEqual(dummyPayload.estimateId);
@@ -79,7 +78,7 @@ describe('BreakdrawingComponent', () => {
   it('should update factor and emit with dataSourceUpdating', () => {
     component.updatedBreakdownPayload = dummyPayload;
     spyOn(component.drawingBreakdownsChanged, 'emit');
-    component.dataSourceUpdating("7", {factor: 1.8});
+    component.dataSourceUpdating("7", { factor: 1.8 });
     expect(component.updatedBreakdownPayload.drawingBreakdowns[0].factor).toEqual(1.8);
     expect(component.drawingBreakdownsChanged.emit).toHaveBeenCalledWith(component.updatedBreakdownPayload.drawingBreakdowns);
   });
@@ -87,8 +86,8 @@ describe('BreakdrawingComponent', () => {
   it('should call onEditorPreparing to focus', () => {
     var fakePrepare = {
       dataField: "factor",
-      parentType : "dataRow",
-      editorOptions: { onFocusIn : null }
+      parentType: "dataRow",
+      editorOptions: { onFocusIn: null }
     };
 
     expect(fakePrepare.editorOptions.onFocusIn).toBeFalsy();
@@ -97,9 +96,9 @@ describe('BreakdrawingComponent', () => {
 
     // Should be truthy instead of null
     expect(fakePrepare.editorOptions.onFocusIn).toBeTruthy();
-   });
+  });
 
-   describe('determineColumnWidths()', () => {
+  describe('determineColumnWidths()', () => {
     it('should use the object for English as a default', () => {
       const languageSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue("");
       const result = component.determineColumnWidths();
@@ -150,6 +149,5 @@ describe('BreakdrawingComponent', () => {
       expect(result).toEqual(component.drawingBreakColumnWidths.de);
       expect(component.currentColumnWidths.globalAdjHours).toEqual(4242);
     })
-
   })
 });
