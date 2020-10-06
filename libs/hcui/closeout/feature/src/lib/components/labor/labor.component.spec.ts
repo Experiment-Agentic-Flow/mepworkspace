@@ -1,6 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/persist';
-
 import { LaborComponent } from './labor.component';
 import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 import { MockComponent } from 'ng-mocks';
@@ -11,6 +9,7 @@ import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
@@ -18,13 +17,12 @@ describe('LaborComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
 
   const dummyPayload: LaborPayloadModel = {
-
     id: 'a',
     estimateId: '',
     rateType: 0,
     crewItemList: [],
     indirectLaborCrewItemList: [],
-    blended: {cost: 0, fringe: 0, burden: 0, total: 0},
+    blended: { cost: 0, fringe: 0, burden: 0, total: 0 },
     crewCostPerHour: 0,
     directLaborTotalHours: 0,
     directLaborCostTotal: 0,
@@ -52,35 +50,42 @@ describe('LaborComponent', () => {
 
   const dummyBoolean = true;
 
-  closeoutFacadeStub = <any> {
+  closeoutFacadeStub = <any>{
     labor$: of(dummyPayload),
-    LaborLandingShow(x: boolean) {},
+    LaborLandingShow(x: boolean) { },
     onShowLaborLanding: of(dummyBoolean),
     onShowDirectLaborTotals: of(dummyBoolean),
-    DirectLaborTotalsShow(x : boolean) {},
-    sectionStarted(x : any) {},
+    DirectLaborTotalsShow(x: boolean) { },
+    sectionStarted(x: any) { },
   };
 
-  let licenceFacadeStub = <any> {
-    featureFlagData$: of({TruEst_UKLicense: true, TruEst_SwissLicense: false } )
+  const featureToggleData: any = {
+    TruEst_UKLicense: true,
+    TruEst_SwissLicense: false
+  };
+
+  const stateServiceStub = {
+    get featureFlagData$() {
+      return of(featureToggleData);
+    }
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
-      declarations: [ LaborComponent,
+      declarations: [LaborComponent,
         DirectLaborMockComponent,
         IndirectLaborMockComponent,
         MockComponent(BlendedrateComponent),
         MockComponent(BreakmasterComponent)
-       ],
-       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+      ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: LicenseFacade, useFactory : () => licenceFacadeStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ],
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {
@@ -113,12 +118,12 @@ describe('LaborComponent', () => {
     expect(component.crewRateVisible).toBeFalsy();
   });
 
-  describe('setVisibility() should be called correctly based on subSection', ()=>{
-    it('subSection is DirectLabor', ()=>{
+  describe('setVisibility() should be called correctly based on subSection', () => {
+    it('subSection is DirectLabor', () => {
       // Arrange
       component.subSection = 'DirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
 
       // Act
       component.ngOnInit();
@@ -129,11 +134,11 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('subSection is BreakdownFactoring', ()=>{
+    it('subSection is BreakdownFactoring', () => {
       // Arrange
       component.subSection = 'BreakdownFactoring';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
 
       // Act
       component.ngOnInit();
@@ -144,11 +149,11 @@ describe('LaborComponent', () => {
       expect(checkSpy).toHaveBeenCalled();
     });
 
-    it('subSection is IndirectLabor', ()=>{
+    it('subSection is IndirectLabor', () => {
       // Arrange
       component.subSection = 'IndirectLabor';
-      const setSpy = spyOn(component, 'setVisibility').and.callFake(()=>{});
-      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(()=>{});
+      const setSpy = spyOn(component, 'setVisibility').and.callFake(() => { });
+      const checkSpy = spyOn(component, 'checkShowIndirectLaborTotals').and.callFake(() => { });
 
       // Act
       component.ngOnInit();
@@ -161,32 +166,32 @@ describe('LaborComponent', () => {
 
   });
 
-  it('onUpdateFooterNav() should emit', ()=>{
+  it('onUpdateFooterNav() should emit', () => {
     const emitSpy = spyOn(component.updateFooterNav, 'emit');
     component.onUpdateFooterNav(null);
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  it('onSaveLabor() should emit', ()=>{
+  it('onSaveLabor() should emit', () => {
     const emitSpy = spyOn(component.saveLabor, 'emit');
     component.onSaveLabor(null);
     expect(emitSpy).toHaveBeenCalled();
   });
 
-  describe('indirectLabourGridPaddingColumns_Css() getter should return', ()=>{
-    it('col value for UK', ()=>{
+  describe('indirectLabourGridPaddingColumns_Css() getter should return', () => {
+    it('col value for UK', () => {
       component.isUKLicense = true;
       component.isCHLicense = false;
       const result = component.indirectLabourGridPaddingColumns_Css;
       expect(result).toEqual('col-2');
     });
-    it('col value for CH', ()=>{
+    it('col value for CH', () => {
       component.isUKLicense = false;
       component.isCHLicense = true;
       const result = component.indirectLabourGridPaddingColumns_Css;
       expect(result).toEqual('col-1');
     });
-    it('default value', ()=>{
+    it('default value', () => {
       component.isUKLicense = false;
       component.isCHLicense = false;
       const result = component.indirectLabourGridPaddingColumns_Css;
@@ -194,25 +199,24 @@ describe('LaborComponent', () => {
     });
   });
 
-  describe('indirectLabourGridMainContent_Css() getter should return', ()=>{
-    it('col value for UK', ()=>{
+  describe('indirectLabourGridMainContent_Css() getter should return', () => {
+    it('col value for UK', () => {
       component.isUKLicense = true;
       component.isCHLicense = false;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-8');
     });
-    it('col value for CH', ()=>{
+    it('col value for CH', () => {
       component.isUKLicense = false;
       component.isCHLicense = true;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-10');
     });
-    it('default value', ()=>{
+    it('default value', () => {
       component.isUKLicense = false;
       component.isCHLicense = false;
       const result = component.indirectLabourGridMainContent_Css;
       expect(result).toEqual('col-12');
     });
   });
-
 });

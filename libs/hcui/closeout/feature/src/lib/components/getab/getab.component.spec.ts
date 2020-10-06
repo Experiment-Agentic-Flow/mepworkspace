@@ -2,20 +2,24 @@ import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { GetabComponent } from './getab.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { GridRowManagerService } from 'libs/utils-common/src/lib/services/grid-row-manager/grid-row-manager.service';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('GetabComponent', () => {
 
   beforeEach(async(() => {
-    const licenseFacadeStub = <any>{
-      get isUkLicenseFlag$() {
-        return of(true);
+    const featureToggleData: any = {
+      TruEst_UKLicense: true
+    };
+
+    const stateServiceStub = {
+      get featureFlagData$() {
+        return of(featureToggleData);
       }
-    }
+    };
 
     const closeoutFacade = <any>{
       get generalExpense$() {
@@ -36,11 +40,11 @@ describe('GetabComponent', () => {
     TestBed.overrideProvider(GridRowManagerService, { useFactory: () => gridServiceStub }); // Required when overiding providers at component level.
     TestBed.configureTestingModule({
       declarations: [GetabComponent],
-      imports: [ DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
+      imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ]
     })
@@ -274,7 +278,6 @@ describe('GetabComponent', () => {
 
   describe('Licensing', () => {
     it('should hide "Tax" column for UK license', () => {
-
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
       subject.payloadModel = <any>{ generalExpenseList: [] };
@@ -302,8 +305,8 @@ describe('GetabComponent', () => {
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(false));
+      const closeoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false });
 
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
@@ -317,8 +320,6 @@ describe('GetabComponent', () => {
 
       expect(subject.dataGrid.instance.columnOption).toHaveBeenCalledTimes(0);
     });
-
-
   });
 
   describe('determineColumnWidths()', () => {

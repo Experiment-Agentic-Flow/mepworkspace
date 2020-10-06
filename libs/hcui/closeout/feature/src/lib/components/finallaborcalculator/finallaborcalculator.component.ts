@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finallaborcalculator',
@@ -28,9 +28,9 @@ export class FinallaborcalculatorComponent implements OnInit {
   };
   @Input() currencySymbol$: Observable<string>;
   @Output() laborChanged: EventEmitter<LaborPricingModel> = new EventEmitter();
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  featureFlagData$ = this.stateService.featureFlagData$;
 
-  constructor(private licenseFacade: LicenseFacade) {}
+  constructor(private stateService: CloseoutStateService) {}
 
   ngOnInit() {}
 

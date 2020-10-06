@@ -3,11 +3,11 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { EquipmenttabComponent } from './equipmenttab.component';
 import { of, ReplaySubject } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('EquipmenttabComponent', () => {
   beforeEach(async(() => {
@@ -15,8 +15,14 @@ describe('EquipmenttabComponent', () => {
       equipment$: of()
     };
 
-    const licenseFacadeStub = <any>{
-      isUkLicenseFlag$: of(true)
+    const featureToggleData: any = {
+      TruEst_UKLicense: false
+    };
+
+    const stateServiceStub = {
+      get featureFlagData$() {
+        return of(featureToggleData);
+      }
     };
 
     const gridServiceStub = {
@@ -34,9 +40,9 @@ describe('EquipmenttabComponent', () => {
       declarations: [EquipmenttabComponent],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ]
     })
@@ -265,8 +271,8 @@ describe('EquipmenttabComponent', () => {
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {
-      const licenseFacade: LicenseFacade = TestBed.get(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const closeoutStateService: CloseoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false });
 
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;
@@ -325,7 +331,7 @@ describe('EquipmenttabComponent', () => {
     it('should use the object for French if French', () => {
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;
-      
+
       const languageSpy = spyOn(subject, '_getBrowserCultureLang').and.returnValue("fr-FR");
       const result = subject.determineColumnWidths();
       expect(languageSpy).toHaveBeenCalled();

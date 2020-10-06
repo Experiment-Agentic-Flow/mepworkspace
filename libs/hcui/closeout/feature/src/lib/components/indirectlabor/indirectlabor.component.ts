@@ -1,6 +1,5 @@
 import { Component, Input, EventEmitter, Output, ViewChild, AfterViewInit } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular';
@@ -8,6 +7,7 @@ import * as _ from 'lodash';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/utils-common';
 import { LaborPayloadModel, IndirectLaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-indirectlabor',
@@ -43,7 +43,8 @@ export class IndirectlaborComponent implements AfterViewInit {
   updatedLaborPayload: LaborPayloadModel;
   rateTypesData: any;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade, private gridService: GridRowManagerService<IndirectLaborCrewItemModel>, private translocoService: TranslocoService) {
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService,
+    private gridService: GridRowManagerService<IndirectLaborCrewItemModel>, private translocoService: TranslocoService) {
     this.closeoutFacade.LaborLandingShow(false);
     this.closeoutFacade.DirectLaborTotalsShow(false);
 
@@ -74,7 +75,7 @@ export class IndirectlaborComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.licenseFacade.featureFlagData$.pipe(
+    this.stateService.featureFlagData$.pipe(
       take(1)
     )
       .subscribe(featureFlagData => {

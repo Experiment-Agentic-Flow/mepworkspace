@@ -1,12 +1,12 @@
 import { async, TestBed } from '@angular/core/testing';
 import { IndirectlaborComponent } from './indirectlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
-import { of, ReplaySubject, EMPTY } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('IndirectlaborComponent', () => {
 
@@ -26,9 +26,14 @@ describe('IndirectlaborComponent', () => {
       DirectLaborTotalsShow(x: boolean) { }
     }
 
-    const licenseFacadeStub = <any>{
+    const featureToggleData: any = {
+      TruEst_UKLicense: false,
+      TruEst_SwissLicense: false
+    };
+
+    const stateServiceStub = {
       get featureFlagData$() {
-        return EMPTY;
+        return of(featureToggleData);
       }
     };
 
@@ -49,7 +54,7 @@ describe('IndirectlaborComponent', () => {
       providers: [IndirectlaborComponent,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: GridRowManagerService, useFactory: () => gridServiceStub }
       ],
@@ -289,9 +294,9 @@ describe('IndirectlaborComponent', () => {
 
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_UKLicense: true, TruEst_SwissLicense: false }));
-  
+      const closeoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
       const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
@@ -306,9 +311,9 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_UKLicense: true, TruEst_SwissLicense: false }));
-  
+      const closeoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
+
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
       const dataGridStub = { instance: { columnOption: jasmine.createSpy('columnOption') } };
@@ -321,8 +326,8 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_UKLicense: true, TruEst_SwissLicense: false }));
+      const closeoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -351,8 +356,8 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Fringe" column for CH license', () => {
-      const licenseFacade = TestBed.get(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of({ TruEst_UKLicense: false, TruEst_SwissLicense: true }));
+      const closeoutStateService = TestBed.get(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;

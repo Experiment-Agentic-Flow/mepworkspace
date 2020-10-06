@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-finalmaterialcalculator',
@@ -11,8 +11,8 @@ import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 export class FinalmaterialcalculatorComponent implements OnInit {
   _materialPricingModel: MaterialPricingModel;
 
-  @Input() set materialPricingModel(value: MaterialPricingModel){
-    if(!this._materialPricingModel || this._materialPricingModel == undefined) {
+  @Input() set materialPricingModel(value: MaterialPricingModel) {
+    if (!this._materialPricingModel || this._materialPricingModel == undefined) {
       this._materialPricingModel = value;
     }
     else {
@@ -22,20 +22,20 @@ export class FinalmaterialcalculatorComponent implements OnInit {
       this._materialPricingModel.subtotal = value.subtotal;
     }
   }
-  get materialPricingModel(){
+  get materialPricingModel() {
     return this._materialPricingModel;
   };
 
   @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  featureFlagData$ = this.stateService.featureFlagData$;
 
-  constructor(private licenseFacade: LicenseFacade) {}
+  constructor(private stateService: CloseoutStateService) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   onDataChange(e) {
-      this.materialChanged.emit(this.materialPricingModel);
+    this.materialChanged.emit(this.materialPricingModel);
   }
 
   onFocusInAction(e: any) {
