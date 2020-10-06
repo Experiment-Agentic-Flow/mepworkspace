@@ -86,7 +86,7 @@
         <dxi-column dataField="catalogueNumber" caption="{{ t('catalogueNumber') }}"
           headerCellTemplate="defaultHeaderCell" cellTemplate="defaultCell"
           groupCellTemplate="groupedHeaderCell" [minWidth]="100" width="auto" [allowEditing]="false" [allowGrouping]="false"
-          class="catalogueNumber" [visible] = "(isEUContent$ | async)">
+          class="catalogueNumber">
         </dxi-column>
 
         <dxi-column dataField="itemDescription" caption="{{ t('itemDescription') }}"

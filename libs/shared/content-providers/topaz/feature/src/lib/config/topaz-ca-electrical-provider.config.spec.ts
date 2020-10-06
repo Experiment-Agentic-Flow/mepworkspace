@@ -109,7 +109,7 @@ describe('Topaz CA Electrical Provider Config', () => {
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
-          dataField: 'priceLabor',
+          dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
           cellTextAlign: 'right'
         }]

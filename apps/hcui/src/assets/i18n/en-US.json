@@ -474,6 +474,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
+      "pricePerUnit": "Price / Labor unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -833,7 +834,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labor unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",
