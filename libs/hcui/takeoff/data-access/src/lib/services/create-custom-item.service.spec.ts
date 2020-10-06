@@ -95,7 +95,6 @@ describe('CreateCustomItemService', () => {
     });
   });
 
-
   it('should lookup additional item details from Luckins when the content is eu', () => {
     const stateService = TestBed.get(StateService) as StateService;
     stateService.isEUContent$ = of(true);
