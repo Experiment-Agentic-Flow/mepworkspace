@@ -100,11 +100,11 @@ export class PricedItemViewModel {
   }
 
   get totalPrice() {
-    return calculateTotalPrice(this.quantity, this.netPrice);
+    return calculateTotalPrice(this.quantity, this.netPrice, this.pricePerUnit);
   }
 
   get totalLabor() {
-    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity);
+    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity, this.pricePerUnit);
   }
 
   get sortableSize() {
@@ -138,12 +138,22 @@ export class PricedItemViewModel {
   }
 }
 
-export function calculateTotalPrice(quantity, netPrice) {
-  return round(quantity * netPrice, 2);
+export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
+  let total = quantity * netPrice;
+  const pricePerUnitNumeric = parseInt(pricePerUnit);
+  if ( pricePerUnitNumeric > 0 ) {
+    total /= pricePerUnitNumeric;
+  }
+  return round(total, 2);
 }
 
-export function calculateTotalLaborHours(laborHours, laborFactor, quantity) {
-  return laborHours * laborFactor * quantity;
+export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
+  let total = laborHours * laborFactor * quantity;
+  const pricePerUnitNumeric = parseInt(pricePerUnit);
+  if ( pricePerUnitNumeric > 0 ) {
+    total /= pricePerUnitNumeric;
+  }
+  return total;
 }
 
 export function round(number: number, decimals: number) {
