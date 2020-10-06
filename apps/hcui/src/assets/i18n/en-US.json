@@ -710,7 +710,7 @@
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
       "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-      "pricePerLabel": "Qty / Unit",
+      "pricePerLabel": "Price / Labor unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",

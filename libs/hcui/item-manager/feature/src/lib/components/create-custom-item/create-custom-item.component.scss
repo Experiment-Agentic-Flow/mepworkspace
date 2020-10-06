@@ -110,6 +110,12 @@
   color: $col-gray_5;
 }
 
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 @media only screen and (max-width: 992px) {
   .size-box {
     max-width: 74px;

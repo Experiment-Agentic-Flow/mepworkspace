@@ -52,9 +52,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         this.customItemForm = this.formBuilder.group({
           description: [this.createCustomItemViewModel.description, [Validators.required, Validators.maxLength(100)]],
-          price: [this.createCustomItemViewModel.price, [Validators.min(0), Validators.max(99999)]],
+          price: [this.createCustomItemViewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
           pricePer: this.createCustomItemViewModel.pricePer,
-          labor: this.createCustomItemViewModel.labor,
+          labor: [this.createCustomItemViewModel.labor, [Validators.min(0.00)]],
           quantityPerUnit: this.createCustomItemViewModel.quantityPerUnit,
           sizeOne:this.createCustomItemViewModel.sizeOne,
           sizeTwo: this.createCustomItemViewModel.sizeTwo,
@@ -111,6 +111,36 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   //Happens when you change any field on the form.
   public onChange($event) {
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+  }
+
+  public formatPrice() {
+    if (!this.price.errors && this.price.value) {
+      this.price.setValue(Number.parseFloat(this.price.value).toFixed(2));
+    }
+  }
+
+  public formatLabor(){
+    if (!this.labor.errors && this.labor.value) {
+      this.labor.setValue(Number.parseFloat(this.labor.value).toFixed(2));
+    }
+  }
+
+  public formatPricePer(){
+    if (this.pricePer.value < 1) {
+      this.pricePer.setValue(1);
+    }
+  }
+
+  public get price() {
+    return this.customItemForm.get('price') || null;
+  }
+
+  public get pricePer() {
+    return this.customItemForm.get('pricePer') || null;
+  }
+
+  public get labor() {
+    return this.customItemForm.get('labor') || null;
   }
 }
 
