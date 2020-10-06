@@ -37,6 +37,7 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should ensure that the grid datasource is set', () => {
+    spyOn(component.componentBusy, 'emit');
     component.setSearchResults(['search 1', 'search 2']);
     fixture.detectChanges();
 
@@ -44,7 +45,15 @@ describe('ResultsGridComponent', () => {
       .query(By.directive(DxDataGridTestDoubleComponent))
       .injector.get(DxDataGridTestDoubleComponent);
 
+    expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     expect(grid.dataSource).toBeDefined();
+  });
+
+  it('should emit component is not busy when datasource is ready', () => {
+    spyOn(component.componentBusy, 'emit');
+    component.datasourceReady();
+
+    expect(component.componentBusy.emit).toHaveBeenCalledWith(false);
   });
 
   describe('Grid Display Configuration', () => {
@@ -213,6 +222,17 @@ describe('ResultsGridComponent', () => {
       // Assert
       expect(pageChangedSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should emit the component is busy when the pagination mode is client', () => {
+      spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+      // Assert
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('Item Selection', () => {
@@ -294,7 +314,7 @@ describe('ResultsGridComponent', () => {
 
       component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
 
-      expect(component.componentBusy.emit).toHaveBeenCalledTimes(2);
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
   });
 

@@ -15,6 +15,7 @@
     [showBorders]="true"
     (onOptionChanged)="gridOptionChanged($event)"
     (onSelectionChanged)="selectedItemsChanged($event)"
+    (onContentReady)="datasourceReady()"
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
