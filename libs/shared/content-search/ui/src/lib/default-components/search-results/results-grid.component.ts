@@ -35,6 +35,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
+
+    this.componentBusy.emit(true);
     this.searchResults = [...results];
   }
 
@@ -43,7 +45,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
     this.componentBusy.emit(true);
     this.formPagedSearchResults(results, totalCount);
-    this.componentBusy.emit(false);
   }
 
   //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
@@ -74,9 +75,13 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   gridOptionChanged(event) {
     if (event.fullName === 'paging.pageIndex') {
-      if (this.paginationMode === 'server' && !this.isResettingPageIndex) {
-        this._pageIndex = this.dataGrid.instance.pageIndex();
-        this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
+      if (this.paginationMode === 'server') {
+        if (!this.isResettingPageIndex) {
+          this._pageIndex = this.dataGrid.instance.pageIndex();
+          this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
+        }
+      } else {
+        this.componentBusy.emit(true);
       }
 
       this.isResettingPageIndex = false;
@@ -85,5 +90,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   selectedItemsChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     this.selectionChanged.emit(e.selectedRowKeys);
+  }
+
+  datasourceReady() {
+    this.componentBusy.emit(false);
   }
 }
