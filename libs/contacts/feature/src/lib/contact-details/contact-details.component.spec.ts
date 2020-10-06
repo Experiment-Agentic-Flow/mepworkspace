@@ -560,7 +560,7 @@ describe('ContactDetailsComponent', () => {
       expect(contactsFacadeStub.deleteContact).toHaveBeenCalledWith(contacts[2].id);
     }));
 
-    it('should set component as safe to be deactivated on cofirming delete action', fakeAsync(() => {
+    it('should set component as safe to be deactivated on confirming delete action', fakeAsync(() => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
