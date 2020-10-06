@@ -1,10 +1,8 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade, LaborSection } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { take, takeWhile } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-
 
 @Component({
   selector: 'mep-labor',
@@ -30,36 +28,37 @@ export class LaborComponent implements OnInit, OnDestroy {
   breakdownLaborMenuVisible = true;
   breakMasterVisible = false;
 
-  isLaborLanded:boolean;
+  isLaborLanded: boolean;
   showDirectLaborTotal: boolean;
   alive = true;
   isUKLicense: boolean;
   isCHLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) {
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isUKLicense = featureFlagData.TruEst_UKLicense;
       this.isCHLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
   public get indirectLabourGridPaddingColumns_Css() {
-    if(this.isUKLicense) {
+    if (this.isUKLicense) {
       return 'col-2';
-    } else if(this.isCHLicense) {
+    } else if (this.isCHLicense) {
       return 'col-1';
     }
     return null;
   }
 
   public get indirectLabourGridMainContent_Css(): string {
-    if(this.isUKLicense) {
+    if (this.isUKLicense) {
       return 'col-8';
-    } else if(this.isCHLicense) {
+    } else if (this.isCHLicense) {
       return 'col-10';
     }
     return 'col-12';
   }
+
   ngOnInit() {
     this.closeoutFacade.DirectLaborTotalsShow(false);
     this.closeoutFacade.onShowLaborLanding.pipe(takeWhile(() => this.alive)).subscribe(landedLabor => {
@@ -92,10 +91,10 @@ export class LaborComponent implements OnInit, OnDestroy {
     }
   }
 
-  checkShowIndirectLaborTotals(){
+  checkShowIndirectLaborTotals() {
     this.closeoutFacade.onShowDirectLaborTotals.pipe(takeWhile(() => this.alive)).subscribe(showDirectLabTots => {
       //this.showDirectLaborTotal = showDirectLabTots;
-      if (showDirectLabTots){
+      if (showDirectLabTots) {
         this.directLaborMenuVisible = true;
         this.crewRateVisible = false;
 
@@ -141,7 +140,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           this.closeoutFacade.sectionStarted(LaborSection.Indirect);
           break;
         }
-        case 'mep-breakmaster':
+      case 'mep-breakmaster':
         {
           this.crewRateVisible = false;
           this.directLaborMenuVisible = false;
@@ -179,8 +178,8 @@ export class LaborComponent implements OnInit, OnDestroy {
     const multiplicator = Math.pow(10, digits);
     n = parseFloat((n * multiplicator).toFixed(11));
     n = (Math.round(n) / multiplicator).toFixed(3);
-    if( negative ) {
-    	n = (n * -1).toFixed(3);
+    if (negative) {
+      n = (n * -1).toFixed(3);
     }
     return n;
   }
@@ -188,5 +187,4 @@ export class LaborComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

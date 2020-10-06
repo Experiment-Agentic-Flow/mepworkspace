@@ -4,7 +4,6 @@ export * from './lib/hcui-closeout-data-access.module';
 export * from './lib/models/index';
 
 export * from './lib/services/closeout.service';
-export * from './lib/application-services/closeout-state.service';
 
 export * from './lib/config/closeoutConfig';
 

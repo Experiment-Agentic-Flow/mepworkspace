@@ -4,12 +4,12 @@ import { MockComponent } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { of } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { LaborPayloadModel, LaborRateType, LaborCrewItemModel } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule, DxiColumnTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
@@ -46,7 +46,7 @@ describe('CrewrateComponent', () => {
     TruEst_SwissLicense: false
   };
 
-  const licenseFacadeStub = <any>{
+  const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
     }
@@ -57,8 +57,7 @@ describe('CrewrateComponent', () => {
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ],
       imports: [DevextremeTestDoublesModule, TranslocoTestingModule, TranslocoLocaleModule.init()]
     }).compileComponents();
@@ -229,8 +228,8 @@ describe('CrewrateComponent', () => {
 
     describe('CH License', () => {
       it('shoud check no. of visible columns', () => {
-        const licenseFacade = TestBed.get(LicenseFacade);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+        const closeoutStateService = TestBed.get(CloseoutStateService);
+        spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
         );
 
@@ -247,8 +246,8 @@ describe('CrewrateComponent', () => {
       });
 
       it('should hide "Fringe" column', () => {
-        const licenseFacade = TestBed.get(LicenseFacade);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+        const closeoutStateService = TestBed.get(CloseoutStateService);
+        spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
         );
 
@@ -267,8 +266,8 @@ describe('CrewrateComponent', () => {
 
     describe('US License', () => {
       it('shoud check no. of visible columns', () => {
-        const licenseFacade = TestBed.get(LicenseFacade);
-        spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
+        const closeoutStateService = TestBed.get(CloseoutStateService);
+        spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: false, TruEst_UKLicense: false })
         );
 

@@ -1,12 +1,12 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { takeWhile, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-crewrate',
@@ -27,7 +27,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
   isUkLicense: boolean;
   isChLicense: boolean;
 
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
     this.closeoutFacade.LaborLandingShow(false);
@@ -46,7 +46,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
       this.dataSource.load().done(() => { });
     });
 
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
       this.isUkLicense = featureFlagData.TruEst_UKLicense;
       this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });

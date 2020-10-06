@@ -127,7 +127,7 @@ import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
 import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
-import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/feature';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 

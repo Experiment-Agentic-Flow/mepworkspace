@@ -7,7 +7,6 @@ import { diff } from 'deep-object-diff';
 import { MaterialPricingModel, LaborPricingModel, RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 
-
 @Component({
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',

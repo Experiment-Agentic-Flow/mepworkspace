@@ -1,13 +1,12 @@
-import { Component, OnInit, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { takeWhile, map, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
-import { DxDataGridComponent } from 'devextreme-angular';
 import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -26,14 +25,13 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   alive = true;
   dataSource$: Observable<DataSource>;
 
-  disabledOpacity = {'opacity': '0.5'};
-  enabledOpacity = {'opacity': '1.0'};
-  currentOpacity = {'opacity': '1.0'};
+  disabledOpacity = { 'opacity': '0.5' };
+  enabledOpacity = { 'opacity': '1.0' };
+  currentOpacity = { 'opacity': '1.0' };
   isUkLicense: boolean;
   isChLicense: boolean;
 
-
-  constructor(private closeoutFacade: CloseoutFacade, private licenseFacade: LicenseFacade) { }
+  constructor(private closeoutFacade: CloseoutFacade, private stateService: CloseoutStateService) { }
 
   ngOnInit() {
     this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(data => {
@@ -50,9 +48,9 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
       }))
     );
 
-    this.licenseFacade.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
-        this.isUkLicense = featureFlagData.TruEst_UKLicense;
-        this.isChLicense = featureFlagData.TruEst_SwissLicense;
+    this.stateService.featureFlagData$.pipe(take(1)).subscribe(featureFlagData => {
+      this.isUkLicense = featureFlagData.TruEst_UKLicense;
+      this.isChLicense = featureFlagData.TruEst_SwissLicense;
     });
   }
 
@@ -64,9 +62,9 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
   }
 
   onEditorPreparing(e) {
-      e.editorOptions.onFocusIn = function (args) {
-        args.element.querySelector('.dx-texteditor-input').select();
-      }
+    e.editorOptions.onFocusIn = function (args) {
+      args.element.querySelector('.dx-texteditor-input').select();
+    }
   }
 
   ensureValidCost = (newData, newValue) => {
@@ -81,7 +79,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
     newData.fringe = this.getValidValue(newValue);
   }
 
-  multiplyOneHundred(num){
+  multiplyOneHundred(num) {
     return (num * 100.00).toFixed(3).toString();
   }
 

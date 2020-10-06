@@ -1,7 +1,5 @@
- import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SubgroupfooterComponent } from './subgroupfooter.component';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { of } from 'rxjs';
@@ -9,6 +7,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
@@ -16,7 +15,8 @@ describe('SubgroupfooterComponent', () => {
 
   let foo: SubContractorGroup;
 
-  foo = { id: '',
+  foo = {
+    id: '',
     name: '',
     subtotal: 0,
     tax: 0,
@@ -32,7 +32,7 @@ describe('SubgroupfooterComponent', () => {
     TruEst_UKLicense: false
   };
 
-  const licenseFacadeStub = {
+  const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
     }
@@ -40,14 +40,14 @@ describe('SubgroupfooterComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports:[ DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
-      declarations: [ SubgroupfooterComponent ],
+      imports: [DevextremeTestDoublesModule, FeatureToggleModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [SubgroupfooterComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -70,7 +70,6 @@ describe('SubgroupfooterComponent', () => {
   });
 
   it('should select all input with focusInAction', () => {
-
     // Building out mock elements since the DevExtreme stuff is populated async
     const mockParentEl = document.createElement("div");
     const mockEl = document.createElement("input");
@@ -78,7 +77,7 @@ describe('SubgroupfooterComponent', () => {
     mockEl.value = "testword";
     mockParentEl.appendChild(mockEl);
 
-    component.onFocusInAction({element: mockParentEl});
+    component.onFocusInAction({ element: mockParentEl });
 
     expect(mockEl.selectionStart).toEqual(0);
     expect(mockEl.selectionEnd).toEqual(8);
@@ -117,5 +116,4 @@ describe('SubgroupfooterComponent', () => {
     expect(overhead).toBeDefined();
     expect(overhead).not.toBe(null);
   });
-
 });

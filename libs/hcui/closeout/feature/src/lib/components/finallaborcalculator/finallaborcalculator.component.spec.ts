@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { FinallaborcalculatorComponent } from './finallaborcalculator.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { LaborPricingModel } from '@hcworkspace/hcui/closeout/data-access';
 import { of, Observable } from 'rxjs';
 import { By } from '@angular/platform-browser';
@@ -10,6 +9,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Component, Input } from '@angular/core';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 describe('FinallaborcalculatorComponent', () => {
   let component: FinallaborcalculatorComponent;
@@ -19,7 +19,7 @@ describe('FinallaborcalculatorComponent', () => {
     TruEst_UKLicense: false
   };
 
-  const licenseFacadeStub = {
+  const stateServiceStub = {
     get featureFlagData$() {
       return of(featureToggleData);
     }
@@ -36,7 +36,7 @@ describe('FinallaborcalculatorComponent', () => {
       declarations: [FinallaborcalculatorComponent, FinallabordetailMockComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: CloseoutStateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   }));

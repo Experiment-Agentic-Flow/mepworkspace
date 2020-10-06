@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-subgroupfooter',
@@ -15,10 +15,10 @@ export class SubgroupfooterComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
 
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
-  constructor(private licenseFacade: LicenseFacade) {}
+  featureFlagData$ = this.stateService.featureFlagData$;
+  constructor(private stateService: CloseoutStateService) { }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   onDataChange(e) {
     this.dataChanged.emit(this.subContractorGroup);
