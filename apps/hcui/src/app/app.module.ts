@@ -127,6 +127,10 @@ import { TermsStateService } from './module-services/terms-state.service';
 import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/closeout';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
+import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
@@ -146,6 +150,7 @@ import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworksp
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
@@ -191,6 +196,7 @@ import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworksp
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     CloseoutModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
