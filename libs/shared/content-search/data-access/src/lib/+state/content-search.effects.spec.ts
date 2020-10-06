@@ -48,7 +48,7 @@ describe('Content Search Effects', () => {
       const mockProvider = {
         searchProvider: {
           runSearchQuery() {
-            return of(['search-result-1', 'search-result-2']);
+            return of({ data: ['search-result-1', 'search-result-2']});
           }
         }
       };

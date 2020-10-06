@@ -1,5 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import {NgSelectModule} from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -8,7 +10,7 @@ import { ContentPaneComponent } from './components/content-pane/content-pane.com
 import { ShareModule } from '@hcworkspace/share';
 import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
@@ -20,6 +22,7 @@ import { ItemFilterComponent } from './components/item-filter/item-filter.compon
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
@@ -86,7 +89,10 @@ export const itemManagerRoutes: Routes = [
     RouterModule,
     DxTextBoxModule,
     SharedUiModule,
-    UtilsCommonModule
+    ReactiveFormsModule,
+    UtilsCommonModule,
+    UiCommonModule,
+    NgSelectModule
   ],
   providers: [TakeoffListsResolverService],
   declarations: [
@@ -99,6 +105,7 @@ export const itemManagerRoutes: Routes = [
     TakeoffListComponent,
     ItemFilterComponent,
     UniqueItemNameDirective,
+    CreateCustomItemComponent,
     NoItemsComponent
   ]
 })

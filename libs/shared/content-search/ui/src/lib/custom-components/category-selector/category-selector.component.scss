@@ -27,20 +27,32 @@
   .category-toggle-arrow {
     font-size: 24px;
     margin-left: 10px;
-    margin-right: -5px; // offset icon padding to allow for alignment to edge of the container.
+    margin-right: -5px; // offset icon padding to allow for alignment to edge of the container
   }
 }
 
 .category-children {
   font-size: 14px;
   padding-left: 10px;
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  overflow-y: hidden; // Required for max-height calc to work
+}
+
+#scrollViewChildren {
+  width: 100%;
+  flex: 0 0 1;
+  max-height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .category-child {
-  margin: 6px 0px 6px 0px;
+  margin: 6px 0 6px 0;
   cursor: pointer;
 }
 
 .category-child:last-child {
-  margin-bottom: 0px;
+  margin-bottom: 0;
 }
