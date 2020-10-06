@@ -28,6 +28,7 @@ import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -53,7 +54,8 @@ const estimateSetupRoutes: Route[] = [
                     systemsetupestimate: SystemsetupestimateResolveService,
                     systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
                 },
-                data: { context: 'TENANT' }
+                canActivate: [FeatureFlagGuard],
+                data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems' }
             },
             {
                 path: 'scheduleitems',
@@ -124,12 +126,12 @@ const appRoutes: Routes = [
     { path: 'picklist', redirectTo: '/systems' },
     {
         path: 'systems', children: [...picklistRoutes, estimateNameRoute],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard],
+        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, FeatureFlagGuard],
         resolve: {
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
-        data: { context: 'TENANT' }
+        data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems' }
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],

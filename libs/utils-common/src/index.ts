@@ -9,3 +9,5 @@ export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
 export * from './lib/models/dx-load-message.model';
+export * from './lib/services/feature-guard/feature-flag.guard';
+export * from './lib/application-services/state.service';
