@@ -153,8 +153,6 @@
           <dxi-validation-rule type="required" message="{{ ts('netPriceARequiredValue') }}"></dxi-validation-rule>
         </dxi-column>
 
-       
-
         <dxi-column dataField="laborHours" headerCellTemplate="laborHoursHeader" cellTemplate="precisionThreeCell"
           caption="{{ t('labor') }} ({{ ts('hrs') }})"
           groupCellTemplate="groupedHeaderCell" [minWidth]="70" width="auto" [allowEditing]="allowEditing$ | async"
