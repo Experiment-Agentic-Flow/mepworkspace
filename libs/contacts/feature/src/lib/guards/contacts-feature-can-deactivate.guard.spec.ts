@@ -4,7 +4,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { CanComponentDeactivate, ContactsFeatureCanDeactivateGuard } from './contacts-feature-can-deactivate.guard';
 
 @Component({ template: '' })
-class FakeWithotCanDeactivateComponent {}
+class FakeWithoutCanDeactivateComponent {}
 
 @Component({ template: '' })
 class FakeWithCanDeactivateComponent {
@@ -17,7 +17,7 @@ describe('ContactsFeatureCanDeactivateGuard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [ContactsFeatureCanDeactivateGuard],
-      declarations: [FakeWithotCanDeactivateComponent, FakeWithCanDeactivateComponent]
+      declarations: [FakeWithoutCanDeactivateComponent, FakeWithCanDeactivateComponent]
     });
   });
 
@@ -28,7 +28,7 @@ describe('ContactsFeatureCanDeactivateGuard', () => {
   it('should return true if the component asociated does not implement a canDeactivate method', inject(
     [ContactsFeatureCanDeactivateGuard],
     (guard: ContactsFeatureCanDeactivateGuard) => {
-      const component = TestBed.createComponent(FakeWithotCanDeactivateComponent);
+      const component = TestBed.createComponent(FakeWithoutCanDeactivateComponent);
       const componentAsCanComponentCanDeactivate = component.componentInstance as CanComponentDeactivate;
 
       const result = guard.canDeactivate(componentAsCanComponentCanDeactivate, null, null, null);
