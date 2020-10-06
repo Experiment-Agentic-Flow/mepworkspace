@@ -152,3 +152,11 @@
 .hidden {
   visibility: collapse;
 }
+
+.t-input.invalid {
+  border-bottom: 2px solid $col_red;
+}
+
+.t-input-error-message {
+  color: $col_red;
+}
