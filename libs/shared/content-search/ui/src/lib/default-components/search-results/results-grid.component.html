@@ -18,7 +18,7 @@
   >
     <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-selection mode="single"></dxo-selection>
-    <dxo-header-filter [visible]="false" [allowSearch]="false"></dxo-header-filter>
+    <dxo-header-filter [visible]="enableColumnFilter && searchResults?.length > 0" [allowSearch]="false"></dxo-header-filter>
     <dxo-sorting [mode]="paginationMode === 'client' ? 'single' : 'none'"></dxo-sorting>
     <dxo-filter-panel [visible]="false"></dxo-filter-panel>
     <dxo-paging [pageSize]="pageSize" [pageIndex]="pageIndex"></dxo-paging>
@@ -29,7 +29,8 @@
         caption="{{ column.caption }}"
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
-        alignment="{{ column.cellTextAlign }}">
+        alignment="{{ column.cellTextAlign }}"
+        allowHeaderFiltering= "{{ column.allowFiltering }}">
         <dxo-format *ngIf="column.precision != undefined" type="fixedPoint" precision="{{ column.precision }}"></dxo-format>
       </dxi-column>
     </ng-container>
