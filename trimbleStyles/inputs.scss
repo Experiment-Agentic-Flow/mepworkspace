@@ -71,3 +71,8 @@ button.t-input-icon {
   font-size: 10px;
   font-weight: 600;  
 }
+
+.t-input-required-asterisk:after {
+  color: $col_red;
+  content: ' *';
+}
