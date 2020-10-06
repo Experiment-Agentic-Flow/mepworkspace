@@ -474,6 +474,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
+      "pricePerUnit": "Price / Labor unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
