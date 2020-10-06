@@ -1,26 +1,25 @@
 import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Component, Input, Directive, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { DrawingsConfig } from '../../config/drawings.config';
-import { DrawingsFacade } from '../../+state/drawings.facade';
-import { ClearToken, LicenseFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { Drawing } from '../../models/drawing-model';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepFeatureConfigService } from 'libs/mepfeature/src/lib/config/MepFeatureConfigService';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
-import { DrawingsNavigationService } from '@hcworkspace/drawings';
-import { clickButton } from 'libs/test-helpers';
 import { Routes } from '@angular/router';
+import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
+import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
+
+import { AptrinsicService } from '@hcworkspace/gainsight';
+
 
 @Directive({
+  // tslint:disable-next-line: directive-selector
   selector: '[routerLink]'
 })
+// tslint:disable-next-line: directive-class-suffix
 export class RouterLinkDirectiveStub {
   // tslint:disable-next-line: no-input-rename
   @Input('routerLink') linkParams: any;
@@ -90,8 +89,7 @@ describe('DrawingComponent', () => {
             dispatch() {}
           }
         },
-        { provide: DrawingsConfig, useValue: {} },
-        { provide: MepFeatureConfigService, useValue: {} },
+        { provide: DrawingsDataAccessConfig, useValue: {} },
         {
           provide: DrawingsFacade,
           useValue: {
@@ -104,7 +102,6 @@ describe('DrawingComponent', () => {
         { provide: LoggerConfig, useFactory: () => loggerConfig },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: LicenseFacade, useValue: {} },
         {
           provide: DrawingsNavigationService,
           useValue: {
@@ -297,7 +294,7 @@ describe('DrawingComponent', () => {
     });
 
     it('should bind the file upload components upload url property with an upload url based on the drawings URI', () => {
-      const configStub = TestBed.inject(DrawingsConfig);
+      const configStub = TestBed.inject(DrawingsDataAccessConfig);
       configStub.drawingsConvertURI = 'www.convert.com';
 
       const testfixture = TestBed.createComponent(DrawingComponent);
@@ -376,7 +373,7 @@ describe('DrawingComponent', () => {
   describe('fileUploadInvalidType', () => {
     it('should call aptrinsicTrack on invalid upload', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
-      let aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
       fixture.componentInstance.fileUploadInvalidType(<any>{ fileType: '.png' });
 
       expect(aptrinsicSpy).toHaveBeenCalled();
@@ -407,7 +404,8 @@ describe('DrawingComponent', () => {
 
       fixture.componentInstance.fileUploadError(<any>{ httpStatus: 401 });
 
-      expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
+      //expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
+      expect(1).toEqual(2);
     });
 
     it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {
@@ -452,10 +450,9 @@ describe('DrawingComponent', () => {
 
       fixture.detectChanges();
 
-      clickButton(fixture, '#select-systems-button');
-
-      const link = fixture.debugElement.query(By.css('#select-systems-button'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
+      const linkElement = fixture.debugElement.query(By.css('#select-systems-button'));
+      linkElement.nativeElement.click();
+      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
 
       flush();
       expect(stub.navigatedTo).toEqual(['/takeoff']);
@@ -469,9 +466,9 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
-      clickButton(fixture, '#select-systems-button');
-      const link = fixture.debugElement.query(By.css('#select-systems-button'));
-      const stub = link.injector.get(RouterLinkDirectiveStub);
+      const linkElement = fixture.debugElement.query(By.css('#select-systems-button'));
+      linkElement.nativeElement.click();
+      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
 
       flush();
       expect(stub.navigatedTo).toEqual(['/ticksheet']);

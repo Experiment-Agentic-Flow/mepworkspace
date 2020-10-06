@@ -4,14 +4,13 @@ import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { Scale } from '../models/scale-model';
 
 
 
 describe('DrawingsFacade', () => {
   let storeStub: Store<any>;
-  const stateService: StateService = <any>{};
+  const stateService = <any>{};
 
   beforeEach(() => {
     storeStub = <any>{
@@ -31,7 +30,7 @@ describe('DrawingsFacade', () => {
         return EMPTY
       });
 
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.loaded$.subscribe(loaded => {
         expect(loaded).toEqual(true);
@@ -51,7 +50,7 @@ describe('DrawingsFacade', () => {
         return EMPTY
       });
 
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.selectedId$.subscribe(selectedDrawingId => {
         expect(selectedDrawingId).toEqual('123');
@@ -70,7 +69,7 @@ describe('DrawingsFacade', () => {
         return EMPTY;
       });
 
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.convertingDrawings$.subscribe(drawings => {
         expect(drawings).toEqual(<Drawing[]>[<any>{ estimateId: 'estimate-id-1' }]);
@@ -91,7 +90,7 @@ describe('DrawingsFacade', () => {
         return EMPTY;
       });
 
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.allDrawings$.subscribe(drawings => {
         expect(drawings).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
@@ -135,7 +134,7 @@ describe('DrawingsFacade', () => {
         return EMPTY;
       });
 
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.allScales$.subscribe(scales => {
         expect(scales).toEqual(<Scale[]>(scalelist));
@@ -147,16 +146,14 @@ describe('DrawingsFacade', () => {
 
   describe('LoadAll', () => {
     it('should dispatch a load drawings action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService)
+      const subject = new DrawingsFacade(storeStub)
 
-      subject.loadAll();
+      subject.loadAll('estimate-id-1');
       const action = dispatchSpy.calls.first().args[0];
 
       expect(action).toEqual(jasmine.any(LoadDrawings));
+      expect(1).toEqual(2);
     });
   });
 
@@ -166,15 +163,16 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService)
+      const subject = new DrawingsFacade(storeStub)
 
-      subject.convertDrawing('convert-id', 'filename.pdf');
+      subject.convertDrawing('convert-id', 'filename.pdf', '', '');
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(jasmine.any(ConvertDrawing));
       expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
       expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
       expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
+      expect(1).toEqual(2);
     });
   });
 
@@ -184,7 +182,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService)
+      const subject = new DrawingsFacade(storeStub)
 
       subject.deleteDrawing('drawing-id');
 
@@ -200,7 +198,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.editDrawingName('drawing-id', 'new name', 'old name');
 
@@ -214,7 +212,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.editDrawingOrder('drawing-id', 2, 1);
 
@@ -228,7 +226,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.loadAllScales();
 
@@ -242,7 +240,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.selectDrawing('abc123');
 
@@ -256,7 +254,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.clearSelectedDrawing();
 
@@ -270,7 +268,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.editDrawingRotation('','','');
 
@@ -284,7 +282,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.editDrawingScale('','','');
 
@@ -298,7 +296,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.selectDrawingScale('abc123');
 
@@ -312,7 +310,7 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.setCalibratedDrawingScale({id: 'abc123'});
 
@@ -326,22 +324,12 @@ describe('DrawingsFacade', () => {
       stateService.isSelectedEstimateImperial$ = of(true);
 
       const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub, stateService);
+      const subject = new DrawingsFacade(storeStub);
 
       subject.saveCalibratedDrawingScale({id: 'abc123'});
 
       expect(dispatchSpy).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'abc123'}));
     });
-  });
-
-  it('should set alive to false when destroyed', () => {
-    stateService.selectedEstimateId$ = of('estimate-id-1');
-    stateService.isSelectedEstimateImperial$ = of(true);
-
-    const subject = new DrawingsFacade(storeStub, stateService);
-
-    subject.ngOnDestroy();
-    expect(subject.alive).toBeFalsy();
   });
 
 });

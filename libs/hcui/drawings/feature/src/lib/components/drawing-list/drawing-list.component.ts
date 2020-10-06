@@ -3,12 +3,11 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { DrawingListModel } from './drawing-list.model';
 import { custom, alert } from 'devextreme/ui/dialog';
-import { DrawingsFacade } from '../../+state/drawings.facade';
-import { Drawing } from '../../models/drawing-model';
+import { DrawingsFacade, Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { Observable, of, combineLatest, BehaviorSubject } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-drawings-list',
@@ -37,7 +36,7 @@ export class DrawingListComponent implements OnInit {
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
 
-    this.allowReordering$ = combineLatest(isConverting$, this.currentlyEditingDrawing$).pipe(
+    this.allowReordering$ = combineLatest([isConverting$, this.currentlyEditingDrawing$]).pipe(
       switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
     );
   }

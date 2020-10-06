@@ -40,7 +40,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should create', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
@@ -52,7 +52,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should display the busy indicator while the physical drawings are being loaded', () => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -73,7 +73,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -90,7 +90,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -114,7 +114,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -128,14 +128,14 @@ describe('ManageDrawingComponent', () => {
     const saveButton = fixture.debugElement.query(By.css('[data-test="save-changes"]')).nativeElement;
     const instance = {
       saveEditData: () => Promise.resolve({}),
-      hasEditData: () => { return false }
+      hasEditData: () => false
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
 
     component.dataGrid.instance = <any>instance;
 
-    const saveSpy = spyOn(component.onSave, 'emit').and.callThrough();
+    const saveSpy = spyOn(component.saveClicked, 'emit').and.callThrough();
     await saveButton.click();
     flush();
 
@@ -143,7 +143,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of(<any>['drawing1', 'drawing2']);
     stateService.selectedEstimateId$ = of('estimate-id');
@@ -156,7 +156,7 @@ describe('ManageDrawingComponent', () => {
 
     const cancelButton = fixture.debugElement.query(By.css('[data-test="cancel-changes"]')).nativeElement;
     const component = fixture.componentInstance;
-    const cancelSpy = spyOn(component.onClose, 'emit');
+    const cancelSpy = spyOn(component.cancelClicked, 'emit');
     cancelButton.click();
 
     expect(cancelSpy).toHaveBeenCalled();
@@ -166,7 +166,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should pass when editing a row that remains unique', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([
         { id: 'id-1', name: 'name-1', code: 'code-1' },
         { id: 'id-2', name: 'name-2', code: 'code' },
@@ -195,7 +195,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should fail when modifying the name to one that already exists and the codes are the same, including whitespaces', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([
         { id: 'id-1', name: 'drawing-1', code: 'code' },
         { id: 'id-2', name: 'drawing-2', code: 'code' },
@@ -223,7 +223,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should fail when the name is empty', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
@@ -247,7 +247,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should fail when the name is only whitespace', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([{ id: 'id-1', name: 'name-X', code: 'code-1' },]);
       stateService.selectedEstimateId$ = of('estimate-id');
       stateService.selectedEstimateLoaded$ = of(false);
@@ -271,7 +271,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should fail when modifying the code to one that already exists and the names are the same, including whitespaces', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([
         { id: 'id-1', name: 'drawing-X', code: 'code' },
         { id: 'id-2', name: 'drawing-X', code: '' },
@@ -299,7 +299,7 @@ describe('ManageDrawingComponent', () => {
 
     it('should fail when blanking the code and blank codes already exists where the names are the same, including whitespaces', () => {
       // Arrange
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.physicalDrawings$ = of([
         { id: 'id-1', name: 'drawing-X', code: '' },
         { id: 'id-2', name: 'drawing-X', code: '1' },
@@ -328,7 +328,7 @@ describe('ManageDrawingComponent', () => {
 
   it('should trim white space from front and end of name value on row updating', () => {
     // Arrange
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
@@ -355,7 +355,7 @@ describe('ManageDrawingComponent', () => {
 
   it('should trim white space from front and end of code value on row updating', () => {
     // Arrange
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
@@ -381,7 +381,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should create a unique drawing name when Add button is clicked', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'New drawing', code: 'code-1' },
@@ -404,7 +404,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should delete the correct drawing regardless of the current sort order', async ()=> {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
       { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
@@ -437,7 +437,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should delete the given grid row when delete button is clicked on drawing w/o takeoff', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
       { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
@@ -479,7 +479,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should NOT delete the given grid row when delete button is clicked on drawing with takeoff', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
       { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
@@ -521,7 +521,7 @@ describe('ManageDrawingComponent', () => {
   });
 
   it('should check for any deleted drawings with takeoff when the save button is clicked', fakeAsync(async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
       { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
@@ -543,7 +543,7 @@ describe('ManageDrawingComponent', () => {
       getDataSource: () => { },
       deleteRow() { },
       saveEditData: () => Promise.resolve({}),
-      hasEditData: () => { return false }
+      hasEditData: () => false
     };
     const dataSource = { items: () => { } };
     dataSource.items = jasmine.createSpy().and.returnValue(component.localPhysicalDrawings$.value);
@@ -561,7 +561,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should trigger an alert if drawingInUse is true and saving is true', fakeAsync(async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
       { id: 'id-2', name: 'Drawing-2', code: 'code-2' },
@@ -582,7 +582,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should return false if passed in drawing.id is in newDrawingIds', fakeAsync(async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'New drawing', code: 'code-1' },
       { id: 'id-3', name: 'New drawing 2', code: 'code-2' }
@@ -600,7 +600,7 @@ describe('ManageDrawingComponent', () => {
     let emits: PhysicalDrawing;
     component.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => emits = pd[2]);
 
-    let inUse = await component.checkIfDrawingInUse(emits, true);
+    const inUse = await component.checkIfDrawingInUse(emits, true);
     
     expect(inUse).toEqual(false);
     expect(emits.name).toEqual('New drawing 3');
@@ -608,7 +608,7 @@ describe('ManageDrawingComponent', () => {
   }));
 
   it('should return true if a deleted drawing is in use', fakeAsync(async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'New drawing', code: 'code-1' }
     ]);
@@ -631,8 +631,8 @@ describe('ManageDrawingComponent', () => {
     const data = { row: { rowIndex: 0, data: { id: 'id-3', name: 'Drawing-3', code: 'code-3' } } }
     await component.deleteRow(data, {});
 
-    let checkSpy = spyOn(component, 'checkIfDrawingInUse').and.returnValue(Promise.resolve(true));
-    let inUse = await component.anyDeletedDrawingsInUse();
+    const checkSpy = spyOn(component, 'checkIfDrawingInUse').and.returnValue(Promise.resolve(true));
+    const inUse = await component.anyDeletedDrawingsInUse();
 
     expect(checkSpy).toHaveBeenCalled();
     expect(inUse).toEqual(true);
@@ -667,7 +667,7 @@ describe('ManageDrawingComponent', () => {
     fixture.detectChanges();
     const component = fixture.componentInstance;
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'New drawing', code: 'code-1' },
@@ -684,7 +684,7 @@ describe('ManageDrawingComponent', () => {
 
     const instance = {
       saveEditData: () => Promise.resolve({}),
-      hasEditData: () => { return false },
+      hasEditData: () => false,
       totalCount: () => dataSource.items.length,
       getCellElement: () => dxElement,
       focus: () => null,

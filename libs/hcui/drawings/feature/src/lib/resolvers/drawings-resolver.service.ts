@@ -1,18 +1,25 @@
 import { Injectable } from '@angular/core';
 import { Resolve, ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { of, throwError, merge, zip, combineLatest } from 'rxjs';
-import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/drawings';
+import { of, throwError, merge, zip, combineLatest, race } from 'rxjs';
+import { DrawingsFacade, DrawingsActionTypes } from '@hcworkspace/hcui/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, switchMapTo, filter, switchMap, take, map } from 'rxjs/operators';
+import { StateService } from '../application-services/state.service';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class DrawingsResolverService implements Resolve<boolean> {
 
-  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router) { }
+  constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router, private stateService: StateService) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
 
-    this.drawingsFacade.loadAll();
+    this.stateService.selectedEstimateId$.pipe(
+      take(1)
+    )
+    .subscribe(estimateId => this.drawingsFacade.loadAll(estimateId));
+    
     this.drawingsFacade.loadAllScales();
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
@@ -43,8 +50,6 @@ export class DrawingsResolverService implements Resolve<boolean> {
       switchMap((drawingsError, scaleError) => throwError(drawingsError ? drawingsError : scaleError))
     );
 
-    // Using merge over race due to an issue with race typings not allowing pipeable operators when 
-    // one of the observable<T> is observable never.
     return merge(success$, error$).pipe(take(1));
   }
 }

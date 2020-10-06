@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { InstructionsService } from './instructions.service';
-import { DrawingsFacade } from '@hcworkspace/drawings';
 import { of } from 'rxjs';
-import { TakeoffFacade } from '../+state/takeoff.facade';
+import { TakeoffFacade } from '../../../../hcui/takeoff/data-access/src/lib/+state/takeoff.facade';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('InstructionsService', () => {
   let takeoffFacadeStub: TakeoffFacade;
@@ -40,19 +40,19 @@ describe('InstructionsService', () => {
   });
 
   it('should be created', () => {
-    const service: InstructionsService = TestBed.get(InstructionsService);
+    const service: InstructionsService = TestBed.inject(InstructionsService);
     expect(service).toBeTruthy();
   });
 
   it('should show takeoff instructions when conditions true', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.loaded$ = of(true);
     takeoffFacade.allTakeoff$ = of([]);
 
-    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of({ id: 'a' });
 
-    const service: InstructionsService = TestBed.get(InstructionsService);
+    const service: InstructionsService = TestBed.inject(InstructionsService);
 
     const emits = [];
     service.showTakeoffInstructions$().subscribe(result => {
@@ -63,14 +63,14 @@ describe('InstructionsService', () => {
   });
 
   it('should not show takeoff instructions when conditions false', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.loaded$ = of(false);
     takeoffFacade.allTakeoff$ = of([]);
 
-    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of({ id: 'a' });
 
-    const service: InstructionsService = TestBed.get(InstructionsService);
+    const service: InstructionsService = TestBed.inject(InstructionsService);
 
     const emits = [];
     service.showTakeoffInstructions$().subscribe(result => {
@@ -81,15 +81,15 @@ describe('InstructionsService', () => {
   });
 
   it('should show scale instructions when conditions true', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.isTicksheetCollapsed$ = of(false);
     takeoffFacade.allTakeoff$ = of([]);
 
-    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of(null);
     drawingFacade.isDigitalDrawing$ = of(true);
 
-    const service: InstructionsService = TestBed.get(InstructionsService);
+    const service: InstructionsService = TestBed.inject(InstructionsService);
 
     const emits = [];
     service.showScaleInstructions$(true).subscribe(result => {
@@ -100,15 +100,15 @@ describe('InstructionsService', () => {
   });
 
   it('should not show scale instructions when conditions false', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.isTicksheetCollapsed$ = of(false);
     takeoffFacade.allTakeoff$ = of([]);
 
-    const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.activeDrawingScale$ = of(null);
     drawingFacade.isDigitalDrawing$ = of(false);
 
-    const service: InstructionsService = TestBed.get(InstructionsService);
+    const service: InstructionsService = TestBed.inject(InstructionsService);
 
     const emits = [];
     service.showScaleInstructions$(true).subscribe(result => {

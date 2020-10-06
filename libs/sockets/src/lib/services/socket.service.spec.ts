@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SocketService } from './socket.service';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 

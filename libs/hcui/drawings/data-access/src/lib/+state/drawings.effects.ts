@@ -2,10 +2,8 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { DrawingsService } from '../../../../hcui/drawings/data-access/src/lib/services/drawings.service';
 import { concatMap, skip, catchError, mergeMap, mapTo, map, take } from 'rxjs/operators';
 import { of } from 'rxjs';
-import { ToastService } from '@hcworkspace/utils-common';
 import {
   LoadDrawings,
   DrawingsLoaded,
@@ -30,11 +28,14 @@ import {
   EditDrawingRotationError,
   SaveCalibratedDrawingScaleError
 } from './drawings.actions';
-import { ScalesService } from '../../../../hcui/drawings/data-access/src/lib/services/scales.service';
-import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
+import { DrawingsService } from '../services/drawings.service';
+import { ScalesService } from '../services/scales.service';
+import { ToastService } from '@hcworkspace/utils-common';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class DrawingsEffects {
   constructor(
     private dataPersistence: DataPersistence<DrawingsState>,
@@ -42,31 +43,28 @@ export class DrawingsEffects {
     private actions$: Actions,
     private toastService: ToastService,
     private scalesService: ScalesService,
-    private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
 
   @Effect()
   loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
     run: (action: LoadDrawings, state: DrawingsState) => {
-      return this.stateService.selectedEstimateId$.pipe(
-        take(1),
-        concatMap(estimateId => this.drawingService.getDrawingsForEstimate(estimateId).pipe(map(data => {
+      return this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(map(data => {
           data = data.map(d => {
             d.isDigitalDrawing = true;
             return d;
           });
 
           data.push(<any>{
-            id: estimateId,
-            estimateId,
+            id: action.estimateId,
+            estimateId: action.estimateId,
             name: this.translocoService.translate('ticksheet.noDrawing'),
             imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
             isDigitalDrawing: false,
             order: 1000000 });
 
           return new DrawingsLoaded(data);
-        })))
+        })
       );
     },
     onError: (action: LoadDrawings, error) => {
@@ -75,11 +73,12 @@ export class DrawingsEffects {
     }
   });
 
+
   @Effect()
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
-      return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId)
-        .pipe(mergeMap(() => [new LoadDrawings(), new ConvertDrawingSuccess(action.convertId)]))
+      return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
+        .pipe(mergeMap(() => [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]))
     },
     onError: (action: ConvertDrawing, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
@@ -93,7 +92,7 @@ export class DrawingsEffects {
     concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-      return of(new LoadDrawings());
+      return of(new LoadDrawings(null));
     })
   );
 

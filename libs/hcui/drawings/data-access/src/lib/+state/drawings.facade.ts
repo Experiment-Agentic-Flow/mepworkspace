@@ -1,25 +1,30 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
-import { LoadDrawings, ConvertDrawing, SelectDrawing, ClearSelectedDrawing, EditDrawingName, LoadDrawingScales, SelectDrawingScale, SetCalibratedDrawingScale, EditDrawingScale, DeleteDrawing, EditDrawingOrder, SaveCalibratedDrawingScale, EditDrawingRotation } from './drawings.actions';
-import { switchMap, map, takeWhile } from 'rxjs/operators';
+import {
+  LoadDrawings,
+  ConvertDrawing,
+  SelectDrawing,
+  ClearSelectedDrawing,
+  EditDrawingName,
+  LoadDrawingScales,
+  SelectDrawingScale,
+  SetCalibratedDrawingScale,
+  EditDrawingScale,
+  DeleteDrawing,
+  EditDrawingOrder,
+  SaveCalibratedDrawingScale,
+  EditDrawingRotation
+} from './drawings.actions';
+import { switchMap, map } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
-import { StateService } from '../../../../hcui/drawings/feature/src/lib/application-services/state.service';
 
-@Injectable()
-export class DrawingsFacade implements OnDestroy {
+@Injectable({
+  providedIn: 'root'
+})
+export class DrawingsFacade {
 
-  selectedEstimateId = null;
-  alive = true;
-
-  constructor(private store: Store<any>, private stateService: StateService) {
-    this.stateService.selectedEstimateId$
-      .pipe(
-        takeWhile(() => this.alive)
-      )
-      .subscribe(estimateId => {
-        this.selectedEstimateId = estimateId;
-      });
+  constructor(private store: Store<any>) {
   }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -42,42 +47,43 @@ export class DrawingsFacade implements OnDestroy {
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
-  allDrawings$ = this.stateService.selectedEstimateId$.pipe(
-    switchMap(estimateId => this.store.select(drawingsQuery.getAllDrawings).pipe(
-      map(drawings => {
-        // Local state may contain drawings for a previously selected estimate and won't be replaced until
-        // drawings for the current estimate are returned from the server.
-        // Filtering to the current estimate so we never see drawings for that previously selected estimate.
-        // TODO look into better ways to clear state after cascading actions that may affect a different stores state
-        return drawings.filter(drawing => drawing.estimateId === estimateId);
-      })
-    ))
+  allDrawings$ = this.store.select(drawingsQuery.getActiveEstimateId).pipe(
+    switchMap(estimateId =>
+      this.store.select(drawingsQuery.getAllDrawings).pipe(
+        map(drawings => {
+          // Local state may contain drawings for a previously selected estimate and won't be replaced until
+          // drawings for the current estimate are returned from the server.
+          // Filtering to the current estimate so we never see drawings for that previously selected estimate.
+          // TODO look into better ways to clear state after cascading actions that may affect a different stores state
+          return drawings.filter(drawing => drawing.estimateId === estimateId);
+        })
+      )
+    )
   );
 
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
-  convertingDrawings$ = this.stateService.selectedEstimateId$.pipe(
-    switchMap(estimateId => this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-      map(conversions => {
-        if (conversions)
-          return conversions.filter(drawing => drawing.estimateId === estimateId);
-        else
-          return [];
-      })
-    ))
+  convertingDrawings$ = this.store.select(drawingsQuery.getActiveEstimateId).pipe(
+    switchMap(estimateId =>
+      this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+        map(conversions => {
+          if (conversions) return conversions.filter(drawing => drawing.estimateId === estimateId);
+          else return [];
+        })
+      )
+    )
   );
 
-
-  loadAll() {
-    this.store.dispatch(new LoadDrawings());
+  loadAll(estimateId) {
+    this.store.dispatch(new LoadDrawings(estimateId));
   }
 
   loadAllScales() {
     this.store.dispatch(new LoadDrawingScales());
   }
 
-  convertDrawing(convertId: string, filename: string) {
-    this.store.dispatch(new ConvertDrawing(convertId, filename, this.selectedEstimateId))
+  convertDrawing(convertId: string, filename: string, estimateId, userId: string) {
+    this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId, userId));
   }
 
   selectDrawing(drawingId: string) {
@@ -119,9 +125,4 @@ export class DrawingsFacade implements OnDestroy {
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
-
-  ngOnDestroy(): void {
-    this.alive = false;
-  }
 }
-

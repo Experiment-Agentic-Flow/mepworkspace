@@ -42,7 +42,9 @@ export enum DrawingsActionTypes {
   LoadUnitsOfMeasurement = '[Drawing UoM] Load UoM',
   UnitsOfMeasurementLoaded = '[Drawing UoM] UoM Loaded',
   UnitsOfMeasurementLoadError = '[Drawing UoM] UoM Load Error',
-  SelectUnitOfMeasurement = '[Drawing UoM] Select UoM'
+  SelectUnitOfMeasurement = '[Drawing UoM] Select UoM',
+
+  ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -52,11 +54,12 @@ export class EffectsInit implements Action {
 
 export class LoadDrawings implements Action {
   readonly type = DrawingsActionTypes.LoadDrawings;
+  constructor(public estimateId: string) {}
 }
 
 export class ConvertDrawing implements Action {
   readonly type = DrawingsActionTypes.ConvertDrawing;
-  constructor(public convertId: string, public filename: string, public estimateId: string) {}
+  constructor(public convertId: string, public filename: string, public estimateId: string, public userId: string) {}
 }
 
 export class ConvertDrawingError implements Action {

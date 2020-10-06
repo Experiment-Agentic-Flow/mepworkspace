@@ -1,26 +1,24 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { DrawingsConfig } from '../config/drawings.config';
-import { switchMap, switchMapTo, take, concatMap, filter, tap, concatMapTo } from 'rxjs/operators';
-import { Observable, interval, of, throwError, empty } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
+import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
+import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
-import { AuthFacade } from '@hcworkspace/persist';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class DrawingsService {
 
   constructor(
-    private drawingsConfig: DrawingsConfig,
-    private httpClient: HttpClient,
-    private store: Store<any>,
-    private auth: AuthFacade) { }
+    private drawingsConfig: DrawingsDataAccessConfig,
+    private httpClient: HttpClient) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 
-  convertDrawing(convertId: string, fileName: string, estimateId: string) {
+  convertDrawing(convertId: string, fileName: string, estimateId: string, userId: string) {
 
     fileName = fileName.replace(/\.pdf$/i, '');
 
@@ -38,7 +36,7 @@ export class DrawingsService {
     const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
 
     return createDocument$.pipe(
-      switchMapTo(this.auth.userId$),
+      switchMapTo(userId),
       switchMap(beginConvert),
       switchMapTo(interval(2000).pipe(
         concatMapTo(query$),

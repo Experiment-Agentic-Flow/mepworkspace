@@ -19,7 +19,6 @@
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
-      "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
       "@hcworkspace/persist": ["libs/persist/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],

@@ -1,7 +1,7 @@
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
@@ -183,7 +183,6 @@ describe('DetachedTicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: DrawingsConfig, useValue: {} },
         { provide: InstructionsService, useFactory: () => instructionsServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }

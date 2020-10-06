@@ -2,9 +2,10 @@ import { Observable } from "rxjs";
 import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
-
 export abstract class StateService {
-    abstract featureFlags$: Observable<any>
+    abstract userId$: Observable<string>;
+    abstract featureFlags$: Observable<any>;
+    abstract featureScheduleItems$: Observable<boolean>;
     abstract accessToken$: Observable<string>;
     abstract selectedEstimateLoaded$: Observable<boolean>;
     abstract selectedEstimateId$: Observable<string>;
@@ -14,8 +15,10 @@ export abstract class StateService {
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
     abstract clearSession();
+    abstract clearToken();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
     abstract saveEstimate(estimate);
     abstract loadEstimate(id: string);
     abstract selectPhysicalDrawing(drawingId: string);
+    
 }

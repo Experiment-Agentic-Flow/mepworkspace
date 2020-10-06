@@ -2,7 +2,7 @@ import { AsyncValidator, AbstractControl, NG_ASYNC_VALIDATORS } from "@angular/f
 import { Directive, forwardRef, Input } from "@angular/core";
 import { of } from "rxjs";
 import { catchError, map, take,  } from "rxjs/operators";
-import { DrawingsFacade } from "../../+state/drawings.facade";
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 
 @Directive({
 // tslint:disable-next-line: directive-selector

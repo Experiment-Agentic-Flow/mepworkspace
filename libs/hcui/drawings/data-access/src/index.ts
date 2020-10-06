@@ -6,6 +6,6 @@ export * from './lib/models/drawing-model';
 export * from './lib/models/scale-model';
 export * from './lib/models/uom-model';
 
-export * from './lib/config/drawings.config';
+export * from './lib/config/drawings-data-access.config';
 export * from './lib/+state/drawings.facade';
 export * from './lib/+state/drawings.actions';

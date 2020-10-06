@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { DrawingsFacade } from '../../+state/drawings.facade';
-
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 @Component({
   selector: 'mep-drawing-rotation',
   templateUrl: './drawing-rotation.component.html',

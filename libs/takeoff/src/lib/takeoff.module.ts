@@ -18,17 +18,13 @@ import {
 } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { DrawingsModule } from '@hcworkspace/drawings';
 import { Route, RouterModule } from '@angular/router';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { LuckinsModule } from '@hcworkspace/luckinsmodule';
-import { ContentDataModule } from '@hcworkspace/content-data';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TakeoffTicksheetComponent } from './components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from './components/ticksheet-totals/ticksheet-totals.component';
@@ -36,11 +32,16 @@ import { JobItemComponent } from './components/job-item/job-item.component';
 import { NewSizeComponent } from './components/new-size/new-size.component';
 import { TakeoffInstructComponent } from './components/takeoff-instruct/takeoff-instruct.component';
 import { AddTakeoffComponent } from './components/add-takeoff/add-takeoff.component';
+import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
+
+import { LuckinsModule } from '@hcworkspace/luckinsmodule';
+import { ContentDataModule } from '@hcworkspace/content-data';
 import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
-import { ContentSearchDialogComponent } from './components/content-search-dialog/content-search-dialog.component';
 import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/shared/content-providers/building-data/feature';
+import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
 
@@ -64,7 +65,7 @@ export const ticksheetRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UtilsCommonModule,
-    DrawingsModule,
+    HcuiDrawingsFeatureModule,
     CanvasModule,
     DxListModule,
     DxFormModule,

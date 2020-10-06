@@ -1,5 +1,4 @@
 import { PersistConfigService } from '@hcworkspace/persist';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockComponent } from 'ng-mocks';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffComponent } from './takeoff.component';
@@ -19,21 +18,14 @@ import {
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import {
-  DrawingScaleComponent,
-  DrawingsFacade,
-  DrawingListComponent,
-  FileUploadComponent
-} from '@hcworkspace/drawings';
-import { DrawingSelectComponent } from '@hcworkspace/drawings';
+
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Routes, Router } from '@angular/router';
 import { HotkeysService } from 'angular2-hotkeys';
 import { Component, Directive, Input, forwardRef } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DrawingRotationComponent } from '@hcworkspace/drawings';
-import { DrawingListItemComponent } from '@hcworkspace/drawings';
+
 import { LogsFacade } from '@hcworkspace/logger';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -60,6 +52,10 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListComponent, DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent, 
+  DrawingSelectComponent, FileUploadComponent } from '@hcworkspace/hcui/drawings/feature';;
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 @Component({ template: '' })
 class FakeComponent {}

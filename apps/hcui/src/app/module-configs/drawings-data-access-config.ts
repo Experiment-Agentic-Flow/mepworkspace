@@ -1,7 +1,7 @@
-import { DrawingsConfig } from "@hcworkspace/drawings";
+import { DrawingsDataAccessConfig } from "@hcworkspace/hcui/drawings/data-access";
 import { environment } from "../../environments/environment";
 
-export const drawingsConfig: DrawingsConfig = {
+export const drawingsConfig: DrawingsDataAccessConfig = {
   production: environment.production,
   drawingsURI: environment.drawingsURI,
   drawingsConvertURI: environment.drawingConvertURI,
