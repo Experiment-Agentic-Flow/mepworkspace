@@ -238,17 +238,20 @@ export class SystemManagerShellComponent implements OnInit {
 
   /**
    * Splits a given string into a name and index pair (ex: "String 3" => ["String", 3])
-   * @param str String to be split into name and index
+   * @param name String to be split into name and index
    * @param separator Separator to be considered when splitting the string (default = " ")
    * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
    */
-  private getStringNameIndex(str: string, separator: string = ' '): [string, number] {
-    const splitString = str.split(separator);
+  private getNameIndex(name: string, separator: string = ' '): [string, number] {
+    const splitString = name.split(separator);
     const indexSlot = +splitString[splitString.length - 1];
-    const invalidIndexSlot = isNaN(indexSlot);
-    const indexLength = invalidIndexSlot ? 0 : indexSlot.toString().length;
 
-    return invalidIndexSlot ? [str, -1] : [str.substring(0, str.length - indexLength - 1), indexSlot];
+    if (isNaN(indexSlot)) {
+      return [name, -1]; // no index
+    }
+
+    const indexLength = indexSlot.toString().length;
+    return [name.substring(0, name.length - indexLength - 1), indexSlot];
   }
 
   /**
@@ -259,27 +262,27 @@ export class SystemManagerShellComponent implements OnInit {
     if (!this.systemNameCodeList) return;
 
     // verify if value already exists, if not leave it unchanged
-    const alreadyPresent = this.systemNameCodeList.find(systemNameCode => {
+    const exists = this.systemNameCodeList.find(systemNameCode => {
       return systemNameCode.name === listProperty.name;
     });
-    if (!alreadyPresent) return;
+    if (!exists) return;
 
-    // else, ensure that systemNameCodeListAux is sorted in ascending order by name property
-    const systemNameCodeListAux = this.systemNameCodeList;
-    if (this.sortListsCriteria !== SortingCriteria.Ascending || this.sortListsProperty !== 'name') {
-      systemNameCodeListAux.sort(function(first: ListProperty, second: ListProperty): number {
+    // else, ensure that the cloned systemNameCodeList is sorted in ascending order by name property
+    const systemNameCodeListClone = this.systemNameCodeList; //TODO:
+    const expectedSort = this.sortListsCriteria === SortingCriteria.Ascending && this.sortListsProperty === 'name';
+    if (!expectedSort) {
+      systemNameCodeListClone.sort(function(first: ListProperty, second: ListProperty): number {
         return first.name.toLowerCase() < second.name.toLowerCase() ? -1 : 1;
       });
     }
 
     // and, start with targetIndex from -1 finding smallest available one
-    const targetNameIndex = this.getStringNameIndex(listProperty.name);
-    const targetNameToLowerCase = targetNameIndex[0].toLowerCase();
-    for (const systemNameCode of systemNameCodeListAux) {
-      const currentNameIndex = this.getStringNameIndex(systemNameCode.name);
+    const targetNameIndex = this.getNameIndex(listProperty.name);
+    const targetNameToLowerCase = targetNameIndex[0].toLowerCase(); //TODO:
+    for (const systemNameCode of systemNameCodeListClone) {
+      const currentNameIndex = this.getNameIndex(systemNameCode.name);
 
-      const targetBiggerThanCurrent = targetNameToLowerCase > currentNameIndex[0].toLowerCase();
-      if (targetBiggerThanCurrent) {
+      if (targetNameToLowerCase > currentNameIndex[0].toLowerCase()) {
         continue;
       } else if (targetNameIndex[0] === currentNameIndex[0]) {
         if (targetNameIndex[1] === currentNameIndex[1]) {
