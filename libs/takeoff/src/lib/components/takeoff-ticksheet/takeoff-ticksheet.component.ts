@@ -356,9 +356,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
     .pipe(
-      map((allDrawings) => {
-      return allDrawings.some(drawing => drawing.isDigitalDrawing);
-    }));
+      map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
+    );
+
 
   }
 
