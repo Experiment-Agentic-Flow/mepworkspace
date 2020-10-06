@@ -7,7 +7,6 @@ import { LuckinsSearchResultsViewModel } from '../models/luckins-search-view.mod
 import { LuckinsDataAccessConfig } from '../config/luckins-data-access.config';
 import { LuckinsItemPriceViewModel } from '../models/luckins-item-price-view.model';
 import { TSIUniqueIdentifierPair } from '../models/luckins-identifier-pair.model';
-import { LuckinsIdentifierType } from '../models/luckins-identifier-type.enum';
 
 @Injectable({
   providedIn: 'root'
