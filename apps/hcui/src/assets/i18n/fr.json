@@ -474,6 +474,7 @@
       "netPrice": "Prix net",
       "sizeRequired": "Veuillez entrer une dimension",
       "pricePer": "Prix par",
+      "pricePerUnit": "Unité Main d'œuvre / Prix",
       "hrs": "hrs",
       "draw": "Dessiner",
       "count":"Nombre",
