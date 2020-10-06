@@ -8,7 +8,8 @@ import {
   DxiColumnTestDoubleComponent,
   DxoPagingTestDoubleComponent,
   DxoPagerTestDoubleComponent,
-  DxoSortingTestDoubleComponent
+  DxoSortingTestDoubleComponent,
+  DxoHeaderFilterTestDoubleComponent
 } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
@@ -294,26 +295,102 @@ describe('ResultsGridComponent', () => {
       component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
 
       expect(component.componentBusy.emit).toHaveBeenCalledTimes(2);
-    })
+    });
   });
 
   describe('Sorting', () => {
     it('should enable the sorting opiton', () => {
       component.paginationMode = 'client';
-      
+
       fixture.detectChanges();
 
-      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      const sorting = fixture.debugElement
+        .query(By.directive(DxoSortingTestDoubleComponent))
+        .injector.get(DxoSortingTestDoubleComponent);
       expect(sorting.mode).toEqual('single');
     });
 
     it('should disable the sorting opiton', () => {
       component.paginationMode = 'server';
-      
+
       fixture.detectChanges();
 
-      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      const sorting = fixture.debugElement
+        .query(By.directive(DxoSortingTestDoubleComponent))
+        .injector.get(DxoSortingTestDoubleComponent);
       expect(sorting.mode).toEqual('none');
+    });
+  });
+
+  describe('Filtering', () => {
+    it('should configure the grid columns filter to display filter option', () => {
+      component.enableColumnFilter = true;
+      component.searchResults = [{ id: 1 }];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeTruthy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+      expect(component.enableColumnFilter).toBeTruthy();
+    });
+
+    it('should not enable the header filter option if content search "enableColumnFilter" is false', () => {
+      component.enableColumnFilter = false;
+      component.searchResults = [{ id: 1 }];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeFalsy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+    });
+
+    it('should not enable the header filter option if search results are empty', () => {
+      component.enableColumnFilter = true;
+      component.searchResults = [];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeFalsy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
     });
   });
 });

@@ -66,7 +66,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'materialName',
-            caption: 'buildingDataProvider.material'
+            caption: 'buildingDataProvider.material',
+            allowFiltering: true
           }
         ])
       );
@@ -79,7 +80,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'installType',
-            caption: 'buildingDataProvider.installMethod'
+            caption: 'buildingDataProvider.installMethod',
+            allowFiltering: true
           }
         ])
       );
@@ -92,7 +94,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'productLine',
-            caption: 'buildingDataProvider.productLine'
+            caption: 'buildingDataProvider.productLine',
+            allowFiltering: true
           }
         ])
       );
@@ -105,7 +108,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'product',
-            caption: 'buildingDataProvider.itemType'
+            caption: 'buildingDataProvider.itemType',
+            allowFiltering: true
           }
         ])
       );
@@ -118,7 +122,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'manufacturerName',
-            caption: 'buildingDataProvider.manufacturer'
+            caption: 'buildingDataProvider.manufacturer',
+            allowFiltering: true
           }
         ])
       );
