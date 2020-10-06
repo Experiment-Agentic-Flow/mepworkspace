@@ -146,20 +146,26 @@ export class TopazSearchService {
             if (attributeSet.data.typeName === TOPAZ_STRINGS.LABOR_ACCUBID) {
               mappedData.trimbleLabor = attributeSet.data.accubidLabor;
               mappedData.laborUnit = attributeSet.data.uom;
-
             }
             
             if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
               mappedData.usPrice = attributeSet.data.usaColumn3Price;
               mappedData.canPrice = attributeSet.data.canColumn3Price;
-              mappedData.priceUnit = attributeSet.data.unitOfMeasure;
+              mappedData.pricePerUnit = attributeSet.data.unitOfMeasurequantity;
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
-              mappedData.priceLabor = attributeSet.data.unitOfMeasurequantity;
             }
           }
 
         });
+      }
+    }
+
+    // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on ACCUBID uom
+    if(mappedData && !mappedData.pricePerUnit && !!mappedData.laborUnit) {
+      const uoms = { E: "1", C: "100", M: "1000" };
+      if ( mappedData.laborUnit in uoms ) {
+        mappedData.pricePerUnit = uoms[mappedData.laborUnit];
       }
     }
 
