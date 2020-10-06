@@ -834,7 +834,7 @@
     "finish": "Finition",
     "manufacturer": "Fabricant",
     "price": "Prix (CHF)",
-    "pricePer": "Prix Par"
+    "pricePer": "Unité Main d'œuvre / Prix"
   },
   "topazProvider": {
     "catalogueNumber": "Référence catalogue",
