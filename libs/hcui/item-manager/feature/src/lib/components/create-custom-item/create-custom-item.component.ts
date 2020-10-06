@@ -24,6 +24,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() canOpenModal: boolean;
 
   isChanged = false;
+  isFormSubmitted = false;
   quantityIs: Array<string> = ['Count based', 'Length based'];
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
@@ -35,6 +36,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
 
   onFormSubmit($event) {
+    this.isFormSubmitted = true;
     //Todo: Implement the Create functionality here
   }
 
@@ -83,11 +85,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.isFormSubmitted = false;
     this.customItemForm.reset();
     this.txtItemDescription.nativeElement.focus();
   }
 
   clearDescription($event) {
+    this.isFormSubmitted = false;
     this.txtItemDescription.nativeElement.value = "";
     this.createCustomItemViewModel.description = "";
   }
@@ -122,7 +126,15 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
+    if($event.target.id === "txtItemDescription") {
+      this.isFormSubmitted = false;
+    }
+
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+  }
+
+  public get description() {
+    return this.customItemForm.get('description') || null;
   }
 }
 

@@ -18,11 +18,16 @@
         <div class="form-group">
           <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
           <div id="descriptionContainer">
-            <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" 
+            <input #txtItemDescription id="txtItemDescription" class="form-control t-input" name="description" 
               formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100"
-              title="{{createCustomItemViewModel.description}}"/>
+              title="{{createCustomItemViewModel.description}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
             <div id="descriptionClear" class="clearIcon" (click)="clearDescription($event)" [ngClass]="{'hidden': !getClearIsVisible()}">
               <i class="ticons ticons-content_close"></i>
+            </div>
+          </div>
+          <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted)">
+            <div *ngIf="description.errors.required">
+              {{t('itemNameRequired')}}
             </div>
           </div>
         </div>
@@ -37,7 +42,7 @@
 
           <div class="form-group col-md-6">
             <label for="txtLabor">{{ t('laborLabel') }}</label>
-            <input id="txtLabor" class="form-control" name="description" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
+            <input id="txtLabor" class="form-control" name="labor" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
           </div>
         </div>
         <div class="row">
