@@ -23,6 +23,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showColumnHeaders;
   @Input() remoteOperations;
   @Output() onSelectionChanged = new EventEmitter<any>();
+  @Output() onContentReady = new EventEmitter<any>();
 
   instance = {
     on() { },
