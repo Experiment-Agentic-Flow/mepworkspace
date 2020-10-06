@@ -280,6 +280,9 @@
     },
     "shared-content-providers-building-data-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-closeout-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }
