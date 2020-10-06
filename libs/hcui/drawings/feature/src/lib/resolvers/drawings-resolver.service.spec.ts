@@ -4,7 +4,7 @@ import { DrawingsResolverService } from './drawings-resolver.service';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { hot, cold, getTestScheduler } from 'jasmine-marbles';
-import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/drawings';
+import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError, DrawingScalesLoaded } from '@hcworkspace/hcui/drawings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('DrawingsResolverService', () => {

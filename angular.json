@@ -405,24 +405,6 @@
       "projectType": "library",
       "prefix": "mep",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/takeoff/tsconfig.lib.json",
-            "project": "libs/takeoff/ng-package.json"
-          },
-          "configurations": {
-            "dev": {
-              "project": "libs/takeoff/ng-package.dev.json"
-            },
-            "stg": {
-              "project": "libs/takeoff/ng-package.stg.json"
-            },
-            "prod": {
-              "project": "libs/takeoff/ng-package.prod.json"
-            }
-          }
-        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {

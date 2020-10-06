@@ -6,7 +6,7 @@ import { CommonModule } from '@angular/common';
 import { By } from '@angular/platform-browser';
 import { DrawingListModel } from './drawing-list.model';
 import * as dialog from 'devextreme/ui/dialog';
-import { DrawingsFacade } from '../../+state/drawings.facade';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { DevextremeTestDoublesModule, DxListTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { StateService } from '../../application-services/state.service';
 import { of, ReplaySubject } from 'rxjs';
@@ -193,10 +193,10 @@ describe('DrawingListComponent', () => {
 
     describe('delete drawing', () => {
         it('should display an info dialog informing the user when the drawing can\'t be deleted.', fakeAsync(() => {
-            const translocoService: TranslocoService = TestBed.get(TranslocoService);
+            const translocoService: TranslocoService = TestBed.inject(TranslocoService);
             const translocoSpy = spyOn(translocoService, 'translate');
 
-            const stateService: StateService = TestBed.get(StateService);
+            const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
             const alertSpy = spyOn(dialog, "alert");
@@ -212,7 +212,7 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should NOT display confirmation if the drawing can\'t be deleted.', fakeAsync(() => {
-            const stateService: StateService = TestBed.get(StateService);
+            const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(false);
 
             spyOn(dialog, "alert").and.returnValue(<any>Promise.resolve());
@@ -225,7 +225,7 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should NOT display an info dialog informing the user when the drawing can be deleted.', fakeAsync(() => {
-            const stateService: StateService = TestBed.get(StateService);
+            const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
 
             const alertSpy = spyOn(dialog, "alert");
@@ -248,11 +248,11 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should call deleteDrawing with the correct id in the facade on confirmation that a drawing should be deleted', fakeAsync(() => {
-            const stateService: StateService = TestBed.get(StateService);
+            const stateService: StateService = TestBed.inject(StateService);
             stateService.canDeleteDrawing = () => of(true);
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
-            const drawingsFacade = TestBed.get(DrawingsFacade);
+            const drawingsFacade = TestBed.inject(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingsFacade, 'deleteDrawing');
             subject.deleteDrawing(<any>{ id: "drawing.id", name: "drawing.name" });
@@ -266,7 +266,7 @@ describe('DrawingListComponent', () => {
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
 
             spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
-            const drawingFacadeStub = TestBed.get(DrawingsFacade);
+            const drawingFacadeStub = TestBed.inject(DrawingsFacade);
 
             const deleteDrawingSpy = spyOn(drawingFacadeStub, 'deleteDrawing');
             subject.deleteDrawing(drawingModel);
@@ -277,7 +277,7 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should display a busy indicator while determining if the drawing can be deleted.', async (done) => {
-            const stateService: StateService = TestBed.get(StateService);
+            const stateService: StateService = TestBed.inject(StateService);
             const canDeleteSource$ = new ReplaySubject<boolean>(1);
             stateService.canDeleteDrawing = () => canDeleteSource$;
             // spyOn(dialog, "alert").and.callFake(()=> {});
@@ -410,7 +410,7 @@ describe('DrawingListComponent', () => {
 
         describe('Drawing Re-ordering', () => {
             it('move between - should update the drawing order value to be less than the drawing below it and greater than the drawing above it', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
                 subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 1.0 },
@@ -434,7 +434,7 @@ describe('DrawingListComponent', () => {
             });
 
             it('move between - should ignore converting drawings when determing a new order', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
                 subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 1.0 },
@@ -458,7 +458,7 @@ describe('DrawingListComponent', () => {
             })
 
             it('move between when filtered - should update the drawing order value to be less than the drawing below it and greater than the drawing above it overall', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
                 subject.drawings = <any>[
                     { id: 'drawing-a-page-1', order: 0.0 },
@@ -483,7 +483,7 @@ describe('DrawingListComponent', () => {
             })
 
             it('move top - should update the drawing order value less than the drawing with the lowest order value overall', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
                 subject.drawings = <any>[
@@ -508,7 +508,7 @@ describe('DrawingListComponent', () => {
             })
 
             it('move top when filtered - should update the drawing order value to be less than the second drawing in the filtered list but higher than the drawing above it overall', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
                 subject.drawings = <any>[
@@ -534,7 +534,7 @@ describe('DrawingListComponent', () => {
             })
 
             it('move bottom - should update the drawing order value to be greater than the last drawing', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
                 subject.drawings = <any>[
@@ -557,7 +557,7 @@ describe('DrawingListComponent', () => {
             })
 
             it('move bottom when filtered - should update the drawing order value to be greater than the drawing above it in the filtered list but lower than the drawing below it overall', () => {
-                const drawingFacadeStub = TestBed.get(DrawingsFacade);
+                const drawingFacadeStub = TestBed.inject(DrawingsFacade);
                 const reOrderSpy = spyOn(drawingFacadeStub, 'editDrawingOrder');
 
                 subject.drawings = <any>[
@@ -640,7 +640,7 @@ describe('DrawingListComponent', () => {
         });
 
         it('should save the drawing name edit', fakeAsync(() => {
-            const facadeStub = TestBed.get(DrawingsFacade)
+            const facadeStub = TestBed.inject(DrawingsFacade)
             const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
             const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
 
@@ -653,7 +653,7 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should NOT save the drawing name edit if there are no changes', () => {
-            const facadeStub = TestBed.get(DrawingsFacade)
+            const facadeStub = TestBed.inject(DrawingsFacade)
             const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
             const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
 
@@ -665,7 +665,7 @@ describe('DrawingListComponent', () => {
         });
 
         it('should NOT call editDrawingName on the facade if there are no changes other than white space', () => {
-            const facadeStub = TestBed.get(DrawingsFacade)
+            const facadeStub = TestBed.inject(DrawingsFacade)
             const editDrawingSpy = spyOn(facadeStub, 'editDrawingName');
             const drawing = <any>{ id: 'drawing-id', name: 'drawing name' };
 

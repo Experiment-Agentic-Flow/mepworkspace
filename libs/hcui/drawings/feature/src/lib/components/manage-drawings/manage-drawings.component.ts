@@ -29,8 +29,8 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
 
   @ViewChild('physicalDrawingsGrid') dataGrid: DxDataGridComponent;
 
-  @Output() onSave = new EventEmitter<PhysicalDrawing[]>();
-  @Output() onClose = new EventEmitter<void>();
+  @Output() saveClicked = new EventEmitter<PhysicalDrawing[]>();
+  @Output() cancelClicked = new EventEmitter<void>();
 
   constructor(private stateService: StateService, private translocoService: TranslocoService) {
     this.selectedEstimateId = new BehaviorSubject('');
@@ -38,13 +38,13 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     this.localPhysicalDrawings$ = new BehaviorSubject(undefined);
     this.stateService.physicalDrawings$.pipe(
       takeWhile(() => this.alive), 
-      map(items => { return _.cloneDeep(items); })
+      map(items => _.cloneDeep(items))
     )
     .subscribe(pd => {
       this.localPhysicalDrawings$.next(pd);
     });
     this.showBusy$ = new BehaviorSubject(true);
-    this.dataSource$ = combineLatest(this.selectedEstimateLoaded$, this.localPhysicalDrawings$).pipe(map(([estimateLoaded, physicalDrawings]) => {
+    this.dataSource$ = combineLatest([this.selectedEstimateLoaded$, this.localPhysicalDrawings$]).pipe(map(([estimateLoaded, physicalDrawings]) => {
       setTimeout(() => {
         this.showBusy$.next(!estimateLoaded);
       });
@@ -65,7 +65,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     const name = e.newData.name === undefined ? e.oldData.name : e.newData.name.trim();
     const code = e.newData.code === undefined ? e.oldData.code : e.newData.code.trim();
 
-    const matched = this.localPhysicalDrawings$.value.filter(d => d.id != e.key
+    const matched = this.localPhysicalDrawings$.value.filter(d => d.id !== e.key
       && d.name === name
       && d.code === code);
 
@@ -128,15 +128,15 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
     // Try to commit the current cell edit before saving
     return this.dataGrid.instance.saveEditData().then(async () => {
       if (!this.dataGrid.instance.hasEditData() && !(await this.anyDeletedDrawingsInUse())) {
-        this.onSave.emit(this.localPhysicalDrawings$.value);
-        this.onClose.emit();
+        this.saveClicked.emit(this.localPhysicalDrawings$.value);
+        this.cancelClicked.emit();
       }
     });
   }
 
   cancel() {
     //this.dataGrid.instance.cancelEditData();
-    this.onClose.emit();
+    this.cancelClicked.emit();
   }
 
   async deleteRow(e: any, event) {
@@ -169,7 +169,7 @@ export class ManageDrawingsComponent implements OnInit, OnDestroy {
   }
 
   async anyDeletedDrawingsInUse(): Promise<boolean> {
-    for (let drawing of this.deletedDrawings) {
+    for (const drawing of this.deletedDrawings) {
       if (await this.checkIfDrawingInUse(drawing, true)) {
         return true;
       }

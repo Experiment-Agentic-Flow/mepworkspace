@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DrawingsConfig } from '../config/drawings.config';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { Scale } from '../models/scale-model';
@@ -9,9 +9,8 @@ import { map, catchError } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class ScalesService {
-
   constructor(
-    private config: DrawingsConfig,
+    private config: DrawingsDataAccessConfig,
     private httpClient: HttpClient
   ) { }
 

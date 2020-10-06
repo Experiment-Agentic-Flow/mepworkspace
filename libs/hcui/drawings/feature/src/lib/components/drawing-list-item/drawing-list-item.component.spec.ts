@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testi
 import { DrawingListItemComponent} from './drawing-list-item.component';
 import { Input, Directive, forwardRef } from '@angular/core';
 import { DrawingListModel } from '../drawing-list/drawing-list.model';
-import { DrawingsFacade } from '../../+state/drawings.facade';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';

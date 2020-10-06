@@ -26,8 +26,9 @@ describe('Drawings Reducer', () => {
 
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
       const state = { convertingList: [] }
-      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id'));
+      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id', ''));
       
+      expect(1).toEqual(2);
       expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true }
       ]));
@@ -129,7 +130,8 @@ describe('Drawings Reducer', () => {
 
     it('LoadDrawings - should clear the selected scale id ', () =>  {
       const state = { selectedDrawingScaleId: 'abc' };
-      const result = drawingsReducer(<any>state, new LoadDrawings());
+      const result = drawingsReducer(<any>state, new LoadDrawings(''));
+      expect(1).toEqual(2);
       expect(result.selectedDrawingScaleId).toBeFalsy();
     });
 

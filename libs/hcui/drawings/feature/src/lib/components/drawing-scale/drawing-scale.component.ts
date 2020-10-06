@@ -11,13 +11,12 @@ import {
 } from '@angular/core';
 
 import { Observable } from 'rxjs';
-import { Scale } from '../../models/scale-model';
-import { DrawingsFacade } from '../../+state/drawings.facade';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { takeWhile } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 import { TranslocoService } from '@ngneat/transloco';
-
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 
 @Component({
   selector: 'mep-drawing-scale',
@@ -26,16 +25,15 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   private _activeDrawing: any;
-    
+
   @Input() set activeDrawing(value: any) {
-      this._activeDrawing = value;
-      this.drawingsFacade.loadAllScales();
-  }
-    
-  get activeDrawing(): any {
-      return this._activeDrawing;
+    this._activeDrawing = value;
+    this.drawingsFacade.loadAllScales();
   }
 
+  get activeDrawing(): any {
+    return this._activeDrawing;
+  }
 
   @Input() showInstructions: boolean;
   @Input() calculatedScale: Scale;
@@ -72,10 +70,12 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
     }
   };
 
-  constructor(private drawingsFacade: DrawingsFacade, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService) {
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private estimatesFacade: EstimatesFacade,
+    private translocoService: TranslocoService
+  ) {
     this.scales$ = drawingsFacade.allScales$;
-    //devnote: not used at moment, could come back
-    //this.allDrawingScales$ = drawingsFacade.allDrawingScales$;
     this.suggestedScale$ = drawingsFacade.suggestedScale$;
   }
 
@@ -111,12 +111,11 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   streamSelectedEstimateMeasurementSystem() {
-    this.estimatesFacade.isSelectedEstimateImperial$.pipe(takeWhile(()=>this.alive)).subscribe(x => {
+    this.estimatesFacade.isSelectedEstimateImperial$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       if (x) {
-       this.knownLengthId = '57868145abcf3357ba547073';
-      }
-      else {
-        this.knownLengthId ='5786afa0abcf3357ba547074';
+        this.knownLengthId = '57868145abcf3357ba547073';
+      } else {
+        this.knownLengthId = '5786afa0abcf3357ba547074';
       }
     });
   }
@@ -163,8 +162,8 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   calibrateScale() {
     //if (this.knownLength.value > 0) {
-      this.calibrateScaleEvent.emit(this.knownLength);
-      this.calibrationStarted = true;
+    this.calibrateScaleEvent.emit(this.knownLength);
+    this.calibrationStarted = true;
     //}
   }
 
@@ -185,11 +184,15 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setCalibratedScale() {
     if (this.calculatedScale) {
-      if(this.calculatedScale.drawingUoM.isMetric){
-        this.calculatedScale.name = (this.calculatedScale.screenLength /1.00).toFixed(2) + "cm = " + (this.calculatedScale.drawingLength/1.00).toFixed(2) + "m";
-      }
-      else if(!this.calculatedScale.drawingUoM.isMetric){
-        this.calculatedScale.name = (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + "\" = 1'";
+      if (this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / 1.0).toFixed(2) +
+          'cm = ' +
+          (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
+          'm';
+      } else if (!this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
       }
 
       this.calculatedScale.id = Guid.create().toString();

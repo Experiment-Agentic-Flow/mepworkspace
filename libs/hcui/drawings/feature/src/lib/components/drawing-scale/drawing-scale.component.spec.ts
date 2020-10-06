@@ -2,10 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingScaleComponent } from './drawing-scale.component';
 import { DxDropDownBoxModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { DrawingsFacade } from '../../+state/drawings.facade';
 import { of } from 'rxjs';
-import { DrawingsConfig } from '../../config/drawings.config';
-import { PersistConfigService } from '@hcworkspace/persist';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
@@ -103,8 +102,7 @@ describe('DrawingScaleComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub},
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
-        { provide: DrawingsConfig, useValue: {}},
-        { provide: PersistConfigService, useValue: {} },
+        { provide: DrawingsDataAccessConfig, useValue: {}},
         { provide: LogsFacade, useFactory: () => logsFacade},
         {provide: TranslocoService, useFactory: () => translocoServiceStub}
 
@@ -121,7 +119,7 @@ describe('DrawingScaleComponent', () => {
     spyOn(component.calibrateScaleEvent, 'emit');
     spyOn(component.cancelCalibrateScaleEvent, 'emit');
     spyOn(component.calibrateKnownLengthChangedEvent, 'emit');
-    drawingFacade = TestBed.get(DrawingsFacade);
+    drawingFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingFacade, 'selectDrawingScale');
     spyOn(drawingFacade, 'editDrawingScale');
     spyOn(drawingFacade, 'saveCalibratedDrawingScale');
@@ -267,7 +265,7 @@ describe('DrawingScaleComponent', () => {
   });
 
   it('should translate units of measurement', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
     component.ngOnInit();
@@ -278,7 +276,7 @@ describe('DrawingScaleComponent', () => {
   describe('streamSelectedEstimateMeasurementSystem()', () => {
     it('should set knownLengthId corresponding to "feet" ', () => {
       component.knownLengthId = undefined;
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of(true);
   
       component.streamSelectedEstimateMeasurementSystem();
@@ -289,7 +287,7 @@ describe('DrawingScaleComponent', () => {
 
     it('should set knownLengthId corresponding to "meters" ', () => {
       component.knownLengthId = undefined;
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of(false);
   
       component.streamSelectedEstimateMeasurementSystem();
@@ -300,7 +298,7 @@ describe('DrawingScaleComponent', () => {
 
     it('should NOT set knownLengthId', () => {
       component.knownLengthId = undefined;
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       estimateFacadeStub.isSelectedEstimateImperial$ = of();
   
       component.streamSelectedEstimateMeasurementSystem();
@@ -311,7 +309,7 @@ describe('DrawingScaleComponent', () => {
   });
 
   it('ngOnChanges() should call setCalibratedDrawingScale()', () => {
-    const drawingFacadeStub = TestBed.get(DrawingsFacade);
+    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
     const setSpy = spyOn(drawingFacadeStub, 'setCalibratedDrawingScale');
     const expected = { id: 'abc123' };
     const currentValue = expected;

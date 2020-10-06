@@ -82,8 +82,8 @@
     (onHidden)="showManageDrawings$.next(false)" data-test="manage-drawings-popup">
     <div *dxTemplate="let data of 'content'">
 
-      <mep-manage-drawings *ngIf="showManageDrawings$ | async" (onSave)="savePhysicalDrawings($event)"
-        (onClose)="closePhysicalDrawings()">
+      <mep-manage-drawings *ngIf="showManageDrawings$ | async" (saveClicked)="savePhysicalDrawings($event)"
+        (cancelClicked)="closePhysicalDrawings()">
       </mep-manage-drawings>
     </div>
   </dx-popup>

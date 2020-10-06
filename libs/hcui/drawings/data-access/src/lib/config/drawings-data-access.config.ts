@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 
 @Injectable()
-export class DrawingsConfig {
+export class DrawingsDataAccessConfig {
   production: boolean;
   drawingsURI: string;
   drawingsConvertURI: string;

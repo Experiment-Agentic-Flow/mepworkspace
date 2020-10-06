@@ -1,12 +1,9 @@
-import { DrawingsFacade } from './../../+state/drawings.facade';
-import { DrawingsConfig } from './../../config/drawings.config';
-import { Drawing } from './../../models/drawing-model';
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input } from '@angular/core';
 import { Observable, combineLatest, BehaviorSubject } from 'rxjs';
-import { map, takeWhile, take, tap } from 'rxjs/operators';
-import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/drawings';
+import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { watch } from 'rxjs-watcher';
+import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
+import { FileUploadedEvent, FileUploadErrorEvent } from '../file-upload/file-upload.component';
 
 @Component({
   selector: 'mep-drawing-select',
@@ -34,7 +31,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   @Output() drawingSelectedEvent = new EventEmitter<any>();
 
-  constructor(private config: DrawingsConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
+  constructor(private config: DrawingsDataAccessConfig, private drawingsFacade: DrawingsFacade, private stateService: StateService) {
 
     this.selectedId$ = combineLatest([
       this.drawingsFacade.selectedId$, this.stateService.selectedPhysicalDrawingId$, this.drawingsFacade.allDrawings$, this.stateService.selectedEstimateId$, this.stateService.physicalDrawings$
@@ -51,11 +48,6 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
           }
         }
 
-        //if physical drawing has been selected they may have takeoff on "no drawing"
-        // if (physicalDrawings.length > 0) {
-        //   return physicalDrawings[0].id
-        // }
-
         return estimateId;
       }));
   }
@@ -69,6 +61,8 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
     return this._drawings$;
   }
 
+  private userId: string;
+
   get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   ngOnInit() {
@@ -77,7 +71,13 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return physicalDrawings && physicalDrawings.length > 0;
       }));
 
-    this.physicalDrawings$ = combineLatest([this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawingId$, this.stateService.selectedEstimateId$]).pipe(
+    this.stateService.userId$
+    .pipe(
+      takeWhile(() => this.alive))
+    .subscribe(userId => this.userId = userId);
+
+    this.physicalDrawings$ = combineLatest([
+      this.stateService.physicalDrawings$, this.stateService.selectedPhysicalDrawingId$, this.stateService.selectedEstimateId$]).pipe(
       map(([[...physicalDrawings], selectedPhysicalDrawingId, estimateId]) => {
         if (physicalDrawings && physicalDrawings.length > 0) {
           const noDrawingItemIndex = physicalDrawings.findIndex(item => item.id === estimateId);
@@ -181,7 +181,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   }
 
   fileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
-    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name);
+    this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimate.id, this.userId);
   }
 
   fileUploadError(event: FileUploadErrorEvent) {

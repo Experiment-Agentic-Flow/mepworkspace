@@ -1,10 +1,10 @@
-import { DrawingsFacade } from '@hcworkspace/drawings';
 import { TestBed, inject } from '@angular/core/testing';
 
 import { ScalesService } from './scales.service';
-import { DrawingsConfig } from '../config/drawings.config';
+import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { of } from 'rxjs';
+import { DrawingsFacade } from '../+state/drawings.facade';
 
 describe('ScalesService', () => {
   let httpTestingController: HttpTestingController;
@@ -22,12 +22,12 @@ describe('ScalesService', () => {
     TestBed.configureTestingModule({
       imports:[HttpClientTestingModule],
       providers: [ScalesService,
-        { provide: DrawingsConfig, useValue: {}},
-        { provide: DrawingsConfig, useFactory: () => drawingConfig },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }]
+        { provide: DrawingsDataAccessConfig, useValue: {}},
+        { provide: DrawingsDataAccessConfig, useFactory: () => drawingConfig },
+        { provide: DrawingsDataAccessConfig, useFactory: () => drawingsFacadeStub }]
     });
 
-    httpTestingController = TestBed.get(HttpTestingController);
+    httpTestingController = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
@@ -39,9 +39,9 @@ describe('ScalesService', () => {
   }));
 
   it('should call httpClient get with correct URL.', () => {
-    const service: ScalesService = TestBed.get(ScalesService);
-    const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const service: ScalesService = TestBed.inject(ScalesService);
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawingScales$ =  of();
     drawingConfig.drawingScalesURI = 'https://dev-canvasUtilities';
     const isMetric = false;

@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingRotationComponent } from './drawing-rotation.component';
-import { DrawingsFacade } from '../../+state/drawings.facade';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { of } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -51,7 +51,7 @@ describe('DrawingRotationComponent', () => {
     fixture = TestBed.createComponent(DrawingRotationComponent);
     component = fixture.componentInstance;
     component.activeDrawing = {id:'mockymock', rotation:180};
-    drawingFacade = TestBed.get(DrawingsFacade);
+    drawingFacade = TestBed.inject(DrawingsFacade);
     spyOn(drawingFacade, 'editDrawingRotation');
 
     fixture.detectChanges();
