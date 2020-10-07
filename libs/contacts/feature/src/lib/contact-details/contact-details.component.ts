@@ -140,6 +140,9 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   onSubmit() {
+    if (this.contactForm.invalid) {
+      return;
+    }
     const contact: Contact = {
       id: this.contactForm.controls['id'].value.trim(),
       firstName: this.contactForm.controls['firstName'].value.trim(),
