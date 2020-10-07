@@ -6,8 +6,7 @@ import { EstimatesPage } from "../../../src/libs/estimates/pages/estimates.page"
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from '../../../src/libs/estimates/pages/create-estimate-pop-up.page';
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist, addLuckinsItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
 import { commonTakeoffTestData } from "../../../test-data/luckins-item-data/common-takeoff-test-data";
 
 describe('Verify Estimate Status for UK specific user', () => {
@@ -16,16 +15,14 @@ describe('Verify Estimate Status for UK specific user', () => {
   const estimatesPage = new EstimatesPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const tickSheetPage = new TicksheetPage();
-  const drawingsPage = new DrawingsPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickEstimateLink(estimateName);
     await createNewEstimate(estimateNameWithFinalPricing, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
-    await drawingsPage.clickSelectSystemButton();
-    await addSystemAndNavigateToTakeOff([commonTakeoffTestData.searchData.system]);
-    await addItemsToPicklist([commonTakeoffTestData.searchData.picklistitem], [commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
+    await secondaryNavigationPage.clickTakeoffLink();
+    await addItemsToPicklist([commonTakeoffTestData.searchData.searchKey], [commonTakeoffTestData.searchData.size], [commonTakeoffTestData.searchData.quantity]);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
@@ -56,7 +53,7 @@ describe('Verify Estimate Status for UK specific user', () => {
     expect(await estimatesPage.getEstimateStatusValue(estimateNameWithFinalPricing)).toContain("Draft");
   });
 
-  /* Temporarily commenting this case as we do not have a proper Contract Management environment (against develop) to transfer
+  /* //Temporarily commenting this case as we do not have a proper Contract Management environment (against develop) to transfer
   it('Test 05 Ensure UK user clicking Transfer transfers Estimate to Contract Management', async () => {
     await estimatesPage.clickEstimateStatusOptions(estimateNameWithFinalPricing);
     await estimatesPage.setEstimateStatusOptions("Won");

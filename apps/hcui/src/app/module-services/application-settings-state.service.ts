@@ -13,7 +13,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
   featureAppSettings$: Observable<boolean>;
   showSwissRegion$: Observable<boolean>;
-  isIndustryRequired$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
   license$: Observable<TrimbleLicense>;
 
@@ -26,7 +25,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.featureAppSettings$ = this.licenseFacade.featureAppSettings$;
     this.showSwissRegion$ = this.licenseFacade.showSwissRegion$;
-    this.isIndustryRequired$ = this.licenseFacade.featureIndustrySetting$;
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.license$ = this.licenseFacade.license$;
   }

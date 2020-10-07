@@ -14,7 +14,7 @@ import DataSource from 'devextreme/data/data_source';
 import { AuditTrailRecord, RunIncludes } from '@hcworkspace/data-models/estimate-models';
 import { NgSelectConfig } from '@ng-select/ng-select';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, take } from 'rxjs/operators';
 import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
@@ -108,6 +108,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   showCountLengthColumn$: Observable<boolean>;
   filteredPartsByCatalog: TakeoffPartView[] = null;
   isCatalogListFiltered: Boolean = false;
+  hideSystems: boolean;
 
 
   countTranslation: string;
@@ -140,12 +141,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnInit() {
-    this.takeoffFacade.customSizeCreated$ .pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
-      if ( customSizeCreated != null) {
-          if(this.newRun!=null){
-            this.newTakeoff.sizeId = customSizeCreated.customSize;
-            this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
-          }
+    this.takeoffFacade.customSizeCreated$.pipe(takeWhile(() => this.alive)).subscribe(customSizeCreated => {
+      if (customSizeCreated != null) {
+        if (this.newRun != null) {
+          this.newTakeoff.sizeId = customSizeCreated.customSize;
+          this.takeoffFacade.updateNewRunSize(customSizeCreated.customSize);
+        }
       }
     });
 
@@ -155,6 +156,10 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
       if (customItem) {
         this.setSelectedDraw(customItem.type as 'count' | 'length');
       }
+    });
+
+    this.stateService.hideSystems$.pipe(take(1)).subscribe(result => {
+      this.hideSystems = result;
     });
   }
 
@@ -220,7 +225,7 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.newTakeoff.systemColor = newObject.systemColor;
     this.isCatalogListFiltered = false;
 
-    if (this.newTakeoff.flatId && !this.newTakeoff.itemId) {
+    if ((this.newTakeoff.flatId && !this.newTakeoff.itemId) || (!this.newTakeoff.itemId && this.hideSystems)) {
       this.openSystem = false;
       if (this.addNewTakeoffItemSelect) {
         setTimeout(

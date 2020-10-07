@@ -1,5 +1,6 @@
 import { browser } from 'protractor';
 import { GraphicalTakeoffPage } from '../../../../../page-models/estimates/takeoff/graphical-takeoff.page';
+import * as SearchTopaz from '../../../../resources/estimates/takeoff/searchTopaz/search-topaz.resources.json';
 import { AnnotationHelper } from '../../../common/annotations.helper';
 
 export class GraphicalTakeoffHelper {
@@ -39,6 +40,27 @@ export class GraphicalTakeoffHelper {
     await browser.sleep(3000);
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await this.GraphicalTakeoffPage.ClickDoneButton();
+  }
+
+  public async SearchForManufacturers(scale, takeoffList, itemToSearch) {
+    await this.SelectScaleAndClickStartTakeoff(scale, takeoffList);
+    await this.GraphicalTakeoffPage.ClickSearchAndCreateItemLink();
+    await this.GraphicalTakeoffPage.EnterValueInSearchTrimbleDatabaseTextbox(itemToSearch);
+    await this.GraphicalTakeoffPage.ClickSearchButton();
+    if (itemToSearch === SearchTopaz.TrimbleGeneric) {
+      // needed because its taking roughly 3 minutes to get the results back
+      // and if you have too long a timeout in the BrowserWaitUntilInvisibilityOf it throws error:
+      // Failed: EADDRINUSE connect EADDRINUSE 127.0.0.1:53696
+      // which results in a hung test that never cleans up and keeps the window open
+      await browser.sleep(90000);
+    }
+    await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(90000);
+  }
+
+  public async SearchForManufacturersAndFilter(scale, takeoffList, itemToSearch) {
+    await this.SearchForManufacturers(scale, takeoffList, itemToSearch);
+    await this.GraphicalTakeoffPage.ClickManufacturerFilterIcon();
+    await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(90000);
   }
 
   private async SelectScaleAndClickStartTakeoff(scale, takeoffList) {
