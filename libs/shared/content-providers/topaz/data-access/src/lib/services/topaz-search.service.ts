@@ -144,8 +144,7 @@ export class TopazSearchService {
             if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
               mappedData.usPrice = attributeSet.data.usaColumn3Price;
               mappedData.canPrice = attributeSet.data.canColumn3Price;
-              mappedData.pricePerUnit = attributeSet.data.unitOfMeasurequantity;
-              mappedData.pricePerUnitQty = parseFloat(attributeSet.data.unitOfMeasurequantity);
+              mappedData.pricePerUnit = this.formatPricePerUnit(attributeSet.data.unitOfMeasurequantity);
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
             }
@@ -172,6 +171,12 @@ export class TopazSearchService {
     return mappedData;
   }
 
+  // HON-5341 remove trailing zeros from value like "100.0000"
+  formatPricePerUnit(pricePerUnit: string): string {
+    const converted = parseFloat(pricePerUnit);
+    return Number.isNaN(converted) ? pricePerUnit : converted.toFixed(0);
+  }
+
   private getValueAsTranslatedString(value: any): string {
     if (!value || typeof value === 'string') {
       return value;
@@ -180,4 +185,5 @@ export class TopazSearchService {
       return value.master || value.en || "";
     }
   }
+
 }
