@@ -2,10 +2,10 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
-
     const hideSystemsServiceStub = <any>{
       checkHideSystems() {
         return of(false);
@@ -15,7 +15,8 @@ describe('TakeoffStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
-        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub}
+        { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
+        { provide: LicenseFacade, useValue: {} }
       ]
     });
   });
@@ -35,5 +36,4 @@ describe('TakeoffStateService', () => {
 
     expect(emits[0]).toEqual(true);
   });
-
 });
