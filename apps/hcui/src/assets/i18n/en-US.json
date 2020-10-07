@@ -474,6 +474,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
+      "pricePerUnit": "Price / Labor unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -708,7 +709,7 @@
       "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "pricePerLabel": "Qty / Unit",
+      "pricePerLabel": "Price / Labor unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
@@ -720,14 +721,14 @@
       "sizeThreePlaceholder": "Enter size",
       "materialLabel": "Material",
       "materialPlaceholder": "Enter material",
-      "itemTypeLabel": "Item type",
+      "itemTypeLabel": "Item Type",
       "itemTypePlaceholder": "Enter item type",
       "manufacturerLabel": "Manufacturer",
       "manufacturerPlaceholder": "Enter manufacturer",
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create Item"
+      "submitButtonText": "Create"
     }
   },
   "itemList": {
@@ -833,7 +834,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labor unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",
