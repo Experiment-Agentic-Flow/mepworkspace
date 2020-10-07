@@ -112,12 +112,13 @@ describe('ContactDetailsComponent', () => {
 
       createButton.click();
 
+      expect(component.contactForm.valid).toEqual(true);
       expect(contactsFacadeStub.saveContact).toHaveBeenCalledWith(contact);
     });
 
     ['', ' ', null, undefined].forEach(lastName =>
       ['', '__test__'].forEach(id =>
-        it('should not be able to click create button which calls saveContact on submit a contact when required fields are not filled in', () => {
+        it('should be able to click create button but do not submit a contact when required fields are not filled in', () => {
           spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
           spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
           fixture = TestBed.createComponent(ContactDetailsComponent);
@@ -135,8 +136,10 @@ describe('ContactDetailsComponent', () => {
           spyOn(contactsFacadeStub, 'saveContact');
 
           const submitButton = component.okContactButton.nativeElement;
+          submitButton.click();
 
-          expect(submitButton.disabled).toBeTruthy();
+          expect(component.contactForm.invalid).toEqual(true);
+          expect(contactsFacadeStub.saveContact).not.toHaveBeenCalledWith(contact);
         })
       )
     );
