@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import {
   DxButtonModule,
   DxPopupModule,
@@ -38,7 +37,7 @@ export const estimatesRoutes: Route[] = [
   {
     path: '',
     component: EstimatesComponent,
-    canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
+    canActivate: [MepAuthGuard, AccessGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
