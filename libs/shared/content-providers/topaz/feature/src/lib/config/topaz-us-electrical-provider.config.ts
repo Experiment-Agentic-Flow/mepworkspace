@@ -41,7 +41,8 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
     return <any>[
       {
         dataField: 'usCatalogueNumber',
-        caption: this.translocoService.translate('topazProvider.catalogueNumber')
+        caption: this.translocoService.translate('topazProvider.catalogueNumber'),
+        allowFiltering: true
       },
       {
         dataField: 'longDescription',
@@ -49,29 +50,35 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'size',
-        caption: this.translocoService.translate('topazProvider.size')
+        caption: this.translocoService.translate('topazProvider.size'),
+        allowFiltering: true
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate('topazProvider.itemType')
+        caption: this.translocoService.translate('topazProvider.itemType'),
+        allowFiltering: true
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate('topazProvider.manufacturer')
+        caption: this.translocoService.translate('topazProvider.manufacturer'),
+        allowFiltering: true
       },
       {
-        dataField: 'pricePerUnit',
+        dataField: 'pricePerUnitQty',
         caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        precision: 0
       },
       {
         dataField: 'usPrice',
         caption: this.translocoService.translate('topazProvider.price'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        precision: 2
       },
       {
         dataField: 'trimbleLabor',
-        caption: this.translocoService.translate('topazProvider.laborHours')
+        caption: this.translocoService.translate('topazProvider.laborHours'),
+        precision: 3
       }
     ];
   }
