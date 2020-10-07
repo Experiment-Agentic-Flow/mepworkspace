@@ -793,7 +793,6 @@ describe('TopazSearchService', () => {
                                 typeName: 'MEP.Pricing.TradeService',
                                 usaColumn3Price: 12345.56,
                                 canColumn3Price: 8964.56,
-                                unitOfMeasure: "test unit",
                                 unitPrice: 12345.96,
                                 unitOfMeasurequantity:2
                             }
@@ -805,10 +804,9 @@ describe('TopazSearchService', () => {
                 fittingEntryID: '12344567',
                 usPrice: 12345.56,
                 canPrice: 8964.56,
-                priceUnit: "test unit",
                 netPrice: 12345.56,
                 unitPrice: 12345.96,
-                priceLabor: 2
+                pricePerUnit: 2
             });
         });
 
@@ -844,7 +842,6 @@ describe('TopazSearchService', () => {
                                 typeName: 'MEP.Pricing.TradeService',
                                 usaColumn3Price: 12345.56,
                                 canColumn3Price: 8964.56,
-                                unitOfMeasure: "test unit",
                                 unitPrice: 12345.96,
                                 unitOfMeasurequantity: 6
                             }
@@ -866,11 +863,10 @@ describe('TopazSearchService', () => {
                 laborUnit: "Each",
                 usPrice: 12345.56,
                 canPrice: 8964.56,
-                priceUnit: "test unit",
                 netPrice: 12345.56,
                 unitPrice: 12345.96,
                 product: "Test class",
-                priceLabor: 6
+                pricePerUnit: 6
             });
         });
     });
