@@ -108,3 +108,15 @@
   position: absolute;
   z-index: -1;
 }
+
+.create-new-item {
+  display: flex;
+  align-items: center;
+  & > i {
+    font-size: 22px;
+    padding-right: 2px;
+  }
+  :focus {
+
+  }
+}

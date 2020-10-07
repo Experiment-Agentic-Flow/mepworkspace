@@ -1,5 +1,5 @@
+<mep-create-custom-item [canOpenModal]="itemManagerFacade.createCustomItemModalState$ | async"></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
-
   <dx-data-grid
     id="itemListGrid"
     #itemListGrid
@@ -23,71 +23,71 @@
       width="16">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="defaultCell" 
+      cellTemplate="defaultCell"
       dataField="itemDescription">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       *ngIf="isMaterialVisible"
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="defaultCell" 
+      cellTemplate="defaultCell"
       dataField="material">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       *ngIf="isItemTypeVisible"
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="defaultCell" 
+      cellTemplate="defaultCell"
       dataField="itemType">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       *ngIf="isSizeVisible"
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell" 
+      cellTemplate="dropdownCell"
       dataField="size">
-      <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>  
+      <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="defaultCell" 
+      cellTemplate="defaultCell"
       dataField="manufacturer">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="rightAlignHeaderCell"
-      cellTemplate="precisionTwoCell" 
+      cellTemplate="precisionTwoCell"
       dataField="price">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="rightAlignHeaderCell"
-      cellTemplate="precisionThreeCell" 
+      cellTemplate="precisionThreeCell"
       dataField="labor">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="defaultCell" 
+      cellTemplate="defaultCell"
       dataField="priceLaborUnit"
       alignment="left">
     </dxi-column>
 
-    <dxi-column 
+    <dxi-column
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell" 
+      cellTemplate="dropdownCell"
       dataField="quantityIs">
         <dxo-lookup [dataSource]="visibleColumns[11].source" displayExpr="name" valueExpr="id"></dxo-lookup>
     </dxi-column>
@@ -107,7 +107,7 @@
     <div *dxTemplate="let cell of 'precisionTwoCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 2 , maximumFractionDigits: 2 } }}
     </div>
-    
+
     <div *dxTemplate="let cell of 'precisionThreeCell'" >
       {{cell.text | translocoDecimal:{ minimumFractionDigits: 3 , maximumFractionDigits: 3 } }}
     </div>
@@ -115,6 +115,7 @@
     <div *dxTemplate="let cell of 'dropdownCell'" class="item-list-dropdown-cell">
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
     </div>
+
 
   </dx-data-grid>
 </div>

@@ -474,6 +474,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
+      "pricePerUnit": "Price / Labor unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -647,6 +648,7 @@
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
     "addNewTakeoffList": "Add New Takeoff List",
+    "createItem": "Create Item",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
     "editTakeoffList": "Edit Takeoff List",
@@ -680,7 +682,6 @@
     "itemListDuplicateNameMessage": "Please enter a unique item list name.",
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
-    "createItemList": "Create Item List",
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
@@ -695,7 +696,40 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
     },
-    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
+    "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list.",
+    "createItemList": "Create Item List",
+    "createCustomItem": {
+      "createNewItemPanelTitle": "Create An Item",
+      "itemDescription": "Item Description",
+      "itemDescriptionPlaceholder": "Enter item description",
+      "itemNameRequired": "Item description is required",
+      "itemNameLength": "Max length message",
+      "pricingSectionHeader": "Pricing And Labor",
+      "detailsSectionHeader": "Details",
+      "takeoffSectionHeader": "Takeoff",
+      "priceLabel": "Price",
+      "pricePlaceholder": "0.00",
+      "pricePerLabel": "Price / Labor unit",
+      "pricePerPlaceholder": " ",
+      "laborLabel": "Labor",
+      "laborPlaceholder": "0.000",
+      "sizeOneLabel": "Size One",
+      "sizeOnePlaceholder": "Enter size",
+      "sizeTwoLabel": "Size Two",
+      "sizeTwoPlaceholder": "Enter size",
+      "sizeThreeLabel": "Size Three",
+      "sizeThreePlaceholder": "Enter size",
+      "materialLabel": "Material",
+      "materialPlaceholder": "Enter material",
+      "itemTypeLabel": "Item Type",
+      "itemTypePlaceholder": "Enter item type",
+      "manufacturerLabel": "Manufacturer",
+      "manufacturerPlaceholder": "Enter manufacturer",
+      "quantityIs": "Quantity is",
+      "quantityIsPlaceholder": "",
+      "clearButtonText": "Clear",
+      "submitButtonText": "Create"
+    }
   },
   "itemList": {
     "itemDescription": "Item Description",
@@ -775,7 +809,7 @@
     "discard": "Discard",
     "discardChanges": "Discard Changes",
     "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
-    "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
+    "noContact": "There are no contacts to display. Create a contact by pressing the \"Create New\" button.",
     "backToContacts": "Back To Contacts",
     "delete": "Delete",
     "deleteContact": "Delete Contact",
@@ -784,7 +818,8 @@
     "noContactsFound":"No contacts found",
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
-    "failedLoadContacts": "Failed to load contacts"
+    "failedLoadContacts": "Failed to load contacts",
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
@@ -800,7 +835,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labor unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",

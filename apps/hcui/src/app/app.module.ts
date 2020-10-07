@@ -30,7 +30,7 @@ import { drawingsConfig } from './module-configs/drawingsConfig';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { CloseoutModule } from '@hcworkspace/closeout';
+//import { CloseoutModule } from '@hcworkspace/closeout';
 import { SocketsModule } from '@hcworkspace/sockets';
 import { socketsConfig } from './module-configs/socketsConfig';
 import { SummaryModule } from '@hcworkspace/summary';
@@ -92,6 +92,7 @@ import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
 import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
 import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
@@ -126,7 +127,9 @@ import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
 import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
-import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/closeout';
+import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/feature';
+import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
+import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
@@ -150,6 +153,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
@@ -197,7 +201,8 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
-    CloseoutModule,
+    HcuiCloseoutDataAccessModule,
+    HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
