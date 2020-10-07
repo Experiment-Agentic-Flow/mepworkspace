@@ -800,16 +800,15 @@ describe('TopazSearchService', () => {
           ]
         })
 
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        usPrice: 12345.56,
-        canPrice: 8964.56,
-        netPrice: 12345.56,
-        unitPrice: 12345.96,
-        pricePerUnit: 2,
-        pricePerUnitQty: 2
-      });
-    });
+            expect(mappedData).toEqual(jasmine.objectContaining({
+              fittingEntryID: '12344567',
+              usPrice: 12345.56,
+              canPrice: 8964.56,
+              netPrice: 12345.56,
+              unitPrice: 12345.96,
+              pricePerUnit: 2
+            }));
+        });
 
     it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multiple attribute sets is passed in, ', () => {
       const subject = TestBed.get(TopazSearchService);
@@ -850,28 +849,27 @@ describe('TopazSearchService', () => {
           ]
         })
 
-      expect(mappedData).toEqual(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: "test man",
-        longDescription: "Test description",
-        size: "test size",
-        usCatalogueNumber: "123446556",
-        canCatalogueNumber: "can_456789378",
-        itemType: "Test class",
-        productLineId: "Prod_123345",
-        measureType: "Count",
-        trimbleLabor: "1 hr",
-        laborUnit: "Each",
-        usPrice: 12345.56,
-        canPrice: 8964.56,
-        netPrice: 12345.56,
-        unitPrice: 12345.96,
-        product: "Test class",
-        pricePerUnit: 6,
-        pricePerUnitQty: 6
-      });
+        expect(mappedData).toEqual(jasmine.objectContaining({
+          fittingEntryID: '12344567',
+          manufacturerName: "test man",
+          longDescription: "Test description",
+          size: "test size",
+          usCatalogueNumber: "123446556",
+          canCatalogueNumber: "can_456789378",
+          itemType: "Test class",
+          productLineId: "Prod_123345",
+          measureType: "Count",
+          trimbleLabor: "1 hr",
+          laborUnit: "Each",
+          usPrice: 12345.56,
+          canPrice: 8964.56,
+          netPrice: 12345.56,
+          unitPrice: 12345.96,
+          product: "Test class",
+          pricePerUnit: 6
+        }));
+        });
     });
-  });
 
   describe('getValueAsTranslatedString', () => {
 
