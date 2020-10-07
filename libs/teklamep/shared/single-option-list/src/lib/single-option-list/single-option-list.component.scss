@@ -84,4 +84,10 @@
     justify-content: center;
     align-items: center;
   }
+
+  .focus-disabled {
+    &:focus {
+      border: 1px solid $col_gray_1;
+    }
+  }
 }
