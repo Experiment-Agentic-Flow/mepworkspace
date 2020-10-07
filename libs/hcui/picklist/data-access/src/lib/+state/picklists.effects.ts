@@ -38,7 +38,7 @@ export class PicklistsEffects {
     run: (action: PicklistsActions.LoadPicklistsForTenant, state: any) => {
       const curEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
       return this.picklistService
-        .getEstimateTenantSetup(state.estimates.selectedId, curEstimate ? curEstimate.industry : null)
+        .getEstimateTenantSetup(state.estimates.selectedId, curEstimate.industry)
         .pipe(
           map(data => {
             return new PicklistsActions.PicklistsLoadedForTenant(data);

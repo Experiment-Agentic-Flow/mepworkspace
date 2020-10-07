@@ -56,7 +56,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
 
   isRegionSaved: boolean = false;
   isIndustrySaved: boolean = false;
-  isIndustryRequired: boolean = false;
   isIndustryEnabled: boolean = false;
   isSubmitEnabled: boolean = false;
   isEditOrReset: boolean = false;
@@ -76,9 +75,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.appSettingsStateService.isIndustryRequired$.pipe(take(1)).subscribe((isIndustryRequired: boolean) => {
-      this.isIndustryRequired = isIndustryRequired;
-    });
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
@@ -139,7 +135,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.isIndustryEnabled = false;
 
     const selectedRegion = this.companySettingsModel.region;
-    if(this.isIndustryRequired && this.industryRegions.indexOf(selectedRegion) !== -1) {
+    if(this.industryRegions.indexOf(selectedRegion) !== -1) {
       this.isIndustryEnabled = true;
       this.onIndustryChanged(e);
     } else {

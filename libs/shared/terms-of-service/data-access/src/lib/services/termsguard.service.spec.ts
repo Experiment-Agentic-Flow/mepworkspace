@@ -46,12 +46,13 @@ describe('TermsGuardService', () => {
     });
   });
 
-  it('should activate the route when isTermsAccepted$ returns true', () => {
+  it('should activate the route when featureTerms$ and isTermsAccepted$ returns true', () => {
     const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     termsOfServiceFacade.isTermsAccepted$ = of(true);
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.validAuthentication$ = of(true);
+    stateService.featureTerms$ = of(true);
 
     const termsGuard: TermsGuardService = TestBed.inject(TermsGuardService);
     const emits = [];
@@ -61,12 +62,32 @@ describe('TermsGuardService', () => {
     expect(emits[0]).toEqual(true);
   });
 
+  it('should log the user out and return false when featureTerms$ returns true and isTermsAccepted$ returns false', () => {
+    const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
+    termsOfServiceFacade.isTermsAccepted$ = of(false);
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.validAuthentication$ = of(true);
+    stateService.featureTerms$ = of(true);
+    const spyOnLogout = spyOn(stateService, 'logout');
+
+    const termsGuard: TermsGuardService = TestBed.inject(TermsGuardService);
+
+    const emits = [];
+    (termsGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
+
+    expect(emits.length).toEqual(1);
+    expect(emits[0]).toEqual(false);
+    expect(spyOnLogout).toHaveBeenCalled();
+  });
+
   it('should activate the route when validAuthentication$ returns true and eula cookie is set', () => {
     const termsOfServiceFacade: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
     termsOfServiceFacade.isTermsAccepted$ = of(false);
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.validAuthentication$ = of(true);
+    stateService.featureTerms$ = of(false);
 
     const cookieService = TestBed.inject(CookieService);
     spyOn(cookieService, 'get').and.returnValue('yes');
@@ -85,6 +106,7 @@ describe('TermsGuardService', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.validAuthentication$ = of(true);
+    stateService.featureTerms$ = of(false);
 
     const cookieService = TestBed.inject(CookieService);
     spyOn(cookieService, 'get').and.returnValue('no');
@@ -107,6 +129,7 @@ describe('TermsGuardService', () => {
 
     const stateService: StateService = TestBed.inject(StateService);
     stateService.validAuthentication$ = of(false);
+    stateService.featureTerms$ = of(false);
 
     const termsGuard: TermsGuardService = TestBed.inject(TermsGuardService);
     const loginUrl = new UrlTree();

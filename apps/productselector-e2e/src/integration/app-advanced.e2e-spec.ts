@@ -67,12 +67,12 @@ describe('Product Selector Advanced - valve category', async () => {
 
   // FILTERS
   it('Test should check if Categories switch is working', async () => {
-    await page.clickInput(1);
+    await page.clickInput(0);   //  TODO: change to 1 when search is added back
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     const firstItemText = await page.getSelectBoxSelectedValueCategories();
     await browser.driver.sleep(sleepTime);
-    await page.clickInput(1);
+    await page.clickInput(0);   //  TODO: change to 1 when search is added back
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(1);
     const secondItemText = await page.getSelectBoxSelectedValueCategories();
@@ -80,7 +80,7 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test should check if Categories contains empty items', async () => {
-    const secondTextEditorInput = page.getTexteditorInputs().get(1);
+    const secondTextEditorInput = page.getTexteditorInputs().get(0);  // TODO: change to 1 when search is added back
     await browserWaitHelper.waitForElementToBeClickable(secondTextEditorInput);
 
     await secondTextEditorInput.click();
@@ -312,7 +312,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Category dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      await page.clickInput(1);
+      await page.clickInput(0);   //  TODO: change to 1 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.sendKeyEvent(wrongSearchValue);
 
@@ -325,11 +325,11 @@ describe('Product Selector Advanced - valve category', async () => {
       );
 
       // close
-      await page.clickInput(1);
+      await page.clickInput(0);   //  TODO: change to 1 when search is added back
       await browser.driver.sleep(sleepTime);
 
       // open
-      await page.clickInput(1);
+      await page.clickInput(0);   //  TODO: change to 1 when search is added back
       await browser.driver.sleep(sleepTime);
 
       expect(
@@ -340,14 +340,14 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Category dropdown closes on repeated clicks', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      await page.clickInput(1);
+      await page.clickInput(0);   //  TODO: change to 1 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.clickListItem(0);
       await browser.driver.sleep(sleepTime);
 
       expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
 
-      await page.clickInput(1);
+      await page.clickInput(0);   //  TODO: change to 1 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.clickListItem(1);
       await browser.driver.sleep(sleepTime);
@@ -358,7 +358,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Manufacturers dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      const thirdTextEditorInput = page.getTexteditorInputs().get(2);
+      const thirdTextEditorInput = page.getTexteditorInputs().get(1); // TODO: change to 2 when search is added back
       await browserWaitHelper.waitForElementToBeClickable(thirdTextEditorInput);
 
       await thirdTextEditorInput.click();
@@ -393,7 +393,7 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Diameters dropdown with no content resets when closed', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      await page.clickInput(3);
+      await page.clickInput(2);   //  TODO: change to 3 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.sendKeyEvent(wrongSearchValue);
 
@@ -405,9 +405,9 @@ describe('Product Selector Advanced - valve category', async () => {
         noContentDropdownSize
       );
 
-      await page.clickInput(3);
+      await page.clickInput(2);   //  TODO: change to 3 when search is added back
       await browser.driver.sleep(sleepTime);
-      await page.clickInput(3);
+      await page.clickInput(2);   //  TODO: change to 3 when search is added back
       await browser.driver.sleep(sleepTime);
 
       expect(
@@ -418,14 +418,14 @@ describe('Product Selector Advanced - valve category', async () => {
 
   it('Test should check Diameters dropdown closes on repeated clicks', async () => {
     for (let i = 0; i < numberOfRepeats; ++i) {
-      await page.clickInput(3);
+      await page.clickInput(2);   //  TODO: change to 3 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.clickListItem(0);
       await browser.driver.sleep(sleepTime);
 
       expect(await page.getCurrentDropdown().isDisplayed()).toEqual(false);
 
-      await page.clickInput(3);
+      await page.clickInput(2);   //  TODO: change to 3 when search is added back
       await browser.driver.sleep(sleepTime);
       await page.clickListItem(1);
       await browser.driver.sleep(sleepTime);
@@ -823,11 +823,11 @@ describe('Product Selector Advanced - valve category', async () => {
   });
 
   it('Test if filters reset after clicking in reset filters button', async () => {
-    await page.clickInput(1);
+    await page.clickInput(0);   //  TODO: change to 1 when search is added back
     await browser.driver.sleep(sleepTime);
     await page.clickListItem(0);
     await browser.driver.sleep(sleepTime);
-    await page.clickInput(3);
+    await page.clickInput(2);   //  TODO: change to 3 when search is added back
     await browser.driver.sleep(sleepTime);
 
     // the index for clickListItem doesn't start from 0 because a list of items are rendered

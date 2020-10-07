@@ -107,7 +107,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn((component as any).dataManager, 'getSelectedDiscipline').and.returnValue(preselectedDiscipline);
       const preselectedDisciplineSpy = spyOn(component as any, 'preselectDiscipline');
 
-      (component as any).getSelectedDiscipline();
+      (component as any).ngOnInit();
 
       expect(preselectedDisciplineSpy).toHaveBeenCalledTimes(preselectedDisciplineCalledTimes);
     });
@@ -574,7 +574,7 @@ describe('SystemManagerShellComponent - IT', () => {
   it('Should check the existence of components in page', async () => {
     const listsComponents = fixture.debugElement.queryAll(By.css('.single-option-list'));
     const inputComponent = fixture.debugElement.queryAll(By.css('.input-form'));
-
+    
     expect(listsComponents.length).toBe(3);
     expect(inputComponent.length).toBe(1);
   });

@@ -16,14 +16,19 @@ import {
   GetSession,
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
-  RequestTrial
+  RequestTrial,
+  CustomerFacade, InitialFeatureFlagSuccess
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
-import { TakeoffActionTypes, CollapseTicksheetPanel, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
+import {
+  TakeoffActionTypes,
+  CollapseTicksheetPanel,
+  TakeoffSetCustomSize
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
@@ -34,6 +39,7 @@ import {
   ClearCompanySettings,
   CompanySettingsSaved
 } from '@hcworkspace/application-settings';
+import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -42,7 +48,8 @@ export class OrchestrationEffects {
     private router: Router,
     private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private customerFacade: CustomerFacade
   ) {}
 
   @Effect()
@@ -179,9 +186,27 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAppSettings$ = this.actions$.pipe(
+  loadAppSettingsOrTerms$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+    map((action: InitialFeatureFlagSuccess) => action.payload),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([featureData, sku]) => {
+      if (featureData.TruEst_Terms) {
+        return TermsActions.getAcceptanceTermsStatus(sku);
+      }
+      return new LoadCompanySettings()})
+  );
+
+  @Effect()
+  loadAppSettings$ = this.actions$.pipe(
+    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
     map(() => new LoadCompanySettings())
+  );
+
+  @Effect({ dispatch: false })
+  navigateEulaPage$ = this.actions$.pipe(
+    ofType(TermsActions.userNeedsToAcceptTerms),
+    tap(() => this.router.navigate(['eula']))
   );
 
   @Effect({ dispatch: false })
@@ -209,7 +234,8 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(SummaryActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
-  ));
+    )
+  );
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
