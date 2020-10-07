@@ -27,12 +27,17 @@
       <mep-navigation-breadcrumbs [breadcrumbList]="breadCrumbs$ | async"></mep-navigation-breadcrumbs>
     </div>
     <div class="item-header">
-      {{selectedFilter}} {{(header == selectedFilter ? "" : header)}}
+      {{selectedFilter}} {{(header$ | async)== selectedFilter ? "" : header$ | async}}
     </div>
 
-    <div class="button-container" *ngIf="selectedItemId$ | async">
-      <button id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
-      <button id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+    <div class="button-container">
+      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button create-new-item" (click)="createCustomItem()">
+        <i class="ticons ticons-add"></i>
+        {{ t('createItem') }}
+      </button>
+
+      <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
+      <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
     </div>
   </div>
 
