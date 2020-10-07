@@ -13,4 +13,5 @@ export interface CreateJobItemModel {
   catalogueNumber: string;
   catalog?: Catalog;
   product?: string;
+  pricePerUnit?: string;
 }

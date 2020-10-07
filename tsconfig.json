@@ -22,7 +22,6 @@
       "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
       "@hcworkspace/persist": ["libs/persist/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
-      "@hcworkspace/closeout": ["libs/closeout/src/index.ts"],
       "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
       "@hcworkspace/summary": ["libs/summary/src/index.ts"],
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
@@ -119,7 +118,8 @@
       ],
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
