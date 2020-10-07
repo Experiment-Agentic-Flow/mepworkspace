@@ -1,26 +1,23 @@
 <mep-ui-slider-panel
-        id="create-item-side-panel"
-        *transloco="let t; read: 'itemManager.createCustomItem'"
-        direction="right"
-        [canTrapFocus]="true"
-        [isOpen]="canOpenModal"
-        (close)="this.closePanel()"
-        (open)="onOpen()"
+  id="create-item-side-panel"
+  *transloco="let t; read: 'itemManager.createCustomItem'"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="canOpenModal"
+  (close)="this.closePanel()"
+  (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate>
     <h2 class="title"> {{ t('createNewItemPanelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <div id="create-item-form">
-      <form [formGroup]="customItemForm" (change)="onChange($event)"
-            [class.submitted]="customItemForm.dirty && customItemForm.touched">
+    <div id="create-item-form" >
+      <form [formGroup] ="customItemForm" (change)="onChange($event)">
 
         <!--Item Description-->
         <div class="form-group">
-          <label for="txtItemDescription">{{ t('itemDescription') }} <span
-                  class="dx-field-item-required-mark">&nbsp;*</span></label>
-          <input #txtItemDescription id="txtItemDescription" class="form-control" name="description"
-                 formControlName="description" type="search" [placeholder]="t('itemDescriptionPlaceholder')"/>
+          <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
+          <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" formControlName="description" type="search" [placeholder]="t('itemDescriptionPlaceholder')"/>
         </div>
 
         <!--Pricing And Labor-->
@@ -81,59 +78,53 @@
         <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
           <div>
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
-            <input id="txtSizeOne" class="form-control size-box" name="description" formControlName="sizeOne"
-                   autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
+            <input id="txtSizeOne" class="form-control size-box" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
           </div>
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
-            <input id="txtSizeTwo" class="form-control size-box" name="description" formControlName="sizeTwo"
-                   autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
+            <input id="txtSizeTwo" class="form-control size-box" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
           </div>
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
             <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
-            <input id="txtSizeThree" class="form-control size-box" name="description" formControlName="sizeThree"
-                   autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
+            <input id="txtSizeThree" class="form-control size-box" name="description" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
           </div>
 
         </div>
 
         <!-- Material: Show only when industry is not electrical and region is not EU -->
-        <div class="form-group" *ngIf="!isElectricalIndustry && !isEURegion">
+        <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
           <label for="txtMaterial">{{ t('materialLabel') }}</label>
-          <input id="txtMaterial" class="form-control" name="material" formControlName="material" autocomplete="false"
-                 [placeholder]="t('materialPlaceholder')"/>
+          <input id="txtMaterial" class="form-control" name="material" formControlName="material" autocomplete="false" [placeholder]="t('materialPlaceholder')"/>
         </div>
 
         <!--Item Type: Show only when region is not EU-->
-        <div class="form-group" *ngIf="!isEURegion">
+        <div class="form-group"   *ngIf="!isEURegion">
           <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
-          <input id="txtItemType" class="form-control" name="itemType" formControlName="itemType" autocomplete="false"
-                 [placeholder]="t('itemTypePlaceholder')"/>
+          <input id="txtItemType" class="form-control" name="itemType" formControlName="itemType" autocomplete="false" [placeholder]="t('itemTypePlaceholder')"/>
         </div>
 
         <div class="form-group">
           <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
-          <input id="txtManufacturer" class="form-control" name="manufacturer" formControlName="manufacturer"
-                 autocomplete="false" [placeholder]="t('manufacturerPlaceholder')"/>
+          <input id="txtManufacturer" class="form-control" name="manufacturer" formControlName="manufacturer" autocomplete="false" [placeholder]="t('manufacturerPlaceholder')"/>
         </div>
 
         <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
         <div class="form-group">
           <label for="quantity-is">{{ t('quantityIs') }}</label>
           <ng-select
-                  (change)="onChange($event)"
-                  [clearable]="false"
-                  [searchable]="false"
-                  bindLabel="{{ t('quantityIs')}}"
-                  bindValue="region"
-                  id="quantity-is"
-                  formControlName="quantityIs">
+              (change)="onChange($event)"
+              [clearable]="false"
+              [searchable]="false"
+              bindLabel="{{ t('quantityIs')}}"
+              bindValue="region"
+              id="quantity-is"
+              formControlName="quantityIs">
             <!-- The below is a workaround to allow for test automation -->
             <ng-option [value]="item" *ngFor="let item of quantityIs">
               <span id="{{item.toLowerCase()}}">
@@ -144,13 +135,11 @@
         </div>
 
         <ng-template #panelFooter>
-          <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small"
-                  (click)="clearForm()">{{ t('clearButtonText') }}</button>
-          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small"
-                  (click)="onFormSubmit($event)"> {{ t('submitButtonText') }}</button>
+          <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
+          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ t('submitButtonText') }}</button>
         </ng-template>
 
       </form>
     </div>
   </ng-template>
-</mep-ui-slider-panel>
+ </mep-ui-slider-panel>

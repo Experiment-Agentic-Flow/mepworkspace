@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, EventEmitter, Output, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, EventEmitter, Output, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 
 @Component({
@@ -10,18 +10,22 @@ import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
   templateUrl: './user-defined-sys-props.component.html',
   styleUrls: ['./user-defined-sys-props.component.scss']
 })
-export class UserDefinedSysPropsComponent implements OnInit {
+export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   @Input() titleText: string;
   @Input() buttonsRemoved = true;
   @Input() inputFieldsDisabled = false;
   @Input() deleteButtonDisabled = true;
   @Input() inputsBorderEnabled = true;
+  @Input() shellNewButtonDisabled = false;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
   @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
   @Output() cancelChanges = new EventEmitter<boolean>();
 
+  @ViewChild('systemNameInput') systemNameInputElement: ElementRef;
+
   areValuesChanged = false;
+  focusSystemNameInput = false;
   currentSystemCode = this.systemCode;
   currentSystemName = this.systemName;
   inputsMaxLength = 100;
@@ -50,12 +54,26 @@ export class UserDefinedSysPropsComponent implements OnInit {
 
   ngOnInit() {}
 
+  ngAfterViewChecked() {
+    const isSystemNameInputEnabled = !this.systemNameInputElement.nativeElement.disabled;
+
+    if (isSystemNameInputEnabled) {
+      if (this.focusSystemNameInput && this.shellNewButtonDisabled) {
+        this.systemNameInputElement.nativeElement.focus();
+        this.focusSystemNameInput = false;
+      }
+    } else if (!this.focusSystemNameInput) {
+      this.focusSystemNameInput = true;
+    }
+  }
+
   /**
    * Users defined system name code
    */
   userDefinedSystemNameCode() {
     this.systemCode = this.currentSystemCode;
     this.systemName = this.currentSystemName;
+    this.focusSystemNameInput = true;
 
     this.saveChanges.emit({ name: this.currentSystemName, code: this.currentSystemCode });
   }
