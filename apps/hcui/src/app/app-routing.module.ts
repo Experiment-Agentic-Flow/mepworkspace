@@ -83,13 +83,13 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
     {
-        path: 'itemmanager',
+        path: 'mycontent',
         children: [...itemManagerRoutes],
         canActivate: [ItemManagerGuard]
     },
     {
         path: 'takeofflists',
-        redirectTo: 'itemmanager/takeofflists',
+        redirectTo: 'mycontent/takeofflists',
         pathMatch: 'full',
         canActivate: [TakeoffListManagementGuard]
     },
