@@ -1,4 +1,5 @@
-export interface PagedSearchResults {
-  data: { id: string }[], 
+import { SearchResults } from "./search-results";
+
+export interface PagedSearchResults extends SearchResults {
   totalCount: number
 }

@@ -29,15 +29,7 @@ import { ContentSearchConfigurationService } from './content-search-configuratio
 class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
-
   filterCategoriesSupported = true;
-
-  runSearchQuery(searchparams: SearchParams) {
-    return new Observable<any[]>();
-  }
-  runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    return new Observable<PagedSearchResults>();
-  }
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
@@ -57,6 +49,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
   componentBusy: EventEmitter<boolean>;
+  enableColumnFilter: true;
 }
 
 class MockProviderConfig extends ContentProviderConfig { }

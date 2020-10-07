@@ -28,9 +28,7 @@ export class CreateCustomItemService {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (itemId) {
-            this.createTopazCustomItem(itemId);
-          }
+          this.createTopazCustomItem(itemId);
         }
         else {
           this.createBuildingDataCustomItem(itemId);
@@ -83,7 +81,9 @@ export class CreateCustomItemService {
           usPrice: unitPrice,
           manufacturerName: luckinsManufacturerName,
           usCatalogueNumber: catalogueNumber,
-          product
+          product,
+          pricePerUnit
+
         } = topazFitting;
 
         const item: CreateJobItemModel = <any>{
@@ -96,7 +96,8 @@ export class CreateCustomItemService {
           luckinsManufacturerName,
           catalogueNumber,
           catalog: Catalog.Topaz,
-          product
+          product,
+          pricePerUnit
         };
         return item;
       })
