@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -62,6 +62,7 @@ export const closeoutRoutes: Route[] = [
     DxTextBoxModule,
     DxTextBoxModule,
     DxFormModule,
+    DxSelectBoxModule,
     StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
     EffectsModule.forFeature([CloseoutEffects]),
     NgSelectModule,
