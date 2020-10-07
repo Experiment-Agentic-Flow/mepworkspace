@@ -1,8 +1,7 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
-import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule  } from 'devextreme-angular';
+import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule } from 'devextreme-angular';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -33,8 +32,8 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
     TranslocoModule,
     EstimateModelsModule
   ],
-  declarations: [SettingsMenuComponent, McaaAuthenticationComponent, LoginComponent],
-  exports: [SettingsMenuComponent, LoginComponent]
+  declarations: [McaaAuthenticationComponent, LoginComponent],
+  exports: [LoginComponent]
   ,
   providers: [
     McaaAuthService
