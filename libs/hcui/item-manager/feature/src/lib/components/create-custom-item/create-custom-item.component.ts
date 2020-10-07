@@ -90,19 +90,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.txtItemDescription.nativeElement.focus();
   }
 
-  clearDescription($event) {
-    this.isFormSubmitted = false;
-    this.txtItemDescription.nativeElement.value = "";
-    this.createCustomItemViewModel.description = "";
-  }
-
-  getClearIsVisible() {
-    if(!this.txtItemDescription)
-      return false;
-
-    return this.txtItemDescription.nativeElement.value.length > 0;
-  }
-
   onOpen() {
     this.txtItemDescription.nativeElement.focus();
   }
@@ -126,10 +113,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    if($event.target.id === "txtItemDescription") {
-      this.isFormSubmitted = false;
-    }
-
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 
