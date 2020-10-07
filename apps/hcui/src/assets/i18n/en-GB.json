@@ -818,7 +818,8 @@
     "noContactsFound": "No contacts found",
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
-    "failedLoadContacts": "Failed to load contacts"
+    "failedLoadContacts": "Failed to load contacts",
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
