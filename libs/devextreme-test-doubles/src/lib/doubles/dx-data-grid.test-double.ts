@@ -23,6 +23,7 @@ export class DxDataGridTestDoubleComponent {
   @Input() showColumnHeaders;
   @Input() remoteOperations;
   @Output() onSelectionChanged = new EventEmitter<any>();
+  @Output() onContentReady = new EventEmitter<any>();
 
   instance = {
     on() { },
@@ -137,6 +138,7 @@ export class DxiColumnTestDoubleComponent {
   @Input() groupIndex;
   @Input() showEditorAlways;
   @Input() calculateCellValue;
+  @Input() allowHeaderFiltering;
 }
 
 @Component({ selector: 'dxo-selection', template: '' })

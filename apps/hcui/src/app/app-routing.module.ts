@@ -1,5 +1,5 @@
 import { ApierrorComponent } from './apierror/apierror.component';
-import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/closeout';
+import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
@@ -8,7 +8,7 @@ import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authentic
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes } from '@hcworkspace/drawings';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
-import { closeoutRoutes } from '@hcworkspace/closeout';
+import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import { summaryRoutes } from '@hcworkspace/summary';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
@@ -27,6 +27,7 @@ import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -52,7 +53,8 @@ const estimateSetupRoutes: Route[] = [
                     systemsetupestimate: SystemsetupestimateResolveService,
                     systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
                 },
-                data: { context: 'TENANT' }
+                canActivate: [FeatureFlagGuard],
+                data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems' }
             },
             {
                 path: 'scheduleitems',
@@ -123,12 +125,12 @@ const appRoutes: Routes = [
     { path: 'picklist', redirectTo: '/systems' },
     {
         path: 'systems', children: [...picklistRoutes, estimateNameRoute],
-        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard],
         resolve: {
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
-        data: { context: 'TENANT' }
+        data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems' }
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],

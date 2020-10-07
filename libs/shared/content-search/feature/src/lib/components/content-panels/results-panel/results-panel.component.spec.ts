@@ -9,6 +9,8 @@ import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { MockComponent } from 'ng-mocks';
 import { BusyDirective } from '@hcworkspace/utils-common';
+import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
 describe('ResultsPanelComponent', () => {
   let resultsComponentMock: ISearchResultsPanelComponent;
@@ -22,7 +24,16 @@ describe('ResultsPanelComponent', () => {
       pageSize: undefined,
       pageChanged: new EventEmitter(),
       selectionChanged: new EventEmitter(),
-      componentBusy: new EventEmitter()
+      componentBusy: new EventEmitter(),
+      enableColumnFilter: false
+    };
+
+    const configurationServiceStub = {
+      get options() {
+        return new ContentSearchOptions();
+      },
+      resetContentSearchOptions() { },
+      validateProviderConfig() { }
     };
 
     const componentCreatorServiceStub = <any>{
@@ -48,6 +59,7 @@ describe('ResultsPanelComponent', () => {
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
+        { provide: ContentSearchConfigurationService, useFactory: () => configurationServiceStub },
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub }
       ]
     }).compileComponents();
@@ -210,6 +222,28 @@ describe('ResultsPanelComponent', () => {
 
       expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([{ id: '1' }]);
     });
+
+    it('should set grid column filter visiblity option enabled', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        searchResultComponent: {
+          enableColumnFilter: true
+        }
+      });
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      console.log(resultsComponentMock.enableColumnFilter);
+
+      expect(contentSearchConfigurationService.options).toBeTruthy();
+    });
+
   });
 
   describe('Results Component Outputs', () => {

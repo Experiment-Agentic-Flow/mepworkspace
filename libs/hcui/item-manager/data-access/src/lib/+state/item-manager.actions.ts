@@ -1,3 +1,4 @@
+import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -140,6 +141,19 @@ export const setHeader = createAction(
   (payload: any) => ({payload})
 );
 
+export const openCreateCustomItemModal = createAction(
+    '[Item Manager] Open Create Custom Item Modal'
+);
+
+export const closeCreateCustomItemModal = createAction(
+    '[Item Manager] Close Create Custom Item Modal'
+);
+
+export const updateCreateItemFormState = createAction(
+    '[Item Manager] Create Custom Item - Form Update',
+    (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -166,6 +180,9 @@ const allItemManagerActions = union({
   addTakeoffList,
   addTakeoffListSuccess,
   addTakeoffListFailed,
+  openCreateCustomItemModal,
+  closeCreateCustomItemModal,
+  updateCreateItemFormState
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

@@ -1,0 +1,152 @@
+@import '../../../../../../../../trimbleStyles/colors.scss';
+
+.subquote-holder {
+  padding: 6px 6px 12px 6px;
+  width: 100%;
+  height: 100%;
+}
+
+.subquote-holder.is-using {
+  background-color: #fffae3;
+  border-radius: 3.5px;
+}
+
+.subcontractor-name {
+  font-weight: 600;
+  font-size: 12px;
+  padding-bottom: 12px;
+  max-width: calc(100% - 45px);
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  overflow-y: hidden;
+  margin-top: 2px;
+}
+
+.subcontractor-name input {
+  margin-top: -2px;
+}
+
+.subcontractor-name div.text-danger {
+  font-size: 10px;
+  overflow-x: visible;
+}
+
+:host ::ng-deep .subquote-holder dx-number-box.dx-texteditor.dx-editor-outlined {
+  width: 100%;
+
+  & .dx-texteditor-container {
+    width: 100%;
+
+    & input {
+      width: 100%;
+    }
+  }
+}
+
+.subquote-holder.is-using .use-quote-holder span {
+  font-style: italic;
+  font-weight: bold;
+}
+
+.use-quote-holder {
+  padding-left: 5px;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  color: $col_trimble_blue_mid;
+  width: 100%;
+  font-size: 10px;
+  height: 34px;
+
+  & span:not(.current-using):hover {
+    text-decoration: underline;
+  }
+}
+
+label {
+  display: block;
+}
+
+.subquote-name-controls {
+  display: flex;
+  height: 40px;
+}
+
+.subquote-name-controls input {
+  max-width: 100%;
+}
+
+.subquote-name-controls input.error {
+  max-width: 100%;
+}
+
+.subquote-icons-tray {
+  display: flex;
+  visibility: hidden;
+  flex-direction: row;
+  justify-content: space-between;
+  margin: 0 0 0 auto;
+}
+
+.subquote-icons-tray i.ticons-trash_outline {
+  font-size: 16px;
+}
+
+.subquote-holder:hover .subquote-icons-tray {
+  visibility: visible;
+}
+
+.trimble-pencil {
+  //background-image: url("/assets/images/pencil_icon.svg");
+  //background-repeat: no-repeat;
+  width: 18px;
+  height: 18px;
+  margin-left: 0.3em;
+}
+
+.trimble-trash {
+  background-image: url('/assets/images/delete_icon.png');
+  background-repeat: no-repeat;
+  width: 18px;
+  height: 18px;
+  margin-left: 0.3em;
+}
+
+.subquote-lumpsum-using {
+  white-space: normal;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.lump-sum-label {
+  color: $col_gray_6;
+  font-size: 10px;
+  padding-bottom: 2px;
+}
+
+label.lumpSum-label {
+  font-size: 10px;
+  color: $col_gray_6;
+  margin: 0;
+  padding-bottom: 2px;
+}
+
+:host ::ng-deep .numberAlign input {
+  text-align: right;
+}
+
+#iconDeleteSubContractor {
+  color: #bfbfc6;
+  font-size: 18px;
+}
+
+#iconEditSubContractor {
+  background-color: #bfbfc6;
+  -webkit-mask-image: url(/assets/images/pencil_icon.svg);
+  mask-image: url(/assets/images/pencil_icon.svg);
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  height: 14px;
+  margin-top: 2px;
+}
