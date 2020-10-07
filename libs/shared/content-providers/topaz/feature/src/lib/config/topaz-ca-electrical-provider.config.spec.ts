@@ -55,7 +55,8 @@ describe('Topaz CA Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'canCatalogueNumber',
-          caption: 'topazProvider.catalogueNumber'
+          caption: 'topazProvider.catalogueNumber',
+          allowFiltering: true
         }]
       ));
     });
@@ -77,7 +78,8 @@ describe('Topaz CA Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'size',
-          caption: 'topazProvider.size'
+          caption: 'topazProvider.size',
+          allowFiltering: true
         }]
       ));
     });
@@ -88,7 +90,8 @@ describe('Topaz CA Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'itemType',
-          caption: 'topazProvider.itemType'
+          caption: 'topazProvider.itemType',
+          allowFiltering: true
         }]
       ));
     });
@@ -99,7 +102,8 @@ describe('Topaz CA Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'manufacturerName',
-          caption: 'topazProvider.manufacturer'
+          caption: 'topazProvider.manufacturer',
+          allowFiltering: true
         }]
       ));
     });
@@ -109,9 +113,10 @@ describe('Topaz CA Electrical Provider Config', () => {
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
-          dataField: 'priceLabor',
+          dataField: 'pricePerUnitQty',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          precision: 0
         }]
       ));
     });
@@ -123,7 +128,8 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'canPrice',
           caption: 'topazProvider.price',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          precision: 2
         }]
       ));
     });
@@ -135,6 +141,7 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'trimbleLabor',
           caption: 'topazProvider.laborHours',
+          precision: 3
         }]
       ));
     });

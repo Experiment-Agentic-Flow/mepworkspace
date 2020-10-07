@@ -17,7 +17,7 @@ import {
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
   RequestTrial,
-  CustomerFacade, InitialFeatureFlagSuccess
+  CustomerFacade
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -162,9 +162,16 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  checkoutLicense$ = this.actions$.pipe(
+  getAcceptanceTermsStatus$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => new CheckoutLicense(action.payload))
+    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
+  );
+
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
+    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([_, sku]) => new CheckoutLicense(sku))
   );
 
   @Effect()
@@ -186,20 +193,8 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAppSettingsOrTerms$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map((action: InitialFeatureFlagSuccess) => action.payload),
-    withLatestFrom(this.customerFacade.sku$),
-    map(([featureData, sku]) => {
-      if (featureData.TruEst_Terms) {
-        return TermsActions.getAcceptanceTermsStatus(sku);
-      }
-      return new LoadCompanySettings()})
-  );
-
-  @Effect()
   loadAppSettings$ = this.actions$.pipe(
-    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     map(() => new LoadCompanySettings())
   );
 
