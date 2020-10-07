@@ -1,5 +1,7 @@
+import { ElementRef } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -39,6 +41,7 @@ describe('CreateCustomItemComponent', () => {
     setBreadcrumbs(breadcrumbs: string) { },
     openCreateCustomItemModal: () =>{},
     closeCreateCustomItemModal: () =>{},
+    updateCreateItemFormState: () => {},
   };
 
   const applicationSettingsApiService: ApplicationSettingsApiService = <any> {
@@ -48,7 +51,8 @@ describe('CreateCustomItemComponent', () => {
   };
 
   const formBuilderStub: FormBuilder = <any> {
-    group: () => {}
+    group: () => {},
+    reset: () => {}
   };
 
   beforeEach(async(() => {
@@ -81,5 +85,67 @@ describe('CreateCustomItemComponent', () => {
     component.closePanel();
     fixture.detectChanges();
     expect(itemManagerFacadeSpy).toHaveBeenCalled();
+  });
+
+  it('should set isFormSubmitted to true on onFormSubmit', () => {
+    component.isFormSubmitted = false;
+    component.onFormSubmit({});
+    
+    fixture.detectChanges();
+
+    expect(component.isFormSubmitted).toBeTruthy();
+  });
+
+  it('should set isFormSubmitted to false on clearForm', () => {
+    component.isFormSubmitted = true;
+    component.customItemForm = new FormBuilder().group({});
+    component.txtItemDescription = {nativeElement: {focus: function(){}}};
+    component.clearForm();
+    
+    fixture.detectChanges();
+
+    expect(component.isFormSubmitted).toBeFalsy();
+  });
+
+  it('should focus txtItemDescription on onOpen', () => {
+    component.txtItemDescription = {nativeElement: {focus: function(){}}};
+    let focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
+    
+    fixture.detectChanges();
+
+    component.onOpen();
+
+    expect(focusSpy).toHaveBeenCalled();
+  });
+
+  it('should call updateCreateItemFormState on onChange', () => {
+    component.customItemForm = new FormBuilder().group({
+      description: "description"
+    });
+    let updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
+    
+    fixture.detectChanges();
+
+    component.onChange({});
+
+    expect(updateSpy).toHaveBeenCalled();
+  });
+
+  it('should get null if description is undefined', () => {
+    component.customItemForm = new FormBuilder().group({});
+    
+    fixture.detectChanges();
+
+    expect(component.description).toBeNull();
+  });
+
+  it('should get description if description is defined', () => {
+    component.customItemForm = new FormBuilder().group({
+      description: "description"
+    });
+    
+    fixture.detectChanges();
+
+    expect(component.description).toBe(component.customItemForm.get("description"));
   });
 });

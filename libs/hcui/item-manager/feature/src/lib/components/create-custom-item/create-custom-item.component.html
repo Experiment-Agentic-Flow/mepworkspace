@@ -12,18 +12,15 @@
   </ng-template>
   <ng-template #panelContent>
     <div id="create-item-form" >
-      <form [formGroup] ="customItemForm" (change)="onChange($event)">
+      <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off">
 
         <!--Item Description-->
         <div class="form-group">
           <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
           <div id="descriptionContainer">
             <input #txtItemDescription id="txtItemDescription" class="form-control t-input" name="description" 
-              formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100"
-              title="{{createCustomItemViewModel.description}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
-            <div id="descriptionClear" class="clearIcon" (click)="clearDescription($event)" [ngClass]="{'hidden': !getClearIsVisible()}">
-              <i class="ticons ticons-content_close"></i>
-            </div>
+              formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100" type="search"
+              title="{{description.value}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
           </div>
           <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted)">
             <div *ngIf="description.errors.required">
