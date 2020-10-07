@@ -34,3 +34,12 @@
     background-color: transparent;
   }
 }
+
+::ng-deep #resultsView .dx-datagrid .dx-column-indicators {
+  padding-top: 13px;
+  float: left !important;
+}
+
+::ng-deep .dx-header-filter-menu .dx-button {
+  height: auto !important;
+}
