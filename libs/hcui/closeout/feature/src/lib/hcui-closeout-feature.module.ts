@@ -3,11 +3,9 @@ import { CommonModule } from '@angular/common';
 import { CloseoutComponent } from './containers/closeout/closeout.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { DxButtonModule, DxDataGridModule, DxFormModule, DxListModule, DxNumberBoxModule, DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { closeoutReducer, initialCloseoutState, CloseoutEffects, CLOSEOUT_FEATURE_KEY, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
+import { SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { Route, RouterModule } from '@angular/router';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -63,8 +61,6 @@ export const closeoutRoutes: Route[] = [
     DxTextBoxModule,
     DxFormModule,
     DxSelectBoxModule,
-    StoreModule.forFeature(CLOSEOUT_FEATURE_KEY, closeoutReducer, { initialState: initialCloseoutState }),
-    EffectsModule.forFeature([CloseoutEffects]),
     NgSelectModule,
     FormsModule,
     ReactiveFormsModule,
