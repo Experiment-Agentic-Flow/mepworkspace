@@ -1,3 +1,4 @@
+import { DecimalPipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -6,7 +7,7 @@ import {
   OnInit,
   ViewChild
 } from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile} from 'rxjs/operators';
@@ -33,42 +34,12 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   isEURegion = false;
   isSwissRegion = false;
   customItemForm: FormGroup;
+  isFormSubmitted = false;
 
-  onFormSubmit($event) {
+  onFormSubmit() {
+    this.isFormSubmitted = true;
+    console.log(this.price);
     //Todo: Implement the Create functionality here
-  }
-
-  constructor(private itemManagerFacade: ItemManagerFacade,
-              private translocoService: TranslocoService,
-              private applicationSettingsApiService: ApplicationSettingsApiService,
-              private formBuilder: FormBuilder) {
-
-    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
-      .subscribe(itemListId => this.selectedItemListId = itemListId);
-
-    //Subscribe to the cached form. if no cache is found then return the empty form
-    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
-      .subscribe(formData => {
-        this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-        this.customItemForm = this.formBuilder.group({
-          description: [this.createCustomItemViewModel.description, [Validators.required, Validators.maxLength(100)]],
-          price: [this.createCustomItemViewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
-          pricePer: this.createCustomItemViewModel.pricePer,
-          labor: [this.createCustomItemViewModel.labor, [Validators.min(0.00)]],
-          quantityPerUnit: this.createCustomItemViewModel.quantityPerUnit,
-          sizeOne:this.createCustomItemViewModel.sizeOne,
-          sizeTwo: this.createCustomItemViewModel.sizeTwo,
-          sizeThree: this.createCustomItemViewModel.sizeThree,
-          material: this.createCustomItemViewModel.material,
-          itemType: this.createCustomItemViewModel.itemType,
-          manufacturer: this.createCustomItemViewModel.manufacturer,
-          quantityIs: this.createCustomItemViewModel.quantityIs
-        });
-      });
-
-    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
-    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
-    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
   }
 
   ngOnInit() { }
@@ -91,7 +62,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.txtItemDescription.nativeElement.focus();
   }
 
-  private static getEmptyCreateCustomItemViewModel() {
+  public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
       price: null,
@@ -114,14 +85,18 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   public formatPrice() {
-    if (!this.price.errors && this.price.value) {
-      this.price.setValue(Number.parseFloat(this.price.value).toFixed(2));
+    if (!this.price.errors) {
+      const priceString: string = this.price.value.toString().replace(/,/g, '');
+      const value = Number.parseFloat(priceString);
+      this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
   }
 
   public formatLabor(){
     if (!this.labor.errors && this.labor.value) {
-      this.labor.setValue(Number.parseFloat(this.labor.value).toFixed(2));
+      const laborString: string = this.labor.value.toString().replace(/,/g, '');
+      const value = Number.parseFloat(laborString);
+      this.labor.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
   }
 
@@ -141,6 +116,45 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   public get labor() {
     return this.customItemForm.get('labor') || null;
+  }
+
+  constructor(private itemManagerFacade: ItemManagerFacade,
+              private translocoService: TranslocoService,
+              private applicationSettingsApiService: ApplicationSettingsApiService,
+              private formBuilder: FormBuilder,
+              private decimalPipe: DecimalPipe
+  ) {
+
+    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
+        .subscribe(itemListId => this.selectedItemListId = itemListId);
+
+    //Subscribe to the cached form. if no cache is found then return the empty form
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+        .subscribe(formData => {
+          this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+          this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+        });
+
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+  }
+
+  public createFormObject(viewModel: CreateCustomItemFormModel){
+    return this.formBuilder.group({
+      description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
+      price: [viewModel.price, [Validators.required, Validators.min(0.00), Validators.max(99999.00)]],
+      pricePer: viewModel.pricePer,
+      labor: [viewModel.labor, [Validators.min(0.00)]],
+      quantityPerUnit: viewModel.quantityPerUnit,
+      sizeOne: viewModel.sizeOne,
+      sizeTwo: viewModel.sizeTwo,
+      sizeThree: viewModel.sizeThree,
+      material: viewModel.material,
+      itemType: viewModel.itemType,
+      manufacturer: viewModel.manufacturer,
+      quantityIs: viewModel.quantityIs
+    });
   }
 }
 

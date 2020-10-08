@@ -1,9 +1,15 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { DecimalPipe } from '@angular/common';
+import { Directive } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+import { SliderPanelComponent } from '@hcworkspace/ui-common';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
@@ -46,19 +52,20 @@ describe('CreateCustomItemComponent', () => {
     isEUContent$: of(),
     companyIndustry$: of()
   };
-
-  const formBuilderStub: FormBuilder = <any> {
-    group: () => {}
-  };
+  @Directive({ selector: '[cdkTrapFocus]' })
+  class CdkTrapFocusStubDirective {
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateCustomItemComponent ],
+      declarations: [ CreateCustomItemComponent, MockComponent(SliderPanelComponent) ],
       providers: [
+        DecimalPipe,
+        FormBuilder,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsApiService, useFactory: () => applicationSettingsApiService },
-        { provide: FormBuilder, useFactory: () => formBuilderStub },
+        { provide: CdkTrapFocus, useFactory: () => CdkTrapFocusStubDirective }
       ]
     })
     .compileComponents();
@@ -81,5 +88,88 @@ describe('CreateCustomItemComponent', () => {
     component.closePanel();
     fixture.detectChanges();
     expect(itemManagerFacadeSpy).toHaveBeenCalled();
+  });
+
+  it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () =>{
+    const expected = <CreateCustomItemFormModel>{
+      description: '',
+      price: null,
+      pricePer: "1",
+      labor: null,
+      quantityPerUnit: null,
+      sizeOne:'',
+      sizeTwo: '',
+      sizeThree: '',
+      material: '',
+      itemType: '',
+      manufacturer: '',
+      quantityIs: null
+    };
+
+    const actual =  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    expect(expected).toEqual(jasmine.objectContaining(actual));
+  });
+
+  it('should create a form object based on the view model', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    expect(component.customItemForm).toBeDefined();
+  });
+
+  it('should format price', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.price.setValue('12345');
+    component.formatPrice();
+    expect(component.price.value).toBe('12,345.00')
+  });
+
+  it('should set price field to error when value is invalid (less than min)', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.price.setValue('-99');
+    expect(component.price.errors).toBeDefined();
+    expect(component.price.errors.min).toBeDefined();
+  });
+  it('should set price field to error when value is invalid (more than max)', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.price.setValue('9999999');
+    expect(component.price.errors).toBeDefined();
+    expect(component.price.errors.max).toBeDefined();
+  });
+
+  it('should format labor', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.labor.setValue('12345');
+    component.formatLabor();
+    expect(component.labor.value).toBe('12,345.00')
+  });
+
+  it('should set labor field to error when value is invalid', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.labor.setValue('-99');
+    expect(component.labor.errors).toBeDefined();
+    expect(component.labor.errors.min).toBeDefined();
+  });
+
+  it('should set the price per labor unit to 1 on formatPricePer()', () => {
+    const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    component.customItemForm = component.createFormObject(viewModel);
+    component.pricePer.setValue('-99');
+    component.formatPricePer();
+    expect(component.pricePer.value).toBe(1);
+
+    component.pricePer.setValue('');
+    component.formatPricePer();
+    expect(component.pricePer.value).toBe(1);
+
+    component.pricePer.setValue('100');
+    component.formatPricePer();
+    expect(component.pricePer.value).toBe('100');
+
+
   });
 });
