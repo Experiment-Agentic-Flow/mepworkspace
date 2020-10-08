@@ -10,7 +10,6 @@ import { setDrawingScale } from "../../../../../../../../apps/hcui-e2e/src/libs/
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/utils/navigation-helper.util";
 import { addMultipleTakeoffItems } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../../../../../../../apps/hcui-e2e/src/libs/systems/pages/systems.page";
-import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 import { SecondaryNavigationPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/pages/secondary-navigation.page";
 const takeoffItems = [
     {
@@ -37,7 +36,6 @@ describe('Spec16 - Ungrouped Priced Items - Summary page footer Tests', () => {
     const pricedItemsPage = new PricedItemsPage();
     const systemsPage = new SystemsPage();
     const drawingsPage = new DrawingsPage();
-    const estimateSetupPage = new EstimateSetupPage();
     const drawingName = 'E1.1 - Trimble WCO';
     const estimateName = generateUniqueName('PricedItemsPageFooterTests');
     const secondaryNavigationPage = new SecondaryNavigationPage();

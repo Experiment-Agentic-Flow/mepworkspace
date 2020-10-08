@@ -25,6 +25,10 @@ switch (process.env.TEST_ENV) {
     baseTestUrl = process.env.DEV_BASE_URL;
     baseWSUrl = process.env.DEV_WS_URL;
     break;
+  case 'LOCAL':
+    baseTestUrl = process.env.LOCAL_BASE_URL;
+    baseWSUrl = process.env.DEV_WS_URL;
+    break;
   default:
     baseTestUrl = process.env.QA_BASE_URL;
     baseWSUrl = process.env.DEV_WS_URL;
@@ -38,7 +42,7 @@ exports.config = {
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
   suites: {
-    Common: './src/**/common/specs/*.e2e-spec.ts',
+    //Common: './src/**/common/specs/*.e2e-spec.ts',
     CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
     CloseoutFinalPricingGeneralExpenses: './src/**/general-expenses-specs/*.e2e-spec.ts',
     CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
@@ -49,18 +53,18 @@ exports.config = {
     CloseoutLaborIndirectLabor: './src/**/closeout/labor/indirect-labor/specs/*.e2e-spec.ts',
     CloseoutRentalEquipment: './src/**/closeout/rental-equipment/specs/*.e2e-spec.ts',
     CloseoutSubContractors: './src/**/closeout/sub-contractors/specs/*.e2e-spec.ts',
-    Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
-    Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
-    GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
-    MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
-    PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
+    // Drawings: './src/**/drawings/specs/*.e2e-spec.ts',
+    // Estimates: './src/**/estimates/specs/*.e2e-spec.ts',
+    // GroupedPricedItems: './src/**/pricedItems/specs/grouped-priced-items-tests/*.e2e-spec.ts',
+    // MCAA: './src/**/authenticate/specs/*.e2e-spec.ts',
+    // PhysicalDrawings: './src/**/physical-drawings-tests/*.e2e-spec.ts',
     Systems: './src/**/systems/specs/*.e2e-spec.ts',
-    UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts'
+    //UnGroupedPricedItems: './src/**/pricedItems/specs/ungrouped-priced-items-tests/*.e2e-spec.ts'
     //Contacts: './src/**/contacts/specs/*.e2e-spec.ts',
     //ItemManager: './specs/item-manager/**/*.e2e-spec.ts',
     //Schedule Items behind FF for all the regions
-    // EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
-    // ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
+    //EstimateSetup: './src/**/estimate-setup/specs/*.e2e-spec.ts',
+    //ScheduleItems: './src/**/estimate-setup/schedule-items/specs/*.e2e-spec.ts',
   },
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 

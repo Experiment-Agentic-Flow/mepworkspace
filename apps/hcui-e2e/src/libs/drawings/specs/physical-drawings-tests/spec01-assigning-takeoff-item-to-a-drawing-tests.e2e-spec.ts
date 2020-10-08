@@ -1,6 +1,5 @@
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
-import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
@@ -10,14 +9,11 @@ import { EstimatesPage } from "../../../estimates/pages/estimates.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { browser } from "protractor";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { navigateToSystemsPage } from "../../../common/utils/navigation-helper.util";
-import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
 import * as drawingsResources from "../../../../../test-data/resources/drawings.resources.json";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
   const estimateName = generateUniqueName('AssignTakeoffItemToDrawingTest');
-  const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
   const estimatesPage = new EstimatesPage();

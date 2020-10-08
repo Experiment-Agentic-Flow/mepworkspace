@@ -32,7 +32,7 @@ export async function navigateToCloseoutPage(): Promise<void> {
 export async function navigateToSystemsPage(): Promise<void> {
   const systemsPage = new SystemsPage();
 
-  await browser.get(browser.baseUrl + '/estimate-setup/systems');
+  await browser.get(browser.baseUrl + '/systems');
   await browserWaitUntilElementIsClickable(systemsPage.addSystemButton, 120000);
 }
 

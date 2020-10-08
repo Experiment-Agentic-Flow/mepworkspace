@@ -10,7 +10,6 @@ import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navi
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../../../../src/libs/estimates/pages/estimates.page";
-import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
@@ -21,7 +20,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateSetupPage = new EstimateSetupPage();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
@@ -130,8 +128,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     })
 
     it('Test09 ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
-        await secondaryNavigationPage.clickEstimateSetupLink();
-        await estimateSetupPage.clickSystemsLink();
+        await secondaryNavigationPage.clickSystemsLink();
         await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
         await secondaryNavigationPage.clickSummaryLink();
         await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);

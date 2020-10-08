@@ -7,11 +7,9 @@ import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.pa
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
 import { CreateEstimatePopUpPage, EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
-import { SeedDataUtils } from "../../summary/pricedItems/utils/seed-data.util";
 import { TakeoffPage } from "../../takeoff/pages/takeoff.page";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { PricedItemsPage, PricedItemsGridColumns } from "../../summary/pricedItems/pages/priced-items.page";
-import { Estimate } from "../../summary/pricedItems/utils/models/estimate.model";
 import { McaaAuthenticationFailPage } from "../pages/mcaa-authentication-fail.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 import { addSystems } from "../../systems/utils/add-system-helper.util";
@@ -20,7 +18,6 @@ import { navigateToTicksheetPage, navigateToSummaryPage } from "../../common/uti
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { SystemsPage } from "../../systems/pages/systems.page";
-import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 
 describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests', () => {
   const indexPage = new HoneycombIndexPage();
@@ -35,7 +32,6 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
   const pricedItemsPage = new PricedItemsPage();
-  const estimateSetupPage = new EstimateSetupPage();
   const estimateName = generateUniqueName('EstimateWithMCAALabor');
   const drawingName = 'E1.1 - Trimble WCO';
 
