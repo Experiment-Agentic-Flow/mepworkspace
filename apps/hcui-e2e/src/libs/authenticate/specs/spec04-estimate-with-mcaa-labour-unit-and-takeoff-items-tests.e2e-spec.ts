@@ -57,7 +57,7 @@ describe('Spec04 - Estimates awith MCAA labor unit and MCAA Authentication tests
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {
     await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await browser.sleep(1500);

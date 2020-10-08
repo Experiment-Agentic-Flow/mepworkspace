@@ -14,6 +14,7 @@ import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/priced
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
 
 describe('Spec02 - Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
@@ -23,12 +24,12 @@ describe('Spec02 - Summary and physical drawings tests', () => {
   const estimatesPage = new EstimatesPage();
   const pricedItemsPage = new PricedItemsPage();
   const groupingDropDownList = new GroupingDropDownList();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');

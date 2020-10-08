@@ -10,6 +10,7 @@ import { addSystem, assignSheduleListToSystem } from "../../../systems/utils/add
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
 
 describe('Spec01 - Add schedule items tests', () => {
   const estimateName = generateUniqueName('AddScheduleItemsTests');
@@ -17,6 +18,7 @@ describe('Spec01 - Add schedule items tests', () => {
   const assignScheduleItemsPanePage = new AssignSchedulePanePage();
   const ticksheetPage = new TicksheetPage();
   const pricedItemsPage = new PricedItemsPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -32,7 +34,7 @@ describe('Spec01 - Add schedule items tests', () => {
 
   it('Test01 ensure that added schedule item is available for selection on systems page', async () => {
     await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     expect(await assignScheduleItemsPanePage.getAllItemsInAssignSchedulePane()).toEqual(['Pipe']);
   })
 

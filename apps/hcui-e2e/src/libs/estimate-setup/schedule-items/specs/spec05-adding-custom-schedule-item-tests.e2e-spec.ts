@@ -9,12 +9,14 @@ import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { addSystem, assignSheduleListToSystem } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { createAndAddTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
+import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
 
 describe('Spec05 - Add custom schedule item tests', () => {
   const estimateName = generateUniqueName('AddCustomScheduleItemTests');
   const estimateSetUpPage = new EstimateSetupPage();
   const scheduleItemsPage = new ScheduleItemsPage();
   const ticksheetPage = new TicksheetPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -30,7 +32,7 @@ describe('Spec05 - Add custom schedule item tests', () => {
 
   it('Test01 ensure that custom item added on ticksheet page is added in schedule items grid', async () => {
     await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystem('Chilled Water (Return)');
     await assignSheduleListToSystem('Chilled Water (Return)','Pipe', true);
     await navigateToTicksheetPage();

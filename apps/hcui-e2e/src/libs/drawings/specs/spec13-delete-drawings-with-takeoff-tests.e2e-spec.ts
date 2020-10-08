@@ -37,7 +37,7 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
         await login();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         await drawingsPage.uploadSingleFile(drawingName);
-        await estimateSetupPage.clickSystemsLink();
+        await secondaryNavigationPage.clickSystemsLink();
         await addSystems(['Chilled Water (Return)']);
         await systemsPage.clickBeginTakeoffButton();
         await browser.sleep(2000);

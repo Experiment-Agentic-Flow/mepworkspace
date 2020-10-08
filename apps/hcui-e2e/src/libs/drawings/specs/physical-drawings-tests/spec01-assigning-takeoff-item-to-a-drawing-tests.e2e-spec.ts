@@ -13,6 +13,7 @@ import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates
 import { navigateToSystemsPage } from "../../../common/utils/navigation-helper.util";
 import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
 import * as drawingsResources from "../../../../../test-data/resources/drawings.resources.json";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
   const estimateName = generateUniqueName('AssignTakeoffItemToDrawingTest');
@@ -20,12 +21,12 @@ describe('Spec01 - Assigning takeoff item to a physical drawing tests', () => {
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
   const estimatesPage = new EstimatesPage();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings(drawingsResources.Drawing1, drawingsResources.Drawing2);
