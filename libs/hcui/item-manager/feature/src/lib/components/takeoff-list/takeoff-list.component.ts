@@ -48,7 +48,7 @@ export class TakeoffListComponent implements OnInit {
     
     crumbs.push({
       name: this.translocoService.translate("itemManager.takeoffLists"),
-      path: '/itemmanager/takeofflists'            
+      path: '/mycontent/takeofflists'            
     });
 
     let selectedItem = takeOffLists.find(x => x.id === selectedId);

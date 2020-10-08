@@ -307,14 +307,16 @@
                   [caption]="t('grid.pricePerUnit')" 
                   dataField="pricePerUnit" 
                   [visible]="!enableOST" 
-                  [customizeText]="formatPricePerUnit">
+                  [customizeText]="formatPricePerUnit"
+                  [allowEditing]="false">
                 </dxi-column>
 
                 <dxi-column 
                   *ngIf="!isPriceLaborUnitColumn" 
                   [caption]="t('grid.pricePer')" 
                   dataField="pricePerUnit" 
-                  [visible]="!enableOST">
+                  [visible]="!enableOST"
+                  [allowEditing]="false">
                 </dxi-column>
 
                 <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"

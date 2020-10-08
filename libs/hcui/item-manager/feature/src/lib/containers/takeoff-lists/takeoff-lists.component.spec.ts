@@ -283,7 +283,7 @@ describe('TakeoffListsComponent', () => {
 
      
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
-          {name: "itemManager.takeoffLists", path: '/itemmanager/takeofflists' },
+          {name: "itemManager.takeoffLists", path: '/mycontent/takeofflists' },
          ]);
       });
   });
