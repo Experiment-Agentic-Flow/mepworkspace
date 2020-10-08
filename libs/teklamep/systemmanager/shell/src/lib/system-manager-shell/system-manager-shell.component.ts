@@ -17,7 +17,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 })
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
-  private readonly uniqueNameStartingIndex = 2;
+  private readonly startIndex = 2;
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -279,8 +279,8 @@ export class SystemManagerShellComponent implements OnInit {
         continue;
       } else if (target.name === current.name) {
         if (target.index === current.index) {
-          target.index = target.index === -1 ? this.uniqueNameStartingIndex : target.index + 1;
-        } else if (current.index < this.uniqueNameStartingIndex) {
+          target.index = target.index === -1 ? this.startIndex : target.index + 1;
+        } else if (current.index < this.startIndex) {
           continue;
         } else {
           break;
