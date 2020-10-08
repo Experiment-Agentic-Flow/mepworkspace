@@ -22,10 +22,15 @@
   border-color: #ddd;
 }
 
-:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row {
+
   background-color: $col_white;
-  // HON-5405 Prevent background-color bleed-through on focused row
-  div.dx-template-wrapper {
+
+  &:hover {
+    background-color: $col_yellow_pale_darkened;
+  }
+
+  td, td div.dx-template-wrapper{
     background-color: transparent;
   }
 }
