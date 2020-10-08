@@ -23,7 +23,7 @@ export class DrawingComponent implements OnInit {
 
   hideSystems$: Observable<boolean>;
   takeoffLink$: Observable<string[]>;
-  
+
   get headers$(): Observable<{ Authorization: string }> {
     return this.store.select(state => state.auth.token.accessToken).pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
@@ -47,9 +47,9 @@ export class DrawingComponent implements OnInit {
 
   hasUploadedFile = false;
 
-  constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>, 
-    private drawingsFacade: DrawingsFacade, 
-    private aptrinsic: AptrinsicService, 
+  constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
+    private drawingsFacade: DrawingsFacade,
+    private aptrinsic: AptrinsicService,
     navService: DrawingsNavigationService,
     private stateService: StateService) {
     this.hideSystems$ = navService.hideSystems$;
@@ -61,12 +61,11 @@ export class DrawingComponent implements OnInit {
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
-    .pipe(
-      take(1))
-    .subscribe(([estimateId, userId]) => { 
-      this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name, estimateId, userId)
-    });
-    
+      .pipe(
+        take(1))
+      .subscribe(([estimateId, userId]) => {
+        this.drawingsFacade.convertDrawing(event.response.convertId, event.file.name, estimateId, userId)
+      });
   }
 
   fileUploadError(event: FileUploadErrorEvent) {

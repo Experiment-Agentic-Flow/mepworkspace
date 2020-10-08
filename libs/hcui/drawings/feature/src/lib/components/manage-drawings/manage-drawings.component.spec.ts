@@ -10,7 +10,6 @@ import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from "@ngneat/transloco";
 
 describe('ManageDrawingComponent', () => {
-
   @Directive({ selector: '[mepBusy]' })
   class BusyStubDirective {
     @Input() mepBusy;
@@ -20,7 +19,7 @@ describe('ManageDrawingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: StateService, useValue: {
             selectedEstimateId$: of(),
@@ -65,17 +64,17 @@ describe('ManageDrawingComponent', () => {
     const emits = [];
     component.showBusy$.subscribe(e => emits.push(e));
 
-    stateService.selectedEstimateLoaded$.next(false);
+    (<any>stateService.selectedEstimateLoaded$).next(false);
     expect(emits[0]).toBeTruthy();
 
-    stateService.selectedEstimateLoaded$.next(true);
+    (<any>stateService.selectedEstimateLoaded$).next(true);
     expect(emits[1]).toBeFalsy();
   });
 
   it('should set the datasource to the list of physical drawings for the current estimate', async () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(true);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -86,13 +85,13 @@ describe('ManageDrawingComponent', () => {
     const emits = [];
     component.dataSource$.subscribe(value => emits.push(value));
 
-    expect(emits[0]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    expect(emits[0]).toEqual([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
   });
 
   it('should only emit the list of physical drawings once the selected estimate is loaded', async () => {
     const stateService = TestBed.inject(StateService);
 
-    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = new ReplaySubject(1);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -103,20 +102,20 @@ describe('ManageDrawingComponent', () => {
 
     const emits = [];
 
-    stateService.selectedEstimateLoaded$.next(false);
+    (<any>stateService.selectedEstimateLoaded$).next(false);
     component.dataSource$.subscribe(value => emits.push(value));
 
     expect(emits[0]).toEqual([]);
 
-    stateService.selectedEstimateLoaded$.next(true);
+    (<any>stateService.selectedEstimateLoaded$).next(true);
 
-    expect(emits[1]).toEqual([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    expect(emits[1]).toEqual([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
   });
 
   it('should emit the physical drawings list when the save button is clicked', fakeAsync(async () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    stateService.physicalDrawings$ = of(<any>[{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
     stateService.selectedEstimateId$ = of('estimate-id');
     stateService.selectedEstimateLoaded$ = of(false);
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
@@ -131,7 +130,7 @@ describe('ManageDrawingComponent', () => {
       hasEditData: () => false
     };
     const dataSource = { items: () => { } };
-    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
 
     component.dataGrid.instance = <any>instance;
 
@@ -139,7 +138,7 @@ describe('ManageDrawingComponent', () => {
     await saveButton.click();
     flush();
 
-    expect(saveSpy).toHaveBeenCalledWith([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    expect(saveSpy).toHaveBeenCalledWith([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
   }));
 
   it('should emit OnClose when the cancel button is clicked', async () => {
@@ -163,7 +162,6 @@ describe('ManageDrawingComponent', () => {
   });
 
   describe('Validation', () => {
-
     it('should pass when editing a row that remains unique', () => {
       // Arrange
       const stateService: StateService = TestBed.inject(StateService);
@@ -403,7 +401,7 @@ describe('ManageDrawingComponent', () => {
     expect(emits.name).toEqual('New drawing 3');
   });
 
-  it('should delete the correct drawing regardless of the current sort order', async ()=> {
+  it('should delete the correct drawing regardless of the current sort order', async () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.physicalDrawings$ = of([
       { id: 'id-1', name: 'Drawing-1', code: 'code-1' },
@@ -601,7 +599,7 @@ describe('ManageDrawingComponent', () => {
     component.localPhysicalDrawings$.pipe(take(1)).subscribe(pd => emits = pd[2]);
 
     const inUse = await component.checkIfDrawingInUse(emits, true);
-    
+
     expect(inUse).toEqual(false);
     expect(emits.name).toEqual('New drawing 3');
     flush();
@@ -653,7 +651,7 @@ describe('ManageDrawingComponent', () => {
 
     const fakeEl = {
       parentType: 'dataRow',
-      editorOptions: {onFocusIn: mockParentEl}
+      editorOptions: { onFocusIn: mockParentEl }
     };
 
     component.onEditorPreparing(fakeEl);
@@ -678,7 +676,7 @@ describe('ManageDrawingComponent', () => {
     stateService.loadEstimate = jasmine.createSpy().and.callFake(() => { });
 
     const dataSource = { items: () => { } };
-    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1'}, { id: 1, name: 'drawing2'}]);
+    dataSource.items = jasmine.createSpy().and.returnValue([{ id: 0, name: 'drawing1' }, { id: 1, name: 'drawing2' }]);
 
     const dxElement = {};
 
@@ -690,7 +688,7 @@ describe('ManageDrawingComponent', () => {
       focus: () => null,
       editCell: () => null
     };
-    
+
 
     component.dataGrid.instance = <any>instance;
 
