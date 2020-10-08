@@ -44,10 +44,6 @@ describe('DrawingsEffects', () => {
       error(message: string) { }
     }
 
-    const drawingsConfig = <any>{
-      estimateIdSelector() { return 'estimate-id'; }
-    };
-
     const translocoServiceStub: TranslocoService = <any>{
       translate() { },
       config: {
@@ -57,6 +53,11 @@ describe('DrawingsEffects', () => {
       },
       langChanges$: of()
     };
+
+    const storeStub = <any>{
+      select(selector: any) { return EMPTY; },
+      dispatch(action: any) { }
+    }
 
     const initialState = {
       estimates: {

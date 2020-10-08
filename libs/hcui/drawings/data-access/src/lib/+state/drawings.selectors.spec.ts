@@ -62,6 +62,13 @@ describe('Drawings Selectors', () => {
 
   describe('Drawings Selectors', () => {
 
+    it("getActiveEstimateId should return the estimate Id that was specified for loading drawings", () => {
+      const state = { drawings: { activeEstimateId: 'estimate-id' } };
+      const result = drawingsQuery.getActiveEstimateId(state);
+
+      expect(result).toBe('estimate-id');
+    });
+
     describe('getAllDrawings()', ()=>{
       it('should return the list of drawings', () => {
         const results = drawingsQuery.getAllDrawings(storeState);

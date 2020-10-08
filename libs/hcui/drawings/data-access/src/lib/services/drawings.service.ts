@@ -31,12 +31,11 @@ export class DrawingsService {
 
     const createDocument$ = this.httpClient.put<uploadDocument>(`${this.drawingsConfig.drawingsURI}/document`, { documentId: convertId, estimateId, scaleId: 'Not Set' });
 
-    const beginConvert = (userId) => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId });
+    const beginConvert = () => this.httpClient.post<beginConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert`, { convertId, fileName, userId });
 
     const query$ = this.httpClient.get<queryConversion>(`${this.drawingsConfig.drawingsConvertURI}/convert/query/${convertId}`);
 
     return createDocument$.pipe(
-      switchMapTo(userId),
       switchMap(beginConvert),
       switchMapTo(interval(2000).pipe(
         concatMapTo(query$),
