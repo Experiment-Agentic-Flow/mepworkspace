@@ -661,7 +661,7 @@ describe('ItemLibraryComponent', () => {
           expect(component.itemSelected.emit).toHaveBeenCalledWith('id1');
         });
 
-        it('should call resetActiveElement with true and navigate to "/itemmanager/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
+        it('should call resetActiveElement with true and navigate to "/mycontent/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
@@ -678,7 +678,7 @@ describe('ItemLibraryComponent', () => {
           component.setActiveElement('id1', true);
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-          expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/', 'id1']);
+          expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
         });
 
         it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
@@ -700,7 +700,7 @@ describe('ItemLibraryComponent', () => {
           expect(component.itemSelected.emit).not.toHaveBeenCalled();
         });
 
-        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
@@ -719,7 +719,7 @@ describe('ItemLibraryComponent', () => {
 
           expect(component.resetActiveElement).toHaveBeenCalledWith(true);
           expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
-          expect(routerSub.navigate).toHaveBeenCalledWith(['/itemmanager/lists', 'id1']);
+          expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
         });
 
         it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
@@ -741,7 +741,7 @@ describe('ItemLibraryComponent', () => {
           expect(component.itemSelected.emit).not.toHaveBeenCalled();
         });
 
-        it('should not call resetActiveElement with true and navigate to "/itemmanager/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "null"', () => {
+        it('should not call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "null"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
           const routerSub = <Router>TestBed.get(Router);
@@ -1422,9 +1422,9 @@ describe('ItemLibraryComponent', () => {
       component.populateNavItems(mockFolderInfo);
 
       expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-        { name: 'Mock Root', path: '/itemmanager/' },
-        { name: 'Mock Parent', path: '/itemmanager/mock parent' },
-        { name: 'Mock Folder', path: '/itemmanager/mock' },
+        { name: 'Mock Root', path: '/mycontent/' },
+        { name: 'Mock Parent', path: '/mycontent/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/mock' },
       ]);
     }));
   });
