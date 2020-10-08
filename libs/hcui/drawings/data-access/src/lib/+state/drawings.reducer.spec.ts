@@ -26,9 +26,8 @@ describe('Drawings Reducer', () => {
 
     it('ConvertDrawing - should add a drawing flagged as converting to the drawing conversion list', ()=> {
       const state = { convertingList: [] }
-      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id', ''));
+      const result = drawingsReducer(<any>state, new ConvertDrawing('drawing-id', 'drawing-name', 'estimate-id', 'user-id'));
       
-      expect(1).toEqual(2);
       expect(result.convertingList).toEqual(jasmine.arrayContaining(<Drawing[]>[
         { id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true }
       ]));
@@ -130,9 +129,14 @@ describe('Drawings Reducer', () => {
 
     it('LoadDrawings - should clear the selected scale id ', () =>  {
       const state = { selectedDrawingScaleId: 'abc' };
-      const result = drawingsReducer(<any>state, new LoadDrawings(''));
-      expect(1).toEqual(2);
+      const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
       expect(result.selectedDrawingScaleId).toBeFalsy();
+    });
+
+    it('LoadDrawings - should set the active estimateId that the drawings have been loaded for', () =>  {
+      const state = { activeEstimateId: '' };
+      const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
+      expect(result.activeEstimateId).toEqual('estimate-id');
     });
 
     it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {

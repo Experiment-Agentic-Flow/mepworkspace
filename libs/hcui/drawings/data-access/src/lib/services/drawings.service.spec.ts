@@ -15,13 +15,8 @@ describe('DrawingService', () => {
     };
 
     const configStub = <any>{
-      get getSelectedEstimateId() { return null; },
-      get drawingsURI() {
-        return '';
-      },
-      get drawingsConvertURI() {
-        return '';
-      },
+      get drawingsURI() { return ''; },
+      get drawingsConvertURI() { return ''; },
     };
 
     TestBed.configureTestingModule({
@@ -35,11 +30,6 @@ describe('DrawingService', () => {
     });
   });
 
-  afterEach(() => {
-    const httpTestingController = TestBed.inject(HttpTestingController);
-    httpTestingController.verify();
-  });
-
   it('should be created', () => {
     const subject = TestBed.inject(DrawingsService);
     expect(subject).toBeTruthy();
@@ -47,7 +37,7 @@ describe('DrawingService', () => {
 
   describe('convertDrawing', () => {
    
-    it('should make periodic get requests to the query endpoint with the convert id until the response includes completed!==null', (fakeAsync(() => {
+    it('should make periodic get requests to the query endpoint with the convert id until the response includes completed !==null', (fakeAsync(() => {
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
@@ -63,7 +53,6 @@ describe('DrawingService', () => {
 
       const req = httpTestingController.expectOne({ method: 'POST', url: 'http://service/conversions/convert' }, 'begin query')
       expect(req.request.body).toEqual({ convertId: 'convert-id', fileName: 'filename', userId: 'user-id' });
-      expect(req.request.method).toBe('POST');
       req.flush({});
       tick(2000);
       httpTestingController.expectOne({ method: 'GET', url: 'http://service/conversions/convert/query/convert-id' }, 'poll 1').flush({ id: 'convert-id', completed: null, failed: false });
@@ -74,7 +63,7 @@ describe('DrawingService', () => {
 
     })));
 
-    it('should throw an error if querying the conversion returns failed=true', fakeAsync(() => {
+    it('should throw an error if querying conversion fails', fakeAsync(() => {
       
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 

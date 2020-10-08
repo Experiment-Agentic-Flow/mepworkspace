@@ -9,22 +9,19 @@ import { DrawingsFacade } from '../+state/drawings.facade';
 describe('ScalesService', () => {
   let httpTestingController: HttpTestingController;
   const drawingConfig = <any>{
-    estimateIdSelector() { return 'estimate-id'; }
   };
 
   beforeEach(() => {
-
-  
     const drawingsFacadeStub = <any>{
       allDrawingScales$: of()     
     }
 
     TestBed.configureTestingModule({
       imports:[HttpClientTestingModule],
-      providers: [ScalesService,
-        { provide: DrawingsDataAccessConfig, useValue: {}},
+      providers: [
+        ScalesService,
         { provide: DrawingsDataAccessConfig, useFactory: () => drawingConfig },
-        { provide: DrawingsDataAccessConfig, useFactory: () => drawingsFacadeStub }]
+        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub }]
     });
 
     httpTestingController = TestBed.inject(HttpTestingController);
