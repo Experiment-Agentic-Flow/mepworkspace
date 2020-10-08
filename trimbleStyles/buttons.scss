@@ -101,4 +101,9 @@
       color: #83B1D1;
     }
   }
+
+  &.ghost-button-selected{
+    color: $col_trimble_blue;
+    border: 2px solid $col_trimble_blue;
+  }
 }
