@@ -103,7 +103,7 @@
   }
 
   &.ghost-button-selected{
-    color: $col_trimble_blue;
-    border: 2px solid $col_trimble_blue;
+    color: $col_blue;
+    background-color: $col-blue-pale;
   }
 }
