@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-import { Observable, of, combineLatest, EMPTY, iif, BehaviorSubject } from 'rxjs';
-import { map, take, concatMap, expand, toArray, mergeMap, switchMap, tap } from "rxjs/operators";
+import { Observable, of, combineLatest, EMPTY, BehaviorSubject } from 'rxjs';
+import { map, take, concatMap, expand, toArray, switchMap } from "rxjs/operators";
 import { TopazDataAccessConfig } from '../config/topaz-data-access.config';
 import { TopazDataFilter } from '../models/topaz-data-filter.model';
 import { TopazSearchResultsViewModel } from '../models/topaz-search-view.model';
@@ -11,7 +11,6 @@ import { TOPAZ_STRINGS } from '../config/topaz-strings';
   providedIn: 'root'
 })
 export class TopazSearchService {
-
   // force topaz to return the max results possible (128 per request) and use a realistic value in case topaz increases this limit
   RECORD_COUNT = 500;
 
@@ -23,14 +22,14 @@ export class TopazSearchService {
   constructor(
     @Inject(TopazDataAccessConfig) private config: TopazDataAccessConfig,
     private httpClient: HttpClient
-  ) { 
-   
-    this.productLines$  = this.productLinesLoaded$.pipe(   
+  ) {
+
+    this.productLines$ = this.productLinesLoaded$.pipe(
       switchMap((loaded) => {
-        if (loaded){
+        if (loaded) {
           return of(this.productLines);
         }
-        else{
+        else {
           return this.getAllEntitiesByType(TOPAZ_STRINGS.PRODUCTLINE).pipe(
             map((items) => {
               this.productLines = items;
@@ -39,7 +38,6 @@ export class TopazSearchService {
             }));
         }
       }));
-
   }
 
   search(searchTerm: TopazDataFilter): Observable<TopazSearchResultsViewModel[]> {
@@ -49,7 +47,7 @@ export class TopazSearchService {
         map(([productLines, searchResults]) => {
           let x = 0
           const mappedDataList = [];
-          
+
           searchResults.forEach(item => {
             const mappedData = this.mapTopazToSearchResultViewModel(item);
             const productLine = productLines.find(element => element.id === mappedData.productLineId)
@@ -65,28 +63,25 @@ export class TopazSearchService {
       );
   }
 
-  
-  
   private getAllItemsBySearchTerm(searchTerm: TopazDataFilter) {
-    return this.getItemSetBySearchTerm<{ first: number, count:number, more: boolean, data: any[] }>(searchTerm.searchWords,searchTerm.recordCount,searchTerm.startRecordIndex).pipe(
-      expand(( { first,more,count} ) => 
-      (more ? this.getItemSetBySearchTerm<{ first: number, count:number, more: boolean, data: any[] }>
-        (searchTerm.searchWords,searchTerm.recordCount,searchTerm.startRecordIndex + first + count) : EMPTY)),
+    return this.getItemSetBySearchTerm<{ first: number, count: number, more: boolean, data: any[] }>(searchTerm.searchWords, searchTerm.recordCount, searchTerm.startRecordIndex).pipe(
+      expand(({ first, more, count }) =>
+        (more ? this.getItemSetBySearchTerm<{ first: number, count: number, more: boolean, data: any[] }>
+          (searchTerm.searchWords, searchTerm.recordCount, searchTerm.startRecordIndex + first + count) : EMPTY)),
       toArray(),
       map((responses: any[]) => [].concat(...responses.map(r => r.data))),
     );
   }
 
   private getAllEntitiesByType(entityType) {
-    return this.getEntitySetByType<{ first: number, count:number, more: boolean, data: any[] }>(entityType,this.RECORD_COUNT,0).pipe(
-      expand(( { first,more,count} ) => 
-      (more ? this.getEntitySetByType<{ first: number, count:number, more: boolean, data: any[] }>
-        (entityType,this.RECORD_COUNT,first + count) : EMPTY)),
+    return this.getEntitySetByType<{ first: number, count: number, more: boolean, data: any[] }>(entityType, this.RECORD_COUNT, 0).pipe(
+      expand(({ first, more, count }) =>
+        (more ? this.getEntitySetByType<{ first: number, count: number, more: boolean, data: any[] }>
+          (entityType, this.RECORD_COUNT, first + count) : EMPTY)),
       toArray(),
       map((responses: any[]) => [].concat(...responses.map(r => r.data))),
     );
   }
-
 
   private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
     const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
@@ -94,7 +89,7 @@ export class TopazSearchService {
     return this.httpClient.get<any[]>(url);
   }
 
-  getEntitySetByType<T>(typeName,recordCount: number, startRecordIndex: number ): Observable<any> {
+  getEntitySetByType<T>(typeName, recordCount: number, startRecordIndex: number): Observable<any> {
     const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
 
     return this.httpClient.get<any[]>(url)
@@ -106,7 +101,6 @@ export class TopazSearchService {
   }
 
   getItemDetails(itemId: string): Observable<TopazSearchResultsViewModel> {
-
     return this.httpClient.get<any>(`${this.config.topazURI}/Entities/${itemId}?backend=${this.config.topazDB}`).pipe(
 
       concatMap(itemDetails => {
@@ -119,7 +113,6 @@ export class TopazSearchService {
             return mappedData;
           }));
       }));
-
   }
 
   private mapTopazToSearchResultViewModel(topazItem): TopazSearchResultsViewModel {
@@ -138,57 +131,53 @@ export class TopazSearchService {
               mappedData.usCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.usaArticleNumber);
               mappedData.canCatalogueNumber = this.getValueAsTranslatedString(attributeSet.data.canArticleNumber);
               mappedData.itemType = this.getValueAsTranslatedString(attributeSet.data.productClass);
-              mappedData.product =  mappedData.itemType;
+              mappedData.product = mappedData.itemType;
               mappedData.productLineId = attributeSet.data.productLine;
-              mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);   
+              mappedData.measureType = this.getValueAsTranslatedString(attributeSet.data.measureType);
             }
-            
+
             if (attributeSet.data.typeName === TOPAZ_STRINGS.LABOR_ACCUBID) {
               mappedData.trimbleLabor = attributeSet.data.accubidLabor;
               mappedData.laborUnit = attributeSet.data.uom;
             }
-            
+
             if (attributeSet.data.typeName === TOPAZ_STRINGS.TRADE_SERVICE) {
               mappedData.usPrice = attributeSet.data.usaColumn3Price;
               mappedData.canPrice = attributeSet.data.canColumn3Price;
               mappedData.pricePerUnit = attributeSet.data.unitOfMeasurequantity;
+              mappedData.pricePerUnitQty = parseFloat(attributeSet.data.unitOfMeasurequantity);
               mappedData.netPrice = attributeSet.data.usaColumn3Price;
               mappedData.unitPrice = attributeSet.data.unitPrice;
             }
           }
-
         });
       }
     }
 
     // HON-5341 if we did not get a unitOfMeasurequantity try to fall-back on ACCUBID uom
-    if(mappedData && !mappedData.pricePerUnit && !!mappedData.laborUnit) {
+    if (mappedData && !mappedData.pricePerUnit && !!mappedData.laborUnit) {
       const uoms = { E: "1", C: "100", M: "1000" };
-      if ( mappedData.laborUnit in uoms ) {
+      if (mappedData.laborUnit in uoms) {
         mappedData.pricePerUnit = uoms[mappedData.laborUnit];
       }
     }
 
-    if(mappedData && mappedData.manufacturerName) {
-      let splitManufacturer = mappedData.manufacturerName.split(" - ");
-      if(splitManufacturer[0] === splitManufacturer[1]) {
+    if (mappedData && mappedData.manufacturerName) {
+      const splitManufacturer = mappedData.manufacturerName.split(" - ");
+      if (splitManufacturer[0] === splitManufacturer[1]) {
         mappedData.manufacturerName = splitManufacturer[0];
       }
     }
 
     return mappedData;
-
   }
 
-  private getValueAsTranslatedString(value: any): string{
-    if (!value || typeof value === 'string'){
+  private getValueAsTranslatedString(value: any): string {
+    if (!value || typeof value === 'string') {
       return value;
     }
-    else{
+    else {
       return value.master || value.en || "";
     }
   }
-  
-
 }
-
