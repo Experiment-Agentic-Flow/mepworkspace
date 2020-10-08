@@ -1,6 +1,5 @@
 import { browser, by, promise, protractor, element } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
-import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation.page';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 import { AddTakeoffPage } from '../../takeoff-ticksheet/pages/add-takeoff.page';

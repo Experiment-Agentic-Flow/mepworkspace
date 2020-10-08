@@ -1,5 +1,4 @@
 import { login } from "../utils/login-helper.util";
-import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
@@ -15,7 +14,6 @@ import { mcaaAuthenticateUser } from "../utils/mcaa-authentication-helper.util";
 import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
 describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit and update to labor value tests', () => {

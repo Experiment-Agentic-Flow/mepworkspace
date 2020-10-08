@@ -24,9 +24,9 @@ import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-
 import { CloseoutLaborPage } from "../../../../src/libs/closeout/labor/pages/closeout-labor.page";
 import { CloseoutDirectLaborPage } from "../../../../src/libs/closeout/labor/direct-labor/pages/closeout-direct-labor.page";
 import { EstimatesPage } from "../../../../src/libs/estimates/pages/estimates.page";
-import { addNewScheduleItem } from "../../../../src/libs/estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
-import { EstimateSetupPage } from "../../../../src/libs/estimate-setup/pages/estimate-setup.page";
-import { ScheduleItemsPage } from "../../../../src/libs/estimate-setup/schedule-items/pages/schedule-items.page";
+import { addNewScheduleItem } from "../../estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
+import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
+import { ScheduleItemsPage } from "../../estimate-setup/schedule-items/pages/schedule-items.page";
 
 describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.params.login.region, () => {
     const estimateName1 = generateUniqueName('estimate copysystems tests1');

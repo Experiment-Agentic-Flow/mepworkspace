@@ -12,7 +12,6 @@ import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { TicksheetPage } from "../../../../../../../../apps/hcui-e2e/src/libs/ticksheet/pages/ticksheet.page";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
-import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 import { SecondaryNavigationPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/pages/secondary-navigation.page";
 
 describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
@@ -24,7 +23,6 @@ describe('Spec03 - Grouped Priced Items - Grouping extension Tests', () => {
     const drawingsPage = new DrawingsPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
-    const estimateSetupPage = new EstimateSetupPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     
     beforeAll(async (done) => {
