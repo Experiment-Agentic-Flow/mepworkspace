@@ -132,9 +132,11 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
     DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
@@ -243,7 +245,8 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedTermsOfServiceFeatureModule
+    SharedTermsOfServiceFeatureModule,
+    FeatureToggleModule
   ],
   bootstrap: [AppComponent]
 })
