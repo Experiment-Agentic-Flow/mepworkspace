@@ -1,6 +1,5 @@
 <mep-ui-slider-panel
   id="create-item-side-panel"
-  *transloco="let t; read: 'itemManager.createCustomItem'"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="canOpenModal"
@@ -8,11 +7,12 @@
   (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate>
-    <h2 class="title"> {{ t('createNewItemPanelTitle') }}</h2>
+    <h2 *transloco="let t; read: 'itemManager.createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <div id="create-item-form" >
-      <form [formGroup] ="customItemForm" (change)="onChange($event)">
+    <div id="create-item-form" *transloco="let t; read: 'itemManager.createCustomItem'">
+      <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off"
+        [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
 
         <!--Item Description-->
         <div class="form-group">
@@ -27,18 +27,14 @@
             <label for="txtPrice">{{ t('priceLabel') }}</label>
             <input id="txtPrice"
                class="t-input"
-               [class.invalid]="price.errors"
+               [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
                name="price"
-               type="number"
                formControlName="price"
-               autocomplete="false"
                [placeholder]="t('pricePlaceholder')"
                (change)="formatPrice()"
             />
-            <div class="t-input-error-message" *ngIf="(price.invalid)">
-              <div *ngIf="price.errors.min || price.errors.max">
-                {{t('priceValidationRangeMessage')}}
-              </div>
+            <div class="t-input-error-message" *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)">
+              <div>{{t('priceValidationRangeMessage')}}</div>
             </div>
           </div>
 
@@ -46,12 +42,11 @@
             <label for="txtLabor">{{ t('laborLabel') }}</label>
             <input id="txtLabor"
               class="t-input"
+              [class.invalid]="labor.errors && price.dirty"
               name="labor"
-              type="number"
               formControlName="labor"
-              autocomplete="false"
               [placeholder]="t('laborPlaceholder')"
-              (change)="formatLabor()"/>
+              (blur)="formatLabor()"/>
             <div class="t-input-error-message" *ngIf="(labor.invalid)">
               <div *ngIf="labor.errors.min">
                 {{t('laborValidationMessage')}}
@@ -63,7 +58,6 @@
           <div class="form-group col-md-5">
             <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
             <input id="txtPricePer" class="t-input" name="pricePer" type="number" formControlName="pricePer"
-                   autocomplete="false"
                    [placeholder]="t('pricePerPlaceholder')"
                    (change)="formatPricePer()"
             />
@@ -136,7 +130,7 @@
 
         <ng-template #panelFooter>
           <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
-          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit($event)"> {{ t('submitButtonText') }}</button>
+          <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> {{ t('submitButtonText') }}</button>
         </ng-template>
 
       </form>
