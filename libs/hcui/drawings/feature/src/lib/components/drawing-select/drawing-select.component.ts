@@ -103,7 +103,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return physicalDrawings;
       }));
 
-    this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
+      this.sortedDrawings$ = combineLatest([this.drawingsFacade.selectedDrawing$, this.drawingsFacade.allDrawings$]).pipe(
       map(([selectedDrawing, allDrawings]) => {
         if (allDrawings && allDrawings.length > 0) {
           allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
@@ -114,7 +114,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
         return allDrawings;
       }));
 
-    this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing => drawing.isDigitalDrawing)));
+      this.sortedDigitalDrawings$ = this.sortedDrawings$.pipe(map((drawings) => drawings.filter(drawing => drawing.isDigitalDrawing)));
 
     this.drawingsFacade.convertingDrawings$.pipe(
       takeWhile(() => this.alive)).subscribe(list => {

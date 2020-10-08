@@ -2,7 +2,7 @@ import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { DrawingComponent } from './drawing.component';
 import { Component, Input, Directive, ChangeDetectionStrategy, HostListener } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -11,9 +11,8 @@ import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
 import { Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
-
+import { StateService } from '../../application-services/state.service';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-
 
 @Directive({
   // tslint:disable-next-line: directive-selector
@@ -33,7 +32,7 @@ export class RouterLinkDirectiveStub {
 
 describe('DrawingComponent', () => {
   @Component({ template: '' })
-  class FakeComponent {}
+  class FakeComponent { }
 
   @Component({ selector: 'mep-file-upload', template: '' })
   class FileUploadStubComponent {
@@ -63,7 +62,7 @@ describe('DrawingComponent', () => {
   }
 
   const aptrinsicStub = <any>{
-    aptrinsicTrack(e, o) {},
+    aptrinsicTrack(e, o) { },
     DU_FileType: '',
     DU_InvalidFileType: ''
   };
@@ -77,8 +76,14 @@ describe('DrawingComponent', () => {
     const loggerConfig: LoggerConfig = <any>{};
     const logsFacade: LogsFacade = <any>{};
 
+    const stateServiceStub = {
+      selectedEstimateId$: EMPTY,
+      clearToken: () => { }
+    };
+
     TestBed.configureTestingModule({
       providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: Store,
@@ -86,7 +91,7 @@ describe('DrawingComponent', () => {
             select() {
               return of();
             },
-            dispatch() {}
+            dispatch() { }
           }
         },
         { provide: DrawingsDataAccessConfig, useValue: {} },
@@ -382,6 +387,10 @@ describe('DrawingComponent', () => {
 
   describe('fileUploadComplete', () => {
     it('should call convertDrawing on facade with correct params', () => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of('estimate-1');
+      stateService.userId$ = of('user-1');
+
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.convertDrawing = jasmine.createSpy('convertDrawing');
       const fixture = TestBed.createComponent(DrawingComponent);
@@ -391,21 +400,20 @@ describe('DrawingComponent', () => {
         file: <any>{ name: 'filename.pdf' }
       });
 
-      expect(drawingsFacade.convertDrawing).toHaveBeenCalledWith('convert Id', 'filename.pdf');
+      expect(drawingsFacade.convertDrawing).toHaveBeenCalledWith('convert Id', 'filename.pdf', 'estimate-1', 'user-1');
     });
   });
 
   describe('fileUploadError', () => {
-    it('should dispatch ClearToken to store if event status is 401', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-
+    it('should call clearToken to store if event status is 401', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
+
+      const stateService: StateService = TestBed.inject(StateService);
+      const sessionSpy = spyOn(stateService, "clearToken");
 
       fixture.componentInstance.fileUploadError(<any>{ httpStatus: 401 });
 
-      //expect(dispatchSpy).toHaveBeenCalledWith(jasmine.any(ClearToken));
-      expect(1).toEqual(2);
+      expect(sessionSpy).toHaveBeenCalled();
     });
 
     it('should NOT dispatch ClearToken to store if event status is NOT 401', () => {

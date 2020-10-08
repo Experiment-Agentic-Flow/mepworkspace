@@ -52,7 +52,7 @@ describe('DrawingSelectComponent', () => {
         BusyStubDirective,
         RouterLinkTestDoubleDirective],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         {
           provide: DrawingsFacade, useValue: {
             convertingDrawings$: of([]),
@@ -62,12 +62,12 @@ describe('DrawingSelectComponent', () => {
             selectedDrawing$: of(),
             selectDrawing() { },
             allDrawingScales$: of([]),
-            editDrawingScale() {},
+            editDrawingScale() { },
             selectedScale$: of({}),
             suggestedScale$: of({}),
-            loadAllScales() {},
-            selectDrawingScale() {},
-            saveCalibratedDrawingScale() {}
+            loadAllScales() { },
+            selectDrawingScale() { },
+            saveCalibratedDrawingScale() { }
           }
         },
         { provide: DrawingsDataAccessConfig, useValue: {} },
@@ -76,15 +76,15 @@ describe('DrawingSelectComponent', () => {
             featureFlags$: of({}),
             selectedPhysicalDrawingId$: of(''),
             selectedEstimateId$: of(''),
-            selectedPhysicalDrawings() {}
-
+            selectedPhysicalDrawings() { },
+            physicalDrawings$: of([]),
+            userId$: of('')
           }
         }
       ]
     })
       .compileComponents();
   }));
-
 
   describe('Constructor', () => {
     it('Should set the selectedId to the id of a Physical Drawing in the list if one is set, even if there is a digital drawing set aswell', () => {
@@ -171,7 +171,7 @@ describe('DrawingSelectComponent', () => {
       expect(emissions).toEqual(["selected-estimate-id"]);
     });
 
-    it('Should set the selectedId to the estimate id (No drawing id) if there are no digital drawings and no physical drawings ', () => {
+    it('Should set the selectedId to the estimate id (No drawing id) if there are no digital drawings and no physical drawings', () => {
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedId$ = <any>of("digital-drawing");
       drawingsFacade.selectedDrawing$ = <any>of();
@@ -181,8 +181,7 @@ describe('DrawingSelectComponent', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.selectedEstimateId$ = of('selected-estimate-id');
       stateService.selectedEstimate$ = <any>of();
-      stateService.physicalDrawings$ = <any>of([
-      ]);
+      stateService.physicalDrawings$ = <any>of([]);
 
       stateService.selectedPhysicalDrawingId$ = <any>of("hhhhh");
       stateService.selectPhysicalDrawing = (id) => ({ id: id });
@@ -199,7 +198,6 @@ describe('DrawingSelectComponent', () => {
   });
 
   describe('Events', () => {
-
     let component: DrawingSelectComponent;
     let fixture: ComponentFixture<DrawingSelectComponent>;
 
@@ -287,21 +285,22 @@ describe('DrawingSelectComponent', () => {
     });
 
     it('fileUploadComplete should call convertDrawing', () => {
-      const event = {response: {}, file: {}} as FileUploadedEvent<{convertId: string}>;
+      const event = { response: {}, file: {} } as FileUploadedEvent<{ convertId: string }>;
       const convertSpy = spyOn(drawingsFacade, "convertDrawing");
+      component.selectedEstimate = { id: 'estimate-1' };
       component.fileUploadComplete(event);
       expect(convertSpy).toHaveBeenCalled();
     });
 
     it('fileUploadError should call clearSession if httpStatus is 401', () => {
-      const event = {httpStatus: 401} as FileUploadErrorEvent;
+      const event = { httpStatus: 401 } as FileUploadErrorEvent;
       const sessionSpy = spyOn(stateService, "clearSession");
       component.fileUploadError(event);
       expect(sessionSpy).toHaveBeenCalled();
     });
 
     it('fileUploadError should not call clearSession if httpStatus is not 401', () => {
-      const event = {httpStatus: 400} as FileUploadErrorEvent;
+      const event = { httpStatus: 400 } as FileUploadErrorEvent;
       const sessionSpy = spyOn(stateService, "clearSession");
       component.fileUploadError(event);
       expect(sessionSpy).not.toHaveBeenCalled();
