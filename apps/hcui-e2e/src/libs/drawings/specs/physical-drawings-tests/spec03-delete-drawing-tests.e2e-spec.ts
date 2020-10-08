@@ -10,7 +10,7 @@ import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-hel
 import { ManageDrawingListPage } from "../../../ticksheet/pages/manageDrawingList.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec03 - Delete physical drawing tests', () => {
   const estimateName = generateUniqueName('DeletePhysicalDrawingTests');
@@ -18,12 +18,12 @@ describe('Spec03 - Delete physical drawing tests', () => {
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
   const manageDrawingListPage = new ManageDrawingListPage();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1','TestDrawing2','TestDrawing3');

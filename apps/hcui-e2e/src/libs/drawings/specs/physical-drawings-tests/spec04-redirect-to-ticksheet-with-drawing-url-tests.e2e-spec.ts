@@ -8,12 +8,12 @@ import { addPhysicalDrawings } from "../../utils/physical-drawing-helper.util"
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Sepc04 - Redirect to ticksheet page from drawing page test', () => {
   const estimateName = generateUniqueName('RedirectToTicksheetTest');
-  const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -27,7 +27,7 @@ describe('Sepc04 - Redirect to ticksheet page from drawing page test', () => {
   });
 
   it('Test01 ensure that user is redirected to ticksheet page from drawing page', async () => {
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1');

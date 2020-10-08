@@ -5,6 +5,7 @@ import { navigateToCloseoutPage } from '../utils/navigation-helper.util';
 import { CloseoutPage } from '../../closeout/pages/closeout.page';
 import { CloseoutLaborPage } from '../../closeout/labor/pages/closeout-labor.page';
 import { RateTables, CloseoutDirectLaborPage } from '../../closeout/labor/direct-labor/pages/closeout-direct-labor.page';
+import { DrawingsPage } from '../../drawings/pages/drawings.page';
 
 const closeoutPage = new CloseoutPage();
 const closeoutLaborPage = new CloseoutLaborPage();
@@ -19,6 +20,7 @@ export class SecondaryNavigationPage {
     ticksheetLink = browser.element(by.id('Ticksheet'));
     estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
+    systemsLink = browser.element(by.id('systems-link'));
 
     async isTruEstLogoDisplayed(): Promise<boolean> {
         return await this.truestLogo.isDisplayed().then(() => {
@@ -40,10 +42,14 @@ export class SecondaryNavigationPage {
         })
     }
 
+    async clickSystemsLink(): Promise<void> {
+        await this.systemsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 12000);
+    }
+
     async clickEstimateSetupLink(): Promise<void> {
         const currentIrl = await browser.getCurrentUrl();
-        if (!currentIrl.includes('/estimate-setup')) 
-        {
+        if (!currentIrl.includes('/estimate-setup')) {
             await this.estimateSetUpLink.click();
             await browserWaitUntilUrlContains(browser.baseUrl + '/estimate-setup/', 120000);
         }

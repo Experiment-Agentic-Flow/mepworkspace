@@ -98,7 +98,7 @@ export class TicksheetPage {
     } else if (gridCell === TicksheetGridColumns.Quantity) {
       return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(3);
     } else if (gridCell === TicksheetGridColumns.DeleteRow) {
-      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(11);
+      return this.getRowInTicksheetGrid(rowNumber).all(by.tagName('td')).get(12);
     }
   }
 

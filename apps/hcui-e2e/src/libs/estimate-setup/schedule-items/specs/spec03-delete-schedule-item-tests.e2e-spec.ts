@@ -20,6 +20,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   const systemsPage = new SystemsPage();
   const assignScheduleItemsPanePage = new AssignSchedulePanePage();
   const ticksheetPage = new TicksheetPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -62,7 +63,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test05 ensure that schedule item assigned to a system can be deleted', async () => {
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystem('Chilled Water (Return)');
     await assignScheduleItemsPanePage.selectScheduleItem('End Suction');
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
@@ -73,7 +74,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test06 ensure that schedule item which has takeoff associated with it cannot be deleted', async () => {
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await assignScheduleItemsPanePage.clickSelectAllScheduleItemsCheckbox();
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)', true);
     await navigateToTicksheetPage();
