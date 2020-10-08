@@ -112,10 +112,9 @@ describe('Topaz US Electrical Provider Config', () => {
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
-          dataField: 'pricePerUnitQty',
+          dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right',
-          precision: 0
+          cellTextAlign: 'right'
         }]
       ));
     });
