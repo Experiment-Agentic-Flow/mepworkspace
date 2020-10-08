@@ -1,0 +1,40 @@
+@import '../../../../../../../../apps/hcui/src/styles/colors';
+
+.sub-contractor-holder {
+  background-color: $col_gray_half;
+  border: 1px solid $col_gray_1;
+  padding: 20px;
+}
+
+.subgrouplist-holder {
+  border: 1px solid $col_gray_1;
+  background-color: white;
+  position: relative;
+  padding: 0;
+}
+
+.subgroup-content {
+  padding: 10px;
+  border-top: 3px solid $col_trimble_blue;
+}
+
+.subgroup-delete {
+  width: 32px;
+  position: absolute;
+  top: 1px;
+  bottom: 0;
+  right: 0;
+  background-color: white;
+  border-left: 1px solid $col_gray_1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.subgroup-delete i {
+  color: $col_gray_4;
+}
+
+mep-subgroupfooter {
+  width: 100%;
+}
