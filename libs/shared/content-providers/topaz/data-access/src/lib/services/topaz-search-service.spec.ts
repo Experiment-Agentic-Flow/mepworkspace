@@ -794,7 +794,7 @@ describe('TopazSearchService', () => {
                 usaColumn3Price: 12345.56,
                 canColumn3Price: 8964.56,
                 unitPrice: 12345.96,
-                unitOfMeasurequantity: 2
+                unitOfMeasurequantity: "2"
               }
             }
           ]
@@ -806,7 +806,7 @@ describe('TopazSearchService', () => {
               canPrice: 8964.56,
               netPrice: 12345.56,
               unitPrice: 12345.96,
-              pricePerUnit: 2
+              pricePerUnit: "2"
             }));
         });
 
@@ -843,7 +843,7 @@ describe('TopazSearchService', () => {
                 usaColumn3Price: 12345.56,
                 canColumn3Price: 8964.56,
                 unitPrice: 12345.96,
-                unitOfMeasurequantity: 6
+                unitOfMeasurequantity: "6"
               }
             }
           ]
@@ -866,10 +866,24 @@ describe('TopazSearchService', () => {
           netPrice: 12345.56,
           unitPrice: 12345.96,
           product: "Test class",
-          pricePerUnit: 6
+          pricePerUnit: "6"
         }));
         });
     });
+  
+  describe('formatPricePerUnit()', () => {
+    it('should return a stringified whole number if numeric input', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.formatPricePerUnit("1000.0000");
+      expect(result).toEqual("1000");
+    });
+
+    it('should return the input value if non-numeric input', () => {
+      const subject = TestBed.inject(TopazSearchService);
+      const result = subject.formatPricePerUnit("cowbell");
+      expect(result).toEqual("cowbell");
+    });
+  });
 
   describe('getValueAsTranslatedString', () => {
 

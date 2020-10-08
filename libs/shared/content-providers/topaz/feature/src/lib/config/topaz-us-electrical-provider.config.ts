@@ -64,10 +64,9 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
         allowFiltering: true
       },
       {
-        dataField: 'pricePerUnitQty',
+        dataField: 'pricePerUnit',
         caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
-        cellTextAlign: 'right',
-        precision: 0
+        cellTextAlign: 'right'
       },
       {
         dataField: 'usPrice',
