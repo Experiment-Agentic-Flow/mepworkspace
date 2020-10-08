@@ -31,8 +31,8 @@
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
         alignment="{{ column.cellTextAlign }}"
-        allowHeaderFiltering= "{{ column.allowFiltering }}"
-      >
+        allowHeaderFiltering= "{{ column.allowFiltering }}">
+        <dxo-format *ngIf="column.precision != undefined" type="fixedPoint" precision="{{ column.precision }}"></dxo-format>
       </dxi-column>
     </ng-container>
 

@@ -64,18 +64,21 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
         allowFiltering: true
       },
       {
-        dataField: 'pricePerUnit',
+        dataField: 'pricePerUnitQty',
         caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        precision: 0
       },
       {
         dataField: 'usPrice',
         caption: this.translocoService.translate('topazProvider.price'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        precision: 2
       },
       {
         dataField: 'trimbleLabor',
-        caption: this.translocoService.translate('topazProvider.laborHours')
+        caption: this.translocoService.translate('topazProvider.laborHours'),
+        precision: 3
       }
     ];
   }

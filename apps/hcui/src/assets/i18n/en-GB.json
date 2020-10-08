@@ -694,7 +694,7 @@
       "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "pricePerLabel": "Qty / Unit",
+      "pricePerLabel": "Price / Labour unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
@@ -706,14 +706,14 @@
       "sizeThreePlaceholder": "Enter size",
       "materialLabel": "Material",
       "materialPlaceholder": "Enter material",
-      "itemTypeLabel": "Item type",
+      "itemTypeLabel": "Item Type",
       "itemTypePlaceholder": "Enter item type",
       "manufacturerLabel": "Manufacturer",
       "manufacturerPlaceholder": "Enter manufacturer",
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create Item"
+      "submitButtonText": "Create"
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -818,7 +818,8 @@
     "noContactsFound": "No contacts found",
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
-    "failedLoadContacts": "Failed to load contacts"
+    "failedLoadContacts": "Failed to load contacts",
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
