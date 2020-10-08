@@ -130,12 +130,13 @@ import { UtilsCommonStateService } from './module-services/utils-common-state.se
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
-
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
 import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature'
+import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
@@ -243,10 +244,11 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedTermsOfServiceFeatureModule
+    SharedTermsOfServiceFeatureModule,
+    FeatureToggleModule
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

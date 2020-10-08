@@ -250,7 +250,6 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      isCountLengthEnabled: of(false),
       hideSystems$: EMPTY
     };
 
@@ -3158,9 +3157,8 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should show drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings exist', () => {
+  it('should show drawOption column when digital drawing drawings exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(true);
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -3175,9 +3173,8 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-  it('should hide drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings do not exist', () => {
+  it('should hide drawOption column when digital drawing drawings do not exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(true);
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
@@ -3192,21 +3189,4 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-
-  it('should hide drawOption column when feature isCountLengthEnabled is disabled', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(false);
-
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
-
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-    component.ngAfterViewInit();
-
-    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
-  });
 });

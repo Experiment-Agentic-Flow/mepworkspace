@@ -15,7 +15,6 @@ export class TakeoffStateService extends StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   contentProvider$: Observable<ContentProviderConfig>;
-  isCountLengthEnabled$: Observable<boolean>;
   customItem$: Observable<TakeoffPartView>;
   hideSystems$: Observable<boolean>;
 
@@ -31,7 +30,6 @@ export class TakeoffStateService extends StateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
-    this.isCountLengthEnabled$ = this.licenseFacade.featureCountLength$;
     this.customItem$ = this.picklistFacade.customItem$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
   }
