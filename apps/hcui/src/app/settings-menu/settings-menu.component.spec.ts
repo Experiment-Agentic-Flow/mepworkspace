@@ -44,7 +44,7 @@ describe('SettingsMenuComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
-      { path: 'itemmanager', component: FakeComponent },
+      { path: 'mycontent', component: FakeComponent },
       { path: 'contacts', component: FakeComponent }
     ];
 
@@ -156,7 +156,7 @@ describe('SettingsMenuComponent', () => {
     expect(component.settingsPopupVisible).toBeTruthy();
   });
 
-  it('clickItemManagerLink() should trigger a router navigation to /itemmanager ', fakeAsync(async () => {
+  it('clickItemManagerLink() should trigger a router navigation to /mycontent ', fakeAsync(async () => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
@@ -170,7 +170,7 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
+    expect(routerSpy).toHaveBeenCalledWith('/mycontent');
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
