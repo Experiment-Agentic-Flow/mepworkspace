@@ -64,14 +64,11 @@ export class DrawingsFacade {
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
   convertingDrawings$ = this.store.select(drawingsQuery.getActiveEstimateId).pipe(
-    switchMap(estimateId =>
-      this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-        map(conversions => {
-          if (conversions) return conversions.filter(drawing => drawing.estimateId === estimateId);
-          else return [];
-        })
+    switchMap(estimateId => {
+      return this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+        map(conversions => conversions ? conversions.filter(drawing => drawing.estimateId === estimateId) : [])
       )
-    )
+    })
   );
 
   loadAll(estimateId) {

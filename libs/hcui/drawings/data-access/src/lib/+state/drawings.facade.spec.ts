@@ -2,108 +2,104 @@ import { DrawingsFacade } from './drawings.facade';
 import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale } from './drawings.actions';
 import { Drawing } from '../models/drawing-model';
 import { of, EMPTY } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { Store, StoreModule } from '@ngrx/store';
 import { drawingsQuery } from './drawings.selectors';
 import { Scale } from '../models/scale-model';
-
-
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 
 describe('DrawingsFacade', () => {
-  let storeStub: Store<any>;
-  const stateService = <any>{};
-
   beforeEach(() => {
-    storeStub = <any>{
-      select(selector: any) { return EMPTY; },
-      dispatch(action: any) { }
-    }
+    TestBed.configureTestingModule({
+      imports: [
+        StoreModule.forRoot({}),
+      ],
+      providers: [
+        provideMockStore(),
+      ]
+    });
   });
 
   describe('loaded$', () => {
-    it('should provide the loaded flag from state', (done) => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+    it('should provide the loaded flag from state', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
 
-      spyOn(storeStub, 'select').and.callFake((getLoadedSelector) => {
-        if (getLoadedSelector === drawingsQuery.getDrawingsLoaded) { return of(true) };
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      let loadedResult
+      subject.loaded$.subscribe(loaded => loadedResult = loaded)
 
-        return EMPTY
-      });
-
-      const subject = new DrawingsFacade(storeStub);
-
-      subject.loaded$.subscribe(loaded => {
-        expect(loaded).toEqual(true);
-        done();
-      });
+      expect(loadedResult).toEqual(true);
     });
   });
 
   describe('selectedId$', () => {
-    it('should provide the selected drawingId from state', (done) => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+    it('should provide the selected drawingId from state', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getSelectedId,
+        '123'
+      );
 
-      spyOn(storeStub, 'select').and.callFake((getSelectedDrawingSelector) => {
-        if (getSelectedDrawingSelector === drawingsQuery.getSelectedId) { return of('123') };
-
-        return EMPTY
-      });
-
-      const subject = new DrawingsFacade(storeStub);
-
-      subject.selectedId$.subscribe(selectedDrawingId => {
-        expect(selectedDrawingId).toEqual('123');
-        done();
-      });
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const emits = []
+      subject.selectedId$.subscribe(id => emits.push(id));
+      expect(emits[0]).toEqual('123');  
     });
   });
 
   describe('convertingDrawings$', () => {
-    it('should provide a list of drawings being converted for the selected estimate', (done) => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        if (selector === drawingsQuery.getConvertingDrawings) { return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]) };
+    it('should provide a list of drawings being converted for the current estimate', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getActiveEstimateId,
+        'estimate-id-1'
+      );
+      store.overrideSelector(
+        drawingsQuery.getConvertingDrawings,
+        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
+      );
 
-        return EMPTY;
-      });
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const subject = new DrawingsFacade(storeStub);
-
-      subject.convertingDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[<any>{ estimateId: 'estimate-id-1' }]);
-        done();
-      });
+      let converted;
+      subject.convertingDrawings$.subscribe(drawings => converted = drawings);
+      expect(converted).toEqual(<any>[{ estimateId: 'estimate-id-1' }]);
     });
   });
 
   describe('allDrawings$', () => {
-    it('should provide drawings list from state for the currently selected estimate', (done) => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        if (selector === drawingsQuery.getAllDrawings) {
-          return of([{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }])
-        }
+    it('should provide drawings list from state for the currently selected estimate', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
+      store.overrideSelector(
+        drawingsQuery.getActiveEstimateId,
+        'estimate-id-1'
+      );
+      store.overrideSelector(
+        drawingsQuery.getAllDrawings,
+        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
+      );
 
-        return EMPTY;
-      });
-
-      const subject = new DrawingsFacade(storeStub);
-
-      subject.allDrawings$.subscribe(drawings => {
-        expect(drawings).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
-        done()
-      });
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const emits = []
+      subject.allDrawings$.subscribe(drawings => emits.push(drawings))
+      expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
     });
   });
 
-
   describe('allScales$', () => {
-    it('should provide all scales for the estimate', (done) => {
-
-      const calculatedScale1 = {
+    it('should provide all scales for the estimate', () => {
+      const calculatedScale = {
         identifier: {},
         screenLength: 0,
         drawingLength: 0,
@@ -111,224 +107,187 @@ describe('DrawingsFacade', () => {
         drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
         name: '',
         id: '',
-        drawingId: '123',
+        drawingId: 'drawing-id',
         order: 0,
         scaleType: 1
       }
+      const scalelist: Scale[] = new Array<Scale>();
 
-      let scalelist: Scale[] = new Array<Scale>();
+      scalelist.push(calculatedScale);
 
-      scalelist.push(calculatedScale1);
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
+      store.overrideSelector(
+        drawingsQuery.getAllScales,
+        scalelist
+      );
+      store.overrideSelector(
+        drawingsQuery.getSelectedId,
+        'drawing-id'
+      );
 
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(false);
-
-      spyOn(storeStub, 'select').and.callFake((selector) => {
-        if (selector === drawingsQuery.getAllScales) {
-          return of(scalelist)
-        }
-        if (selector === drawingsQuery.getSelectedId) {
-          return of('123')
-          }
-
-        return EMPTY;
-      });
-
-      const subject = new DrawingsFacade(storeStub);
-
-      subject.allScales$.subscribe(scales => {
-        expect(scales).toEqual(<Scale[]>(scalelist));
-
-        done()
-      });
+      const subject = TestBed.inject(DrawingsFacade);
+      const emits = []
+      subject.allScales$.subscribe(scales => emits.push(scales))
+      expect(emits[0]).toEqual(<Scale[]>(scalelist));
     });
   });
 
   describe('LoadAll', () => {
-    it('should dispatch a load drawings action', () => {
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
+    it('should dispatch a load drawings action for the specified estimate id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.loadAll('estimate-id-1');
-      const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(jasmine.any(LoadDrawings));
-      expect(1).toEqual(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
     });
   });
 
   describe('convertDrawing', () => {
     it('should dispatch a ConvertDrawing action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id');
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
-
-      subject.convertDrawing('convert-id', 'filename.pdf', '', '');
-
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(ConvertDrawing));
-      expect((<ConvertDrawing>action).convertId).toEqual('convert-id');
-      expect((<ConvertDrawing>action).filename).toEqual('filename.pdf');
-      expect((<ConvertDrawing>action).estimateId).toEqual('estimate-id-1');
-      expect(1).toEqual(2);
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id'));
     });
   });
 
   describe('deleteDrawing', () => {
     it('should dispatch a DeleteDrawing action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub)
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.deleteDrawing('drawing-id');
 
-      const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(jasmine.any(DeleteDrawing));
-      expect((<DeleteDrawing>action).drawingId).toEqual('drawing-id');
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
     });
   });
 
   describe('editDrawingName', () => {
     it('should dispatch an EditDrawingName action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingName('drawing-id', 'new name', 'old name');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
     });
   });
 
   describe('editDrawingOrder', () => {
     it('should dispatch an EditDrawingOrder action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = new DrawingsFacade(storeStub);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingOrder('drawing-id', 2, 1);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
     });
   });
 
   describe('loadAllScales', () => {
     it('should dispatch a LoadDrawingScales action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.loadAllScales();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new LoadDrawingScales());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawingScales());
     });
   });
 
   describe('selectDrawing', () => {
     it('should dispatch a SelectDrawing action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectDrawing('abc123');
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new SelectDrawing('abc123'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawing('abc123'));
     });
   });
 
   describe('clearSelectedDrawing', () => {
     it('should dispatch a ClearSelectedDrawing action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
-
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
       subject.clearSelectedDrawing();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(new ClearSelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawing());
     });
   });
 
   describe('editDrawingRotation', () => {
     it('should dispatch a EditDrawingRotation action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      subject.editDrawingRotation('drawing-id','new-rotation','old-rotation');
 
-      subject.editDrawingRotation('','','');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingRotation('','',''));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingRotation('drawing-id','new-rotation','old-rotation'));
     });
   });
 
   describe('editDrawingScale', () => {
     it('should dispatch a EditDrawingScale action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      subject.editDrawingScale('drawing-id','new-scale','old-scale');
 
-      subject.editDrawingScale('','','');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(new EditDrawingScale('','',''));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id','new-scale','old-scale'));
     });
   });
 
   describe('selectDrawingScale', () => {
     it('should dispatch a SelectDrawingScale action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      subject.selectDrawingScale('scale-id');
 
-      subject.selectDrawingScale('abc123');
-
-      expect(dispatchSpy).toHaveBeenCalledWith(new SelectDrawingScale('abc123'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
     });
   });
 
   describe('setCalibratedDrawingScale', () => {
     it('should dispatch a SetCalibratedDrawingScale action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      subject.setCalibratedDrawingScale({id: 'scale-id'});
 
-      subject.setCalibratedDrawingScale({id: 'abc123'});
-
-      expect(dispatchSpy).toHaveBeenCalledWith(new SetCalibratedDrawingScale({id: 'abc123'}));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale({id: 'scale-id'}));
     });
   });
 
   describe('saveCalibratedDrawingScale', () => {
     it('should dispatch a SaveCalibratedDrawingScale action', () => {
-      stateService.selectedEstimateId$ = of('estimate-id-1');
-      stateService.isSelectedEstimateImperial$ = of(true);
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
 
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
-      const subject = new DrawingsFacade(storeStub);
+      subject.saveCalibratedDrawingScale({id: 'scale-id'});
 
-      subject.saveCalibratedDrawingScale({id: 'abc123'});
-
-      expect(dispatchSpy).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'abc123'}));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'scale-id'}));
     });
   });
 

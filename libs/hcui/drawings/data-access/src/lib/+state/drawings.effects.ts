@@ -96,7 +96,9 @@ export class DrawingsEffects {
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
       return this.store.select(drawingsQuery.getActiveEstimateId).pipe(
-        switchMap(activeEstimateId => of(new LoadDrawings(activeEstimateId)))
+        switchMap(activeEstimateId => {
+          return of(new LoadDrawings(activeEstimateId))
+        })
       );
     })
   );
@@ -168,7 +170,6 @@ export class DrawingsEffects {
           .pipe(map(data => new DrawingScalesLoaded(data)));
     },
     onError: (action: LoadDrawingScales, error) => {
-      console.error('Error', error);
       return new DrawingScalesLoadError(error);
     }
   });
@@ -180,7 +181,6 @@ export class DrawingsEffects {
                                   .pipe(map(data => new CalibratedScaleSaved(data)));
     },
     onError: (action: SaveCalibratedDrawingScale, error) => {
-      console.error('Error', error);
       return new SaveCalibratedDrawingScaleError(error);
     }
   });
