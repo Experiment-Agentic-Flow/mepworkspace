@@ -132,8 +132,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         name: folderInfo.parentFolders[i].name,
         path:
           i == folderInfo.parentFolders.length - 1
-            ? '/itemmanager/'
-            : '/itemmanager/' + folderInfo.parentFolders[i].id // Path to root uses base path instead of id path
+            ? '/mycontent/'
+            : '/mycontent/' + folderInfo.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
 
@@ -192,13 +192,13 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       if (this.activeElement === id) {
         if (this.getActiveElementType() === "folder") {
           this.resetActiveElement(true);
-          this.router.navigate(['/itemmanager/', id]);
+          this.router.navigate(['/mycontent/', id]);
           return;
         }
         if (this.getActiveElementType() === "itemList") {
           this.resetActiveElement(true);
           this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
-          this.router.navigate(['/itemmanager/lists', id]);
+          this.router.navigate(['/mycontent/lists', id]);
           return;
         }
       }
