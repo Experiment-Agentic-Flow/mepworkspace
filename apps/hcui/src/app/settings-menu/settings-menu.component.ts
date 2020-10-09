@@ -4,7 +4,7 @@ import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist'
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { AuthConfig } from '../config/auth.config';
+import { AuthConfig } from '@hcworkspace/authenticate';
 import { TranslocoService } from '@ngneat/transloco';
 import { Industry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -55,7 +55,7 @@ export class SettingsMenuComponent {
       this.mcaaExpired$.next(mcaaDetails.mcaaTokenExpired);
     });
 
-    appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
+    this.appSettingsFacade.companySettings$.pipe().subscribe((companySettings) => {
       this.industry = companySettings.industry;
     });
   }
@@ -111,12 +111,12 @@ export class SettingsMenuComponent {
 
     // Timeout allows the dropdown to actually close (render on screen)
     setTimeout(() => {
-      if (this.router.url.toLowerCase().includes("itemmanager")) {
-        // If user within "/itemmanager", refresh page https://jira.trimble.tools/browse/HON-3417
+      if (this.router.url.toLowerCase().includes("mycontent")) {
+        // If user within "/mycontent", refresh page https://jira.trimble.tools/browse/HON-3417
         window.location.reload();
       }
       else {
-        this.router.navigateByUrl("/itemmanager");
+        this.router.navigateByUrl("/mycontent");
       }
     });
   }

@@ -2155,4 +2155,26 @@ describe('Priced items component', () => {
     expect(component.groupPickerOptions).toContain(jasmine.objectContaining(systemInfo));
   });
 
+  describe('formatPricePerUnit()', () => {
+    it('should return a formatted decimal if numeric', ()=> {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "1000" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("1,000");
+    });
+
+    it('should return the input value if non-numeric', ()=> {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "Lorem ipsum" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("Lorem ipsum");
+    });
+  });
+
 });

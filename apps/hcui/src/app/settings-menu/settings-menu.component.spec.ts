@@ -7,14 +7,14 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes, Router } from '@angular/router';
 import * as dialog from 'devextreme/ui/dialog';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component } from '@angular/core';
 import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AuthConfig } from '../config/auth.config';
+import { AuthConfig } from '@hcworkspace/authenticate';
 import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -44,7 +44,7 @@ describe('SettingsMenuComponent', () => {
       { path: 'estimates', component: FakeComponent },
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
-      { path: 'itemmanager', component: FakeComponent },
+      { path: 'mycontent', component: FakeComponent },
       { path: 'contacts', component: FakeComponent }
     ];
 
@@ -156,7 +156,7 @@ describe('SettingsMenuComponent', () => {
     expect(component.settingsPopupVisible).toBeTruthy();
   });
 
-  it('clickItemManagerLink() should trigger a router navigation to /itemmanager ', fakeAsync(async () => {
+  it('clickItemManagerLink() should trigger a router navigation to /mycontent ', fakeAsync(async () => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
@@ -170,7 +170,7 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith('/itemmanager');
+    expect(routerSpy).toHaveBeenCalledWith('/mycontent');
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
