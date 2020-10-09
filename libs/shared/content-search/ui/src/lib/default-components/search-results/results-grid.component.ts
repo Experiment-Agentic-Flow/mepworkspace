@@ -86,8 +86,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       }
     } else {
       if (event.fullName === 'paging.pageIndex' ||
-            (event.name === 'columns' &&
-                (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
+        (event.name === 'columns' &&
+          (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
       ) {
         this.componentBusy.emit(true);
       }
@@ -99,7 +99,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   datasourceReady(event) {
-    console.log(event.component.totalCount());
     this.gridTotalCount = event.component.totalCount();
     this.componentBusy.emit(false);
   }
