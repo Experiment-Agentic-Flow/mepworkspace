@@ -111,12 +111,12 @@ export class SettingsMenuComponent {
 
     // Timeout allows the dropdown to actually close (render on screen)
     setTimeout(() => {
-      if (this.router.url.toLowerCase().includes("itemmanager")) {
-        // If user within "/itemmanager", refresh page https://jira.trimble.tools/browse/HON-3417
+      if (this.router.url.toLowerCase().includes("mycontent")) {
+        // If user within "/mycontent", refresh page https://jira.trimble.tools/browse/HON-3417
         window.location.reload();
       }
       else {
-        this.router.navigateByUrl("/itemmanager");
+        this.router.navigateByUrl("/mycontent");
       }
     });
   }
