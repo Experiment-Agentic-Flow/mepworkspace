@@ -18,8 +18,8 @@ const getActiveEstimateId = createSelector(getDrawingsState, (state: DrawingsSta
 const getAllDrawings = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.drawingsList : [];
 });
+
 const getConvertingDrawings = createSelector(getDrawingsState, (state: DrawingsState) => {
-  console.dir(state);
   return state.convertingList;
 });
 
@@ -38,7 +38,6 @@ const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) =>
 const getSelectedDrawings = createSelector(getAllDrawings, getSelectedId, (drawings, id) => {
   const result = drawings.find(it => it['id'] === id);
   return result ? result : null;
-  //return result ? Object.assign({}, result) : undefined;
 });
 
 const getIsDigitalDrawing = createSelector(
@@ -81,10 +80,10 @@ const getSelectedDrawingScale = createSelector(getAllScales, getSelectedScaleId,
 const getSuggestedScale = createSelector(getAllScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
   let closest = null;
   if (calibratedScale) {
-    closest = scales.reduce(function(prev, curr) {
+    closest = scales.reduce(function (prev, curr) {
       return curr.drawingUoM.isMetric === calibratedScale.drawingUoM.isMetric &&
         Math.abs(curr.drawingLength - calibratedScale.drawingLength) <
-          Math.abs(prev.drawingLength - calibratedScale.drawingLength)
+        Math.abs(prev.drawingLength - calibratedScale.drawingLength)
         ? curr
         : prev;
     });
