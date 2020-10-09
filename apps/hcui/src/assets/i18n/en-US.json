@@ -714,7 +714,7 @@
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
-      "laborValidationMessage": "Labor must be a value of 0.0 or greater",
+      "laborValidationMessage": "Labor must be a value of 0.000 or greater",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",
