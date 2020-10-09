@@ -100,10 +100,12 @@
     &:disabled {
       color: #83B1D1;
     }
+    &.selected {
+      color: $col_blue;
+      background-color: $col-blue-pale;
+    }
+
   }
 
-  &.ghost-button-selected{
-    color: $col_blue;
-    background-color: $col-blue-pale;
-  }
+ 
 }

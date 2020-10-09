@@ -31,7 +31,7 @@
     </div>
 
     <div class="button-container">
-      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button create-new-item" [ngClass]="{'ghost-button-selected': sidePanelOpen}" (click)="createCustomItem()">
+      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button create-new-item" [ngClass]="{'selected': sidePanelOpen}" (click)="createCustomItem()">
         <i class="ticons ticons-add"></i>
         {{ t('createItem') }}
       </button>
