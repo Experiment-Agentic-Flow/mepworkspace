@@ -81,7 +81,7 @@ export class AppComponent implements OnInit, OnDestroy {
         withLatestFrom(customerFacade.sku$)
       )
       .subscribe(([navEvent, sku]) => {
-        this.itemManager = navEvent.url.startsWith('/itemmanager');
+        this.itemManager = navEvent.url.startsWith('/mycontent');
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.productSetup.setGenericPage();
         } else {

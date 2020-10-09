@@ -85,7 +85,7 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setHeader("");
     crumbs.push({
         name: this.translocoService.translate("itemManager.takeoffLists"),
-        path: '/itemmanager/takeofflists'            
+        path: '/mycontent/takeofflists'            
       });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }

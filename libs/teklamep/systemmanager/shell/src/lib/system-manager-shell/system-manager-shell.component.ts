@@ -17,7 +17,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 })
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
-  private readonly uniqueNameStartingIndex = 2;
+  private readonly startIndex = 2;
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -237,24 +237,6 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   /**
-   * Splits a given string into a name and index pair (ex: "String 3" => ["String", 3])
-   * @param name String to be split into name and index
-   * @param separator Separator to be considered when splitting the string (default = " ")
-   * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
-   */
-  private getNameIndex(name: string, separator: string = ' '): [string, number] {
-    const splitString = name.split(separator);
-    const indexSlot = +splitString[splitString.length - 1];
-
-    if (isNaN(indexSlot)) {
-      return [name, -1]; // no index
-    }
-
-    const indexLength = indexSlot.toString().length;
-    return [name.substring(0, name.length - indexLength - 1), indexSlot];
-  }
-
-  /**
    * Ensures that the system name of the list property that will be added or modified is unique
    * @param listProperty The list property that will be added or modified
    */
@@ -268,7 +250,7 @@ export class SystemManagerShellComponent implements OnInit {
     if (!exists) return;
 
     // else, ensure that the cloned systemNameCodeList is sorted in ascending order by name property
-    const systemNameCodeListClone = this.systemNameCodeList; //TODO:
+    const systemNameCodeListClone = this.systemNameCodeList.slice();
     const expectedSort = this.sortListsCriteria === SortingCriteria.Ascending && this.sortListsProperty === 'name';
     if (!expectedSort) {
       systemNameCodeListClone.sort(function(first: ListProperty, second: ListProperty): number {
@@ -276,18 +258,29 @@ export class SystemManagerShellComponent implements OnInit {
       });
     }
 
-    // and, start with targetIndex from -1 finding smallest available one
-    const targetNameIndex = this.getNameIndex(listProperty.name);
-    const targetNameToLowerCase = targetNameIndex[0].toLowerCase(); //TODO:
-    for (const systemNameCode of systemNameCodeListClone) {
-      const currentNameIndex = this.getNameIndex(systemNameCode.name);
+    // and, start with target index from set starting index finding smallest available one
+    const target = this.getNameIndex(listProperty.name);
+    this.findAvailableIndex(systemNameCodeListClone, target);
 
-      if (targetNameToLowerCase > currentNameIndex[0].toLowerCase()) {
+    listProperty.name = `${target.name} ${target.index.toString()}`;
+  }
+
+  /**
+   * Finds smallest available index, starting from this.uniqueNameStartingIndex
+   * @param list List in which it should look out for the index
+   * @param target Target name and index of the listProperty that will be added or modified
+   */
+  private findAvailableIndex(list: ListProperty[], target: { [key: string]: any }) {
+    const targetName = target.name.toLowerCase();
+    for (const systemNameAndCode of list) {
+      const current = this.getNameIndex(systemNameAndCode.name);
+
+      if (targetName > current.name.toLowerCase()) {
         continue;
-      } else if (targetNameIndex[0] === currentNameIndex[0]) {
-        if (targetNameIndex[1] === currentNameIndex[1]) {
-          targetNameIndex[1] = targetNameIndex[1] === -1 ? this.uniqueNameStartingIndex : targetNameIndex[1] + 1;
-        } else if (currentNameIndex[1] < this.uniqueNameStartingIndex) {
+      } else if (target.name === current.name) {
+        if (target.index === current.index) {
+          target.index = target.index === -1 ? this.startIndex : target.index + 1;
+        } else if (current.index < this.startIndex) {
           continue;
         } else {
           break;
@@ -296,8 +289,24 @@ export class SystemManagerShellComponent implements OnInit {
         break;
       }
     }
+  }
 
-    listProperty.name = `${targetNameIndex[0]} ${targetNameIndex[1].toString()}`;
+  /**
+   * Splits a given string into a name and index pair (ex: "String 3" => ["String", 3])
+   * @param name String to be split into name and index
+   * @param separator Separator to be considered when splitting the string (default = " ")
+   * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
+   */
+  private getNameIndex(name: string, separator: string = ' '): { [key: string]: any } {
+    const splitString = name.split(separator);
+    const indexSlot = +splitString[splitString.length - 1];
+
+    if (isNaN(indexSlot)) {
+      return { name: name, index: -1 }; // no index
+    }
+
+    const indexLength = indexSlot.toString().length;
+    return { name: name.substring(0, name.length - indexLength - 1), index: indexSlot };
   }
 
   /**
