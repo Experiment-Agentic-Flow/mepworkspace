@@ -423,30 +423,6 @@
         }
       }
     },
-    "drawings": {
-      "root": "libs/drawings",
-      "sourceRoot": "libs/drawings/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/drawings/src/test.ts",
-            "tsConfig": "libs/drawings/tsconfig.spec.json",
-            "karmaConfig": "libs/drawings/karma.conf.js",
-            "sourceMap": true
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/drawings/tsconfig.lib.json", "libs/drawings/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "persist": {
       "root": "libs/persist",
       "sourceRoot": "libs/persist/src",
