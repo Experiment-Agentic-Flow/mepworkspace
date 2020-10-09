@@ -70,7 +70,6 @@
       "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
-      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/shared/content-providers/luckins/data-access": [
         "libs/shared/content-providers/luckins/data-access/src/index.ts"
       ],
@@ -118,6 +117,7 @@
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
       ],
+      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
       "@hcworkspace/hcui/drawings/data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
       "@hcworkspace/hcui/drawings/feature": ["libs/hcui/drawings/feature/src/index.ts"]
