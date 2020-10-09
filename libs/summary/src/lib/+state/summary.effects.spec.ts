@@ -32,7 +32,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { PricedItem } from '../models/priced-item.model';
-import { Drawing } from '@hcworkspace/drawings';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 
 
