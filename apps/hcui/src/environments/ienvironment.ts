@@ -2,7 +2,6 @@ import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models
 
 export interface IEnvironment {
     readonly production: boolean,
-    readonly isUnitTestEnvironment: boolean,
     readonly showToasts: boolean,
     readonly tpassUrl: string,
     readonly redirectUrl: string,

@@ -3,7 +3,6 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment : IEnvironment = {
     production: false,
-    isUnitTestEnvironment: false,
     showToasts: true,
     tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl: "http://localhost:4200/login",
@@ -31,7 +30,7 @@ export const environment : IEnvironment = {
     },
     get authenticationURI() {
       return "https://dev-services.trimbleplatform.ninja/authentications";
-      return "http://localhost:5000/authentications";
+      //return "http://localhost:5000/authentications";
     },
     get authenticationURIv2() {
       return "https://dev-services.trimbleplatform.ninja/authentications/v2";
@@ -46,7 +45,7 @@ export const environment : IEnvironment = {
     },
     get consumerURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
-      return "http://localhost:49791/estimates/consumer";
+      //return "http://localhost:49791/estimates/consumer";
     },
     get contactsURI() {
       return "https://dev-services.trimbleplatform.ninja/contacts/contacts";
@@ -99,7 +98,7 @@ export const environment : IEnvironment = {
     },
     get luckinsURI() {      
       return "https://dev-services.trimbleplatform.ninja/luckinsservice";
-      return "http://localhost:59792/luckinsservice";
+      //return "http://localhost:59792/luckinsservice";
     },
     get luckinsURIv2() {
       return "https://dev-services.trimbleplatform.ninja/luckinsservice/v2";
