@@ -50,8 +50,17 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should emit component is not busy when datasource is ready', () => {
+
+    const mockEventArg = {
+      component: {
+        totalCount() {
+          return 10;
+        }
+      }
+    };
+
     spyOn(component.componentBusy, 'emit');
-    component.datasourceReady();
+    component.datasourceReady(mockEventArg);
 
     expect(component.componentBusy.emit).toHaveBeenCalledWith(false);
   });
@@ -155,12 +164,30 @@ describe('ResultsGridComponent', () => {
 
     it('should show grid paging when result count > page size', () => {
       component.pageSize = 2;
-      component.setPagedSearchResults(['item-1', 'item-2', 'item-3'], 0, 9);
+      component.setPagedSearchResults(['item-1', 'item-2', 'item-3'], 1, 9);
+
+      const mockEventArg = {
+        component: {
+          totalCount() {
+            return 3;
+          }
+        }
+      };
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
+
+      // Act
+      grid.onContentReady.emit(mockEventArg);
+
       fixture.detectChanges();
 
       const pager = fixture.debugElement
         .query(By.directive(DxoPagerTestDoubleComponent))
         .injector.get(DxoPagerTestDoubleComponent);
+
+
       expect(pager.visible).toEqual(true);
     });
 
@@ -196,6 +223,30 @@ describe('ResultsGridComponent', () => {
 
       // Assert
       expect(pageChangedSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ONLY emit page busy event when client side paging and paging.pageIndex', () => {
+      const componentBusySpy = spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+      component.gridOptionChanged({ fullName: 'other.option' });
+
+      // Assert
+      expect(componentBusySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ONLY emit page busy event when client side paging and column sortOrder or filterValues event', () => {
+      const componentBusySpy = spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ name: 'columns', fullName: 'columns.sortOrder', value: 1 });
+      component.gridOptionChanged({ name: 'columns', fullName: 'columns.filterValues', value: 1 });
+
+      // Assert
+      expect(componentBusySpy).toHaveBeenCalledTimes(2);
     });
 
     it('should not emit the page details when the pagination mode is client', () => {
