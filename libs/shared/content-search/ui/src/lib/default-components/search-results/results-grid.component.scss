@@ -35,6 +35,10 @@
   }
 }
 
+:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection.dx-row:not(.dx-row-focused) > td {
+  background-color: $col_blue_pale;
+}
+
 ::ng-deep #resultsView .dx-datagrid .dx-column-indicators {
   padding-top: 13px;
   float: left !important;
