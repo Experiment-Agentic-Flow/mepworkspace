@@ -1,7 +1,9 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { QuantityIs } from 'libs/hcui/item-manager/data-access/src/lib/models/create-custom-item-form.model';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 
@@ -29,7 +31,7 @@ describe('CreateCustomItemComponent', () => {
     partList$: of([]),
     selectedId$: of(),
     activeArea$: of({}),
-    selectCachedCreateCustomItemFormData$: of({}),
+    selectCachedCreateCustomItemFormData$: of(null),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
@@ -47,9 +49,8 @@ describe('CreateCustomItemComponent', () => {
     companyIndustry$: of()
   };
 
-  const formBuilderStub: FormBuilder = <any> {
-    group: () => {}
-  };
+   // create new instance of FormBuilder
+   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -58,7 +59,7 @@ describe('CreateCustomItemComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsApiService, useFactory: () => applicationSettingsApiService },
-        { provide: FormBuilder, useFactory: () => formBuilderStub },
+        { provide: FormBuilder, useFactory: () => formBuilder }
       ]
     })
     .compileComponents();
@@ -81,5 +82,20 @@ describe('CreateCustomItemComponent', () => {
     component.closePanel();
     fixture.detectChanges();
     expect(itemManagerFacadeSpy).toHaveBeenCalled();
+  });
+
+  it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+    component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+    component.customItemForm.controls['pricePer'].setValue('8');
+    component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+      nativeElement: { 
+        focus: function() {}
+      }
+    };
+
+    component.clearForm();
+
+    expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+    expect(component.customItemForm.controls['pricePer'].value).toBe('1');
   });
 });

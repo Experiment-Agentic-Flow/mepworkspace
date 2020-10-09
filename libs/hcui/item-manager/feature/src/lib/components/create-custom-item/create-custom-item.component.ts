@@ -11,7 +11,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { CreateCustomItemFormModel } from '../../../../../data-access/src/lib/models/create-custom-item-form.model';
+import { CreateCustomItemFormModel, QuantityIs } from '../../../../../data-access/src/lib/models/create-custom-item-form.model';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -24,7 +24,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() canOpenModal: boolean;
 
   isChanged = false;
-  quantityIs: Array<string> = ['Count based', 'Length based'];
+  quantityIs: Array<QuantityIs> = [QuantityIs.CountBased, QuantityIs.LengthBased];
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
   alive = true;
@@ -83,7 +83,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.customItemForm.reset();
+    this.customItemForm.reset({
+        pricePer: this.createCustomItemViewModel.pricePer,
+        quantityIs: this.createCustomItemViewModel.quantityIs
+    });
     this.txtItemDescription.nativeElement.focus();
   }
 
@@ -106,7 +109,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       material: '',
       itemType: '',
       manufacturer: '',
-      quantityIs: null
+      quantityIs: QuantityIs.CountBased
     };
   }
 
