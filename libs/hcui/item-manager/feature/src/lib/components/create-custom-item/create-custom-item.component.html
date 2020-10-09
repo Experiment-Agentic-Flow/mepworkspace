@@ -28,15 +28,14 @@
             <input id="txtPrice"
                class="t-input"
                [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
-               name="price"
                formControlName="price"
                [placeholder]="t('pricePlaceholder')"
                (keypress)="numericOnly($event)"
                (change)="formatPrice()"
             />
             <div class="t-input-error-message" *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)">
-              <div>{{t('priceValidationRangeMessage')}}</div>
-            </div>
+            <div>{{t('priceValidationRangeMessage')}}</div>
+          </div>
           </div>
 
           <div class="form-group col-md-6">
@@ -44,11 +43,11 @@
             <input id="txtLabor"
               class="t-input"
               [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
-              name="labor"
               formControlName="labor"
               [placeholder]="t('laborPlaceholder')"
               (keypress)="numericOnly($event)"
-              (change)="formatLabor()"/>
+              (change)="formatLabor()"
+            />
             <div class="t-input-error-message" *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)">
               <div>{{t('laborValidationMessage')}}</div>
             </div>
