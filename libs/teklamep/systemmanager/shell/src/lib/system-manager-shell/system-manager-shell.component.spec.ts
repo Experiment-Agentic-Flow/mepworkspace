@@ -549,7 +549,7 @@ describe('SystemManagerShellComponent', () => {
       [
         SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
         'Condensation pressure 2',
-        'Condensation pressure 3',
+        'Condensation pressure',
         SortingCriteria.Ascending
       ],
       [
