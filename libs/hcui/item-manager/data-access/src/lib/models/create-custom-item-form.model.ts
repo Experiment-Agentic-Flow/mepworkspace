@@ -26,6 +26,6 @@ export interface CreateCustomItemModel {
 }
 
 export enum QuantityIs {
-  'Count Based',
-  'Length Based'
+  CountBased = 'Count Based',
+  LengthBased = 'Length Based'
 }
