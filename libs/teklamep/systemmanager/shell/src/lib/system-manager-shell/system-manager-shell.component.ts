@@ -262,7 +262,7 @@ export class SystemManagerShellComponent implements OnInit {
     const target = this.getNameIndex(listProperty.name);
     this.findAvailableIndex(systemNameCodeListClone, target);
 
-    listProperty.name = `${target.name} ${target.index.toString()}`;
+    listProperty.name = target.index === -1 ? target.name : `${target.name} ${target.index.toString()}`;
   }
 
   /**
@@ -271,6 +271,7 @@ export class SystemManagerShellComponent implements OnInit {
    * @param target Target name and index of the listProperty that will be added or modified
    */
   private findAvailableIndex(list: ListProperty[], target: { [key: string]: any }) {
+    target.index = -1;
     const targetName = target.name.toLowerCase();
     for (const systemNameAndCode of list) {
       const current = this.getNameIndex(systemNameAndCode.name);
