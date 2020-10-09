@@ -699,7 +699,7 @@
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
-      "laborValidationMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
+      "laborValidationMessage": "Die Arbeit muss einen Wert von 0,000 oder höher haben",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",

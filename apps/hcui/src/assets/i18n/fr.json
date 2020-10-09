@@ -699,7 +699,7 @@
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
-      "laborValidationMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+      "laborValidationMessage": "La main d'œuvre doit être une valeur égale à 0,000 ou plus",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",

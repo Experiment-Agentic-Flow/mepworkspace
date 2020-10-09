@@ -12,7 +12,7 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { CreateCustomItemFormModel } from '../../../../../data-access/src/lib/models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -38,7 +38,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    console.log(this.price);
     //Todo: Implement the Create functionality here
   }
 
@@ -84,18 +83,25 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 
+  numericOnly(event: KeyboardEvent) {
+    const allowed = ['0','1','2','3','4','5','6','7','8','9','.'];
+    if (!(allowed.includes(event.key))) {
+      event.preventDefault();
+    }
+  }
+
   public formatPrice() {
-    if (!this.price.errors) {
-      const priceString: string = this.price.value.toString().replace(/,/g, '');
-      const value = Number.parseFloat(priceString);
+    const priceString: string = (this.price.value) || ''.toString().replace(/,/g, '');
+    const value = Number.parseFloat(priceString);
+    if (!this.price.errors && value >= 0) {
       this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
   }
 
   public formatLabor(){
-    if (!this.labor.errors && this.labor.value) {
-      const laborString: string = this.labor.value.toString().replace(/,/g, '');
-      const value = Number.parseFloat(laborString);
+    const laborString: string = (this.labor.value || '').toString().replace(/,/g, '');
+    const value = Number.parseFloat(laborString);
+    if (!this.labor.errors && value >= 0) {
       this.labor.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
   }
@@ -145,7 +151,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       price: [viewModel.price, [Validators.required, Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
-      labor: [viewModel.labor, [Validators.min(0.00)]],
+      labor: [viewModel.labor, [Validators.required, Validators.min(0.00)]],
       quantityPerUnit: viewModel.quantityPerUnit,
       sizeOne: viewModel.sizeOne,
       sizeTwo: viewModel.sizeTwo,
