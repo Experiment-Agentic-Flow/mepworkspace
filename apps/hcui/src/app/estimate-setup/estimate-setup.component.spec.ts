@@ -8,16 +8,13 @@ import { of, Observable, EMPTY } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
-import { PersistConfigService, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LoggerConfigService } from '@hcworkspace/logger';
-import { DataPersistence } from '@nrwl/angular';
-import { provideMockActions } from '@ngrx/effects/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
-import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
+
 
 @Component({ template: '' })
 class FakeComponent {}

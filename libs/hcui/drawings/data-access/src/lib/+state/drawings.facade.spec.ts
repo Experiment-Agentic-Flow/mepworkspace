@@ -1,0 +1,294 @@
+import { DrawingsFacade } from './drawings.facade';
+import { LoadDrawings, ConvertDrawing, EditDrawingName, DeleteDrawing, EditDrawingOrder, LoadDrawingScales, SelectDrawing, ClearSelectedDrawing, EditDrawingRotation, EditDrawingScale, SelectDrawingScale, SetCalibratedDrawingScale, SaveCalibratedDrawingScale } from './drawings.actions';
+import { Drawing } from '../models/drawing-model';
+import { of, EMPTY } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
+import { drawingsQuery } from './drawings.selectors';
+import { Scale } from '../models/scale-model';
+import { TestBed } from '@angular/core/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+
+describe('DrawingsFacade', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        StoreModule.forRoot({}),
+      ],
+      providers: [
+        provideMockStore(),
+      ]
+    });
+  });
+
+  describe('loaded$', () => {
+    it('should provide the loaded flag from state', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      let loadedResult
+      subject.loaded$.subscribe(loaded => loadedResult = loaded)
+
+      expect(loadedResult).toEqual(true);
+    });
+  });
+
+  describe('selectedId$', () => {
+    it('should provide the selected drawingId from state', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getSelectedId,
+        '123'
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const emits = []
+      subject.selectedId$.subscribe(id => emits.push(id));
+      expect(emits[0]).toEqual('123');  
+    });
+  });
+
+  describe('convertingDrawings$', () => {
+    it('should provide a list of drawings being converted for the current estimate', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getActiveEstimateId,
+        'estimate-id-1'
+      );
+      store.overrideSelector(
+        drawingsQuery.getConvertingDrawings,
+        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let converted;
+      subject.convertingDrawings$.subscribe(drawings => converted = drawings);
+      expect(converted).toEqual(<any>[{ estimateId: 'estimate-id-1' }]);
+    });
+  });
+
+  describe('allDrawings$', () => {
+    it('should provide drawings list from state for the currently selected estimate', () => {
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
+      store.overrideSelector(
+        drawingsQuery.getActiveEstimateId,
+        'estimate-id-1'
+      );
+      store.overrideSelector(
+        drawingsQuery.getAllDrawings,
+        <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+      
+      const emits = []
+      subject.allDrawings$.subscribe(drawings => emits.push(drawings))
+      expect(emits[0]).toEqual(<Drawing[]>[{ estimateId: 'estimate-id-1' }]);
+    });
+  });
+
+  describe('allScales$', () => {
+    it('should provide all scales for the estimate', () => {
+      const calculatedScale = {
+        identifier: {},
+        screenLength: 0,
+        drawingLength: 0,
+        screenUoM: { id: '', name: '', abbreviation: '', isMetric: true },
+        drawingUoM: { id: '', name: '', abbreviation: '', isMetric: true },
+        name: '',
+        id: '',
+        drawingId: 'drawing-id',
+        order: 0,
+        scaleType: 1
+      }
+      const scalelist: Scale[] = new Array<Scale>();
+
+      scalelist.push(calculatedScale);
+
+      const store = TestBed.inject(MockStore)
+      store.overrideSelector(
+        drawingsQuery.getDrawingsLoaded,
+        true
+      );
+      store.overrideSelector(
+        drawingsQuery.getAllScales,
+        scalelist
+      );
+      store.overrideSelector(
+        drawingsQuery.getSelectedId,
+        'drawing-id'
+      );
+
+      const subject = TestBed.inject(DrawingsFacade);
+      const emits = []
+      subject.allScales$.subscribe(scales => emits.push(scales))
+      expect(emits[0]).toEqual(<Scale[]>(scalelist));
+    });
+  });
+
+  describe('LoadAll', () => {
+    it('should dispatch a load drawings action for the specified estimate id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.loadAll('estimate-id-1');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings('estimate-id-1'));
+    });
+  });
+
+  describe('convertDrawing', () => {
+    it('should dispatch a ConvertDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      subject.convertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawing('convert-id', 'filename.pdf', 'estimate-id-', 'user-id'));
+    });
+  });
+
+  describe('deleteDrawing', () => {
+    it('should dispatch a DeleteDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.deleteDrawing('drawing-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
+    });
+  });
+
+  describe('editDrawingName', () => {
+    it('should dispatch an EditDrawingName action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingName('drawing-id', 'new name', 'old name');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+    });
+  });
+
+  describe('editDrawingOrder', () => {
+    it('should dispatch an EditDrawingOrder action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingOrder('drawing-id', 2, 1);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
+    });
+  });
+
+  describe('loadAllScales', () => {
+    it('should dispatch a LoadDrawingScales action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.loadAllScales();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawingScales());
+    });
+  });
+
+  describe('selectDrawing', () => {
+    it('should dispatch a SelectDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectDrawing('abc123');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawing('abc123'));
+    });
+  });
+
+  describe('clearSelectedDrawing', () => {
+    it('should dispatch a ClearSelectedDrawing action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.clearSelectedDrawing();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawing());
+    });
+  });
+
+  describe('editDrawingRotation', () => {
+    it('should dispatch a EditDrawingRotation action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingRotation('drawing-id','new-rotation','old-rotation');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingRotation('drawing-id','new-rotation','old-rotation'));
+    });
+  });
+
+  describe('editDrawingScale', () => {
+    it('should dispatch a EditDrawingScale action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingScale('drawing-id','new-scale','old-scale');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id','new-scale','old-scale'));
+    });
+  });
+
+  describe('selectDrawingScale', () => {
+    it('should dispatch a SelectDrawingScale action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.selectDrawingScale('scale-id');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingScale('scale-id'));
+    });
+  });
+
+  describe('setCalibratedDrawingScale', () => {
+    it('should dispatch a SetCalibratedDrawingScale action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setCalibratedDrawingScale({id: 'scale-id'});
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetCalibratedDrawingScale({id: 'scale-id'}));
+    });
+  });
+
+  describe('saveCalibratedDrawingScale', () => {
+    it('should dispatch a SaveCalibratedDrawingScale action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.saveCalibratedDrawingScale({id: 'scale-id'});
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale({id: 'scale-id'}));
+    });
+  });
+
+});

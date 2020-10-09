@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from "@angular/core";
 import { Store } from "@ngrx/store";
 import { tap, take, takeWhile } from "rxjs/operators";
-import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken } from "./actions/actions";
+import { Logout, GetSession, ClearSession, SetToken, AuthenticateMcaaToken, ClearToken } from "./actions/actions";
 import { authQuery } from "./auth.selectors";
 import { AuthState, SessionToken, McaaAuthDetails } from "@hcworkspace/data-models/estimate-models";
 
@@ -37,6 +37,10 @@ export class AuthFacade implements OnDestroy {
 
   getSession() {
     this.store.dispatch(new GetSession());
+  }
+
+  clearToken() {
+    this.store.dispatch(new ClearToken());
   }
 
   clearSession() {
