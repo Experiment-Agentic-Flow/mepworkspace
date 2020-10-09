@@ -15,7 +15,7 @@ import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Scale } from '../models/scale-model';
 import { ToastService } from '@hcworkspace/utils-common';
 
@@ -54,20 +54,6 @@ describe('DrawingsEffects', () => {
       langChanges$: of()
     };
 
-    const storeStub = <any>{
-      select(selector: any) { return EMPTY; },
-      dispatch(action: any) { }
-    }
-
-    const initialState = {
-      estimates: {
-        estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
-        selectedId: 'id112'
-      },
-
-      drawings: [{ selectedId: '123' }]
-    }
-
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -82,7 +68,7 @@ describe('DrawingsEffects', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        provideMockStore({ initialState }),
+        provideMockStore(),
         provideMockActions(() => actions$)
       ]
     });
@@ -226,10 +212,13 @@ describe('DrawingsEffects', () => {
     });
 
     it('should call the toast service on failure', () => {
-      actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
+      const store = TestBed.inject(MockStore)
+      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
+
+      actions$ = of(new DeleteDrawing('drawing-id'));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('#|', 'error'));
+      spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(throwError('error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastServiceStub, 'error').and.callThrough();
@@ -238,21 +227,26 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      subject.deleteDrawing$.subscribe();
+      subject.deleteDrawing$.subscribe(()=>{}, ()=>{});
       getTestScheduler().flush();
+      
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should emit a LoadDrawings action on failure', () => {
-      actions$ = hot('-a-', { a: new DeleteDrawing('drawing-id') });
+    it('should reload drawings for the active estimate on failure', () => {
+      const store = TestBed.inject(MockStore)
+      store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
+      actions$ = of(new DeleteDrawing('drawing-id'));
       const drawingsServiceStub = TestBed.inject(DrawingsService);
-      spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('#|', 'error'));
+      spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(throwError('error'));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawing$).toBeObservable(hot('-(a|)', { a: new LoadDrawings('') }));
-      expect(1).toEqual(2);
+      const emits = [];
+      subject.deleteDrawing$.subscribe(result => emits.push(result), ()=>{});
+      
+      expect(emits[0]).toEqual(new LoadDrawings('estimate-id'));
     });
   });
 
@@ -398,18 +392,72 @@ describe('DrawingsEffects', () => {
 
 
   describe('loadScales$', () => {
-    it('should call load drawing scales', () => {
+    it('should call load metric drawing scales when the selected estimate is set to use metric measurements', () => {
+      const store = TestBed.inject(MockStore)
+      
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'Metric' }],
+          selectedId: 'estimate-id'
+        },
+        drawings: {
+          selectedId: 'drawing-id'
+        }
+      }
+
+      store.setState(initialState);
+
       const scalesService: ScalesService = TestBed.inject(ScalesService);
-      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(EMPTY);
-      actions$ = hot('-a-|', { a: new LoadDrawingScales() });
+      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([]));
+      actions$ = of(new LoadDrawingScales());
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
       getTestScheduler().flush();
-      expect(scalesService.getScalesForTenant).toHaveBeenCalled();
+
+      expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(true, 'drawing-id');
+    });
+
+    it('should call load imperial drawing scales when the selected estimate is set to use imperial measurements', () => {
+      const store = TestBed.inject(MockStore)
+      
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'estimate-id', status: 'Pending', measurementSystem: 'US' }],
+          selectedId: 'estimate-id'
+        },
+        drawings: {
+          selectedId: 'drawing-id'
+        }
+      }
+
+      store.setState(initialState);
+
+      const scalesService: ScalesService = TestBed.inject(ScalesService);
+      scalesService.getScalesForTenant = jasmine.createSpy('getScalesForTenant').and.returnValue(of([]));
+      actions$ = of(new LoadDrawingScales());
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.loadDrawingScales$.subscribe(() =>{}, ()=>{});
+      getTestScheduler().flush();
+
+      expect(scalesService.getScalesForTenant).toHaveBeenCalledWith(false, 'drawing-id');
     });
 
     it('should handle errors by returning a DrawingScalesLoadError action and notify the user', () => {
+      const store = TestBed.inject(MockStore)
+      
+      const initialState = {
+        estimates: {
+          estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
+          selectedId: 'id112'
+        },
+  
+        drawings: [{ selectedId: '123' }]
+      }
+
+      store.setState(initialState);
+
       const scalesService: ScalesService = TestBed.inject(ScalesService);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       scalesService.getScalesForTenant = () => throwError('error loading drawing scales');

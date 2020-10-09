@@ -33,8 +33,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import {
   StateService,
   TakeoffFacade,
-  takeoffReducer,
-  InstructionsService
+  takeoffReducer
 } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import { TicksheetTotalsComponent } from '../../components/ticksheet-totals/ticksheet-totals.component';
@@ -56,6 +55,7 @@ import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListComponent, DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent, 
   DrawingSelectComponent, FileUploadComponent } from '@hcworkspace/hcui/drawings/feature';;
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { InstructionsService } from '../../services/instructions.service';
 
 @Component({ template: '' })
 class FakeComponent {}
