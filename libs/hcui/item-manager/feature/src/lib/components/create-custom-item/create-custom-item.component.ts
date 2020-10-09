@@ -38,6 +38,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
+    console.log(this.customItemForm);
     //Todo: Implement the Create functionality here
   }
 
@@ -84,26 +85,28 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   numericOnly(event: KeyboardEvent) {
-    const allowed = ['0','1','2','3','4','5','6','7','8','9','.'];
+    const allowed = ['0','1','2','3','4','5','6','7','8','9','.', ','];
     if (!(allowed.includes(event.key))) {
       event.preventDefault();
     }
   }
 
   public formatPrice() {
-    const priceString: string = (this.price.value) || ''.toString().replace(/,/g, '');
+    const priceString: string = (this.price.value || '').replace(/,/g, '');
     const value = Number.parseFloat(priceString);
     if (!this.price.errors && value >= 0) {
       this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
+    this.price.markAsTouched();
   }
 
   public formatLabor(){
-    const laborString: string = (this.labor.value || '').toString().replace(/,/g, '');
+    const laborString: string = (this.labor.value || '').replace(/,/g, '');
     const value = Number.parseFloat(laborString);
     if (!this.labor.errors && value >= 0) {
-      this.labor.setValue(this.decimalPipe.transform(value,'1.2-2'));
+      this.labor.setValue(this.decimalPipe.transform(value,'1.3-3'));
     }
+    this.labor.markAsTouched();
   }
 
   public formatPricePer(){
@@ -149,9 +152,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   public createFormObject(viewModel: CreateCustomItemFormModel){
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
-      price: [viewModel.price, [Validators.required, Validators.min(0.00), Validators.max(99999.00)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
-      labor: [viewModel.labor, [Validators.required, Validators.min(0.00)]],
+      labor: [viewModel.labor, [Validators.min(0.00)]],
       quantityPerUnit: viewModel.quantityPerUnit,
       sizeOne: viewModel.sizeOne,
       sizeTwo: viewModel.sizeTwo,
