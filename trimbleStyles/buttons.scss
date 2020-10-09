@@ -85,6 +85,13 @@
   &.ghost-button {
     color: $col_blue;
     background-color: $col_white;
+    display: flex;
+    align-items: center;
+    
+    & > i {
+      font-size: 22px;
+      padding-right: 2px;
+    }
 
     &:active {
       color: $col_trimble_blue;
