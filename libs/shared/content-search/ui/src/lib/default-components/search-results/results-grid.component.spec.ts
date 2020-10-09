@@ -50,7 +50,6 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should emit component is not busy when datasource is ready', () => {
-
     const mockEventArg = {
       component: {
         totalCount() {
