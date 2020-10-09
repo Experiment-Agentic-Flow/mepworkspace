@@ -37,7 +37,7 @@ export class ItemManagerComponent implements OnInit {
 
   _navDataItems: NavigationElement[] = [
     {
-      path: '/itemmanager',
+      path: '/mycontent',
       name: this.translocoService.translate('sidebar.itemLibrary'),
       area: AreaType.ItemLibrary,
       childElements: [],
@@ -85,7 +85,7 @@ export class ItemManagerComponent implements OnInit {
     this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
   }
 
-  isItemListUrl = () => this.router.url.includes('/itemmanager/lists/') || false;
+  isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
     this.navDataItems = this._navDataItems;

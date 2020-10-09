@@ -2,20 +2,21 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
+import { FormGroup, FormBuilder, AbstractControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
+import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivate.guard';
 
 @Component({
   selector: 'mep-contact-details',
   templateUrl: './contact-details.component.html',
   styleUrls: ['./contact-details.component.scss']
 })
-export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
+export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy, CanComponentDeactivate {
   contactForm: FormGroup;
-  isChanged = false;
+  safeForDeactivate = true;
   alive = true;
   contactId = '';
   isBusy$: Observable<boolean>;
@@ -45,7 +46,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     }
 
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
-      this.isChanged = true;
+      this.safeForDeactivate = false;
     });
   }
 
@@ -78,36 +79,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   }
 
   onCancel() {
-    if (this.isChanged === false) {
-      this.router.navigate(['contacts']);
-    } else {
-      const result = custom({
-        title: this.translocoService.translate('contacts.discardChanges'),
-        message: this.translocoService.translate('contacts.discardChangesWarningMessage'),
-        buttons: [
-          {
-            text: this.translocoService.translate('contacts.cancel'),
-            onClick: e => {
-              return false;
-            }
-          },
-          {
-            text: this.translocoService.translate('contacts.discard'),
-            elementAttr: { class: 'modal-blue-button' },
-            onClick: e => {
-              return true;
-            }
-          }
-        ],
-        showTitle: true
-      }).show();
-
-      result.then((dialogResult: any) => {
-        if (dialogResult) {
-          this.router.navigate(['contacts']);
-        }
-      });
-    }
+    this.router.navigate(['contacts']);
   }
 
   deleteContact() {
@@ -134,9 +106,43 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
     result.then((dialogResult: any) => {
       if (dialogResult) {
+        this.safeForDeactivate = true;
         this.contactsFacade.deleteContact(this.contactForm.get('id').value);
       }
     });
+  }
+
+  canDeactivate(): Promise<boolean> | boolean {
+    if (this.safeForDeactivate === true) {
+      return true;
+    } else {
+      const result = custom({
+        title: this.translocoService.translate('contacts.discardChanges'),
+        messageHtml: this.translocoService.translate('contacts.discardChangesWarningMessage'),
+        buttons: [
+          {
+            text: this.translocoService.translate('contacts.cancel'),
+            onClick: e => {
+              return false;
+            }
+          },
+          {
+            text: this.translocoService.translate('contacts.discard'),
+            elementAttr: { class: 'modal-blue-button' },
+            onClick: e => {
+              return true;
+            }
+          }
+        ],
+        showTitle: true
+      }).show();
+
+      return result.then((dialogResult: any) => {
+        if (dialogResult) {
+          return true;
+        }
+      });
+    }
   }
 
   onSubmit() {
@@ -150,7 +156,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       email: this.contactForm.controls['email'].value.trim(),
       company: this.contactForm.controls['company'].value.trim()
     };
-
+    this.safeForDeactivate = true;
     this.contactsFacade.saveContact(contact);
   }
 

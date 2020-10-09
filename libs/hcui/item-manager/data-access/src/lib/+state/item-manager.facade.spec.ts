@@ -82,7 +82,7 @@ describe('ItemManagerFacade', () => {
       const breadCrumbData = [
         {
           name: "test",
-          path: "/itemmanager"
+          path: "/mycontent"
         }
       ];
       subject.setBreadcrumbs(breadCrumbData);
