@@ -126,8 +126,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
         name: breadCrumbData.parentFolders[i].name,
         path:
           i == breadCrumbData.parentFolders.length - 1
-            ? '/itemmanager/'
-            : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
+            ? '/mycontent/'
+            : '/mycontent/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
 

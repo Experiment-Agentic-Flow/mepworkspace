@@ -82,7 +82,7 @@
     "summary": "Summary",
     "closeout": "Closeout",
     "backToEstimates": "Back to estimates",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -246,7 +246,7 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts"
   },
@@ -667,7 +667,6 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager",
     "description": "Description",
     "material": "Material",
     "installType": "Install Type",
@@ -684,14 +683,14 @@
     "createFolder": "Create Folder",
     "deleteFolderDialog": {
       "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteFolderErrorMessage": "Error with folder deletion"
     },
     "deleteItemListDialog": {
       "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from \"My Content\", and any custom items will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
