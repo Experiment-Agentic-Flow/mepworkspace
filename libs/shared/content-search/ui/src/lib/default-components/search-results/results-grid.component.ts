@@ -30,9 +30,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   private isResettingPageIndex = false;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
@@ -85,10 +85,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         this.isResettingPageIndex = false;
       }
     } else {
-      if (
-        event.fullName === 'paging.pageIndex' ||
-        (event.name === 'columns' &&
-          (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
+      if (event.fullName === 'paging.pageIndex' ||
+            (event.name === 'columns' &&
+                (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
       ) {
         this.componentBusy.emit(true);
       }
@@ -100,7 +99,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   datasourceReady(event) {
-    this.componentBusy.emit(false);
+    console.log(event.component.totalCount());
     this.gridTotalCount = event.component.totalCount();
+    this.componentBusy.emit(false);
   }
 }
