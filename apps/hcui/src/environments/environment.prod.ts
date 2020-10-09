@@ -1,7 +1,7 @@
 import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
+import { IEnvironment } from "./ienvironment";
 
-export const environment = {
-    isUnitTestEnvironment : false,
+export const environment: IEnvironment = {
     production : true,
     showToasts: true,
     tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
