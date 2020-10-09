@@ -819,7 +819,8 @@
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "[Last Name is required]",
+      "emailIsInvalid": "[Email is invalid]"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
