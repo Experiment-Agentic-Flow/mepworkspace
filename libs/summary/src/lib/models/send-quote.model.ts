@@ -1,9 +1,7 @@
 import { VendorInfo } from "./vendor-info.model";
 import { TakeoffSummary } from "./takeoff-summary.model";
-import { PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { Drawing } from "@hcworkspace/drawings";
-
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 export interface MantaEmailRequest
     {
