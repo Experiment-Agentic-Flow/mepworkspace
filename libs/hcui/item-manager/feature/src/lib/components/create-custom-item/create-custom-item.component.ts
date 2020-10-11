@@ -88,7 +88,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    this.txtItemDescription.nativeElement.focus();
+    if (this.txtItemDescription) {
+      this.txtItemDescription.nativeElement.focus();
+    }
   }
 
   private static getEmptyCreateCustomItemViewModel() {

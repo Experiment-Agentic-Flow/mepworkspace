@@ -1,20 +1,13 @@
 import { takeWhile, map, take } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import {
-  SettingsService,
-  StateService,
-  InstructionsService,
-  TakeoffFacade
-} from '@hcworkspace/hcui/takeoff/data-access';
 import notify from 'devextreme/ui/notify';
 import { Router } from '@angular/router';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade, Scale } from '@hcworkspace/drawings';
 import * as _ from 'lodash';
 import { ToolsService } from '@hcworkspace/canvas';
 import { Observable } from 'rxjs';
 import { getCurrencySymbol } from '@angular/common';
 import { TranslocoService } from '@ngneat/transloco';
+
 import {
   CanvasCommand,
   AuditTrailRecord,
@@ -25,7 +18,15 @@ import {
   COMMAND,
   CanvasCommandRequest
 } from '@hcworkspace/data-models/estimate-models';
+import {
+  SettingsService,
+  StateService,
+  TakeoffFacade
+} from '@hcworkspace/hcui/takeoff/data-access';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { InstructionsService } from '../../services/instructions.service';
 
 @Component({
   selector: 'mep-takeoff',

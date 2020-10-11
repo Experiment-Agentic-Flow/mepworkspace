@@ -1,4 +1,3 @@
-import { Drawing } from "@hcworkspace/drawings";
 import { Observable } from "rxjs";
 import { Injectable } from "@angular/core";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
@@ -8,6 +7,7 @@ import { MantaEmailRequestModel } from '../models/send-quote.model';
 import { CompositeObjectPutModel } from '../models/composite-object-put-model';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CompositeObjectGetModel } from '../models/composite-object-get-model';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 @Injectable()
 export class SummaryService {
