@@ -9,7 +9,6 @@ import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { SliderPanelComponent } from '@hcworkspace/ui-common';
-
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
@@ -153,14 +152,14 @@ describe('CreateCustomItemComponent', () => {
       expect(itemManagerFacadeSpy).toHaveBeenCalled();
     });
 
-    it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () =>{
+    it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () => {
       const expected = <CreateCustomItemFormModel>{
         description: '',
         price: null,
         pricePer: "1",
         labor: null,
         quantityPerUnit: null,
-        sizeOne:'',
+        sizeOne: '',
         sizeTwo: '',
         sizeThree: '',
         material: '',
@@ -169,7 +168,7 @@ describe('CreateCustomItemComponent', () => {
         quantityIs: QuantityIs.CountBased
       };
 
-      const actual =  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const actual = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       expect(expected).toEqual(jasmine.objectContaining(actual));
     });
 
@@ -236,7 +235,6 @@ describe('CreateCustomItemComponent', () => {
 
     });
 
-
     it('should set description field to error when value is invalid (no value)', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       component.customItemForm = component.createFormObject(viewModel);
@@ -249,7 +247,7 @@ describe('CreateCustomItemComponent', () => {
 
     it('should set isFormSubmitted to true on onFormSubmit', () => {
       component.isFormSubmitted = false;
-      component.onFormSubmit({});
+      component.onFormSubmit();
 
       fixture.detectChanges();
 
@@ -259,7 +257,12 @@ describe('CreateCustomItemComponent', () => {
     it('should set isFormSubmitted to false on clearForm', () => {
       component.isFormSubmitted = true;
       component.customItemForm = new FormBuilder().group({});
-      component.txtItemDescription = {nativeElement: {focus: function(){}}};
+      component.txtItemDescription = {
+        nativeElement: {
+          focus: function (){
+          }
+        }
+      };
       component.clearForm();
 
       fixture.detectChanges();
@@ -268,7 +271,12 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('should focus txtItemDescription on onOpen if txtItemDescription is truthy', () => {
-      component.txtItemDescription = {nativeElement: {focus: function(){}}};
+      component.txtItemDescription = {
+        nativeElement: {
+          focus: function (){
+          }
+        }
+      };
       const focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
 
       fixture.detectChanges();
@@ -319,17 +327,20 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
-    component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-    component.customItemForm.controls['pricePer'].setValue('8');
-    component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-      nativeElement: {
-        focus: function() {}
-      }
-    };
+      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+      component.customItemForm.controls['pricePer'].setValue('8');
+      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+        nativeElement: {
+          focus: function (){
+          }
+        }
+      };
 
-    component.clearForm();
+      component.clearForm();
 
-    expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
-    expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+      expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+    });
+
   });
 });
