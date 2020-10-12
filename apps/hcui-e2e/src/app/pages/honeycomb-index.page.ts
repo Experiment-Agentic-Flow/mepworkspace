@@ -4,7 +4,7 @@ import { browserWaitUntilElementIsClickable } from '../../libs/common/utils/brow
 export class HoneycombIndexPage {
     userSettings = browser.element(by.id('userSettings'));
     selectedEstimateName = browser.element(by.css('[data-test="selected-estimate-name"]'));
-    newSettings= browser.element(by.id('settings-cog'));
+    settingsMenu= browser.element(by.id('settings-cog'));
     companySettings= browser.element(by.id('companySettingsMenuLink')); 
         
     async getSelectedEstimateName(): Promise<string> {
@@ -17,8 +17,8 @@ export class HoneycombIndexPage {
     }
 
     async clickNewSettingsButton(): Promise<void> {
-        await browserWaitUntilElementIsClickable(this.newSettings, 120000);
-        await this.newSettings.click();
+        await browserWaitUntilElementIsClickable(this.settingsMenu, 120000);
+        await this.settingsMenu.click();
     }
 
     async clickcompanySettingsButton(): Promise<void> {

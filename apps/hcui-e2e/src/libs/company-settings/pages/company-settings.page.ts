@@ -22,13 +22,13 @@ export class SaveCompanysettingsPopupPage {
     SaveButton = element(by.id('company-settings-save'));
     
 
-    public async ClickIndustrySelectInput() {
+    public async clickIndustrySelectInput() {
         await this.EventHandler.Click(this.IndustrySelectInput);
         await browser.sleep(1000);
       }
     
 
-      public async SelectValueFromIndustrySelectInput(industry: string) {
+      public async selectValueFromIndustrySelectInput(industry: string) {
         switch (industry) {
           case CompanySettingsResources.Electrical:
             await this.EventHandler.Click(this.IndustrySelectOptionElectrical);
@@ -40,14 +40,14 @@ export class SaveCompanysettingsPopupPage {
             break;
         }}
 
-        public async IsSaveButtonEnabled() {
+        public async isSaveButtonEnabled() {
           return await this.EventHandler.IsElementEnabled(this.SaveButton);
           await browser.sleep(1000);
-        }
+          }
       
-        public async ClickSaveButton() {
+        public async clickSaveButton() {
           await this.EventHandler.Click(this.SaveButton);
           await browser.sleep(1000);
-        }  
+         }  
 
     }

@@ -33,7 +33,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: [],
+  specs: ['./src/**/takeoff-ticksheet/content-search/specs/spec02-add-item-to-takeoff-tests.e2e-spec.ts',],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
@@ -168,6 +168,7 @@ exports.config = {
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,
+      industry: process.env.E2E_INDUSTRY,
     },
     regionLogin: {
       email: process.env.E2E_REGION_EMAIL,
