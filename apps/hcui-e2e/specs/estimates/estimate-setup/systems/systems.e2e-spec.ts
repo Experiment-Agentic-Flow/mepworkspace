@@ -1,8 +1,6 @@
 import { browser } from 'protractor';
 import { Estimate } from '../../../../common/data-setup/estimates/estimate';
 import { AllElectricalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/all-electrical-item-lists';
-import { AllMechanicalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/all-mechanical-item-lists';
-import { ElectricalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/electrical-item-lists';
 import { MechanicalItemLists } from '../../../../common/data-setup/estimates/estimate-setup/item-lists/mechanical-item-lists';
 import { ElectricalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/electrical-systems';
 import { MechanicalSystems } from '../../../../common/data-setup/estimates/estimate-setup/systems/mechanical-systems';
@@ -86,7 +84,6 @@ describe('Systems', () => {
       );
       expect(await new SystemsPage().ReturnCustomSystemText()).toBe(SystemsResources.CustomSystem);
     });
-
   });
 
   describe('United States', () => {
