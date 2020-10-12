@@ -17,15 +17,11 @@
         <!--Item Description-->
         <div class="form-group">
           <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
-          <div id="descriptionContainer">
-            <input #txtItemDescription id="txtItemDescription" class="form-control t-input" name="description" 
-              formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100" type="search"
-              title="{{description.value}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
-          </div>
-          <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted)">
-            <div *ngIf="description.errors.required">
-              {{t('itemNameRequired')}}
-            </div>
+          <input #txtItemDescription id="txtItemDescription" class="t-input" name="description" 
+            formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100" type="search"
+            title="{{description.value}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
+          <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted) && description.errors.required">
+            {{t('itemNameRequired')}}
           </div>
         </div>
 
