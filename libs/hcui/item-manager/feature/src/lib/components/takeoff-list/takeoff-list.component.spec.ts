@@ -175,7 +175,7 @@ describe('TakeoffListComponent', () => {
 
      
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
-          {name: "itemManager.takeoffLists", path: '/itemmanager/takeofflists' },
+          {name: "itemManager.takeoffLists", path: '/mycontent/takeofflists' },
           { name: 'Takeoff List 2', path: '' }
         ]);
       }));
@@ -196,7 +196,7 @@ describe('TakeoffListComponent', () => {
 
      
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
-          {name: "itemManager.takeoffLists", path: '/itemmanager/takeofflists' }
+          {name: "itemManager.takeoffLists", path: '/mycontent/takeofflists' }
         ]);
       }));
   });

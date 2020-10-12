@@ -24,6 +24,8 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
+import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -105,7 +107,10 @@ describe('ItemManagerListComponent', () => {
         TranslocoTestingModule, 
         TranslocoLocaleModule.init(), 
         RouterModule.forRoot([])],
-      declarations: [ItemManagerListComponent],
+      declarations: [
+        ItemManagerListComponent,
+        MockComponent(CreateCustomItemComponent)
+      ],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
@@ -500,9 +505,9 @@ describe('ItemManagerListComponent', () => {
         component.populateNavItems(mockFolderInfo);
   
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/itemmanager/' }, 
-          { name: 'Mock Parent', path: '/itemmanager/mock parent' },
-          { name: 'Mock Folder', path: '/itemmanager/mock' },
+          { name: 'Mock Root', path: '/mycontent/' }, 
+          { name: 'Mock Parent', path: '/mycontent/mock parent' },
+          { name: 'Mock Folder', path: '/mycontent/mock' },
           { name: 'Mock Item List 1', path: '' }
         ]);
       }));
