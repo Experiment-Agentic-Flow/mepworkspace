@@ -32,8 +32,6 @@ export class GraphicalTakeoffPage {
   StartTakeoffButton = element(by.id('btnAddNewTakeoff'));
   UseSelectedItemButton = element(by.css('[aria-label="Use selected item"]'));
 
-  copper = element(by.css('[title="Copper, Type L, 95/5 Solder-Potable Water, Cold"]'));
-
   public async ClickChooseAScaleDropdown() {
     await this.EventHandler.Click(this.ChooseAScaleDropdown);
   }
