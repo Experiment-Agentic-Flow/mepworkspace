@@ -31,7 +31,7 @@
         [maxlength]="inputsMaxLength"
       />
     </div>
-    <div class="buttons-bar" *ngIf="buttonsRemoved">
+    <div *ngIf="buttonsRemoved" class="buttons-bar">
       <hcworkspace-button
         [label]="t('save')"
         [isPrimary]="true"
