@@ -2,7 +2,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { map, filter } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { FormGroup, FormBuilder, AbstractControl } from '@angular/forms';
+import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -65,7 +65,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
             id: contact.id,
             firstName: contact.firstName,
             lastName: [contact.lastName, [this.whitespaceValidator]],
-            email: contact.email,
+            email: [contact.email, [Validators.email]],
             company: contact.company
           });
         }),
