@@ -131,7 +131,7 @@ describe('Spec19 - Priced Items - Edited values saving Tests', () => {
     })
 
     async function reloadSummary() {
-        await secondaryNavigationPage.clickEstimateSetupLink();
+        await secondaryNavigationPage.clickSystemsLink();
         await secondaryNavigationPage.clickSummaryLink();
     }
 

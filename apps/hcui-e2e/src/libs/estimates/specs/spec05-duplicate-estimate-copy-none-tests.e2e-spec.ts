@@ -3,11 +3,9 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { login } from "../../authenticate/utils/login-helper.util";
 import { deleteEstimate, duplicateEstimate, createNewEstimate } from "../utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../pages/create-estimate-pop-up.page";
-import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
-import { addNewScheduleItem } from "../../estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
-import { addSystem, assignSheduleListToSystem } from "../../systems/utils/add-system-helper.util";
+import { navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
+import { addSystem } from "../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
-import { ScheduleItemsPage } from "../../estimate-setup/schedule-items/pages/schedule-items.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
@@ -30,7 +28,7 @@ import { CloseoutIndirectLaborPage } from "../../closeout/labor/indirect-labor/p
 import { CloseoutRentalEquipmentPage } from "../../closeout/rental-equipment/pages/closeout-rental-equipment.page";
 import { CloseoutGeneralExpensesPage } from "../../closeout/general-expenses/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../closeout/sub-contractors/pages/closeout-sub-contractor.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../search/utils/search-helper.util";
 import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { DeselectOptions } from '../pages/duplicate-estimate-pop-up.page';
 import { CloseoutFinalPricingPage } from "../../closeout/final-pricing/pages/final-pricing.page";
@@ -49,7 +47,6 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
     const closeoutIndirectLaborPage = new CloseoutIndirectLaborPage();
     const closeoutRentalEquipmentPage = new CloseoutRentalEquipmentPage();
     const closeoutSubContractorPage = new CloseoutSubcontractorsPage();
-    const scheduleItemsPage = new ScheduleItemsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
@@ -75,11 +72,8 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
                 break;
             case 'US':
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-                await navigateToScheduleItemsPage();
-                await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
                 await navigateToSystemsPage();
                 await addSystem('Chilled Water (Return)');
-                await assignSheduleListToSystem('Chilled Water (Return)', 'Pipe', true);
                 await systemsPage.clickBeginTakeoffButton();
                 await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
                 await navigateToCloseoutPage();
@@ -102,16 +96,16 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
         done();
     })
 
-    it('Test01 ensure that Schedule Items are not copied when an estimate is duplicated', async () => {
-        switch (browser.params.login.region) {
-            case 'UK':
-                break;
-            case 'US':
-                await navigateToScheduleItemsPage();
-                expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
-                break;
-        }
-    })
+    // it('Test01 ensure that Schedule Items are not copied when an estimate is duplicated', async () => {
+    //     switch (browser.params.login.region) {
+    //         case 'UK':
+    //             break;
+    //         case 'US':
+    //             await navigateToScheduleItemsPage();
+    //             expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
+    //             break;
+    //     }
+    // })
 
     it('Test02 ensure that Systems are not copied when an estimate is duplicated', async () => {
         switch (browser.params.login.region) {
@@ -119,7 +113,7 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
                 break;
             case 'US':
                 await navigateToSystemsPage();
-                expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
+                expect(await systemsPage.isSystemSavedAndDisplayed('Chilled Water (Return)')).toBe(false);
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();

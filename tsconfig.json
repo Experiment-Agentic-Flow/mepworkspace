@@ -19,7 +19,6 @@
       "@hcworkspace/license": ["libs/license/src/index.ts"],
       "@hcworkspace/hcui-core": ["libs/hcui-core/src/index.ts"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
-      "@hcworkspace/drawings": ["libs/drawings/src/index.ts"],
       "@hcworkspace/persist": ["libs/persist/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/sockets": ["libs/sockets/src/index.ts"],
@@ -71,7 +70,6 @@
       "@hcworkspace/teklamep/shared/utils/pipes/mark-text": ["libs/teklamep/shared/utils/pipes/mark-text/src/index.ts"],
       "@hcworkspace/teklamep/shared/devextreme-imports": ["libs/teklamep/shared/devextreme-imports/src/index.ts"],
       "@hcworkspace/shared/content-search/ui": ["libs/shared/content-search/ui/src/index.ts"],
-      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
       "@hcworkspace/shared/content-providers/luckins/data-access": [
         "libs/shared/content-providers/luckins/data-access/src/index.ts"
       ],
@@ -119,7 +117,10 @@
       "@hcworkspace/shared/content-providers/building-data/data-access": [
         "libs/shared/content-providers/building-data/data-access/src/index.ts"
       ],
-      "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"]
+      "@hcworkspace/hcui/closeout/data-access": ["libs/hcui/closeout/data-access/src/index.ts"],
+      "@hcworkspace/hcui/closeout/feature": ["libs/hcui/closeout/feature/src/index.ts"],
+      "@hcworkspace/hcui/drawings/data-access": ["libs/hcui/drawings/data-access/src/index.ts"],
+      "@hcworkspace/hcui/drawings/feature": ["libs/hcui/drawings/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]
