@@ -10,13 +10,13 @@ const dateFormat = require('dateformat');
 const pathToDrawings = '../../../../test-data/pdf-drawings/';
 
 export class DrawingsPage {
-    static pageURL = browser.baseUrl + '/estimate-setup/drawings';
+    static pageURL = browser.baseUrl + '/drawings';
 
     drawingList = browser.element(by.id('drawing-list'));
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
     clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
-    //selectSystemsButton = browser.element(by.id('select-systems-button'));  This refers to Next:Systems button
+    selectSystemsButton = browser.element(by.id('select-systems-button')); 
     selectDrawingsLink = browser.element(by.id('drawings-link'));
     selectScheduledItemsButton = browser.element(by.id('select-systems-button'));
     selectSystemsLink = browser.element(by.id('systems-link'));
@@ -26,8 +26,7 @@ export class DrawingsPage {
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
     allReorderDrawingHandles = browser.element.all(by.className('dx-list-reorder-handle'));
-    continueWithoutDrawingsLinkUK = browser.element(by.id('btnNavigateSystems'));
-    continueWithoutDrawingsLink = browser.element(by.id('btnNavigateScheduledItems'));
+    continueWithoutDrawingsLink = browser.element(by.id('btnNavigateSystems'));
     drawingEditor = browser.element(by.id('drawingEditor'));
     editDrawingInput = browser.element(by.css('[data-test="drawing-name-input"]'));
     allUploadedDrawings = browser.element.all(by.css('[data-test="drawing-upload-date"]'));
@@ -50,9 +49,7 @@ export class DrawingsPage {
 
     async clickContinueWithoutDrawingLink(): Promise<void> {
         await this.continueWithoutDrawingsLink.click();
-        await browser.wait(ExpectedConditions.or(
-            ExpectedConditions.urlIs(browser.baseUrl + '/estimate-setup/scheduleitems'),
-            ExpectedConditions.urlIs(browser.baseUrl + '/systems')), 120000);
+        await browserWaitUntilUrlIs((browser.baseUrl + '/systems'),10000);
     }
 
     async hasPageLoaded() {
