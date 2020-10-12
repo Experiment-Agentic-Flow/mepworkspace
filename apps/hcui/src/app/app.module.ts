@@ -12,7 +12,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
 import { AppRoutingModule } from './app-routing.module';
 import { TakeoffModule } from '@hcworkspace/takeoff';
-import { DrawingsModule, DrawingsNavigationService } from '@hcworkspace/drawings';
 import {
   PersistModule,
   customerReducer,
@@ -26,7 +25,7 @@ import {
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
 import { EffectsModule } from '@ngrx/effects';
-import { drawingsConfig } from './module-configs/drawingsConfig';
+import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -41,7 +40,6 @@ import { summaryConfig } from './module-configs/summaryConfig';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
-import { StateService as DrawingStateServiceInterface } from '@hcworkspace/drawings';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
@@ -69,7 +67,6 @@ import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { GainsightModule } from '@hcworkspace/gainsight';
 import { gainsightConfig } from './module-configs/gainsight.config';
-import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { StateService as LuckinsStateServiceInterface } from '@hcworkspace/luckinsmodule';
 import { LuckinsStateService } from './module-services/luckins-state.service';
 import { scheduleItemConfig } from './module-configs/schedule-items.config';
@@ -132,13 +129,17 @@ import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/u
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { buildingDataDataAccessConfig } from './module-configs/building-data-data-access.config';
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
+import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
+import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature'
+import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 @NgModule({
-  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent],
+  declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
-    DrawingsResolverService,
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
-    { provide: DrawingStateServiceInterface, useExisting: DrawingsStateService },
+    { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
@@ -189,7 +190,7 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
     HcuiEstimatesFeatureModule,
     TakeoffModule,
     HcuiTakeoffDataAccessModule.forRoot(takeoffConfig),
-    DrawingsModule.forRoot(drawingsConfig),
+    HcuiDrawingsDataAccessModule.forRoot(drawingsConfig),
     ScheduleItemsModule.forRoot(scheduleItemConfig),
     HcuiItemManagerDataAccessModule.forRoot(itemManagerConfig),
     HcuiItemManagerFeatureModule,
@@ -243,10 +244,11 @@ import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedTermsOfServiceFeatureModule
+    SharedTermsOfServiceFeatureModule,
+    FeatureToggleModule
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() {}
+  constructor() { }
 }

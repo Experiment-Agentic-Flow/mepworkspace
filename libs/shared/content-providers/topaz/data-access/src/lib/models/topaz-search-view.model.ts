@@ -5,7 +5,6 @@ export interface TopazSearchResultsViewModel {
   trimbleLabor: string;
   usPrice: number;
   pricePerUnit: string;
-  pricePerUnitQty: number;
   manufacturerId: string;
   manufacturerName: string;
   fittingUnitsName: string;

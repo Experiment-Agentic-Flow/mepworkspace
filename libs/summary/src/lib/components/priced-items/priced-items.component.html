@@ -167,7 +167,7 @@
 
         <dxi-column dataField="pricePerUnit" name="pricePer" caption="{{ t('pricePer1') }} / {{ t('pricePer2') }}"  
           [allowSorting]="true" cellTemplate="defaultCell" groupCellTemplate="groupedHeaderCell" [minWidth]="130" width="130"
-          [allowEditing]="false" headerCellTemplate="pricePerHeader">
+          [allowEditing]="false" headerCellTemplate="pricePerHeader" [customizeText]="formatPricePerUnit">
         </dxi-column>
 
         <dxi-column dataField="totalPrice" name="totalPrice" headerCellTemplate="totalPriceHeader"
