@@ -11,7 +11,6 @@ export class EstimatesPage {
   BrowserWaitHelper: BrowserWaitHelper;
   EventHandler: EventHandler;
 
-  AcceptEULAButton = element(by.css('[aria-label="Accept"]'));
   AllDrawingNames = element.all(by.css('[data-test="estimate-name"]'));
   AreYouSureDeleteButton = element(by.css('.dx-popup-normal'))
     .element(by.css('.dx-popup-bottom'))
@@ -70,12 +69,6 @@ export class EstimatesPage {
 
   public async ClickEditButton() {
     await this.EventHandler.Click(this.EditButton);
-  }
-
-  // TODO: Write code to set the cookie directly to remove the need for this method
-  public async ClickAcceptEULA(timeout = 8000) {
-    await this.EventHandler.Click(this.AcceptEULAButton);
-    await browser.sleep(timeout);
   }
 
   public async ReturnAllDrawingNames() {
