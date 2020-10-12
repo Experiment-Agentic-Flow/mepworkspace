@@ -131,11 +131,8 @@ export class TakeoffPage {
     }
 
     async navigateToDrawingsPage(): Promise<void> {
-        const estimateSetupPage = new EstimateSetupPage();
-
         await this.clickMenuButton();
-        await this.clickEstimateSetupLink();
-        await estimateSetupPage.clickDrawingsLink();
+        await this.clickDrawingsLink();
     }
 
     async navigateToCloseoutPage(): Promise<void> {

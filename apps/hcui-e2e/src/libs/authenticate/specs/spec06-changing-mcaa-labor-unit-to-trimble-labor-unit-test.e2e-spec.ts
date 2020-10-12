@@ -15,8 +15,7 @@ import { mcaaAuthenticateUser } from "../utils/mcaa-authentication-helper.util";
 import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
-import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
+import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
 describe('Spec06 - Authenticate - Changing mcaa labor unit to Trimble labor and update to labor value test', () => {
   const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
