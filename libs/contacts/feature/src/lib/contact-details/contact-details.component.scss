@@ -24,30 +24,15 @@
   margin-bottom: 8px;
 }
 
-.contact-form-input {
-  font-size: $font-size-small;
-  &:focus {
-    border-bottom: 1px solid $col_gray_1;
-  }
-}
-
-.contact-form-input-half {
-  width: 164px;
-}
-
-.contact-form-button {
-  height: 32px;
-  padding-top: 6.5px;
-  padding-bottom: 6.5px;
-}
-
 #cancelContactButton {
   margin-right: 8px;
   min-width: 77px;
+  font-size: 14px;
 }
 
 #okContactButton {
   min-width: 77px;
+  font-size: 14px;
 }
 
 #backToContacts {
@@ -86,7 +71,8 @@
 .flex-even-spacing {
   display: flex;
   justify-content: space-between;
-
 }
 
-
+#requiredSign {
+  color: $col_red;
+}

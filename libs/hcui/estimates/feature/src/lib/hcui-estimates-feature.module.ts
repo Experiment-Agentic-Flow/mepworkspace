@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateComponent } from './components/create/create.component';
-import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import {
   DxButtonModule,
   DxPopupModule,
@@ -22,23 +21,24 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
 import { StoreModule } from '@ngrx/store';
-import { estimatesReducer, initialStateEst, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
-import { UiCommonModule } from '@hcworkspace/ui-common';
+
 import { EstimatesResolverService } from './services/estimates-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
-import { AccessGuard } from '@hcworkspace/meplicense';
 import { DupestimateComponent } from './components/dupestimate/dupestimate.component';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { AccessGuard } from '@hcworkspace/meplicense';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const estimatesRoutes: Route[] = [
   {
     path: '',
     component: EstimatesComponent,
-    canActivate: [MepAuthGuard, AccessGuard, TermsGuardService],
+    canActivate: [MepAuthGuard, AccessGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService
@@ -53,9 +53,6 @@ export const estimatesRoutes: Route[] = [
     RouterModule,
     HttpClientModule,
     UiCommonModule,
-    StoreModule.forFeature(ESTIMATE_FEATURE_KEY, estimatesReducer, {
-      initialState: initialStateEst
-    }),
     DxButtonModule,
     DxPopupModule,
     DxMenuModule,

@@ -6,7 +6,6 @@ export * from './lib/+state/takeoff.effects';
 export * from './lib/+state/takeoff.facade';
 
 export * from './lib/services/create-custom-item.service';
-export * from './lib/services/instructions.service';
 export * from './lib/services/settings.service';
 export * from './lib/services/takeoff.service';
 

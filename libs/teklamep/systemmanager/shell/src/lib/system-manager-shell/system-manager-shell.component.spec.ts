@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SystemManagerShellComponent } from './system-manager-shell.component';
 import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button';
-import { TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
+import { SortingCriteria, TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
 import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
@@ -18,6 +18,8 @@ import { using } from 'jasmine-test-cases';
 import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 import { By } from '@angular/platform-browser';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
+import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemManagerComponentMocks } from './system-manager-shell.component.mocks';
 
 describe('SystemManagerShellComponent', () => {
   const unselectIndex = -1;
@@ -496,6 +498,97 @@ describe('SystemManagerShellComponent', () => {
     expect(component.userInputTitleText).toEqual(testTitle);
     expect(component.selectedSystemNameCodeIndex).toEqual(-1);
   });
+
+  using
+    .cases(
+      [undefined, 'Cool water', 'Cool water', SortingCriteria.Ascending],
+      [[[]], 'Cool water', 'Cool water', SortingCriteria.Ascending],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'Cool water',
+        'Cool water 3',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
+        'Cool water',
+        'Cool water 3',
+        SortingCriteria.Descending
+      ],
+      [SystemManagerComponentMocks.testUniqueSystemNameCodeListShuffled, 'Cool water', 'Cool water 3', undefined],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'Awesome system',
+        'Awesome system 3',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
+        'Awesome system',
+        'Awesome system 3',
+        SortingCriteria.Descending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'Condensation pressure',
+        'Condensation pressure',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListDescending,
+        'Condensation pressure',
+        'Condensation pressure',
+        SortingCriteria.Descending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'Condensation pressure 2 2',
+        'Condensation pressure 2 2',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'Condensation pressure 2',
+        'Condensation pressure',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'hot water 120',
+        'hot water 120',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'New name 3',
+        'New name 3',
+        SortingCriteria.Ascending
+      ],
+      [
+        SystemManagerComponentMocks.testUniqueSystemNameCodeListAscending,
+        'New name',
+        'New name',
+        SortingCriteria.Ascending
+      ]
+    )
+    .it(
+      'test unique system name & indexing feature',
+      (
+        systemNameCodeList: [],
+        initialListPropertyName: string,
+        expectedListPropertyName: string,
+        sortListsCriteria: SortingCriteria
+      ) => {
+        component.sortListsProperty = 'name';
+        component.sortListsCriteria = sortListsCriteria;
+        component.systemNameCodeList = systemNameCodeList;
+        const initialListProperty: ListProperty = { name: initialListPropertyName, code: 'code' };
+
+        (component as any).setUniqueSystemName(initialListProperty);
+
+        expect(initialListProperty.name).toEqual(expectedListPropertyName);
+      }
+    );
 });
 
 describe('SystemManagerShellComponent - IT', () => {
@@ -574,7 +667,7 @@ describe('SystemManagerShellComponent - IT', () => {
   it('Should check the existence of components in page', async () => {
     const listsComponents = fixture.debugElement.queryAll(By.css('.single-option-list'));
     const inputComponent = fixture.debugElement.queryAll(By.css('.input-form'));
-    
+
     expect(listsComponents.length).toBe(3);
     expect(inputComponent.length).toBe(1);
   });

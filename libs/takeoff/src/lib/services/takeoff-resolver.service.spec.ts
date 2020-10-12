@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 
 import { TakeoffResolverService } from './takeoff-resolver.service';
-import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot } from '@angular/router';
+
+import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 
 describe('TakeoffResolverService', () => {
 

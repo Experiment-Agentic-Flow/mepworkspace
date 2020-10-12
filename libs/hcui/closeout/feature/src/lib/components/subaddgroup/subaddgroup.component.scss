@@ -1,0 +1,26 @@
+@import '../../../../../../../../apps/hcui/src/styles/colors';
+
+:host ::ng-deep #btnAddSubContractorGroup {
+  border-radius: 8px;
+  border: 1px dashed #d0d0d7;
+  padding: 20px;
+  width: 100%;
+  height: 85px;
+  background-color: white;
+  color: #1f7bb5;
+  height: 70px;
+  padding: 12px;
+
+  & .dx-template-wrapper.dx-button-content {
+    font-weight: normal;
+    padding-top: 4px;
+  }
+
+  & span {
+    font-weight: normal;
+  }
+}
+
+#btnAddSubContractorGroup:hover {
+  background-color: gainsboro;
+}

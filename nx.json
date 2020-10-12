@@ -20,17 +20,11 @@
     "takeoff": {
       "tags": []
     },
-    "drawings": {
-      "tags": []
-    },
     "persist": {
       "tags": []
     },
     "devextreme-test-doubles": {
       "tags": ["scope:shared", "type:util"]
-    },
-    "closeout": {
-      "tags": []
     },
     "sockets": {
       "tags": []
@@ -280,6 +274,15 @@
     },
     "shared-content-providers-building-data-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-closeout-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-drawings-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-drawings-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

@@ -94,7 +94,7 @@ describe('System Manager Advanced', async () => {
 
       await browserWaitHelper.verifyElementClickability(page.getSaveButton());
       await browserWaitHelper.verifyElementClickability(cancelButton);
-      await browserWaitHelper.verifyElementClickability(page.getNewButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getNewButton());
       await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
       expect(page.getSystemNameInput().getAttribute(value)).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute(value)).toEqual(newSystemCodeTest);

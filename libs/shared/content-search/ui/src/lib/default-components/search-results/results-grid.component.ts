@@ -14,6 +14,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() config: ResultsComponentConfig;
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
+  @Input() enableColumnFilter: boolean;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() selectionChanged: EventEmitter<string[]> = new EventEmitter();
@@ -25,15 +26,18 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   _pageIndex = 0;
   searchResults: any[] = [];
+  gridTotalCount = 0;
 
   private isResettingPageIndex = false;
 
-  constructor() {}
+  constructor() { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
+
+    this.componentBusy.emit(true);
     this.searchResults = [...results];
   }
 
@@ -42,7 +46,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
     this.componentBusy.emit(true);
     this.formPagedSearchResults(results, totalCount);
-    this.componentBusy.emit(false);
   }
 
   //Specific to devextreme grid. When the datasource changes grid's pageIndex not changing automatically
@@ -68,21 +71,35 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   showPager() {
-    return this.searchResults.length > this.pageSize;
+    return this.gridTotalCount > this.pageSize;
   }
 
   gridOptionChanged(event) {
-    if (event.fullName === 'paging.pageIndex') {
-      if (this.paginationMode === 'server' && !this.isResettingPageIndex) {
-        this._pageIndex = this.dataGrid.instance.pageIndex();
-        this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
-      }
+    if (this.paginationMode === 'server') {
+      if (event.fullName === 'paging.pageIndex') {
+        if (!this.isResettingPageIndex) {
+          this._pageIndex = this.dataGrid.instance.pageIndex();
+          this.pageChanged.emit({ pageNumber: this.pageIndex + 1, pageSize: this.pageSize });
+        }
 
-      this.isResettingPageIndex = false;
+        this.isResettingPageIndex = false;
+      }
+    } else {
+      if (event.fullName === 'paging.pageIndex' ||
+        (event.name === 'columns' &&
+          (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
+      ) {
+        this.componentBusy.emit(true);
+      }
     }
   }
 
   selectedItemsChanged(e: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
     this.selectionChanged.emit(e.selectedRowKeys);
+  }
+
+  datasourceReady(event) {
+    this.gridTotalCount = event.component.totalCount();
+    this.componentBusy.emit(false);
   }
 }
