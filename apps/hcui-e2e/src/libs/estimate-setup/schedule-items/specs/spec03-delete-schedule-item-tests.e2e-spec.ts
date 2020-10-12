@@ -3,8 +3,8 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../schedule-items/pages/schedule-items.page";
-import { addMultipleItems } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
+import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../pages/schedule-items.page";
+import { addMultipleItems } from "../utils/add-edit-delete-schedule-item.util";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
@@ -20,6 +20,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   const systemsPage = new SystemsPage();
   const assignScheduleItemsPanePage = new AssignSchedulePanePage();
   const ticksheetPage = new TicksheetPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -62,7 +63,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test05 ensure that schedule item assigned to a system can be deleted', async () => {
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystem('Chilled Water (Return)');
     await assignScheduleItemsPanePage.selectScheduleItem('End Suction');
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)');
@@ -73,7 +74,7 @@ describe('Spec03 - Delete schedule items tests ', () => {
   })
 
   it('Test06 ensure that schedule item which has takeoff associated with it cannot be deleted', async () => {
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await assignScheduleItemsPanePage.clickSelectAllScheduleItemsCheckbox();
     await systemsPage.clickSystemToAddScheduleItem('Chilled Water (Return)', true);
     await navigateToTicksheetPage();

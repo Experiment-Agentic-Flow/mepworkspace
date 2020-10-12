@@ -5,8 +5,7 @@ import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
-import { DrawingViewModel } from '@hcworkspace/drawings';
-
+import { DrawingViewModel } from '@hcworkspace/hcui/drawings/data-access';
 const scheduler = new TestScheduler((actual, expected) => {
   // asserting the two objects are equal
   // e.g. using chai.

@@ -1,0 +1,22 @@
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+@Component({
+  selector: 'mep-drawing-rotation',
+  templateUrl: './drawing-rotation.component.html',
+  styleUrls: ['./drawing-rotation.component.scss']
+})
+export class DrawingRotationComponent implements OnInit {
+  @Input() activeDrawing: any;
+  @Input() canRotate: boolean;
+  @Output() rotationChangedEvent = new EventEmitter<number>();
+  constructor(private drawingsFacade: DrawingsFacade) { }
+
+  ngOnInit() {
+  }
+
+  onRotationChanged(rotation){
+    this.drawingsFacade.editDrawingRotation(this.activeDrawing.id, this.activeDrawing.rotation + rotation, this.activeDrawing.rotation);
+    this.rotationChangedEvent.emit(this.activeDrawing.rotation + rotation);
+  }
+
+}
