@@ -18,7 +18,7 @@ export const contentSearchTestData = {
         totalPrice: '211.63',       // (quantity * netPrice * discountMultiplier) in take-off grid
         totalLabourHrs: '0.150',    // quantity * laborHrs
     },
-    "ContentSearchData11": {
+    "ContentSearchData4": {
         system: 'Branch Wiring',
         takeoffListItem: 'Knockout Filler Liquidight',
         searchKey: '5710',
@@ -38,7 +38,7 @@ export const contentSearchTestData = {
         totalLabourHrs: '0.020',    // quantity * laborHrs
       
     },
-    "ContentSearchData13": {
+    "ContentSearchData5": {
         system: 'Branch Wiring',
         takeoffListItem: 'Knockout Filler Liquidight',
         searchKey: '5710',
@@ -58,7 +58,7 @@ export const contentSearchTestData = {
         totalLabourHrs: '2.000',    // quantity * laborHrs
       
     },
-    "ContentSearchData12": {
+    "ContentSearchData6": {
         system: 'Branch Wiring',
         takeoffListItem: 'Chase Nipple - Aluminum',
         searchKey: '844AL',
