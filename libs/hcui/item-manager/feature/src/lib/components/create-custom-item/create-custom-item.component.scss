@@ -126,3 +126,17 @@ input::-webkit-inner-spin-button {
 #txtPricePer{
   width: 97px;
 }
+
+#txtItemDescription {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::-webkit-search-cancel-button{
+    cursor: pointer;
+  }
+}
+
+.hidden {
+  visibility: collapse;
+}

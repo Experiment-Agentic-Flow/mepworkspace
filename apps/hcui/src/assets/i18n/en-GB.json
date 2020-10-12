@@ -686,7 +686,7 @@
       "createNewItemPanelTitle": "Create An Item",
       "itemDescription": "Item Description",
       "itemDescriptionPlaceholder": "Enter Description",
-      "itemNameRequired": "Item description is required",
+      "itemNameRequired": "Description is required",
       "itemNameLength": "Max length message",
       "pricingSectionHeader": "Pricing And Labor",
       "detailsSectionHeader": "Details",

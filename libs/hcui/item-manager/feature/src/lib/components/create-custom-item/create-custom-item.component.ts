@@ -53,6 +53,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.isFormSubmitted = false;
     this.customItemForm.reset({
         pricePer: this.createCustomItemViewModel.pricePer,
         quantityIs: this.createCustomItemViewModel.quantityIs
@@ -70,10 +71,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return <CreateCustomItemFormModel>{
       description: '',
       price: null,
-      pricePer: "1",
+      pricePer: '1',
       labor: null,
       quantityPerUnit: null,
-      sizeOne:'',
+      sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
       material: '',
@@ -169,5 +170,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       quantityIs: viewModel.quantityIs
     });
   }
+
+  public get description() {
+    return this.customItemForm.get('description') || null;
+  }
+
 }
 
