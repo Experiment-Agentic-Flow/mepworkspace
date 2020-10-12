@@ -38,7 +38,7 @@ describe('Spec01 - Navigation changes - Hightlight the last chosen tab', () => {
   })
 
   it('Systems is displayed and clicked as last tab', async () => {
-    await estimateSetUp.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await secondaryNavigationPage.clickSummaryLink();
     await estimateSetUp.clickEstimateSetUpLink();
     expect(await browser.getCurrentUrl()).toBe(browser.baseUrl + '/estimate-setup/systems');
