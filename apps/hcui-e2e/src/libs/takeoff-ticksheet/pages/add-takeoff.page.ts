@@ -106,12 +106,16 @@ export class AddTakeoffPage {
     async selectTakeoffListItem(takeoffListItem: string): Promise<void> {
         const takeoffListDropDownListDisplayed = await this.isTakeoffListDropDownListDisplayed();
         if (takeoffListDropDownListDisplayed === false) {
+            const selectedTakeoffListTitle = await this.getRequiredTakeoffListItem(takeoffListItem).getAttribute('title');
+            if(selectedTakeoffListTitle === takeoffListItem) return;
+    
             await this.clickTakeoffListSelectCell();
             await browser.actions().mouseMove(this.takeoffListDropDownList).perform();
             await browserWaitUntilElementIsClickable(this.getRequiredTakeoffListItem(takeoffListItem), 12000);
             await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
             await this.getRequiredTakeoffListItemInNextAddRow(takeoffListItem).click();
         } else {
+            // after clicking start takeoff
             await browser.actions().mouseMove(this.getRequiredTakeoffListItem(takeoffListItem)).perform();
             await this.getRequiredTakeoffListItem(takeoffListItem).click();
         }
