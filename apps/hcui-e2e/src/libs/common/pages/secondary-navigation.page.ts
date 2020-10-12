@@ -21,6 +21,7 @@ export class SecondaryNavigationPage {
     estimateSetUpLink = browser.element(by.id('estimate-setup-link'));
     navigationLinkTexts = browser.element.all(by.css('.btn-link'));
     systemsLink = browser.element(by.id('systems-link'));
+    drawingsLink = browser.element(by.id('drawings-link'));
 
     async isTruEstLogoDisplayed(): Promise<boolean> {
         return await this.truestLogo.isDisplayed().then(() => {
@@ -45,6 +46,11 @@ export class SecondaryNavigationPage {
     async clickSystemsLink(): Promise<void> {
         await this.systemsLink.click();
         await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 12000);
+    }
+
+    async clickDrawingsLink(): Promise<void> {
+        await this.drawingsLink.click();
+        await browserWaitUntilUrlIs(browser.baseUrl + '/drawings', 10000);
     }
 
     async clickEstimateSetupLink(): Promise<void> {

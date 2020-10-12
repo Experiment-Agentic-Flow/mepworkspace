@@ -10,7 +10,7 @@ import { GroupingDropDownList } from "../../../summary/pricedItems/pages/groupin
 import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec02 - Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');

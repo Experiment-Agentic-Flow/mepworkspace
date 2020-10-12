@@ -11,7 +11,7 @@ import { addSystems } from "../../../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { setDrawingScale } from "../../../../takeoff/utils/set-drawing-scale-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../../../../../../apps/hcui-e2e/src/libs/estimates/pages/create-estimate-pop-up.page";
-import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
+import { SecondaryNavigationPage } from "../../../../../../../../apps/hcui-e2e/src/libs/common/pages/secondary-navigation.page";
 
 describe('Spec02 - Grouped Priced Items - Grid Tests', () => {
     const estimateName = generateUniqueName('GroupedPricedItemsGridTests');

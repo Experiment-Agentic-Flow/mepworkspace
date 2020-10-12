@@ -20,7 +20,7 @@ const takeoffItems = [
     },
     {
         takeoffListItem: 'Carbon Steel, Std Wt, Groove-Heating Hot Water (Return)',
-        itemDescription: 'VIC 10 90 Elbow',
+        itemDescription: 'CS Straight Tee STD',
         size: '2',
         quantity: 2.00,
     },
