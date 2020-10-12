@@ -39,4 +39,10 @@ describe('ContentSearchOptions', () => {
     // Assert
     expect(subject.actions).toEqual(new ActionsOptions());
   });
+
+  it('should provide enable column header filter by default', () => {
+    const subject = new ContentSearchOptions();
+    expect(subject.searchResultComponent.enableColumnFilter).toBeTruthy();
+  });
+
 });

@@ -33,7 +33,7 @@ export class Storage implements Action {
 export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionReducer<any> {
 
   return (state: State<AppState>, action: any) => {
-    const keys = ['auth', 'applicationSettings', 'estimates', 'drawings', 'takeoff', 'customer', 'license', 'ipAddress', 'terms'];
+    const keys = ['auth', 'applicationSettings', 'estimates', 'drawings', 'takeoff', 'customer', 'license', 'ipAddress', 'terms', 'itemManager'];
 
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

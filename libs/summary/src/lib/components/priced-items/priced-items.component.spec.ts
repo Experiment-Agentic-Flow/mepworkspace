@@ -2129,32 +2129,6 @@ describe('Priced items component', () => {
     expect(sizeColumnVisible).toEqual('true');
   });
 
-  it('should hide "Catalog Number" column when EUContent is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isEUContent$ = of(false);
-
-    const fixture = TestBed.createComponent(PricedItemsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const articleNumberVisible = fixture.debugElement.query(By.css('.catalogueNumber')).attributes['ng-reflect-visible'];
-
-    expect(articleNumberVisible).toEqual('false');
-  });
-
-  it('should not hide "Catalog Number" column when EUContent is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isEUContent$ = of(true);
-
-    const fixture = TestBed.createComponent(PricedItemsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const articleNumberVisible = fixture.debugElement.query(By.css('.catalogueNumber')).attributes['ng-reflect-visible'];
-
-    expect(articleNumberVisible).toEqual('true');
-  });
-
   it('should remove "System" option from groupPickerOptions when hideSystems$ is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     stateService.hideSystems$ = of(true);
@@ -2179,6 +2153,28 @@ describe('Priced items component', () => {
     const systemInfo = { "dataField": "system" };
 
     expect(component.groupPickerOptions).toContain(jasmine.objectContaining(systemInfo));
+  });
+
+  describe('formatPricePerUnit()', () => {
+    it('should return a formatted decimal if numeric', ()=> {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "1000" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("1,000");
+    });
+
+    it('should return the input value if non-numeric', ()=> {
+      const fixture = TestBed.createComponent(PricedItemsComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "Lorem ipsum" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("Lorem ipsum");
+    });
   });
 
 });
