@@ -155,6 +155,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){
+    if(!viewModel)
+      return null;
+
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
