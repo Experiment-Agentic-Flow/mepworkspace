@@ -12,12 +12,17 @@
   </ng-template>
   <ng-template #panelContent>
     <div id="create-item-form" >
-      <form [formGroup] ="customItemForm" (change)="onChange($event)">
+      <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off">
 
         <!--Item Description-->
         <div class="form-group">
           <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
-          <input #txtItemDescription id="txtItemDescription" class="form-control" name="description" formControlName="description" type="search" [placeholder]="t('itemDescriptionPlaceholder')"/>
+          <input #txtItemDescription id="txtItemDescription" class="t-input" name="description" 
+            formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100" type="search"
+            title="{{description.value}}" [class.invalid]="(description.errors && isFormSubmitted)"/>
+          <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted) && description.errors.required">
+            {{t('itemNameRequired')}}
+          </div>
         </div>
 
         <!--Pricing And Labor-->
@@ -30,7 +35,7 @@
 
           <div class="form-group col-md-6">
             <label for="txtLabor">{{ t('laborLabel') }}</label>
-            <input id="txtLabor" class="form-control" name="description" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
+            <input id="txtLabor" class="form-control" name="labor" formControlName="labor" autocomplete="false" [placeholder]="t('laborPlaceholder')"/>
           </div>
         </div>
         <div class="row">
