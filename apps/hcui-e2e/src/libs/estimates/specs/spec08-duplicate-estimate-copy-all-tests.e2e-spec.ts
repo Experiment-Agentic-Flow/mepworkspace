@@ -102,16 +102,16 @@ describe('Spec08 - Duplicate Estimate Copy All  - region ' + browser.params.logi
         done();
     })
 
-    it('Test01 ensure that Schedule Items are copied correctly when an estimate is duplicated', async () => {
-        switch (browser.params.login.region) {
-            case 'UK':
-                break;
-            case 'US':
-                await navigateToScheduleItemsPage();
-                expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([' Item0 ', '  ', 'Pipe', ' 450.000 ', ' 0.00 ', 'Count based']);
-                break;
-        }
-    })
+    // it('Test01 ensure that Schedule Items are copied correctly when an estimate is duplicated', async () => {
+    //     switch (browser.params.login.region) {
+    //         case 'UK':
+    //             break;
+    //         case 'US':
+    //             await navigateToScheduleItemsPage();
+    //             expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([' Item0 ', '  ', 'Pipe', ' 450.000 ', ' 0.00 ', 'Count based']);
+    //             break;
+    //     }
+    // })
 
     it('Test02 ensure that Systems are copied correctly when an estimate is duplicated', async () => {
         switch (browser.params.login.region) {

@@ -8,11 +8,10 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, QuantityIs, CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -25,7 +24,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() canOpenModal: boolean;
 
   isChanged = false;
-  quantityIs: Array<string> = ['Count based', 'Length based'];
+  quantityIs: Array<QuantityIs> = [QuantityIs.CountBased, QuantityIs.LengthBased];
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
   alive = true;
@@ -54,12 +53,17 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.customItemForm.reset();
+    this.customItemForm.reset({
+        pricePer: this.createCustomItemViewModel.pricePer,
+        quantityIs: this.createCustomItemViewModel.quantityIs
+    });
     this.txtItemDescription.nativeElement.focus();
   }
 
   onOpen() {
-    this.txtItemDescription.nativeElement.focus();
+    if (this.txtItemDescription) {
+      this.txtItemDescription.nativeElement.focus();
+    }
   }
 
   public static getEmptyCreateCustomItemViewModel() {
@@ -75,7 +79,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       material: '',
       itemType: '',
       manufacturer: '',
-      quantityIs: null
+      quantityIs: QuantityIs.CountBased
     };
   }
 

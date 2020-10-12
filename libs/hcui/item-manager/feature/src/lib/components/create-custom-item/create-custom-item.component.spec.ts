@@ -3,14 +3,10 @@ import { DecimalPipe } from '@angular/common';
 import { Directive } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { CreateCustomItemFormModel, ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { SliderPanelComponent } from '@hcworkspace/ui-common';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
-
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
@@ -35,7 +31,7 @@ describe('CreateCustomItemComponent', () => {
     partList$: of([]),
     selectedId$: of(),
     activeArea$: of({}),
-    selectCachedCreateCustomItemFormData$: of({}),
+    selectCachedCreateCustomItemFormData$: of(null),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
@@ -55,16 +51,18 @@ describe('CreateCustomItemComponent', () => {
   @Directive({ selector: '[cdkTrapFocus]' })
   class CdkTrapFocusStubDirective {
   }
+   // create new instance of FormBuilder
+   const formBuilder: FormBuilder = new FormBuilder();
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateCustomItemComponent, MockComponent(SliderPanelComponent) ],
+      declarations: [ CreateCustomItemComponent ],
       providers: [
         DecimalPipe,
-        FormBuilder,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsApiService, useFactory: () => applicationSettingsApiService },
+        { provide: FormBuilder, useFactory: () => formBuilder },
         { provide: CdkTrapFocus, useFactory: () => CdkTrapFocusStubDirective }
       ]
     })
@@ -103,7 +101,7 @@ describe('CreateCustomItemComponent', () => {
       material: '',
       itemType: '',
       manufacturer: '',
-      quantityIs: null
+      quantityIs: QuantityIs.CountBased
     };
 
     const actual =  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -171,5 +169,20 @@ describe('CreateCustomItemComponent', () => {
     expect(component.pricePer.value).toBe('100');
 
 
+  });
+
+  it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+    component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+    component.customItemForm.controls['pricePer'].setValue('8');
+    component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+      nativeElement: {
+        focus: function() {}
+      }
+    };
+
+    component.clearForm();
+
+    expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+    expect(component.customItemForm.controls['pricePer'].value).toBe('1');
   });
 });

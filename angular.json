@@ -405,24 +405,6 @@
       "projectType": "library",
       "prefix": "mep",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/takeoff/tsconfig.lib.json",
-            "project": "libs/takeoff/ng-package.json"
-          },
-          "configurations": {
-            "dev": {
-              "project": "libs/takeoff/ng-package.dev.json"
-            },
-            "stg": {
-              "project": "libs/takeoff/ng-package.stg.json"
-            },
-            "prod": {
-              "project": "libs/takeoff/ng-package.prod.json"
-            }
-          }
-        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
@@ -436,30 +418,6 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": ["libs/takeoff/tsconfig.lib.json", "libs/takeoff/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
-    "drawings": {
-      "root": "libs/drawings",
-      "sourceRoot": "libs/drawings/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/drawings/src/test.ts",
-            "tsConfig": "libs/drawings/tsconfig.spec.json",
-            "karmaConfig": "libs/drawings/karma.conf.js",
-            "sourceMap": true
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/drawings/tsconfig.lib.json", "libs/drawings/tsconfig.spec.json"],
             "exclude": ["**/node_modules/**"]
           }
         }
@@ -4045,6 +4003,68 @@
             "main": "libs/hcui/closeout/feature/src/test.ts",
             "tsConfig": "libs/hcui/closeout/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/closeout/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-drawings-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/drawings/data-access",
+      "sourceRoot": "libs/hcui/drawings/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/drawings/data-access/tsconfig.lib.json",
+              "libs/hcui/drawings/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/drawings/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/drawings/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/drawings/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-drawings-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/drawings/feature",
+      "sourceRoot": "libs/hcui/drawings/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/drawings/feature/tsconfig.lib.json",
+              "libs/hcui/drawings/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/drawings/feature/src/test.ts",
+            "tsConfig": "libs/hcui/drawings/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/drawings/feature/karma.conf.js"
           }
         }
       },

@@ -18,8 +18,8 @@
         <a id="addNewItemListOption" class="dropdown-item" (click)="addNewClicked('itemList')">{{t('itemList')}}</a>
         <!-- leaving this for eventual accubid/import menu items -->
         <!-- <div class="dropdown-divider"></div> -->
-        <!-- <a class="dropdown-item" routerLink="/itemmanager">Library from Accubid</a> -->
-        <!-- <a class="dropdown-item" routerLink="/itemmanager">Import from Excel</a> -->
+        <!-- <a class="dropdown-item" routerLink="/mycontent">Library from Accubid</a> -->
+        <!-- <a class="dropdown-item" routerLink="/mycontent">Import from Excel</a> -->
       </div>
     </ng-container>
 
@@ -31,7 +31,7 @@
     </div>
 
     <div class="button-container">
-      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button create-new-item" (click)="createCustomItem()">
+      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button" [class.selected]="sidePanelOpen" (click)="createCustomItem()">
         <i class="ticons ticons-add"></i>
         {{ t('createItem') }}
       </button>

@@ -3,6 +3,7 @@
   font-size: 14px;
   font-weight: 600;
   height: 40px;
+  line-height: 40px;
   padding: 0 16px;
   border: none;
   border-radius: 2px;
@@ -71,6 +72,7 @@
   &.--small {
     font-size: 12px;
     height: 32px;
+    line-height: 32px;
   }
 
   &:hover {
@@ -79,12 +81,19 @@
 
   &:focus {
     outline: none;
-    background-color: $col_blue_dark;
+    background-color: $col_trimble_blue;
   }
 
   &.ghost-button {
     color: $col_blue;
     background-color: $col_white;
+    display: flex;
+    align-items: center;
+    
+    & > i {
+      font-size: 22px;
+      padding-right: 2px;
+    }
 
     &:active {
       color: $col_trimble_blue;
@@ -100,5 +109,12 @@
     &:disabled {
       color: #83B1D1;
     }
+    &.selected {
+      color: $col_blue;
+      background-color: $col-blue-pale;
+    }
+
   }
+
+ 
 }

@@ -1,6 +1,7 @@
 import { environment as devEnvironment} from "./environment.dev";
+import { IEnvironment } from "./ienvironment";
 
-export const environment = {
+export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
     productId : "0d52e276-6973-4fad-992d-6049065162c8",
