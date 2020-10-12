@@ -14,7 +14,7 @@ export class GraphicalTakeoffPage {
       '[style = "max-height: 24px; max-width: 24px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
     )
   );
-  ChooseAScaleDropdown = element.all(by.css('[aria-label="Select"]')).get(1);
+  ChooseAScaleDropdown = element(by.id('btnScaleSelector'));
   DoneButton = element(by.css('[class="btn btn-warning btn-that-floats"]'));
   ItemDescriptionReturned = element.all(by.css('[aria-colindex="2"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
@@ -66,11 +66,17 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemInSelectItemDropdown(item) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInSelectItemDropdown);
-    await browser.sleep(1000);
+    await browser.sleep(2000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
-      const itemFound = await this.EventHandler.GetElementText(this.ItemInSelectItemDropdown, i);
-      if (itemFound === item) {
-        await this.EventHandler.Click(this.ItemInSelectItemDropdown, i);
+      const itemFound = await this.ItemInSelectItemDropdown.get(i).element(by.css('[class="d-inline-block"]'));
+      const attr = await this.ItemInSelectItemDropdown.get(i)
+        .element(by.css('[class="d-inline-block"]'))
+        .getAttribute('title');
+      browser.controlFlow().execute(function() {
+        browser.executeScript('arguments[0].scrollIntoView(true)', itemFound);
+      });
+      if (attr === item) {
+        await this.EventHandler.Click(itemFound);
         break;
       }
     }

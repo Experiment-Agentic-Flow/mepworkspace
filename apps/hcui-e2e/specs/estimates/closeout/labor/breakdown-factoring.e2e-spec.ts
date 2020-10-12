@@ -138,6 +138,7 @@ describe('Breakdown Factoring', () => {
       );
       await _breakdownFactoringValidation.UpdatedSystemBreakdownValues();
     });
+
     it('Updated System and Global Values', async () => {
       await _breakdownFactoringHelper.UpdateSystemAndGlobalBreakdown(
         CompanySettingsResources.UnitedStates,
