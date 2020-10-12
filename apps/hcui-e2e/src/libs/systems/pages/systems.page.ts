@@ -11,7 +11,6 @@ export enum ItemLists {
     PVCSCH80SolventCement = 'PVC, SCH 80, Solvent Cement',
 };
 export class SystemsPage {
-
     defaultUSSysyems = browser.element(by.css(".static-estimate-name"));
 
     addSystemButton = browser.element(by.id('btnAddSystem'));

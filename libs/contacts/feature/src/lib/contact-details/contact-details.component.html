@@ -44,6 +44,14 @@
           <div class="form-group">
             <label class="t-input-label">{{ t('email') }}</label>
             <input class="t-input" name="email" formControlName="email" />
+            <div>
+              <label
+                class="t-input-error-message"
+                *ngIf="contactForm.get('email').hasError('email') && submitContactForm.submitted"
+              >
+                {{ t('emailIsInvalid') }}
+              </label>
+            </div>
           </div>
 
           <div class="form-group">
@@ -56,7 +64,7 @@
             </div>
             <div class="right">
               <button
-                class="btn btn-secondary contact-form-button"
+                class="t-button secondary-color --small"
                 type="button"
                 id="cancelContactButton"
                 (click)="onCancel()"
@@ -64,7 +72,7 @@
                 {{ t('cancel') }}
               </button>
               <button
-                class="btn btn-primary contact-form-button"
+                class="t-button --small"
                 type="submit"
                 id="okContactButton"
                 #okContactButton
