@@ -15,14 +15,13 @@ import * as SystemsResources from '../../../../common/resources/estimates/estima
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { SystemsValidation } from '../../../../common/validation/estimates/estimate-setup/systems/systems.validation';
 import { HeaderPage } from '../../../../page-models/common/header.page';
+import { SystemsPage } from '../../../../page-models/estimates/estimate-setup/systems/systems.page';
 
 describe('Systems', () => {
   const _allElectricalItemLists = new AllElectricalItemLists();
-  const _allMechanicalItemLists = new AllMechanicalItemLists();
   const _customerHelper = new CustomerHelper();
   const _electricalSystems = new ElectricalSystems();
   const _estimate = new Estimate();
-  const _electricalItemLists = new ElectricalItemLists();
   const _mechanicalItemLists = new MechanicalItemLists();
   const _mechanicalSystems = new MechanicalSystems();
   const _navigationHelper = new NavigationHelper();
@@ -35,7 +34,6 @@ describe('Systems', () => {
         browser.params.regionLogin.email,
         browser.params.regionLogin.password
       );
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
@@ -46,21 +44,6 @@ describe('Systems', () => {
   });
 
   describe('Canada', () => {
-    it('Electrical System', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
-      await _systemsHelper.EstimateSetupForNewSystem(
-        CompanySettingsResources.Canada,
-        CompanySettingsResources.Electrical,
-        _estimate
-      );
-      await _systemsValidation.System(
-        CompanySettingsResources.Electrical,
-        _electricalSystems.Systems,
-        _mechanicalSystems.Systems
-      );
-    });
-
     it('Mechanical System', async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
@@ -73,22 +56,6 @@ describe('Systems', () => {
         CompanySettingsResources.Mechanical,
         _mechanicalSystems.Systems,
         _electricalSystems.Systems
-      );
-    });
-
-    it('Electrical Item List', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyElectrical);
-      await _systemsHelper.AddNewSystem(
-        CompanySettingsResources.Canada,
-        CompanySettingsResources.Electrical,
-        _estimate,
-        SystemsResources.BranchWiring
-      );
-      await _systemsValidation.ItemList(
-        CompanySettingsResources.Electrical,
-        _electricalItemLists.ItemLists,
-        _allMechanicalItemLists.ItemLists
       );
     });
 
@@ -107,24 +74,22 @@ describe('Systems', () => {
         _allElectricalItemLists.ItemLists
       );
     });
+
+    it('should create a custom system for Canada Mechanincal Company', async () => {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.CanadaCompanyMechanical);
+      await _systemsHelper.AddCustomSystem(
+        CompanySettingsResources.Canada,
+        CompanySettingsResources.Mechanical,
+        _estimate,
+        SystemsResources.CustomSystem
+      );
+      expect(await new SystemsPage().ReturnCustomSystemText()).toBe(SystemsResources.CustomSystem);
+    });
+
   });
 
   describe('United States', () => {
-    it('Electrical System', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
-      await _systemsHelper.EstimateSetupForNewSystem(
-        CompanySettingsResources.UnitedStates,
-        CompanySettingsResources.Electrical,
-        _estimate
-      );
-      await _systemsValidation.System(
-        CompanySettingsResources.Electrical,
-        _electricalSystems.Systems,
-        _mechanicalSystems.Systems
-      );
-    });
-
     it('Mechanical System', async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
@@ -137,22 +102,6 @@ describe('Systems', () => {
         CompanySettingsResources.Mechanical,
         _mechanicalSystems.Systems,
         _electricalSystems.Systems
-      );
-    });
-
-    it('Electrical Item List', async () => {
-      await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
-      await _systemsHelper.AddNewSystem(
-        CompanySettingsResources.UnitedStates,
-        CompanySettingsResources.Electrical,
-        _estimate,
-        SystemsResources.BranchWiring
-      );
-      await _systemsValidation.ItemList(
-        CompanySettingsResources.Electrical,
-        _electricalItemLists.ItemLists,
-        _allMechanicalItemLists.ItemLists
       );
     });
 
@@ -170,6 +119,18 @@ describe('Systems', () => {
         _mechanicalItemLists.ItemLists,
         _allElectricalItemLists.ItemLists
       );
+    });
+
+    fit('should create a custom system for United States Mechanincal Company', async () => {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _systemsHelper.AddCustomSystem(
+        CompanySettingsResources.UnitedStates,
+        CompanySettingsResources.Mechanical,
+        _estimate,
+        SystemsResources.CustomSystem
+      );
+      expect(await new SystemsPage().ReturnCustomSystemText()).toBe(SystemsResources.CustomSystem);
     });
   });
 });
