@@ -121,7 +121,7 @@ describe('Systems', () => {
       );
     });
 
-    fit('should create a custom system for United States Mechanincal Company', async () => {
+    it('should create a custom system for United States Mechanincal Company', async () => {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _systemsHelper.AddCustomSystem(
