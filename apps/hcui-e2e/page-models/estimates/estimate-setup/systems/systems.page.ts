@@ -8,9 +8,10 @@ export class SystemsPage {
     this.EventHandler = new EventHandler();
   }
 
-  EventHandler: EventHandler; 
+  EventHandler: EventHandler;
 
-  AddNewSystemButton = element(by.id('btnAddSystem')); 
+  AddNewSystemButton = element(by.id('btnAddSystem'));
+  AddSystemButton = element(by.css('[class="ng-tag-label"]'));
   AllItemListsDropdownEditorIcons = element.all(by.css('.dx-dropdowneditor-icon'));
   AllItemListsInDropdown = element(
     by.css(
@@ -23,11 +24,18 @@ export class SystemsPage {
   AllSystems = element.all(by.css('.system-select-name'));
   AddThisSystemButton = element(by.id('btnSaveSystem'));
   CreateNewSystemButton = element(by.id('btnCreateNewSystem'));
-  NextBeginTakeoffButton = element(by.id('btnBeginTakeoff'));
+  CustomSystemText = element.all(by.css('[class="static-estimate-name"]')).get(2);
+  NextBeginTakeoffButton = element(by.css('[aria-label="Next: Begin Takeoff"]'));
+  NextSystemsButton = element(by.css('[aria-label="Next: Systems"]'));
+  SelectOrTypeASystemTextbox = element(by.css('[class="ng-input"]')).element(by.tagName('input'));
 
   public async ClickAddNewSystemButton() {
     await browser.sleep(5000);
     await this.EventHandler.Click(this.AddNewSystemButton);
+  }
+
+  public async ClickAddSystemButton() {
+    await this.EventHandler.Click(this.AddSystemButton);
   }
 
   public async ClickAllItemListsDropdownEditorIcons(index) {
@@ -39,12 +47,16 @@ export class SystemsPage {
     await this.EventHandler.Click(this.AddThisSystemButton);
   }
 
+  public async ClickCreateNewSystemButton() {
+    await this.EventHandler.Click(this.CreateNewSystemButton);
+  }
+
   public async ClickNextBeginTakeoffButton() {
     await this.EventHandler.Click(this.NextBeginTakeoffButton);
   }
 
-  public async ClickCreateNewSystemButton() {
-    await this.EventHandler.Click(this.CreateNewSystemButton);
+  public async ClickNextSystemsButton() {
+    await this.EventHandler.Click(this.NextSystemsButton);
   }
 
   public async ClickSpecificSystem(system) {
@@ -54,6 +66,10 @@ export class SystemsPage {
         break;
       }
     }
+  }
+
+  public async EnterValueInItemNameTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.SelectOrTypeASystemTextbox);
   }
 
   public async ReturnItemListName(index) {
@@ -85,5 +101,9 @@ export class SystemsPage {
 
   public async ReturnCountOfAllSystems() {
     return await this.EventHandler.CountOfElements(this.AllSystems);
+  }
+
+  public async ReturnCustomSystemText() {
+    return await this.EventHandler.GetElementText(this.CustomSystemText);
   }
 } // end SystemsPage

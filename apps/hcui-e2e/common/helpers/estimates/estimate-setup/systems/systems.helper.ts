@@ -1,8 +1,7 @@
 import { browser } from 'protractor';
 import { Estimate } from '../../../../../common/data-setup/estimates/estimate';
-import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
+import { DrawingsPage } from '../../../../../page-models/estimates/estimate-setup/drawings.page';
 import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup/systems/systems.page';
-import { NavigationHelper } from '../../../common/navigation.helper';
 import { EstimatesHelper } from '../../estimates.helper';
 
 export class SystemsHelper {
@@ -15,7 +14,7 @@ export class SystemsHelper {
   SystemsPage: SystemsPage;
 
   public async AddAnySystem(system) {
-    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
+    await this.SystemsPage.ClickNextSystemsButton();
     await this.SystemsPage.ClickAddNewSystemButton();
     await browser.sleep(1000);
     await this.SystemsPage.ClickSpecificSystem(system);
@@ -24,6 +23,14 @@ export class SystemsHelper {
     await browser.sleep(1000);
     await this.SystemsPage.ClickNextBeginTakeoffButton();
     await browser.sleep(3000);
+  }
+
+  public async AddCustomSystem(region: string, industry: string, estimate: Estimate, system: any) {
+    await this.EstimateSetupForNewSystem(region, industry, estimate);
+    await this.SystemsPage.EnterValueInItemNameTextbox(system);
+    await this.SystemsPage.ClickAddSystemButton();
+    await this.SystemsPage.ClickCreateNewSystemButton();
+    await this.SystemsPage.ClickAddThisSystemButton();
   }
 
   public async AddNewSystem(region: string, industry: string, estimate: Estimate, system: any) {
@@ -46,7 +53,8 @@ export class SystemsHelper {
 
   public async EstimateSetupForNewSystem(region: string, industry: string, estimate: Estimate) {
     await this.EstimatesHelper.CreateFirstEstimate(estimate);
-    await new NavigationHelper().DirectlyTo(PagesResources.EstimateSetup + PagesResources.Systems);
+    await browser.sleep(1000);
+    await new DrawingsPage().ClickContinueWithoutDrawingsLink();
     await this.SystemsPage.ClickAddNewSystemButton();
     await browser.sleep(1000);
   }
