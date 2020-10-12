@@ -1,4 +1,4 @@
-import { createNewEstimates, deleteAllEstimates, deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
+import { deleteEstimate, createNewEstimate } from '../../estimates/utils/create-view-delete-estimates-helper.util';
 import { login } from '../../authenticate/utils/login-helper.util';
 import { browser } from 'protractor';
 import { generateUniqueName } from '../../common/utils/name-helper.util';
@@ -7,10 +7,8 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 import { TakeoffPage } from '../../takeoff/pages/takeoff.page';
 import { DrawingsPage } from '../pages/drawings.page';
 import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-wait-helper.util';
-import { TicksheetPage } from '../../ticksheet/pages/ticksheet.page';
 import { navigateToDrawingsPage, navigateToSystemsPage } from '../../common/utils/navigation-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
-import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
 describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
@@ -19,7 +17,6 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const systemsPage = new SystemsPage();
     const takeoffPage = new TakeoffPage();
     const drawingsPage = new DrawingsPage();
-    const estimateSetupPage = new EstimateSetupPage();
     
     beforeAll(async () => {
         await login();
@@ -32,7 +29,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     });
 
     it('Test01 ensure that add new takeoff button is grayed out when no systems are added', async () => {
-        await estimateSetupPage.clickSystemsLink();
+        await secondaryNavigationPage.clickSystemsLink();
         expect(await systemsPage.isBeginTakeoffButtonEnabled()).toBeFalsy();
     });
 
