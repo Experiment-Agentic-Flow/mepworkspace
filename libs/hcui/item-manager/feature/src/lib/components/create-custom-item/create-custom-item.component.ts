@@ -7,12 +7,11 @@ import {
   OnInit,
   ViewChild
 } from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ItemManagerFacade, QuantityIs, CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { CreateCustomItemFormModel, QuantityIs } from '../../../../../data-access/src/lib/models/create-custom-item-form.model';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -26,7 +25,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   isChanged = false;
   quantityIs: Array<QuantityIs> = [QuantityIs.CountBased, QuantityIs.LengthBased];
-  isFormSubmitted = false;
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
   alive = true;
@@ -35,13 +33,15 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   isEURegion = false;
   isSwissRegion = false;
   customItemForm: FormGroup;
+  isFormSubmitted = false;
 
-  onFormSubmit($event) {
+  onFormSubmit() {
     this.isFormSubmitted = true;
+    console.log(this.customItemForm);
     //Todo: Implement the Create functionality here
   }
 
-  ngOnInit() {}
+  ngOnInit() { }
 
   closePanel() {
     this.itemManagerFacade.closeCreateCustomItemModal();
@@ -89,47 +89,80 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 
-  public get description() {
-    return this.customItemForm.get('description') || null;
+  numericOnly(event: KeyboardEvent) {
+    const allowed = ['0','1','2','3','4','5','6','7','8','9','.', ','];
+    if (!(allowed.includes(event.key))) {
+      event.preventDefault();
+    }
   }
 
-  constructor(
-    private itemManagerFacade: ItemManagerFacade,
-    private translocoService: TranslocoService,
-    private applicationSettingsApiService: ApplicationSettingsApiService,
-    private formBuilder: FormBuilder,
-    private decimalPipe: DecimalPipe
-    ) {
-      itemManagerFacade.selectedId$
-        .pipe(takeWhile(() => this.alive))
-        .subscribe(itemListId => (this.selectedItemListId = itemListId));
-
-      //Subscribe to the cached form. if no cache is found then return the empty form
-      itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive)).subscribe(formData => {
-        this.createCustomItemViewModel = formData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-        this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-      });
-
-      applicationSettingsApiService.isSwissRegion$
-        .pipe(takeWhile(_ => this.alive))
-        .subscribe(isSwiss => (this.isSwissRegion = isSwiss));
-      applicationSettingsApiService.isEUContent$
-        .pipe(takeWhile(_ => this.alive))
-        .subscribe(isEU => (this.isEURegion = isEU));
-      applicationSettingsApiService.companyIndustry$
-        .pipe(takeWhile(_ => this.alive))
-        .subscribe(industry => (this.isElectricalIndustry = industry === 'Electrical'));
+  public formatPrice() {
+    const priceString: string = (this.price.value || '').replace(/,/g, '');
+    const value = Number.parseFloat(priceString);
+    if (!this.price.errors && value >= 0) {
+      this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
     }
+    this.price.markAsTouched();
+  }
 
-  public createFormObject(viewModel: CreateCustomItemFormModel) {
+  public formatLabor(){
+    const laborString: string = (this.labor.value || '').replace(/,/g, '');
+    const value = Number.parseFloat(laborString);
+    if (!this.labor.errors && value >= 0) {
+      this.labor.setValue(this.decimalPipe.transform(value,'1.3-3'));
+    }
+    this.labor.markAsTouched();
+  }
+
+  public formatPricePer(){
+    if (this.pricePer.value < 1) {
+      this.pricePer.setValue(1);
+    }
+  }
+
+  public get price() {
+    return this.customItemForm.get('price') || null;
+  }
+
+  public get pricePer() {
+    return this.customItemForm.get('pricePer') || null;
+  }
+
+  public get labor() {
+    return this.customItemForm.get('labor') || null;
+  }
+
+  constructor(private itemManagerFacade: ItemManagerFacade,
+              private translocoService: TranslocoService,
+              private applicationSettingsApiService: ApplicationSettingsApiService,
+              private formBuilder: FormBuilder,
+              private decimalPipe: DecimalPipe
+  ) {
+
+    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
+        .subscribe(itemListId => this.selectedItemListId = itemListId);
+
+    //Subscribe to the cached form. if no cache is found then return the empty form
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+        .subscribe(formData => {
+          this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+          this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+        });
+
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+  }
+
+  public createFormObject(viewModel: CreateCustomItemFormModel){
     if(!viewModel)
       return null;
-    
+
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
-      price: [viewModel.price, [Validators.required, Validators.min(0.0), Validators.max(99999.0)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
-      labor: [viewModel.labor, [Validators.required, Validators.min(0.0)]],
+      labor: [viewModel.labor, [Validators.min(0.00)]],
       quantityPerUnit: viewModel.quantityPerUnit,
       sizeOne: viewModel.sizeOne,
       sizeTwo: viewModel.sizeTwo,
@@ -140,5 +173,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       quantityIs: viewModel.quantityIs
     });
   }
+
+  public get description() {
+    return this.customItemForm.get('description') || null;
+  }
+
 }
 
