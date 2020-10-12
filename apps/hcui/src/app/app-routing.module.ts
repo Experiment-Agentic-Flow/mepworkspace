@@ -6,7 +6,7 @@ import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estima
 import { LicenseErrorsComponent, MepCustomerComponent, AccessGuard, CustomerResolverService } from '@hcworkspace/meplicense';
 import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
-import { drawingRoutes } from '@hcworkspace/drawings';
+import { drawingRoutes, DrawingsResolverService } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import { summaryRoutes } from '@hcworkspace/summary';
@@ -17,7 +17,6 @@ import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
 import { scheduleItemsRoutes, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard } from '@hcworkspace/schedule-items'
 import { EstimateSetupPhysicalDrawingGuard } from './services/guards/estimate-setup-physical-drawings.guard';
-import { DrawingsResolverService } from './services/resolvers/drawings-resolver.service';
 import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard';
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes, ItemManagerGuard, TakeoffListManagementGuard } from '@hcworkspace/hcui/item-manager/feature';
@@ -83,13 +82,13 @@ const appRoutes: Routes = [
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
     {
-        path: 'itemmanager',
+        path: 'mycontent',
         children: [...itemManagerRoutes],
         canActivate: [ItemManagerGuard]
     },
     {
         path: 'takeofflists',
-        redirectTo: 'itemmanager/takeofflists',
+        redirectTo: 'mycontent/takeofflists',
         pathMatch: 'full',
         canActivate: [TakeoffListManagementGuard]
     },

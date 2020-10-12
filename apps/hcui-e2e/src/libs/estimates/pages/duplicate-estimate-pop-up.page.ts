@@ -2,7 +2,6 @@ import { browser, by, ElementArrayFinder, ExpectedConditions } from 'protractor'
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 
 export enum DeselectOptions {
-    ScheduleItems = 'Schedule Items',
     Systems = 'Systems',
     CloseoutInformation = 'Closeout information',
     All = 'All',

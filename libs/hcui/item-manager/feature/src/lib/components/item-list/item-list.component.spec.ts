@@ -505,9 +505,9 @@ describe('ItemManagerListComponent', () => {
         component.populateNavItems(mockFolderInfo);
   
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/itemmanager/' }, 
-          { name: 'Mock Parent', path: '/itemmanager/mock parent' },
-          { name: 'Mock Folder', path: '/itemmanager/mock' },
+          { name: 'Mock Root', path: '/mycontent/' }, 
+          { name: 'Mock Parent', path: '/mycontent/mock parent' },
+          { name: 'Mock Folder', path: '/mycontent/mock' },
           { name: 'Mock Item List 1', path: '' }
         ]);
       }));

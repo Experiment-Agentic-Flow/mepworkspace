@@ -82,7 +82,7 @@
     "summary": "Aperçu",
     "closeout": "Finalisation",
     "backToEstimates": "Retour aux offres",
-    "itemManager": "Gestionnaire d'articles",
+    "myContent": "Mes catalogues",
     "menu": "Menu",
     "estimateSetup": "Créer une offre",
     "scheduleItems": "Éléments du schéma"
@@ -246,7 +246,7 @@
     "signOutCancel": "Annuler",
     "amp": "Gestion des comptes",
     "contractManagement": "Gestion du contrat",
-    "itemManager": "Gestionnaire d'articles",
+    "myContent": "Mes catalogues",
     "companySettings": "Paramètres de l'enterprise",
     "contacts": "Contacts"
   },
@@ -667,7 +667,6 @@
     "folders": "Dossiers",
     "lists": "Listes",
     "backToEstimates": "Retour à la page d'accueil",
-    "itemManager": "Gestion des articles",
     "description": "Description",
     "material": "Matériel",
     "installType": "Type d'installation",
@@ -719,14 +718,14 @@
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
-      "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'éléments de ce dossier seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
+      "message": "Voulez-vous vraiment supprimer {{folderName}}? Tous les sous-dossiers et les listes d'articles de ce dossier seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteFolderErrorMessage": "Une erreur s'est produite lors de la suppression du dossier."
     },
     "deleteItemListDialog": {
       "title": "Supprimer la liste d'éléments?",
-      "message": "Voulez-vous vraiment supprimer {{itemListName}}? Tous les éléments de la liste d'éléments seront supprimés du gestionnaire d'éléments. Les éléments personnalisés intégrés ne pourront pas être retirés lors de futures estimations.",
+      "message": "Voulez-vous vraiment supprimer {{itemListName}}? Tous les articles de la liste d'articles seront supprimés de «Mes catalogues». Les articles personnalisés intégrés ne pourront pas être retirés lors de futures offres.",
       "confirmButton": "Supprimer",
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Une erreur s'est produite lors de la suppression de la liste d'éléments"
@@ -821,7 +820,8 @@
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "Le nom de famille est requis",
+      "emailIsInvalid": "L'e-mail est invalide"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",

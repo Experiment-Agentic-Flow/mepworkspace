@@ -24,6 +24,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
 
     const exportedColumnsArray = [
         "Item Type",
+        "Catalog Number",
         "Item Description",
         "Size",
         "Manufacturer",
@@ -33,8 +34,8 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         " Price Unit",
         " Discount Multiplier",
         "Net Price ($)",
-        "Price per",
         "Labor (hrs)",
+        "Price / Labor unit",
         "Total Price ($)",
         " Total Labor (hrs)"
     ]
@@ -148,7 +149,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
     })
 
     it('Test02 ensure that correct number of columns are displayed in exported file', async () => {
-        expect(worksheet.columnCount).toEqual(14);
+        expect(worksheet.columnCount).toEqual(15);
     })
 
     it('Test03 ensure that correct column headings are displayed in exported file', async () => {
