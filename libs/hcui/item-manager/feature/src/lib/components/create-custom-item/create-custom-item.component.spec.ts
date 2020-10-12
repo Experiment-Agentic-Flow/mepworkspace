@@ -1,11 +1,15 @@
-import { ElementRef } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { DecimalPipe } from '@angular/common';
+import { Directive } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, FormGroup } from '@angular/forms';
-import { By } from '@angular/platform-browser';
+import { FormBuilder } from '@angular/forms';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+import { SliderPanelComponent } from '@hcworkspace/ui-common';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
@@ -49,103 +53,210 @@ describe('CreateCustomItemComponent', () => {
     isEUContent$: of(),
     companyIndustry$: of()
   };
-
-  const formBuilderStub: FormBuilder = <any> {
-    group: () => {},
-    reset: () => {}
-  };
+  @Directive({ selector: '[cdkTrapFocus]' })
+  class CdkTrapFocusStubDirective {
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreateCustomItemComponent ],
+      declarations: [ CreateCustomItemComponent, MockComponent(SliderPanelComponent) ],
       providers: [
+        DecimalPipe,
+        FormBuilder,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsApiService, useFactory: () => applicationSettingsApiService },
-        { provide: FormBuilder, useFactory: () => formBuilderStub },
+        { provide: CdkTrapFocus, useFactory: () => CdkTrapFocusStubDirective }
       ]
     })
     .compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(CreateCustomItemComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+  describe('Constructor Tests', () => {
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-
-  it('closePanel() should call closeCreateCustomItemModal() method on the item manager facade', () => {
-    const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-    const itemManagerFacadeSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
-
-    component.closePanel();
-    fixture.detectChanges();
-    expect(itemManagerFacadeSpy).toHaveBeenCalled();
-  });
-
-  it('should set isFormSubmitted to true on onFormSubmit', () => {
-    component.isFormSubmitted = false;
-    component.onFormSubmit({});
-    
-    fixture.detectChanges();
-
-    expect(component.isFormSubmitted).toBeTruthy();
-  });
-
-  it('should set isFormSubmitted to false on clearForm', () => {
-    component.isFormSubmitted = true;
-    component.customItemForm = new FormBuilder().group({});
-    component.txtItemDescription = {nativeElement: {focus: function(){}}};
-    component.clearForm();
-    
-    fixture.detectChanges();
-
-    expect(component.isFormSubmitted).toBeFalsy();
-  });
-
-  it('should focus txtItemDescription on onOpen', () => {
-    component.txtItemDescription = {nativeElement: {focus: function(){}}};
-    let focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
-    
-    fixture.detectChanges();
-
-    component.onOpen();
-
-    expect(focusSpy).toHaveBeenCalled();
-  });
-
-  it('should call updateCreateItemFormState on onChange', () => {
-    component.customItemForm = new FormBuilder().group({
-      description: "description"
+    it('should set selectedItemListId from selectedId$', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectedId$ = of("testId");
+  
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.selectedItemListId).toBe("testId");
     });
-    let updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
-    
-    fixture.detectChanges();
-
-    component.onChange({});
-
-    expect(updateSpy).toHaveBeenCalled();
-  });
-
-  it('should get null if description is undefined', () => {
-    component.customItemForm = new FormBuilder().group({});
-    
-    fixture.detectChanges();
-
-    expect(component.description).toBeNull();
-  });
-
-  it('should get description if description is defined', () => {
-    component.customItemForm = new FormBuilder().group({
-      description: "description"
+  
+    it('should call getEmptyCreateCustomItemViewModel if formData is falsey', () => {
+      let createSpy = spyOn(CreateCustomItemComponent, "getEmptyCreateCustomItemViewModel");
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.selectCachedCreateCustomItemFormData$ = of(null);
+  
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(createSpy).toHaveBeenCalledTimes(1);
     });
-    
-    fixture.detectChanges();
+  
+    it('should set isSwissRegion from isSwissRegion$', () => {
+      const applicationService = TestBed.inject(ApplicationSettingsApiService);
+      applicationService.isSwissRegion$ = of(true);
+  
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isSwissRegion).toBe(true);
+    });
+  
+    it('should set isEURegion from isEUContent$', () => {
+      const applicationService = TestBed.inject(ApplicationSettingsApiService);
+      applicationService.isEUContent$ = of(false);
+  
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isEURegion).toBe(false);
+    });
+  
+    it('should set isElectricalIndustry from companyIndustry$', () => {
+      const applicationService = TestBed.inject(ApplicationSettingsApiService);
+      applicationService.companyIndustry$ = of("Electrical");
+  
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.isElectricalIndustry).toBe(true);
+    });
+  });
 
-    expect(component.description).toBe(component.customItemForm.get("description"));
+  describe("Post-Constructor tests", () => {
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(CreateCustomItemComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+
+    it('should create', () => {
+      expect(component).toBeTruthy();
+    });
+
+    it('closePanel() should call closeCreateCustomItemModal() method on the item manager facade', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      const itemManagerFacadeSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
+
+      component.closePanel();
+      fixture.detectChanges();
+      expect(itemManagerFacadeSpy).toHaveBeenCalled();
+    });
+
+    it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () =>{
+      const expected = <CreateCustomItemFormModel>{
+        description: '',
+        price: null,
+        pricePer: "1",
+        labor: null,
+        quantityPerUnit: null,
+        sizeOne:'',
+        sizeTwo: '',
+        sizeThree: '',
+        material: '',
+        itemType: '',
+        manufacturer: '',
+        quantityIs: null
+      };
+
+      const actual =  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      expect(expected).toEqual(jasmine.objectContaining(actual));
+    });
+
+    it('should create a form object based on the view model', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      component.customItemForm = component.createFormObject(viewModel);
+      expect(component.customItemForm).toBeDefined();
+    });
+
+    it('should set description field to error when value is invalid (no value)', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      component.customItemForm = component.createFormObject(viewModel);
+      component.description.setValue('');
+      component.isFormSubmitted = true;
+      fixture.detectChanges();
+      expect(component.description.errors).toBeDefined();
+      expect(component.description.errors.required).toBeDefined();
+    });
+
+    it('should set isFormSubmitted to true on onFormSubmit', () => {
+      component.isFormSubmitted = false;
+      component.onFormSubmit({});
+      
+      fixture.detectChanges();
+
+      expect(component.isFormSubmitted).toBeTruthy();
+    });
+
+    it('should set isFormSubmitted to false on clearForm', () => {
+      component.isFormSubmitted = true;
+      component.customItemForm = new FormBuilder().group({});
+      component.txtItemDescription = {nativeElement: {focus: function(){}}};
+      component.clearForm();
+      
+      fixture.detectChanges();
+
+      expect(component.isFormSubmitted).toBeFalsy();
+    });
+
+    it('should focus txtItemDescription on onOpen if txtItemDescription is truthy', () => {
+      component.txtItemDescription = {nativeElement: {focus: function(){}}};
+      let focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
+      
+      fixture.detectChanges();
+
+      component.onOpen();
+
+      expect(focusSpy).toHaveBeenCalled();
+    });
+
+    it('should not focus txtItemDescription on onOpen if txtItemDescription is not truthy', () => {
+      let element = document.firstElementChild as HTMLElement;
+      element.focus();
+      
+      component.onOpen();
+
+      expect(document.activeElement.id).toBe(element.id);
+    });
+
+    it('should call updateCreateItemFormState on onChange', () => {
+      component.customItemForm = new FormBuilder().group({
+        description: "description"
+      });
+      let updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
+      
+      fixture.detectChanges();
+
+      component.onChange({});
+
+      expect(updateSpy).toHaveBeenCalled();
+    });
+
+    it('should get null if description is undefined', () => {
+      component.customItemForm = new FormBuilder().group({});
+      
+      fixture.detectChanges();
+
+      expect(component.description).toBeNull();
+    });
+
+    it('should get description if description is defined', () => {
+      component.customItemForm = new FormBuilder().group({
+        description: "description"
+      });
+      
+      fixture.detectChanges();
+
+      expect(component.description).toBe(component.customItemForm.get("description"));
+    });
   });
 });
