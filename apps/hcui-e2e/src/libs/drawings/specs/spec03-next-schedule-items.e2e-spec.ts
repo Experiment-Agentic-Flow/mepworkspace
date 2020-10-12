@@ -7,7 +7,7 @@ import { SecondaryNavigationPage } from '../../common/pages/secondary-navigation
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
 
-describe('Spec03 - Next select schedule items tests', ()=>{
+xdescribe('Spec03 - Next select schedule items tests', ()=>{
     
     const drawingsPage = new DrawingsPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();

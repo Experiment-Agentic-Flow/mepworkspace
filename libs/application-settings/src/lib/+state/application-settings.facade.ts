@@ -24,6 +24,7 @@ export class ApplicationSettingsFacade {
   userAppData$ = this.store.pipe(select(applicationSettingsQuery.getUserAppData));
   userAppDataLoaded$ = this.store.pipe(select(applicationSettingsQuery.getUserAppDataLoaded));
   industry$ = this.store.select(applicationSettingsQuery.getIndustry);
+  companyIndustry$ = this.store.pipe(select(applicationSettingsQuery.getIndustry));
 
   loadCompanySettings() {
     this.store.dispatch(new LoadCompanySettings());

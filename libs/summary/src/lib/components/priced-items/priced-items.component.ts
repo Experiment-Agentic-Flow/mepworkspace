@@ -23,6 +23,7 @@ import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 interface GroupRowInfo {
   key: string[],
@@ -88,6 +89,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private itemTypeOrderService: PricedItemsOrderService,
     private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
     private appSettingsFacade: ApplicationSettingsFacade) {
 
     this.showBusy$ = combineLatest([
@@ -707,6 +709,15 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         //save summary and refresh page in one action
         this.summaryFacade.saveAndRefreshPage();
       });
+  }
+
+  formatPricePerUnit = (cellInfo) => {
+    let converted = cellInfo.value;
+    let temp = parseInt(converted);
+    if ( temp > 0 ) {
+      converted = this.translocoLocaleService.localizeNumber(temp, 'decimal');
+    }
+    return converted;
   }
 
   ngOnDestroy() {

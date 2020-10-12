@@ -302,7 +302,21 @@
                 <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                 </dxi-column>
 
-                <dxi-column [caption]="t('grid.pricePer')" dataField="pricePerUnit" [visible]="!enableOST">
+                <dxi-column 
+                  *ngIf="isPriceLaborUnitColumn" 
+                  [caption]="t('grid.pricePerUnit')" 
+                  dataField="pricePerUnit" 
+                  [visible]="!enableOST" 
+                  [customizeText]="formatPricePerUnit"
+                  [allowEditing]="false">
+                </dxi-column>
+
+                <dxi-column 
+                  *ngIf="!isPriceLaborUnitColumn" 
+                  [caption]="t('grid.pricePer')" 
+                  dataField="pricePerUnit" 
+                  [visible]="!enableOST"
+                  [allowEditing]="false">
                 </dxi-column>
 
                 <dxi-column dataField="unitLabor" [visible]="!enableOST" cellTemplate="precisionThreeCellBold" [allowEditing]="false"
@@ -316,7 +330,7 @@
                   cellTemplate="ptTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField">
-                    <label> {{ formatTotalValue(mkc.data.netPrice, mkc.data.quantity, 2)}} </label>
+                    {{ mkc.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
                   </div>
                 </dxi-column>
 
@@ -324,7 +338,7 @@
                   cellTemplate="ptTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ptTemplate'" [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField">
-                    <label> {{ formatTotalValue(mkc.data.unitPrice, mkc.data.quantity, 2)}} </label>
+                    {{ mkc.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
                   </div>
                 </dxi-column>
 
@@ -332,7 +346,7 @@
                   cellTemplate="ltTemplate">
                   <div style="text-align: right;" *dxTemplate="let mkc of 'ltTemplate'" [attr.data-test-row]="mkc.rowIndex"
                     [attr.data-test-field]="mkc.column.dataField">
-                    <label> {{ formatTotalValue(mkc.data.unitLabor, mkc.data.quantity, 3) }} </label>
+                    {{ mkc.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
                   </div>
                 </dxi-column>
 

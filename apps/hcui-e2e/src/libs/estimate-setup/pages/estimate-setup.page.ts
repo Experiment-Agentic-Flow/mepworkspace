@@ -62,7 +62,7 @@ export class EstimateSetupPage {
       await drawingsPage.clickContinueWithoutDrawingLink();
     }
     await this.systemsLink.click();
-    await browserWaitUntilUrlIs(browser.baseUrl + '/estimate-setup/systems', 12000);
+    await browserWaitUntilUrlIs(browser.baseUrl + '/systems', 12000);
   }
 
   async clickBackToEstimateLink(): Promise<void> {

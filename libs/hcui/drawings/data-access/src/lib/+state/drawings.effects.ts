@@ -1,0 +1,187 @@
+import { Injectable } from '@angular/core';
+import { Effect, Actions, ofType } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/angular';
+import { DrawingsState } from './drawings.reducer';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import {
+  LoadDrawings,
+  DrawingsLoaded,
+  DrawingsLoadError,
+  DrawingsActionTypes,
+  ConvertDrawing,
+  ConvertDrawingError,
+  DeleteDrawingSuccess,
+  EditDrawingName,
+  EditDrawingNameError,
+  ConvertDrawingSuccess,
+  EditDrawingScale,
+  EditDrawingScaleError,
+  DrawingScalesLoaded,
+  LoadDrawingScales,
+  DrawingScalesLoadError,
+  EditDrawingOrder,
+  EditDrawingOrderError,
+  SaveCalibratedDrawingScale,
+  CalibratedScaleSaved,
+  EditDrawingRotation,
+  EditDrawingRotationError,
+  SaveCalibratedDrawingScaleError
+} from './drawings.actions';
+import { TranslocoService } from '@ngneat/transloco';
+import { DrawingsService } from '../services/drawings.service';
+import { ScalesService } from '../services/scales.service';
+import { ToastService } from '@hcworkspace/utils-common';
+import { Store } from '@ngrx/store';
+import { drawingsQuery } from './drawings.selectors';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DrawingsEffects {
+  constructor(
+    private dataPersistence: DataPersistence<DrawingsState>,
+    private drawingService: DrawingsService,
+    private actions$: Actions,
+    private toastService: ToastService,
+    private scalesService: ScalesService,
+    private translocoService: TranslocoService,
+    private store: Store<any>,
+  ) {}
+
+  @Effect()
+  loadDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawings, {
+    run: (action: LoadDrawings, state: DrawingsState) => {
+      return this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(map(data => {
+          data = data.map(d => {
+            d.isDigitalDrawing = true;
+            return d;
+          });
+
+          data.push(<any>{
+            id: action.estimateId,
+            estimateId: action.estimateId,
+            name: this.translocoService.translate('ticksheet.noDrawing'),
+            imagePath: 'data:image/svg+xml;utf8,%3Csvg xmlns="http://www.w3.org/2000/svg"%3E%3C/svg%3E',
+            isDigitalDrawing: false,
+            order: 1000000 });
+
+          return new DrawingsLoaded(data);
+        })
+      );
+    },
+    onError: (action: LoadDrawings, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
+      return new DrawingsLoadError(error);
+    }
+  });
+
+
+  @Effect()
+  convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
+    run: (action: ConvertDrawing, state: DrawingsState) => {
+      return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
+        .pipe(mergeMap(() => [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]))
+    },
+    onError: (action: ConvertDrawing, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
+      return new ConvertDrawingError(error, action.convertId);
+    }
+  });
+
+  @Effect()
+  deleteDrawing$ = this.actions$.pipe(
+    ofType<EditDrawingName>(DrawingsActionTypes.DeleteDrawing),
+    concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
+    catchError(err => {
+      this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
+      return this.store.select(drawingsQuery.getActiveEstimateId).pipe(
+        switchMap(activeEstimateId => {
+          return of(new LoadDrawings(activeEstimateId))
+        })
+      );
+    })
+  );
+
+  @Effect()
+  editDrawingName$ = this.actions$.pipe(
+    ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
+    concatMap((action) => {
+      return this.drawingService
+        .updateDrawingName(action.drawingId, action.newName)
+        .pipe(
+          skip(1),
+          catchError(err => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
+            return of(new EditDrawingNameError(action.drawingId, action.oldName));
+          })
+        );
+    })
+  );
+
+  @Effect()
+  editDrawingOrder$ = this.actions$.pipe(
+    ofType<EditDrawingOrder>(DrawingsActionTypes.EditDrawingOrder),
+    concatMap((action) => {
+      return this.drawingService.updateDrawingOrder(action.id, action.newValue).pipe(
+        skip(1),
+        catchError(err => {
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingOrder'));
+          return of(new EditDrawingOrderError(action.id, action.oldValue));
+        })
+      )
+    })
+  );
+
+  @Effect()
+  editDrawingScale$ = this.actions$.pipe(
+    ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
+    concatMap((action) => {
+      return this.drawingService.updateDrawingScale(action.drawingId, action.newScale).pipe(
+        skip(1), // ignore the OK response but still return an error observable if necessary.
+        catchError(err => {
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale);
+          return of(new EditDrawingScaleError(action.drawingId, action.oldScale));
+        }),
+      );
+    })
+  );
+
+  @Effect()
+  editDrawingRotation$ = this.actions$.pipe(
+    ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
+    concatMap((action) => {
+      return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
+        skip(1), // ignore the OK response but still return an error observable if necessary.
+        catchError(err => {
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + action.newRotation);
+          return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
+        }),
+      );
+    })
+  );
+
+  @Effect()
+  loadDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.LoadDrawingScales, {
+    run: (action: LoadDrawingScales, state: any) => {
+      const isMetric: boolean = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId).measurementSystem.startsWith("Metric");
+      const selectedDrawingId = state.drawings.selectedId;
+        return this.scalesService.getScalesForTenant(isMetric, selectedDrawingId)
+          .pipe(map(data => new DrawingScalesLoaded(data)));
+    },
+    onError: (action: LoadDrawingScales, error) => {
+      return new DrawingScalesLoadError(error);
+    }
+  });
+
+  @Effect()
+  saveCalibratedDrawingScales$ = this.dataPersistence.fetch(DrawingsActionTypes.SaveCalibratedDrawingScale, {
+    run: (action: SaveCalibratedDrawingScale, state: DrawingsState) => {
+        return this.scalesService.saveScale(action.calibratedScale)
+                                  .pipe(map(data => new CalibratedScaleSaved(data)));
+    },
+    onError: (action: SaveCalibratedDrawingScale, error) => {
+      return new SaveCalibratedDrawingScaleError(error);
+    }
+  });
+}

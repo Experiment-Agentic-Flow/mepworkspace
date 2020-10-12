@@ -19,7 +19,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { FlatSystemsView, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 
 @Component({
   selector: 'mep-add-takeoff',
@@ -128,14 +128,12 @@ export class AddTakeoffComponent implements OnInit, OnChanges, OnDestroy {
     this.isCHLicense$ = this.stateService.isCHLicense$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.isUKLicense$ = this.stateService.isUkLicense$;
-    this.showCountLengthColumn$ = combineLatest([
-      this.drawingsFacade.allDrawings$,
-      this.stateService.isCountLengthEnabled$
-    ]).pipe(
-      map(([allDrawings, isCountLengthEnabled]) => {
-        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
-      })
+
+    this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
+    .pipe(
+      map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
     );
+
     this.countTranslation = this.translation.translate<string>('ticksheet.grid.count');
     this.lengthTranslation = this.translation.translate<string>('ticksheet.grid.length');
   }

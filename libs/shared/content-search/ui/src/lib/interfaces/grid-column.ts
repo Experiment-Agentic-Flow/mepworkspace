@@ -6,4 +6,5 @@ export interface GridColumn {
   allowFiltering?: boolean;
   allowSorting?: boolean;
   cellTextAlign?: 'left' | 'right' | 'center';
+  precision?: number;
 }

@@ -1,0 +1,182 @@
+import { DecimalPipe } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Input,
+  OnDestroy,
+  OnInit,
+  ViewChild
+} from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ItemManagerFacade, QuantityIs, CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { takeWhile} from 'rxjs/operators';
+import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+
+@Component({
+  selector: 'mep-create-custom-item',
+  templateUrl: './create-custom-item.component.html',
+  styleUrls: ['./create-custom-item.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class CreateCustomItemComponent implements OnInit, OnDestroy {
+  @ViewChild('txtItemDescription') txtItemDescription;
+  @Input() canOpenModal: boolean;
+
+  isChanged = false;
+  quantityIs: Array<QuantityIs> = [QuantityIs.CountBased, QuantityIs.LengthBased];
+  createCustomItemViewModel: CreateCustomItemFormModel;
+  selectedItemListId: string;
+  alive = true;
+
+  isElectricalIndustry = false;
+  isEURegion = false;
+  isSwissRegion = false;
+  customItemForm: FormGroup;
+  isFormSubmitted = false;
+
+  onFormSubmit() {
+    this.isFormSubmitted = true;
+    console.log(this.customItemForm);
+    //Todo: Implement the Create functionality here
+  }
+
+  ngOnInit() { }
+
+  closePanel() {
+    this.itemManagerFacade.closeCreateCustomItemModal();
+  }
+
+  public ngOnDestroy(): void {
+    this.alive = false;
+  }
+
+  clearForm() {
+    this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.isFormSubmitted = false;
+    this.customItemForm.reset({
+        pricePer: this.createCustomItemViewModel.pricePer,
+        quantityIs: this.createCustomItemViewModel.quantityIs
+    });
+    this.txtItemDescription.nativeElement.focus();
+  }
+
+  onOpen() {
+    if (this.txtItemDescription) {
+      this.txtItemDescription.nativeElement.focus();
+    }
+  }
+
+  public static getEmptyCreateCustomItemViewModel() {
+    return <CreateCustomItemFormModel>{
+      description: '',
+      price: null,
+      pricePer: '1',
+      labor: null,
+      quantityPerUnit: null,
+      sizeOne: '',
+      sizeTwo: '',
+      sizeThree: '',
+      material: '',
+      itemType: '',
+      manufacturer: '',
+      quantityIs: QuantityIs.CountBased
+    };
+  }
+
+  //Happens when you change any field on the form.
+  public onChange($event) {
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+  }
+
+  numericOnly(event: KeyboardEvent) {
+    const allowed = ['0','1','2','3','4','5','6','7','8','9','.', ','];
+    if (!(allowed.includes(event.key))) {
+      event.preventDefault();
+    }
+  }
+
+  public formatPrice() {
+    const priceString: string = (this.price.value || '').replace(/,/g, '');
+    const value = Number.parseFloat(priceString);
+    if (!this.price.errors && value >= 0) {
+      this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
+    }
+    this.price.markAsTouched();
+  }
+
+  public formatLabor(){
+    const laborString: string = (this.labor.value || '').replace(/,/g, '');
+    const value = Number.parseFloat(laborString);
+    if (!this.labor.errors && value >= 0) {
+      this.labor.setValue(this.decimalPipe.transform(value,'1.3-3'));
+    }
+    this.labor.markAsTouched();
+  }
+
+  public formatPricePer(){
+    if (this.pricePer.value < 1) {
+      this.pricePer.setValue(1);
+    }
+  }
+
+  public get price() {
+    return this.customItemForm.get('price') || null;
+  }
+
+  public get pricePer() {
+    return this.customItemForm.get('pricePer') || null;
+  }
+
+  public get labor() {
+    return this.customItemForm.get('labor') || null;
+  }
+
+  constructor(private itemManagerFacade: ItemManagerFacade,
+              private translocoService: TranslocoService,
+              private applicationSettingsApiService: ApplicationSettingsApiService,
+              private formBuilder: FormBuilder,
+              private decimalPipe: DecimalPipe
+  ) {
+
+    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
+        .subscribe(itemListId => this.selectedItemListId = itemListId);
+
+    //Subscribe to the cached form. if no cache is found then return the empty form
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+        .subscribe(formData => {
+          this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+          this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+        });
+
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+  }
+
+  public createFormObject(viewModel: CreateCustomItemFormModel){
+    if(!viewModel)
+      return null;
+
+    return this.formBuilder.group({
+      description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
+      pricePer: viewModel.pricePer,
+      labor: [viewModel.labor, [Validators.min(0.00)]],
+      quantityPerUnit: viewModel.quantityPerUnit,
+      sizeOne: viewModel.sizeOne,
+      sizeTwo: viewModel.sizeTwo,
+      sizeThree: viewModel.sizeThree,
+      material: viewModel.material,
+      itemType: viewModel.itemType,
+      manufacturer: viewModel.manufacturer,
+      quantityIs: viewModel.quantityIs
+    });
+  }
+
+  public get description() {
+    return this.customItemForm.get('description') || null;
+  }
+
+}
+

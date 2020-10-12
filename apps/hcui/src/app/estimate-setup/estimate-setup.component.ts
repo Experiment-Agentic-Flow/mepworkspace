@@ -6,7 +6,7 @@ import { LicenseFacade } from '@hcworkspace/persist';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 import { map, filter, delay, distinct, mapTo, debounce, debounceTime, tap } from 'rxjs/operators';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 
 @Component({
   selector: 'mep-estimate-setup',
