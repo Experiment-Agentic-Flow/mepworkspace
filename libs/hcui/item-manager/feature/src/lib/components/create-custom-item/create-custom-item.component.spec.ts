@@ -79,7 +79,6 @@ describe('CreateCustomItemComponent', () => {
   }));
 
   describe('Constructor Tests', () => {
-
     it('should set selectedItemListId from selectedId$', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedId$ = of("testId");
@@ -92,7 +91,7 @@ describe('CreateCustomItemComponent', () => {
     });
   
     it('should call getEmptyCreateCustomItemViewModel if formData is falsey', () => {
-      let createSpy = spyOn(CreateCustomItemComponent, "getEmptyCreateCustomItemViewModel");
+      const createSpy = spyOn(CreateCustomItemComponent, "getEmptyCreateCustomItemViewModel");
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectCachedCreateCustomItemFormData$ = of(null);
   
@@ -138,7 +137,6 @@ describe('CreateCustomItemComponent', () => {
   });
 
   describe("Post-Constructor tests", () => {
-
     beforeEach(() => {
       fixture = TestBed.createComponent(CreateCustomItemComponent);
       component = fixture.componentInstance;
@@ -171,7 +169,7 @@ describe('CreateCustomItemComponent', () => {
         material: '',
         itemType: '',
         manufacturer: '',
-        quantityIs: null
+        quantityIs: QuantityIs.CountBased
       };
 
       const actual =  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -216,7 +214,7 @@ describe('CreateCustomItemComponent', () => {
 
     it('should focus txtItemDescription on onOpen if txtItemDescription is truthy', () => {
       component.txtItemDescription = {nativeElement: {focus: function(){}}};
-      let focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
+      const focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
       
       fixture.detectChanges();
 
@@ -226,7 +224,7 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('should not focus txtItemDescription on onOpen if txtItemDescription is not truthy', () => {
-      let element = document.firstElementChild as HTMLElement;
+      const element = document.firstElementChild as HTMLElement;
       element.focus();
       
       component.onOpen();
@@ -238,7 +236,7 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm = new FormBuilder().group({
         description: "description"
       });
-      let updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
+      const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
       
       fixture.detectChanges();
 
@@ -264,20 +262,20 @@ describe('CreateCustomItemComponent', () => {
 
       expect(component.description).toBe(component.customItemForm.get("description"));
     });
-  });
 
-  it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
-    component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-    component.customItemForm.controls['pricePer'].setValue('8');
-    component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-      nativeElement: { 
-        focus: function() {}
-      }
-    };
-
-    component.clearForm();
-
-    expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
-    expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+    it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+      component.customItemForm.controls['pricePer'].setValue('8');
+      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+        nativeElement: { 
+          focus: function() {}
+        }
+      };
+  
+      component.clearForm();
+  
+      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+      expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+    });
   });
 });

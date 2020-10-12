@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import {NgSelectModule} from '@ng-select/ng-select';
 
@@ -94,8 +94,9 @@ export const itemManagerRoutes: Routes = [
     UiCommonModule,
     NgSelectModule
   ],
-  providers: [TakeoffListsResolverService],
+  providers: [TakeoffListsResolverService, DecimalPipe],
   declarations: [
+    CreateCustomItemComponent,
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
@@ -105,7 +106,6 @@ export const itemManagerRoutes: Routes = [
     TakeoffListComponent,
     ItemFilterComponent,
     UniqueItemNameDirective,
-    CreateCustomItemComponent,
     NoItemsComponent
   ]
 })
