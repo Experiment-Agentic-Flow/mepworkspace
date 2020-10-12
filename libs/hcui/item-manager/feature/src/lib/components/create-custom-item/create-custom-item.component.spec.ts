@@ -144,7 +144,7 @@ describe('CreateCustomItemComponent', () => {
     component.customItemForm = component.createFormObject(viewModel);
     component.labor.setValue('12345');
     component.formatLabor();
-    expect(component.labor.value).toBe('12,345.00')
+    expect(component.labor.value).toBe('12,345.000')
   });
 
   it('should set labor field to error when value is invalid', () => {
