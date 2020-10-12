@@ -6,6 +6,7 @@ import { ComponentCreatorService } from '../../../services/component-creator.ser
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
 @Component({
   selector: 'mep-content-search-results-panel',
@@ -21,6 +22,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
+    private configurationService: ContentSearchConfigurationService,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -69,6 +71,9 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       component.pageSize = provider.searchProvider.pageSize;
       component.paginationMode = provider.searchProvider.paginationMode;
     });
+
+    const options = this.configurationService.options;
+    component.enableColumnFilter = options.searchResultComponent.enableColumnFilter
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
