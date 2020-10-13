@@ -37,7 +37,7 @@ switch (process.env.TEST_ENV) {
 
 exports.config = {
   allScriptsTimeout: 90000,
-  specs: ['./src/**/takeoff-ticksheet/content-search/specs/spec02-add-item-to-takeoff-tests.e2e-spec.ts',],
+  specs: [],
 
   // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!
   // PLEASE DO NOT DELETE
