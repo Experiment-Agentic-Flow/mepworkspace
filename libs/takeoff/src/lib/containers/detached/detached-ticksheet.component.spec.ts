@@ -1,7 +1,7 @@
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DetachedTicksheetComponent } from './detached-ticksheet.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { DrawingsConfig, DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DomSanitizer, By } from '@angular/platform-browser';
@@ -13,7 +13,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
-import { StateService, TakeoffFacade, InstructionsService } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffTicksheetComponent } from '../../components/takeoff-ticksheet/takeoff-ticksheet.component';
 import {
   CanvasCommand,
@@ -27,6 +27,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { ToolsService } from '@hcworkspace/canvas';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { InstructionsService } from '../../services/instructions.service';
 
 @Component({ selector: 'mep-drawing-select', template: '' })
 class MepDrawingSelectTestDoubleComponent {}
@@ -183,7 +184,6 @@ describe('DetachedTicksheetComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DomSanitizer, useClass: SanitizerStub },
         { provide: ToolsService, useClass: ToolsStub },
-        { provide: DrawingsConfig, useValue: {} },
         { provide: InstructionsService, useFactory: () => instructionsServiceStub },
         { provide: PicklistsFacade, useFactory: () => picklistsStub },
         { provide: StateService, useValue: takeoffStateServiceStub }

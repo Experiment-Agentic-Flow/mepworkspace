@@ -42,7 +42,12 @@
   .empty-input {
     border-color: $col_red_light;
   }
-}
-.save-button {
-  margin-right: 8px;
+
+  .buttons-bar {
+    margin-top: 8px;
+
+    .save-button {
+      margin-right: 8px;
+    }
+  }
 }

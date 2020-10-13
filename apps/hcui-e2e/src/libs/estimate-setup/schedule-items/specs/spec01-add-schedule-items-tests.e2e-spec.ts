@@ -2,7 +2,7 @@ import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
 import { EstimateSetupPage } from "../../pages/estimate-setup.page";
-import { addNewScheduleItem } from "../../schedule-items/utils/add-edit-delete-schedule-item.util";
+import { addNewScheduleItem } from "../utils/add-edit-delete-schedule-item.util";
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { AssignSchedulePanePage } from "../../../systems/pages/assign-schedule-items-pane.page";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
@@ -10,6 +10,7 @@ import { addSystem, assignSheduleListToSystem } from "../../../systems/utils/add
 import { navigateToTicksheetPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
+import { SecondaryNavigationPage } from "common_e2e_files/pages/ui-common/secondary-navigation.page";
 
 describe('Spec01 - Add schedule items tests', () => {
   const estimateName = generateUniqueName('AddScheduleItemsTests');
@@ -17,6 +18,7 @@ describe('Spec01 - Add schedule items tests', () => {
   const assignScheduleItemsPanePage = new AssignSchedulePanePage();
   const ticksheetPage = new TicksheetPage();
   const pricedItemsPage = new PricedItemsPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
@@ -32,7 +34,7 @@ describe('Spec01 - Add schedule items tests', () => {
 
   it('Test01 ensure that added schedule item is available for selection on systems page', async () => {
     await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
-    await estimateSetUpPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     expect(await assignScheduleItemsPanePage.getAllItemsInAssignSchedulePane()).toEqual(['Pipe']);
   })
 

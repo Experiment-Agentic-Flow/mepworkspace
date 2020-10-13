@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+
 import { takeWhile, map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { Router } from '@angular/router';
@@ -8,7 +7,7 @@ import * as _ from 'lodash';
 import { watch } from 'rxjs-watcher';
 import { ToolsService } from '@hcworkspace/canvas';
 import { combineLatest, Observable } from 'rxjs';
-import { StateService, InstructionsService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import {
   AuditTrailRecord,
   TakeoffViewModel,
@@ -17,7 +16,9 @@ import {
   COMMAND
 } from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
+import { InstructionsService } from '../../services/instructions.service';
 @Component({
   selector: 'mep-detached-ticksheet',
   templateUrl: './detached-ticksheet.component.html',

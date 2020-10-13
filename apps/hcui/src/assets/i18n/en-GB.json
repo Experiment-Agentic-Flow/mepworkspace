@@ -82,7 +82,7 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -246,7 +246,7 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts"
   },
@@ -667,7 +667,6 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager",
     "description": "Description",
     "material": "Material",
     "installType": "Install Type",
@@ -687,17 +686,19 @@
       "createNewItemPanelTitle": "Create An Item",
       "itemDescription": "Item Description",
       "itemDescriptionPlaceholder": "Enter Description",
-      "itemNameRequired": "Item description is required",
+      "itemNameRequired": "Description is required",
       "itemNameLength": "Max length message",
       "pricingSectionHeader": "Pricing And Labor",
       "detailsSectionHeader": "Details",
       "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
+      "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
       "pricePerLabel": "Price / Labour unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
+      "laborValidationMessage": "Labour must be a value of 0.000 or greater",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",
@@ -713,18 +714,18 @@
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create"
+      "submitButtonText": "Create Item"
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteFolderErrorMessage": "Error with folder deletion"
     },
     "deleteItemListDialog": {
       "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from \"My Content\", and any custom items will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
@@ -819,7 +820,8 @@
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required"
+    "lastNameRequired": "Last Name is required",
+    "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
