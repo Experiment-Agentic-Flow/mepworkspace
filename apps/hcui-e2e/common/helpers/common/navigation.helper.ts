@@ -81,7 +81,6 @@ export class NavigationHelper {
     try {
       await this.Logon();
       await this.LogonHelper.Logon(email, password);
-      await this.StateHandler.SetEULACookie();
       await browser.sleep(5000);
     } catch (e) {
       console.log('ERROR: ', e);

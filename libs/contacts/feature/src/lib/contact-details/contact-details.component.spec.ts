@@ -86,6 +86,52 @@ describe('ContactDetailsComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    it('should have email validator on email form control', fakeAsync(() => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick();
+      const contact: Contact = {
+        id: '1',
+        firstName: '',
+        lastName: 'Mark',
+        email: 'abc',
+        company: ''
+      };
+      component.contactForm.patchValue(contact);
+      fixture.detectChanges();
+      tick();
+
+      const control = component.contactForm.controls['email'];
+      const emailValidator = control.validator(control);
+      expect(emailValidator).toEqual({ email: true });
+    }));
+
+    it('should have whitespaceValidator validator on lastName form control', fakeAsync(() => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick();
+      const contact: Contact = {
+        id: '1',
+        firstName: 'Hugo',
+        lastName: '',
+        email: 'hugomark@gmail.com',
+        company: ''
+      };
+      component.contactForm.patchValue(contact);
+      fixture.detectChanges();
+      tick();
+
+      const control = component.contactForm.controls['lastName'];
+      const emailValidator = control.validator(control);
+      expect(emailValidator).toEqual({ whitespace: true });
+    }));
+
     using
       .cases([''], ['__test__'])
       .it(
@@ -142,6 +188,64 @@ describe('ContactDetailsComponent', () => {
         })
       )
     );
+
+    ['', ' ', null, undefined].forEach(lastName =>
+      ['', '__test__'].forEach(id =>
+        it('should appear info about last name required when the create button is pressed and required fields are not filled in', fakeAsync(() => {
+          spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+          spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+          fixture = TestBed.createComponent(ContactDetailsComponent);
+          component = fixture.componentInstance;
+          fixture.detectChanges();
+          const contact: Contact = {
+            id: id,
+            firstName: 'Kevin',
+            lastName: lastName,
+            email: 'kevin.mark@gmail.com',
+            company: 'Bitdefender'
+          };
+          component.contactForm.patchValue(contact);
+          fixture.detectChanges();
+          spyOn(contactsFacadeStub, 'saveContact');
+          tick();
+
+          const submitButton = component.okContactButton.nativeElement;
+          submitButton.click();
+          fixture.detectChanges();
+          tick();
+
+          const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
+          expect(inputError.nativeElement.outerText).toContain('.contacts.lastNameRequired');
+        }))
+      )
+    );
+
+    it('should appear info about invalidity of the email when the create button is pressed and the introduced email is invalid', fakeAsync(() => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const contact: Contact = {
+        id: '1',
+        firstName: 'Kevin',
+        lastName: 'Hugo',
+        email: 'kevinmark',
+        company: 'Bitdefender'
+      };
+      component.contactForm.patchValue(contact);
+      fixture.detectChanges();
+      spyOn(contactsFacadeStub, 'saveContact');
+      tick();
+
+      const submitButton = component.okContactButton.nativeElement;
+      submitButton.click();
+      fixture.detectChanges();
+      tick();
+
+      const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
+      expect(inputError.nativeElement.outerText).toContain('.contacts.emailIsInvalid');
+    }));
 
     it('should assing the contact id to the form with the one from the route snapshot when there is an associated contact loaded', () => {
       const contacts: Contact[] = [

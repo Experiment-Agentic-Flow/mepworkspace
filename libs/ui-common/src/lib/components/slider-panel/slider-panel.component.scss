@@ -3,7 +3,7 @@
 @import 'trimbleStyles/inputs.scss';
 
 .side-panel-right {
-  height: 100%;
+  height: calc(100% - 163px);
   width: 300px;
   position: fixed;
   z-index: 1;
@@ -61,10 +61,6 @@
   background-color: $col_white;
   margin: 5px 5px 0 0;
 }
-.panel-content {
-  margin-bottom: 55px;
-
-}
 
 .panel-footer{
   display: flex;
@@ -72,9 +68,10 @@
   position: fixed;
   width: 300px;
   bottom: 0;
+  right:0;
   padding: 10px;
   background-color: $col_white;
-  border-top: 1px solid $col_gray_2;
+  border-left: 1px solid $col_gray_2;
   min-height: 60px;
 }
 
