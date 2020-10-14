@@ -478,7 +478,8 @@
       "hrs": "hrs",
       "draw": "Dessiner",
       "count":"Nombre",
-      "length":"Longueur"
+      "length":"Longueur",
+      "noData": "Pas de données"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",

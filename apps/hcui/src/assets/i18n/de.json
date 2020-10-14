@@ -478,7 +478,8 @@
       "hrs": "Std",
       "draw": "Zeichnen",
       "count":"Anzahl",
-      "length":"Länge"
+      "length":"Länge",
+      "noData": "Keine Daten"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",

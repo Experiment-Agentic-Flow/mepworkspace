@@ -478,7 +478,8 @@
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
-      "length":"Length"
+      "length":"Length",
+      "noData": "No data"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labor Hours",
