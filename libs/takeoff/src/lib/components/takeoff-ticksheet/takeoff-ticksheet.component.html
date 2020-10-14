@@ -303,7 +303,7 @@
                 </dxi-column>
 
                 <dxi-column 
-                  *ngIf="isPriceLaborUnitColumn" 
+                  *ngIf="isPriceLaborUnitColumn || isEUContent" 
                   [caption]="t('grid.pricePerUnit')" 
                   dataField="pricePerUnit" 
                   [visible]="!enableOST" 
@@ -312,7 +312,7 @@
                 </dxi-column>
 
                 <dxi-column 
-                  *ngIf="!isPriceLaborUnitColumn" 
+                  *ngIf="!isPriceLaborUnitColumn && !isEUContent" 
                   [caption]="t('grid.pricePer')" 
                   dataField="pricePerUnit" 
                   [visible]="!enableOST"
