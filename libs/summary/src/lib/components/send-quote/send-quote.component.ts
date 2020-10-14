@@ -6,6 +6,7 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-send-quote',
@@ -43,7 +44,15 @@ export class SendQuoteComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.summaryFacade.loadContacts();
+    this.stateService.featureFlagData$.pipe(
+      take(1)
+    )
+      .subscribe(featureFlagData => {
+        if (featureFlagData.TruEst_Contacts) {
+          this.summaryFacade.loadContacts();
+        }
+      });
+
     this.translateTemplate();
   }
 
@@ -97,7 +106,7 @@ export class SendQuoteComponent implements OnInit {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0); 
+    },0);
   }
 
   endEditSubject() {
@@ -149,7 +158,7 @@ export class SendQuoteComponent implements OnInit {
           fileName: file.name,
           fileData: <string>result }
           );
-        this.attachedFiles.push(file); 
+        this.attachedFiles.push(file);
         this.updateTotalFileSize();
       });
     }
@@ -206,7 +215,7 @@ export class SendQuoteComponent implements OnInit {
 
   translateTemplate() {
     if(this.isTranslationNeeded) {
-      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', 
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template',
         {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
       this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
     }
@@ -276,8 +285,8 @@ export class SendQuoteComponent implements OnInit {
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
-    }   
-    
+    }
+
     if(this.isQuoteMessageInvalid) {
       this.isQuoteMessageInvalid = this.isTextAreaEmpty();
     }
