@@ -17,7 +17,7 @@ export class ContactsDetailsPage {
   titleDetails = element(by.id('contactDetailsGroupTitle'));
 
   labelFirstName = element(by.xpath("//label[.='First Name']"));
-  labelLastName = element(by.xpath("//label[.='Last Name *']"));
+  labelLastName = element(by.xpath("//label[@class='t-input-label t-input-required-asterisk']"));
   labelEmail = element(by.xpath("//label[.='Email']"));
   labelCompany = element(by.xpath("//label[.='Company']"));
 
