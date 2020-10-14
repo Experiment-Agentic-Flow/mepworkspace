@@ -193,6 +193,16 @@ describe('CreateCustomItemComponent', () => {
       expect(component.price.errors).toBeDefined();
       expect(component.price.errors.min).toBeDefined();
     });
+
+    it('formatPrice should set price to null when value is NaN', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      component.customItemForm = component.createFormObject(viewModel);
+      component.price.setValue('invalid-price');
+      component.formatPrice();
+      fixture.detectChanges();
+      expect(component.price.value).toBe(null);
+    });
+
     it('should set price field to error when value is invalid (more than max)', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       component.customItemForm = component.createFormObject(viewModel);
@@ -207,6 +217,15 @@ describe('CreateCustomItemComponent', () => {
       component.labor.setValue('12345');
       component.formatLabor();
       expect(component.labor.value).toBe('12,345.000')
+    });
+
+    it('formatLabor to set labor to null when value is NaN', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      component.customItemForm = component.createFormObject(viewModel);
+      component.labor.setValue('invalid-labor');
+      component.formatLabor();
+      fixture.detectChanges();
+      expect(component.labor.value).toBe(null);
     });
 
     it('should set labor field to error when value is invalid', () => {
