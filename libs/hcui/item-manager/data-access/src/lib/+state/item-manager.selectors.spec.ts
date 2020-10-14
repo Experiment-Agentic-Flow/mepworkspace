@@ -213,4 +213,30 @@ describe('ItemManager Selectors', () => {
     const results = itemManagerQuery.getSelectedItemId(storeState);    
     expect(results).toEqual("Selected Item Id");
   });
+
+  it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
+    let storeState = {
+      itemManager: {  
+        activeArea: {
+          id: "selecteditem123"
+        },
+        createCustomItemFormState: [
+          {
+            itemListId: "notselected123",
+            formState: {
+              description: "Not selected"
+            }
+          },
+          {
+            itemListId: "selecteditem123",
+            formState: {
+              description: "selected description"
+            }
+          }
+        ]
+      }
+    };
+    const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);    
+    expect(result.description).toEqual("selected description");
+  });
 });
