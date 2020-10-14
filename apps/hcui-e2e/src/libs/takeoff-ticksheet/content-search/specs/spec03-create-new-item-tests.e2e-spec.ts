@@ -1,18 +1,15 @@
 import { browser } from "protractor";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
-import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { contentSearchTestData } from "../test-data/content-search-test-data";
 import { createNewCustomItem } from "../utils/create-new-item-helper.util";
 
 describe('Spec03 - Create new item tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('CreateNewItemTests');
-    const estimateSetupPage = new EstimateSetupPage();
     const ticksheetPage = new TicksheetPage();
 
     beforeAll(async (done) => {

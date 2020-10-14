@@ -6,13 +6,11 @@ import { ContentSearchPage, UKGridColumns } from "../pages/content-search.page";
 import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { searchText } from "../utils/content-search.util";
 
-fdescribe('Spec01 - Search results tests - region ' + browser.params.login.region, () => {
+describe('Spec01 - Search results tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('SearchResultsTests');
-    const estimateSetupPage = new EstimateSetupPage();
     const ticksheetPage = new TicksheetPage();
     const contentSearchPage = new ContentSearchPage();
 
