@@ -6,6 +6,7 @@ import { addSystems } from "../../../../src/libs/systems/utils/add-system-helper
 import { SearchPage } from '../pages/search.page';
 import { searchData } from "../../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../takeoff-ticksheet/pages/createNewItemPopUp.page';
+import { searchAndAddTakeoffItem, openContentSearchPopUp } from '../../takeoff-ticksheet/content-search/utils/content-search.util';
 
 const systemsPage = new SystemsPage();
 const takeoffPage = new TakeoffPage();
@@ -17,8 +18,9 @@ const createNewItemPopUpPage = new CreateNewItemPopUpPage();
 export async function openSearchWindow(): Promise<void> {
   await takeoffPage.hasPageLoaded();
   await ticksheetPage.clickStartTakeoffButton();
-  await searchPage.openSearchWindowBeforeSelectingPicklist();
-  await searchPage.hasPageLoaded();
+  //await searchPage.openSearchWindowBeforeSelectingPicklist();
+  //await searchPage.hasPageLoaded();
+  await openContentSearchPopUp();
 }
 
 // This is a temporary Swiss method is to Open Search Window after selecting Picklist, we can make a common method after complete implementation
@@ -38,8 +40,9 @@ export async function addSystemAndNavigateToTakeOff(systems:string[]): Promise<v
 
 export async function addItemsToPicklist(itemsContent: string[],itemSizeContent: string[],itemQuanContent: number[]):Promise<void> {
   for(let i=0;i<itemsContent.length;i++){
-    await this.openSearchWindow();
-    await searchPage.addItemToPicklist(itemsContent[i]);
+    // await this.openSearchWindow();
+    // await searchPage.addItemToPicklist(itemsContent[i]);
+    await searchAndAddTakeoffItem(itemsContent[i], 1);
     await ticksheetPage.selectSize(itemSizeContent[i]);
     await ticksheetPage.enterQuantity(itemQuanContent[i]);
   }
