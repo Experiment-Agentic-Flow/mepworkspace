@@ -38,7 +38,7 @@ describe('Spec03 - Create new item tests - region ' + browser.params.login.regio
                 await ticksheetPage.openContentSearchPopUp();
                 await createNewCustomItem(contentSearchTestData.CreateNewItemData1);
                 await ticksheetPage.enterQuantity(contentSearchTestData.CreateNewItemData1.quantity);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  '+
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual([
                     contentSearchTestData.CreateNewItemData1.catalogNumber,
                     contentSearchTestData.CreateNewItemData1.itemName,
                     contentSearchTestData.CreateNewItemData1.size,

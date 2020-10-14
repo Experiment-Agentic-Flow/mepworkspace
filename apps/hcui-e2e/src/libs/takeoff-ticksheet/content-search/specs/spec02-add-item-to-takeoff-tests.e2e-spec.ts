@@ -44,7 +44,7 @@ describe('Spec02 - Add searched items to takeoff tests - region ' + browser.para
                 await ticksheetPage.clickStartTakeoffButton();
                 await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData1.searchKey, 0);
                 await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData1.quantity);
-                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual(['  ' +
+                expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual([
                 contentSearchTestData.ContentSearchData1.searchKey,
                 contentSearchTestData.ContentSearchData1.itemName,
                 contentSearchTestData.ContentSearchData1.size,

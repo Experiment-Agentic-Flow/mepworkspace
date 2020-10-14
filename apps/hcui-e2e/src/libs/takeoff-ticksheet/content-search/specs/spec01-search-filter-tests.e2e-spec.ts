@@ -10,7 +10,7 @@ import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../../common/utils/navigation-helper.util";
 import { searchText } from "../utils/content-search.util";
 
-describe('Spec01 - Search results tests - region ' + browser.params.login.region, () => {
+fdescribe('Spec01 - Search results tests - region ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName('SearchResultsTests');
     const estimateSetupPage = new EstimateSetupPage();
     const ticksheetPage = new TicksheetPage();
