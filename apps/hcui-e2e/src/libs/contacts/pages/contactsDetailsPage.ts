@@ -282,4 +282,5 @@ export class ContactsDetailsPage {
   async cancelAlert(): Promise<void> {
     return await this.alertButtons.get(0).click();
   }
+  
 }
