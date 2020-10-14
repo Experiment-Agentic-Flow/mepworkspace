@@ -16,10 +16,10 @@ export class ContactsDetailsPage {
 
   titleDetails = element(by.id('contactDetailsGroupTitle'));
 
-  labelFirstName = element(by.xpath("//label[.='First Name']"));
-  labelLastName = element(by.xpath("//label[.='Last Name *']"));
-  labelEmail = element(by.xpath("//label[.='Email']"));
-  labelCompany = element(by.xpath("//label[.='Company']"));
+  labelFirstName = element.all(by.css("#contactForm label")).get(0);
+  labelLastName = element.all(by.css("#contactForm label")).get(1);
+  labelEmail = element.all(by.css("#contactForm label")).get(2);
+  labelCompany = element.all(by.css("#contactForm label")).get(3);
 
   formFirstName = element(by.css("[name='firstName']"));
   formLastName = element(by.css("[name='lastName']"));
@@ -282,4 +282,5 @@ export class ContactsDetailsPage {
   async cancelAlert(): Promise<void> {
     return await this.alertButtons.get(0).click();
   }
+  
 }
