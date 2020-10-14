@@ -10,6 +10,7 @@ import { SearchBreadcrumbComponent } from './default-components/search-breadcrum
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 @NgModule({
   imports: [
@@ -19,7 +20,8 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
     TranslocoModule,
     TranslocoLocaleModule.init(),
     FormsModule,
-    SharedUiModule
+    SharedUiModule,
+    NgbTooltipModule
   ],
   exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
   declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]

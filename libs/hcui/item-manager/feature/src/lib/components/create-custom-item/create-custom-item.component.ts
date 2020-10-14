@@ -98,20 +98,32 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   public formatPrice() {
     const priceString: string = (this.price.value || '').replace(/,/g, '');
-    const value = Number.parseFloat(priceString);
-    if (!this.price.errors && value >= 0) {
-      this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
+    let value = Number.parseFloat(priceString);
+    if (isNaN(value)) {
+      value = null;
     }
-    this.price.markAsTouched();
+    if (value >= 0) {
+      this.price.setValue(value);
+
+      if (!this.price.errors) {
+        this.price.setValue(this.decimalPipe.transform(value,'1.2-2'));
+      }
+    }
   }
 
   public formatLabor(){
     const laborString: string = (this.labor.value || '').replace(/,/g, '');
-    const value = Number.parseFloat(laborString);
-    if (!this.labor.errors && value >= 0) {
-      this.labor.setValue(this.decimalPipe.transform(value,'1.3-3'));
+    let value = Number.parseFloat(laborString);
+    if (isNaN(value)) {
+      value = null;
     }
-    this.labor.markAsTouched();
+    if (value >= 0) {
+      this.labor.setValue(value);
+
+      if (!this.labor.errors) {
+        this.labor.setValue(this.decimalPipe.transform(value,'1.3-3'));
+      }
+    }
   }
 
   public formatPricePer(){

@@ -7,6 +7,7 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { commonTakeoffTestData } from "../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
+import { searchAndAddTakeoffItem, openContentSearchPopUp } from '../../../src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
 
 describe('Estimate takeoff items clean up tests', () => {
   const estimateName = generateUniqueName('items cleanup e2e');
@@ -19,8 +20,8 @@ describe('Estimate takeoff items clean up tests', () => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
     await secondaryNavigationPage.clickTakeoffLink();
-    await openSearchWindow();
-    await searchPage.addItemToPicklist(commonTakeoffTestData.searchData.searchKey);
+    //await openSearchWindow();
+    await searchAndAddTakeoffItem(commonTakeoffTestData.searchData.searchKey, 1);
     await tickSheetPage.clickBackToEstimateButton(estimateName);
     done();
   });
