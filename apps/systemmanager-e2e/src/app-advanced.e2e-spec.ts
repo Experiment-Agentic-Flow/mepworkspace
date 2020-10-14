@@ -101,7 +101,7 @@ describe('System Manager Advanced', async () => {
     });
   });
 
-  fdescribe('System Manager Edit (with changes)', async () => {
+  describe('System Manager Edit (with changes)', async () => {
     beforeEach(async () => {
       const selectFirstSystemNameCode = page.getSystemNameCode(0);
       await browserWaitHelper.verifyElementClickability(selectFirstSystemNameCode);
@@ -123,30 +123,19 @@ describe('System Manager Advanced', async () => {
       await browser.driver.sleep(defaultTime);
     });
 
-    fit('Test if the user can edit then save system name & code', async () => {
+    it('Test if the user can edit then save system name & code', async () => {
       const saveButton = page.getSaveButton();
       await browserWaitHelper.verifyElementClickability(saveButton);
       await saveButton.click();
       await browser.driver.sleep(defaultTime);
 
-      //TODO: Verify instead that the element is present in the list (not necessary on the same position, because of sorting)
-      // await browserWaitHelper.verifyElementTextPresence(page.getSystemNameCode(0), newSystemNameTest);
-      // await browserWaitHelper.verifyElementTextPresence(page.getSystemNameCode(0), newSystemCodeTest);
-      let verifyNewSystemNameAndCodePresence = false;
-      page.getSystemNameCodeList().each(function(element, index) {
-        element.getText().then(function(text) {
-          if (text.includes(newSystemNameTest) && text.includes(newSystemCodeTest)) {
-            verifyNewSystemNameAndCodePresence = true;
-          }
-        });
-      });
-
+      await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemNameTest);
+      await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemCodeTest);
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
       await browserWaitHelper.verifyElementClickability(page.getCancelButton());
       await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementClickability(page.getDeleteButton());
 
-      expect(verifyNewSystemNameAndCodePresence).toBe(true);
       expect(page.getSystemNameInput().getAttribute(value)).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute(value)).toEqual(newSystemCodeTest);
     });
