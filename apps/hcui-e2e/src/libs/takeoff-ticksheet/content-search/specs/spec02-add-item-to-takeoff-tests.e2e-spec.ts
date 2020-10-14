@@ -9,11 +9,10 @@ import { searchAndAddTakeoffItem } from "../utils/content-search.util";
 import { HoneycombIndexPage } from "../../../../../src/app/pages/honeycomb-index.page";
 import { contentSearchTestData } from "../test-data/content-search-test-data";
 import { addSystem } from "../../../systems/utils/add-system-helper.util";
-import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { CompanysettingsPage } from "../../../company-settings/pages/company-settings.page";
 
-describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.login.region + ' '+ browser.params.login.industry, () => {
+describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.login.region + ' ' + browser.params.login.industry, () => {
     const estimateName = generateUniqueName('AddSearchedItemsToTakeoffTests');
     const ticksheetPage = new TicksheetPage();
     const honeycombIndexPage = new HoneycombIndexPage();
@@ -32,8 +31,8 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await navigateToTicksheetPage();
                 break;
             case 'US':
-                await honeycombIndexPage.clickNewSettingsButton();
-                await honeycombIndexPage.clickcompanySettingsButton();
+                await honeycombIndexPage.clickSettingsCog();
+                await honeycombIndexPage.clickCompanySettingsMenuLink();
                 await companysettingsPage.selectIndusrty(browser.params.login.industry);
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
         }
@@ -41,6 +40,9 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
     })
 
     afterAll(async (done) => {
+        await honeycombIndexPage.clickSettingsCog();
+        await honeycombIndexPage.clickCompanySettingsMenuLink();
+        await companysettingsPage.selectIndusrty('Mechanical');
         await deleteEstimate(estimateName);
         done();
     })
@@ -109,23 +111,23 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                         await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData4.searchKey, 0);
                         await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData4.quantity);
                         expect(await ticksheetPage.getAllValuesForATakeoffItem(0)).toEqual([contentSearchTestData.ContentSearchData4.takeoffList,
-                            contentSearchTestData.ContentSearchData4.size,
-                            contentSearchTestData.ContentSearchData4.validateQuantity,
-                            contentSearchTestData.ContentSearchData4.price,
-                            contentSearchTestData.ContentSearchData4.discountMultiplier,
-                            contentSearchTestData.ContentSearchData4.netPrice,
-                            contentSearchTestData.ContentSearchData4.priceLabourUnit,
-                            contentSearchTestData.ContentSearchData4.labourHrs,
-                            contentSearchTestData.ContentSearchData4.totalPrice,
-                            contentSearchTestData.ContentSearchData4.totalLabourHrs]);
+                        contentSearchTestData.ContentSearchData4.size,
+                        contentSearchTestData.ContentSearchData4.validateQuantity,
+                        contentSearchTestData.ContentSearchData4.price,
+                        contentSearchTestData.ContentSearchData4.discountMultiplier,
+                        contentSearchTestData.ContentSearchData4.netPrice,
+                        contentSearchTestData.ContentSearchData4.priceLabourUnit,
+                        contentSearchTestData.ContentSearchData4.labourHrs,
+                        contentSearchTestData.ContentSearchData4.totalPrice,
+                        contentSearchTestData.ContentSearchData4.totalLabourHrs]);
                     })
 
-                    it('Test02 ensure that selected and items which are added to takeoff are available for selection in items drop down list', async () => {
+                    it('Test02 ensure that selected items which are added to takeoff are available for selection in items drop down list', async () => {
                         await ticksheetPage.clickStartTakeoffButton();
                         await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData6.searchKey, 0);
-                        await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData4.quantity);
+                        await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData6.quantity);
                         await searchAndAddTakeoffItem(contentSearchTestData.ContentSearchData5.searchKey, 0);
-                        await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData4.quantity);
+                        await ticksheetPage.enterQuantity(contentSearchTestData.ContentSearchData5.quantity);
                         await ticksheetPage.clickNextSummaryButton();
                         await navigateToTicksheetPage();
                         await ticksheetPage.clickStartTakeoffButton();
@@ -160,7 +162,7 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                         await ticksheetPage.clickStartTakeoffButton();
                         await ticksheetPage.clickItemSelectCell();
                         expect(await ticksheetPage.getAllItemsInDropDownList()).toContain(jasmine.arrayContaining(
-                            ['DI Pipe MJ'] ));
+                            ['DI Pipe MJ']));
                         expect(await ticksheetPage.getAllItemsInDropDownList()).toContain(jasmine.arrayContaining(
                             ['Ultramatic Model UMTB_0200S']));
                         expect(await ticksheetPage.getAllItemsInDropDownList()).toContain(jasmine.arrayContaining(
