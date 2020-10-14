@@ -103,6 +103,10 @@ describe('Priced items component', () => {
       getItemTypeIndex() { return; }
     }
 
+    const featureToggleData: any = {
+      TruEst_Contacts: false
+    };
+
     const stateServiceStub = <any>{
       userId$: of(),
       sessionToken$: of({ name: "test", email: "test@test.test" }),
@@ -117,7 +121,8 @@ describe('Priced items component', () => {
       luckinsCancelCheckForPriceUpdate() { },
       applyPriceUpdateForLuckinsItems() { },
       isCHLicense$: of(false),
-      hideSystems$: of(false)
+      hideSystems$: of(false),
+      featureFlagData$: of(featureToggleData)
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
