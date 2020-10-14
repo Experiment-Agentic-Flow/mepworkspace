@@ -30,6 +30,9 @@ export class SliderPanelComponent implements OnInit {
       this.open.emit(true);
     }
   }
+  get isOpen(): boolean {
+    return this._isOpen
+  }
 
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
   @Input('direction') public slideDirection: string = 'right';
