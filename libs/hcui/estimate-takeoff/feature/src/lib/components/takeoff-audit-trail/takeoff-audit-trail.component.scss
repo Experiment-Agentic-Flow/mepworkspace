@@ -1,0 +1,24 @@
+.takeoff-audit-trail-container {
+  display: flex;
+  height: 89vh;
+}
+
+:host ::ng-deep #takeoffAuditTrailGrid {
+  .system-template {
+    padding-right: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .catalogue-number-template,
+  .item-template,
+  .size-template {
+    padding-right: 8px;
+    overflow: hidden;
+  }
+
+  .price-total-template,
+  .labor-total-template {
+    text-align: right;
+  }
+}
