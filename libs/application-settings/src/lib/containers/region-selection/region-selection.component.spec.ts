@@ -6,20 +6,16 @@ import { RegionSelectionComponent } from './region-selection.component';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 
-import { Directive, Input } from '@angular/core';
+import { MockComponent } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 import { AppSettingsStateService } from '../../application-services/state.service';
+import { By } from '@angular/platform-browser';
+import { BusyDirective } from '@hcworkspace/utils-common';
 
 describe('RegionSelectionComponent', () => {
-  @Directive({ selector: '[mepBusy]' })
-  class BusyStubDirective {
-    @Input() mepBusy;
-    @Input() mepBusySize;
-  }
-
   let component: RegionSelectionComponent;
   let fixture: ComponentFixture<RegionSelectionComponent>;
 
@@ -65,7 +61,7 @@ describe('RegionSelectionComponent', () => {
         CommonModule,
         NgSelectModule
       ],
-      declarations: [RegionSelectionComponent, BusyStubDirective],
+      declarations: [RegionSelectionComponent, MockComponent(BusyDirective)],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: AppSettingsStateService, useValue: appSettingsStateServiceStub },
@@ -95,7 +91,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set translated regionsRecord options', () => {
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate');
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -156,7 +152,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set isRegionSaved true on init', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.companySettings$ = of(<any>{ region: 'UK' });
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -187,7 +183,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
-      const appSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.showSwissRegion$ = of(false);
 
       fixture = TestBed.createComponent(RegionSelectionComponent);
@@ -200,7 +196,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('onRegionSelectionFormSubmit should call facade.buildCompanySettingsByRegion() ', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       const facadeSpy = spyOn(appSettingsFacade, 'buildCompanySettingsByRegion');
 
       component.companySettingsModel.region = 'UK';
@@ -211,7 +207,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('goToEstimates should navigate to /estimates', () => {
-      const router = TestBed.get(Router);
+      const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
       component.goToEstimates();
@@ -219,10 +215,9 @@ describe('RegionSelectionComponent', () => {
       expect(routerSpy).toHaveBeenCalledTimes(1);
       expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
-
   });
 
-  describe(' in Edit mode', () => {
+  describe('in Edit mode', () => {
     beforeEach(async(() => {
       const appSettingsFacadeStub = {
         companySettings$: of(<any>{ region: 'US', industry: 'Mechanical' }),
@@ -270,7 +265,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should restrict options for "SUB-TRUEST-12M" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.license$ = of(<any>{
         productSku: 'SUB-TRUEST-12M'
       });
@@ -289,7 +284,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should restrict options for "SOF-TRUEST-TRIAL" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.license$ = of(<any>{
         productSku: 'SOF-TRUEST-TRIAL'
       });
@@ -308,7 +303,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should restrict options for "SUB-TRIMMET-BR-12M" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.license$ = of(<any>{
         productSku: 'SUB-TRIMMET-BR-12M'
       });
@@ -327,7 +322,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should restrict options for "SOF-TRIMMET-BR-TRIAL" sku', () => {
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.license$ = of(<any>{
         productSku: 'SOF-TRIMMET-BR-TRIAL'
       });
@@ -343,6 +338,40 @@ describe('RegionSelectionComponent', () => {
       for (let i = 0; i < expectedOptions.length; i++) {
         expect(component.regions.find(x => x.region === expectedOptions[i])).toBeTruthy();
       }
+    });
+  });
+
+  describe('In Progress', () => {
+    it('should show progress indicator when company settings having any pending actions', () => {
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+      appSettingsFacade.isCompanySettingsPending$ = of(true);
+      
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      fixture.detectChanges();
+
+      const busyDirective = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      expect(busyDirective.mepBusy).toBeTruthy();
+    });
+
+    it('should stop subscription of company settings pending after component destroyed', () => {
+      const companySettingsPending = new BehaviorSubject(false);
+      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
+      appSettingsFacade.isCompanySettingsPending$ = companySettingsPending.asObservable();
+
+      const fixture = TestBed.createComponent(RegionSelectionComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const emits = [];
+      component.isCompanySettingsPending$.subscribe(result => emits.push(result));
+
+      companySettingsPending.next(true);
+      fixture.destroy();
+      companySettingsPending.next(false);
+
+      expect(emits.length).toEqual(2);
+      expect(emits[0]).toBeFalsy();
+      expect(emits[1]).toBeTruthy();
     });
   });
 });
