@@ -478,8 +478,7 @@
       "hrs": "hrs",
       "draw": "Dessiner",
       "count":"Nombre",
-      "length":"Longueur",
-      "noData": "Pas de données"
+      "length":"Longueur"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -511,6 +510,24 @@
     "cancelSearch": "Annuler"
     },
     "auditTrail":"Liste d'articles"
+  },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Numéro d'article",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "labor": "Main d'oeuvre",
+      "hrs": "hrs",
+      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "netPrice": "Prix net",
+      "pricePer": "Prix par",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'oeuvre",
+      "noData": "Pas de données"
+    }
   },
   "takeoff": {
     "takeoffItem": "Ajouter l'article",

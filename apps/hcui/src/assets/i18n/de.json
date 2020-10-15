@@ -478,8 +478,7 @@
       "hrs": "Std",
       "draw": "Zeichnen",
       "count":"Anzahl",
-      "length":"Länge",
-      "noData": "Keine Daten"
+      "length":"Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
@@ -511,6 +510,24 @@
       "cancelSearch": "Abbrechen"
     },
     "auditTrail":"Stückliste"
+  },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Katalognummer",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "quantity": "Menge",
+      "price": "Preis",
+      "discountMultiplier": "Rabattfaktor",
+      "labor": "Arbeit",
+      "hrs": "Std",
+      "pricePerUnit": "Preis / Arbeitseinheit",
+      "netPrice": "Nettopreis",
+      "pricePer": "Preis pro",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "noData": "Keine Daten"
+    }
   },
   "takeoff": {
     "takeoffItem": "Artikel hinzufügen",
