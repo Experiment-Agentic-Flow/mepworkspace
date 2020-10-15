@@ -6,6 +6,13 @@ export const directLaborData = {
         Quantity: '1',
         Cost: '10',
     },
+    "EditUKData1":{
+        Cost: '15',
+    },
+    "EditUKData2":{
+        Quantity: '1',
+        Cost: '15',
+    },
     "UKDataDefaultDirectLabor": {
         TotalHours: '2.500',
         TotalCost: '0.00',
@@ -26,11 +33,28 @@ export const directLaborData = {
         ProjectTotal: '661.00'
     },
     "USData1": {
+        Fringe: '15',
+        Cost: '10',
+        Burden: '5',
+
+    },
+    "USData2": {
         Quantity: '1',
         Fringe: '15',
         Cost: '10',
         Burden: '5',
 
+    },
+    "EditUSData1CalcCrewRate":{
+        Quantity: '1',
+        Fringe: '25',
+        Cost: '15',
+        Burden: '10',
+    },
+    "EditUSData1AvgCrewRate":{
+        Fringe: '25',
+        Cost: '15',
+        Burden: '10',
     },
     "USDataDefaultDirectLabor": {
         TotalCost: '0.00',

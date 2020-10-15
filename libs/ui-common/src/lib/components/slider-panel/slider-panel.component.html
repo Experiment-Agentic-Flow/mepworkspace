@@ -1,4 +1,4 @@
-<div [class]="slideDirectionClassCss" [class.open]="_isOpen" [cdkTrapFocus]="_isOpen && canTrapFocus">
+<div [class]="slideDirectionClassCss" [class.open]="isOpen" [cdkTrapFocus]="isOpen && canTrapFocus">
 <!--     mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
   <div class="header">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>

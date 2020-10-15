@@ -22,7 +22,7 @@ describe('Verify contacts details page', () => {
   });
   it('Verify labels in add contact screen', async () => {
     expect(await contactsDetailsPage.getLableFirstNameText()).toEqual('First Name');
-    expect(await contactsDetailsPage.getLableLastNameText()).toEqual('Last Name *');
+    expect(await contactsDetailsPage.getLableLastNameText()).toEqual('Last Name');
     expect(await contactsDetailsPage.getLableEmailText()).toEqual('Email');
     expect(await contactsDetailsPage.getLableCompanyText()).toEqual('Company');
   });
@@ -35,9 +35,6 @@ describe('Verify contacts details page', () => {
   it('Verify Save button in add contact screen', async () => {
     expect(await contactsDetailsPage.isSaveButtonDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getCreateButtonText()).toEqual('Create');
-    await contactsDetailsPage.enterValueInLastNameField('');
-    expect(await contactsDetailsPage.isCreateButtonDisabled()).toEqual('true');
-    await contactsDetailsPage.enterValueInLastNameField('__test__');
     expect(await contactsDetailsPage.isCreateButtonDisabled()).toBeFalsy();
   });
   it('Verify Cancel button in add contact screen', async () => {

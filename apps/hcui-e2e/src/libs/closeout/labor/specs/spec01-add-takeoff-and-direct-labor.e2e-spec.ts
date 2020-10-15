@@ -12,10 +12,10 @@ import { SystemsPage } from "../../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { commonTakeoffTestData } from "../../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { directLaborData } from "../test-data/direct-labor-data";
-import { CloseoutDirectLaborAverageCrewRatePage, AverageCrewRateUSGridColumns, AverageCrewRateUKGridColumns } from "../direct-labor/average-crew-rate/pages/closeout-direct-labor-average-crew-rate.page";
-import { CloseoutDirectLaborCalculatedCrewRatePage, CalculatedCrewRateUSGridColumns, CalculatedCrewRateUKGridColumns } from "../direct-labor/calculated-crew-rate/pages/closeout-direct-labor-calculated-crew-rate.page";
 import { CloseoutDirectLaborPage, RateTables } from "../direct-labor/pages/closeout-direct-labor.page";
 import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
+import { addAverageCrewRate } from "../direct-labor/average-crew-rate/utils/add-average-crew-rate-helper.utils";
+import { addCalculatedCrewRate } from "../direct-labor/calculated-crew-rate/utils/add-calculated-crew-rate-helper.util";
 
 describe('Spec01 - add takeoff and direct labor tests - region ' + browser.params.login.region, () => {
   const estimateName = generateUniqueName('AddTakeoffAndDirectLaborTests');
@@ -23,8 +23,6 @@ describe('Spec01 - add takeoff and direct labor tests - region ' + browser.param
   const closeoutPage = new CloseoutPage();
   const closeoutLaborPage = new CloseoutLaborPage();
   const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
-  const closeoutDirectLaborAverageCrewRatePage = new CloseoutDirectLaborAverageCrewRatePage();
-  const closeoutDirectLaborCalculatedCrewRatePage = new CloseoutDirectLaborCalculatedCrewRatePage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
@@ -75,21 +73,11 @@ describe('Spec01 - add takeoff and direct labor tests - region ' + browser.param
 
       it('Test05 ensure that the values on direct labor section are correct when average and calc crew rate are added', async () => {
         await closeoutLaborPage.startOrReviewDirectLabor();
-        await closeoutDirectLaborAverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [AverageCrewRateUSGridColumns.Cost, AverageCrewRateUSGridColumns.Burden, AverageCrewRateUSGridColumns.Fringe],
-          [directLaborData.USData1.Cost, directLaborData.USData1.Burden, directLaborData.USData1.Fringe]);
-        await browser.sleep(1000);
+        await addAverageCrewRate(1, directLaborData.USData1);
         await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
-        await browser.sleep(1000);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [directLaborData.USData1.Quantity, directLaborData.USData1.Cost, directLaborData.USData1.Burden, directLaborData.USData1.Fringe]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [directLaborData.USData1.Quantity, directLaborData.USData1.Cost, directLaborData.USData1.Burden, directLaborData.USData1.Fringe]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [CalculatedCrewRateUSGridColumns.Quantity, CalculatedCrewRateUSGridColumns.Cost, CalculatedCrewRateUSGridColumns.Burden, CalculatedCrewRateUSGridColumns.Fringe],
-          [directLaborData.USData1.Quantity, directLaborData.USData1.Cost, directLaborData.USData1.Burden, directLaborData.USData1.Fringe]);
+        await addCalculatedCrewRate(1, directLaborData.USData2);
+        await addCalculatedCrewRate(2, directLaborData.USData2);
+        await addCalculatedCrewRate(3, directLaborData.USData2);
         await browser.sleep(1000);
         await closeoutPage.clickLaborTab();
         expect(await closeoutLaborPage.getDirectLaborTotalHours()).toEqual(directLaborData.USDataAvgAndCalcCrewRate.TotalHours);
@@ -119,21 +107,11 @@ describe('Spec01 - add takeoff and direct labor tests - region ' + browser.param
 
       it('Test05 ensure that the values on direct labor section are correct when average and calc crew rate are added', async () => {
         await closeoutLaborPage.startOrReviewDirectLabor();
-        await closeoutDirectLaborAverageCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [AverageCrewRateUKGridColumns.Cost],
-          [directLaborData.UKData1.Cost]);
-        await browser.sleep(1000);
+        await addAverageCrewRate(1, directLaborData.UKData1);
         await closeoutDirectLaborPage.selectTable(RateTables.CalculatedCrewRateTable);
-        await browser.sleep(1000);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(1,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [directLaborData.UKData2.Quantity, directLaborData.UKData2.Cost]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(2,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [directLaborData.UKData2.Quantity, directLaborData.UKData2.Cost]);
-        await closeoutDirectLaborCalculatedCrewRatePage.grid.enterNewVaueInMultipleGridCells(3,
-          [CalculatedCrewRateUKGridColumns.Quantity, CalculatedCrewRateUKGridColumns.Cost],
-          [directLaborData.UKData2.Quantity, directLaborData.UKData2.Cost]);
+        await addCalculatedCrewRate(1, directLaborData.UKData2);
+        await addCalculatedCrewRate(2, directLaborData.UKData2);
+        await addCalculatedCrewRate(3, directLaborData.UKData2);
         await browser.sleep(1000);
         await closeoutPage.clickLaborTab();
         expect(await closeoutLaborPage.getDirectLaborTotalHours()).toEqual(directLaborData.UKDataAvgAndCalcCrewRate.TotalHours);
