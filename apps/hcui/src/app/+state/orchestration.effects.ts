@@ -37,7 +37,8 @@ import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   ClearCompanySettings,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
 
@@ -101,11 +102,19 @@ export class OrchestrationEffects {
   userAccessError$ = this.actions$.pipe(
     ofType(
       LicenseActionTypes.LicenseLoadError,
-      LicenseActionTypes.FeatureFlagError,
       CustomerActionTypes.CustomerLoadError,
-      CustomerActionTypes.CustomerSelectedError,
+      CustomerActionTypes.CustomerSelectedError
+    ),
+    tap(() => this.router.navigate(['apiError']))
+  );
+
+  @Effect()
+  applicationSettingsError$ = this.actions$.pipe(
+    ofType(
+      LicenseActionTypes.FeatureFlagError,
       AppSettingsActionTypes.ApplicationSettingsError
     ),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
   );
 
@@ -216,12 +225,13 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
+    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region), new UpdateCompanySettingsLoading(true)])
   );
 
-  @Effect({ dispatch: false })
+  @Effect()
   navigateToEstimate$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagSuccess),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
 
