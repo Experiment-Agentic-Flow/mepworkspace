@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
-import { FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
 import { Contact } from '@hcworkspace/contacts/data-access';
 
@@ -23,7 +23,7 @@ export abstract class StateService {
   isCHLicense$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
   hideSystems$: Observable<boolean>;
-  abstract featureFlagData$: Observable<FeatureToggleData>;
+  isFeatureContacts$: Observable<boolean>;
 
   abstract luckinsCheckForPriceUpdate();
   abstract luckinsCancelCheckForPriceUpdate();

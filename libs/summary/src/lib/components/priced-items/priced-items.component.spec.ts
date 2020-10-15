@@ -12,7 +12,6 @@ import { PricedItemsOrderService } from "../../services/priced-items-order.servi
 import { PricedItemViewModel } from "./priced-item.view-model";
 import { StateService } from "../../application-services/state.service";
 import { PriceUpdateStatus } from "../../models/price-update-status.enum";
-import * as helper from '@angular/common';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
@@ -103,10 +102,6 @@ describe('Priced items component', () => {
       getItemTypeIndex() { return; }
     }
 
-    const featureToggleData: any = {
-      TruEst_Contacts: false
-    };
-
     const stateServiceStub = <any>{
       userId$: of(),
       sessionToken$: of({ name: "test", email: "test@test.test" }),
@@ -122,7 +117,7 @@ describe('Priced items component', () => {
       applyPriceUpdateForLuckinsItems() { },
       isCHLicense$: of(false),
       hideSystems$: of(false),
-      featureFlagData$: of(featureToggleData)
+      isFeatureContacts$: of(false)
     };
 
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{

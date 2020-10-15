@@ -10,7 +10,6 @@ import { StateService } from '@hcworkspace/summary';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
-import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryStateService extends StateService {
@@ -32,7 +31,7 @@ export class SummaryStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   contacts$:Observable<Contact[]>;
   hideSystems$: Observable<boolean>;
-  featureFlagData$: Observable<FeatureToggleData>;
+  isFeatureContacts$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -71,7 +70,7 @@ export class SummaryStateService extends StateService {
     this.contacts$ = contactsFacade.contacts$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
 
-    this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.isFeatureContacts$ = licenseFacade.featureContacts$;
   }
 
   luckinsCheckForPriceUpdate() {
