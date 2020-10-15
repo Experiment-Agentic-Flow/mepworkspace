@@ -1,5 +1,5 @@
 <div class="takeoff-audit-trail-container">
-    <div *transloco="let t; read: 'ticksheet'">
+    <div *transloco="let t; read: 'estimateTakeoff'">
       <dx-data-grid
         #takeoffAuditTrailGrid
         id="takeoffAuditTrailGrid"
@@ -39,7 +39,7 @@
         <dxi-column
           dataField="catalogueNumber"
           cellTemplate="catalogueNumberTemplate"
-          [caption]="t('catalogueNumber')"
+          [caption]="t('grid.catalogueNumber')"
           [allowEditing]="false"
         >
           <div class="catalogue-number-template" *dxTemplate="let catalog of 'catalogueNumberTemplate'"></div>
