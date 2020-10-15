@@ -136,7 +136,7 @@ export class SingleOptionListComponent implements OnInit {
    * (in consideration to the this.objects array)
    * @param data The array that want to be sorted (in place)
    */
-  private sortAndRefreshSelectedIndex(data: []) {
+  private sortAndRefreshSelectedIndex(data: any[]) {
     if (!data?.length) return;
 
     if (this._objects) {
@@ -155,7 +155,7 @@ export class SingleOptionListComponent implements OnInit {
    * @param byProperty The property that should be taken into consideration when sorting
    * @param criteria Sorting criteria (ex: ascending, descending)
    */
-  private sortData(data: [], byProperty: string, criteria: SortingCriteria) {
+  private sortData(data: any[], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
     data.sort(function(first: any, second: any): number {
       const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
@@ -168,8 +168,8 @@ export class SingleOptionListComponent implements OnInit {
    * @param data array that will be sorted
    * @returns value that should be selected after the sorting (as never)
    */
-  private getValueToSelect(data: []): never {
-    let valueToSelect: never;
+  private getValueToSelect(data: any[]): any {
+    let valueToSelect: any;
     const arraySize = data.length;
     const objectsSize = this._objects.length;
 
@@ -193,7 +193,7 @@ export class SingleOptionListComponent implements OnInit {
    * @param properties Properties of array elements that should be stringified
    * @returns An array of strings
    */
-  private stringifyData(data: [], properties: string[]): string[] {
+  private stringifyData(data: any[], properties: string[]): string[] {
     if (!properties) return [];
 
     const arrayStr = [];
