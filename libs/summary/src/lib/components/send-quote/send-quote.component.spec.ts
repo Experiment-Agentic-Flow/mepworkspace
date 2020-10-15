@@ -58,13 +58,9 @@ describe('SendQuoteComponent', () => {
     @Input() contacts$
   }
 
-  const featureToggleData: any = {
-    TruEst_Contacts: false
-  };
-
   const stateServiceStub = <any>{
     get contacts$() {return of([])},
-    featureFlagData$: of(featureToggleData)
+    isFeatureContacts$: of(false)
   }
 
   beforeEach(async(() => {
@@ -657,7 +653,7 @@ describe('SendQuoteComponent', () => {
 
   it("should load contacts if contacts feature flag is present", () => {
     const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.featureFlagData$ = of(<any>{ TruEst_Contacts: true});
+    summaryStateService.isFeatureContacts$ = of(true);
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
 
@@ -668,7 +664,7 @@ describe('SendQuoteComponent', () => {
 
   it("should not load contacts if contacts feature flag is not present", () => {
     const summaryStateService = TestBed.inject(StateService);
-    summaryStateService.featureFlagData$ = of(<any>{ TruEst_Contacts: false});
+    summaryStateService.isFeatureContacts$ = of(false);
     const summaryFacade = TestBed.inject(SummaryFacade);
     const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
 

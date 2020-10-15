@@ -44,14 +44,11 @@ export class SendQuoteComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.stateService.featureFlagData$.pipe(
-      take(1)
-    )
-      .subscribe(featureFlagData => {
-        if (featureFlagData.TruEst_Contacts) {
-          this.summaryFacade.loadContacts();
-        }
-      });
+    this.stateService.isFeatureContacts$.pipe(take(1)).subscribe(isFeatureContacts$ => {
+      if (isFeatureContacts$) {
+        this.summaryFacade.loadContacts();
+      }
+    });
 
     this.translateTemplate();
   }
