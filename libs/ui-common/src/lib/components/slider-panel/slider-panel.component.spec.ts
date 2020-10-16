@@ -49,7 +49,7 @@ describe('SliderPanelComponent', () => {
   it('slideDirectionCssClass should return side-panel-left if slideFromLeft is true', () => {
     component.slideDirection = 'left';
 
-    expect(component.slideDirectionClassCss).toEqual('side-panel-left');
+    expect(component.slideDirectionClassCss).toEqual('side-panel side-panel-left');
   });
 
   it('closePanel should cause close EventEmitter to emit true', () => {
