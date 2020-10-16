@@ -1,3 +1,5 @@
+@import '../../../../../../../../trimbleStyles/colors.scss';
+
 #content-search-view {
   height: 100%;
   display: flex;
@@ -15,6 +17,19 @@
 
   #action-panel {
     flex: 1;
+  }
+}
+
+::ng-deep .estimate-takeoff {
+  #header-container, #breadcrumb-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+  }
+  #breadcrumb-container {
+    border-top: 1px solid  $col_gray_2;
+  }
+  #search-panel-view, #action-panel-view {
+    padding: 10px;
   }
 }
 
