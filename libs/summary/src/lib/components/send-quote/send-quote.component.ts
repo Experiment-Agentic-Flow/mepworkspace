@@ -97,7 +97,7 @@ export class SendQuoteComponent implements OnInit {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0); 
+    },0);
   }
 
   endEditSubject() {
@@ -149,7 +149,7 @@ export class SendQuoteComponent implements OnInit {
           fileName: file.name,
           fileData: <string>result }
           );
-        this.attachedFiles.push(file); 
+        this.attachedFiles.push(file);
         this.updateTotalFileSize();
       });
     }
@@ -206,7 +206,7 @@ export class SendQuoteComponent implements OnInit {
 
   translateTemplate() {
     if(this.isTranslationNeeded) {
-      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', 
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template',
         {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
       this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
     }
@@ -234,14 +234,18 @@ export class SendQuoteComponent implements OnInit {
     this.sender.email = this.sendQuoteModel.fromAddress;
   }
 
-  contactsChanged(event){
+  contactsChanged(event) {
     const contacts = event.map(contact => {
       let name = [contact.firstName,contact.lastName].join(' ');
       if(contact.company){
         name = [name,`(${contact.company})`].join(' ');
       }
+      name = name.trim();
+      if(name === '') {
+        name = contact.email;
+      }
       return {
-        vendorName : name.trim(),
+        vendorName : name,
         vendorEmail: contact.email
       }
     });
@@ -276,8 +280,8 @@ export class SendQuoteComponent implements OnInit {
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
-    }   
-    
+    }
+
     if(this.isQuoteMessageInvalid) {
       this.isQuoteMessageInvalid = this.isTextAreaEmpty();
     }
