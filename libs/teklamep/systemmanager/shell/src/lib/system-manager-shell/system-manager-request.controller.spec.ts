@@ -3,7 +3,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { DotNetRequestMessageService } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 import { DotNetRequestMessageServiceMock } from './system-manager.controllers.mocks';
 
