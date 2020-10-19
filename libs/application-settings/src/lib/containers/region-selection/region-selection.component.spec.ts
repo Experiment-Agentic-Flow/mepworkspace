@@ -14,6 +14,7 @@ import { ApplicationSettingsFacade } from '../../+state/application-settings.fac
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { BusyDirective } from '@hcworkspace/utils-common';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
@@ -143,7 +144,7 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set isSubmitEnabled to true if the industry is already set', () => {
-      component.companySettingsModel.industry = 'Mechanical';
+      component.companySettingsModel.industry = DiscriminatorIndustry.Mechanical;
       component.isSubmitEnabled = false;
 
       component.onIndustryChanged(null);
@@ -200,7 +201,7 @@ describe('RegionSelectionComponent', () => {
       const facadeSpy = spyOn(appSettingsFacade, 'buildCompanySettingsByRegion');
 
       component.companySettingsModel.region = 'UK';
-      component.companySettingsModel.industry = 'Mechanical';
+      component.companySettingsModel.industry = DiscriminatorIndustry.Mechanical;
       component.onRegionSelectionFormSubmit({ preventDefault() {} });
 
       expect(facadeSpy).toHaveBeenCalledWith(component.companySettingsModel);

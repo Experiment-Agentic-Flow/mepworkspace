@@ -19,7 +19,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
-import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -134,7 +134,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -175,7 +175,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -217,7 +217,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -258,7 +258,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -576,7 +576,7 @@ describe('DupestimateComponent', () => {
       )
       .it(
         'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-        (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
+        (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean) => {
           const stateService: StateService = TestBed.inject(StateService);
 
           stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });
