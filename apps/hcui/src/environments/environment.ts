@@ -78,9 +78,13 @@ export const environment : IEnvironment = {
     get ipServiceURI() {
       return "https://api.ipify.org?format=json"; 
     },    
-    get itemManagerURI() {
+    get itemManagerFolderURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";
+    },
+    get itemManagerPartURI() {
+      return "http://localhost:5025/inventories/part";
+      //return "http://localhost:5025/inventories/customitem";
     },
     get licenseURI() { 
       return "https://dev-services.trimbleplatform.ninja/licenses";
