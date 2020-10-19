@@ -328,7 +328,7 @@ export class TicksheetPage {
         await expect(itemContent.get(4).getText()).toContain(dataArray.priceValidate);
         await expect(itemContent.get(5).getText()).toContain(dataArray.discountMultiplier);
         await expect(itemContent.get(6).getText()).toContain(dataArray.netPrice);
-        await expect(itemContent.get(7).getText()).toContain(dataArray.pricePer);
+        await expect(itemContent.get(7).getText()).toContain(dataArray.priceLabourUnit);
         await expect(itemContent.get(8).getText()).toContain(dataArray.labourHrs);
         await expect(itemContent.get(9).getText()).toContain(dataArray.totalPrice);
         await expect(itemContent.get(10).getText()).toContain(dataArray.totalLabourHrs);
