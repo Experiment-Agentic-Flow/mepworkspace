@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { SliderPanelComponent } from '@hcworkspace/ui-common';
 import { CreateCustomItemComponent } from './create-custom-item.component';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('CreateCustomItemComponent', () => {
   let component: CreateCustomItemComponent;
@@ -122,7 +123,7 @@ describe('CreateCustomItemComponent', () => {
 
     it('should set isElectricalIndustry from companyIndustry$', () => {
       const applicationService = TestBed.inject(ApplicationSettingsApiService);
-      applicationService.companyIndustry$ = of("Electrical");
+      applicationService.companyIndustry$ = of(DiscriminatorIndustry.Electrical);
 
       fixture = TestBed.createComponent(CreateCustomItemComponent);
       component = fixture.componentInstance;
