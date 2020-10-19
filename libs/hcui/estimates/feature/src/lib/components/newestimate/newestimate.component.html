@@ -1,4 +1,4 @@
-<form id="formEstimate" *transloco="let t; read: 'estimates'" (submit)=onFormSubmit($event)>
+<form id="formEstimate" *transloco="let t; read: 'estimates'">
   <dx-form
     #estimateForm
     [formData]="estimateViewModel"
@@ -6,7 +6,6 @@
     labelLocation="top"
     [showValidationSummary]="true"
     validationGroup="estimateData"
-    
   >
     <dxi-item dataField="id" [visible]="false">
       <dxo-label [visible]="false"></dxo-label>
@@ -57,15 +56,19 @@
       editorType="dxSelectBox"
       [label]="{ text: t('contentLanguage') }"
       [editorOptions]="{
-        dataSource: contentLanguages
-        
+        items: contentLanguages,
+        valueExpr: 'key',
+        displayExpr: 'displayName',
+        value: preselectedContentLanguage,
+        disabled: isContentLanguageSelectionDisabled
       }"
     >
-    
-    <dxi-validation-rule type="required" message="{{ t('contentLanguageRequired') }}">
-    </dxi-validation-rule>
-  
-
+      <dxi-validation-rule
+        *ngIf="isCHLicense"
+        type="custom"
+        [validationCallback]="validateCallBackContentLanguageSet"
+        message="{{ t('contentLanguageRequired') }}">
+      </dxi-validation-rule>
     </dxi-item>
 
     <dxi-item
