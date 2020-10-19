@@ -2,7 +2,6 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  isUnitTestEnvironment: false,
   production: true,
   showToasts: true,
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -50,7 +49,7 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
-  termsURI: "https://euservices.trimbleplatform.com/termsofservices",
+  termsURI: "https://services.trimbleplatform.com/termsofservices",
   toolsURI: "",
   topazURI: "https://topaz-dev.mepdevops.com/v2.0",
   trimbleEcom: 'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',

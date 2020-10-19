@@ -951,5 +951,15 @@ describe('TopazSearchService', () => {
 
   });
 
+  it('fetchProductLines() should subscribe to productLines$', () => {
+    const subject = TestBed.inject(TopazSearchService);
+    subject.productLines$ = of([]);
+    const subSpy = spyOn(subject.productLines$, 'subscribe');
+
+    subject.fetchProductLines();
+
+    expect(subSpy).toHaveBeenCalled();
+  });
+
 });
 
