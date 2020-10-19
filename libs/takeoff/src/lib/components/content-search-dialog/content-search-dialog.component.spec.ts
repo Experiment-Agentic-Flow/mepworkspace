@@ -9,9 +9,14 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EMPTY, of, Subject } from 'rxjs';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
+    const estimateFacadeStub = {
+      selectedEstimates$: of()
+    }
+    
     const providerFactoryStub = {
       getContentProvider() {
         return EMPTY;
@@ -19,7 +24,7 @@ describe('ContentSearchDialogComponent', () => {
     };
 
     const topazSearchServiceStub = {
-      productLines$: of([])
+      fetchProductLines() {}
     }
 
     const stateServiceStub = {
@@ -69,7 +74,8 @@ describe('ContentSearchDialogComponent', () => {
         { provide: CreateCustomItemService, useFactory: () => createCustomItemServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ]
     }).compileComponents();
   });
@@ -81,15 +87,61 @@ describe('ContentSearchDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('ngOnInit() should subscribe to productLines$ to pre-load the data', () => {
-    const topazSearchServiceStub = TestBed.get(TopazSearchService);
-    const subSpy = spyOn(topazSearchServiceStub.productLines$, 'subscribe').and.callThrough();
+  describe('ngOnInit()', () => {
 
-    const fixture = TestBed.createComponent(ContentSearchDialogComponent);
-    fixture.detectChanges();
+    it('should pre-load topaz data if estimate region and industry match', () => {
+      const estFacadeStub = TestBed.inject(EstimatesFacade);
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Electrical'});
 
-    expect(subSpy).toHaveBeenCalled();
-  })
+      const topazSearchServiceStub = TestBed.inject(TopazSearchService);
+      const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
+
+      const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+      fixture.detectChanges();
+
+      expect(fetchSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT pre-load topaz data if estimate region matches but industry does not', () => {
+      const estFacadeStub = TestBed.inject(EstimatesFacade);
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Mechanical'});
+
+      const topazSearchServiceStub = TestBed.inject(TopazSearchService);
+      const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
+
+      const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+      fixture.detectChanges();
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT pre-load topaz data if estimate industry matches but region does not', () => {
+      const estFacadeStub = TestBed.inject(EstimatesFacade);
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'CH', industry: 'Electrical'});
+
+      const topazSearchServiceStub = TestBed.inject(TopazSearchService);
+      const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
+
+      const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+      fixture.detectChanges();
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+    it('should NOT pre-load topaz data if estimate industry and region do not match', () => {
+      const estFacadeStub = TestBed.inject(EstimatesFacade);
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'UK', industry: 'Mechanical'});
+
+      const topazSearchServiceStub = TestBed.inject(TopazSearchService);
+      const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
+
+      const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+      fixture.detectChanges();
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
+  });
 
   it('should show content search when specified to be visible', () => {
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
