@@ -37,8 +37,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    console.log(this.customItemForm);
-    //Todo: Implement the Create functionality here
+    this.customItemForm.value.itemListId = this.selectedItemListId;
+    this.itemManagerFacade.createCustomItem(this.customItemForm.value);
   }
 
   ngOnInit() { }
@@ -70,10 +70,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
-      price: null,
+      price: 0,
       pricePer: '1',
-      labor: null,
-      quantityPerUnit: null,
+      labor: 0,
+      quantityPerUnit: 0,
       sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
@@ -175,7 +175,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
-      quantityPerUnit: viewModel.quantityPerUnit,
+      quantityPerUnit: viewModel.quantityPerUnit || 0,
       sizeOne: viewModel.sizeOne,
       sizeTwo: viewModel.sizeTwo,
       sizeThree: viewModel.sizeThree,

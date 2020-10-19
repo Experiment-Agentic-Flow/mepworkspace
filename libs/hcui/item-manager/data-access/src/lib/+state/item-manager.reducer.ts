@@ -15,7 +15,8 @@ import {
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
   updateCreateItemFormState,
-  deleteFolderSuccess
+  deleteFolderSuccess,
+  createCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -188,12 +189,22 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case updateCreateItemFormState.type: {
-      const excluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.itemList);
+      const excluded = state.createCustomItemFormState.filter(x => x.itemListId !== action.payload.form.itemListId);
       state = {
         ...state,
-        createCustomItemFormState: [...excluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
+        createCustomItemFormState: [...excluded, { itemListId: action.payload.form.itemListId, formState: action.payload.form  } ]
       }
+      break;
     }
+
+    case createCustomItemSuccess.type: {
+      state = {
+        ...state,
+        partList: [...state.partList, <any>action.payload]
+      };
+      break;
+    }
+
   }
   return state;
 }

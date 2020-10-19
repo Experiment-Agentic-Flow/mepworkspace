@@ -151,7 +151,22 @@ export const closeCreateCustomItemModal = createAction(
 
 export const updateCreateItemFormState = createAction(
     '[Item Manager] Create Custom Item - Form Update',
-    (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+    (payload: {form: CreateCustomItemFormModel} ) => ({payload})
+);
+
+export const createCustomItem = createAction(
+  '[Item Manager] Create Custom Item',
+  (payload: CreateCustomItemFormModel) => ({payload})
+);
+
+export const createCustomItemSuccess = createAction(
+  '[Item Manager] Create Custom Item - Success',
+  (payload: CreateCustomItemFormModel) => ({payload})
+);
+
+export const createCustomItemError = createAction(
+  '[Item Manager] Create Custom Item - Error',
+  (payload: CreateCustomItemFormModel) => ({payload})
 );
 
 const allItemManagerActions = union({
@@ -182,7 +197,10 @@ const allItemManagerActions = union({
   addTakeoffListFailed,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
-  updateCreateItemFormState
+  updateCreateItemFormState,
+  createCustomItem,
+  createCustomItemSuccess,
+  createCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

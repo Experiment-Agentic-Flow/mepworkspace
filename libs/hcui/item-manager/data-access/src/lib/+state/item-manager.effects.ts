@@ -136,4 +136,20 @@ export class ItemManagerEffects {
          );
        })
   ));
+
+  createCustomItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.createCustomItem.type),
+    concatMap( action => {
+      return this.itemManagerService.createCustomItem(action.payload).pipe(
+        map(createdItem => {
+          return ItemManagerActions.createCustomItemSuccess(createdItem);
+        }),
+        catchError(_ => {
+          return of(
+            ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+          );
+        })
+      );
+    })
+  ));
 }
