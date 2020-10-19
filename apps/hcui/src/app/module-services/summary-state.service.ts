@@ -31,6 +31,7 @@ export class SummaryStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   contacts$:Observable<Contact[]>;
   hideSystems$: Observable<boolean>;
+  isFeatureContacts$: Observable<boolean>;
 
   constructor(
     estimatesFacade: EstimatesFacade,
@@ -68,6 +69,8 @@ export class SummaryStateService extends StateService {
 
     this.contacts$ = contactsFacade.contacts$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
+
+    this.isFeatureContacts$ = licenseFacade.featureContacts$;
   }
 
   luckinsCheckForPriceUpdate() {
