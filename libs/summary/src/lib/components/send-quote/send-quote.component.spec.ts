@@ -64,13 +64,13 @@ describe('SendQuoteComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ 
+      declarations: [
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
         FeatureToggleStubDirective
       ],
-      imports: [ 
+      imports: [
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
@@ -255,14 +255,19 @@ describe('SendQuoteComponent', () => {
     expect(component.sender.email).toBeFalsy();
   });
 
+
   it('contactsChanged should set vendors in send quote model',() => {
     const contacts = [
-      {id:'1',firstName:'Alan',lastName:'Harper',email:'alan.harper@trimble.com',company:'Trimble'},
-      {id:'2',firstName:'Mike',lastName:'Ralph',email:'mike.ralph@gmail.com',company:''},
+      { id:'1',firstName: 'Alan',lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
+      { id:'2',firstName: 'Mike',lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
+      { id:'3',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
+      { id:'4',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: '' }
     ];
     const vendors = [
-      { vendorName: 'Alan Harper (Trimble)',vendorEmail:'alan.harper@trimble.com'},
-      { vendorName: 'Mike Ralph',vendorEmail:'mike.ralph@gmail.com'}
+      { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
+      { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com'},
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'}
     ]
 
     component.contactsChanged(contacts);
@@ -308,7 +313,7 @@ describe('SendQuoteComponent', () => {
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-      
+
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).toHaveBeenCalled();
     });
@@ -318,7 +323,7 @@ describe('SendQuoteComponent', () => {
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-      
+
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).not.toHaveBeenCalled();
     });
@@ -343,7 +348,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
-    
+
     expect(component.sendQuoteModel.vendors.length).toEqual(1);
     component.addVendor();
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
@@ -359,7 +364,7 @@ describe('SendQuoteComponent', () => {
     component.sendQuoteModel.vendors[2].vendorName = "third";
 
     component.deleteVendor(1);
-    
+
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
     expect(component.sendQuoteModel.vendors[1].vendorName).toEqual("third");
   });
@@ -431,7 +436,7 @@ describe('SendQuoteComponent', () => {
 
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
-  }); 
+  });
 
   it('submitForm should block submission with false if isTextAreaEmpty returns true', () => {
     const testForm = <NgForm>{
@@ -570,7 +575,7 @@ describe('SendQuoteComponent', () => {
     await component.processFileForModel(mockFile3);
 
     expect(component.sendQuoteModel.attachments.length).toEqual(2);
-    
+
     component.deleteAttachment(0);
     expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
   });
@@ -623,7 +628,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('allFilesUnderLimit should return true if all files are under 10MB in size, false otherwise', () => {
-    // Empty test case 
+    // Empty test case
     component.attachedFiles = [];
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
