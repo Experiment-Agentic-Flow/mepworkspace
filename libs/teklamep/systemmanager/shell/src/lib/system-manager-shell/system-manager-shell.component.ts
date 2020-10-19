@@ -6,7 +6,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
-import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
