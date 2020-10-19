@@ -150,8 +150,8 @@ export const closeCreateCustomItemModal = createAction(
 );
 
 export const updateCreateItemFormState = createAction(
-    '[Item Manager] Create Custom Item - Form Update',
-    (payload: {form: CreateCustomItemFormModel} ) => ({payload})
+  '[Item Manager] Create Custom Item - Form Update',
+  (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
 );
 
 export const createCustomItem = createAction(

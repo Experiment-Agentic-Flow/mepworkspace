@@ -90,7 +90,7 @@ export class ItemManagerFacade {
   }
 
   updateCreateItemFormState(formState: CreateCustomItemFormModel, itemList: string){
-    this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState} )));
+    this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState, itemList} )));
   }
 
   createCustomItem(customItem: CreateCustomItemFormModel) {

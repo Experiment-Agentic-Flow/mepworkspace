@@ -39,7 +39,7 @@ export const environment: IEnvironment = {
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",  
   ipServiceURI: "https://api.ipify.org?format=json",
   itemManagerFolderURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
-  itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/customitem",
+  itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
   loggerURI: "",  

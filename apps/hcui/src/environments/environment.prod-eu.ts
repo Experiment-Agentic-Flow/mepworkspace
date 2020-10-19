@@ -35,7 +35,7 @@ export const environment: IEnvironment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
-  itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/customitem',
+  itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseURI: 'https://services.trimbleplatform.com/licenses',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
   loggerURI: "",
