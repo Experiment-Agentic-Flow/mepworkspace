@@ -28,6 +28,7 @@
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
     "contentLanguage": "Content language",
+    "contentLanguageRequired":"Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -511,24 +512,6 @@
     },
     "auditTrail":"Audit Trail"
   },
-  "estimateTakeoff": {
-    "grid": {
-      "catalogueNumber": "Catalog Number",
-      "itemDescription": "Item Description",
-      "size": "Size",
-      "quantity": "Quantity",
-      "price": "Price",
-      "discountMultiplier": "Multiplier",
-      "labor": "Labor",
-      "hrs": "Hrs",
-      "pricePerUnit": "Price / Labor unit",
-      "netPrice": "Net Price",
-      "pricePer": "Price per",
-      "totalPrice": "Total Price",
-      "totalLabor": "Total Labor",
-      "noData": "No data"
-    }
-  },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -719,19 +702,17 @@
       "createNewItemPanelTitle": "Create An Item",
       "itemDescription": "Item Description",
       "itemDescriptionPlaceholder": "Enter item description",
-      "itemNameRequired": "Description is required",
+      "itemNameRequired": "Item description is required",
       "itemNameLength": "Max length message",
       "pricingSectionHeader": "Pricing And Labor",
       "detailsSectionHeader": "Details",
       "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
       "pricePerLabel": "Price / Labor unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
-      "laborValidationMessage": "Labor must be a value of 0.000 or greater",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",
@@ -838,8 +819,7 @@
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
