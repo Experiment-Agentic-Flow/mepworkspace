@@ -8,7 +8,7 @@
 
 #header-container {
   display: flex;
-  max-height: 55px;
+  max-height: 54px;
   flex: 1;
 
   #search-panel {
@@ -20,23 +20,30 @@
   }
 }
 
-::ng-deep .estimate-takeoff {
-  #header-container, #breadcrumb-container {
-    border-left: 1px solid $col_gray_2;
-    border-right: 1px solid $col_gray_2;
-  }
-  #breadcrumb-container {
-    border-top: 1px solid  $col_gray_2;
-  }
-  #search-panel-view, #action-panel-view {
-    padding: 7px;
-  }
-}
-
 #breadcrumb-container {
   max-height: 40px;
   flex: 1;
   margin-bottom: -1px;
+}
+
+::ng-deep .estimate-takeoff {
+  #header-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    max-height: 48px;
+  }
+  #breadcrumb-container {
+    border-left: 1px solid $col_gray_2;
+    border-right: 1px solid $col_gray_2;
+    border-top: 1px solid  $col_gray_2;
+    max-height: 32px;
+    #breadcrumb-panel-view{
+      padding: 6px;
+    }
+  }
+  #search-panel-view, #action-panel-view {
+    padding: 7px;
+  }
 }
 
 #main-container {
