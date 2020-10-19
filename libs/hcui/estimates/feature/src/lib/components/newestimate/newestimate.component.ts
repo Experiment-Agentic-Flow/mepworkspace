@@ -51,9 +51,9 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   translationEstimates: any;
   localizationLanguage = "en-US";
 
-  frenchContentLanguage: ContentLanguage = {key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland')};
-  germanContentLanguage: ContentLanguage = {key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland')};
-  preselectedContentLanguage ='en';
+  frenchContentLanguage: ContentLanguage = { key: 'fr-CH', displayName: this.translocoService.translate('estimates.languageFrenchSwitzerland') };
+  germanContentLanguage: ContentLanguage = { key: 'de-CH', displayName: this.translocoService.translate('estimates.languageGermanSwitzerland') };
+  preselectedContentLanguage = 'en';
   contentLanguages: ContentLanguage[] = [this.frenchContentLanguage, this.germanContentLanguage];
   isContentLanguageSelectionDisabled = false;
 
@@ -91,6 +91,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
+    this.validateCallBackContentLanguageSet = this.validateCallBackContentLanguageSet.bind(this);
     this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
 
@@ -262,7 +263,11 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     return e.isValid;
   }
 
-
+  validateCallBackContentLanguageSet(e) {
+    const contentLanguage = this.estimateViewModel.contentLanguage;
+    e.isValid = contentLanguage === this.frenchContentLanguage.key || contentLanguage === this.germanContentLanguage.key;
+    return e.isValid;
+  }
 
   onFormSubmit(e) {
     const result = this.estimateForm.instance.validate().isValid;
