@@ -261,12 +261,14 @@ describe('SendQuoteComponent', () => {
       { id:'1',firstName: 'Alan',lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
       { id:'2',firstName: 'Mike',lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
       { id:'3',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
-      { id:'4',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: '' }
+      { id:'4',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: '' },
+      { id:'5',firstName: '',lastName: '', email: '  mike.ralph@gmail.com  ', company: '' }
     ];
     const vendors = [
       { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
       { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
       { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com'},
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'},
       { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'}
     ]
 
