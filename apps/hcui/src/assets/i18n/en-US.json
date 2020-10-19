@@ -722,8 +722,6 @@
       "itemNameRequired": "Description is required",
       "itemNameLength": "Max length message",
       "pricingSectionHeader": "Pricing And Labor",
-      "detailsSectionHeader": "Details",
-      "takeoffSectionHeader": "Takeoff",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
       "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
@@ -732,6 +730,7 @@
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
       "laborValidationMessage": "Labor must be a value of 0.000 or greater",
+      "detailsSectionHeader": "Details",
       "sizeOneLabel": "Size One",
       "sizeOnePlaceholder": "Enter size",
       "sizeTwoLabel": "Size Two",
@@ -744,8 +743,11 @@
       "itemTypePlaceholder": "Enter item type",
       "manufacturerLabel": "Manufacturer",
       "manufacturerPlaceholder": "Enter manufacturer",
+      "takeoffSectionHeader": "Takeoff",
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
+      "count-based": "Count Based",
+      "length-based": "Length Based",
       "clearButtonText": "Clear",
       "submitButtonText": "Create"
     }
