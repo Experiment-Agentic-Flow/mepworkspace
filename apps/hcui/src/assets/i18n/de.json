@@ -659,6 +659,7 @@
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "loadError": "Verwaltete Artikel konnten nicht geladen werden",
     "saveError": "Verwaltete Artikel konnten nicht gespeichert werden",
     "editError": "Verwaltete Artikel konnten nicht bearbeitet werden",
@@ -751,7 +752,7 @@
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
-    "itemDescription": "Artikel Bezeichnung",
+    "description": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Artikeltyp",
     "size": "Abmessung",
