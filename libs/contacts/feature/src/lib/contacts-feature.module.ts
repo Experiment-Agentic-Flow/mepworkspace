@@ -10,8 +10,9 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
 import { ContactsFeatureCanDeactivateGuard } from './guards/contacts-feature-can-deactivate.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
+import { SitesDummyComponent } from './sites-dummy/sites-dummy.component';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -27,6 +28,12 @@ export const contactsFeatureRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [ContactsFeatureGuard],
     canDeactivate: [ContactsFeatureCanDeactivateGuard]
+  },
+  {
+    path:'sites',
+    component: SitesDummyComponent,  
+    canActivate: [FeatureFlagGuard],
+    data: {featureFlag: 'TruEst_Sites'}
   }
 ];
 
@@ -43,7 +50,7 @@ export const contactsFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule
   ],
-  declarations: [ContactsComponent, ContactDetailsComponent],
+  declarations: [ContactsComponent, ContactDetailsComponent, SitesDummyComponent],
   providers: [ContactsFacade, ContactsResolverService]
 })
 export class ContactsFeatureModule {}

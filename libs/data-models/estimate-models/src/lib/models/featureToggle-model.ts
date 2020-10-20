@@ -13,6 +13,7 @@ export interface IFeatureToggle {
   TruEst_Dev_ShowSwissRegion: boolean;
   TruEst_ContentSearch: boolean;
   TruEst_Contacts:boolean;
+  TruEst_Sites:boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
 }
@@ -33,6 +34,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_ShowSwissRegion: boolean;
   TruEst_ContentSearch: boolean;
   TruEst_Contacts:boolean;
+  TruEst_Sites:boolean;
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
@@ -54,6 +56,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_ShowSwissRegion: false,
   TruEst_ContentSearch: false,
   TruEst_Contacts:false,
+  TruEst_Sites:false,
   TruEst_NewTakeoff: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false
