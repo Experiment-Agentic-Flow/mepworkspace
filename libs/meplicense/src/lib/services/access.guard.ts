@@ -16,11 +16,10 @@ export class AccessGuard implements CanActivate {
       this.mepLicenseApi.licenseCheckedOut$,
       this.mepLicenseApi.sessionAcquired$,
       this.mepLicenseApi.isValidRegion$,
-      this.mepLicenseApi.flagsByGroupLoaded$,
-      this.mepLicenseApi.isTermsAccepted$
+      this.mepLicenseApi.flagsByGroupLoaded$
     ]).pipe(
-      switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, flagsByGroupLoaded, isTermsAccepted]) => {
-        if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion && flagsByGroupLoaded && isTermsAccepted) {
+      switchMap(([isSelectedCustomer, isLicenseCheckedOut, isSessionAcquired, isValidRegion, flagsByGroupLoaded]) => {
+        if (isSelectedCustomer && isLicenseCheckedOut && isSessionAcquired && isValidRegion && flagsByGroupLoaded) {
           return of(true);
         } else {
           if (!isSelectedCustomer) {
@@ -28,10 +27,6 @@ export class AccessGuard implements CanActivate {
           }
           if (!isValidRegion && isLicenseCheckedOut && isSessionAcquired) {
             return this.buildTree('region');
-          }
-          if (!isTermsAccepted) {
-            this.mepLicenseApi.logout();
-            return of(false);
           }
           return this.buildTree('apiError');
         }

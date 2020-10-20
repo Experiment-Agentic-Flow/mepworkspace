@@ -439,24 +439,10 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['customers']);
   });
 
-  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
+  it('should dispatch CheckoutLicense on CustomerClaimAdded action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
-
-    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
-  });
-
-  it('should dispatch CheckoutLicense on TermsActions.acceptedTermsSuccess action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
 
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
@@ -483,6 +469,17 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
+  });
+
+  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action when TruEst_Terms flag is false', () => {
+    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{ TruEst_Terms: false }) });
+
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    expect(subject.loadAppSettingsOrTerms$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
 
   it('should redirect to region page on SelectRegionForCompanySettings action', () => {
@@ -537,23 +534,37 @@ describe('Orchestration effects', () => {
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on InitialFeatureFlagSuccess action when TruEst_Terms flag is true', () => {
+    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{ TruEst_Terms: true }) });
 
-    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
-
-    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
-      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') })
-    );
-  });
-
-  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
+    expect(subject.loadAppSettingsOrTerms$).toBeObservable(
+      hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') })
+    );
+  });
+
+  it('should dispatch LoadCompanySettings on TermsActions.userHasAcceptedTerms action', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+
+    expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+  });
+
+  it('should dispatch LoadCompanySettings on TermsActions.acceptedTermsSuccess action', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
