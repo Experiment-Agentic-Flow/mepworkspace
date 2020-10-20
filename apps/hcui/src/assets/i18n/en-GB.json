@@ -511,6 +511,24 @@
     },
     "auditTrail":"Audit Trail"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Multiplier",
+      "labor": "Labour",
+      "hrs": "Hrs",
+      "pricePerUnit": "Price / Labour unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "noData": "No data"
+    }
+  },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -714,7 +732,7 @@
       "quantityIs": "Quantity is",
       "quantityIsPlaceholder": "",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create Item"
+      "submitButtonText": "Create"
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
