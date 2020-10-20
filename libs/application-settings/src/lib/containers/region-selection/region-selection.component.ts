@@ -54,15 +54,15 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     return { industry: industryKey, localisedIndustry: industryValue };
   });
 
-  isRegionSaved: boolean = false;
-  isIndustrySaved: boolean = false;
-  isIndustryEnabled: boolean = false;
-  isSubmitEnabled: boolean = false;
-  isEditOrReset: boolean = false;
+  isRegionSaved = false;
+  isIndustrySaved = false;
+  isIndustryEnabled = false;
+  isSubmitEnabled = false;
+  isEditOrReset = false;
   isCompanySettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
-  destroyed = false;
+  isAlive = true;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
@@ -71,7 +71,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
-    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(() => this.isAlive));
   }
 
   ngOnInit() {
@@ -101,7 +101,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
         }
 
         this.regions = Object.entries(this.regionsRecord)
-          .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
+          .filter((key) => regionsMatched.indexOf(key[0]) >= 0 )
           .map(([regionKey, regionValue]) => {
             return { region: regionKey, localisedRegion: regionValue };
           });
@@ -159,6 +159,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.destroyed = true;
+    this.isAlive = false;
   }
 }
