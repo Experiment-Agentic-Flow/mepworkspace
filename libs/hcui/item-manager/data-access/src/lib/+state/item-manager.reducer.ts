@@ -194,12 +194,13 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...state,
         createCustomItemFormState: [...excluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
       }
+      break;
     }
 
     case createCustomItemSuccess.type: {
       state = {
         ...state,
-        partList: [...state.partList, <any>action.payload]
+        partList: [action.payload, ...state.partList]
       };
       break;
     }
