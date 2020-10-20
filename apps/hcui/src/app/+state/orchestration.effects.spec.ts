@@ -49,7 +49,8 @@ import {
   SelectRegionForCompanySettings,
   CompanySettingsLoaded,
   CompanySettingsSaved,
-  ApplicationSettingsError
+  ApplicationSettingsError,
+  UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
@@ -273,7 +274,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: featureFlagError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -285,7 +286,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: applicationSettingsError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.userAccessError$).toBeObservable(actions$);
+      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -493,25 +494,14 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['region']);
   });
 
-  it('should dispatch SendGainsightInfo and LoadFeatureFlagsByGroup on CompanySettingsLoaded action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    const payload = 'UK';
-    actions$ = hot('a', { a: new CompanySettingsLoaded(<any>{ region: payload }) });
-
-    expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(ab)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload) })
-    );
-  });
-
-  it('should dispatch SendGainsightInfo and LoadFeatureFlagsByGroup on CompanySettingsSaved action', () => {
+  it('should dispatch SendGainsightInfo, LoadFeatureFlagsByGroup and UpdateCompanySettingsLoading on CompanySettingsSaved action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     const payload = 'UK';
     actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(ab)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload) })
+      hot('(abc)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload), c: new UpdateCompanySettingsLoading(true) })
     );
   });
 
@@ -522,7 +512,7 @@ describe('Orchestration effects', () => {
 
     actions$ = hot('a', { a: new FeatureFlagSuccess(<any>{}) });
 
-    expect(subject.navigateToEstimate$).toBeObservable(actions$);
+    expect(subject.navigateToEstimate$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
