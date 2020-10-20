@@ -720,7 +720,6 @@
       "itemDescription": "Item Description",
       "itemDescriptionPlaceholder": "Enter item description",
       "itemNameRequired": "Description is required",
-      "itemNameLength": "Max length message",
       "pricingSectionHeader": "Pricing And Labor",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
