@@ -38,6 +38,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   onFormSubmit() {
     this.isFormSubmitted = true;
     this.customItemForm.value.itemListId = this.selectedItemListId;
+    this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree]
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
   }
 
@@ -77,6 +78,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
+      sizes: [],
       material: '',
       itemType: '',
       manufacturer: '',
@@ -179,6 +181,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       sizeOne: viewModel.sizeOne,
       sizeTwo: viewModel.sizeTwo,
       sizeThree: viewModel.sizeThree,
+      sizes: [],
       material: viewModel.material,
       itemType: viewModel.itemType,
       manufacturer: viewModel.manufacturer,

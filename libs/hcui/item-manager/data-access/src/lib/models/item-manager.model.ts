@@ -57,9 +57,7 @@ export interface PartViewModel {
   pricePer: string,
   labor: number
   quantityPerUnit: number
-  sizeOne: string,
-  sizeTwo: string,
-  sizeThree: string,
+  sizes: []
   material: string,
   itemType: string,
   manufacturer: string,
