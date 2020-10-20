@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
   beforeEach(async(() => {
     resultsComponentMock = {
       config: undefined,
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
-      setSearchResults: (results: any[]) => {},
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
+      setSearchResults: (results: any[]) => { },
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
@@ -47,7 +47,7 @@ describe('ResultsPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() {},
+      updateSearchTerm() { },
       isSearching$: EMPTY,
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
@@ -234,7 +234,7 @@ describe('ResultsPanelComponent', () => {
         }
       });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -254,7 +254,7 @@ describe('ResultsPanelComponent', () => {
         }
       });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
@@ -262,7 +262,6 @@ describe('ResultsPanelComponent', () => {
 
       expect(contentSearchConfigurationService.options).toBeTruthy();
     });
-
   });
 
   describe('Results Component Outputs', () => {
