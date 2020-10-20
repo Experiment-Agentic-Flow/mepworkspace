@@ -45,4 +45,9 @@ describe('ContentSearchOptions', () => {
     expect(subject.searchResultComponent.enableColumnFilter).toBeTruthy();
   });
 
+  it('should pageSize null by default', () => {
+    const subject = new ContentSearchOptions();
+    expect(subject.searchResultComponent.pageSize).toBeNull();
+  });
+
 });

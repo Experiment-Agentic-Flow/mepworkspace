@@ -458,6 +458,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
+      this.contentSearchService.options.searchResultComponent.pageSize = 60;
       this.isContentSearchVisible = true;
     } else {
       this.estimatesFacade.selectedEstimates$.pipe(take(1))

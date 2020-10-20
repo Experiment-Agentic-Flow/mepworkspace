@@ -23,15 +23,15 @@ export class ContentSearchEffects {
         ContentSearchActions.loadFilterSearch,
         ContentSearchActions.cancelSearch
       ),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
-      switchMap(([action, selectedContent]) => {
+      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$ ),
+      switchMap(([action, selectedContent, pageSize]) => {
         if (action.type === ContentSearchActions.cancelSearch.type) {
           return EMPTY;
         } else if (selectedContent.searchProvider.paginationMode === 'server') {
           return of(
             ContentSearchActions.loadPagedSearchResults({
               pageNumber: 1,
-              pageSize: selectedContent.searchProvider.pageSize
+              pageSize: pageSize
             })
           );
         } else {
