@@ -430,7 +430,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  fit('should pass content language valiation when French is selected', async(() => {
+  it('should pass content language validation when French is selected', async(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     const est = {
@@ -443,6 +443,34 @@ describe('NewestimateComponent', () => {
     fixture.detectChanges();
 
     expect(callbackResult).toBeTruthy();
+  }));
+  
+  it('should pass content language validation when German is selected', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const est = {
+      id: 'estimate-id',
+      contentLanguage: 'de-CH'
+    };
+    component.estimateViewModel = <any>est;
+    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
+    fixture.detectChanges();
+
+    expect(callbackResult).toBeTruthy();
+  }));
+
+  it('should pass content language validation when English is selected', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const est = {
+      id: 'estimate-id',
+      contentLanguage: 'en'
+    };
+    component.estimateViewModel = <any>est;
+    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
+    fixture.detectChanges();
+
+    expect(callbackResult).toBeFalsy();
   }));
 
   it('should Create and Edit estimate on Form Submit', () => {
