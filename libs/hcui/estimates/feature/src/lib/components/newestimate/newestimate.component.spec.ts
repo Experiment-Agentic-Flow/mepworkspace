@@ -459,7 +459,7 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should pass content language validation when English is selected', async(() => {
+  it('should fail content language validation when English is selected ', async(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     const est = {
