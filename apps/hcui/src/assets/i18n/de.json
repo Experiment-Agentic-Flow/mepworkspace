@@ -705,7 +705,6 @@
       "itemDescription": "Artikel Bezeichnung",
       "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
       "itemNameRequired": "Die Bezeichnung ist erforderlich",
-      "itemNameLength": "Max length message",
       "pricingSectionHeader": "Preis und Arbeit",
       "priceLabel": "Preis",
       "pricePlaceholder": "0.00",
@@ -726,7 +725,7 @@
       "materialPlaceholder": "Material eingeben",
       "itemTypeLabel": "Elementtyp",
       "itemTypePlaceholder": "Artikeltyp eingeben",
-      "manufacturerLabel": "Hersteller eingeben",
+      "manufacturerLabel": "Hersteller",
       "manufacturerPlaceholder": "Hersteller eingeben",
       "takeoffSectionHeader": "Stückliste",
       "quantityIs": "Menge ist",
@@ -734,7 +733,7 @@
       "count-based": "Anzahl basiert",
       "length-based": "Länge basiert",
       "clearButtonText": "Löschen",
-      "submitButtonText": " Erstellen"
+      "submitButtonText": "Erstellen"
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
