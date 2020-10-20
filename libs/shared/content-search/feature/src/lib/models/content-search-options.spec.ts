@@ -1,5 +1,4 @@
 import { ContentSearchOptions } from "./content-search-options";
-import { Action } from "rxjs/internal/scheduler/Action";
 import { ActionsOptions } from "../components/content-panels/action-panel/action-panel-options";
 
 describe('ContentSearchOptions', () => {
@@ -45,9 +44,8 @@ describe('ContentSearchOptions', () => {
     expect(subject.searchResultComponent.enableColumnFilter).toBeTruthy();
   });
 
-  it('should pageSize null by default', () => {
+  it('should set pageSize to null by default', () => {
     const subject = new ContentSearchOptions();
     expect(subject.searchResultComponent.pageSize).toBeNull();
   });
-
 });
