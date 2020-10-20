@@ -34,6 +34,7 @@ import { UniqueQuoteNameValidatorDirective } from './components/send-quote/uniqu
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
+import { ContactPopupComponent } from 'libs/contacts/ui/src/lib/shared/contact-popup/contact-popup.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -43,7 +44,8 @@ export const summaryRoutes: Route[] =
         { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent }
       ]
-    }
+    },
+    { path:'contact', outlet:'popup', component: ContactPopupComponent}
   ];
 @NgModule({
   imports: [
