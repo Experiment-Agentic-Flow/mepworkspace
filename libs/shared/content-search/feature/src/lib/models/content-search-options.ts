@@ -22,6 +22,7 @@ export class ContentSearchOptions {
   }
 
   searchResultComponent = {
-    enableColumnFilter: true
+    enableColumnFilter: true,
+    pageSize: null
   }
 }

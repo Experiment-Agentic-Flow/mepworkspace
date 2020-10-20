@@ -229,7 +229,8 @@ describe('ResultsPanelComponent', () => {
       ) as ContentSearchConfigurationService;
       spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
         searchResultComponent: {
-          enableColumnFilter: true
+          enableColumnFilter: true,
+          pageSize: null
         }
       });
 
@@ -239,7 +240,25 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      console.log(resultsComponentMock.enableColumnFilter);
+      expect(contentSearchConfigurationService.options).toBeTruthy();
+    });
+
+    it('should set over-rided page size for the provided from options', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        searchResultComponent: {
+          enableColumnFilter: true,
+          pageSize: 2
+        }
+      });
+
+      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
 
       expect(contentSearchConfigurationService.options).toBeTruthy();
     });
