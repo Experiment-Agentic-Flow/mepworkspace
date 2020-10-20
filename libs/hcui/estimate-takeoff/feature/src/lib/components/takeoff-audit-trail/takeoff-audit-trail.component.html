@@ -1,1 +1,154 @@
-<p>Audit Trail</p>
+<div class="takeoff-audit-trail-container">
+    <div *transloco="let t; read: 'estimateTakeoff'">
+      <dx-data-grid
+        #takeoffAuditTrailGrid
+        id="takeoffAuditTrailGrid"
+        class="fullscreen-takeoff-audit-trail-grid"
+        keyExpr="id"
+        [columnAutoWidth]="true"
+        [showColumnHeaders]="true"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [allowColumnResizing]="false"
+        [height]="'100%'"
+        [noDataText]="t('grid.noData')"
+      >
+        <dxo-sorting mode="none"></dxo-sorting>
+        <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
+        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
+          <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
+        </dxo-editing>
+
+        <dxi-column dataField="id" [visible]="false"></dxi-column>
+        <dxi-column dataField="takeoffId" [visible]="false"></dxi-column>
+        <dxi-column dataField="picklistName" [visible]="false"></dxi-column>
+        <dxi-column dataField="systemId" [visible]="false"></dxi-column>
+        <dxi-column dataField="systemName" [visible]="false"></dxi-column>
+        <dxi-column dataField="systemColor" [visible]="false"></dxi-column>
+        <dxi-column dataField="fittingEntryId" [visible]="false"></dxi-column>
+        <dxi-column dataField="itemName" [visible]="false"></dxi-column>
+        <dxi-column dataField="type" [visible]="false"></dxi-column>
+        <dxi-column dataField="customItem" [visible]="false"></dxi-column>
+        <dxi-column dataField="jobItem" [visible]="false"></dxi-column>
+        <dxi-column dataField="picklistId" [visible]="false"></dxi-column>
+        <dxi-column dataField="catalog" [visible]="false"></dxi-column>
+        <dxi-column dataField="sortOrder" [visible]="false" sortOrder="desc" dataType="datetime"> </dxi-column>
+        <dxi-column dataField="version" [visible]="false"></dxi-column>
+
+        <dxi-column
+          dataField="catalogueNumber"
+          cellTemplate="catalogueNumberTemplate"
+          [caption]="t('grid.catalogueNumber')"
+          [allowEditing]="false"
+        >
+          <div class="catalogue-number-template" *dxTemplate="let catalog of 'catalogueNumberTemplate'"></div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="itemId"
+          cellTemplate="itemTemplate"
+          [caption]="t('grid.itemDescription')"
+          [allowEditing]="false"
+          width="300"
+        >
+          <div class="item-template" *dxTemplate="let item of 'itemTemplate'"></div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="sizeId"
+          cellTemplate="sizeTemplate"
+          editCellTemplate="sizeEditTemplate"
+          [caption]="t('grid.size')"
+          [cssClass]="'editable-cell'"
+          [minWidth]="50"
+        >
+          <div class="size-template" *dxTemplate="let size of 'sizeTemplate'"></div>
+          <div *dxTemplate="let size of 'sizeEditTemplate'"></div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="quantity"
+          cellTemplate="quantityTemplate"
+          editCellTemplate="quantityEditTemplate"
+          [caption]="t('grid.quantity')"
+          [cssClass]="'editable-cell'"
+        >
+          <div *dxTemplate="let data of 'quantityTemplate'"></div>
+          <div *dxTemplate="let data of 'quantityEditTemplate'"></div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="unitPrice"
+          cellTemplate="unitPriceTemplate"
+          headerCellTemplate="unitPriceHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div *dxTemplate="let unitPrice of 'unitPriceTemplate'"></div>
+          <div *dxTemplate="let unitPrice of 'unitPriceHeaderTemplate'">
+            {{ t('grid.price') }} ({{ currencySymbol$ | async }})
+          </div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="discountMultiplier"
+          cellTemplate="discountMultiplierTemplate"
+          headerCellTemplate="discountMultiplierHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div *dxTemplate="let discountMultiplier of 'discountMultiplierTemplate'"></div>
+          <div *dxTemplate="let discountMultiplier of 'discountMultiplierHeaderTemplate'">
+            {{ t('grid.discountMultiplier') }}
+          </div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="unitLabor"
+          cellTemplate="unitLaborTemplate"
+          headerCellTemplate="unitLaborHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div *dxTemplate="let unitLabor of 'unitLaborTemplate'"></div>
+          <div *dxTemplate="let unitLabor of 'unitLaborHeaderTemplate'">{{ t('grid.labor') }} ({{ t('grid.hrs') }})</div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="netPrice"
+          cellTemplate="netPriceTemplate"
+          headerCellTemplate="netPriceHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div *dxTemplate="let netPrice of 'netPriceTemplate'"></div>
+          <div *dxTemplate="let netPrice of 'netPriceHeaderTemplate'">
+            {{ t('grid.netPrice') }} ({{ currencySymbol$ | async }})
+          </div>
+        </dxi-column>
+
+        <dxi-column dataField="pricePerUnit" [caption]="t('grid.pricePerUnit')" [allowEditing]="false"> </dxi-column>
+
+        <dxi-column
+          dataField="priceTotal"
+          cellTemplate="priceTotalTemplate"
+          headerCellTemplate="priceTotalHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div class="price-total-template" *dxTemplate="let priceTotal of 'priceTotalTemplate'"></div>
+          <div *dxTemplate="let priceTotal of 'priceTotalHeaderTemplate'">
+            {{ t('grid.totalPrice') }} ({{ currencySymbol$ | async }})
+          </div>
+        </dxi-column>
+
+        <dxi-column
+          dataField="laborTotal"
+          cellTemplate="laborTotalTemplate"
+          headerCellTemplate="laborTotalHeaderTemplate"
+          [allowEditing]="false"
+        >
+          <div class="labor-total-template" *dxTemplate="let laborTotal of 'laborTotalTemplate'"></div>
+          <div *dxTemplate="let laborTotal of 'laborTotalHeaderTemplate'">
+            {{ t('grid.totalLabor') }} ({{ t('grid.hrs') }})
+          </div>
+        </dxi-column>
+      </dx-data-grid>
+    </div>
+</div>
