@@ -431,6 +431,44 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
+  it('should validate content language when selected', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+
+    const est: ContentLanguages = {
+      id: 'abc',
+      name: 'def',
+      isDeleted: false,
+      projectId: '',
+      contentLanguage:'fr-CH'
+
+    };
+    const contentlanguage = [est];
+    fixture.detectChanges();
+
+    component.alive = true;
+    component.estimateViewModel = est;
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const contentLanguage = hot('-a', { a: ContentLanguages });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(contentlanguage);
+
+    const dateUiltsStub: any = TestBed.inject(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
+
+    const callbackResult = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
+    fixture.detectChanges();
+    expect(dateUtilsSpy).toHaveBeenCalled();
+    expect(callbackResult).toBeTruthy();
+  }));
+
+
+    
+ 
+
   it('should Create and Edit estimate on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
