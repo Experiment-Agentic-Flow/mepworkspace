@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/estimates/data-access';
-import { FeatureToggleData, Industry, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Injectable({ providedIn: 'root' })
@@ -14,7 +14,7 @@ export class EstimatesStateService extends StateService {
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   region$: Observable<Region>;
-  industry$: Observable<Industry>;
+  industry$: Observable<DiscriminatorIndustry>;
 
   constructor(licenseFacade: LicenseFacade, applicationSettingsFacade: ApplicationSettingsFacade) {
     super();
