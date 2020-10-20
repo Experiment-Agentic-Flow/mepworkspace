@@ -13,7 +13,7 @@ import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
-import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import {
   Estimate,
   draft,
@@ -126,7 +126,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -171,7 +171,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -208,7 +208,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -253,7 +253,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -297,7 +297,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -347,7 +347,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -402,7 +402,7 @@ describe('NewestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: false,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -557,12 +557,12 @@ describe('NewestimateComponent', () => {
       }
     };
 
-    component.industry = 'Mechanical';
+    component.industry = DiscriminatorIndustry.Mechanical;
     component.estimateViewModel = new EstimateViewModel('smokey');
-    component.estimateViewModel.industry = 'Electrical';
+    component.estimateViewModel.industry = DiscriminatorIndustry.Electrical;
     component.onFormSubmit({ preventDefault: function() {} });
 
-    expect(component.estimateViewModel.industry).toEqual('Mechanical');
+    expect(component.estimateViewModel.industry).toEqual(DiscriminatorIndustry.Mechanical);
   });
 
   it('should set Region on Form Submit', () => {
