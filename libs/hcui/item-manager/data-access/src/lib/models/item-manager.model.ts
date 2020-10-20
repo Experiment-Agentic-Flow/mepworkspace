@@ -51,7 +51,7 @@ export const initFolderInfo = {
 
 export interface PartViewModel { 
   id: string,
-  itemList: string,
+  itemListId: string,
   description: string,
   price: number,
   pricePer: string,

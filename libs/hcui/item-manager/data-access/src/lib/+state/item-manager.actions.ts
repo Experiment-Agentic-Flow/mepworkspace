@@ -1,5 +1,5 @@
 import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
-import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
 
@@ -161,7 +161,7 @@ export const createCustomItem = createAction(
 
 export const createCustomItemSuccess = createAction(
   '[Item Manager] Create Custom Item - Success',
-  (payload: CreateCustomItemFormModel) => ({payload})
+  (payload: PartViewModel) => ({payload})
 );
 
 export const createCustomItemError = createAction(

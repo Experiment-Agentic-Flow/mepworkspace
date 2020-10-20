@@ -1,5 +1,5 @@
 import { Component, OnInit, AfterViewInit, EventEmitter, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
@@ -21,8 +21,7 @@ import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/e
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
-  itemSelected: EventEmitter<any> = new EventEmitter();
-  data = MockItemData;
+  itemSelected: EventEmitter<any> = new EventEmitter();  
 
   visibleColumns = [
     {name:"itemName", template:"defaultCell"},
@@ -53,6 +52,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   isSizeVisible: boolean = true;
   locale: string;
   isGridRendered: boolean = false;
+  partListData$: Observable<PartViewModel[]>;
 
   createCustomItemModalState$: Observable<boolean>;
 
@@ -82,6 +82,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
           previous.name === current.name
       })
     );
+
+    this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive))
+      
+
 
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
   }
@@ -143,9 +147,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
-
+ 
   addItem() {
-    throw new Error("Method not implemented.");
+    //this.itemListGrid.instance.addRow();
   }
 
   editItem() {

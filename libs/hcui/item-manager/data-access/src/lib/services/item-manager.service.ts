@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { mapTo, map, catchError, tap } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
-import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
+import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
 import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 
@@ -64,7 +64,7 @@ export class ItemManagerService {
     return this.httpClient.put<TakeoffList>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
   }
 
-  createCustomItem(customItem: CreateCustomItemFormModel): Observable<CreateCustomItemFormModel> {
-    return this.httpClient.post<CreateCustomItemFormModel>(this.config.itemManagerPartURI, customItem);
+  createCustomItem(customItem: CreateCustomItemFormModel): Observable<PartViewModel> {
+    return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
 }
