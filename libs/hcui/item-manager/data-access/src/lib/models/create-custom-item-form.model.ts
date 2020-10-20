@@ -8,6 +8,7 @@
   sizeOne: string,
   sizeTwo: string,
   sizeThree: string,
+  sizes: []
   material: string,
   itemType: string,
   manufacturer: string,
