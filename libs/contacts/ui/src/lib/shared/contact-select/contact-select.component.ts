@@ -1,5 +1,4 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -10,11 +9,20 @@ import { map } from 'rxjs/operators';
   styleUrls: ['./contact-select.component.scss']
 })
 export class ContactSelectComponent implements OnInit {
-  @Input() contacts$: Observable<Contact[]>;
-  @Input() selectedContacts: Contact[];
-  @Output() contactsChanged = new EventEmitter<Contact[]>();
+  private _selectedContacts: Contact[];
 
-  constructor(private router: Router) {}
+  @Input() contacts$: Observable<Contact[]>;
+  @Input() set selectedContacts(value: Contact[]){
+    this._selectedContacts = value;
+    this.selectedContactsChange.emit(value);
+  }
+  get selectedContacts(){
+    return this._selectedContacts
+  };
+  @Output() selectedContactsChange = new EventEmitter<Contact[]>();
+  @Output() createNewContact = new EventEmitter<any>();
+
+  constructor() {}
 
   ngOnInit() {
     this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
@@ -55,8 +63,8 @@ export class ContactSelectComponent implements OnInit {
     return 0;
   }
 
-  redirectToCreateNewContactPage() {
-    this.router.navigate(['/contacts/details']);
+  onCreateNewContact(){
+    this.createNewContact.emit();
   }
 
   searchContactFn(term: string, item: any) {
@@ -66,10 +74,6 @@ export class ContactSelectComponent implements OnInit {
     const email = item.email.toLocaleLowerCase();
 
     return fullName.indexOf(term) > -1 || company.indexOf(term) > -1 || email.indexOf(term) > -1;
-  }
-
-  onSelectionChanged(event) {
-    this.contactsChanged.emit(event);
   }
 
   getContactNameCompanyValue(contact: Contact) {

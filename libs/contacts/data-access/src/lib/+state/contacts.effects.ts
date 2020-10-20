@@ -73,7 +73,11 @@ export class ContactsEffects {
     () =>
       this.actions$.pipe(
         ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
-        tap(() => this.router.navigate(['/contacts']))
+        tap(() => {
+          if(this.router.url.startsWith('/contacts/details')){
+            this.router.navigate(['/contacts']);
+          }
+        })
       ),
     { dispatch: false }
   );

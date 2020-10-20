@@ -5,6 +5,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
+import { ContactPopupComponent } from './shared/contact-popup/contact-popup.component';
 
 @NgModule({
   imports: [
@@ -14,7 +15,13 @@ import { TranslocoModule } from '@ngneat/transloco';
     NgSelectModule,
     NgOptionHighlightModule
   ],
-  declarations: [ContactSelectComponent],
-  exports: [ContactSelectComponent]
+  declarations: [
+    ContactSelectComponent,
+    ContactPopupComponent
+  ],
+  exports: [
+    ContactSelectComponent,
+    ContactPopupComponent
+  ]
 })
 export class ContactsUiModule {}

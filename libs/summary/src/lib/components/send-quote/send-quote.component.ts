@@ -6,6 +6,7 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-send-quote',
@@ -33,13 +34,14 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
-  selectedContacts:Contact[];
+  selectedContacts: Contact[] = [];
   contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
     private translocoService: TranslocoService,
     private summaryFacade:SummaryFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private router: Router
   ) {}
 
   ngOnInit() {
@@ -234,7 +236,7 @@ export class SendQuoteComponent implements OnInit {
     this.sender.email = this.sendQuoteModel.fromAddress;
   }
 
-  contactsChanged(event){
+  onSelectedContactsChange(event){
     const contacts = event.map(contact => {
       let name = [contact.firstName,contact.lastName].join(' ');
       if(contact.company){
@@ -247,6 +249,10 @@ export class SendQuoteComponent implements OnInit {
     });
 
     this.sendQuoteModel.vendors = contacts;
+  }
+
+  onCreateNewContact(event){
+    this.router.navigate(['summary',{ outlets: { popup: ['contact'] } }],{ skipLocationChange: false });
   }
 
   // Helper function to work around JS not having a replace all function (yet)
