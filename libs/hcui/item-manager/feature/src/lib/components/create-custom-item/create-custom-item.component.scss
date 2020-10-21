@@ -105,6 +105,10 @@
 
 .size-box {
   max-width: 77px;
+
+  &.invalid { // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
+    border-bottom: 2px solid $col_red;
+  }
 }
 .size-separator {
   color: $col-gray_5;
@@ -132,4 +136,12 @@ input::-webkit-inner-spin-button {
 
 .hidden {
   visibility: collapse;
+}
+
+.search-container {
+  position: relative;
+
+  & button.t-input-icon.clear.ticons.ticons-clear {
+    font-size: 16px;
+  }
 }
