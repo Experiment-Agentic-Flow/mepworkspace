@@ -1,8 +1,5 @@
-import {CompanySettings, UserData} from '@hcworkspace/data-models/estimate-models';
-import {
-  ApplicationSettingsAction,
-  AppSettingsActionTypes
-} from './application-settings.actions';
+import { CompanySettings, UserData } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsAction, AppSettingsActionTypes } from './application-settings.actions';
 
 export interface ApplicationSettingsState {
   isCompanySettingsPending: boolean;
@@ -39,16 +36,13 @@ export function applicationSettingsReducer(
       break;
     }
 
-    case AppSettingsActionTypes.LoadCompanySettings: {
+    case AppSettingsActionTypes.LoadCompanySettings:
+    case AppSettingsActionTypes.BuildCompanySettings:
+    case AppSettingsActionTypes.SaveCompanySettings: {
       state = {
         ...state,
         isCompanySettingsPending: true
       };
-      break;
-    }
-
-    case AppSettingsActionTypes.SaveCompanySettings:{
-      state = { ...state, isCompanySettingsPending: true};
       break;
     }
 
@@ -61,6 +55,7 @@ export function applicationSettingsReducer(
       break;
     }
 
+    case AppSettingsActionTypes.SelectRegionForCompanySettings:
     case AppSettingsActionTypes.ApplicationSettingsError: {
       state = {
         ...state,
@@ -77,6 +72,14 @@ export function applicationSettingsReducer(
       };
       break;
     }
+
+    case AppSettingsActionTypes.UpdateCompanySettingsLoading: {
+      state = {
+        ...state,
+        isCompanySettingsPending: action.payload
+      }
+    }
+    break;
   }
   return state;
 }
