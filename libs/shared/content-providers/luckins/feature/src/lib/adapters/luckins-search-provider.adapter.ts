@@ -19,7 +19,6 @@ import { Guid } from 'guid-typescript';
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
-  pageSize = 60;
   filterCategoriesSupported = true;
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
