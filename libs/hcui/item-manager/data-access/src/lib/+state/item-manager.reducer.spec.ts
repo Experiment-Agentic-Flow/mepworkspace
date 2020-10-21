@@ -5,6 +5,8 @@ import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
+import { QuantityIs } from '../models/create-custom-item-form.model';
+
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
@@ -20,24 +22,19 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          itemListId: "parentId",
+          labor: 0,
+          price: 0,
+          pricePer: "0",
+          quantityIs: QuantityIs.CountBased,
+          quantityPerUnit: 0,
+          sizes: [],
+          description: 'name',
           material: 'material',
-          itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
-          manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
-          }
+          itemType: 'itemType',         
+          selectedSize: 'size',
+          manufacturer: 'manufacturer',     
+        }
       ],
       parentFolders: [],
       childFolders: [],
@@ -56,23 +53,18 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          itemListId: "parentId",
+          labor: 0,
+          price: 0,
+          pricePer: "0",
+          quantityIs: QuantityIs.CountBased,
+          quantityPerUnit: 0,
+          sizes: [],
+          description: 'name',
           material: 'material',
-          itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
-          manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
+          itemType: 'itemType',         
+          selectedSize: 'size',
+          manufacturer: 'manufacturer',     
           }
       ],
       parentFolders: [],
