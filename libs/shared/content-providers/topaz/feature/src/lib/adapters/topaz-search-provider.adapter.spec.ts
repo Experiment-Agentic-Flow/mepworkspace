@@ -31,11 +31,6 @@ describe('TopazSearchProvider', () => {
     expect(subject.filterCategoriesSupported).toBeFalsy();
   });
 
-  it('should be configured with a client page size of 60 results by default', () => {
-    const subject = TestBed.inject(TopazSearchProvider) as TopazSearchProvider;
-    expect(subject.pageSize).toEqual(60);
-  });
-
   it('should be configured to return perform client side paging', () => {
     const subject = TestBed.inject(TopazSearchProvider) as TopazSearchProvider;
     expect(subject.paginationMode).toEqual('client');
