@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
   beforeEach(async(() => {
     resultsComponentMock = {
       config: undefined,
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
-      setSearchResults: (results: any[]) => { },
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+      setSearchResults: (results: any[]) => {},
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
@@ -32,8 +32,8 @@ describe('ResultsPanelComponent', () => {
       get options() {
         return new ContentSearchOptions();
       },
-      resetContentSearchOptions() { },
-      validateProviderConfig() { }
+      resetContentSearchOptions() {},
+      validateProviderConfig() {}
     };
 
     const componentCreatorServiceStub = <any>{
@@ -47,11 +47,13 @@ describe('ResultsPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { },
+      updateSearchTerm() {},
       isSearching$: EMPTY,
+      pageSize$: EMPTY,
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
-      searchResults$: EMPTY
+      searchResults$: EMPTY,
+      updatePageSize() {}
     };
 
     TestBed.configureTestingModule({
