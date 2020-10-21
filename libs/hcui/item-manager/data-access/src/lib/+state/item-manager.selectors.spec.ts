@@ -3,6 +3,7 @@ import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { AreaType } from '../models/area-type';
+import { QuantityIs } from '../models/create-custom-item-form.model';
 
 describe('ItemManager Selectors', () => {
 
@@ -160,21 +161,28 @@ describe('ItemManager Selectors', () => {
   it('should return part list', () => {
     let mockPartList = [
       <PartViewModel>{
-        id: "partId1",
+        
         name: "partName1",
         material: "mat",
         itemType: "pipe",
         jointType: "",
         size: "",
         manufacturer: "",
-        costs: [],
-        trimbleLabor: 42,
-        mcaaLabor: 42,
-        quantityType: "",
         context: "",
         catalog: "",
         estimateId: "",
-        version: ""
+        version: "",
+        id: 'id',
+        itemListId: "parentId",
+        labor: 0,
+        price: 0,
+        pricePer: "0",
+        quantityIs: QuantityIs.CountBased,
+        quantityPerUnit: 0,
+        sizes: [],
+        description: 'name',
+        selectedSize: 'size',
+    
       },
       <PartViewModel>{
         id: "partId2",
@@ -191,7 +199,16 @@ describe('ItemManager Selectors', () => {
         context: "",
         catalog: "",
         estimateId: "",
-        version: ""
+        version: "",
+        itemListId: "parentId",
+        labor: 0,
+        price: 0,
+        pricePer: "0",
+        quantityIs: QuantityIs.CountBased,
+        quantityPerUnit: 0,
+        sizes: [],
+        description: 'name',
+        selectedSize: 'size',
       }
     ]
 

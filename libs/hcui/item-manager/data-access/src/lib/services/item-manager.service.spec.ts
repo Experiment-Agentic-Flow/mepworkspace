@@ -23,7 +23,7 @@ describe('ItemManagerService', () => {
   describe('Load Takeoff Lists', () => {
     it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service';
+      config.itemManagerFolderURI = 'http://itemmanager.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
@@ -39,7 +39,7 @@ describe('ItemManagerService', () => {
     it('should emit the added takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service/itemmanager';
+      config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
@@ -55,7 +55,7 @@ describe('ItemManagerService', () => {
     it('should emit the edited takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service';
+      config.itemManagerFolderURI = 'http://itemmanager.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
