@@ -23,7 +23,7 @@ import {
   CompanySettingsSaved
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, EUSettings, UserData, Customer } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings, UserData, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
@@ -177,7 +177,7 @@ describe('ApplicationSettings Effects', () => {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
-      const settings: CompanySettings = {
+      const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
@@ -204,7 +204,7 @@ describe('ApplicationSettings Effects', () => {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
-      const settings: CompanySettings = {
+      const settings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',
@@ -255,7 +255,7 @@ describe('ApplicationSettings Effects', () => {
         luckinsIdentifier: '1222222222222',
         contractManagementEnabled: true
       };
-      const companySettings: CompanySettings = {
+      const companySettings: CompanySettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
         tenant: 'customer accountId',

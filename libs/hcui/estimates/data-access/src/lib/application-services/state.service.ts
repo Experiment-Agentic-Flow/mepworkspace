@@ -1,4 +1,4 @@
-import { FeatureToggleData, Industry, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -9,5 +9,5 @@ export abstract class StateService {
   abstract isEUContent$: Observable<boolean>;
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;
-  abstract industry$: Observable<Industry>;
+  abstract industry$: Observable<DiscriminatorIndustry>;
 }

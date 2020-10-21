@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
   beforeEach(async(() => {
     resultsComponentMock = {
       config: undefined,
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
-      setSearchResults: (results: any[]) => {},
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
+      setSearchResults: (results: any[]) => { },
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
@@ -47,7 +47,7 @@ describe('ResultsPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() {},
+      updateSearchTerm() { },
       isSearching$: EMPTY,
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
@@ -229,21 +229,39 @@ describe('ResultsPanelComponent', () => {
       ) as ContentSearchConfigurationService;
       spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
         searchResultComponent: {
-          enableColumnFilter: true
+          enableColumnFilter: true,
+          pageSize: null
         }
       });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      console.log(resultsComponentMock.enableColumnFilter);
-
       expect(contentSearchConfigurationService.options).toBeTruthy();
     });
 
+    it('should set over-rided page size for the provided from options', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        searchResultComponent: {
+          enableColumnFilter: true,
+          pageSize: 2
+        }
+      });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(contentSearchConfigurationService.options).toBeTruthy();
+    });
   });
 
   describe('Results Component Outputs', () => {

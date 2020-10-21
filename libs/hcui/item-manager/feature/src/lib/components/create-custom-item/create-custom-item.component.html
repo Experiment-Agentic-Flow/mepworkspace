@@ -123,11 +123,8 @@
               bindValue="region"
               id="quantity-is"
               formControlName="quantityIs">
-            <!-- The below is a workaround to allow for test automation -->
-            <ng-option [value]="item" *ngFor="let item of quantityIs">
-              <span id="{{item.toLowerCase()}}">
-                {{item}}
-              </span>
+            <ng-option [value]="item.value" *ngFor="let item of quantityIs">
+              <span id="{{item.localizedLabelKey}}">{{ t(item.localizedLabelKey) }}</span>
             </ng-option>
           </ng-select>
         </div>
