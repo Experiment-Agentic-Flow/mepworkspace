@@ -10,7 +10,7 @@ import {
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ItemManagerFacade, QuantityIs, CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile} from 'rxjs/operators';
+import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 
 @Component({
@@ -40,7 +40,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.itemListId = this.selectedItemListId;
     this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree];
     this.customItemForm.value.selectedSize = this.customItemForm.value.sizeOne;
+
+    this.itemManagerFacade.createCustomItemSuccess$.pipe(take(1)).subscribe(() => {
+      this.clearForm()
+    });
+
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
+
   }
 
   ngOnInit() { }

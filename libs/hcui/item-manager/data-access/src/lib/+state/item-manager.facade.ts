@@ -8,9 +8,11 @@ import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, BreadCrumb } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { TakeoffList } from '../models/takeoff-list.model';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class ItemManagerFacade {
+  
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
@@ -26,8 +28,9 @@ export class ItemManagerFacade {
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
+  createCustomItemSuccess$ = this.actions$.pipe(ofType(ItemManagerActions.createCustomItemSuccess.type));
 
-  constructor(private store: Store<ItemManagerPartialState>) {}
+  constructor(private store: Store<ItemManagerPartialState>, private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>) {}
 
   public get takeoffLists$() {
     return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
