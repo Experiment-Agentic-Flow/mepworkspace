@@ -755,11 +755,11 @@
     "description": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Artikeltyp",
-    "size": "Abmessung",
+    "selectedSize": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit",
-    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist"
   },
   "sidebar": {

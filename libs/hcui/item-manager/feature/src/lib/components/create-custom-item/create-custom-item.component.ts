@@ -38,7 +38,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   onFormSubmit() {
     this.isFormSubmitted = true;
     this.customItemForm.value.itemListId = this.selectedItemListId;
-    this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree]
+    this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree];
+    this.customItemForm.value.selectedSize = this.customItemForm.value.sizeOne;
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
   }
 
