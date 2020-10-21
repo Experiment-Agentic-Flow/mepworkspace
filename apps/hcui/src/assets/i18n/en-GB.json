@@ -756,11 +756,11 @@
     "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "size": "Size",
+    "selectedSize": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labour",
-    "priceLaborUnit": "Price / Labour unit",
+    "pricePer": "Price / Labour unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {

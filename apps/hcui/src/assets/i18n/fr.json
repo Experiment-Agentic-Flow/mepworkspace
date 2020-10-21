@@ -756,11 +756,11 @@
     "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "size": "Dimension",
+    "selectedSize": "Dimension",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est"
   },
   "sidebar": {
