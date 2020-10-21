@@ -21,6 +21,7 @@ import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/dat
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
@@ -339,7 +340,7 @@ describe('ViewComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'

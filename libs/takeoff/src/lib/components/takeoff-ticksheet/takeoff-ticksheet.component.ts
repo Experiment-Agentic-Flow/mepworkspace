@@ -29,7 +29,6 @@ import {
   CanvasCommandRequest,
   COMMAND,
   UniqueTakeoffs,
-  Industry,
   Region,
   DiscriminatorIndustry,
   Discriminator
@@ -121,7 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   userQuantityEdit = false;
   laborUnit: LaborUnits;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
   isPriceLaborUnitColumn = false;

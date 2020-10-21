@@ -9,7 +9,7 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import * as moment from 'moment';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, StateService } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, AuthState, McaaAuthDetails, Industry } from '@hcworkspace/data-models/estimate-models';
+import { Region, AuthState, McaaAuthDetails, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
@@ -58,7 +58,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   isContentLanguageSelectionDisabled = false;
 
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
 
   measurementLookup = {
     'US': MeasurementSystem.UsScale,
