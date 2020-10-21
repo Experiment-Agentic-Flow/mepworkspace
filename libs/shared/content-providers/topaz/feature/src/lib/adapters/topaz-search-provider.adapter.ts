@@ -11,7 +11,6 @@ import { map, mergeMap, toArray, tap } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class TopazSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'client';
-  pageSize = 60;
   filterCategoriesSupported = false;
 
   constructor(private topazSearchService: TopazSearchService) { }

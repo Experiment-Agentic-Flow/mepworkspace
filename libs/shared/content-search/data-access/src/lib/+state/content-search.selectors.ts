@@ -10,6 +10,11 @@ const getSearchTerm = createSelector(
   (state: ContentSearchState) => state.searchTerm
 );
 
+const getPageSize = createSelector(
+  getfeatureState,
+  (state: ContentSearchState) => state.pageSize
+);
+
 const getIsSearching = createSelector(
   getfeatureState,
   (state: ContentSearchState) => state.isSearching
@@ -97,4 +102,5 @@ export const contentSearchQuery = {
   getFilterCategories,
   getSelectedFilterCategories,
   getIsLoadingFilters,
+  getPageSize
 };
