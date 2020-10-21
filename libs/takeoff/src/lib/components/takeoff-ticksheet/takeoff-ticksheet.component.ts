@@ -29,7 +29,6 @@ import {
   CanvasCommandRequest,
   COMMAND,
   UniqueTakeoffs,
-  Industry,
   Region,
   DiscriminatorIndustry,
   Discriminator
@@ -121,7 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   userQuantityEdit = false;
   laborUnit: LaborUnits;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
   isPriceLaborUnitColumn = false;
@@ -458,6 +457,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
+      this.contentSearchService.options.searchResultComponent.pageSize = 60;
       this.isContentSearchVisible = true;
     } else {
       this.estimatesFacade.selectedEstimates$.pipe(take(1))
