@@ -1,5 +1,5 @@
 import { applicationSettingsQuery } from './application-settings.selector';
-import { EUSettings, CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { EUSettings, CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ApplicationSettings Selectors', () => {
   let storeState;
@@ -7,7 +7,7 @@ describe('ApplicationSettings Selectors', () => {
 
   const settings: CompanySettings = {
     region: 'UK',
-    industry: 'Mechanical',
+    industry: DiscriminatorIndustry.Mechanical,
     tenant: '9999',
     regionSettings: <EUSettings>{
       luckinsIdentifier: '1222312313',

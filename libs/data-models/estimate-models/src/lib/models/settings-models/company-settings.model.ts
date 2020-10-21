@@ -1,6 +1,8 @@
+import { DiscriminatorIndustry } from "../discriminator.model";
+
 export class CompanySettings {
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   tenant: string;
   regionSettings: RegionalSettings;
   isEditMode: boolean = false;
@@ -8,9 +10,7 @@ export class CompanySettings {
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
 export type RegionLanguage = 'DECH' | 'FRCH';
-export type Industry = 'Mechanical' | 'Electrical';
 export type RegionRecord = Record<Region, string>;
-export type IndustryRecord = Record<Industry, string>;
 
 export class RegionalSettings {}
 
