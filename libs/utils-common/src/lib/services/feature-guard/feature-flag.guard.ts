@@ -16,19 +16,11 @@ export class FeatureFlagGuard implements CanActivate {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    const featureFlag = next.data.featureFlag;
-    if (featureFlag === 'TruEst_Hide_Systems') {
-      return this.stateService.checkHideSystems().pipe(
-        switchMap(hideSystems => {
-          return hideSystems ? this.buildTree('estimates') : of(true);
-        })
-      );
-    } else {
-      return this.stateService.getFeatureFlag(featureFlag).pipe(
-        switchMap(hasFeature => {
-          return hasFeature ? of(true) : this.buildTree('estimates');
-        })
-      );
-    }
+    const callbackFunction = next.data.callbackFunction != undefined ? next.data.callbackFunction : true;
+    return this.stateService.featureFlagData$.pipe(
+      switchMap(featureFlagData => {
+        return featureFlagData[next.data.featureFlag] && callbackFunction ? of(true) : this.buildTree(next.data.redirectTo);
+      })
+    );
   }
 }
