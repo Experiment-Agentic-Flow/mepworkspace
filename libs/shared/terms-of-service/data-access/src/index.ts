@@ -1,4 +1,5 @@
 export * from './lib/shared-terms-of-service-data-access.module';
+export * from './lib/services/termsguard.service';
 export * from './lib/config/termsConfig';
 export * from './lib/+state/terms-of-service.facade';
 export * from './lib/+state/terms-of-service.actions';

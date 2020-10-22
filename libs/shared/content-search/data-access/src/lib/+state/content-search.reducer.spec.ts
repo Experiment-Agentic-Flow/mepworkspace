@@ -104,6 +104,17 @@ describe('Content Search Reducer', () => {
     });
   });
 
+  describe('updatePageSize', () => {
+    it('should update the existing page size in the state', () => {
+      const initialState: ContentSearchState = <any>{ pageSize: 60 };
+      const action = ContentSearchActions.updatePageSize(10);
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.pageSize).not.toBe(initialState.pageSize);
+      expect(newState.pageSize).toEqual(10);
+    });
+  });
+
   describe('loadPagedSearchResults', () => {
     it('should flag the search as being in progress', () => {
       const initialState: ContentSearchState = <any>{ isSearching: false };
