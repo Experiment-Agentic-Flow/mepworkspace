@@ -85,7 +85,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   getSizes(options) {
-    return options.data ? {store: options.data.sizes} : [];
+    return options.data ? {store: options.data.sizes} : {store:[]};
   }
 
   calculateQuantityIsValue(rowData) {
