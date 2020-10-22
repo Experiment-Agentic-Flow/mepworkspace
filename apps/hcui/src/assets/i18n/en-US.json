@@ -834,7 +834,7 @@
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
     "typeToFilterOrEnter":"Type to filter or enter an email address",
-    "noContactsFound":"No contacts found",
+    "noContactsFound":"No contacts found. Enter an email address or create a new contact",
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",

@@ -834,7 +834,7 @@
       "deleteContact": "Kontakt Löschen",
       "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
       "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
-      "noContactsFound": "Keine Kontakte gefunden",
+      "noContactsFound": "Keine Kontakte gefunden. Tragen Sie eine E-Mail-Adresse ein oder legen Sie einen neuen Kontakt an",
       "failedDeleteContact": "Fehler beim Löschen des Kontakts",
       "failedSaveContact": "Fehler beim Speichern des Kontakts",
       "failedLoadContacts": "Fehler beim Laden der Kontakte",
