@@ -16,7 +16,8 @@ import {
   closeCreateCustomItemModal,
   updateCreateItemFormState,
   deleteFolderSuccess,
-  createCustomItemSuccess
+  createCustomItemSuccess,
+  getItemListPartsSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -205,6 +206,12 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
+    case getItemListPartsSuccess.type: {
+      state = {
+        ...state,
+        partList: [...action.payload]
+      }
+    }
   }
   return state;
 }

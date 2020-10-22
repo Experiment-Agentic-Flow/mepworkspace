@@ -1,4 +1,3 @@
-import {HttpErrorResponse} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
@@ -33,7 +32,7 @@ describe('Item Manager Effects', () => {
       version: null,
       origin: null,
       discriminator: null
-    }
+    };
 
     const initialState = {
       id: null,
@@ -378,4 +377,38 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(result).toBeFalsy(ItemManagerActions.addTakeoffListFailed(mockTakeoffList));
   });
+
+  it('should make an API request to get the part list', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(mockPartList);
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsSuccess([]);
+    expect(result).toEqual(expected);
+  });
+
+  it('should make an API request to get the part list and fail', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(throwError('Unable to get the list'));
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsError('translation');
+    expect(result).toEqual(expected);
+  })
 });
