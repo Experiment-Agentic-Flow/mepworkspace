@@ -1,7 +1,7 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { DecimalPipe } from '@angular/common';
 import { Directive } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { CreateCustomItemFormModel, ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { SliderPanelComponent } from '@hcworkspace/ui-common';
 import { CreateCustomItemComponent } from './create-custom-item.component';
+import { By } from '@angular/platform-browser';
 
 describe('CreateCustomItemComponent', () => {
   let component: CreateCustomItemComponent;
@@ -155,13 +156,14 @@ describe('CreateCustomItemComponent', () => {
     it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () => {
       const expected = <CreateCustomItemFormModel>{
         description: '',
-        price: null,
+        price: 0,
         pricePer: "1",
-        labor: null,
-        quantityPerUnit: null,
+        labor: 0,
+        quantityPerUnit: 0,
         sizeOne: '',
         sizeTwo: '',
         sizeThree: '',
+        sizes: [],
         material: '',
         itemType: '',
         manufacturer: '',
@@ -264,14 +266,7 @@ describe('CreateCustomItemComponent', () => {
       expect(component.description.errors.required).toBeDefined();
     });
 
-    it('should set isFormSubmitted to true on onFormSubmit', () => {
-      component.isFormSubmitted = false;
-      component.onFormSubmit();
-
-      fixture.detectChanges();
-
-      expect(component.isFormSubmitted).toBeTruthy();
-    });
+    
 
     it('should set isFormSubmitted to false on clearForm', () => {
       component.isFormSubmitted = true;
@@ -361,5 +356,63 @@ describe('CreateCustomItemComponent', () => {
       expect(component.customItemForm.controls['pricePer'].value).toBe('1');
     });
 
+    it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+      component.customItemForm.controls['pricePer'].setValue('8');
+      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+        nativeElement: {
+          focus: function (){
+          }
+        }
+      };
+
+      component.clearForm();
+
+      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
+      expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+    });
+
+    // describe('onFormSubmit', () => {
+    //   it('should set isFormSubmitted to true', () => {
+    //     component.isFormSubmitted = false;
+    //     component.onFormSubmit();
+  
+    //     fixture.detectChanges();
+  
+    //     expect(component.isFormSubmitted).toBeTruthy();
+    //   });
+
+    //   it('should call onFormSubmit when the Create button is clicked',fakeAsync(() => {
+    //     spyOn(component, 'onFormSubmit');
+    //     component.isFormSubmitted = false;
+    //     component.onFormSubmit();
+  
+    //     fixture.detectChanges();
+    //     const createButton = fixture.debugElement.query(By.css('#btnCreateNewCustomItem'));
+    //     createButton.triggerEventHandler('click', null);
+    //     tick();
+  
+    //     expect(component.onFormSubmit).toHaveBeenCalled();
+    //   }));
+
+    //   it('should click Set button', async(() => {
+    //     fixture.detectChanges();
+    //     let buttonElement = fixture.debugElement.query(By.css('.set-button'));
+    //     let p = fixture.debugElement.nativeElement.querySelector('p');
+    
+    //     buttonElement.triggerEventHandler('click', null);
+    //     fixture.detectChanges();
+    
+    //     fixture.whenStable().then(() => {
+    //       expect(component.personName).toBe('Mahesh');
+    //       expect(p.textContent).toBe('Mahesh');
+    //     });
+    //   }));
+
+
+     
+     
+
+    // });
   });
 });

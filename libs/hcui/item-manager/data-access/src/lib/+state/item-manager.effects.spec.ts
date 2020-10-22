@@ -378,4 +378,61 @@ describe('Item Manager Effects', () => {
     // Assert
     expect(result).toBeFalsy(ItemManagerActions.addTakeoffListFailed(mockTakeoffList));
   });
+
+  describe('createCustomItem$', () => {
+    it('should make an API request to create a custom action', () => {
+      const mockCustomItem = <any>{
+        description: "created",
+        id: "123456"
+      }
+
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
+  
+      let result;
+      subject.createCustomItem$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
+      // Assert
+      expect(service.createCustomItem).toHaveBeenCalledWith(mockCustomItem);
+      
+    });
+
+    it('should dispatch the action createCustomItemSuccess if the item was created succesfully', () => {
+      const mockCustomItem = <any>{
+        description: "created",
+        id: "123456"
+      }
+
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
+
+      let result;
+      subject.createCustomItem$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
+
+      expect(result).toEqual(ItemManagerActions.createCustomItemSuccess(mockCustomItem));
+      
+    });
+
+    it('should dispatch the action createCustomItemError if creating the item failed', () => {
+      const mockCustomItem = <any>{
+        description: "created",
+        id: "123456"
+      }
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(throwError("Create custom item error"));
+      let result;
+      subject.createCustomItem$.subscribe(action => result = action);
+      const expectedResult = ItemManagerActions.createCustomItemError("translation");
+  
+      // Act
+      actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
+  
+      // Assert
+      expect(result).toEqual(expectedResult);
+    });
+  });
+ 
 });
