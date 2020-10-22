@@ -23,7 +23,7 @@ describe('ItemManagerService', () => {
   describe('Load Takeoff Lists', () => {
     it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service';
+      config.itemManagerFolderURI = 'http://itemmanager.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
@@ -39,7 +39,7 @@ describe('ItemManagerService', () => {
     it('should emit the added takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service/itemmanager';
+      config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
@@ -55,7 +55,7 @@ describe('ItemManagerService', () => {
     it('should emit the edited takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
       const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
-      config.itemManagerURI = 'http://itemmanager.service';
+      config.itemManagerFolderURI = 'http://itemmanager.service';
 
       const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
       const subject: ItemManagerService = TestBed.get(ItemManagerService);
@@ -64,6 +64,22 @@ describe('ItemManagerService', () => {
 
       const req = httpTestingController.expectOne('http://itemmanager.service/takeofflist');
       expect(req.request.method).toEqual('PUT');
+    })
+  });
+
+  describe('Part List', () => {
+    it('should emit the returned part list', () =>{
+      const listId = 'list-123';
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.getPartList(listId).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/'+ listId);
+      expect(req.request.method).toEqual('GET');
     })
   });
 });

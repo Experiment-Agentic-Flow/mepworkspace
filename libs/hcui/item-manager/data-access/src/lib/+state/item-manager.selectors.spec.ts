@@ -1,4 +1,4 @@
-import {TakeoffList} from '../models/takeoff-list.model';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
@@ -158,42 +158,36 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return part list', () => {
-    let mockPartList = [
+    let mockPartList: PartViewModel[] = [
       <PartViewModel>{
         id: "partId1",
-        name: "partName1",
-        material: "mat",
+        itemListId: 'itemlist1',
+        description: 'partName1',
+        price: 123,
+        pricePer: '100',
+        labor: 1,
+        quantityPerUnit: 100,
+        sizes: [],
+        material: 'mat',
         itemType: "pipe",
-        jointType: "",
-        size: "",
         manufacturer: "",
-        costs: [],
-        trimbleLabor: 42,
-        mcaaLabor: 42,
-        quantityType: "",
-        context: "",
-        catalog: "",
-        estimateId: "",
-        version: ""
+        quantityIs: QuantityIs.CountBased
       },
       <PartViewModel>{
-        id: "partId2",
-        name: "partName2",
-        material: "mat2",
-        itemType: "hub",
-        jointType: "",
-        size: "",
+        id: "partId1",
+        itemListId: 'itemlist1',
+        description: "partName2",
+        price: 456,
+        pricePer: '100',
+        labor: 10,
+        quantityPerUnit: 100,
+        sizes: [],
+        material: "mat",
+        itemType: "pipe",
         manufacturer: "",
-        costs: [],
-        trimbleLabor: 42,
-        mcaaLabor: 42,
-        quantityType: "",
-        context: "",
-        catalog: "",
-        estimateId: "",
-        version: ""
+        quantityIs: QuantityIs.CountBased
       }
-    ]
+    ];
 
     let storeState = {
       itemManager: {  

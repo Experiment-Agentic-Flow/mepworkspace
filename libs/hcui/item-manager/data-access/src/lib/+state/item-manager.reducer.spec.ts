@@ -1,3 +1,4 @@
+import {PartViewModel, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
@@ -20,24 +21,19 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          description: 'name',
           material: 'material',
           itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
+          sizes: [],
+          selectedSize: '',
           manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
-          }
+          price: 100,
+          pricePer: '100',
+          itemListId: 'itemlistid',
+          labor: 0,
+          quantityPerUnit: 100,
+          quantityIs: QuantityIs.CountBased,
+        }
       ],
       parentFolders: [],
       childFolders: [],
@@ -56,24 +52,19 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          description: 'name',
           material: 'material',
           itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
+          sizes: [],
+          selectedSize: '',
           manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
-          }
+          price: 100,
+          pricePer: '100',
+          itemListId: 'itemlistid',
+          labor: 0,
+          quantityPerUnit: 100,
+          quantityIs: QuantityIs.CountBased,
+        }
       ],
       parentFolders: [],
       childFolders: [],
@@ -365,5 +356,46 @@ describe('Item Manager Reducer', () => {
       });
     });
 
+    describe('Part List', () => {
+      it('should set the part list', () =>{
+        const initialState: ItemManagerState = <any> {
+          partList: []
+        };
+        const mockData: PartViewModel[] = [
+          {
+          id: '111',
+          itemListId: 'List1',
+          description: 'Part 1',
+          price: 10,
+          pricePer: '1',
+          labor: 1,
+          quantityPerUnit: 100,
+          selectedSize: '',
+          sizes: [],
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+          },
+          {
+          id: '222',
+          itemListId: 'List1',
+          description: 'Part 2',
+          price: 100,
+          pricePer: '100',
+          labor: 1,
+          quantityPerUnit: 100,
+          selectedSize: '',
+          sizes: [],
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+        }];
+        const action = ItemManagerActions.getItemListPartsSuccess(mockData);
+        const newState = itemManagerReducer(initialState, action);
+        expect(newState.partList).toEqual(mockData);
+      })
+    });
   });
 });
