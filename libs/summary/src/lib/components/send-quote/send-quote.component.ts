@@ -252,7 +252,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   onCreateNewContact(event){
-    this.router.navigate([{ outlets: { popup: ['contact'] } }],{ skipLocationChange: false });
+    this.router.navigate([{ outlets: { popup: ['contact'] } }]);
   }
 
   // Helper function to work around JS not having a replace all function (yet)

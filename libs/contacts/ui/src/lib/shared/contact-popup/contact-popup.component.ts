@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-contact-popup',
@@ -6,13 +7,12 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./contact-popup.component.scss']
 })
 export class ContactPopupComponent implements OnInit {
-  isContactPopupVisible = true;
-  constructor() {
-    console.log("reached popup");
+  constructor(private router: Router) {
+   
    }
 
   ngOnInit() {
-    console.log('init')
+
   }
 
   onTheFlyContactCreated(event){
@@ -24,6 +24,6 @@ export class ContactPopupComponent implements OnInit {
   }
 
   onCancel() {
-    this.isContactPopupVisible = false;
+    this.router.navigate([{ outlets: { popup: null } }]);
   }
 }
