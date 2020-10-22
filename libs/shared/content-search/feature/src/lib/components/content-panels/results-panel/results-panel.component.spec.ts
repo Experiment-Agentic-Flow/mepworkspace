@@ -18,8 +18,8 @@ describe('ResultsPanelComponent', () => {
   beforeEach(async(() => {
     resultsComponentMock = {
       config: undefined,
-      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => { },
-      setSearchResults: (results: any[]) => { },
+      setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => {},
+      setSearchResults: (results: any[]) => {},
       paginationMode: 'client',
       pageSize: undefined,
       pageChanged: new EventEmitter(),
@@ -32,8 +32,8 @@ describe('ResultsPanelComponent', () => {
       get options() {
         return new ContentSearchOptions();
       },
-      resetContentSearchOptions() { },
-      validateProviderConfig() { }
+      resetContentSearchOptions() {},
+      validateProviderConfig() {}
     };
 
     const componentCreatorServiceStub = <any>{
@@ -47,11 +47,13 @@ describe('ResultsPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      updateSearchTerm() { },
+      updateSearchTerm() {},
       isSearching$: EMPTY,
+      pageSize$: EMPTY,
       pageNumber$: EMPTY,
       totalResultsCount$: EMPTY,
-      searchResults$: EMPTY
+      searchResults$: EMPTY,
+      updatePageSize() {}
     };
 
     TestBed.configureTestingModule({
@@ -217,7 +219,7 @@ describe('ResultsPanelComponent', () => {
       fixture.detectChanges();
 
       resultsSource.next([{ id: '1' }]);
-      fixture.componentInstance.ngOnDestroy();
+      fixture.destroy();
       resultsSource.next([{ id: '2' }]);
 
       expect(resultsComponentMock.setSearchResults).toHaveBeenCalledWith([{ id: '1' }]);
@@ -243,7 +245,7 @@ describe('ResultsPanelComponent', () => {
       expect(contentSearchConfigurationService.options).toBeTruthy();
     });
 
-    it('should set over-rided page size for the provided from options', () => {
+    it('should persist the page size from options', () => {
       const contentSearchConfigurationService = TestBed.inject(
         ContentSearchConfigurationService
       ) as ContentSearchConfigurationService;
@@ -254,13 +256,53 @@ describe('ResultsPanelComponent', () => {
         }
       });
 
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'client' }
+      });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.pageSize$ = of(0);
+      spyOn(contentSearchFacade, 'updatePageSize');
+
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      expect(contentSearchConfigurationService.options).toBeTruthy();
+      expect(contentSearchFacade.updatePageSize).toHaveBeenCalledWith(2);
+      expect(resultsComponentMock.pageSize).toEqual(2);
+    });
+
+    it('should set pagesize from persisted', () => {
+      const contentSearchConfigurationService = TestBed.inject(
+        ContentSearchConfigurationService
+      ) as ContentSearchConfigurationService;
+      spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+        searchResultComponent: {
+          enableColumnFilter: true,
+          pageSize: 0
+        }
+      });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{
+        id: '1',
+        searchProvider: { paginationMode: 'client' }
+      });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      contentSearchFacade.pageSize$ = of(10);
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+
+      expect(resultsComponentMock.pageSize).toEqual(10);
     });
   });
 
