@@ -43,10 +43,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree];
     this.customItemForm.value.selectedSize = this.customItemForm.value.sizeOne;
 
-    this.itemManagerFacade.createCustomItemSuccess$.pipe(take(1)).subscribe(() => {
-      this.clearForm()
+    this.itemManagerFacade.createCustomItemSuccess$.pipe(take(1)).subscribe((createdItem) => {
+      if (createdItem){
+        this.clearForm();
+      }
     });
 
+    console.log(this.customItemForm.value);
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
 
   }
