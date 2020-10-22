@@ -166,7 +166,7 @@ export const createCustomItemSuccess = createAction(
 
 export const createCustomItemError = createAction(
   '[Item Manager] Create Custom Item - Error',
-  (payload: CreateCustomItemFormModel) => ({payload})
+  (payload: any) => ({payload})
 );
 
 const allItemManagerActions = union({
