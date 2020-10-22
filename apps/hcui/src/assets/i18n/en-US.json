@@ -28,6 +28,7 @@
     "closeoutInfo": "Closeout information",
     "laborUnits": "Labor Units",
     "contentLanguage": "Content language",
+    "contentLanguageRequired":"Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labor units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labor units due to expired MCAA token. Click",
@@ -56,7 +57,7 @@
     "mcaaExpiredWarningPart3": "to update token.",
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to closeout.",
-    "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
+    "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
     "estimateIdRequired": "Estimate ID is required",
     "noTransferButton": "Don't transfer",
@@ -511,24 +512,6 @@
     },
     "auditTrail":"Audit Trail"
   },
-  "estimateTakeoff": {
-    "grid": {
-      "catalogueNumber": "Catalog Number",
-      "itemDescription": "Item Description",
-      "size": "Size",
-      "quantity": "Quantity",
-      "price": "Price",
-      "discountMultiplier": "Multiplier",
-      "labor": "Labor",
-      "hrs": "Hrs",
-      "pricePerUnit": "Price / Labor unit",
-      "netPrice": "Net Price",
-      "pricePer": "Price per",
-      "totalPrice": "Total Price",
-      "totalLabor": "Total Labor",
-      "noData": "No data"
-    }
-  },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -723,7 +706,6 @@
       "pricingSectionHeader": "Pricing And Labor",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
       "pricePerLabel": "Price / Labor unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
@@ -839,8 +821,7 @@
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
