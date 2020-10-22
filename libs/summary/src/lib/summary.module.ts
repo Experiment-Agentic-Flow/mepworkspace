@@ -44,8 +44,7 @@ export const summaryRoutes: Route[] =
         { path: '', component: PricedItemsComponent, },
         { path: 'priced-items', component: PricedItemsComponent }
       ]
-    },
-    { path:'contact', outlet:'popup', component: ContactPopupComponent}
+    }
   ];
 @NgModule({
   imports: [
