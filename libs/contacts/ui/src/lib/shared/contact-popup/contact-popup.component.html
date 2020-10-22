@@ -1,14 +1,12 @@
-<dx-popup *ngIf="isContactPopupVisible"
+<dx-popup 
     class="contact-popup"
     [fullScreen]="true"
     [showTitle]="false"
     [dragEnabled]="false"
     [closeOnOutsideClick]="false"
-    [visible]="isContactPopupVisible"
+    [visible]="true"
     [showCloseButton]="false">
 
-    <p>abcd</p>
-    <button (click)="onCancel()">button</button>
     <!-- <div *dxTemplate="let data of 'content'">
         <mep-contact-details
             [onTheFlyContactCreate]="true"
