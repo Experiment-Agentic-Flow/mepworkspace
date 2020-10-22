@@ -7,11 +7,12 @@
     [visible]="true"
     [showCloseButton]="false">
 
-    <!-- <div *dxTemplate="let data of 'content'">
+    <div *dxTemplate="let data of 'content'">
         <mep-contact-details
             [onTheFlyContactCreate]="true"
             (onTheFlyContactCreated)="onTheFlyContactCreated($event)"
-            (onTheFlyContactCancel)="onTheFlyContactCancelled($event)">
+            (onTheFlyContactCancelled)="onTheFlyContactCancelled($event)"
+            (onContactDetailsChanged)="onContactDetailsChanged($event)">
         </mep-contact-details>
-    </div> -->
+    </div>
 </dx-popup>
