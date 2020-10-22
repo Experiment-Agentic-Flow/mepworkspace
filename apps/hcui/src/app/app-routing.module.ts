@@ -28,9 +28,6 @@ import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-acc
 import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { HideSystemsService } from './services/hide-systems.service';
-
-let _showSystems;
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -57,7 +54,7 @@ const estimateSetupRoutes: Route[] = [
                     systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
                 },
                 canActivate: [FeatureFlagGuard, HideSystemsGuard],
-                data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', callbackFunction: _showSystems, redirectTo: 'estimates' }
+                data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', redirectTo: 'estimates' }
             },
             {
                 path: 'scheduleitems',
@@ -136,7 +133,7 @@ const appRoutes: Routes = [
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
-        data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', callbackFunction: _showSystems, redirectTo: 'estimates' }
+        data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', redirectTo: 'estimates' }
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],
@@ -176,8 +173,4 @@ const appRoutes: Routes = [
     exports: [RouterModule]
 })
 
-export class AppRoutingModule {
-    constructor(private hideSystemsService: HideSystemsService){
-       _showSystems = this.hideSystemsService.checkHideSystems;
-    }
-}
+export class AppRoutingModule {}

@@ -16,10 +16,9 @@ export class FeatureFlagGuard implements CanActivate {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    const callbackFunction = next.data.callbackFunction != undefined ? next.data.callbackFunction : true;
     return this.stateService.featureFlagData$.pipe(
       switchMap(featureFlagData => {
-        return featureFlagData[next.data.featureFlag] && callbackFunction ? of(true) : this.buildTree(next.data.redirectTo);
+        return featureFlagData[next.data.featureFlag] ? of(true) : this.buildTree(next.data.redirectTo);
       })
     );
   }
