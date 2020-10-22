@@ -17,6 +17,11 @@
 }
 
 export enum QuantityIs {
-  CountBased = 'Count Based',
-  LengthBased = 'Length Based'
+  CountBased,
+  LengthBased
 }
+
+export type QuantityType = {
+  value: QuantityIs,
+  localizedLabelKey: string
+};

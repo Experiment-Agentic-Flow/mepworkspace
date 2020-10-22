@@ -8,7 +8,12 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ItemManagerFacade, QuantityIs, CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import {
+  ItemManagerFacade,
+  QuantityIs,
+  CreateCustomItemFormModel,
+  QuantityType
+} from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
@@ -24,7 +29,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() canOpenModal: boolean;
 
   isChanged = false;
-  quantityIs: Array<QuantityIs> = [QuantityIs.CountBased, QuantityIs.LengthBased];
+  quantityIs: Array<QuantityType> = [
+    { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
+    { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' }];
+
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId: string;
   alive = true;

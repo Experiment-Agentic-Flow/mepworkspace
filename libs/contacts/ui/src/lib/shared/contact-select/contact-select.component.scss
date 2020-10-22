@@ -60,6 +60,14 @@
       }
     }
   }
+
+  & .ng-clear-wrapper .ng-clear {
+    vertical-align: middle;
+  }
+
+  & .ng-clear-wrapper:hover .ng-clear {
+    color: $col_blue_dark;
+  }
 }
 
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
@@ -83,6 +91,19 @@
   margin-top: auto;
   margin-bottom: auto;
   cursor: pointer;
+
+  & i.ticons-clear {
+    height: 16px;
+    width: 16px;
+
+    &:before {
+      vertical-align: middle;
+    }
+
+    &:hover {
+      color: $col_gray_1;
+    }
+  }
 }
 
 .contact-tag:hover {
