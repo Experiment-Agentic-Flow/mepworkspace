@@ -11,6 +11,7 @@ import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui
 import { SliderPanelComponent } from '@hcworkspace/ui-common';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 import { By } from '@angular/platform-browser';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('CreateCustomItemComponent', () => {
 
@@ -124,7 +125,7 @@ describe('CreateCustomItemComponent', () => {
 
     it('should set isElectricalIndustry from companyIndustry$', () => {
       const applicationService = TestBed.inject(ApplicationSettingsApiService);
-      applicationService.companyIndustry$ = of("Electrical");
+      applicationService.companyIndustry$ = of(DiscriminatorIndustry.Electrical);
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
