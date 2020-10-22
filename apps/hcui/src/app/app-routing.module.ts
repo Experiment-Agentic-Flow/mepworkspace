@@ -1,4 +1,3 @@
-import { ContactPopupComponent } from 'libs/contacts/ui/src/lib/shared/contact-popup/contact-popup.component';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverService, SubResolverService } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
@@ -28,9 +27,11 @@ import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { ContactPopupComponent, ContactsFeatureCanDeactivateGuard} from '@hcworkspace/contacts/feature';
+
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
-const newContactPopupRoute = { path: 'contact', outlet: 'popup', component: ContactPopupComponent };
+const newContactPopupRoute = { path: 'contact', outlet: 'popup', component: ContactPopupComponent, canDeactivate:[ContactsFeatureCanDeactivateGuard] };
 
 const estimateSetupRoutes: Route[] = [
     {
