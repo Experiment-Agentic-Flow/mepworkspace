@@ -23,12 +23,13 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
 
-  constructor(private luckinsSearchService: LuckinsSearchService) {}
+  constructor(private luckinsSearchService: LuckinsSearchService) { }
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
     if (
       pagedSearchParams.filters &&
-      pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0)
+      pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0) &&
+      !pagedSearchParams.searchTerm
     ) {
       return this.luckinsSearchService
         .searchByCategoryFilters(
@@ -45,7 +46,12 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
 
     if (pagedSearchParams.pageNumber === 1) {
       return this.luckinsSearchService
-        .search({ searchWords: pagedSearchParams.searchTerm, pageSize: pagedSearchParams.pageSize })
+        .search({
+          searchWords: pagedSearchParams.searchTerm,
+          pageSize: pagedSearchParams.pageSize,
+          tsiUniqueIdentifierPairs: pagedSearchParams.filters ?
+            pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue.tSIUniqueIdentifier) : undefined
+        })
         .pipe(
           tap(results => (this.searchResults = [...results])),
           mergeMap(r => r),
