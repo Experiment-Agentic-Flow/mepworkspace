@@ -71,8 +71,8 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     this.contentProviderFacade.selectedContentProvider$
       .pipe(
-        takeWhile(() => this.isAlive),
-        withLatestFrom(this.contentSearchFacade.pageSize$))
+        withLatestFrom(this.contentSearchFacade.pageSize$),
+        takeWhile(() => this.isAlive))
       .subscribe(([provider, currentPageSize]) => {
         if (options.searchResultComponent.pageSize != null && options.searchResultComponent.pageSize > 0) {
           this.contentSearchFacade.updatePageSize(options.searchResultComponent.pageSize);
