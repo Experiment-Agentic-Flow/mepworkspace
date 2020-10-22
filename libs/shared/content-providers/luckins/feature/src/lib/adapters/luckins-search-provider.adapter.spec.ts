@@ -11,13 +11,13 @@ import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-ac
 
 describe('LuckinsSearchProvider', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{
-    search(searchTerm: LuckinsDataFilter) {}
+    search(searchTerm: LuckinsDataFilter) { }
   };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        LuckinsSearchProvider, 
+        LuckinsSearchProvider,
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }
       ]
     });
@@ -35,7 +35,7 @@ describe('LuckinsSearchProvider', () => {
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
-          .withArgs({ searchWords: 'search-term', pageSize: 1 })
+          .withArgs({ searchWords: 'search-term', pageSize: 1, tsiUniqueIdentifierPairs: undefined })
           .and.returnValue(of([{ tsiItemCode: '1' }]));
 
         // Act
@@ -53,7 +53,7 @@ describe('LuckinsSearchProvider', () => {
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
-          .withArgs({ searchWords: 'search-term', pageSize: 1 })
+          .withArgs({ searchWords: 'search-term', pageSize: 1, tsiUniqueIdentifierPairs: undefined })
           .and.returnValue(
             of([{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }])
           );
@@ -126,7 +126,7 @@ describe('LuckinsSearchProvider', () => {
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } }
             ]
           })
-          .subscribe(() => {});
+          .subscribe(() => { });
         expect(luckinsSearchService.searchByCategoryFilters).not.toHaveBeenCalled();
 
         subject
@@ -138,7 +138,7 @@ describe('LuckinsSearchProvider', () => {
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-3-value' } }
             ]
           })
-          .subscribe(() => {});
+          .subscribe(() => { });
 
         expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
           [
@@ -167,7 +167,7 @@ describe('LuckinsSearchProvider', () => {
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-4-value' } }
             ]
           })
-          .subscribe(() => {});
+          .subscribe(() => { });
 
         expect(luckinsSearchService.searchByCategoryFilters).toHaveBeenCalledWith(
           [
@@ -260,7 +260,7 @@ describe('LuckinsSearchProvider', () => {
             tSIUniqueIdentifier: '',
             tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL
           })
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           { tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.COMMODITY_CODE_GENERAL }
@@ -404,7 +404,7 @@ describe('LuckinsSearchProvider', () => {
               }
             ]
           )
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           {
@@ -623,7 +623,7 @@ describe('LuckinsSearchProvider', () => {
               }
             ]
           )
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           {
@@ -872,7 +872,7 @@ describe('LuckinsSearchProvider', () => {
               }
             ]
           )
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           {
@@ -1156,7 +1156,7 @@ describe('LuckinsSearchProvider', () => {
             tSIUniqueIdentifier: '',
             tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER
           })
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           { tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }
@@ -1288,7 +1288,7 @@ describe('LuckinsSearchProvider', () => {
               }
             ]
           )
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }
@@ -1472,7 +1472,7 @@ describe('LuckinsSearchProvider', () => {
               }
             ]
           )
-          .subscribe(filters => {});
+          .subscribe(filters => { });
 
         expect(luckinsSearchService.getProductCategories).toHaveBeenCalledWith([
           {
@@ -1648,7 +1648,7 @@ describe('LuckinsSearchProvider', () => {
 
         expect(filters[0].hasChildren).toBeFalsy();
       });
-      
+
       it('should map the retrieved minor ranges to be a SearchFilterCategory with id', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine

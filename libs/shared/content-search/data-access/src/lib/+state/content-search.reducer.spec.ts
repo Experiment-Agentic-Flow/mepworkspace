@@ -6,7 +6,7 @@ import {
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should return initial state', () => {
     const action = {} as any;
@@ -371,14 +371,6 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
-    });
-
-    it('should clear the current search term', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [], searchTerm: 'search-term' };
-      const action = ContentSearchActions.loadFilterSearch('');
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchTerm).toEqual('');
     });
 
     it('should clear existing search results', () => {
