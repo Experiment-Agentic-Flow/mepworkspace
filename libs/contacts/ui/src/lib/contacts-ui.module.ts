@@ -1,3 +1,4 @@
+import { DxPopupModule } from 'devextreme-angular';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ContactSelectComponent } from './shared/contact-select/contact-select.component';
@@ -13,7 +14,8 @@ import { ContactPopupComponent } from './shared/contact-popup/contact-popup.comp
     FormsModule,
     TranslocoModule,
     NgSelectModule,
-    NgOptionHighlightModule
+    NgOptionHighlightModule,
+    DxPopupModule
   ],
   declarations: [
     ContactSelectComponent,

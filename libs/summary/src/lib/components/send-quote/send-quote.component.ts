@@ -99,7 +99,7 @@ export class SendQuoteComponent implements OnInit {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0); 
+    },0);
   }
 
   endEditSubject() {
@@ -151,7 +151,7 @@ export class SendQuoteComponent implements OnInit {
           fileName: file.name,
           fileData: <string>result }
           );
-        this.attachedFiles.push(file); 
+        this.attachedFiles.push(file);
         this.updateTotalFileSize();
       });
     }
@@ -208,7 +208,7 @@ export class SendQuoteComponent implements OnInit {
 
   translateTemplate() {
     if(this.isTranslationNeeded) {
-      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template', 
+      this.sendQuoteModel.htmlContent = this.translocoService.translate('summary.template',
         {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress});
       this.sender = {name: this.sendQuoteModel.fromName, email: this.sendQuoteModel.fromAddress};
     }
@@ -252,7 +252,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   onCreateNewContact(event){
-    this.router.navigate(['summary',{ outlets: { popup: ['contact'] } }],{ skipLocationChange: false });
+    this.router.navigate([{ outlets: { popup: ['contact'] } }],{ skipLocationChange: false });
   }
 
   // Helper function to work around JS not having a replace all function (yet)
@@ -282,8 +282,8 @@ export class SendQuoteComponent implements OnInit {
       textArea.value = (before + newText + after);
       textArea.selectionStart = textArea.selectionEnd = start + newText.length;
       textArea.focus();
-    }   
-    
+    }
+
     if(this.isQuoteMessageInvalid) {
       this.isQuoteMessageInvalid = this.isTextAreaEmpty();
     }
