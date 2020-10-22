@@ -97,7 +97,6 @@ import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
-
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
