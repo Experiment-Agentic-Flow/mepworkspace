@@ -122,7 +122,6 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
-import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/feature';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
@@ -244,7 +243,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedTermsOfServiceFeatureModule,
     FeatureToggleModule
   ],
   bootstrap: [AppComponent]

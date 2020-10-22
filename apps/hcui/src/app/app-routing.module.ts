@@ -71,7 +71,7 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     {
       path: 'eula',
-      component: TermsOfServiceComponent,
+      loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m=> m.SharedTermsOfServiceFeatureModule),
       resolve: { TermsOfServiceResolverService }
     },
     { path: 'terms', component:  TermsRendererComponent, resolve: { TermsOfServiceResolverService } },
