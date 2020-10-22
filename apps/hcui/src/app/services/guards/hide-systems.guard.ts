@@ -8,20 +8,15 @@ import { HideSystemsService } from '../hide-systems.service';
   providedIn: 'root'
 })
 export class HideSystemsGuard implements CanActivate {
-  hideSystems$: Observable<boolean>;
+  constructor(private hideSystemsService: HideSystemsService, private router: Router) {}
 
-  constructor(hideSystemsService: HideSystemsService, private router: Router) {
-   this.hideSystems$= hideSystemsService.checkHideSystems();
-  }
-
-  
   buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
 
   canActivate(): Observable<boolean | UrlTree> {
-    return this.hideSystems$.pipe(
+    return this.hideSystemsService.checkHideSystems().pipe(
       switchMap(hideSystems => {
         return hideSystems ? this.buildTree('estimates') : of(true);
       })
