@@ -208,4 +208,36 @@ describe('ContentSearchFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updatedSelectedFilters(['filter-id-1']));
     });
   });
+
+  describe('pageSize$', () => {
+    it('should return the current page size', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === contentSearchQuery.getPageSize) {
+          return of(60);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(ContentSearchFacade);
+
+      const emits = [];
+      subject.pageSize$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(60);
+    });
+  });
+
+  describe('updatePageSize', () => {
+    it('should dispatch an action to update the page size', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
+
+      subject.updatePageSize(70);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.updatePageSize(70));
+    });
+  });
+
 });

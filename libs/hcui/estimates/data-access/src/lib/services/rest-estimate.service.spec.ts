@@ -8,7 +8,7 @@ import { EstimatesConfig } from '../config/estimatesConfig';
 import { Currency } from '@hcworkspace/utils-common';
 import { draft, Estimate } from '../models/estimate';
 import { DuplicateEstimateViewModel } from './../models/estimate';
-import { DrawingView } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../application-services/state.service';
 
 describe('RestEstimateService', () => {
@@ -393,7 +393,7 @@ describe('RestEstimateService', () => {
         currency: Currency.USD,
         mcaaLaborChosen: true,
         region: 'US',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         status: draft,
         isFinalPricingLoaded: false,
         contentLanguage: 'en'
@@ -435,7 +435,7 @@ describe('RestEstimateService', () => {
         currency: Currency.USD,
         mcaaLaborChosen: true,
         region: 'US',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         status: draft,
         isFinalPricingLoaded: false,
         contentLanguage: 'en'
