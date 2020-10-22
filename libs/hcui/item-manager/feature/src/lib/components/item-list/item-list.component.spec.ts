@@ -136,12 +136,23 @@ describe('ItemManagerListComponent', () => {
     expect(component).toBeTruthy();
   });
   describe('Constructor', () => {
+    it('should set partListData$ to the list of items in the store', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      let result;
+      component.partListData$.subscribe((emit) => result = emit )    
+
+      expect(result).toEqual(["part1", "part2", "part3"]);
+    });
 
     describe('Region, Industry, Visible Columns', () => {
 
       it('should set the industry and region', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "tourism", region: "mars"});
+        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of(<any>{industry: "tourism", region: "mars"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -153,8 +164,8 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isMaterialVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "US"});
+        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of(<any>{industry: "Mechanical", region: "US"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -552,6 +563,55 @@ describe('ItemManagerListComponent', () => {
     
     });
   });
+
+
+  describe('getSizes', () => {
+    it('should return the sizes array on the model if the model isnt null', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedSizes = component.getSizes({
+        data:{
+          sizes: ["test1", "test2", "test3"]
+        }
+      })    
+      expect(returnedSizes).toEqual({store:["test1", "test2", "test3"]})
+    });
+
+    it('should return an empty array if the model is null', () => {
+     
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedSizes = component.getSizes({
+        
+      })    
+      expect(returnedSizes).toEqual({store:[]})
+    });
+  });
+
+  describe('calculateQuantityIsValue', () => {
+    it('should return length based if quantity is greater than 0', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.calculateQuantityIsValue({
+        quantityIs: 1
+      })    
+      expect(returnedString).toEqual('Length Based');
+    });
+
+    it('should return Count based if quantity is less than 1', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.calculateQuantityIsValue({
+        quantityIs: 0
+      })    
+      expect(returnedString).toEqual('Count Based');
+    });
+  });
+
+
 
 
 });
