@@ -818,7 +818,7 @@
       "delete": "Löschen",
       "deleteContact": "Kontakt Löschen",
       "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-      "typeToFilter": "Filterbegriff eingeben",
+      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
       "noContactsFound": "Keine Kontakte gefunden",
       "failedDeleteContact": "Fehler beim Löschen des Kontakts",
       "failedSaveContact": "Fehler beim Speichern des Kontakts",

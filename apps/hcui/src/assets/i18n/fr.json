@@ -818,7 +818,7 @@
       "delete": "Supprimer",
       "deleteContact": "Supprimer le Contact",
       "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",
-      "typeToFilter": "Taper pour filter",
+      "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail",
       "noContactsFound": "Aucun contact trouvé",
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
