@@ -28,6 +28,7 @@
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
     "contentLanguage": "Langue du catalogue",
+    "contentLanguageRequired":"La langue du catalogue est requise",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -511,24 +512,6 @@
     },
     "auditTrail":"Liste d'articles"
   },
-  "estimateTakeoff": {
-    "grid": {
-      "catalogueNumber": "Numéro d'article",
-      "itemDescription": "Description de l'article",
-      "size": "Dimension",
-      "quantity": "Quantité",
-      "price": "Prix",
-      "discountMultiplier": "Facteur de réduction",
-      "labor": "Main d'oeuvre",
-      "hrs": "hrs",
-      "pricePerUnit": "Unité Main d'œuvre / Prix",
-      "netPrice": "Prix net",
-      "pricePer": "Prix par",
-      "totalPrice": "Prix total",
-      "totalLabor": "Total de la main d'oeuvre",
-      "noData": "Pas de données"
-    }
-  },
   "takeoff": {
     "takeoffItem": "Ajouter l'article",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -840,8 +823,7 @@
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "Le nom de famille est requis",
-      "emailIsInvalid": "L'e-mail est invalide"
+      "lastNameRequired": "[Last Name is required]"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",

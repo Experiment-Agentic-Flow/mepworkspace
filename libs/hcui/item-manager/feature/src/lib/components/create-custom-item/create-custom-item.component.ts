@@ -70,6 +70,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     });
     this.setSizeFieldsDisabled();
     this.txtItemDescription.nativeElement.focus();
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 
   onOpen() {
