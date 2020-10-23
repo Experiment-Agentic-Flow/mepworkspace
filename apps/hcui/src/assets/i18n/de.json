@@ -704,6 +704,7 @@
       "sizeTwoPlaceholder": "Abmessung eingeben",
       "sizeThreeLabel": "Dritte Abmessung",
       "sizeThreePlaceholder": "Abmessung eingeben",
+      "sizeInvalidFormatError": "Invalid format, previous size values required",
       "materialLabel": "Material",
       "materialPlaceholder": "Material eingeben",
       "itemTypeLabel": "Elementtyp",
