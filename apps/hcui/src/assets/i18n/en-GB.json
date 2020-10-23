@@ -703,6 +703,7 @@
       "sizeTwoPlaceholder": "Enter size",
       "sizeThreeLabel": "Size Three",
       "sizeThreePlaceholder": "Enter size",
+      "sizeInvalidFormatError": "Invalid format, previous size values required",
       "materialLabel": "Material",
       "materialPlaceholder": "Enter material",
       "itemTypeLabel": "Item Type",
