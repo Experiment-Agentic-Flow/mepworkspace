@@ -29,6 +29,26 @@ export async function exportSelectedRows(...rows): Promise<string> {
     return filePath;
 }
 
+export async function exportUnselectedRows(): Promise<string> {
+    await deleteExistingExcelFiles();
+    await pricedItemsPage.clickExportButton();
+
+    const fileName = 'Priced items ' + dateFormat(new Date(), "yyyy-mm-dd-HH-MM").toString() + '.xlsx';
+
+    await browser.driver.wait(async () => {
+        let filesArray = await glob.sync(home + "\\Downloads\\" + "*.xlsx");
+        if (typeof filesArray !== 'undefined' && filesArray.length > 0) {
+            return true;
+        } else {
+            filesArray = await glob.sync(home + "\\Downloads\\" + "*.xlsx");
+        }
+    }, 240000);
+
+    const filePath = home + "\\Downloads\\" + fileName;
+
+    return filePath;
+}
+
 export function deleteExistingExcelFiles(): void {
     const filesArray = glob.sync(home + "\\Downloads\\" + "*.xlsx");
     filesArray.forEach((file) => {

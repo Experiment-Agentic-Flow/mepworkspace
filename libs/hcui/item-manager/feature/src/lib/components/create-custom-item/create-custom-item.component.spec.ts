@@ -437,5 +437,23 @@ describe('CreateCustomItemComponent', () => {
       expect(component.customItemForm.controls['sizeThree'].disabled).toBeFalsy();
     });
     
+    it('clearForm() should call itemManagerFacade to update form state with default (cleared) form values', () => {
+      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+      component.customItemForm.controls['pricePer'].setValue('8');
+      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+        nativeElement: {
+          focus: function (){
+          }
+        }
+      };
+      component.selectedItemListId = 'testItemListId';
+
+      const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
+  
+      component.clearForm();
+  
+      expect(updateSpy).toHaveBeenCalledWith(jasmine.objectContaining({ pricePer: '1', quantityIs: QuantityIs.CountBased, labor: null }), 'testItemListId');
+    });
+
   });
 });
