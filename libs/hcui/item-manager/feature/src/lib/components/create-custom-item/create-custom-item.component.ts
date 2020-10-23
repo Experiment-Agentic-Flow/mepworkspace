@@ -80,6 +80,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         quantityIs: this.createCustomItemViewModel.quantityIs
     });
     this.txtItemDescription.nativeElement.focus();
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
 
   onOpen() {

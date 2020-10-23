@@ -407,7 +407,8 @@ describe('CreateCustomItemComponent', () => {
       expect(component.customItemForm.controls['pricePer'].value).toBe('1');
     });
 
-    it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+    it('clearForm() should call itemManagerFacade to update form state with default (cleared) form values', () => {
+      
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
@@ -415,15 +416,17 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.controls['pricePer'].setValue('8');
       component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
         nativeElement: {
-          focus: function () {
+          focus: function (){
           }
         }
       };
+      component.selectedItemListId = 'testItemListId';
 
+      const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
+  
       component.clearForm();
-      fixture.detectChanges();
-      expect(component.customItemForm.controls['quantityIs'].value).toBe(QuantityIs.CountBased);
-      expect(component.customItemForm.controls['pricePer'].value).toBe('1');
+  
+      expect(updateSpy).toHaveBeenCalledWith(jasmine.objectContaining({ pricePer: '1', quantityIs: QuantityIs.CountBased, labor: null }), 'testItemListId');
     });
 
   });
