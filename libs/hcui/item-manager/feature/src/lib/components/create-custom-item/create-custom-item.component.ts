@@ -217,9 +217,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   setSizeFieldsDisabled() {
-    let sizeOneControl = this.customItemForm.controls['sizeOne'];
-    let sizeTwoControl = this.customItemForm.controls['sizeTwo'];
-    let sizeThreeControl = this.customItemForm.controls['sizeThree'];
+    const sizeOneControl = this.customItemForm.controls['sizeOne'];
+    const sizeTwoControl = this.customItemForm.controls['sizeTwo'];
+    const sizeThreeControl = this.customItemForm.controls['sizeThree'];
 
     if(!sizeOneControl?.value) {
       sizeTwoControl?.disable();
