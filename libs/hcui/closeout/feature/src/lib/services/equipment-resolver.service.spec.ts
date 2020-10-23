@@ -5,10 +5,10 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { BehaviorSubject, Subject } from 'rxjs';
- 
+
 describe('EquipmentResolverService', () => {
   let actions$: Subject<any>;
-  
+
   beforeEach(() => {
     actions$ = new Subject();
     const closeoutFacade: CloseoutFacade = <any>{
@@ -33,14 +33,14 @@ describe('EquipmentResolverService', () => {
   });
 
   it('should be created', () => {
-    const service: EquipmentResolverService = TestBed.get(EquipmentResolverService);
+    const service: EquipmentResolverService = TestBed.inject(EquipmentResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadEquipment()', () => {
     // Arrange
-    const service = TestBed.get(EquipmentResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(EquipmentResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const loadSpy = spyOn(closeoutFacadeStub, 'loadEquipment');
 
     // Act
@@ -52,8 +52,8 @@ describe('EquipmentResolverService', () => {
 
   it('should provide true on action EquipmentLoaded', () => {
     // Arrange
-    const service = TestBed.get(EquipmentResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(EquipmentResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -69,7 +69,7 @@ describe('EquipmentResolverService', () => {
 
   it('should provide error on action EquipmentLoadError', () => {
     // Arrange
-    const service = TestBed.get(EquipmentResolverService);
+    const service = TestBed.inject(EquipmentResolverService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },

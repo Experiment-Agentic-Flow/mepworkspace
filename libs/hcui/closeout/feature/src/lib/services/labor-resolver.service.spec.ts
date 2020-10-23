@@ -33,14 +33,14 @@ describe('LaborResolverService', () => {
   });
 
   it('should be created', () => {
-    const service: LaborResolverService = TestBed.get(LaborResolverService);
+    const service: LaborResolverService = TestBed.inject(LaborResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadTotalLabor()', () => {
     // Arrange
-    const service = TestBed.get(LaborResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(LaborResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const loadSpy = spyOn(closeoutFacadeStub, 'loadTotalLabor');
 
     // Act
@@ -52,8 +52,8 @@ describe('LaborResolverService', () => {
 
   it('should provide true on action TotalLaborLoaded', () => {
     // Arrange
-    const service = TestBed.get(LaborResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(LaborResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -69,7 +69,7 @@ describe('LaborResolverService', () => {
 
   it('should provide error on action LaborLoadError', () => {
     // Arrange
-    const service = TestBed.get(LaborResolverService);
+    const service = TestBed.inject(LaborResolverService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },

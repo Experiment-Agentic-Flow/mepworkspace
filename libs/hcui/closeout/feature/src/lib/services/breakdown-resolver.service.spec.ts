@@ -5,12 +5,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { BehaviorSubject, Subject } from 'rxjs';
- 
+
 describe('BreakdownResolverService', () => {
   let actions$: Subject<any>;
 
-  beforeEach(() =>  { 
-    actions$ = new Subject();    
+  beforeEach(() =>  {
+    actions$ = new Subject();
     const closeoutFacade: CloseoutFacade = <any>{
       loadBreakdown() { },
       loadedBreakdown$: new BehaviorSubject(false)
@@ -33,14 +33,14 @@ describe('BreakdownResolverService', () => {
   });
 
   it('should be created', () => {
-    const service: BreakdownResolverService = TestBed.get(BreakdownResolverService);
+    const service: BreakdownResolverService = TestBed.inject(BreakdownResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadBreakdown()', () => {
     // Arrange
-    const service = TestBed.get(BreakdownResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(BreakdownResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const loadSpy = spyOn(closeoutFacadeStub, 'loadBreakdown');
 
     // Act
@@ -52,8 +52,8 @@ describe('BreakdownResolverService', () => {
 
   it('should provide true on action BreakdownLoaded', () => {
     // Arrange
-    const service = TestBed.get(BreakdownResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(BreakdownResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -69,7 +69,7 @@ describe('BreakdownResolverService', () => {
 
   it('should provide error on action BreakdownLoadError', () => {
     // Arrange
-    const service = TestBed.get(BreakdownResolverService);
+    const service = TestBed.inject(BreakdownResolverService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },
