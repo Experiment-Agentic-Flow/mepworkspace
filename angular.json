@@ -3458,7 +3458,11 @@
           "options": {
             "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
