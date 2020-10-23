@@ -104,7 +104,7 @@ describe('SubaddgroupComponent', () => {
       // Arrange
       component.contractPayloadModel = dummyContractPayload;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       const saveSpy = spyOn(closeoutFacadeStub, 'saveSub');
 
       // Act
@@ -120,7 +120,7 @@ describe('SubaddgroupComponent', () => {
       const dummyContractPayloadWithId = { ...dummyContractPayload, id: 'abc123' }
       component.contractPayloadModel = dummyContractPayloadWithId;
       component.subContractorGroupSingle = dummySubContractorGroupSingle;
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
       const updateSpy = spyOn(closeoutFacadeStub, 'updateSub');
 
       // Act
@@ -134,7 +134,7 @@ describe('SubaddgroupComponent', () => {
   })
 
   it('should translate Add Group title when SubAddGroup component is created', () => {
-    const translocoService = TestBed.get(TranslocoService);
+    const translocoService = TestBed.inject(TranslocoService);
     const spy = spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(SubaddgroupComponent);

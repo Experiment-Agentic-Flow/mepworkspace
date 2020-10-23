@@ -33,14 +33,14 @@ describe('SubResolverService', () => {
   });
 
   it('should be created', () => {
-    const service: SubResolverService = TestBed.get(SubResolverService);
+    const service: SubResolverService = TestBed.inject(SubResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadSub()', () => {
     // Arrange
-    const service = TestBed.get(SubResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(SubResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const loadSpy = spyOn(closeoutFacadeStub, 'loadSub');
 
     // Act
@@ -52,8 +52,8 @@ describe('SubResolverService', () => {
 
   it('should provide true on action SubLoaded', () => {
     // Arrange
-    const service = TestBed.get(SubResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(SubResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -69,7 +69,7 @@ describe('SubResolverService', () => {
 
   it('should provide error on action SubLoadError', () => {
     // Arrange
-    const service = TestBed.get(SubResolverService);
+    const service = TestBed.inject(SubResolverService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },

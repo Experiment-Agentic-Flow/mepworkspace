@@ -55,7 +55,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -72,7 +72,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -88,7 +88,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -118,7 +118,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should provide the grid service with the data to populate the grid', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -133,7 +133,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
     gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
 
@@ -154,7 +154,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should emit a new payload that contains all items including the modified item when an item has been updated', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -174,7 +174,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -194,7 +194,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should update existing item totals when new data is received so that server side calculations are reflected', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', adjustedTotal: 0, initialTotal: 0 }
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
       updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
@@ -215,7 +215,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should NOT update item totals when setting the payload for the first time', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -269,7 +269,7 @@ describe('EquipmenttabComponent', () => {
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {
-      const closeoutStateService: CloseoutStateService = TestBed.get(CloseoutStateService);
+      const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false });
 
       const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -306,7 +306,7 @@ describe('EquipmenttabComponent', () => {
   });
 
   it('should call gridService.addRow on addEquipment call', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
     const fixture = TestBed.createComponent(EquipmenttabComponent);
     const subject = fixture.componentInstance;

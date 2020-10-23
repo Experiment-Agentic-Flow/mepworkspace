@@ -18,18 +18,18 @@ describe('CloseoutService', () => {
       ]
     })
 
-    httpTestingController = TestBed.get(HttpTestingController);
-    closeoutService = TestBed.get(CloseoutService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+    closeoutService = TestBed.inject(CloseoutService);
   });
 
   it('should be created', () => {
-    const service: CloseoutService = TestBed.get(CloseoutService);
+    const service: CloseoutService = TestBed.inject(CloseoutService);
     expect(service).toBeTruthy();
   });
 
   describe('initCloseData()', () => {
     it('should initialize closeout data', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.initCloseData('est1').subscribe();
@@ -41,7 +41,7 @@ describe('CloseoutService', () => {
 
   describe('duplicateCloseoutData()', () => {
     it('should duplicate closeout data', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.duplicateCloseoutData('orig', 'new').subscribe();
@@ -54,7 +54,7 @@ describe('CloseoutService', () => {
   // LABOUR
   describe('getLabor()', () => {
     it('should get labor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getLabor('est1').subscribe();
@@ -66,7 +66,7 @@ describe('CloseoutService', () => {
 
   describe('getTotalLabor()', () => {
     it('should get total labor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getTotalLabor('est1').subscribe();
@@ -76,7 +76,7 @@ describe('CloseoutService', () => {
     });
 
     it('should error on total labor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getTotalLabor('est1').subscribe((success) => { }, (error) => { });
@@ -88,7 +88,7 @@ describe('CloseoutService', () => {
 
   describe('saveLabor()', () => {
     it('should save labor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveLabor({}).subscribe();
@@ -101,7 +101,7 @@ describe('CloseoutService', () => {
   // EQUIPMENT
   describe('getEquipment()', () => {
     it('should get equipment', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getEquipment('est1').subscribe();
@@ -113,7 +113,7 @@ describe('CloseoutService', () => {
 
   describe('saveEquipment()', () => {
     it('should save equipment', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveEquipment({}).subscribe();
@@ -126,7 +126,7 @@ describe('CloseoutService', () => {
   // GENERAL EXPENSES
   describe('getGeneralExpense()', () => {
     it('should get general expense', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getGeneralExpense('est1').subscribe();
@@ -138,7 +138,7 @@ describe('CloseoutService', () => {
 
   describe('saveGeneralExpense()', () => {
     it('should save general expense', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveGeneralExpense({}).subscribe();
@@ -151,7 +151,7 @@ describe('CloseoutService', () => {
   // SUBCONTRACTORS
   describe('getSub()', () => {
     it('should get subcontractor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getSub('est1').subscribe();
@@ -163,7 +163,7 @@ describe('CloseoutService', () => {
 
   describe('saveSub()', () => {
     it('should save subcontractor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveSub({}).subscribe();
@@ -176,7 +176,7 @@ describe('CloseoutService', () => {
   // FINAL PRICING
   describe('getFinalPricing()', () => {
     it('should get final pricing', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getFinalPricing('est1').subscribe();
@@ -188,7 +188,7 @@ describe('CloseoutService', () => {
 
   describe('saveFinalPricing()', () => {
     it('should save final pricing', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveFinalPricing({}).subscribe();
@@ -200,7 +200,7 @@ describe('CloseoutService', () => {
 
   describe('adjustRentalEquipment()', () => {
     it('should adjust rental equipment', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.adjustRentalEquipment({}).subscribe();
@@ -212,7 +212,7 @@ describe('CloseoutService', () => {
 
   describe('adjustGeneralExpense()', () => {
     it('should adjust general expense', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.adjustGeneralExpense({}).subscribe();
@@ -224,7 +224,7 @@ describe('CloseoutService', () => {
 
   describe('adjustSubContractor()', () => {
     it('should adjust subcontractor', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.adjustSubContractor({}).subscribe();
@@ -236,7 +236,7 @@ describe('CloseoutService', () => {
 
   describe('updateMaterialPricing()', () => {
     it('should update material pricing', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.updateMaterialPricing({}).subscribe();
@@ -248,7 +248,7 @@ describe('CloseoutService', () => {
 
   describe('updateLaborPricing()', () => {
     it('should update labor pricing', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.updateLaborPricing({}).subscribe();
@@ -260,7 +260,7 @@ describe('CloseoutService', () => {
 
   describe('updateFinalPricingTotals()', () => {
     it('should update totals', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.updateFinalPricingTotals({}).subscribe();
@@ -273,7 +273,7 @@ describe('CloseoutService', () => {
   // BREAKDOWN
   describe('getBreakdown()', () => {
     it('should get breakdown', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.getBreakdown('est1').subscribe();
@@ -285,7 +285,7 @@ describe('CloseoutService', () => {
 
   describe('saveBreakdown()', () => {
     it('should save breakdown', () => {
-      const configStub: CloseoutConfig = TestBed.get(CloseoutConfig);
+      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
       configStub.closeoutURI = "http://service/closeouts";
 
       closeoutService.saveBreakdown({}).subscribe();
