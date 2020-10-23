@@ -38,7 +38,7 @@ describe('FeatureFlagGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('should activate', () => {
+  it('should activate if featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
@@ -56,7 +56,7 @@ describe('FeatureFlagGuard', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should not activate', () => {
+  it('should not activate if featureFlag is false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {

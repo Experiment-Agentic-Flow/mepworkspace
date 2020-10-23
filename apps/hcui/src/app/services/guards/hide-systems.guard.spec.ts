@@ -38,7 +38,7 @@ describe('HideSystemsGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('should activate for TruEst_Hide_Systems feature flag set on false', () => {
+  it('should activate if checkHideSystems() returns false', () => {
     const hideSystemsService = TestBed.inject(HideSystemsService);
     spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(false));
 
@@ -48,7 +48,7 @@ describe('HideSystemsGuard', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should not activate for TruEst_Hide_Systems feature flag set on true', () => {
+  it('should not activate if checkHideSystems() returns true', () => {
     const hideSystemsService = TestBed.inject(HideSystemsService);
     spyOn(hideSystemsService, 'checkHideSystems').and.returnValue(of(true));
 
