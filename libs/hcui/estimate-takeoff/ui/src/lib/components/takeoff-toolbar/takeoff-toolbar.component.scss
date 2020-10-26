@@ -1,11 +1,14 @@
 @import '../../../../../../../../apps/hcui/src/styles/colors';
 .takeoff-toolbar-container {
-  height: 40px;
-  margin-bottom: 10px;
+  height: 48px;
+  background: $col_gray_half;
+  border: 1px solid $col_gray_2;
 
   .dx-toolbar {
     background: $col_gray_half;
-    border: 1px solid $col_gray_2;
+    ::ng-deep.dx-toolbar-items-container {
+      height: 46px;
+    }
   }
 
   i.ticons {
@@ -65,6 +68,8 @@
     width: auto;
     color: $col_blue;
     margin-right: 5px;
+    border-radius: 2px;
+    padding: 4px 8px 4px 8px;
   }
 
   .btn-light:not(:disabled):not(.disabled):active {
@@ -81,15 +86,27 @@
     background-color: $col_blue_pale !important;
     color: $col_blue !important;
     border-color: none;
+    border-bottom: 0;
     .svg-icon-toolbar ::ng-deep svg {
       path {
         fill: $col_blue !important;
+      }
+    }
+    .btn.focus {
+      box-shadow: none;
+    }
+    .btn {
+      &:focus {
+        box-shadow: none;
       }
     }
   }
 
   .btn-light.favorites {
     margin-left: 5px;
+  }
+  .btn-light.focus {
+    box-shadow: none;
   }
 
   .btn-light {
@@ -106,6 +123,9 @@
       background-color: $col_gray_1;
       color: $col_gray_dark_3;
     }
+    &:focus {
+      box-shadow: none;
+    }
     .svg-icon-toolbar:hover ::ng-deep svg {
       path {
         fill: $col_gray_dark_3;
@@ -113,9 +133,12 @@
     }
   }
   .btn-light.audit-trail {
-    &:hover {
+    &:hover:not(.active) {
       background-color: $col_gray_1 !important;
       color: $col_blue_dark !important;
     }
+  }
+  .rounded-toolbar-btn {
+    border-radius: 4px;
   }
 }

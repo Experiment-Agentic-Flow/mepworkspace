@@ -26,6 +26,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -154,7 +155,7 @@ describe('ItemManagerListComponent', () => {
 
       it('isMaterialVisible should be true', () => {
         const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "US"});
+        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "US"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -166,7 +167,7 @@ describe('ItemManagerListComponent', () => {
 
       it('isMaterialVisible should be false', () => {
         const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "CH"});
+        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "CH"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
