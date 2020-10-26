@@ -11,7 +11,7 @@ const routes: Routes = [
     resolve: { TermsOfServiceResolverService }
   },
   {
-    path: 'terms',
+    path: 'download',
     component: TermsRendererComponent,
     resolve: { TermsOfServiceResolverService }
   }
