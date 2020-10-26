@@ -1,6 +1,6 @@
 import { estimatesQuery } from './estimates.selectors';
 import { Currency } from '@hcworkspace/utils-common';
-import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem, Estimate, draft, LaborUnits } from '../models';
 
 describe('Estimates Selectors', () => {
@@ -32,7 +32,7 @@ describe('Estimates Selectors', () => {
           currency: Currency.USD,
           mcaaLaborChosen: false,
           region: 'US',
-          industry: 'Mechanical',
+          industry: DiscriminatorIndustry.Mechanical,
           status: draft,
           isFinalPricingLoaded: isPricingLoaded,
           contentLanguage: 'en'

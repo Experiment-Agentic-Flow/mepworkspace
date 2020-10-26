@@ -21,7 +21,7 @@ import { estimatesQuery } from './estimates.selectors';
 import { of, EMPTY } from 'rxjs';
 import { Estimate, draft, LaborUnits, DuplicateEstimateViewModel } from '../models';
 import { Currency } from '@hcworkspace/utils-common';
-import { Region, Industry } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 
@@ -344,7 +344,7 @@ describe('EstimatesFacade', () => {
     });
 
     it('selectedEstimateIndustry$ should return the industry of the selected Estimate', () => {
-      const industry: Industry = 'Electrical';
+      const industry = DiscriminatorIndustry.Electrical;
       spyOn(store, 'select').and.callFake(selector => {
         if (selector === estimatesQuery.getIndustry) {
           return of(industry);

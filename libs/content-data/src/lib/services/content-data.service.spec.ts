@@ -301,7 +301,7 @@ describe('ContentDataService', () => {
 
       stateService.isEUContent$ = of(false);
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
-      estimatesFacade.selectedEstimates$ = of({ industry: 'Mechanical' });
+      estimatesFacade.selectedEstimates$ = of({ industry: 'Mechanical '});
 
       const emits = [];
       service.getItemDetails('1234').subscribe(item => {
