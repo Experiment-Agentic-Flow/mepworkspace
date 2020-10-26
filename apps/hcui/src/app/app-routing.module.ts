@@ -161,8 +161,7 @@ const appRoutes: Routes = [
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],
-        data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
+        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],      
     }
 ];
 
