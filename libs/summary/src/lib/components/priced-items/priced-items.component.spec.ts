@@ -450,7 +450,7 @@ describe('Priced items component', () => {
       expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
     })
 
-    fit('should hide the price unit column when export has started',()=> {
+    it('should hide the price unit column when export has started',()=> {
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
       const eventData = {
         component: {
