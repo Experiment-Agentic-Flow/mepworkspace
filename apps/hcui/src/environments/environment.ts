@@ -84,7 +84,7 @@ export const environment : IEnvironment = {
     },
     get itemManagerPartURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/part";
-      //return "http://localhost:5025/inventories/customitem";
+      //return "http://localhost:5025/inventories/part";
     },
     get licenseURI() {
       return "https://dev-services.trimbleplatform.ninja/licenses";
