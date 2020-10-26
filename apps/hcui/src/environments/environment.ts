@@ -38,7 +38,7 @@ export const environment : IEnvironment = {
     get closeoutURI() {
       return "https://dev-services.trimbleplatform.ninja/closeouts";
       //return "http://localhost:49792/closeouts";
-    },    
+    },
     get companySettingsURI() {
       return "https://dev-services.trimbleplatform.ninja/companysettings";
       //return "http://localhost:49793/companysettings";
@@ -48,8 +48,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/estimates/consumer";
     },
     get contactsURI() {
-      return "https://dev-services.trimbleplatform.ninja/contacts/contacts";
-      //return "http://localhost:49791/contacts";
+      return "https://dev-services.trimbleplatform.ninja/contacts/contact";
+      //return "http://localhost:49791/contacts/contact";
     },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
@@ -76,27 +76,27 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
     },
     get ipServiceURI() {
-      return "https://api.ipify.org?format=json"; 
-    },    
+      return "https://api.ipify.org?format=json";
+    },
     get itemManagerURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";
     },
-    get licenseURI() { 
+    get licenseURI() {
       return "https://dev-services.trimbleplatform.ninja/licenses";
       //return "http://localhost:5000/licenses";
     },
     get licenseURIv2() {
       return "https://dev-services.trimbleplatform.ninja/licenses/v2";
       //return "http://localhost:5000/licenses/v2";
-    },   
+    },
     get loggerURI() {
       return "";
     },
     get logoutUrl() {
       return "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
     },
-    get luckinsURI() {      
+    get luckinsURI() {
       return "https://dev-services.trimbleplatform.ninja/luckinsservice";
       //return "http://localhost:59792/luckinsservice";
     },
@@ -107,37 +107,37 @@ export const environment : IEnvironment = {
     get mcaaWebLemURI() {
       return "https://dev-services.trimbleplatform.ninja/mcaaweblems";
     },
-    get picklistURI() { 
+    get picklistURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
       //return  "http://localhost:49791/estimates/picklist";
     },
     get pricingUpdateURI() {
       return "https://dev-services.trimbleplatform.ninja/priceupdates";
       //return "http://localhost:49769/priceupdates";
-    },   
-    get scheduleItemsURI() { 
+    },
+    get scheduleItemsURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
       //return "http://localhost:49791/estimates/scheduleitem";
     },
     get socketsURI() {
       return "wss://dev-services.trimbleplatform.ninja/sockets/ws";
     },
-    get summaryV2_URI() { 
+    get summaryV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
       //return "http://localhost:49792/takeoffs/v2/summary";
-    },    
+    },
     get systemURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/system";
       //return "http://localhost:49791/estimates/system";
-    },    
-    get takeoffV2_URI() { 
+    },
+    get takeoffV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
       //return  "http://localhost:49792/takeoffs/v2";
     },
     get termsURI() {
       return "https://dev-services.trimbleplatform.ninja/termsofservices";
       //return "http://localhost:50010/termsofservices";
-    },  
+    },
     get toolsURI() {
       return "";
     },
@@ -146,5 +146,5 @@ export const environment : IEnvironment = {
     },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
-    },        
+    },
 };
