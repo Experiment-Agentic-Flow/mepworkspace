@@ -34,7 +34,7 @@ export const contactsFeatureRoutes: Route[] = [
     path:'sites',
     component: SitesDummyComponent,  
     canActivate: [FeatureFlagGuard],
-    data: {featureFlag: 'TruEst_Sites'}
+    data: {featureFlag: 'TruEst_Sites', redirectTo: 'estimates'}
   }
 ];
 
