@@ -3,6 +3,8 @@ import { SearchFilterCategory } from '../models/search-filter-category';
 
 export const updateSearchTerm = createAction('[Content Search] SEARCH_TERM_UPDATE', (payload: string) => ({ payload }));
 
+export const updatePageSize = createAction('[Content Search] PAGE_SIZE_UPDATE', (payload: number) => ({ payload }));
+
 export const loadSearchResultsSuccess = createAction(
   '[Content Search] SEARCH_RESULTS_LOAD_SUCCESS',
   (payload: any[]) => ({ payload })
@@ -75,6 +77,7 @@ const contentSearchActions = union({
   loadSearchResultsSuccess,
   loadSearchResultsFailed,
 
+  updatePageSize,
   loadPagedSearchResults,
   loadPagedSearchResultsSuccess,
   loadPagedSearchResultsFailed,

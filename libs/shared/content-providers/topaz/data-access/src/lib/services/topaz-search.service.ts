@@ -186,4 +186,8 @@ export class TopazSearchService {
     }
   }
 
+  fetchProductLines() {
+    this.productLines$.pipe(take(1)).subscribe();
+  }
+
 }

@@ -267,11 +267,16 @@ describe('TakeoffTicksheetComponent', () => {
         actions: {
           addSearchItem: {},
           createNewItem: {}
+        },
+        searchResultComponent: {
+          pageSize: 60
         }
       }
     };
 
-    const createCustomItemServiceStub = {};
+    const createCustomItemServiceStub = {
+      createNewCustomItem: () => {}
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -2278,63 +2283,32 @@ describe('TakeoffTicksheetComponent', () => {
     expect(deleteSpy).toHaveBeenCalled();
   });
 
-  describe('getPricePerValue()', () => {
-    it('should return a value if CH||UK and Mechanical||Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {shortDescription: "other"} as TakeoffPartView;
+  describe('getPricePerValue', () => {
+    const cases = [
+      { region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical, priceUnit: '1', expected: '1' },
+      { region: Discriminator.UK, industry: DiscriminatorIndustry.Mechanical, priceUnit: '2', expected: '2' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, priceUnit: '3', expected: '3' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical, priceUnit: '4', expected: '4' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '5', fittingType: 'count', expected: 'E' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '6', fittingType: 'count', expected: 'E' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '7', fittingType: 'length', expected: 'Ft' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '8', fittingType: 'length', expected: 'Ft' },
+    ];
+    cases.forEach(testData => {
+      it(`should return the expected item price unit value for the region ${testData.region}, industry ${testData.industry} and fitting type`, () => {
+        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacade.companySettings$ = of(<any>{ region: testData.region, industry: testData.industry });
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
+        // Act
+        const mockFittingData = { pricePerUnit: testData.priceUnit, type: testData.fittingType } as TakeoffPartView;
+        const result = component.getPricePerValue(mockFittingData);
 
-      expect(result).toEqual("other");
-    });
-
-    it('should return a value if CA||US and Mechanical and type is count', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {type:"count"} as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("E");
-    });
-
-    it('should return a value if CA||US and Mechanical and type is length', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {type:"length"} as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("Ft");
-    });
-
-    it('should return a value if CA||US and Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {
-        pricePerUnit: "42"
-      } as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("42");
+        // Assert
+        expect(result).toEqual(testData.expected);
+      });
     });
   });
 
@@ -2555,31 +2529,24 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result.shortDescription).toEqual('match');
   });
 
-  it('onCreateJobItem() should create and set status', () => {
+  it('onCreateJobItem() should create the specified item and hide the create new dialog by setting job item status to false', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const item: CreateJobItemModel = {
-      estimateId: '',
-      picklistId: '',
-      itemName: '',
-      size: '',
-      shortDescription: '',
-      catalogueNumber: ''
-    };
-    const contentServiceStub = TestBed.get(ContentDataService);
-    const pickListFacadeStub = TestBed.get(PicklistsFacade);
+    const item = <any>{ estimateId: 'estimate-id' };
+    const contentServiceStub = TestBed.inject(ContentDataService);
+    const itemService = TestBed.inject(CreateCustomItemService);
     const setJobSpy = spyOn(contentServiceStub, 'setJobItemStatus');
-    const createSpy = spyOn(pickListFacadeStub, 'createNewJobItem');
+    const createSpy = spyOn(itemService, 'createNewCustomItem');
 
     // Act
-    const result = component.onCreateJobItem(item);
+    component.onCreateJobItem(item);
     fixture.detectChanges();
 
     // Assert
-    expect(setJobSpy).toHaveBeenCalled();
-    expect(createSpy).toHaveBeenCalled();
+    expect(setJobSpy).toHaveBeenCalledWith(false);
+    expect(createSpy).toHaveBeenCalledWith({ estimateId: 'estimate-id'});
   });
 
   it('onCancelJobItem() should set job item status', () => {
