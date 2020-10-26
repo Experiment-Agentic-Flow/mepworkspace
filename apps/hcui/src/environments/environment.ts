@@ -86,8 +86,9 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/inventories/part";
       //return "http://localhost:5025/inventories/customitem";
     },
-    get licenseURI() { 
-      return "https://api.ipify.org?format=json";
+    get licenseURI() {
+      return "https://dev-services.trimbleplatform.ninja/licenses";
+      //return "http://localhost:5000/licenses";
     },
     get licenseURIv2() {
       return "https://dev-services.trimbleplatform.ninja/licenses/v2";
