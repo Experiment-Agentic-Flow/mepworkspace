@@ -412,7 +412,7 @@ describe('Priced items component', () => {
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
     })
 
     it('should hide the labor factor column when the export is starting', () => {
@@ -429,7 +429,7 @@ describe('Priced items component', () => {
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
     })
 
     it('should hide the unit column when export has finished', () => {
@@ -447,7 +447,7 @@ describe('Priced items component', () => {
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
     })
 
     it('should hide the price unit column when export has started',()=> {
@@ -462,7 +462,7 @@ describe('Priced items component', () => {
 
       subject.onExported(eventData);
       
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
 
     })
 
