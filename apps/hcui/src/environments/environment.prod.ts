@@ -19,7 +19,7 @@ export const environment: IEnvironment = {
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
       <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
-    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },    
+    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     ampURI: "https://ecom-prd.trimblepaas.com/account",
     applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
-    contactsURI: "https://services.trimbleplatform.com/contacts/contacts",
+    contactsURI: "https://services.trimbleplatform.com/contacts/contact",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
@@ -56,6 +56,6 @@ export const environment: IEnvironment = {
     termsURI: "https://services.trimbleplatform.com/termsofservices",
     toolsURI: "",
     topazURI: "https://prod.mepwarehouse.trimble.com/v2.0",
-    trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",    
+    trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
 };
 

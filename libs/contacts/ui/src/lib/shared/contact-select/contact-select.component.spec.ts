@@ -46,13 +46,18 @@ describe('ContactSelectComponent', () => {
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
         'Mike Ralph (Trimble)'
       ],
-      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph']
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com']
     )
-    .it('should retrieve formatted name of a contact with company', (contact, formattedName) => {
-      const result = component.getContactFormattedName(contact);
+    .it(
+      'getContactFormattedName should retrieve formatted name of a contact',
+      (contact: Contact, formattedName: string) => {
+        const result = component.getContactFormattedName(contact);
 
-      expect(result).toEqual(formattedName);
-    });
+        expect(result).toEqual(formattedName);
+      }
+    );
 
   using
     .cases(
@@ -92,14 +97,17 @@ describe('ContactSelectComponent', () => {
         0
       ]
     )
-    .it('should compare two contacts by first name,last name and company', (one, two, expectedValue) => {
-      const result = component.compareContacts(one, two);
+    .it(
+      'compareContacts should compare two contacts by first name,last name and company',
+      (one, two, expectedValue) => {
+        const result = component.compareContacts(one, two);
 
-      expect(result).toEqual(expectedValue);
-    });
+        expect(result).toEqual(expectedValue);
+      }
+    );
 
-  it('should navigate to create new contact page', () => {
-    const router = TestBed.get(Router);
+  it('redirectToCreateNewContactPage should navigate to create new contact page', () => {
+    const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
 
     component.redirectToCreateNewContactPage();
@@ -120,13 +128,13 @@ describe('ContactSelectComponent', () => {
         false
       ]
     )
-    .it('should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
+    .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
       const result = component.searchContactFn(searchTerm, contact);
 
       expect(result).toEqual(isMatched);
     });
 
-  it('should emit selected contacts', () => {
+  it('onSelectionChanged should emit selected contacts', () => {
     const contacts = [
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
@@ -145,16 +153,34 @@ describe('ContactSelectComponent', () => {
         'Mike Ralph (Trimble)'
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
-      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Ralph (Trimble)'],
+      [
+        { id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+        'Ralph (Trimble)'
+      ],
       [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Ralph'],
-      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Mike (Trimble)'],
+      [
+        { id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+        'Mike (Trimble)'
+      ],
       [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
     )
-    .it('should retrieve correct name and company value for tooltip', (contact, formattedName) => {
-      const result = component.getContactNameCompanyValue(contact);
+    .it('getContactChipTooltipValue should retrieve correct tooltip value for tooltip', (contact, formattedName) => {
+      const result = component.getContactChipTooltipValue(contact);
 
       expect(result).toEqual(formattedName);
     });
+
+  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
+    const expectedContact: Contact = {
+      id: 'mike.ralph@trimble.com',
+      email: 'mike.ralph@trimble.com',
+      firstName: '',
+      lastName: '',
+      company: ''
+    };
+    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
+    expect(emailOnlyContact).toEqual(expectedContact);
+  });
 });
