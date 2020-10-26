@@ -7,7 +7,6 @@
 
   .dx-toolbar {
     background: $col_gray_half;
-    border: 1px solid $col_gray_2;
     ::ng-deep.dx-toolbar-items-container {
       height: 46px;
     }
@@ -26,11 +25,6 @@
 
   .dx-toolbar-after {
     right: none !important;
-  }
-
-  .takeoff-dx-toolbar {
-    margin-bottom: 4px;
-    margin-top: 4px;
   }
 
   .audit-trial-icon-text {
