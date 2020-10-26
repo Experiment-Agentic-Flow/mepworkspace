@@ -2,7 +2,9 @@ import { browser } from 'protractor/built';
 import * as DrawingBreakdownResources from '../../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources';
 import * as GlobalFactorResources from '../../../../../common/resources/estimates/closeout/labor/breakdown-factoring/global-factor/global-factor.resources';
 import * as SystemBreakdownResources from '../../../../../common/resources/estimates/closeout/labor/breakdown-factoring/system-breakdown/system-breakdown.resources';
+import * as DirectLaborResources from '../../../../../common/resources/estimates/closeout/labor/direct-labor/direct-labor.resources.json';
 import * as ItemsResources from '../../../../../common/resources/estimates/estimate-setup/items/item-lists.resources.json';
+import * as BranchWiringResources from '../../../../../common/resources/estimates/estimate-setup/systems/branch-wiring.resources.json';
 import * as PagesResources from '../../../../../common/resources/pages/pages.resources.json';
 import { BreakdownFactoringPage } from '../../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
 import { DirectLaborPage } from '../../../../../page-models/estimates/closeout/labor/direct-labor.page';
@@ -11,8 +13,7 @@ import { SystemsPage } from '../../../../../page-models/estimates/estimate-setup
 import { TicksheetPage } from '../../../../../page-models/estimates/takeoff/ticksheet.page';
 import { NavigationHelper } from '../../../common/navigation.helper';
 import { SystemsHelper } from '../../estimate-setup/systems/systems.helper';
-import * as DirectLaborResources from '../../../../../common/resources/estimates/closeout/labor/direct-labor/direct-labor.resources.json';
-
+import { EstimatesHelper } from '../../estimates.helper';
 
 export class BreakdownFactoringHelper {
   constructor() {
@@ -160,6 +161,46 @@ export class BreakdownFactoringHelper {
     await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(
       SystemBreakdownResources.UpdatedSystemFactor
     );
+    await browser.sleep(5000);
+  }
+
+  public async DrawingBreakdownForTopaz(estimate) {
+    await await new EstimatesHelper().CreateFirstEstimate(estimate);
+    await browser.sleep(1000);
+    await new SystemsPage().ClickNextBeginTakeoffButton();
+    await this.TicksheetPage.ClickStartTakeoffButton();
+    await this.TicksheetPage.ClickSearchAndCreateItemLink();
+    await browser.sleep(2000);
+    await this.TicksheetPage.EnterValueInTypeHereToSearchTextbox(BranchWiringResources.Part2IH7S21);
+    await this.TicksheetPage.ClickSearchButton();
+    await browser.sleep(3000);
+    await this.TicksheetPage.ClickFirstItemReturnedFromSearch();
+    await browser.sleep(3000);
+    await this.TicksheetPage.ClickTakeoffItemButton();
+    await browser.sleep(3000);
+    await this.TicksheetPage.EnterValueInQuantity(ItemsResources.TakeoffQuantity);
+    await browser.sleep(3000);
+    await this.TicksheetPage.ClickDoneButton();
+    await browser.sleep(1000);
+    await this.TicksheetPage.ClickNextSummaryButton();
+    await browser.sleep(1000);
+    await this.TicksheetPage.ClickNextCloseoutButton();
+    await browser.sleep(1000);
+    await new LaborPage().ClickBreakdownFactoringStartButton();
+    await browser.sleep(1000);
+    await this.BreakdownFactoringPage.ClickAddABreakdownButton();
+    await browser.sleep(5000);
+    await this.BreakdownFactoringPage.SelectDrawingFromBreakdownDropdown();
+    await browser.sleep(5000);
+  }
+
+  public async UpdateGlobalFactorValue(value) {
+    await this.BreakdownFactoringPage.UpdateValueInGlobalFactorTextbox(value);
+    await browser.sleep(5000);
+  }
+
+  public async UpdateDrawingOrSystemFactorValue(value) {
+    await this.BreakdownFactoringPage.UpdateValueInDrawingOrSystemFactorTextbox(value);
     await browser.sleep(5000);
   }
 
