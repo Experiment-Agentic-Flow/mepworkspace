@@ -178,4 +178,16 @@ describe('content search selectors', () => {
       expect(result).toEqual(true);
     });
   });
+
+  describe('getPageSize', () => {
+    it('should return the current page size', () => {
+      const storeState = {
+        contentSearch: {
+          pageSize: 10
+        }
+      };
+      const result = contentSearchQuery.getPageSize(storeState);
+      expect(result).toEqual(10);
+    });
+  });
 });

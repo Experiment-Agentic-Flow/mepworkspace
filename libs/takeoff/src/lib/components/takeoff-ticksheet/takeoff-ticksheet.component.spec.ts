@@ -267,6 +267,9 @@ describe('TakeoffTicksheetComponent', () => {
         actions: {
           addSearchItem: {},
           createNewItem: {}
+        },
+        searchResultComponent: {
+          pageSize: 60
         }
       }
     };
