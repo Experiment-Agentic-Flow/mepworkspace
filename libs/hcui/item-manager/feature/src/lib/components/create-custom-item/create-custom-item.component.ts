@@ -17,6 +17,7 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -42,6 +43,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   isSwissRegion = false;
   customItemForm: FormGroup;
   isFormSubmitted = false;
+  //showSizeError = false;
 
   onFormSubmit() {
     this.isFormSubmitted = true;
@@ -79,6 +81,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         pricePer: this.createCustomItemViewModel.pricePer,
         quantityIs: this.createCustomItemViewModel.quantityIs
     });
+    this.setSizeFieldsDisabled();
     this.txtItemDescription.nativeElement.focus();
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
   }
@@ -109,7 +112,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.getRawValue(), this.selectedItemListId); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
   }
 
   numericOnly(event: KeyboardEvent) {
@@ -200,18 +203,51 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       labor: [viewModel.labor, [Validators.min(0.00)]],
       quantityPerUnit: viewModel.quantityPerUnit || 0,
       sizeOne: viewModel.sizeOne,
-      sizeTwo: viewModel.sizeTwo,
-      sizeThree: viewModel.sizeThree,
-      sizes: [],
+      sizeTwo: {value: viewModel.sizeTwo, disabled: !viewModel.sizeOne},
+      sizeThree: {value: viewModel.sizeThree, disabled: (!viewModel.sizeTwo || !viewModel.sizeOne) },
       material: viewModel.material,
       itemType: viewModel.itemType,
       manufacturer: viewModel.manufacturer,
       quantityIs: viewModel.quantityIs
-    });
+    }, {validators: sizeValidator});
   }
 
   public get description() {
     return this.customItemForm.get('description') || null;
+  }
+
+  resetSizeOne() {
+    this.customItemForm.controls['sizeOne'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  resetSizeTwo() {
+    this.customItemForm.controls['sizeTwo'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  resetSizeThree() {
+    this.customItemForm.controls['sizeThree'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  setSizeFieldsDisabled() {
+    const sizeOneControl = this.customItemForm.controls['sizeOne'];
+    const sizeTwoControl = this.customItemForm.controls['sizeTwo'];
+    const sizeThreeControl = this.customItemForm.controls['sizeThree'];
+
+    if(!sizeOneControl?.value) {
+      sizeTwoControl?.disable();
+    }
+    else {
+      sizeTwoControl?.enable();
+    }
+    if(!sizeTwoControl?.value || !sizeOneControl?.value) {
+      sizeThreeControl?.disable();
+    }
+    else {
+      sizeThreeControl?.enable();
+    }
   }
 
 }
