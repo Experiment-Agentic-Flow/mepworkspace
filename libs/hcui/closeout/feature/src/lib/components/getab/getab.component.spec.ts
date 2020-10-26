@@ -69,7 +69,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
+    expect(gridServiceStub.initialize.arguments[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
@@ -85,7 +85,7 @@ describe('GetabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    expect(gridServiceStub.initialize.arguments[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -102,7 +102,7 @@ describe('GetabComponent', () => {
 
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect(gridServiceStub.initialize.arguments[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         generalExpense: null,
         quantity: 0,
@@ -131,14 +131,14 @@ describe('GetabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1' }]);
+    expect(gridServiceStub.initialize.arguments[2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
 
     const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
-    gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
+    gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
 
     const fixture = TestBed.createComponent(GetabComponent);
     const subject = fixture.componentInstance;
@@ -213,7 +213,7 @@ describe('GetabComponent', () => {
     subject.payloadModel = <any>{ generalExpenseList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
 
     // Assert
-    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect(gridServiceStub.applyHotUpdate.arguments[0]).toEqual('1');
     expect(localItemForTest.adjustedTotal).toEqual(10);
     expect(localItemForTest.initialTotal).toEqual(20);
   });
