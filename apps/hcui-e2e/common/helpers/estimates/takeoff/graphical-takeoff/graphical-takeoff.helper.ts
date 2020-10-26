@@ -37,8 +37,9 @@ export class GraphicalTakeoffHelper {
     await this.GraphicalTakeoffPage.EnterValueInSearchTrimbleDatabaseTextbox(itemToSearch);
     await this.GraphicalTakeoffPage.ClickSearchButton();
     await this.GraphicalTakeoffPage.ClickPageNumber(pageNumber);
+    await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(10000);
     await this.GraphicalTakeoffPage.ClickItemDescriptionReturned(itemToSelect);
-    await this.GraphicalTakeoffPage.ClickUseSelectedItemButton();
+    await this.GraphicalTakeoffPage.ClickTakeoffItemButton();
     await browser.sleep(3000);
     await this.AnnotationHelper.MoveMouseToXYCoordsArrayClick(xArray, yArray);
     await this.GraphicalTakeoffPage.ClickDoneButton();
@@ -46,9 +47,9 @@ export class GraphicalTakeoffHelper {
 
   public async SearchForManufacturers(scale, takeoffList, itemToSearch) {
     await this.SelectScaleAndClickStartTakeoff(scale);
-    await this.GraphicalTakeoffPage.ClickItemInSelectItemDropdown(takeoffList);
     await browser.sleep(2000);
     await this.GraphicalTakeoffPage.ClickSearchAndCreateItemLink();
+    await browser.sleep(2000);
     await this.GraphicalTakeoffPage.EnterValueInSearchTrimbleDatabaseTextbox(itemToSearch);
     await this.GraphicalTakeoffPage.ClickSearchButton();
     if (itemToSearch === SearchTopaz.TrimbleGeneric) {
@@ -71,6 +72,7 @@ export class GraphicalTakeoffHelper {
     await this.GraphicalTakeoffPage.ClickChooseAScaleDropdown();
     await this.GraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.GraphicalTakeoffPage.ClickSetScaleButton();
+    await browser.sleep(1000);
     await this.GraphicalTakeoffPage.ClickStartTakeoffButton();
     await browser.sleep(5000);
   }
