@@ -409,6 +409,8 @@ describe('CreateCustomItemComponent', () => {
 
     describe('size fields', () => {
       it('resetSizeOne() should reset sizeOne field and call setSizeFieldsDisabled()', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeOne'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -419,6 +421,8 @@ describe('CreateCustomItemComponent', () => {
       });
 
       it('resetsizeTwo() should reset sizeTwo field and call setSizeFieldsDisabled()', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeTwo'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -429,6 +433,8 @@ describe('CreateCustomItemComponent', () => {
       });
 
       it('resetsizeThree() should reset sizeThree field and call setSizeFieldsDisabled()', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeThree'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -439,6 +445,8 @@ describe('CreateCustomItemComponent', () => {
       });
 
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeOne'].setValue("");
         
         component.setSizeFieldsDisabled();
@@ -448,6 +456,8 @@ describe('CreateCustomItemComponent', () => {
       });
 
       it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo has no value', () => {
+        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+        const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeOne'].setValue("test");
         component.customItemForm.controls['sizeTwo'].setValue("");
         
@@ -459,6 +469,8 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('setSizeFieldsDisabled should enable sizeTwo control if sizeOne has a value', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
       component.customItemForm.controls['sizeOne'].setValue("test");
       component.customItemForm.controls['sizeTwo'].setValue("");
       component.customItemForm.controls['sizeTwo'].disable();
@@ -471,6 +483,8 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('setSizeFieldsDisabled should enable sizeTwo and sizeThree control if sizeOne and sizeTwo have values', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
       component.customItemForm.controls['sizeOne'].setValue("test");
       component.customItemForm.controls['sizeTwo'].setValue("test also");
       component.customItemForm.controls['sizeTwo'].disable();
