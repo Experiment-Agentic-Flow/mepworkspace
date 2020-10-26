@@ -1,9 +1,14 @@
 @import '../../../../../../../../apps/hcui/src/styles/colors';
 .takeoff-toolbar-container {
   height: 48px;
+  background: $col_gray_half;
+  border: 1px solid $col_gray_2;
+
   .dx-toolbar {
     background: $col_gray_half;
-    border: 1px solid $col_gray_2;
+    ::ng-deep.dx-toolbar-items-container {
+      height: 46px;
+    }
   }
 
   i.ticons {
@@ -135,14 +140,5 @@
   }
   .rounded-toolbar-btn {
     border-radius: 4px;
-  }
-  .takeoff-dx-toolbar {
-    margin-bottom: 4px;
-    margin-top: 4px;
-  }
-  .dx-toolbar {
-    ::ng-deep.dx-toolbar-items-container {
-      height: 48px;
-    }
   }
 }

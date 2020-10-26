@@ -28,6 +28,7 @@
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
     "contentLanguage": "Katalogsprache",
+    "contentLanguageRequired":"Die Katalogsprache ist erforderlich",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -511,24 +512,6 @@
     },
     "auditTrail":"Stückliste"
   },
-  "estimateTakeoff": {
-    "grid": {
-      "catalogueNumber": "Katalognummer",
-      "itemDescription": "Artikel Bezeichnung",
-      "size": "Abmessung",
-      "quantity": "Menge",
-      "price": "Preis",
-      "discountMultiplier": "Rabattfaktor",
-      "labor": "Arbeit",
-      "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
-      "netPrice": "Nettopreis",
-      "pricePer": "Preis pro",
-      "totalPrice": "Gesamtpreis",
-      "totalLabor": "Gesamtarbeit",
-      "noData": "Keine Daten"
-    }
-  },
   "takeoff": {
     "takeoffItem": "Artikel hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -721,6 +704,7 @@
       "sizeTwoPlaceholder": "Abmessung eingeben",
       "sizeThreeLabel": "Dritte Abmessung",
       "sizeThreePlaceholder": "Abmessung eingeben",
+      "sizeInvalidFormatError": "Invalid format, previous size values required",
       "materialLabel": "Material",
       "materialPlaceholder": "Material eingeben",
       "itemTypeLabel": "Elementtyp",
@@ -834,13 +818,12 @@
       "delete": "Löschen",
       "deleteContact": "Kontakt Löschen",
       "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-      "typeToFilter": "Filterbegriff eingeben",
+      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
       "noContactsFound": "Keine Kontakte gefunden",
       "failedDeleteContact": "Fehler beim Löschen des Kontakts",
       "failedSaveContact": "Fehler beim Speichern des Kontakts",
       "failedLoadContacts": "Fehler beim Laden der Kontakte",
-      "lastNameRequired": "Nachname muss angegeben werden",
-      "emailIsInvalid": "E-Mail ist ungültig"
+      "lastNameRequired": "[Last Name is required]"
    },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
