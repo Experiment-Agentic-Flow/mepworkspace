@@ -1,4 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
@@ -22,17 +23,20 @@ export class ContactSelectComponent implements OnInit {
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
 
-  constructor() {}
+  constructor(private router: Router) {}
 
   ngOnInit() {
     this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
   }
 
   getContactFormattedName(contact: Contact) {
+    if (contact.firstName === '' && contact.lastName === '' && contact.company === '') {
+      return contact.email;
+    }
     const fullName = [contact.firstName, contact.lastName].join(' ');
     const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
 
-    return formattedName;
+    return formattedName.trim();
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -76,14 +80,28 @@ export class ContactSelectComponent implements OnInit {
     return fullName.indexOf(term) > -1 || company.indexOf(term) > -1 || email.indexOf(term) > -1;
   }
 
-  getContactNameCompanyValue(contact: Contact) {
-    if((contact.firstName === "") && (contact.lastName === "")) {
+  onSelectionChanged(event) {
+    this.selectedContactsChange.emit(event);
+  }
+
+  getContactChipTooltipValue(contact: Contact) {
+    if (contact.firstName === '' && contact.lastName === '') {
       return contact.company;
-    }
-    else {
+    } else {
       const fullName = [contact.firstName, contact.lastName].join(' ').trim();
       const tooltipValue = contact.company ? `${fullName} (${contact.company})` : fullName;
       return tooltipValue;
     }
   }
+
+  addCustomEmailOnlyContactTag = (customEmail: string) => {
+    const contactWithCustomEmail: Contact = {
+      id: customEmail,
+      email: customEmail,
+      firstName: '',
+      lastName: '',
+      company: ''
+    };
+    return contactWithCustomEmail;
+  };
 }

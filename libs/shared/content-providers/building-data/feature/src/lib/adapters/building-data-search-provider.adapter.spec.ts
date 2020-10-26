@@ -27,11 +27,6 @@ describe('BuildingDataSearchProvider', () => {
       const subject = TestBed.inject(BuildingDataSearchProvider);
       expect(subject.paginationMode).toEqual('client');
     });
-
-    it('should be configured for a default page size of 60 records', () => {
-      const subject = TestBed.inject(BuildingDataSearchProvider);
-      expect(subject.pageSize).toEqual(60);
-    });
   });
 
   describe('Keyword Search', () => {
