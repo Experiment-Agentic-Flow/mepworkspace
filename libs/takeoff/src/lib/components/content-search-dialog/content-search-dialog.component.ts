@@ -3,6 +3,9 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { TranslocoService } from '@ngneat/transloco';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { filter, take } from 'rxjs/operators';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-content-search-dialog',
@@ -13,18 +16,31 @@ export class ContentSearchDialogComponent implements OnInit {
   @Input() visible = false;
   @Output() visibleChange = new EventEmitter<boolean>();
   @Output() createNewItemClick = new EventEmitter();
+  alive = true;
 
   constructor(
     private contentSearchService: ContentSearchService,
     private stateService: StateService,
     private customItemService: CreateCustomItemService,
     private translocoService: TranslocoService,
-    private topazSearchService: TopazSearchService
+    private topazSearchService: TopazSearchService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   ngOnInit(){
     // Pre-load topaz product lines for use during searches
-    this.topazSearchService.productLines$.subscribe();
+    this.estimatesFacade.selectedEstimates$
+    .pipe(
+      take(1),
+      filter( estimate => {
+        return ( estimate.region === Discriminator.US || estimate.region === Discriminator.CA ) && estimate.industry === DiscriminatorIndustry.Electrical
+      })
+    )
+    .subscribe( () => this.topazSearchService.fetchProductLines() )
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
   dialogInitialized = () => {

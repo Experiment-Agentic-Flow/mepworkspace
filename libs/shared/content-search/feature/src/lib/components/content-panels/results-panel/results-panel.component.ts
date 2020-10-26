@@ -67,12 +67,22 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
-    this.contentProviderFacade.selectedContentProvider$.pipe(takeWhile(() => this.isAlive)).subscribe(provider => {
-      component.pageSize = provider.searchProvider.pageSize;
-      component.paginationMode = provider.searchProvider.paginationMode;
-    });
-
     const options = this.configurationService.options;
+
+    this.contentProviderFacade.selectedContentProvider$
+      .pipe(
+        withLatestFrom(this.contentSearchFacade.pageSize$),
+        takeWhile(() => this.isAlive))
+      .subscribe(([provider, currentPageSize]) => {
+        if (options.searchResultComponent.pageSize != null && options.searchResultComponent.pageSize > 0) {
+          this.contentSearchFacade.updatePageSize(options.searchResultComponent.pageSize);
+          component.pageSize = options.searchResultComponent.pageSize;
+        } else {
+          component.pageSize = currentPageSize;
+        }
+        component.paginationMode = provider.searchProvider.paginationMode;
+      });
+
     component.enableColumnFilter = options.searchResultComponent.enableColumnFilter
   };
 

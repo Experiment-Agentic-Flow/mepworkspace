@@ -6,6 +6,7 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
+import { take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 @Component({
@@ -45,7 +46,12 @@ export class SendQuoteComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.summaryFacade.loadContacts();
+    this.stateService.isFeatureContacts$.pipe(take(1)).subscribe(isFeatureContacts$ => {
+      if (isFeatureContacts$) {
+        this.summaryFacade.loadContacts();
+      }
+    });
+
     this.translateTemplate();
   }
 
@@ -99,7 +105,7 @@ export class SendQuoteComponent implements OnInit {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0);
+    },0); 
   }
 
   endEditSubject() {
@@ -242,9 +248,13 @@ export class SendQuoteComponent implements OnInit {
       if(contact.company){
         name = [name,`(${contact.company})`].join(' ');
       }
+      name = name.trim();
+      if(name === '') {
+        name = contact.email;
+      }
       return {
         vendorName : name.trim(),
-        vendorEmail: contact.email
+        vendorEmail: contact.email.trim()
       }
     });
 

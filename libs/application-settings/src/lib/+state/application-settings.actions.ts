@@ -19,6 +19,8 @@ export enum AppSettingsActionTypes {
   SaveUserAppSettings = '[ApplicationSettings] Save User App Settings',
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
   UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
+
+  UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading' 
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -92,6 +94,11 @@ export class CompanySettingsSaved implements Action {
   constructor(public payload: CompanySettings) {}
 }
 
+export class UpdateCompanySettingsLoading implements Action {
+  readonly type = AppSettingsActionTypes.UpdateCompanySettingsLoading;
+  constructor(public payload: boolean) {}
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | SaveCompanySettings
@@ -107,4 +114,5 @@ export type ApplicationSettingsAction =
   | UserAppSettingsSaveError
   | SelectRegionForCompanySettings
   | SetDefaultIndustrySetting
-  | CompanySettingsSaved;
+  | CompanySettingsSaved
+  | UpdateCompanySettingsLoading;

@@ -50,8 +50,8 @@ export class SliderPanelComponent implements OnInit {
 
   get slideDirectionClassCss() {
     return this.slideFromLeft ?
-        'side-panel-left' :
-        'side-panel-right';
+        'side-panel side-panel-left' :
+        'side-panel side-panel-right';
   }
 
   closePanel() {
