@@ -362,6 +362,81 @@ describe('CreateCustomItemComponent', () => {
       expect(component.customItemForm.controls['pricePer'].value).toBe('1');
     });
 
+    describe('size fields', () => {
+      it('resetSizeOne() should reset sizeOne field and call setSizeFieldsDisabled()', () => {
+        component.customItemForm.controls['sizeOne'].setValue('test');
+        spyOn(component, 'setSizeFieldsDisabled');
+
+        component.resetSizeOne();
+
+        expect(component.customItemForm.controls['sizeOne'].value).toBeFalsy();
+        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
+      });
+
+      it('resetsizeTwo() should reset sizeTwo field and call setSizeFieldsDisabled()', () => {
+        component.customItemForm.controls['sizeTwo'].setValue('test');
+        spyOn(component, 'setSizeFieldsDisabled');
+
+        component.resetSizeTwo();
+
+        expect(component.customItemForm.controls['sizeTwo'].value).toBeFalsy();
+        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
+      });
+
+      it('resetsizeThree() should reset sizeThree field and call setSizeFieldsDisabled()', () => {
+        component.customItemForm.controls['sizeThree'].setValue('test');
+        spyOn(component, 'setSizeFieldsDisabled');
+
+        component.resetSizeThree();
+
+        expect(component.customItemForm.controls['sizeThree'].value).toBeFalsy();
+        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
+      });
+
+      it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
+        component.customItemForm.controls['sizeOne'].setValue("");
+        
+        component.setSizeFieldsDisabled();
+  
+        expect(component.customItemForm.controls['sizeTwo'].disabled).toBeTruthy();
+        expect(component.customItemForm.controls['sizeThree'].disabled).toBeTruthy();
+      });
+
+      it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo has no value', () => {
+        component.customItemForm.controls['sizeOne'].setValue("test");
+        component.customItemForm.controls['sizeTwo'].setValue("");
+        
+        component.setSizeFieldsDisabled();
+  
+        expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
+        expect(component.customItemForm.controls['sizeThree'].disabled).toBeTruthy();
+      });
+    });
+
+    it('setSizeFieldsDisabled should enable sizeTwo control if sizeOne has a value', () => {
+      component.customItemForm.controls['sizeOne'].setValue("test");
+      component.customItemForm.controls['sizeTwo'].setValue("");
+      component.customItemForm.controls['sizeTwo'].disable();
+      component.customItemForm.controls['sizeThree'].disable();
+      
+      component.setSizeFieldsDisabled();
+
+      expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
+      expect(component.customItemForm.controls['sizeThree'].disabled).toBeTruthy();
+    });
+
+    it('setSizeFieldsDisabled should enable sizeTwo and sizeThree control if sizeOne and sizeTwo have values', () => {
+      component.customItemForm.controls['sizeOne'].setValue("test");
+      component.customItemForm.controls['sizeTwo'].setValue("test also");
+      component.customItemForm.controls['sizeTwo'].disable();
+      component.customItemForm.controls['sizeThree'].disable();
+      
+      component.setSizeFieldsDisabled();
+
+      expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
+      expect(component.customItemForm.controls['sizeThree'].disabled).toBeFalsy();
+    });
+    
     it('clearForm() should call itemManagerFacade to update form state with default (cleared) form values', () => {
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
