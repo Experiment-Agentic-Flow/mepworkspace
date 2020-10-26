@@ -292,7 +292,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.hideSystems$.pipe(take(1)).subscribe(hideSystems => {
-      if(hideSystems) {
+      if (hideSystems) {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'system');
       }
     });
@@ -716,12 +716,12 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   formatPricePerUnit = (cellInfo) => {
     let converted = cellInfo.value;
     let temp = parseInt(converted);
-    if ( temp > 0 ) {
+    if (temp > 0) {
       converted = this.translocoLocaleService.localizeNumber(temp, 'decimal');
     }
     return converted;
   }
-  
+
 
   ngOnDestroy() {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }
