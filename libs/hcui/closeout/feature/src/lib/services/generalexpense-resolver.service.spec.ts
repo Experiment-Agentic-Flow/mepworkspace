@@ -60,7 +60,7 @@ describe('GeneralexpenseResolverService', () => {
 
     // Act
     actions$.next(new GeneralExpenseLoaded(<any>{}));
-    closeoutFacadeStub.loadedGeneralExpense$.next(true);
+    (closeoutFacadeStub.loadedGeneralExpense$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);

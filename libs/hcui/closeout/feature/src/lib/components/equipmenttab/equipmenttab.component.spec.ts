@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-doubles";
 import { EquipmenttabComponent } from './equipmenttab.component';
-import { of, ReplaySubject } from 'rxjs';
+import { of, ReplaySubject, BehaviorSubject } from 'rxjs';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/utils-common';
@@ -55,7 +55,7 @@ describe('EquipmenttabComponent', () => {
 
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
 
-    const gridServiceStub = TestBed.inject(GridRowManagerService);// as jasmine.SpyObj<GridRowManagerService>;
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -67,7 +67,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.arguments[0]).toEqual(subject.dataGrid);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
@@ -83,7 +83,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.arguments[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
@@ -99,7 +99,7 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.arguments[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         equipment: null,
         quantity: 0,
@@ -128,12 +128,13 @@ describe('EquipmenttabComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.arguments[2]).toEqual([{ id: '1' }]);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
 
     const gridServiceStub = TestBed.inject(GridRowManagerService);
+    gridServiceStub.rowDeleted$ = new ReplaySubject(1);
     gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
 
     const fixture = TestBed.createComponent(EquipmenttabComponent);
@@ -208,7 +209,7 @@ describe('EquipmenttabComponent', () => {
     subject.payloadModel = <any>{ equipmentList: [{ id: '1', adjustedTotal: 10, initialTotal: 20 }] };
 
     // Assert
-    expect(gridServiceStub.applyHotUpdate.arguments[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.adjustedTotal).toEqual(10);
     expect(localItemForTest.initialTotal).toEqual(20);
   });
