@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
-export abstract class StateService {
-  abstract getFeatureFlag(featureFlagName): Observable<boolean>;
-  abstract checkHideSystems(): Observable<boolean>;
+export abstract class StateService {  
+  abstract featureFlagData$: Observable<FeatureToggleData>;
 }

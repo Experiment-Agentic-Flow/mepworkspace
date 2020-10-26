@@ -1,5 +1,5 @@
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -58,8 +58,9 @@ export const estimateTakeoffRoutes: Route[] = [
         ]
       }
     ],
-    canActivate: [FullscreenTakeoffGuard],
-    canActivateChild: [FullscreenTakeoffGuard]
+    canActivate: [FeatureFlagGuard],
+    canActivateChild: [FeatureFlagGuard],
+    data: { featureFlag: 'TruEst_NewTakeoff' }
   }
 ];
 
