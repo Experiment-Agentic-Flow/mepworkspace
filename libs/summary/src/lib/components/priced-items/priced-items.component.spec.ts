@@ -450,6 +450,22 @@ describe('Priced items component', () => {
       expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
     })
 
+    fit('should hide the price unit column when export has started',()=> {
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+      const eventData = {
+        component: {
+          endUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
+
+      subject.onExported(eventData);
+      
+      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+
+    })
+
     it('should ONLY blank values for the discount multiplier field', () => {
       // Arrange
       const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
