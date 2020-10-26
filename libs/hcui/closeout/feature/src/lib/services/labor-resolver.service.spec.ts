@@ -61,7 +61,7 @@ describe('LaborResolverService', () => {
 
     // Act
     actions$.next(new TotalLaborLoaded(<any>{}));
-    closeoutFacadeStub.loadedLabor$.next(true);
+    (closeoutFacadeStub.loadedLabor$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);

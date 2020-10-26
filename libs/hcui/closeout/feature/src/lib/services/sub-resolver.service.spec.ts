@@ -61,7 +61,7 @@ describe('SubResolverService', () => {
 
     // Act
     actions$.next(new SubLoaded(<any>{}));
-    closeoutFacadeStub.loadedSub$.next(true);
+    (closeoutFacadeStub.loadedSub$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);

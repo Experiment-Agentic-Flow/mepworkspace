@@ -61,7 +61,7 @@ describe('BreakdownResolverService', () => {
 
     // Act
     actions$.next(new BreakdownLoaded(<any>{}));
-    closeoutFacadeStub.loadedBreakdown$.next(true);
+    (closeoutFacadeStub.loadedBreakdown$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);

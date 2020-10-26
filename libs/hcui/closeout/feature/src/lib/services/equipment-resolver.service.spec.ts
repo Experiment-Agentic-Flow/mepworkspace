@@ -61,7 +61,7 @@ describe('EquipmentResolverService', () => {
 
     // Act
     actions$.next(new EquipmentLoaded(<any>{}));
-    closeoutFacadeStub.loadedEquipment$.next(true);
+    (closeoutFacadeStub.loadedEquipment$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);
