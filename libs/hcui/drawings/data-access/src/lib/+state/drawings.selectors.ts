@@ -13,7 +13,7 @@ const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) =>
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 
-const getActiveEstimateId = createSelector(getDrawingsState, (state: DrawingsState) => state.activeEstimateId);
+//const getActiveEstimateId = createSelector(getDrawingsState, (state: DrawingsState) => state.activeEstimateId);
 
 const getAllDrawings = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.drawingsList : [];
@@ -101,7 +101,7 @@ const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id)
 });
 
 export const drawingsQuery = {
-  getActiveEstimateId,
+  //getActiveEstimateId,
   getDrawingsLoaded,
   getScalesLoaded,
   getError,
