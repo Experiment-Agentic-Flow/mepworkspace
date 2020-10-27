@@ -38,7 +38,7 @@ describe('FeatureFlagGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('should activate if featureFlag is true', () => {
+  it('canActivate should activate if featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
@@ -56,7 +56,7 @@ describe('FeatureFlagGuard', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should not activate if featureFlag is false', () => {
+  it('canActivate should not activate if featureFlag is false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
@@ -69,5 +69,41 @@ describe('FeatureFlagGuard', () => {
     const expected$ = hot('d|', { d: 'TEST' });
     spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
     expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
+  });
+
+  it('canActivateChild should activate the route when featureFlag is true', () => {
+    const stateService = TestBed.inject(StateService);
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        featureFlag: 'TruEst_flagName',
+        redirectTo: 'estimates'
+      }
+    };
+    stateService.featureFlagData$ = of(<any>{
+      TruEst_flagName: true
+    });
+
+    const emits = [];
+    const subject = TestBed.inject(FeatureFlagGuard);
+    subject.canActivateChild(next).subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
+  });
+
+  it('canActivateChild should NOT activate the route when featureFlag is false', () => {
+    const stateService = TestBed.inject(StateService);
+    const next: ActivatedRouteSnapshot = <any>{
+      data: {
+        featureFlag: '',
+        redirectTo: 'estimates'
+      }
+    };
+    stateService.featureFlagData$ = of(<any>{
+      featureFlag: false
+    });
+    const expected$ = hot('d|', { d: 'testData' });
+
+    spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
+    expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
 });
