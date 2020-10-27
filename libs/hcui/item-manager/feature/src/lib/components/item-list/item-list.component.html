@@ -51,6 +51,7 @@
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="dropdownCell"
+      [calculateCellValue]="setSizeCellValue"
       dataField="selectedSize"
       caption="size">
       <dxo-lookup 

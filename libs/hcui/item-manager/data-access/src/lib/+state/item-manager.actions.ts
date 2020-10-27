@@ -169,6 +169,11 @@ export const createCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
+export const setClearForm = createAction(
+  '[Item Manager] Set Clear Form',
+  (payload: boolean) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -200,7 +205,8 @@ const allItemManagerActions = union({
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,
-  createCustomItemError
+  createCustomItemError,
+  setClearForm 
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

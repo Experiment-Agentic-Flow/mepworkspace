@@ -8,8 +8,7 @@
   sizeOne: string,
   sizeTwo: string,
   sizeThree: string,
-  sizes: []
-  selectedSize: string;
+  sizes: [],
   material: string,
   itemType: string,
   manufacturer: string,

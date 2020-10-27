@@ -112,6 +112,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     }
   }
 
+  setSizeCellValue(rowData){
+    return rowData.sizes[0];
+  }
+
   onCellPrepared(e) {
     if(e && e.cellElement && e.column && e.data) {
       e.cellElement.id = `${e.column.dataField}-${e.data.id}`;

@@ -135,21 +135,19 @@ export class ItemManagerEffects {
            ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
          );
        })
-  ));
+  ));  
 
-  createCustomItem$ = createEffect(() => this.actions$.pipe(
-    ofType(ItemManagerActions.createCustomItem.type),
-    concatMap( action => {
-      return this.itemManagerService.createCustomItem(action.payload).pipe(
-        map(createdItem => {
-          return ItemManagerActions.createCustomItemSuccess(createdItem);
-        }),
-        catchError(_ => {
-          return of(
-            ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
-          );
+    createCustomItem$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.createCustomItem.type),
+      concatMap((action) => this.itemManagerService.createCustomItem(action.payload)),
+      switchMap(createdItem => [
+               ItemManagerActions.createCustomItemSuccess(createdItem),
+               ItemManagerActions.setClearForm(true)
+        ]),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+            );
         })
-      );
-    })
-  ));
+    ));
 }
