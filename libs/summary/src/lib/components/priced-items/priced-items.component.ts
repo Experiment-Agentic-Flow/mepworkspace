@@ -292,7 +292,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
     });
 
     this.stateService.hideSystems$.pipe(take(1)).subscribe(hideSystems => {
-      if(hideSystems) {
+      if (hideSystems) {
         this.groupPickerOptions = this.groupPickerOptions.filter(item => item.dataField !== 'system');
       }
     });
@@ -343,13 +343,14 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
   onExporting(e) {
     e.component.beginUpdate();
-    e.component.columnOption('priceUnit', 'visible', true);
     e.component.columnOption('laborFactor', 'visible', false);
+    e.component.columnOption('pricePerUnit', 'visible', true);
+
     e.fileName = `${this.translocoService.translateObject('summary.grid.pricedItems')} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}`;
   }
   onExported(e) {
-    e.component.columnOption('priceUnit', 'visible', false);
     e.component.columnOption('laborFactor', 'visible', true);
+    e.component.columnOption('pricePerUnit', 'visible', false);
     e.component.endUpdate();
   }
 
@@ -545,6 +546,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
         case 'price':
         case 'netPrice':
         case 'totalPrice':
+        case 'pricePerUnit':
           options.numberFormat = '#,##0.00'
           break;
       }
@@ -714,11 +716,12 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
   formatPricePerUnit = (cellInfo) => {
     let converted = cellInfo.value;
     let temp = parseInt(converted);
-    if ( temp > 0 ) {
+    if (temp > 0) {
       converted = this.translocoLocaleService.localizeNumber(temp, 'decimal');
     }
     return converted;
   }
+
 
   ngOnDestroy() {
     if (this.gridStateKey$) { this.gridStateKey$.complete(); }

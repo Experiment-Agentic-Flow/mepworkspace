@@ -70,7 +70,7 @@ class PriceUpdateTestDoubleComponent {
 }
 
 @Directive({ selector: '[featureToggle]' })
-class FeatureToggleStubDirective{
+class FeatureToggleStubDirective {
   @Input() featureToggle;
 }
 
@@ -94,7 +94,7 @@ describe('Priced items component', () => {
       saveSummary() { },
       saveAndRefreshPage() { },
       sendQuoteRequest() { },
-      loadContacts() {}
+      loadContacts() { }
     };
 
     const pricedItemsOrderServiceFacade = <any>{
@@ -412,7 +412,7 @@ describe('Priced items component', () => {
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
     })
 
     it('should hide the labor factor column when the export is starting', () => {
@@ -429,7 +429,7 @@ describe('Priced items component', () => {
       subject.onExporting(eventData);
 
       // Asert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", true)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", true)
     })
 
     it('should hide the unit column when export has finished', () => {
@@ -447,7 +447,22 @@ describe('Priced items component', () => {
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
+    })
+
+    it('should hide the price unit column when export has started', () => {
+      const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
+      const eventData = {
+        component: {
+          endUpdate() { },
+          columnOption() { },
+        }
+      }
+      const optionsSpy = spyOn(eventData.component, 'columnOption');
+
+      subject.onExported(eventData);
+
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false)
     })
 
     it('should ONLY blank values for the discount multiplier field', () => {
@@ -464,7 +479,6 @@ describe('Priced items component', () => {
 
       subject.customizeExcelCell(exportArgs);
       expect(exportArgs.value).toBe(10);
-
     });
 
     it('should ONLY blank values for the discount multiplier field when the item price is 0', () => {
@@ -549,7 +563,7 @@ describe('Priced items component', () => {
       subject.onExported(eventData);
 
       // Assert
-      expect(optionsSpy).toHaveBeenCalledWith("priceUnit", "visible", false)
+      expect(optionsSpy).toHaveBeenCalledWith("pricePerUnit", "visible", false);
     })
 
     it('should show the labor factor column after the export has finished', () => {
@@ -1714,7 +1728,6 @@ describe('Priced items component', () => {
       expect(fixture.componentInstance.loadState()).toEqual(null);
     });
 
-
     it('loadState should return parsed object from state if pricePer colummn already exists in state', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.userId$ = of('user-id');
@@ -2156,7 +2169,7 @@ describe('Priced items component', () => {
   });
 
   describe('formatPricePerUnit()', () => {
-    it('should return a formatted decimal if numeric', ()=> {
+    it('should return a formatted decimal if numeric', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const component = fixture.componentInstance;
       const fakeData = { value: "1000" };
@@ -2166,7 +2179,7 @@ describe('Priced items component', () => {
       expect(result).toEqual("1,000");
     });
 
-    it('should return the input value if non-numeric', ()=> {
+    it('should return the input value if non-numeric', () => {
       const fixture = TestBed.createComponent(PricedItemsComponent);
       const component = fixture.componentInstance;
       const fakeData = { value: "Lorem ipsum" };
@@ -2176,5 +2189,4 @@ describe('Priced items component', () => {
       expect(result).toEqual("Lorem ipsum");
     });
   });
-
 });
