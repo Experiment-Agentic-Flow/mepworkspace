@@ -28,7 +28,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: QuickTakeoffComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'search',
@@ -37,7 +38,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffSearchComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'audit-trail',
@@ -46,7 +48,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffAuditTrailComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'custom-item',
@@ -55,7 +58,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffAddCustomItemComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       }
     ],
     canActivate: [FeatureFlagGuard],
