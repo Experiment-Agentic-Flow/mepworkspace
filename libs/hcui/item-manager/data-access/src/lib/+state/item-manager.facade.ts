@@ -28,9 +28,10 @@ export class ItemManagerFacade {
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
-  createCustomItemSuccess$ = this.actions$.pipe(ofType(ItemManagerActions.createCustomItemSuccess.type));
+  clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
 
-  constructor(private store: Store<ItemManagerPartialState>, private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>) {}
+
+  constructor(private store: Store<ItemManagerPartialState>) {}
 
   public get takeoffLists$() {
     return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
@@ -76,10 +77,6 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setHeader(header));
   }
 
-  //editTakeoffList(takeoffList: TakeoffList){
-    //todo
-  //}
-
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
@@ -98,5 +95,9 @@ export class ItemManagerFacade {
 
   createCustomItem(customItem: CreateCustomItemFormModel) {
     this.store.dispatch(ItemManagerActions.createCustomItem(customItem));
+  }
+
+  setClearForm(clearForm: boolean) {
+    this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
   }
 }
