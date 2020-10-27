@@ -13,6 +13,14 @@ import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 import { ContactPopupComponent } from './contact-popup/contact-popup.component';
 
+export const newContactPopupRoute: Route = {
+  path: 'contact',
+  outlet: 'popup',
+  component: ContactPopupComponent,
+  canDeactivate:[ContactsFeatureCanDeactivateGuard],
+  resolve: [ContactsResolverService]
+};
+
 export const contactsFeatureRoutes: Route[] = [
   {
     path: '',
