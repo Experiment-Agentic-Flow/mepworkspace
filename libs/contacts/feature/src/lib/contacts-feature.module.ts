@@ -11,7 +11,6 @@ import { ContactsFeatureCanDeactivateGuard } from './guards/contacts-feature-can
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
-import { SitesDummyComponent } from './sites-dummy/sites-dummy.component';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -29,13 +28,7 @@ export const contactsFeatureRoutes: Route[] = [
     canActivate: [FeatureFlagGuard],
     canDeactivate: [ContactsFeatureCanDeactivateGuard],
     data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
-  },
-  {
-    path:'sites',
-    component: SitesDummyComponent,  
-    canActivate: [FeatureFlagGuard],
-    data: {featureFlag: 'TruEst_Sites', redirectTo: 'estimates'}
-  }
+  }  
 ];
 
 @NgModule({
@@ -51,7 +44,7 @@ export const contactsFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule
   ],
-  declarations: [ContactsComponent, ContactDetailsComponent, SitesDummyComponent],
+  declarations: [ContactsComponent, ContactDetailsComponent],
   providers: [ContactsFacade, ContactsResolverService]
 })
 export class ContactsFeatureModule {}
