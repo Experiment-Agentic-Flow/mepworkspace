@@ -33,8 +33,6 @@ import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
-import { drawingsQuery } from './drawings.selectors';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({

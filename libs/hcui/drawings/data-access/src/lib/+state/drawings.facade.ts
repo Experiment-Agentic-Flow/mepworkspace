@@ -16,7 +16,7 @@ import {
   SaveCalibratedDrawingScale,
   EditDrawingRotation
 } from './drawings.actions';
-import { switchMap, map, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
 
@@ -55,15 +55,6 @@ export class DrawingsFacade {
       return drawings.filter(drawing => drawing.estimateId === estId)
     })
   );
-  //   this.stateService.selectedEstimateId$.pipe(
-  //   switchMap(estimateId =>
-  //     this.store.select(drawingsQuery.getAllDrawings).pipe(
-  //       map(drawings => {
-  //         return drawings.filter(drawing => drawing.estimateId === estimateId);
-  //       })
-  //     )
-  //   )
-  // );
 
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
@@ -73,15 +64,6 @@ export class DrawingsFacade {
       return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
     })
   );
-
-    
-  //   this.stateService.selectedEstimateId$.pipe(
-  //   switchMap(estimateId => {
-  //     return this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-  //       map(conversions => conversions ? conversions.filter(drawing => drawing.estimateId === estimateId) : [])
-  //     )
-  //   })
-  // );
 
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
