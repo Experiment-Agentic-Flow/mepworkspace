@@ -21,18 +21,16 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
+import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contacts/feature';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
-import { ContactPopupComponent, ContactsFeatureCanDeactivateGuard} from '@hcworkspace/contacts/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
-const newContactPopupRoute = { path: 'contact', outlet: 'popup', component: ContactPopupComponent, canDeactivate:[ContactsFeatureCanDeactivateGuard] };
 
 const estimateSetupRoutes: Route[] = [
     {
