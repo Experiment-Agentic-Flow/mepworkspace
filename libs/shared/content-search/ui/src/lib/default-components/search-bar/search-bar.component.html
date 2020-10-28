@@ -1,6 +1,8 @@
 <div id="search-bar-view" *transloco="let t; read: 'contentSearch.defaultComponents.searchBar'">
   <div class="search-container">
-    <button id="btnSearch" class="t-input-icon ticons ticons-search" (click)="onSearch()"></button>
+    <button id="btnSearch" class="t-input-icon ticons ticons-search " (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"
+    
+      ></button>
     <input
       name="searchText"
       type="text"
@@ -20,6 +22,7 @@
       *ngIf="!!searchText"
       class="t-input-icon clear ticons ticons-clear"
       (click)="onClear()"
+      placement="top" ngbTooltip="{{ t('clear') }}"
     ></button>
   </div>
   <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">

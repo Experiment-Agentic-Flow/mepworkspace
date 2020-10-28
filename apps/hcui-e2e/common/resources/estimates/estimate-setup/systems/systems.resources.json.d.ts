@@ -7,6 +7,7 @@ interface Systems {
   CondensateDrain: string;
   CondensateSteam: string;
   CondenserWater: string;
+  CustomSystem: string;
   GreaseUnderGround: string;
   HeatingHotWaterReturn: string;
   HeatingHotWaterSupply: string;

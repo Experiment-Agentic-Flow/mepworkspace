@@ -2,6 +2,7 @@ import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import * as CommonResources from '../../common/resources/common.resources.json';
 import * as CompanySettingsResources from '../../common/resources/company-settings/company-settings.resources.json';
+import { HoneycombIndexPage } from '../../src/app/pages/honeycomb-index.page';
 
 export class CompanySettingsPage {
   constructor() {
@@ -29,6 +30,10 @@ export class CompanySettingsPage {
     await browser.sleep(1000);
   }
 
+  public async ClickSaveButton() {
+    await this.EventHandler.Click(this.SaveButton);
+    await browser.sleep(1000);
+  }
   public async ClickIndustrySelectInput() {
     await this.EventHandler.Click(this.IndustrySelectInput);
   }

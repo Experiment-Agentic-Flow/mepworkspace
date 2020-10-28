@@ -3,10 +3,11 @@
     class="contact-select"
     [ngModel]="selectedContacts"
     [items]="contacts$ | async"
+    [addTag]="addCustomEmailOnlyContactTag"
     [multiple]="true"
     [searchFn]="searchContactFn"
     [hideSelected]="true"
-    placeholder="{{ t('typeToFilter') }}"
+    placeholder="{{ t('typeToFilterOrEnter') }}"
     notFoundText="{{ t('noContactsFound') }}"
     clearAllText="Clear"
     (change)="onSelectionChanged($event)"
@@ -22,11 +23,11 @@
           <div class="ng-value-label contact-tooltip" id="contactDisplayValue">
             {{ getContactFormattedName(item) }}
               <div class="tooltip-content">
-                <p class="mb-0 tooltip-content-name-company">{{getContactNameCompanyValue(item)}}</p>
+                <p class="mb-0 tooltip-content-contact-chip">{{getContactChipTooltipValue(item)}}</p>
                 <p class="mb-0">{{ item.email }}</p>
               </div>
           </div>
-          <span (click)="clear(item)" aria-hidden="true">x</span>
+          <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
         </div>
       </div>
     </ng-template>

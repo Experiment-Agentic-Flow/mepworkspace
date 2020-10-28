@@ -43,6 +43,7 @@ exports.config = {
   // PLEASE DO NOT DELETE
   suites: {
     Common: './src/**/common/specs/*.e2e-spec.ts',
+    ContentSearch: './src/**/takeoff-ticksheet/content-search/specs/*.e2e-spec.ts',
     CloseoutFinalPricingMaterial: './src/**/material-specs/*.e2e-spec.ts',
     CloseoutFinalPricingGeneralExpenses: './src/**/general-expenses-specs/*.e2e-spec.ts',
     CloseoutFinalPricingSubContractor: './src/**/sub-contractors-specs/*.e2e-spec.ts',
@@ -173,6 +174,7 @@ exports.config = {
       currencyLocale: process.env.E2E_CURRENCY_LOCALE,
       region: process.env.E2E_COMPANY_REGION,
       currency: process.env.E2E_CURRENCY,
+      industry: process.env.E2E_INDUSTRY,
     },
     regionLogin: {
       email: process.env.E2E_REGION_EMAIL,

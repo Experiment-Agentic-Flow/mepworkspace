@@ -1,5 +1,7 @@
 import { browser } from 'protractor';
 import { Estimate } from '../../../../common/data-setup/estimates/estimate';
+import { ScreenshotHandler } from '../../../../common/handlers/screenshot-handler';
+import { CustomerHelper } from '../../../../common/helpers/common/customer.helper';
 import { NavigationHelper } from '../../../../common/helpers/common/navigation.helper';
 import { BreakdownFactoringHelper } from '../../../../common/helpers/estimates/closeout/labor/breakdown-factoring.helper';
 import { EstimatesHelper } from '../../../../common/helpers/estimates/estimates.helper';
@@ -8,7 +10,8 @@ import * as SystemsResources from '../../../../common/resources/estimates/estima
 import * as PagesResources from '../../../../common/resources/pages/pages.resources.json';
 import { BreakdownFactoringValidation } from '../../../../common/validation/estimates/closeout/breakdown-factoring.validation';
 import { HeaderPage } from '../../../../page-models/common/header.page';
-import { CustomerHelper } from '../../../../common/helpers/common/customer.helper';
+import { BreakdownFactoringPage } from '../../../../page-models/estimates/closeout/labor/breakdown-factoring.page';
+import * as DrawingBreakdownResources from '../../../../common/resources/estimates/closeout/labor/breakdown-factoring/drawing-breakdown/drawing-breakdown.resources.json';
 
 describe('Breakdown Factoring', () => {
   const _breakdownFactoringHelper = new BreakdownFactoringHelper();
@@ -16,16 +19,21 @@ describe('Breakdown Factoring', () => {
   const _customerHelper = new CustomerHelper();
   const _estimate = new Estimate();
   const _navigationHelper = new NavigationHelper();
+  const _breakdownFactoringPage = new BreakdownFactoringPage();
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await _navigationHelper.LogonAndSetEulaCookie(browser.params.regionLogin.email, browser.params.regionLogin.password);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
+      await _navigationHelper.LogonAndSetEulaCookie(
+        browser.params.regionLogin.email,
+        browser.params.regionLogin.password
+      );
     } else {
       await _navigationHelper.DirectlyTo(PagesResources.Customers);
-      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
-      await _navigationHelper.DirectlyTo(PagesResources.Estimates);
     }
+  });
+
+  beforeEach(async () => {
+    await _navigationHelper.DirectlyTo(PagesResources.Customers);
   });
 
   afterEach(async () => {
@@ -34,6 +42,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Drawing Breakdown', () => {
     it('Initial Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.InitialDrawingBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -44,6 +53,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Switch Drawing to System', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.SwitchDrawingToSystem(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -54,6 +64,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Drawing Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.UpdateDrawingBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -64,6 +75,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Drawing and Global Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.UpdateDrawingAndGlobalBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -76,6 +88,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Global Factor', () => {
     it('Initial Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.InitialGlobalFactor(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -86,6 +99,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.UpdateGlobalFactor(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -98,6 +112,7 @@ describe('Breakdown Factoring', () => {
 
   describe('Main Breakdown Factoring section on Labor page', () => {
     it('Should display Factored hours and Total Cost', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.MainBreakdownFactoring(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -110,6 +125,7 @@ describe('Breakdown Factoring', () => {
 
   describe('System Breakdown', () => {
     it('Initial Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.InitialSystemBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -120,6 +136,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Switch System to Drawing', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.SwitchSystemToDrawing(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -130,6 +147,7 @@ describe('Breakdown Factoring', () => {
     });
 
     it('Updated System Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.UpdateSystemBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -138,7 +156,9 @@ describe('Breakdown Factoring', () => {
       );
       await _breakdownFactoringValidation.UpdatedSystemBreakdownValues();
     });
+
     it('Updated System and Global Values', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _breakdownFactoringHelper.UpdateSystemAndGlobalBreakdown(
         CompanySettingsResources.UnitedStates,
         CompanySettingsResources.Mechanical,
@@ -146,6 +166,143 @@ describe('Breakdown Factoring', () => {
         SystemsResources.SanitaryVent
       );
       await _breakdownFactoringValidation.UpdatedSystemAndGlobalBreakdownValues();
+    });
+  });
+
+  describe('Drawing Breakdown for US Electrical using Topaz', () => {
+    it('should calculate correct values for US Electrical Drawing Breakdown for a Topaz item', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate);
+      await browser.takeScreenshot().then(png => {
+        new ScreenshotHandler().writeScreenShot(png);
+      });
+
+      // Global Factor section
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(DrawingBreakdownResources.OnePointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+
+      // Drawing Breakdown section
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(DrawingBreakdownResources.OnePointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+
+      // Closeout footer section
+      expect(await _breakdownFactoringPage.ReturnUnfactoredLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborFactorInCloseoutFooterValue()).toBe(DrawingBreakdownResources.OnePointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+
+      // Page footer section
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnProjectTotalInFooterValue()).toBe(DrawingBreakdownResources.TwoHundedNinetyNineDollarsAndFourtyThreeCents);
+    });
+
+    it('should calculate correct values for updated Global Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate);
+      await browser.sleep(5000);
+      await _breakdownFactoringHelper.UpdateGlobalFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
+      await browser.sleep(5000);
+      await browser.takeScreenshot().then(png => {
+        new ScreenshotHandler().writeScreenShot(png);
+      });
+
+      // Global Factor section
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Drawing Breakdown section
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(DrawingBreakdownResources.OnePointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Closeout footer section
+      expect(await _breakdownFactoringPage.ReturnUnfactoredLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborFactorInCloseoutFooterValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Page footer section
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInFooterValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+      expect(await _breakdownFactoringPage.ReturnProjectTotalInFooterValue()).toBe(DrawingBreakdownResources.TwoHundedNinetyNineDollarsAndFourtyThreeCents);
+    });
+
+    it('should calculate correct values for updated Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate);
+      await browser.sleep(5000);
+      await _breakdownFactoringHelper.UpdateDrawingOrSystemFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
+      await browser.sleep(5000);
+      await browser.takeScreenshot().then(png => {
+        new ScreenshotHandler().writeScreenShot(png);
+      });
+
+      // Global Factor section
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(DrawingBreakdownResources.OnePointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+
+      // Drawing Breakdown section
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Closeout footer section
+      expect(await _breakdownFactoringPage.ReturnUnfactoredLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborFactorInCloseoutFooterValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Page footer section
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInFooterValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+      expect(await _breakdownFactoringPage.ReturnProjectTotalInFooterValue()).toBe(DrawingBreakdownResources.TwoHundedNinetyNineDollarsAndFourtyThreeCents);
+    });
+    
+    it('should calculate correct values for updated Global and Drawing Factor for US Electrical Drawing Breakdown for a Topaz item', async () => {
+      await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyElectrical);
+      await _breakdownFactoringHelper.DrawingBreakdownForTopaz(_estimate);
+      await browser.sleep(5000);
+      await _breakdownFactoringHelper.UpdateGlobalFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
+      await browser.sleep(5000);
+      await _breakdownFactoringHelper.UpdateDrawingOrSystemFactorValue(DrawingBreakdownResources.TenPointZeroZeroZero);
+      await browser.sleep(5000);
+      await browser.takeScreenshot().then(png => {
+        new ScreenshotHandler().writeScreenShot(png);
+      });
+
+      // Global Factor section
+      expect(await _breakdownFactoringPage.ReturnGlobalInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalFactorTextboxValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnTotalGlobalHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointSixZeroZero);
+
+      // Drawing Breakdown section
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemTextboxValue()).toBe(DrawingBreakdownResources.Drawing);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemInitialHoursTextboxValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemFactorTextboxValue()).toBe(DrawingBreakdownResources.TenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnDrawingOrSystemGlobalAdjHoursTextboxValue()).toBe(DrawingBreakdownResources.PlusZeroPointFiveFourZero);
+      expect(await _breakdownFactoringPage.ReturnTotalDrawingOrSystemHoursTextboxValue()).toBe(DrawingBreakdownResources.OnePointOneFourZero);
+
+      // Closeout footer section
+      expect(await _breakdownFactoringPage.ReturnUnfactoredLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.ZeroPointZeroSixZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborFactorInCloseoutFooterValue()).toBe(DrawingBreakdownResources.NineteenPointZeroZeroZero);
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInCloseoutFooterValue()).toBe(DrawingBreakdownResources.OnePointOneFourZero);
+
+      // Page footer section
+      expect(await _breakdownFactoringPage.ReturnTotalLaborHoursInFooterValue()).toBe(DrawingBreakdownResources.OnePointOneFourZero);
+      expect(await _breakdownFactoringPage.ReturnProjectTotalInFooterValue()).toBe(DrawingBreakdownResources.TwoHundedNinetyNineDollarsAndFourtyThreeCents);
     });
   });
 });

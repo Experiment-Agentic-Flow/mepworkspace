@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { DrawingsState } from './drawings.reducer';
-import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap } from 'rxjs/operators';
+import { concatMap, skip, catchError, mergeMap, mapTo, map, take, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
 import {
   LoadDrawings,
@@ -33,7 +33,7 @@ import { DrawingsService } from '../services/drawings.service';
 import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
-import { drawingsQuery } from './drawings.selectors';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -47,6 +47,7 @@ export class DrawingsEffects {
     private scalesService: ScalesService,
     private translocoService: TranslocoService,
     private store: Store<any>,
+    private stateService: StateService
   ) {}
 
   @Effect()
@@ -81,7 +82,17 @@ export class DrawingsEffects {
   convertDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.ConvertDrawing, {
     run: (action: ConvertDrawing, state: DrawingsState) => {
       return this.drawingService.convertDrawing(action.convertId, action.filename, action.estimateId, action.userId)
-        .pipe(mergeMap(() => [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]))
+        .pipe(
+          withLatestFrom(this.stateService.selectedEstimateId$),
+          mergeMap( ([convertResult, estimateId]) => {
+            if(estimateId == action.estimateId) { // only reload drawings if we are still on the same estimate
+              return [new LoadDrawings(action.estimateId), new ConvertDrawingSuccess(action.convertId)]
+            }
+            else {
+              return [new ConvertDrawingSuccess(action.convertId)]
+            }
+          })
+        )
     },
     onError: (action: ConvertDrawing, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
@@ -95,9 +106,9 @@ export class DrawingsEffects {
     concatMap((action) =>this.drawingService.deleteDrawing(action.drawingId).pipe(mapTo(new DeleteDrawingSuccess()))),
     catchError(err => {
       this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-      return this.store.select(drawingsQuery.getActiveEstimateId).pipe(
-        switchMap(activeEstimateId => {
-          return of(new LoadDrawings(activeEstimateId))
+      return this.stateService.selectedEstimateId$.pipe(
+        switchMap(selectedEstimateId => {
+          return of(new LoadDrawings(selectedEstimateId))
         })
       );
     })

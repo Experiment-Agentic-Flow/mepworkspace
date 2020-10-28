@@ -17,7 +17,7 @@ import {
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
   RequestTrial,
-  CustomerFacade
+  CustomerFacade, InitialFeatureFlagSuccess
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -37,9 +37,10 @@ import {
   LoadCompanySettings,
   CompanySettingsLoaded,
   ClearCompanySettings,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -101,11 +102,19 @@ export class OrchestrationEffects {
   userAccessError$ = this.actions$.pipe(
     ofType(
       LicenseActionTypes.LicenseLoadError,
-      LicenseActionTypes.FeatureFlagError,
       CustomerActionTypes.CustomerLoadError,
-      CustomerActionTypes.CustomerSelectedError,
+      CustomerActionTypes.CustomerSelectedError
+    ),
+    tap(() => this.router.navigate(['apiError']))
+  );
+
+  @Effect()
+  applicationSettingsError$ = this.actions$.pipe(
+    ofType(
+      LicenseActionTypes.FeatureFlagError,
       AppSettingsActionTypes.ApplicationSettingsError
     ),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
   );
 
@@ -162,16 +171,9 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  getAcceptanceTermsStatus$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
-  );
-
-  @Effect()
   checkoutLicense$ = this.actions$.pipe(
-    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
-    withLatestFrom(this.customerFacade.sku$),
-    map(([_, sku]) => new CheckoutLicense(sku))
+    ofType(LicenseActionTypes.CustomerClaimAdded),
+    map((action: CustomerClaimAdded) => new CheckoutLicense(action.payload))
   );
 
   @Effect()
@@ -193,8 +195,20 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAppSettings$ = this.actions$.pipe(
+  loadAppSettingsOrTerms$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
+    map((action: InitialFeatureFlagSuccess) => action.payload),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([featureData, sku]) => {
+      if (featureData.TruEst_Terms) {
+        return TermsActions.getAcceptanceTermsStatus(sku);
+      }
+      return new LoadCompanySettings()})
+  );
+
+  @Effect()
+  loadAppSettings$ = this.actions$.pipe(
+    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
     map(() => new LoadCompanySettings())
   );
 
@@ -216,12 +230,13 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region)])
+    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region), new UpdateCompanySettingsLoading(true)])
   );
 
-  @Effect({ dispatch: false })
+  @Effect()
   navigateToEstimate$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagSuccess),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
 

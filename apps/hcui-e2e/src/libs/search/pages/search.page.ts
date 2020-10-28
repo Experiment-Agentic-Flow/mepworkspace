@@ -11,7 +11,7 @@ export class SearchPage {
   searchButton = browser.element(by.id('btnSearchItemDB'));
   clearButton = browser.element(by.id('btnClearSearchItemDB'));
   cancelButton = browser.element(by.id('btnComplete'));
-  createNewItemButton = browser.element(by.id('btnCreateItem'));
+  createNewItemButton = browser.element(by.id('create-new-item'));
   useSelectedItemButton = browser.element(by.id('btnSelectItem'));
   imperialItemCheckbox = browser.element(by.css('.dx-checkbox-icon'));
   itemDetailsPane = browser.element(by.css('mep-item-details .dx-item.dx-box-item'));

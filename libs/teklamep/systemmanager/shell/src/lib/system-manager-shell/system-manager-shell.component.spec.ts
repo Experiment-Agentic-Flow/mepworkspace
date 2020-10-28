@@ -9,7 +9,7 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { SortingCriteria, TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
-import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';

@@ -1,5 +1,5 @@
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FullscreenTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -9,6 +9,12 @@ import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
+import { DxDataGridModule } from 'devextreme-angular';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -22,7 +28,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: QuickTakeoffComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'search',
@@ -31,7 +38,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffSearchComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'audit-trail',
@@ -40,7 +48,8 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffAuditTrailComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       },
       {
         path: 'custom-item',
@@ -49,16 +58,29 @@ export const estimateTakeoffRoutes: Route[] = [
             path: '',
             component: TakeoffAddCustomItemComponent
           }
-        ]
+        ],
+        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
       }
     ],
-    canActivate: [FullscreenTakeoffGuard],
-    canActivateChild: [FullscreenTakeoffGuard]
+    canActivate: [FeatureFlagGuard],
+    canActivateChild: [FeatureFlagGuard],
+    data: { featureFlag: 'TruEst_NewTakeoff' }
   }
 ];
 
 @NgModule({
-  imports: [CommonModule, RouterModule, HcuiEstimateTakeoffUiModule, SharedContentSearchFeatureModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    HcuiEstimateTakeoffUiModule,
+    SharedContentSearchFeatureModule,
+    DxDataGridModule,
+    NgSelectModule,
+    FeatureToggleModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
+  ],
   declarations: [
     EstimateTakeoffComponent,
     QuickTakeoffComponent,

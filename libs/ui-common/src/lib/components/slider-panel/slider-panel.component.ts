@@ -30,6 +30,9 @@ export class SliderPanelComponent implements OnInit {
       this.open.emit(true);
     }
   }
+  get isOpen(): boolean {
+    return this._isOpen
+  }
 
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
   @Input('direction') public slideDirection: string = 'right';
@@ -47,8 +50,8 @@ export class SliderPanelComponent implements OnInit {
 
   get slideDirectionClassCss() {
     return this.slideFromLeft ?
-        'side-panel-left' :
-        'side-panel-right';
+        'side-panel side-panel-left' :
+        'side-panel side-panel-right';
   }
 
   closePanel() {

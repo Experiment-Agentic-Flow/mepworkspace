@@ -54,6 +54,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   locale: string;
   isGridRendered: boolean = false;
 
+  createCustomItemModalState$: Observable<boolean>;
+
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
@@ -80,12 +82,15 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
           previous.name === current.name
       })
     );
+
+    this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
   }
 
   ngOnInit() {
     this.currentFolderInfo$.subscribe((folderInfo) => {
       this.populateNavItems(folderInfo);
     });
+    
   }
 
   ngAfterViewInit(): void {

@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { SendQuoteComponent } from './send-quote.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder } from '@angular/forms';
-import { Directive, forwardRef, Input, ElementRef, Component } from '@angular/core';
+import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { SummaryFacade } from '../../+state/summary.facade';
@@ -59,18 +59,19 @@ describe('SendQuoteComponent', () => {
   }
 
   const stateServiceStub = <any>{
-    get contacts$() {return of([])}
+    get contacts$() {return of([])},
+    isFeatureContacts$: of(false)
   }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ 
+      declarations: [
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
         FeatureToggleStubDirective
       ],
-      imports: [ 
+      imports: [
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
@@ -129,7 +130,6 @@ describe('SendQuoteComponent', () => {
 
     jasmine.getEnv().allowRespy(true);
 
-    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -249,20 +249,28 @@ describe('SendQuoteComponent', () => {
   });
 
   it('translateTemplate should not set sender properties if isTranslationNeeded is false', () => {
+    fixture.detectChanges();
     component.isTranslationNeeded = false;
     component.translateTemplate();
     expect(component.sender.name).toBeFalsy();
     expect(component.sender.email).toBeFalsy();
   });
 
+
   it('contactsChanged should set vendors in send quote model',() => {
     const contacts = [
-      {id:'1',firstName:'Alan',lastName:'Harper',email:'alan.harper@trimble.com',company:'Trimble'},
-      {id:'2',firstName:'Mike',lastName:'Ralph',email:'mike.ralph@gmail.com',company:''},
+      { id:'1',firstName: 'Alan',lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
+      { id:'2',firstName: 'Mike',lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
+      { id:'3',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
+      { id:'4',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: '' },
+      { id:'5',firstName: '',lastName: '', email: '  mike.ralph@gmail.com  ', company: '' }
     ];
     const vendors = [
-      { vendorName: 'Alan Harper (Trimble)',vendorEmail:'alan.harper@trimble.com'},
-      { vendorName: 'Mike Ralph',vendorEmail:'mike.ralph@gmail.com'}
+      { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
+      { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com'},
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'},
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'}
     ]
 
     component.contactsChanged(contacts);
@@ -308,7 +316,7 @@ describe('SendQuoteComponent', () => {
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-      
+
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).toHaveBeenCalled();
     });
@@ -318,7 +326,7 @@ describe('SendQuoteComponent', () => {
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
-      
+
       component.textAreaKeyUp(keyEvent);
       expect(focusSpy).not.toHaveBeenCalled();
     });
@@ -343,7 +351,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
-    
+
     expect(component.sendQuoteModel.vendors.length).toEqual(1);
     component.addVendor();
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
@@ -359,7 +367,7 @@ describe('SendQuoteComponent', () => {
     component.sendQuoteModel.vendors[2].vendorName = "third";
 
     component.deleteVendor(1);
-    
+
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
     expect(component.sendQuoteModel.vendors[1].vendorName).toEqual("third");
   });
@@ -431,7 +439,7 @@ describe('SendQuoteComponent', () => {
 
     let result = component.submitForm(testForm);
     expect(result).toBeTruthy();
-  }); 
+  });
 
   it('submitForm should block submission with false if isTextAreaEmpty returns true', () => {
     const testForm = <NgForm>{
@@ -570,7 +578,7 @@ describe('SendQuoteComponent', () => {
     await component.processFileForModel(mockFile3);
 
     expect(component.sendQuoteModel.attachments.length).toEqual(2);
-    
+
     component.deleteAttachment(0);
     expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
   });
@@ -623,7 +631,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('allFilesUnderLimit should return true if all files are under 10MB in size, false otherwise', () => {
-    // Empty test case 
+    // Empty test case
     component.attachedFiles = [];
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
@@ -648,5 +656,27 @@ describe('SendQuoteComponent', () => {
     // Empty test case reset
     component.attachedFiles = [];
     expect(component.allFilesUnderLimit()).toBeTruthy();
+  });
+
+  it("should load contacts if contacts feature flag is present", () => {
+    const summaryStateService = TestBed.inject(StateService);
+    summaryStateService.isFeatureContacts$ = of(true);
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
+
+    fixture.detectChanges();
+
+    expect(summarySpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("should not load contacts if contacts feature flag is not present", () => {
+    const summaryStateService = TestBed.inject(StateService);
+    summaryStateService.isFeatureContacts$ = of(false);
+    const summaryFacade = TestBed.inject(SummaryFacade);
+    const summarySpy = spyOn<any>(summaryFacade, 'loadContacts');
+
+    fixture.detectChanges();
+
+    expect(summarySpy).toHaveBeenCalledTimes(0);
   });
 });
