@@ -1,14 +1,11 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { takeWhile } from 'rxjs/operators';
 import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, BreadCrumb } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
-import { TakeoffList } from '../models/takeoff-list.model';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable()
 export class ItemManagerFacade {

@@ -528,11 +528,10 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(true);
-
       spyOn(component, "clearForm");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(component.clearForm).toHaveBeenCalled();
     });
 
@@ -541,11 +540,10 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
-    
       spyOn(component, "clearForm");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(component.clearForm).not.toHaveBeenCalled();
     });
 
@@ -556,7 +554,7 @@ describe('CreateCustomItemComponent', () => {
       spyOn(itemManagerFacade, "createCustomItem");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
     });
    
@@ -586,8 +584,6 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.value.sizeThree = "5 yards";
       
       component.onFormSubmit();
-
-      console.log(component.customItemForm.value);
 
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
     });
