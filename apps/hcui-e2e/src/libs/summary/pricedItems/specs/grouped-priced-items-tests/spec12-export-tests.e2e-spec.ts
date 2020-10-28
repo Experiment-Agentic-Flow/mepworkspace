@@ -31,7 +31,6 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         "Supplier",
         "Quantity",
         " Price ($)",
-        " Price Unit",
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
@@ -149,7 +148,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
     })
 
     it('Test02 ensure that correct number of columns are displayed in exported file', async () => {
-        expect(worksheet.columnCount).toEqual(15);
+        expect(worksheet.columnCount).toEqual(14);
     })
 
     it('Test03 ensure that correct column headings are displayed in exported file', async () => {
