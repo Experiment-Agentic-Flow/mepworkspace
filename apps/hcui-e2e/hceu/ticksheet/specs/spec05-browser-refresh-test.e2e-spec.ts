@@ -1,7 +1,7 @@
 import { browser } from 'protractor';
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { addLuckinsItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
+import { addLuckinsItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
