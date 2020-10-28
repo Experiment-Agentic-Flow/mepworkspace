@@ -113,7 +113,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   setSizeCellValue(rowData){
-    return rowData.sizes[0];
+    if (rowData && rowData.sizes && rowData.sizes.length > 0){
+      return rowData.sizes[0];
+    }
+    return null;
   }
 
   onCellPrepared(e) {
