@@ -82,6 +82,7 @@ describe('ItemManagerListComponent', () => {
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
+    setSelectedItem() { },
     loadItemList() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
