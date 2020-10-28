@@ -48,6 +48,24 @@ describe('LuckinsSearchProvider', () => {
         expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
       });
 
+      it('should perform a keyword search with filter using the specified page size', () => {
+        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
+        mockLuckinsSearchService.search = jasmine
+          .createSpy('search')
+          .withArgs({ searchWords: 'search-term', pageSize: 1, tsiUniqueIdentifierPairs: [{ tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: 1 }] })
+          .and.returnValue(of([{ tsiItemCode: '1'}]));
+
+        // Act
+        const emits = [];
+        subject
+          .runPagedSearchQuery({ searchTerm: 'search-term', pageNumber: 1, pageSize: 1, filters: [<any>{ filterValue: { tSIUniqueIdentifier: 'identifier', tSIUniqueIdentifierType: 1 }}] })
+          .subscribe(results => emits.push(results));
+
+        // Assert
+        expect(emits[0]).toEqual({ data: [{ id: '1', tsiItemCode: '1' }], totalCount: 1 });
+      });
+      
       it('should transform the keyword search results into the expected paged results format', () => {
         const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
@@ -179,7 +197,7 @@ describe('LuckinsSearchProvider', () => {
         );
       });
 
-      it('should map filter category search results to paged result format', () => {
+      it('should map filter category search results to paged result format', () => {        
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
