@@ -14,7 +14,8 @@ import {
   DeleteDrawing,
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
-  EditDrawingRotation
+  EditDrawingRotation,
+  UploadDrawing
 } from './drawings.actions';
 import { switchMap, map } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -121,5 +122,10 @@ export class DrawingsFacade {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
+
+
+  uploadDrawing(convertTo: string, filename: string, estimateId, userId: string) {
+    this.store.dispatch(new UploadDrawing(convertTo, filename, estimateId, userId));
   }
 }
