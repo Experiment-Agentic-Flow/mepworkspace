@@ -22,17 +22,15 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          itemListId: "parentId",
+          parentId: "parentId",
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,
-          quantityPerUnit: 0,
+          quantityIs: QuantityIs.CountBased,         
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',
-          selectedSize: 'size',
+          itemType: 'itemType',        
           manufacturer: 'manufacturer',
         }
       ],
@@ -53,17 +51,15 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          itemListId: "parentId",
+          parentId: "parentId",
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,
-          quantityPerUnit: 0,
+          quantityIs: QuantityIs.CountBased,        
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',
-          selectedSize: 'size',
+          itemType: 'itemType',        
           manufacturer: 'manufacturer',
         }
       ],
