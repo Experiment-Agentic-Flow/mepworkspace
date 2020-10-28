@@ -2,6 +2,9 @@ import { drawingsQuery } from './drawings.selectors';
 import { Drawing } from '../models/drawing-model';
 import { Scale } from '../models/scale-model';
 import { UnitOfMeasure } from '../models/uom-model';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
 
 describe('Drawings Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -27,6 +30,16 @@ describe('Drawings Selectors', () => {
   let storeState;
 
   beforeEach(() => {
+    const mockStateService: StateService = {
+      selectedEstimateId$: of('estimate-id-1')
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: StateService, useFactory: () => mockStateService }
+      ]
+    });
+
     storeState = {
       drawings: {
         drawingsList: [
@@ -61,13 +74,6 @@ describe('Drawings Selectors', () => {
   });
 
   describe('Drawings Selectors', () => {
-
-    it("getActiveEstimateId should return the estimate Id that was specified for loading drawings", () => {
-      const state = { drawings: { activeEstimateId: 'estimate-id' } };
-      const result = drawingsQuery.getActiveEstimateId(state);
-
-      expect(result).toBe('estimate-id');
-    });
 
     describe('getAllDrawings()', ()=>{
       it('should return the list of drawings', () => {

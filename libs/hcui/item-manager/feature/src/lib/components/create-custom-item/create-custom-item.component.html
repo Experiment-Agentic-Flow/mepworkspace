@@ -76,21 +76,52 @@
         <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
           <div>
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
-            <input id="txtSizeOne" class="form-control size-box" name="description" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"/>
+            <div class="search-container">
+              <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')" 
+                (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
+              <button
+                id="btnClearSizeOne"
+                *ngIf="!!customItemForm.value.sizeOne"
+                class="t-input-icon clear ticons ticons-clear"
+                (click)="resetSizeOne()"
+              ></button>
+            </div>
           </div>
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
-            <input id="txtSizeTwo" class="form-control size-box" name="description" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"/>
+            <div class="search-container">
+              <input id="txtSizeTwo" class="form-control size-box" name="sizeTwo" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')" 
+                (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
+              <button
+                  id="btnClearsizeTwo"
+                  *ngIf="!!customItemForm.value.sizeTwo"
+                  class="t-input-icon clear ticons ticons-clear"
+                  (click)="resetSizeTwo()"
+                ></button>
+            </div>
           </div>
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
           <div>
             <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
-            <input id="txtSizeThree" class="form-control size-box" name="description" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"/>
+            <div class="search-container">
+              <input id="txtSizeThree" class="form-control size-box" name="sizeThree" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')" 
+                [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }"/>
+              <button
+                  id="btnClearSizeThree"
+                  *ngIf="!!customItemForm.value.sizeThree"
+                  class="t-input-icon clear ticons ticons-clear"
+                  (click)="resetSizeThree()"
+                ></button>
+            </div>
+          </div>
+
+          <div class="t-input-error-message" *ngIf="customItemForm.errors?.sizeFormatError">
+            {{t('sizeInvalidFormatError')}}
           </div>
 
         </div>

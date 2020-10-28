@@ -2,9 +2,12 @@
   "ConduitRMCAluminum10FootLengths": "Conduit - RMC Aluminum 10' Lengths",
   "EmtConduitWSteelSetScrewFittings": "EMT Conduit w/ Steel Set Screw fittings",  
   "FourInchSquareBoxThreeFourthsKo": "4\" Square Box 3/4\" KO",
-  "OneEighthScale": "1/8\" = 1'",
-  "PageTwo": "2",
+  "NoPage": "-1",
+  "OneEighthScale": "1/8\" = 1'",  
   "PageFourteen": "14",
+  "PageTwo": "2",
+  "Part2IH7S21": "2IH7S2-1",
   "SteelSquareBox": "Steel Square Box",
   "TrimbleGenericConduit": "Trimble Generic Conduit"
+  
 }

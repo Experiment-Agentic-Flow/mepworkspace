@@ -20,7 +20,7 @@ export class BreakdownFactoringPage {
   BreakdownDropdown = element(
     by.css('[class="dx-button-normal dx-button-mode-contained dx-widget dx-dropdowneditor-button"]')
   );
-  DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
+  DrawingBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
   SystemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
 
   // Drawing or System Breakdown section
@@ -127,7 +127,10 @@ export class BreakdownFactoringPage {
 
   public async SelectDrawingFromBreakdownDropdown() {
     await this.EventHandler.Click(this.BreakdownDropdown);
-    await this.EventHandler.Click(this.DrawingBreakdown);
+    const CountOfDrawingBreakdowns = await this.DrawingBreakdown.count();
+    CountOfDrawingBreakdowns > 1
+      ? await this.EventHandler.Click(this.DrawingBreakdown, 1)
+      : await this.EventHandler.Click(this.DrawingBreakdown);
   }
 
   public async SelectSystemFromBreakdownDropdown() {
@@ -145,5 +148,14 @@ export class BreakdownFactoringPage {
     await this.EventHandler.Click(this.GlobalFactorTextbox);
     await this.EventHandler.SendKeys(value);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
+  // Added
+  public async ReturnTotalLaborHoursInFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborHoursInFooter);
+  }
+
+  public async ReturnProjectTotalInFooterValue() {
+    return await this.EventHandler.GetElementText(this.ProjectTotalInFooter);
   }
 } // end CloseoutBreakdownFactoringPage
