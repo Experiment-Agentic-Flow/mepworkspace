@@ -378,5 +378,23 @@ describe('Item Manager Reducer', () => {
     });
   });
 
+  describe('Set Clear Form', () => {
+    it('should set the value of clearForm', () => {
+      
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [],
+        clearForm: false
+      };
+      const action = ItemManagerActions.setClearForm(true);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.clearForm).toEqual(true);
+    });
+  });
+
 });
 

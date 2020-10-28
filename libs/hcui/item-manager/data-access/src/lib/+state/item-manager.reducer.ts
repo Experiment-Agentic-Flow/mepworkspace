@@ -203,8 +203,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     case createCustomItemSuccess.type: {
       state = {
         ...state,
-        partList: [action.payload, ...state.partList],
-        clearForm: true
+        partList: [action.payload, ...state.partList]
       };
       break;
     }
