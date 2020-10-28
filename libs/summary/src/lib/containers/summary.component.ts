@@ -6,12 +6,22 @@ import { Component, OnInit } from "@angular/core";
 })
 export class SummaryComponent implements OnInit {
 
+  activeComponent: any;
+
   constructor() {
-    
+
   }
 
   ngOnInit() {
 
   }
-  
+
+  onActivate(componentReference) {
+    console.log(componentReference);
+    this.activeComponent = componentReference;
+    this.activeComponent.testEmitter.subscribe((data) => {
+      console.log(data);
+    })
+  }
+
 }

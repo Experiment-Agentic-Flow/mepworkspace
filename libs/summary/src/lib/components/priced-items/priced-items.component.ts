@@ -1,5 +1,5 @@
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy, OnInit } from "@angular/core";
+import { Component, ViewChild, OnDestroy, OnInit, Output, EventEmitter } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
@@ -68,6 +68,8 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
+
+  @Output() public testEmitter: EventEmitter<any> = new EventEmitter();
 
   currentSelectBox: SelectBox;
 
@@ -601,6 +603,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
       this.showSendQuote = true;
       this.sendQuoteComponent.startEditSubject();
+      this.testEmitter.emit("message from pricedItem");
     }
   }
 
