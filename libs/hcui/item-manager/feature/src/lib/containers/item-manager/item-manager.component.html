@@ -32,11 +32,11 @@
 
     <div class="button-container">
       <div id="itemListButtonGroup" *ngIf="this.isItemListUrl()">
-        <button *ngIf="(selectedItemId$ | async) == undefined" id="btnCreateCustomItem"  class="t-button ghost-button" [class.selected]="sidePanelOpen" (click)="createCustomItem()">
+        <button *ngIf="(selectedItemId$ | async) == undefined || sidePanelOpen" id="btnCreateCustomItem"  class="t-button ghost-button" [class.selected]="sidePanelOpen" (click)="createCustomItem()">
           <i class="ticons ticons-add"></i>
           {{ t('createItem') }}
         </button>
-        <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+        <button *ngIf="(selectedItemId$ | async) && !sidePanelOpen" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
       </div>
 
       <div id="itemManagerButtonGroup" *ngIf="!this.isItemListUrl()">
