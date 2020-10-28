@@ -103,10 +103,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       if ( grid.isRowSelected(e.data) ) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => grid.deselectRows(e.data));
+        setTimeout(() => {
+          grid.deselectRows(e.data);
+          this.itemManagerFacade.setSelectedItem(undefined);
+        });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
+        this.itemManagerFacade.setSelectedItem(e.rowIndex);
       }
     }
   }
