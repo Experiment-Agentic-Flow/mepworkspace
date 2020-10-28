@@ -437,21 +437,4 @@ describe('LicenseFacade', () => {
 
     expect(store.dispatch).toHaveBeenCalledWith(new NewCustomerSelection(<any>{ accountId: '1' }));
   });
-
-  describe('getFeatureFlag', () =>{
-    it('should return hideSystem$ status if you request for "TruEst_Hide_Systems" feature flag', () => {
-      const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
-        if (selector === licenseQuery.featureFlagData) {
-          return of(<FeatureToggleData>{ TruEst_Hide_Systems: true });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-  
-      const emits = [];
-      facade.getFeatureFlag('TruEst_Hide_Systems').subscribe(result => emits.push(result))
-  
-      expect(emits).toEqual([true]);
-    });
-  })
 });
