@@ -13,7 +13,7 @@ export const contentSearchTestData = {
         price: '211.63',
         discountMultiplier: '1.000',
         netPrice: '211.63',
-        pricePer: 'EACH',
+        pricePer: '1',
         labourHrs: '0.150',
         totalPrice: '211.63',       // (quantity * netPrice * discountMultiplier) in take-off grid
         totalLabourHrs: '0.150',    // quantity * laborHrs
@@ -135,7 +135,7 @@ export const contentSearchTestData = {
         validateQuantity: '78.00',
         discountMultiplier: '1.000',
         netPrice: '45.00',
-        pricePer: 'pipe',
+        pricePer: '1',
         labourHrs: '12.000',
         totalPrice: '3,510.00',
         totalLabourHrs: '936.000',

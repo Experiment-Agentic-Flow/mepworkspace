@@ -41,6 +41,7 @@ import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
 import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { DrawingsStateService } from './module-services/drawings-state.service';
+import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
 import { SummaryStateService } from './module-services/summary-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
@@ -97,7 +98,6 @@ import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateTakeoffDataAccessModule } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { HcuiEstimateTakeoffFeatureModule } from '@hcworkspace/hcui/estimate-takeoff/feature';
-
 import { ApplicationSettingsModule } from '@hcworkspace/application-settings';
 import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
@@ -122,7 +122,6 @@ import { LuckinsDataAccessStateService } from './module-services/luckins-data-ac
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/termsConfig';
 import { TermsStateService } from './module-services/terms-state.service';
-import { SharedTermsOfServiceFeatureModule } from '@hcworkspace/shared/terms-of-service/feature';
 import { CloseoutStateApiService } from './module-services/closeout-state.service'
 import { CloseoutStateService as CloseoutStateServiceInterface } from '@hcworkspace/hcui/closeout/feature';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/utils-common';
@@ -131,7 +130,8 @@ import { buildingDataDataAccessConfig } from './module-configs/building-data-dat
 import { SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { HcuiDrawingsDataAccessModule } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingsNavigationService } from '@hcworkspace/hcui/drawings/feature';
-import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature'
+import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui/drawings/feature';
+import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
@@ -139,6 +139,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
     { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
@@ -244,7 +245,6 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    SharedTermsOfServiceFeatureModule,
     FeatureToggleModule
   ],
   bootstrap: [AppComponent]
