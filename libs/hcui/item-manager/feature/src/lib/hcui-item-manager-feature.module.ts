@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DecimalPipe } from '@angular/common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import {NgSelectModule} from '@ng-select/ng-select';
 
@@ -14,7 +14,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
 import { RouterModule, Routes } from '@angular/router';
-import { TakeoffListManagementGuard } from './services/takeoff-list.guard';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
@@ -24,7 +23,7 @@ import { UniqueItemNameDirective } from './components/item-manager-modal/unique-
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { NoItemsComponent } from './components/no-items/no-items.component';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -36,14 +35,15 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists/:id',
         pathMatch: 'full',
         component: TakeoffListComponent,
-        canActivate: [TakeoffListManagementGuard],
-        resolve: [TakeoffListsResolverService]
+        canActivate: [FeatureFlagGuard],
+        resolve: [TakeoffListsResolverService],        
+        data: { featureFlag: 'TruEst_TakeoffListMgmt' }
       },
       {
         path: 'takeofflists',
         component: TakeoffListsComponent,
-        data: { itemSelected: 'false' },
-        canActivate: [TakeoffListManagementGuard],
+        data: { itemSelected: 'false', featureFlag: 'TruEst_TakeoffListMgmt' },
+        canActivate: [FeatureFlagGuard],
         resolve: [TakeoffListsResolverService]
       },
 
@@ -94,8 +94,9 @@ export const itemManagerRoutes: Routes = [
     UiCommonModule,
     NgSelectModule
   ],
-  providers: [TakeoffListsResolverService],
+  providers: [TakeoffListsResolverService, DecimalPipe],
   declarations: [
+    CreateCustomItemComponent,
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
@@ -105,7 +106,6 @@ export const itemManagerRoutes: Routes = [
     TakeoffListComponent,
     ItemFilterComponent,
     UniqueItemNameDirective,
-    CreateCustomItemComponent,
     NoItemsComponent
   ]
 })

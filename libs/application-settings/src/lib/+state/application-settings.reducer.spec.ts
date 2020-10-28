@@ -11,7 +11,10 @@ import {
   ClearCompanySettings,
   UserAppSettingsLoaded,
   CompanySettingsSaved,
-  SaveCompanySettings
+  SaveCompanySettings,
+  BuildCompanySettings,
+  SelectRegionForCompanySettings,
+  UpdateCompanySettingsLoading
 } from './application-settings.actions';
 
 describe('ApplicationSettings Reducer', () => {
@@ -142,5 +145,45 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.companySettings.industry).toEqual(settings.industry);
       expect(result.isCompanySettingsPending).toEqual(false);
     });
+
+    it('should set isCompanySettingsPending to true while building company settings for region', () => {
+      const settings: CompanySettings = <any>{
+        region: 'US',
+        industry: 'Mechanical',
+        regionSettings: <any>{},
+        tenant: '123'
+      };
+      const action = new BuildCompanySettings(settings);
+      const initialState = <any>{
+        isCompanySettingsPending: false
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(initialState, action);
+
+      expect(result.isCompanySettingsPending).toBeTruthy();
+    })
+
+    it('should set isCompanySettingsPending to false while select region', () => {
+      const action = new SelectRegionForCompanySettings();
+      const initialState = <any>{
+        isCompanySettingsPending: true
+      };
+
+      const result: ApplicationSettingsState = applicationSettingsReducer(initialState, action);
+
+      expect(result.isCompanySettingsPending).toBeFalsy();
+    })
+
+    it('should set appropriate status to isCompanySettingsPending', () => {
+      const initialState = <any>{
+        isCompanySettingsPending: false
+      };
+
+      const result1: ApplicationSettingsState = applicationSettingsReducer(initialState, new UpdateCompanySettingsLoading(true));
+      const result2: ApplicationSettingsState = applicationSettingsReducer(result1, new UpdateCompanySettingsLoading(false));
+
+      expect(result1.isCompanySettingsPending).toBeTruthy();
+      expect(result2.isCompanySettingsPending).toBeFalsy();
+    })
   });
 });

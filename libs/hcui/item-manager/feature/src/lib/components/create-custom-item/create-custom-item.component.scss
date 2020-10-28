@@ -104,19 +104,44 @@
 }
 
 .size-box {
-  max-width: 79px;
+  max-width: 77px;
+
+  &.invalid { // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
+    border-bottom: 2px solid $col_red;
+  }
 }
 .size-separator {
   color: $col-gray_5;
 }
 
-@media only screen and (max-width: 992px) {
-  .size-box {
-    max-width: 74px;
-    padding: 0.374rem;
-  }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 #txtPricePer{
   width: 97px;
+}
+
+#txtItemDescription {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::-webkit-search-cancel-button{
+    cursor: pointer;
+  }
+}
+
+.hidden {
+  visibility: collapse;
+}
+
+.search-container {
+  position: relative;
+
+  & button.t-input-icon.clear.ticons.ticons-clear {
+    font-size: 16px;
+  }
 }

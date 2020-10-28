@@ -4,6 +4,7 @@ import { MeasurementSystem, Estimate, draft } from '../models';
 import { LaborUnits, DuplicateEstimateViewModel } from './../models/estimate';
 import { Currency } from '@hcworkspace/utils-common';
 import { ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('Estimates Reducer', () => {
   const getEstimatesId = it => it['id'];
@@ -31,7 +32,7 @@ describe('Estimates Reducer', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
-        industry: 'Mechanical',
+        industry: DiscriminatorIndustry.Mechanical,
         status: draft,
         isFinalPricingLoaded: false,
         contentLanguage: 'en'

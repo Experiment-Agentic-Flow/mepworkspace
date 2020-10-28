@@ -48,6 +48,7 @@ export class LicenseFacade {
   featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
+  featureTerms$ = this.featureFlagData$.pipe(map(data => data.TruEst_Terms));
   hideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
 
   constructor(private store: Store<{ license: LicenseState }>) {}
@@ -86,13 +87,5 @@ export class LicenseFacade {
 
   newCustomerSelection(customer: Customer) {
     this.store.dispatch(new NewCustomerSelection(customer));
-  }
-
-  getFeatureFlag(featureFlagName: string) {
-    switch (featureFlagName) {
-      case 'TruEst_Hide_Systems': {
-        return this.hideSystems$;
-      }
-    }
   }
 }

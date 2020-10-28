@@ -16,15 +16,17 @@ import {
   SaveCalibratedDrawingScale,
   EditDrawingRotation
 } from './drawings.actions';
-import { switchMap, map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
+import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DrawingsFacade {
 
-  constructor(private store: Store<any>) {
+  constructor(private store: Store<any>,
+    private stateService: StateService) {
   }
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
@@ -47,27 +49,19 @@ export class DrawingsFacade {
 
   suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
 
-  allDrawings$ = this.store.select(drawingsQuery.getActiveEstimateId).pipe(
-    switchMap(estimateId =>
-      this.store.select(drawingsQuery.getAllDrawings).pipe(
-        map(drawings => {
-          // Local state may contain drawings for a previously selected estimate and won't be replaced until
-          // drawings for the current estimate are returned from the server.
-          // Filtering to the current estimate so we never see drawings for that previously selected estimate.
-          // TODO look into better ways to clear state after cascading actions that may affect a different stores state
-          return drawings.filter(drawing => drawing.estimateId === estimateId);
-        })
-      )
-    )
+  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    map(([drawings, estId]) => {
+      return drawings.filter(drawing => drawing.estimateId === estId)
+    })
   );
 
   allScales$ = this.store.select(drawingsQuery.getAllScales);
 
-  convertingDrawings$ = this.store.select(drawingsQuery.getActiveEstimateId).pipe(
-    switchMap(estimateId => {
-      return this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-        map(conversions => conversions ? conversions.filter(drawing => drawing.estimateId === estimateId) : [])
-      )
+  convertingDrawings$ = this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    map(([conversions, estId]) => {
+      return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
     })
   );
 

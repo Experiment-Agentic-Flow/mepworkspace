@@ -11,7 +11,6 @@ export class BuildingDataSearchProvider implements ContentSearchProvider {
 
   }
   paginationMode: 'client' | 'server' = 'client';
-  pageSize = 60;
   filterCategoriesSupported = false;
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
@@ -24,8 +23,8 @@ export class BuildingDataSearchProvider implements ContentSearchProvider {
     }
     return this.buildingDataSearchService.search(fittingDataFilter).pipe(
       map(items => {
-        const mapped: SearchResults = { 
-          data: items.map(item => ({ id: item.fittingEntryID, ...item})) 
+        const mapped: SearchResults = {
+          data: items.map(item => ({ id: item.fittingEntryID, ...item}))
         };
         return mapped;
       })

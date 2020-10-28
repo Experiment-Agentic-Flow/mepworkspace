@@ -54,7 +54,6 @@ export class NavigationHelper {
   public async Estimates() {
     await this.Logon();
     await this.LogonHelper.Logon(browser.params.regionLogin.email, browser.params.regionLogin.password);
-    await this.StateHandler.SetEULACookie();
     await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
   }
 
@@ -81,7 +80,6 @@ export class NavigationHelper {
     try {
       await this.Logon();
       await this.LogonHelper.Logon(email, password);
-      await this.StateHandler.SetEULACookie();
       await browser.sleep(5000);
     } catch (e) {
       console.log('ERROR: ', e);

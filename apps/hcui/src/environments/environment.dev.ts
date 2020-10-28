@@ -14,7 +14,8 @@ export const environment: IEnvironment = {
   honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -29,19 +30,19 @@ export const environment: IEnvironment = {
   closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
   companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
-  contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contacts",
+  contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://dev.mep-jasper.com",
   contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
   drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
   drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
-  featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",  
+  featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",
   itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
-  loggerURI: "",  
+  loggerURI: "",
   logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fdev-hcui.trimbleplatform.ninja%3A%2Flogin",
   luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
   luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",

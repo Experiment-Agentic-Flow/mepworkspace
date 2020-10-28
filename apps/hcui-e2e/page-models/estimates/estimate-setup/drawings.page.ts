@@ -1,10 +1,19 @@
 import { by, element } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../../common/helpers/common/browser-wait.helper';
 
 export var _browserWaitHelper: BrowserWaitHelper = new BrowserWaitHelper();
 export var _timeout = 60000;
 
 export class DrawingsPage {
+  constructor() {
+    this.BrowserWaitHelper = new BrowserWaitHelper();
+    this.EventHandler = new EventHandler();
+  }
+
+  BrowserWaitHelper: BrowserWaitHelper;
+  EventHandler: EventHandler;
+
   SelectFilesButton = element(by.css('input[type=file]'));
   FileUploaderFileName = element(by.className('dx-fileuploader-file-name'));
   FileUploaderFileSize = element(by.className('dx-fileuploader-file-size'));
@@ -14,7 +23,7 @@ export class DrawingsPage {
   DrawingUploadDateTime = element(by.css('[data-test="drawing-upload-date"]'));
   AllDrawingsInTheDrawingList = element(by.id('drawing-list')).all(by.className('dx-item dx-list-item'));
   NextSelectSystemsButton = element(by.id('btnNextSystems'));
-  ContinueWithoutDrawingsLink = element(by.id('no-drawings-systems-link'));
+  ContinueWithoutDrawingsLink = element(by.id('btnNavigateSystems'));
   NextScheduleItemsButton = element(by.id('select-systems-button'));
 
   public async UploadFile(filePath: string): Promise<any> {
@@ -63,8 +72,7 @@ export class DrawingsPage {
   }
 
   public async ClickContinueWithoutDrawingsLink(): Promise<any> {
-    await _browserWaitHelper.BrowserWaitUntilVisibilityOf(this.ContinueWithoutDrawingsLink);
-    await this.ContinueWithoutDrawingsLink.click();
+    await this.EventHandler.Click(this.ContinueWithoutDrawingsLink);
   }
 
   public async ClickNextScheduleItemsButton(): Promise<any> {

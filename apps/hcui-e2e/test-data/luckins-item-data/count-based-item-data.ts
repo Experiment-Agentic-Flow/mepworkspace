@@ -16,7 +16,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
-    "pricePer":"EACH",
+    "priceLabourUnit":"1",
     "labourHrs":"0.150",
     "totalPrice":"211.63",       // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
@@ -37,10 +37,10 @@ export const countBasedItemData =
     "size": "25mm",
     "manufacturerName":"GreenBrook Electrical",
     "quanValidate":"3.00",
-    "priceValidate": "79.77",
+    "priceValidate": "797.71",
     "discountMultiplier":"1.000",
-    "netPrice":"79.77",
-    "pricePer":"EACH",
+    "netPrice":"797.71",
+    "priceLabourUnit":"10",
     "labourHrs":"0.000",
     "totalPrice":"239.31",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.000",    // (quantity * labourHrs) in take-off grid
@@ -64,7 +64,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
-    "pricePer":"EACH",
+    "priceLabourUnit":"1",
     "labourHrs":"0.150",
     "totalPrice":"423.26",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.300",    // (quantity * labourHrs) in take-off grid
@@ -85,7 +85,7 @@ export const countBasedItemData =
     "priceValidate": "12.10",
     "discountMultiplier":"1.000",
     "netPrice":"12.10",
-    "pricePer":"EACH",
+    "priceLabourUnit":"1",
     "labourHrs":"0.300",
     "totalPrice":"24.20",         //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.600",    // (quantity * labourHrs) in take-off grid
@@ -109,7 +109,7 @@ export const countBasedItemData =
     "priceValidate": "211.63",
     "discountMultiplier":"1.000",
     "netPrice":"211.63",
-    "pricePer":"EACH",
+    "priceLabourUnit":"1",
     "labourHrs":"0.150",
     "totalPrice":"211.63",        //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
