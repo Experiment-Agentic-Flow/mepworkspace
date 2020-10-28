@@ -44,27 +44,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
-  constructor(private itemManagerFacade: ItemManagerFacade,
-    private translocoService: TranslocoService,
-    private applicationSettingsApiService: ApplicationSettingsApiService,
-    private formBuilder: FormBuilder,
-    private decimalPipe: DecimalPipe
-  ) {
-
-    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
-      .subscribe(itemListId => this.selectedItemListId = itemListId);
-
-    //Subscribe to the cached form. if no cache is found then return the empty form
-    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
-      .subscribe(formData => {
-        this.createCustomItemViewModel = formData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-        this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-      });
-
-    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
-    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
-    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
-  }
+  
 
   onFormSubmit() {
     this.isFormSubmitted = true;
@@ -186,6 +166,28 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   public get labor() {
     return this.customItemForm.get('labor') || null;
+  }
+
+  constructor(private itemManagerFacade: ItemManagerFacade,
+    private translocoService: TranslocoService,
+    private applicationSettingsApiService: ApplicationSettingsApiService,
+    private formBuilder: FormBuilder,
+    private decimalPipe: DecimalPipe
+  ) {
+
+    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
+      .subscribe(itemListId => this.selectedItemListId = itemListId);
+
+    //Subscribe to the cached form. if no cache is found then return the empty form
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+      .subscribe(formData => {
+        this.createCustomItemViewModel = formData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+      });
+
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){
