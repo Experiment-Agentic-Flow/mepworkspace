@@ -559,18 +559,18 @@ describe('CreateCustomItemComponent', () => {
     });
    
 
-    it('should call createCustomItem, setting itemListId to selectedItemListId', () => {
+    it('should call createCustomItem, setting parentId to selectedItemListId', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
 
-      component.customItemForm.value.itemListId = null;
+      component.customItemForm.value.parentId = null;
       component.selectedItemListId = "test123"
       
       component.onFormSubmit();
 
-      expect(component.customItemForm.value.itemListId).toEqual("test123");
+      expect(component.customItemForm.value.parentId).toEqual("test123");
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
