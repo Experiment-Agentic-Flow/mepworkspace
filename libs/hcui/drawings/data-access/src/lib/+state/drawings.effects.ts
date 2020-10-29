@@ -26,7 +26,10 @@ import {
   CalibratedScaleSaved,
   EditDrawingRotation,
   EditDrawingRotationError,
-  SaveCalibratedDrawingScaleError
+  SaveCalibratedDrawingScaleError,
+  UploadDrawingSuccess,
+  UploadDrawing,
+  UploadDrawingError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -195,4 +198,18 @@ export class DrawingsEffects {
       return new SaveCalibratedDrawingScaleError(error);
     }
   });
+
+
+  @Effect()
+  uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
+    run: (action: UploadDrawing, state: DrawingsState) => {
+      this.drawingService.requestUploadDrawing(action.convertTo, action.filename, action.estimateId, action.userId)
+        .pipe(map(data=> new UploadDrawingSuccess("yay")))
+    },
+    onError: (action: UploadDrawing, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
+      return new UploadDrawingError(error, action.filename);
+    }
+  });
+
 }
