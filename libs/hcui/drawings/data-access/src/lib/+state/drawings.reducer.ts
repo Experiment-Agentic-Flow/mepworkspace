@@ -4,7 +4,6 @@ import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
 export interface DrawingsState {
-  activeEstimateId: string;
   convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
   scales: Scale[];
@@ -20,7 +19,6 @@ export interface DrawingsState {
 }
 
 export const initialState: DrawingsState = {
-  activeEstimateId: undefined,
   convertingList: [],
   drawingsList: [],
   loaded: false,
@@ -62,8 +60,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.LoadDrawings: {
       state = {
         ...state,
-        selectedDrawingScaleId: null,
-        activeEstimateId: action.estimateId
+        selectedDrawingScaleId: null
       };
       break;
     }

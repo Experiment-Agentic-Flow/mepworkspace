@@ -2,7 +2,6 @@ import { Product, LocalesRecord } from '@hcworkspace/data-models/estimate-models
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
-  isUnitTestEnvironment: false,
   production: true,
   showToasts: true,
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
@@ -26,7 +25,7 @@ export const environment: IEnvironment = {
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  contactsURI: "https://euservices.trimbleplatform.com/contacts/contacts",
+  contactsURI: "https://euservices.trimbleplatform.com/contacts/contact",
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
@@ -35,7 +34,8 @@ export const environment: IEnvironment = {
   estimateURI: 'https://euservices.trimbleplatform.com/estimates/estimate',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
-  itemManagerURI: 'https://euservices.trimbleplatform.com/inventories/folder',
+  itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
+  itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseURI: 'https://services.trimbleplatform.com/licenses',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
   loggerURI: "",
@@ -50,7 +50,7 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
-  termsURI: "https://euservices.trimbleplatform.com/termsofservices",
+  termsURI: "https://services.trimbleplatform.com/termsofservices",
   toolsURI: "",
   topazURI: "https://topaz-dev.mepdevops.com/v2.0",
   trimbleEcom: 'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',

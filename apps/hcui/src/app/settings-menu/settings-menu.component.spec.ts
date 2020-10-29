@@ -117,7 +117,7 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     spyOn(dialog, 'custom').and.callThrough();
-    const stub = TestBed.get(AuthFacade);
+    const stub = TestBed.inject(AuthFacade);
     spyOn(stub, 'logout');
 
     component.logout();
@@ -160,7 +160,7 @@ describe('SettingsMenuComponent', () => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
     const fakeEvent = { stopImmediatePropagation(){} } as Event;
 
@@ -178,7 +178,7 @@ describe('SettingsMenuComponent', () => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
     const fakeEvent = { stopImmediatePropagation(){} } as Event;
 
@@ -193,7 +193,7 @@ describe('SettingsMenuComponent', () => {
   }));
 
   it('should set industry', () => {
-    const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
     appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical' });
 
     fixture = TestBed.createComponent(SettingsMenuComponent);
@@ -368,7 +368,7 @@ describe('SettingsMenuComponent', () => {
     it('should call router.navigate when  "addMcaaToken()" is called', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
-      const routerStub = TestBed.get(Router);
+      const routerStub = TestBed.inject(Router);
       const routerSpy = spyOn(routerStub, 'navigate');
       fixture.detectChanges();
 
@@ -379,7 +379,7 @@ describe('SettingsMenuComponent', () => {
 
     it('should set is popupvisible to false when  "addMcaaToken()" is called', () => {
 
-      const routerStub = TestBed.get(Router);
+      const routerStub = TestBed.inject(Router);
       spyOn(routerStub, 'navigate');
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;

@@ -27,7 +27,6 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         "Supplier",
         "Quantity",
         " Price ($)",
-        " Price Unit",
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
@@ -133,7 +132,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
     })
 
     it('Test02 ensure that correct number of columns are displayed in exported file', async () => {
-        expect(worksheet.columnCount).toEqual(15);
+        expect(worksheet.columnCount).toEqual(14);
     })
 
     it('Test03 ensure that correct column headings are displayed in exported file', async () => {
@@ -149,8 +148,8 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         const totalPrice = formatNumber(rolledUpQuantity * dataArray[0].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(rolledUpQuantity * dataArray[0].unitLabor, ''+localisation, '1.3-3');
 
-        expect(formatNumber(worksheet.getRow(2).getCell(14).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(2).getCell(15).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
+        expect(formatNumber(worksheet.getRow(2).getCell(13).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(2).getCell(14).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(2).getCell(1).value).toEqual(dataArray[0].itemType);
         expect(worksheet.getRow(2).getCell(2).value).toEqual(dataArray[0].catalogNumber);
         expect(worksheet.getRow(2).getCell(3).value).toEqual(dataArray[0].itemName);
@@ -159,11 +158,10 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(6).value).toEqual(dataArray[0].vendor);
         expect(worksheet.getRow(2).getCell(7).value).toEqual(rolledUpQuantity);
         expect(worksheet.getRow(2).getCell(8).value).toEqual(dataArray[0].unitPrice);
-        expect(worksheet.getRow(2).getCell(9).value).toEqual(null);
-        expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[0].discountMultiplier);
-        expect(worksheet.getRow(2).getCell(11).value).toEqual(dataArray[0].netPrice);
-        expect(worksheet.getRow(2).getCell(12).value).toEqual(dataArray[0].unitLabor);
-        expect(worksheet.getRow(2).getCell(13).value).toEqual(dataArray[0].pricePer);
+        expect(worksheet.getRow(2).getCell(9).value).toEqual(dataArray[0].discountMultiplier);
+        expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[0].netPrice);
+        expect(worksheet.getRow(2).getCell(11).value).toEqual(dataArray[0].unitLabor);
+        expect(worksheet.getRow(2).getCell(12).value).toEqual(dataArray[0].pricePer);
         
     })
 
@@ -171,8 +169,8 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         const totalPrice = formatNumber(dataArray[2].quantity * dataArray[2].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[2].quantity * dataArray[2].unitLabor, ''+localisation, '1.3-3');
 
-        expect(formatNumber(worksheet.getRow(3).getCell(14).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(3).getCell(15).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
+        expect(formatNumber(worksheet.getRow(3).getCell(13).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(3).getCell(14).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(3).getCell(1).value).toEqual(dataArray[2].itemType);
         expect(worksheet.getRow(3).getCell(2).value).toEqual(dataArray[2].catalogNumber);
         expect(worksheet.getRow(3).getCell(3).value).toEqual(dataArray[2].itemName);
@@ -181,19 +179,18 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(3).getCell(6).value).toEqual(dataArray[2].vendor);
         expect(worksheet.getRow(3).getCell(7).value).toEqual(dataArray[2].quantity);
         expect(worksheet.getRow(3).getCell(8).value).toEqual(dataArray[2].unitPrice);
-        expect(worksheet.getRow(3).getCell(9).value).toEqual(null);
-        expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[2].discountMultiplier);
-        expect(worksheet.getRow(3).getCell(11).value).toEqual(dataArray[2].netPrice);
-        expect(worksheet.getRow(3).getCell(12).value).toEqual(dataArray[2].unitLabor);
-        expect(worksheet.getRow(3).getCell(13).value).toEqual(dataArray[2].pricePer);
+        expect(worksheet.getRow(3).getCell(9).value).toEqual(dataArray[2].discountMultiplier);
+        expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[2].netPrice);
+        expect(worksheet.getRow(3).getCell(11).value).toEqual(dataArray[2].unitLabor);
+        expect(worksheet.getRow(3).getCell(12).value).toEqual(dataArray[2].pricePer);
     })
 
     it('Test06 ensure that row values are correct in exported file - row 3', () => {
         const totalPrice = formatNumber(dataArray[3].quantity * dataArray[3].unitPrice, ''+localisation, '1.2-2');
         const totalLabor = formatNumber(dataArray[3].quantity * dataArray[3].unitLabor, ''+localisation, '1.3-3');
 
-        expect(formatNumber(worksheet.getRow(4).getCell(14).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
-        expect(formatNumber(worksheet.getRow(4).getCell(15).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
+        expect(formatNumber(worksheet.getRow(4).getCell(13).value, ''+localisation, '1.2-2')).toEqual(totalPrice);
+        expect(formatNumber(worksheet.getRow(4).getCell(14).value, ''+localisation, '1.3-3')).toEqual(totalLabor);
         expect(worksheet.getRow(4).getCell(1).value).toEqual(dataArray[3].itemType);
         expect(worksheet.getRow(4).getCell(2).value).toEqual(dataArray[3].catalogNumber);
         expect(worksheet.getRow(4).getCell(3).value).toEqual(dataArray[3].itemName);
@@ -202,16 +199,15 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[3].vendor);
         expect(worksheet.getRow(4).getCell(7).value).toEqual(dataArray[3].quantity);
         expect(worksheet.getRow(4).getCell(8).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(4).getCell(9).value).toEqual(null);
-        expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].discountMultiplier);
-        expect(worksheet.getRow(4).getCell(11).value).toEqual(dataArray[3].netPrice);
-        expect(worksheet.getRow(4).getCell(12).value).toEqual(dataArray[3].unitLabor);
-        expect(worksheet.getRow(4).getCell(13).value).toEqual(dataArray[3].pricePer);
+        expect(worksheet.getRow(4).getCell(9).value).toEqual(dataArray[3].discountMultiplier);
+        expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[3].netPrice);
+        expect(worksheet.getRow(4).getCell(11).value).toEqual(dataArray[3].unitLabor);
+        expect(worksheet.getRow(4).getCell(12).value).toEqual(dataArray[3].pricePer);
         
     })
 
     it('Test07 ensure that discount multiplier in exported file is null when list price is 0 - row 3', () => {
         expect(worksheet.getRow(4).getCell(8).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(4).getCell(10).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(9).value).toEqual(null);
     })
 });

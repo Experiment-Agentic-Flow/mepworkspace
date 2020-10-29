@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { AuthConfig } from '@hcworkspace/authenticate';
 import { TranslocoService } from '@ngneat/transloco';
-import { Industry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 @Component({
@@ -27,7 +27,7 @@ export class SettingsMenuComponent {
   clickedInside = false;
   showMcaaAuthenticationPopup = true;
   featureToggleData$ = this.licenseFacade.featureFlagData$;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
 
   mcaaToken$: BehaviorSubject<string>;
   mcaaLinkDate$: BehaviorSubject<Date>;
