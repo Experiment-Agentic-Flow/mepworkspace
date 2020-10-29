@@ -1,18 +1,13 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { takeWhile } from 'rxjs/operators';
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, BreadCrumb } from '../models/item-manager.model';
-import { ActiveArea } from '../models/active-area';
-import { TakeoffList } from '../models/takeoff-list.model';
-import { Actions, ofType } from '@ngrx/effects';
+import { ActiveArea, CreateCustomItemFormModel, ItemManagerObject, BreadCrumb } from '../models';
 
 @Injectable()
 export class ItemManagerFacade {
-  
+
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
@@ -28,9 +23,10 @@ export class ItemManagerFacade {
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
-  createCustomItemSuccess$ = this.actions$.pipe(ofType(ItemManagerActions.createCustomItemSuccess.type));
+  clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
 
-  constructor(private store: Store<ItemManagerPartialState>, private actions$: Actions<ItemManagerActions.ItemManagerActionsUnion>) {}
+
+  constructor(private store: Store<ItemManagerPartialState>) {}
 
   public get takeoffLists$() {
     return this.store.pipe(select(itemManagerQuery.getTakeoffLists));
@@ -76,10 +72,6 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.setHeader(header));
   }
 
-  //editTakeoffList(takeoffList: TakeoffList){
-    //todo
-  //}
-
   addTakeoffList(takeoffList: string) {
     this.store.dispatch(ItemManagerActions.addTakeoffList(takeoffList));
   }
@@ -98,5 +90,9 @@ export class ItemManagerFacade {
 
   createCustomItem(customItem: CreateCustomItemFormModel) {
     this.store.dispatch(ItemManagerActions.createCustomItem(customItem));
+  }
+
+  setClearForm(clearForm: boolean) {
+    this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
   }
 }

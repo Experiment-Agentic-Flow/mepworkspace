@@ -45,7 +45,7 @@ describe('ApierrorComponent', () => {
   });
 
   it('should log out on logout', () => {
-    const auth = TestBed.get(AuthFacade);
+    const auth = TestBed.inject(AuthFacade);
     const spy = spyOn(auth, 'logout');
 
     subject.logout();

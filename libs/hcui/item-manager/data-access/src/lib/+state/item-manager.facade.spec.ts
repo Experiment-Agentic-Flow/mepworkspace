@@ -2,16 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { AreaType } from '../models/area-type';
 import { ItemManagerFacade } from './item-manager.facade';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerState, ItemManagerPartialState } from './item-manager.reducer';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 
-interface TestSchema {
-  itemManager: ItemManagerState;
-}
 
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {  
@@ -29,7 +25,7 @@ describe('ItemManagerFacade', () => {
     discriminator: null
 
   };
-  
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
 
@@ -43,7 +39,6 @@ describe('ItemManagerFacade', () => {
         provideMockActions(() => actions$),
       ]
     });
-  
   }); 
 
   describe('loadFolder', () => {
@@ -177,20 +172,15 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('createCustomItemSuccess$', () => {
-    it('should be dispatched when the createCustomActionSuccess action is fired', () => {
+  describe('SetClearForm', () => {
+    it('should dispatch an action to set the clearForm value', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      let result;
-      subject.createCustomItemSuccess$.pipe().subscribe(action => result = action);
-      const expectedResult = ItemManagerActions.createCustomItemSuccess(<any>{description: "test"});
-      // Act
-      actions$.next(ItemManagerActions.createCustomItemSuccess(<any>{description: "test"}));
-
-      // Assert
-      expect(result).toEqual(expectedResult);
+      subject.setClearForm(true);
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setClearForm(true));
     });
+     
   });
 
 });

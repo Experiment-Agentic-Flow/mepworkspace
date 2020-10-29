@@ -70,8 +70,8 @@ describe('EstimateSetupComponent', () => {
       declarations: [EstimateSetupComponent, FakeComponent]
     });
 
-    router = TestBed.get(Router);
-    location = TestBed.get(Location);
+    router = TestBed.inject(Router);
+    location = TestBed.inject(Location);
     router.initialNavigation();
   });
 
@@ -82,7 +82,7 @@ describe('EstimateSetupComponent', () => {
   });
 
   it('should get the estimatesetup menu options from the Navigation service', () => {
-    const navigationService: NavigationService = TestBed.get(NavigationService);
+    const navigationService: NavigationService = TestBed.inject(NavigationService);
     navigationService.menuEstimateSetupItems$ = <any>of(['route1', 'route2']);
 
     const fixture = TestBed.createComponent(EstimateSetupComponent);
@@ -176,14 +176,14 @@ describe('EstimateSetupComponent', () => {
 
   describe('estimate setup secondary menu', () => {
     it('should display the menu once the user has selected to upload a drawing and it is in the process of converting', fakeAsync(() => {
-      const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+      const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const drawingsFacade = TestBed.get(DrawingsFacade) as DrawingsFacade;
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingsFacade.allDrawings$ = of([]);
       drawingsFacade.convertingDrawings$ = of(<any>[{}]);
 
-      const router = TestBed.get(Router) as Router;
+      const router = TestBed.inject(Router) as Router;
       router.navigate(['drawings']);
       flush();
 
@@ -194,14 +194,14 @@ describe('EstimateSetupComponent', () => {
     }));
 
     it('should display the menu when the user has uploaded drawings', fakeAsync(() => {
-      const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+      const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const drawingsFacade = TestBed.get(DrawingsFacade) as DrawingsFacade;
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingsFacade.allDrawings$ = of(<any>[{ name: 'no-drawing' }, { name: 'drawing' }]);
       drawingsFacade.convertingDrawings$ = of(<any>[]);
 
-      const router = TestBed.get(Router) as Router;
+      const router = TestBed.inject(Router) as Router;
       router.navigate(['drawings']);
       flush();
 
@@ -212,14 +212,14 @@ describe('EstimateSetupComponent', () => {
     }));
 
     it('should display the menu when the user is not on the drawings tab', fakeAsync(() => {
-      const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+      const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const drawingsFacade = TestBed.get(DrawingsFacade) as DrawingsFacade;
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingsFacade.allDrawings$ = of(<any>[]);
       drawingsFacade.convertingDrawings$ = of(<any>[]);
 
-      const router = TestBed.get(Router) as Router;
+      const router = TestBed.inject(Router) as Router;
       router.navigate(['scheduleitems']);
       flush();
 
@@ -230,14 +230,14 @@ describe('EstimateSetupComponent', () => {
     }));
 
     it('should NOT display the menu if the schedule items flag is turned off', fakeAsync(() => {
-      const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+      const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacade.featureScheduleItems$ = of(false);
 
-      const drawingsFacade = TestBed.get(DrawingsFacade) as DrawingsFacade;
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingsFacade.allDrawings$ = of(<any>[{}]);
       drawingsFacade.convertingDrawings$ = of(<any>[]);
 
-      const router = TestBed.get(Router) as Router;
+      const router = TestBed.inject(Router) as Router;
       router.navigate(['drawings']);
       flush();
 
@@ -248,14 +248,14 @@ describe('EstimateSetupComponent', () => {
     }));
 
     it('should NOT display the menu when on the drawings tab and the user has not yet uploaded any drawings', fakeAsync(() => {
-      const licenseFacade = TestBed.get(LicenseFacade) as LicenseFacade;
+      const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
       licenseFacade.featureScheduleItems$ = of(true);
 
-      const drawingsFacade = TestBed.get(DrawingsFacade) as DrawingsFacade;
+      const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingsFacade.allDrawings$ = of(<any>[]);
       drawingsFacade.convertingDrawings$ = of(<any>[]);
 
-      const router = TestBed.get(Router) as Router;
+      const router = TestBed.inject(Router) as Router;
       router.navigate(['drawings']);
       flush();
 

@@ -14,9 +14,7 @@ import { By } from '@angular/platform-browser';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('CreateCustomItemComponent', () => {
-
-
-  const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = <any>{
     translate() { },
     config: {
       availableLangs: ['en-GB', 'en-US'],
@@ -35,7 +33,7 @@ describe('CreateCustomItemComponent', () => {
     selectedId$: of(),
     activeArea$: of({}),
     selectCachedCreateCustomItemFormData$: of(null),
-    createCustomItemSuccess$: of({}),
+    clearForm$ : of(false),
     loadFolder() { },
     saveFolder() { },
     editFolder() { },
@@ -47,6 +45,7 @@ describe('CreateCustomItemComponent', () => {
     closeCreateCustomItemModal: () => { },
     updateCreateItemFormState: () => { },
     createCustomItem: () => { },
+    setClearForm: () => {}
   };
 
   const applicationSettingsApiService: ApplicationSettingsApiService = <any>{
@@ -85,6 +84,9 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       fixture.detectChanges();
+
+
+      
 
       expect(component.selectedItemListId).toBe("testId");
     });
@@ -156,10 +158,9 @@ describe('CreateCustomItemComponent', () => {
     it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () => {
       const expected = <CreateCustomItemFormModel>{
         description: '',
-        price: 0,
+        price: null,
         pricePer: "1",
-        labor: 0,
-        quantityPerUnit: 0,
+        labor: null,       
         sizeOne: '',
         sizeTwo: '',
         sizeThree: '',
@@ -526,12 +527,11 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(<any>{ id: "successfull" });
-
+      itemManagerFacade.clearForm$ = of(true);
       spyOn(component, "clearForm");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(component.clearForm).toHaveBeenCalled();
     });
 
@@ -539,12 +539,11 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-
+      itemManagerFacade.clearForm$ = of(false);
       spyOn(component, "clearForm");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(component.clearForm).not.toHaveBeenCalled();
     });
 
@@ -552,146 +551,43 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-
       spyOn(itemManagerFacade, "createCustomItem");
 
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
     });
+   
 
-    it('should call createCustomItem, setting price and labor to 0 if is null', () => {
+    it('should call createCustomItem, setting parentId to selectedItemListId', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-      itemManagerFacade.selectedId$ = of("");
+      itemManagerFacade.clearForm$ = of(false);
 
-      component.customItemForm.value.price = null;
-      component.customItemForm.value.labor = null;
-
-      component.onFormSubmit();
-      fixture.detectChanges();
-
-      expect(component.customItemForm.value.price).toEqual(0);
-      expect(component.customItemForm.value.labor).toEqual(0);
-
-    });
-
-    it('should call createCustomItem, not changing price and labor if not null', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-      itemManagerFacade.selectedId$ = of("");
-      component.customItemForm.value.price = 85.25;
-      component.customItemForm.value.labor = 72.45;
-
-      component.onFormSubmit();
-      fixture.detectChanges();
-
-      expect(component.customItemForm.value.price).toEqual(85.25);
-      expect(component.customItemForm.value.labor).toEqual(72.45);
-
-    });
-
-    it('should call createCustomItem, setting itemListId to selectedItemListId', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-
-      component.customItemForm.value.itemListId = null;
+      component.customItemForm.value.parentId = null;
       component.selectedItemListId = "test123"
-
-      fixture.detectChanges();
+      
       component.onFormSubmit();
 
-      expect(component.customItemForm.value.itemListId).toEqual("test123");
+      expect(component.customItemForm.value.parentId).toEqual("test123");
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
+      const component: CreateCustomItemComponent = fixture.componentInstance;      
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.createCustomItemSuccess$ = of(null);
-      itemManagerFacade.selectedId$ = of("");
+      itemManagerFacade.clearForm$ = of(false);
 
       component.customItemForm.value.sizeOne = "1 metre";
       component.customItemForm.value.sizeTwo = "10 foot";
       component.customItemForm.value.sizeThree = "5 yards";
-
-
-      spyOn(itemManagerFacade, "createCustomItem");
+      
       component.onFormSubmit();
-      fixture.detectChanges();
+
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
     });
-
-    // it('should set price and labor to 0 if is null', () => {
-    //   const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-    //   const component: CreateCustomItemComponent = fixture.componentInstance;
-
-    //   component.customItemForm.value.price = null;
-    //   component.customItemForm.value.labor = null;
-
-    //   component.onFormSubmit();
-
-    //   expect(component.customItemForm.value.price).toEqual(0);
-    //   expect(component.customItemForm.value.labor).toEqual(0);
-    // });
-
-    // it('should not set price and labor to 0 if value is not null', () => {
-    //   const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-    //   const component: CreateCustomItemComponent = fixture.componentInstance;
-
-    //   component.customItemForm.value.price = 25.2;
-    //   component.customItemForm.value.labor = 89.75;
-
-    //   component.onFormSubmit();
-
-    //   expect(component.customItemForm.value.price).toEqual(25.2);
-    //   expect(component.customItemForm.value.labor).toEqual(89.75);
-    // });
-
-
-    //******************************************************************* */
-    //Reinstate when the button appearing and dissapearing is fixed
-    // fit('should call onFormSubmit when the Create button is clicked',fakeAsync(() => {
-    //   const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-    //   const component: CreateCustomItemComponent = fixture.componentInstance;
-    //   fixture.detectChanges();
-
-    //   spyOn(component, 'onFormSubmit');
-
-    //   const sliderPanel: DebugElement = fixture.debugElement.query(By.css('#create-item-side-panel'));
-    //   const createButton = sliderPanel.query((de)=> de.nativeElement.id === "btnCreateNewCustomItem");
-    //   //const createButton = fixture.debugElement.queryAllNodes(By.css('#btnCreateNewCustomItem'));
-    //   console.log(createButton);
-
-    //   //createButton.triggerEventHandler('click', null);
-
-    //   tick();
-
-    //   expect(component.onFormSubmit).toHaveBeenCalled();
-    // }));
-
-    // it('should click Set button', async(() => {
-    //   const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-    //   const component: CreateCustomItemComponent = fixture.componentInstance;
-
-    //   fixture.detectChanges();
-
-    //   const createButton = fixture.debugElement.query(By.css('#btnCreateNewCustomItem'));
-    //   createButton.triggerEventHandler('click', null);
-    //   fixture.detectChanges();
-
-    //   fixture.whenStable().then(() => {
-    //     expect(component.onFormSubmit).toHaveBeenCalled();
-    //   });
-    // }));
-
+    
   });
 
 });

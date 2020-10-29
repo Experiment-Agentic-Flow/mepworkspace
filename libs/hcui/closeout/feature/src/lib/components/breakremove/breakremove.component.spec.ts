@@ -48,7 +48,7 @@ describe('BreakremoveComponent', () => {
   });
 
   it('should translate button text on init', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
 
     const spy = spyOn(translocoService, 'translate');
 
@@ -67,7 +67,7 @@ describe('BreakremoveComponent', () => {
   it('onRemoveBreakdown() should call BreakdownDefineDDLShow() and emit', () => {
     // Arrange
     component.showSystem = false;
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const breakSpy = spyOn(closeoutFacadeStub, 'BreakdownDefineDDLShow');
     const emitSpy = spyOn(component.removeBreakdownType, 'emit');
 

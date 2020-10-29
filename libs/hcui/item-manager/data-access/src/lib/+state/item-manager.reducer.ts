@@ -17,6 +17,7 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
+  setClearForm,
   getItemListPartsSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
@@ -40,6 +41,7 @@ export interface ItemManagerState  //get response object
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
+  clearForm: boolean;
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
@@ -65,7 +67,8 @@ export const initialState: ItemManagerState = {
   header: null,
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
-  createCustomItemFormState: []
+  createCustomItemFormState: [],
+  clearForm: false
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -202,6 +205,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         partList: [action.payload, ...state.partList]
+      };
+      break;
+    }
+
+    case setClearForm.type: {
+      state = {
+        ...state,
+        clearForm: action.payload
       };
       break;
     }

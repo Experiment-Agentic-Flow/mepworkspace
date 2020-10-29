@@ -8,8 +8,8 @@ import { browser } from "protractor";
 
 const Excel = require('exceljs');
 
-describe('Spec15 - BOM - Export Tests', () => {
-    const estimateName = generateUniqueName('BOMExportTests');
+describe('Spec32 - Ungrouped Priced Items - Download BOM Tests', () => {
+    const estimateName = generateUniqueName('DownloadBOMTests');
     let workbook = new Excel.Workbook();
     let worksheet = workbook.getWorksheet(1);
     const takeoffPage = new TakeoffPage();
@@ -25,7 +25,6 @@ describe('Spec15 - BOM - Export Tests', () => {
         "Supplier",
         "Quantity",
         " Price ($)",
-        " Price Unit",
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
@@ -131,27 +130,27 @@ describe('Spec15 - BOM - Export Tests', () => {
         done();
     })
 
-    it('Test01 ensure that correct number of rows are displayed in exported file', async () => {
+    it('Test01 ensure that correct number of rows are displayed in downloaded file', async () => {
         await browser.sleep(5000);
         expect(worksheet.rowCount).toEqual(4);
     })
 
-    it('Test02 ensure that correct number of columns are displayed in exported file', async () => {
-        expect(worksheet.columnCount).toEqual(15);
+    it('Test02 ensure that correct number of columns are displayed in downloaded file', async () => {
+        expect(worksheet.columnCount).toEqual(14);
     })
 
-    it('Test03 ensure that correct column headings are displayed in exported file', async () => {
+    it('Test03 ensure that correct column headings are displayed in downloaded file', async () => {
         for (let cellIndex = 1; cellIndex <= worksheet.columnCount; cellIndex++) {
             expect(await worksheet.getRow(1).getCell(cellIndex).value).toEqual(exportedColumnsArray[cellIndex-1]);
         }
     })
 
-    it('Test04 ensure that discount multiplier in exported file is null when list price is 0 - row 3', async () => {
-        expect(await worksheet.getRow(2).getCell(8).value).toEqual(dataArray[3].unitPrice);
-        expect(await worksheet.getRow(3).getCell(9).value).toEqual(null);
+    it('Test04 ensure that discount multiplier in downloaded file is null when list price is 0 - row 3', async () => {
+        expect(await worksheet.getRow(4).getCell(8).value).toEqual(dataArray[4].unitPrice);
+        expect(await worksheet.getRow(4).getCell(9).value).toEqual(null);
     })
 
-    it('Test05 ensure that row values are correct in exported file - row 1', () => {
+    it('Test05 ensure that row values are correct in downloaded file - row 1', () => {
         expect(worksheet.getRow(2).getCell(1).value).toEqual(dataArray[3].itemType);
         expect(worksheet.getRow(2).getCell(2).value).toEqual(null);
         expect(worksheet.getRow(2).getCell(3).value).toEqual(dataArray[3].itemName);
@@ -159,10 +158,9 @@ describe('Spec15 - BOM - Export Tests', () => {
         expect(worksheet.getRow(2).getCell(6).value).toEqual(null);
         expect(worksheet.getRow(2).getCell(7).value).toEqual(dataArray[3].quantity);
         expect(worksheet.getRow(2).getCell(8).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(2).getCell(9).value).toEqual(null);
-        expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[3].discountMultiplier);
-        expect(worksheet.getRow(2).getCell(11).value).toEqual(dataArray[3].netPrice);
-        expect(worksheet.getRow(2).getCell(12).value).toEqual(dataArray[3].unitLabor);
-        expect(worksheet.getRow(2).getCell(13).value).toEqual(null);
+        expect(worksheet.getRow(2).getCell(9).value).toEqual(dataArray[3].discountMultiplier);
+        expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[3].netPrice);
+        expect(worksheet.getRow(2).getCell(11).value).toEqual(dataArray[3].unitLabor);
+        expect(worksheet.getRow(2).getCell(12).value).toEqual(null);
     })
 });

@@ -155,10 +155,10 @@ describe('AppComponent', () => {
 
   describe('Constructor', () => {
     it('should set locale according to the current region', () => {
-      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: 'UK' }));
 
-      const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
+      const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
       fixture = TestBed.createComponent(AppComponent);
@@ -169,10 +169,10 @@ describe('AppComponent', () => {
     });
 
     it('should set locale to en-US when region is undefined', () => {
-      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: undefined, industry: '' }));
 
-      const translocoLocale: TranslocoLocaleService = TestBed.get(TranslocoLocaleService);
+      const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
 
       fixture = TestBed.createComponent(AppComponent);
@@ -184,7 +184,7 @@ describe('AppComponent', () => {
   });
 
   it('should set isMenuHidden false when route url is /takeoff', async done => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
 
     router.navigate(['/takeoff']).then(() => {
       fixture = TestBed.createComponent(AppComponent);
@@ -197,7 +197,7 @@ describe('AppComponent', () => {
   });
 
   it('should set isMenuHidden false when route url is /ticksheet', async done => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
 
     router.navigate(['/ticksheet']).then(() => {
       fixture = TestBed.createComponent(AppComponent);
@@ -210,7 +210,7 @@ describe('AppComponent', () => {
   });
 
   it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
 
     router.navigate(['/region']).then(() => {
       fixture = TestBed.createComponent(AppComponent);
@@ -223,8 +223,8 @@ describe('AppComponent', () => {
   });
 
   it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /region', async done => {
-    const router: Router = TestBed.get(Router);
-    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/region']).then(() => {
@@ -237,8 +237,8 @@ describe('AppComponent', () => {
   });
 
   it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /eula', async done => {
-    const router: Router = TestBed.get(Router);
-    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/eula']).then(() => {
@@ -251,8 +251,8 @@ describe('AppComponent', () => {
   });
 
   it('should hide logo, gainsight, and settings cog and call setGenericPage when route url is /customers', async done => {
-    const router: Router = TestBed.get(Router);
-    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setGenericPage');
 
     router.navigate(['/customers']).then(() => {
@@ -265,8 +265,8 @@ describe('AppComponent', () => {
   });
 
   it('should show logo, gainsight, and settings cog and call setFavicon when route url is not /region, /eula or /customers', async done => {
-    const router: Router = TestBed.get(Router);
-    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const router: Router = TestBed.inject(Router);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'setFavicon');
     const product = 'TRUEST';
     spyOn(productSetupService, 'getProduct').and.returnValue(product);
@@ -285,7 +285,7 @@ describe('AppComponent', () => {
   });
 
   it('should call getHeaderIcon with TRIMMET product and isMenuHidden variables', () => {
-    const productSetupService: ProductSetupService = TestBed.get(ProductSetupService);
+    const productSetupService: ProductSetupService = TestBed.inject(ProductSetupService);
     const productSetupServiceSpy = spyOn(productSetupService, 'getHeaderIcon');
     const product = 'TRIMMET';
     spyOn(productSetupService, 'getProduct').and.returnValue(product);
@@ -305,7 +305,7 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     const loadMessagesSpyOn = spyOn(specLocalization, 'loadMessages');
-    const translation: TranslocoService = TestBed.get(TranslocoService);
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
     const todaySpyOn = spyOn(translation, 'translate').withArgs('calendar.today');
     todaySpyOn.and.returnValue('today');
 
@@ -325,10 +325,10 @@ describe('AppComponent', () => {
   })
 
   it('should enable gainsight tracking when logging is enabled', () => {
-    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    const authFacade = TestBed.inject(AuthFacade) as AuthFacade;
     spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
 
-    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
     fixture = TestBed.createComponent(AppComponent);
@@ -340,10 +340,10 @@ describe('AppComponent', () => {
   });
 
   it('should disable gainsight tracking when logging is disabled', () => {
-    const authFacade = TestBed.get(AuthFacade) as AuthFacade;
+    const authFacade = TestBed.inject(AuthFacade) as AuthFacade;
     spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
 
-    const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+    const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
 
     fixture = TestBed.createComponent(AppComponent);

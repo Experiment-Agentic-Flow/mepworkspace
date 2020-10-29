@@ -1,4 +1,3 @@
-import { PartViewModel, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
@@ -23,17 +22,15 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          itemListId: "parentId",
+          parentId: "parentId",
           labor: 0,
           price: 0,
           pricePer: "0",
           quantityIs: QuantityIs.CountBased,
-          quantityPerUnit: 0,
           sizes: [],
           description: 'name',
           material: 'material',
           itemType: 'itemType',
-          selectedSize: 'size',
           manufacturer: 'manufacturer',
         }
       ],
@@ -54,17 +51,15 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          itemListId: "parentId",
+          parentId: "parentId",
           labor: 0,
           price: 0,
           pricePer: "0",
           quantityIs: QuantityIs.CountBased,
-          quantityPerUnit: 0,
           sizes: [],
           description: 'name',
           material: 'material',
           itemType: 'itemType',
-          selectedSize: 'size',
           manufacturer: 'manufacturer',
         }
       ],
@@ -358,13 +353,52 @@ describe('Item Manager Reducer', () => {
     });
   });
 
-    describe('Part List', () => {
-      it('should set the part list', () =>{
-        const initialState: ItemManagerState = <any> {
-          partList: []
-        };
-        const mockData: PartViewModel[] = [
-          {
+  describe('Save Custom Item Success', () => {
+    it('should add a part to the list of parts', () => {
+      const mockCustomItem = <any>{
+        description: "created",
+        id: "123456"
+      }
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: []
+      };
+      const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.partList.length).toBe(1);
+      expect(newState.partList[0]).toEqual(mockCustomItem);
+    });
+  });
+
+  describe('Set Clear Form', () => {
+    it('should set the value of clearForm', () => {
+
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [],
+        clearForm: false
+      };
+      const action = ItemManagerActions.setClearForm(true);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.clearForm).toEqual(true);
+    });
+  });
+
+  describe('Part List', () => {
+    it('should set the part list', () =>{
+      const initialState: ItemManagerState = <any> {
+        partList: []
+      };
+      const mockData: PartViewModel[] = [
+        {
           id: '111',
           itemListId: 'List1',
           description: 'Part 1',
@@ -378,8 +412,8 @@ describe('Item Manager Reducer', () => {
           itemType: '',
           manufacturer: '',
           quantityIs: QuantityIs.CountBased
-          },
-          {
+        },
+        {
           id: '222',
           itemListId: 'List1',
           description: 'Part 2',
@@ -394,10 +428,10 @@ describe('Item Manager Reducer', () => {
           manufacturer: '',
           quantityIs: QuantityIs.CountBased
         }];
-        const action = ItemManagerActions.getItemListPartsSuccess(mockData);
-        const newState = itemManagerReducer(initialState, action);
-        expect(newState.partList).toEqual(mockData);
-      })
-    });
+      const action = ItemManagerActions.getItemListPartsSuccess(mockData);
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.partList).toEqual(mockData);
+    })
+  });
 });
 

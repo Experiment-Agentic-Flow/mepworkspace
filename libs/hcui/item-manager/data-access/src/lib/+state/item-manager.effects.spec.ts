@@ -397,21 +397,23 @@ describe('Item Manager Effects', () => {
 
     });
 
-    it('should dispatch the action createCustomItemSuccess if the item was created succesfully', () => {
+    it('should dispatch the action createCustomItemSuccess and dispatch the action setClearForm to true if the item was created succesfully', () => {
       const mockCustomItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
 
-      let result;
-      subject.createCustomItem$.subscribe(action => result = action);
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      const emits = [];
+      subject.createCustomItem$.subscribe(action => emits.push(action));
       // Act
       actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
 
-      expect(result).toEqual(ItemManagerActions.createCustomItemSuccess(mockCustomItem));
+      expect(emits[0]).toEqual(ItemManagerActions.createCustomItemSuccess(mockCustomItem));
+      expect(emits[1]).toEqual(ItemManagerActions.setClearForm(true));
 
     });
 
@@ -423,6 +425,7 @@ describe('Item Manager Effects', () => {
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(throwError("Create custom item error"));
       let result;
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
       subject.createCustomItem$.subscribe(action => result = action);
       const expectedResult = ItemManagerActions.createCustomItemError("translation");
 
