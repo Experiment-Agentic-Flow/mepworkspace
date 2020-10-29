@@ -70,15 +70,15 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/drawings";
     },
     get estimateURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
-      //return "http://localhost:49791/estimates/estimate";
+      //return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
+      return "http://localhost:49791/estimates/estimate";
     },
     get featureFlagURI() {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
     },
     get ipServiceURI() {
-      return "https://api.ipify.org?format=json"; 
-    },    
+      return "https://api.ipify.org?format=json";
+    },
     get itemManagerFolderURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";
