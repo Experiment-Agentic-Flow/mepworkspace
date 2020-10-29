@@ -31,7 +31,8 @@ export interface IEnvironment {
     readonly estimateURI: string,
     readonly featureFlagURI: string,
     readonly ipServiceURI: string,
-    readonly itemManagerURI: string,
+    readonly itemManagerFolderURI: string,
+    readonly itemManagerPartURI: string,
     readonly licenseURI: string,
     readonly licenseURIv2: string,
     readonly loggerURI: string,
@@ -49,5 +50,5 @@ export interface IEnvironment {
     readonly termsURI: string,
     readonly toolsURI: string,
     readonly topazURI: string,
-    readonly trimbleEcom: string,
+    readonly trimbleEcom: string
 }
