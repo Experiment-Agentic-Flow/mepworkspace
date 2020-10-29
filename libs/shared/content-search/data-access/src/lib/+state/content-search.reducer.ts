@@ -9,6 +9,7 @@ export interface ContentSearchState {
   selectedProviderId: string;
   isSearching: boolean;
   searchTerm: string;
+  pageSize: number;
   searchResults: { id: string }[];
   selectedSearchResultsKeys: string[];
   totalResultsCount: number;
@@ -27,6 +28,7 @@ export const initialState: ContentSearchState = {
   selectedProviderId: '',
   isSearching: false,
   searchTerm: '',
+  pageSize: 60,
   searchResults: [],
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,
@@ -60,8 +62,14 @@ export function contentSearchReducer(
         ...state,
         searchTerm: action.payload,
         isSearching: true,
-        selectedSearchResultsKeys: [],
-        selectedFilterKeys: []
+        selectedSearchResultsKeys: []
+      };
+      break;
+    }
+    case ContentSearchActions.updatePageSize.type: {
+      state = {
+        ...state,
+        pageSize: action.payload
       };
       break;
     }
@@ -182,7 +190,6 @@ export function contentSearchReducer(
     case ContentSearchActions.loadFilterSearch.type: {
       state = {
         ...state,
-        searchTerm: '',
         searchResults: [],
         totalResultsCount: 0,
         pageNumber: 1,

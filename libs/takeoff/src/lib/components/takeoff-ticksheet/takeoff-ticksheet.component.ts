@@ -29,7 +29,6 @@ import {
   CanvasCommandRequest,
   COMMAND,
   UniqueTakeoffs,
-  Industry,
   Region,
   DiscriminatorIndustry,
   Discriminator
@@ -121,7 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   userQuantityEdit = false;
   laborUnit: LaborUnits;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
   isPriceLaborUnitColumn = false;
@@ -458,6 +457,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
+      this.contentSearchService.options.searchResultComponent.pageSize = 60;
       this.isContentSearchVisible = true;
     } else {
       this.estimatesFacade.selectedEstimates$.pipe(take(1))
@@ -1010,7 +1010,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   onCreateJobItem(item: CreateJobItemModel) {
     this.contentDataService.setJobItemStatus(false);
-    this.picklistFacade.createNewJobItem(item);
+    this.createCustomItemService.createNewCustomItem(item)
   }
 
   onCancelJobItem() {
@@ -1398,24 +1398,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPricePerValue(fitting: TakeoffPartView) {
-    if (this.region === Discriminator.UK || this.region === Discriminator.CH) {
-      if (this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical) {
-        return fitting.shortDescription;
-      }
+    if((this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Mechanical) {
+      return fitting.type === 'count' ? 'E' : 'Ft'
     }
-
-    if (this.region === Discriminator.US || this.region === Discriminator.CA) {
-      if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (fitting.type === 'count') {
-          return 'E'; // each
-        } else {
-          return 'Ft'; // feet
-        }
-      }
-      else if (this.industry === DiscriminatorIndustry.Electrical) {
-        return fitting.pricePerUnit;
-      }
-    }
+    return fitting.pricePerUnit;
   }
 
   formatPricePerUnit = (cellInfo) => {

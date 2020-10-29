@@ -118,7 +118,7 @@ describe('SubaddquoteComponent', () => {
   });
 
   it('should translate Add Quote text when SubAddQuote component is created', () => {
-    const translocoService = TestBed.get(TranslocoService);
+    const translocoService = TestBed.inject(TranslocoService);
     const spy = spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(SubaddquoteComponent);

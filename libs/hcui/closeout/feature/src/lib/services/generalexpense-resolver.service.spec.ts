@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { CloseoutFacade, GeneralExpenseLoaded, GeneralExpenseLoadError } from '@hcworkspace/hcui/closeout/data-access';
 describe('GeneralexpenseResolverService', () => {
   let actions$: Subject<any>;
- 
+
   beforeEach(() => {
     actions$ = new Subject();
     const closeoutFacade: CloseoutFacade = <any>{
@@ -30,16 +30,16 @@ describe('GeneralexpenseResolverService', () => {
       ]
     });
   });
- 
+
   it('should be created', () => {
-    const service: GeneralExpenseResolverService = TestBed.get(GeneralExpenseResolverService);
+    const service: GeneralExpenseResolverService = TestBed.inject(GeneralExpenseResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadGeneralExpense()', () => {
     // Arrange
-    const service = TestBed.get(GeneralExpenseResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(GeneralExpenseResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     const loadSpy = spyOn(closeoutFacadeStub, 'loadGeneralExpense');
 
     // Act
@@ -51,8 +51,8 @@ describe('GeneralexpenseResolverService', () => {
 
   it('should provide true on action GeneralExpenseLoaded', () => {
     // Arrange
-    const service = TestBed.get(GeneralExpenseResolverService);
-    const closeoutFacadeStub = TestBed.get(CloseoutFacade);
+    const service = TestBed.inject(GeneralExpenseResolverService);
+    const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -60,7 +60,7 @@ describe('GeneralexpenseResolverService', () => {
 
     // Act
     actions$.next(new GeneralExpenseLoaded(<any>{}));
-    closeoutFacadeStub.loadedGeneralExpense$.next(true);
+    (closeoutFacadeStub.loadedGeneralExpense$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);
@@ -68,7 +68,7 @@ describe('GeneralexpenseResolverService', () => {
 
   it('should provide error on action GeneralExpenseLoadError', () => {
     // Arrange
-    const service = TestBed.get(GeneralExpenseResolverService);
+    const service = TestBed.inject(GeneralExpenseResolverService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },

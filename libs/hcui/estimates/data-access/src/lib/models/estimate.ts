@@ -1,5 +1,5 @@
 import { Currency } from "@hcworkspace/utils-common";
-import { Region, Industry, PhysicalDrawing } from "@hcworkspace/data-models/estimate-models";
+import { Region, PhysicalDrawing, DiscriminatorIndustry } from "@hcworkspace/data-models/estimate-models";
 
 export enum MeasurementSystem {
   UsScale = "US customary units (feet, inches)",
@@ -47,7 +47,7 @@ export interface Estimate {
   currency: Currency;
   mcaaLaborChosen: boolean;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
   contentLanguage: string;
@@ -79,7 +79,7 @@ export class EstimateViewModel implements Estimate {
   currency: Currency;
   mcaaLaborChosen = false;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
   contentLanguage: string;
