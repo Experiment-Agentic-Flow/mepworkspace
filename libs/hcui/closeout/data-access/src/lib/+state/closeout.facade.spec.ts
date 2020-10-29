@@ -10,11 +10,11 @@ import { NxModule } from '@nrwl/angular';
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
-import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment, 
-  EquipmentLoadError, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadSub, CreateSubPayloadModel, 
-  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals, 
-  UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, 
-  UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, 
+import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment,
+  EquipmentLoadError, CreateEquipmentPayloadModel, LoadGeneralExpense, CreateGeneralExpensePayloadModel, LoadSub, CreateSubPayloadModel,
+  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
+  UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
+  UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
@@ -48,8 +48,8 @@ describe('CloseoutFacade', () => {
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
 
-    store = TestBed.get(Store);
-    facade = TestBed.get(CloseoutFacade);
+    store = TestBed.inject(Store);
+    facade = TestBed.inject(CloseoutFacade);
   });
 
   // these 'onShow' observables all begin life as false
