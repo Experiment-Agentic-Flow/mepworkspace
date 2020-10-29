@@ -28,7 +28,7 @@ export const contactsFeatureRoutes: Route[] = [
     canActivate: [FeatureFlagGuard],
     canDeactivate: [ContactsFeatureCanDeactivateGuard],
     data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
-  }
+  }  
 ];
 
 @NgModule({

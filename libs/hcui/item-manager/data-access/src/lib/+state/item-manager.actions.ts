@@ -169,6 +169,11 @@ export const createCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
+export const setClearForm = createAction(
+  '[Item Manager] Set Clear Form',
+  (payload: boolean) => ({payload})
+);
+
 export const getItemListParts = createAction(
     '[Item Manager] Get Item List Parts',
     (payload: string) => ({payload})
@@ -216,6 +221,7 @@ const allItemManagerActions = union({
   createCustomItem,
   createCustomItemSuccess,
   createCustomItemError,
+  setClearForm,
   getItemListParts,
   getItemListPartsSuccess,
   getItemListPartsError

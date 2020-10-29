@@ -1,15 +1,13 @@
 ﻿export interface CreateCustomItemFormModel {
-  itemListId: string
+  parentId: string
   description: string,
   price: number,
   pricePer: string,
   labor: number
-  quantityPerUnit: number
   sizeOne: string,
   sizeTwo: string,
   sizeThree: string,
-  sizes: []
-  selectedSize: string;
+  sizes: [],
   material: string,
   itemType: string,
   manufacturer: string,

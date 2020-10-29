@@ -43,25 +43,24 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   isSwissRegion = false;
   customItemForm: FormGroup;
   isFormSubmitted = false;
-  //showSizeError = false;
+
+  
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    this.customItemForm.value.price = this.customItemForm.value.price || 0;
-    this.customItemForm.value.labor = this.customItemForm.value.labor || 0;
-    this.customItemForm.value.itemListId = this.selectedItemListId;
-    this.customItemForm.value.sizes = [this.customItemForm.value.sizeOne, this.customItemForm.value.sizeTwo,this.customItemForm.value.sizeThree];
-    this.customItemForm.value.selectedSize = this.customItemForm.value.sizeOne;
+    this.customItemForm.value.parentId = this.selectedItemListId;
+    const { sizeOne, sizeTwo, sizeThree} = this.customItemForm.value;
+    this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
+    this.customItemForm.value.selectedSize = sizeOne;
 
-    this.itemManagerFacade.createCustomItemSuccess$.pipe(take(1)).subscribe((createdItem) => {
-      if (createdItem){
-        this.clearForm();
-      }
-    });
-
-    console.log(this.customItemForm.value);
+    this.itemManagerFacade.clearForm$.pipe(takeWhile(() => this.alive))
+      .subscribe((clearForm) => {
+        if (clearForm){
+          this.clearForm();
+        }
+      });
+    
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
-
   }
 
   ngOnInit() { }
@@ -84,6 +83,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.setSizeFieldsDisabled();
     this.txtItemDescription.nativeElement.focus();
     this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+    this.itemManagerFacade.setClearForm(false);
   }
 
   onOpen() {
@@ -95,10 +95,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
-      price: 0,
+      price: null,
       pricePer: '1',
-      labor: 0,
-      quantityPerUnit: 0,
+      labor: null,
       sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
@@ -171,25 +170,25 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   constructor(private itemManagerFacade: ItemManagerFacade,
-              private translocoService: TranslocoService,
-              private applicationSettingsApiService: ApplicationSettingsApiService,
-              private formBuilder: FormBuilder,
-              private decimalPipe: DecimalPipe
+    private translocoService: TranslocoService,
+    private applicationSettingsApiService: ApplicationSettingsApiService,
+    private formBuilder: FormBuilder,
+    private decimalPipe: DecimalPipe
   ) {
 
     itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
-        .subscribe(itemListId => this.selectedItemListId = itemListId);
+      .subscribe(itemListId => this.selectedItemListId = itemListId);
 
     //Subscribe to the cached form. if no cache is found then return the empty form
     itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
-        .subscribe(formData => {
-          this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-          this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-        });
+      .subscribe(formData => {
+        this.createCustomItemViewModel = formData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+      });
 
-    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
-    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
-    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){
@@ -201,7 +200,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
-      quantityPerUnit: viewModel.quantityPerUnit || 0,
       sizeOne: viewModel.sizeOne,
       sizeTwo: {value: viewModel.sizeTwo, disabled: !viewModel.sizeOne},
       sizeThree: {value: viewModel.sizeThree, disabled: (!viewModel.sizeTwo || !viewModel.sizeOne) },

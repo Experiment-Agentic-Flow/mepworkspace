@@ -613,6 +613,38 @@ describe('ItemManagerListComponent', () => {
   });
 
 
+  describe('setSizecellValue', () => {
+    it('should return the first item in sizes array if the array has items', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        sizes: ["1", "2", "3"]
+      })    
+      expect(returnedString).toEqual('1');
+    });
+
+    it('should return null if the sizes array is an empty array', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        sizes: []
+      })    
+      expect(returnedString).toEqual(null);
+    });
+
+    it('should return null if the sizes array is null', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        
+      })    
+      expect(returnedString).toEqual(null);
+    });
+  });
+
+
 
 
 });

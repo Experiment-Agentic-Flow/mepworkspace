@@ -7,15 +7,22 @@ import { drawingsQuery } from './drawings.selectors';
 import { Scale } from '../models/scale-model';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { StateService } from '../application-services/state.service';
 
 describe('DrawingsFacade', () => {
   beforeEach(() => {
+
+    const mockStateService: StateService = {
+      selectedEstimateId$: of('estimate-id-1')
+    };
+
     TestBed.configureTestingModule({
       imports: [
         StoreModule.forRoot({}),
       ],
       providers: [
         provideMockStore(),
+        { provide: StateService, useFactory: () => mockStateService }
       ]
     });
   });
@@ -55,11 +62,7 @@ describe('DrawingsFacade', () => {
 
   describe('convertingDrawings$', () => {
     it('should provide a list of drawings being converted for the current estimate', () => {
-      const store = TestBed.inject(MockStore)
-      store.overrideSelector(
-        drawingsQuery.getActiveEstimateId,
-        'estimate-id-1'
-      );
+      const store = TestBed.inject(MockStore);
       store.overrideSelector(
         drawingsQuery.getConvertingDrawings,
         <any>[{ estimateId: 'estimate-id-1' }, { estimateId: 'estimate-id-2' }]
@@ -79,10 +82,6 @@ describe('DrawingsFacade', () => {
       store.overrideSelector(
         drawingsQuery.getDrawingsLoaded,
         true
-      );
-      store.overrideSelector(
-        drawingsQuery.getActiveEstimateId,
-        'estimate-id-1'
       );
       store.overrideSelector(
         drawingsQuery.getAllDrawings,

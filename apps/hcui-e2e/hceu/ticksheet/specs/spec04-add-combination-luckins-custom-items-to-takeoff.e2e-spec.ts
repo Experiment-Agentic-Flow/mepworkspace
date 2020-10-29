@@ -1,6 +1,6 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { openSearchWindow, createNewCustomItem, addCustomItemToTakeoff, addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
+import { addCustomItemToTakeoff, addItemsToPicklist } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
@@ -10,6 +10,8 @@ import { lengthBasedItemData } from "../../../test-data/luckins-item-data/length
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
+import { openContentSearchPopUp } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
+import { createNewCustomItem } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/create-new-item-helper.util';
 
 describe('Add combination of luckins and cutom items to takeoff', () => {
   const estimateName = generateUniqueName('ticksheet e2e');
@@ -45,7 +47,7 @@ describe('Add combination of luckins and cutom items to takeoff', () => {
     await secondaryNavigationPage.clickTakeoffLink();
   });
   it('Test05 Verify ability to add new custom item to takeoff', async () => {
-    await openSearchWindow();
+    await openContentSearchPopUp();
     await createNewCustomItem(customItemData.combinedSearch);
     await addCustomItemToTakeoff(customItemData.combinedSearch);
     await tickSheetPage.verifyAddedItemToTakeoffInGrid(0,customItemData.combinedSearch);

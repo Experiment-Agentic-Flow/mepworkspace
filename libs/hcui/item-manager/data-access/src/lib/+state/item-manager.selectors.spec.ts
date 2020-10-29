@@ -172,7 +172,7 @@ describe('ItemManager Selectors', () => {
         estimateId: "",
         version: "",
         id: 'id',
-        itemListId: "parentId",
+        parentId: "parentId",
         labor: 0,
         price: 0,
         pricePer: "0",
@@ -199,7 +199,7 @@ describe('ItemManager Selectors', () => {
         catalog: "",
         estimateId: "",
         version: "",
-        itemListId: "parentId",
+        parentId: "parentId",
         labor: 0,
         price: 0,
         pricePer: "0",
@@ -254,5 +254,15 @@ describe('ItemManager Selectors', () => {
     };
     const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result.description).toEqual("selected description");
+  });
+
+  it('should return clearForm', () => {
+    const storeState = {
+      itemManager: {  
+        clearForm: true
+      }
+    };
+    const results = itemManagerQuery.getClearForm(storeState);    
+    expect(results).toEqual(true);
   });
 });

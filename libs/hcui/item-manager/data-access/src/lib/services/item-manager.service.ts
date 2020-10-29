@@ -70,6 +70,6 @@ export class ItemManagerService {
 
   getPartList(itemListId: string): Observable<PartViewModel[]> {
     const url = `${this.config.itemManagerPartURI}/${itemListId}`;
-    return this.httpClient.get<any>(url);
+    return this.httpClient.get<PartViewModel[]>(url);
   }
 }

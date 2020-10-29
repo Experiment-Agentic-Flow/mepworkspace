@@ -6,7 +6,7 @@ export interface IItemManagerObject {
   parentId: string; //Parent Folder Id, can be null
 }
 
-export interface BreadCrumb{
+export interface BreadCrumb {
   name: string;
   path: string;
 }
@@ -47,17 +47,15 @@ export const initFolderInfo = {
   parentFolders: [],
   childFolders: [],
   isItemList: false
-}
+};
 
-export interface PartViewModel { 
+export interface PartViewModel {
   id: string;
-  itemListId: string;
+  parentId: string;
   description: string;
   price: number;
   pricePer: string;
   labor: number;
-  quantityPerUnit: number;
-  selectedSize: string;
   sizes: [];
   material: string;
   itemType: string;
