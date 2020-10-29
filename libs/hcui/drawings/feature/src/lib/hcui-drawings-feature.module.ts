@@ -18,6 +18,7 @@ import { DrawingScaleComponent } from './components/drawing-scale/drawing-scale.
 import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingListComponent } from './components/drawing-list/drawing-list.component';
 import { FileUploadComponent } from './components/file-upload/file-upload.component';
+import { FileUploadServerlessComponent } from './components/file-upload-serverless/file-upload-serverless.component';
 import { DrawingListItemComponent } from './components/drawing-list-item/drawing-list-item.component';
 
 import { ShareModule } from '@hcworkspace/share';
@@ -57,7 +58,7 @@ export const drawingRoutes: Route[] = [
     DrawingListComponent,
     FileUploadComponent,
     DrawingComponent,
-    FileUploadComponent,
+    FileUploadServerlessComponent,
     DrawingListComponent,
     DrawingSelectComponent,
     DrawingListItemComponent,
@@ -72,6 +73,7 @@ export const drawingRoutes: Route[] = [
     DrawingRotationComponent,
     DrawingListComponent,
     FileUploadComponent,
+    FileUploadServerlessComponent,
     DrawingSelectComponent
   ]
   
