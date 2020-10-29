@@ -85,7 +85,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   getSizes(options) {
-    return options.data ? {store: options.data.sizes} : [];
+    return options.data ? {store: options.data.sizes} : {store:[]};
   }
 
   calculateQuantityIsValue(rowData) {
@@ -140,7 +140,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
  
   addItem() {
-    //this.itemListGrid.instance.addRow();
+    throw new Error("Method not implemented.");
   }
 
   editItem() {

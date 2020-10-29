@@ -16,17 +16,17 @@ describe('ItemManagerService', () => {
   }));
 
   it('should be created', () => {
-    const service: ItemManagerService = TestBed.get(ItemManagerService);
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
     expect(service).toBeTruthy();
   });
 
   describe('Load Takeoff Lists', () => {
     it('should emit the Takeoff Lists when successfully fetched from API endpoint', () => {
-      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
       subject.loadTakeoffLists().subscribe();
 
@@ -38,11 +38,11 @@ describe('ItemManagerService', () => {
   describe('Save Takeoff Lists', () => {
     it('should emit the added takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
-      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
       subject.saveTakeoffList(<any> mockTakeoffList).subscribe();
 
@@ -54,11 +54,11 @@ describe('ItemManagerService', () => {
   describe('Edit Takeoff Lists', () => {
     it('should emit the edited takeoff list', () =>{
       let mockTakeoffList : TakeoffList = {id: '100', name: 'take-off-list' };
-      const config: ItemManagerConfig = TestBed.get(ItemManagerConfig);
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerFolderURI = 'http://itemmanager.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const subject: ItemManagerService = TestBed.get(ItemManagerService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
 
       subject.editTakeoffList(mockTakeoffList).subscribe();
 
@@ -66,6 +66,40 @@ describe('ItemManagerService', () => {
       expect(req.request.method).toEqual('PUT');
     })
   });
+
+  describe('Create Custom Item', () => {
+    it('should call the web service and emit the custom Item', () =>{
+      const mockCustomItem = <any>{
+        description: "created"
+      };
+
+      const returnedItem = <any>{
+        description: "created",
+        id: "123456"
+      };
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      const results = [];
+      subject.createCustomItem(<any> mockCustomItem).subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerPartURI);
+      testRequest.flush(returnedItem);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(returnedItem);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI);
+      expect(testRequest.request.body).toEqual(mockCustomItem);
+
+    });
+
+  });
+
 
   describe('Part List', () => {
     it('should emit the returned part list', () =>{
