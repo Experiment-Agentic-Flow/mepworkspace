@@ -9,6 +9,7 @@ import { DrawingsDataAccessConfig, DrawingsFacade, Drawing } from '@hcworkspace/
 import { StateService } from '../../application-services/state.service';
 
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { identifierModuleUrl } from '@angular/compiler';
 
 
 @Component({
@@ -47,6 +48,9 @@ export class DrawingComponent implements OnInit {
 
   hasUploadedFile = false;
 
+  selectedEstimateId = "";
+  userId = ""; 
+
   constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
     private drawingsFacade: DrawingsFacade,
     private aptrinsic: AptrinsicService,
@@ -56,6 +60,10 @@ export class DrawingComponent implements OnInit {
     this.takeoffLink$ = navService.menuItems$.pipe(
       map(items => items.filter(i => i.link === '/takeoff' || i.link === '/ticksheet').map(i => i.link))
     );
+  }
+
+  requestUpload(event){
+    this.drawingsFacade.uploadDrawing("PNG", "MYFILE",this.selectedEstimateId, this.userId );
   }
 
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {
@@ -93,6 +101,16 @@ export class DrawingComponent implements OnInit {
   }
 
   ngOnInit() {
+
+    
+    this.stateService.selectedEstimateId$.pipe(map(id=>{
+      this.selectedEstimateId = id;
+    }))
+
+    this.stateService.userId$.pipe(map(id=>{
+      this.userId = id;
+    }))
+
     this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
