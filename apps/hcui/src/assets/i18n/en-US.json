@@ -642,6 +642,7 @@
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -735,14 +736,14 @@
     }
   },
   "itemList": {
-    "itemDescription": "Item Description",
+    "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "size": "Size",
+    "selectedSize": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",
-    "priceLaborUnit": "Price / Labor unit",
+    "pricePer": "Price / Labor unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {

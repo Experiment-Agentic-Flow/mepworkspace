@@ -35,10 +35,10 @@ describe('DrawingStateService', () => {
       tv.auditList = [ { groupId: 'g', itemId: 'i', auditType: '', primaryPayload: '', secondaryPayload: ''} ];
 
 
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
       takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
 
-      const subject = TestBed.get(DrawingsStateService);
+      const subject = TestBed.inject(DrawingsStateService);
 
       const emissions = [];
       subject.canDeleteDrawing('drawing-id').subscribe({ next(v) { emissions.push(v); } });
@@ -49,10 +49,10 @@ describe('DrawingStateService', () => {
     it('should emit true if there are NOT drawings', () => {
       const tv  = new TakeoffViewStub();
       tv.auditList = [];
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
       takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
 
-      const subject = TestBed.get(DrawingsStateService);
+      const subject = TestBed.inject(DrawingsStateService);
 
       const emissions = [];
       subject.canDeleteDrawing('drawing-id').subscribe({ next(v) { emissions.push(v); } });
@@ -61,10 +61,10 @@ describe('DrawingStateService', () => {
     });
 
     it('should pass the drawing id to the takeoffService', () => {
-      const takeoffService: TakeoffService = TestBed.get(TakeoffService);
+      const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
       takeoffService.getAllTakeoffRecordsByDrawingId = jasmine.createSpy('getAllTakeoffRecordsByDrawingId').and.returnValue(of());
 
-      const subject = TestBed.get(DrawingsStateService);
+      const subject = TestBed.inject(DrawingsStateService);
 
       subject.canDeleteDrawing('drawing-id').subscribe();
 

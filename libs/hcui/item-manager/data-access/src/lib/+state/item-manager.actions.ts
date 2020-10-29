@@ -1,5 +1,5 @@
 import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
-import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
 
@@ -150,8 +150,28 @@ export const closeCreateCustomItemModal = createAction(
 );
 
 export const updateCreateItemFormState = createAction(
-    '[Item Manager] Create Custom Item - Form Update',
-    (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+  '[Item Manager] Create Custom Item - Form Update',
+  (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+);
+
+export const createCustomItem = createAction(
+  '[Item Manager] Create Custom Item',
+  (payload: CreateCustomItemFormModel) => ({payload})
+);
+
+export const createCustomItemSuccess = createAction(
+  '[Item Manager] Create Custom Item - Success',
+  (payload: PartViewModel) => ({payload})
+);
+
+export const createCustomItemError = createAction(
+  '[Item Manager] Create Custom Item - Error',
+  (payload: any) => ({payload})
+);
+
+export const setClearForm = createAction(
+  '[Item Manager] Set Clear Form',
+  (payload: boolean) => ({payload})
 );
 
 const allItemManagerActions = union({
@@ -182,7 +202,11 @@ const allItemManagerActions = union({
   addTakeoffListFailed,
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
-  updateCreateItemFormState
+  updateCreateItemFormState,
+  createCustomItem,
+  createCustomItemSuccess,
+  createCustomItemError,
+  setClearForm 
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

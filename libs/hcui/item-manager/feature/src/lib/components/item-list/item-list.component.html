@@ -1,9 +1,9 @@
-<mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async"></mep-create-custom-item>
+<mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async" (createNewItem)="onCreateNewItem($event)"></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
     id="itemListGrid"
     #itemListGrid
-    [dataSource]="data"
+    [dataSource]="partListData$ | async"
     [showBorders]="true"
     (onCellPrepared)="onCellPrepared($event)"
     (onCellClick)="updateRowSelection($event)"
@@ -27,7 +27,7 @@
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="itemDescription">
+      dataField="description">
     </dxi-column>
 
     <dxi-column
@@ -51,8 +51,12 @@
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="dropdownCell"
-      dataField="size">
-      <dxo-lookup [dataSource]="visibleColumns[4].source" displayExpr="name" valueExpr="id"></dxo-lookup>
+      [calculateCellValue]="setSizeCellValue"
+      dataField="selectedSize"
+      caption="size">
+      <dxo-lookup 
+        [dataSource]="getSizes" >
+      </dxo-lookup>
     </dxi-column>
 
     <dxi-column
@@ -80,7 +84,7 @@
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="priceLaborUnit"
+      dataField="pricePer"
       alignment="left">
     </dxi-column>
 
@@ -88,8 +92,9 @@
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="dropdownCell"
-      dataField="quantityIs">
-        <dxo-lookup [dataSource]="visibleColumns[11].source" displayExpr="name" valueExpr="id"></dxo-lookup>
+      dataField="quantityIs"
+      [calculateCellValue]="calculateQuantityIsValue">
+        <dxo-lookup [dataSource]="quantityIsSource" ></dxo-lookup>
     </dxi-column>
 
     <div *dxTemplate="let cell of 'defaultCell'">
