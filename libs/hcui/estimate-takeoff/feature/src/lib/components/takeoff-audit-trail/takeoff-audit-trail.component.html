@@ -13,9 +13,10 @@
       [height]="'100%'"
       [noDataText]="t('grid.noData')"
       [dataSource]="auditTrail"
+      [remoteOperations]="true"
     >
-      <dxo-sorting mode="none"></dxo-sorting>
-      <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
+
+      <dxo-scrolling mode="virtual" rowRenderingMode="virtual" [useNative]="true"></dxo-scrolling>
       <dxo-paging [enabled]="false"></dxo-paging>
       <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
         <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
