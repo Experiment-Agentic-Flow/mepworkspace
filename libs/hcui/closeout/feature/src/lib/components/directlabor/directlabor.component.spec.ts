@@ -161,7 +161,7 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should translate the type options', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(DirectlaborComponent);

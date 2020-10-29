@@ -68,7 +68,7 @@ describe('IndirectlaborComponent', () => {
 
   it('should provide the grid service with the instance of the grid after the view has initalised', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -80,12 +80,12 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.dataGrid);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(subject.dataGrid);
   });
 
   it('should configure the grid service to add new rows to the top of the grid.', async () => {
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -96,11 +96,11 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'top' }));
   });
 
   it('should provide the grid service with the default data that is to be populated for a new row.', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -111,7 +111,7 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         description: null,
         hours: 0,
@@ -126,7 +126,7 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should provide the grid service with the data to populate the grid', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -138,13 +138,13 @@ describe('IndirectlaborComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[2]).toEqual([{ id: '1' }]);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[2]).toEqual([{ id: '1' }]);
   });
 
   it('should emit a new payload that contains all items including the deleted items flagged as such when an item has been deleted', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowDeleted$ = new ReplaySubject(1);
-    gridServiceStub.deleteRow = (id) => { gridServiceStub.rowDeleted$.next({ id: id }); };
+    gridServiceStub.deleteRow = (id) => gridServiceStub.rowDeleted$.next({ id: id });
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
     const subject = fixture.componentInstance;
@@ -163,7 +163,7 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should emit a new payload that contains all items including the modified item when an item has been updated', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -183,7 +183,7 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should emit a new payload that contains all items including a newly added item which has been edited and then emitted', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -203,7 +203,7 @@ describe('IndirectlaborComponent', () => {
   });
 
   it('should update existing item totals when new data is received so that server side calculations are reflected', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     const localItemForTest = { id: '1', description: 'item a', total: 0 } // local value
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
       updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
@@ -219,12 +219,12 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', total: 10 }] } // server value
 
     // Assert
-    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.total).toEqual(10);
   });
 
   it('should update existing item hourly cost totals when new data is received so that server side calculations are reflected', async () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     const localItemForTest = { id: '1', hourlyCost: 0 } // local value
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate').and.callFake((id, updateFunc) => {
       updateFunc(localItemForTest) // call the actual update to check if applies the totals correctly to our item.
@@ -240,13 +240,13 @@ describe('IndirectlaborComponent', () => {
     subject.payloadModel = { indirectLaborCrewItemList: [{ id: '1', hourlyCost: 10 }] } // server value
 
     // Assert
-    expect(gridServiceStub.applyHotUpdate.calls.first().args[0]).toEqual('1');
+    expect((gridServiceStub.applyHotUpdate as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual('1');
     expect(localItemForTest.hourlyCost).toEqual(10);
   });
 
 
   it('should NOT update item totals when setting the payload for the first time', () => {
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.applyHotUpdate = jasmine.createSpy('applyHotUpdate')
 
     const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -292,7 +292,7 @@ describe('IndirectlaborComponent', () => {
 
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
-      const closeoutStateService = TestBed.get(CloseoutStateService);
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -309,7 +309,7 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      const closeoutStateService = TestBed.get(CloseoutStateService);
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -324,7 +324,7 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      const closeoutStateService = TestBed.get(CloseoutStateService);
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: true, TruEst_SwissLicense: false });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
@@ -354,7 +354,7 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Fringe" column for CH license', () => {
-      const closeoutStateService = TestBed.get(CloseoutStateService);
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_UKLicense: false, TruEst_SwissLicense: true });
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
