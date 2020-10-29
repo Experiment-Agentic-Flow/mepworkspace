@@ -1,9 +1,10 @@
+import CustomStore from 'devextreme/data/custom_store';
 import { getCurrencySymbol } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AuditTrailRecord, TakeoffView } from '@hcworkspace/data-models/estimate-models';
 import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, of, scheduled } from 'rxjs';
 import { map, switchMap, takeWhile } from 'rxjs/operators';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -13,7 +14,7 @@ import { map, switchMap, takeWhile } from 'rxjs/operators';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
-  auditTrail: AuditTrailRecord[];
+  auditTrail: CustomStore;
 
   constructor(private stateService: StateService, private estimateTakeoffService: EstimateTakeoffService) {}
 
@@ -32,33 +33,39 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([
       this.stateService.selectedPhysicalDrawingId$,
       this.stateService.selectedDrawingId$,
-      this.stateService.selectedEstimateId$
+      this.stateService.selectedEstimateId$,
+      this.stateService.accessToken$
     ])
       .pipe(
         takeWhile(() => this.alive),
-        switchMap(([selectedPhysicalDrawingId, selectedDrawingId, selectedEstimateId]) => {
+        switchMap(([selectedPhysicalDrawingId, selectedDrawingId, selectedEstimateId, accessToken]) => {
+          const options: AspNetData.Options = {
+            key: 'id',
+            onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken)
+          };
+
           if (selectedPhysicalDrawingId) {
-            return this.estimateTakeoffService.getTakeoff(selectedPhysicalDrawingId);
+            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedPhysicalDrawingId);
           } else if (selectedDrawingId) {
-            return this.estimateTakeoffService.getTakeoff(selectedDrawingId);
+            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedDrawingId);
           } else {
-            return this.estimateTakeoffService.getTakeoff(selectedEstimateId);
+            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedEstimateId);
           }
+
+          return of(options);
         })
       )
-      .subscribe((takeoffView: TakeoffView) => {
-        this.auditTrail = this.parseTakeoffAuditTrail(takeoffView.takeoffRecords);
+      .subscribe((options: AspNetData.Options) => {
+        this.auditTrail = AspNetData.createStore(options);
       });
   }
 
-  private parseTakeoffAuditTrail(takeoffRecords: string[]) {
-    const auditTrailData: AuditTrailRecord[] = [];
-    if (takeoffRecords) {
-      takeoffRecords.forEach(rec => {
-        auditTrailData.push(JSON.parse(rec));
-      });
-    }
-    return auditTrailData;
+  onBeforeSend(method: any, options: any, accessToken: string): any {
+
+    return options.headers = {
+      Authorization: accessToken,
+      'Content-type': 'application/json'
+    };
   }
 
   ngOnDestroy() {

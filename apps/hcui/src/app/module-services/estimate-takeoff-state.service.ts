@@ -6,9 +6,11 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 import { Currency } from '@hcworkspace/utils-common';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { AuthFacade } from '@hcworkspace/persist';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService {
+  accessToken$: Observable<string>;
   contentProvider$: Observable<ContentProviderConfig>;
   currency$: Observable<Currency>;
   selectedEstimateId$: Observable<string>;
@@ -18,7 +20,8 @@ export class EstimateTakeoffStateService extends StateService {
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private estimatesFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private authFacade: AuthFacade,
   ) {
     super();
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
@@ -26,5 +29,6 @@ export class EstimateTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.selectedDrawingId$ = this.drawingsFacade.selectedId$;
+    this.accessToken$ = authFacade.token$;
   }
 }
