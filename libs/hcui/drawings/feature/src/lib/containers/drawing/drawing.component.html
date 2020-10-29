@@ -8,7 +8,7 @@
           </div>
         </div>
         <div class="uploader-holder">
-          <mep-file-upload
+          <!-- <mep-file-upload
             [uploadUrl]="uploadUrl"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
@@ -17,7 +17,18 @@
             (uploadError)="fileUploadError($event)"
             (uploadInvalidType)="fileUploadInvalidType($event)"
           >
-          </mep-file-upload>
+          </mep-file-upload> -->
+          <mep-file-upload-serverless
+            [uploadUrl]="uploadUrl"
+            [httpHeaders]="headers$ | async"
+            (uploadStarted)="fileUploadStarted()"
+            (uploadAborted)="fileUploadAborted()"
+            (uploaded)="fileUploadComplete($event)"
+            (uploadError)="fileUploadError($event)"
+            (uploadInvalidType)="fileUploadInvalidType($event)"
+            (requestUpload)="requestUpload($event)"
+          >
+          </mep-file-upload-serverless>
         </div>
         <div class="row search-list-holder">
           <div class="col">
