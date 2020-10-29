@@ -46,6 +46,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
           );
       }
 
+      if(pagedSearchParams.searchTerm?.length > 0) {
       return this.luckinsSearchService
         .search({
           searchWords: pagedSearchParams.searchTerm,
@@ -61,6 +62,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
           toArray(),
           map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
         );
+      }
     }
 
     const startIndex = (pagedSearchParams.pageNumber - 1) * pagedSearchParams.pageSize;
