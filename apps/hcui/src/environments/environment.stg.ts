@@ -28,7 +28,7 @@ export const environment: IEnvironment = {
   closeoutURI: "https://stg-services.trimbleplatform.ninja/closeouts",
   companySettingsURI: "https://stg-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://stg-services.trimbleplatform.ninja/estimates/consumer",
-  contactsURI: "https://stg-services.trimbleplatform.ninja/contacts/contacts",
+  contactsURI: "https://stg-services.trimbleplatform.ninja/contacts/contact",
   contractManagementAppURI: "https://test.mep-jasper.com",
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   drawingConvertURI: "https://stg-services.trimbleplatform.ninja/conversions",
