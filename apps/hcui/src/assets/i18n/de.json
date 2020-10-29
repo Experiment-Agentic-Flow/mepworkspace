@@ -512,6 +512,24 @@
     },
     "auditTrail":"Stückliste"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Katalognummer",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "quantity": "Menge",
+      "price": "Preis",
+      "discountMultiplier": "Rabattfaktor",
+      "labor": "Arbeit",
+      "hrs": "Std",
+      "pricePerUnit": "Preis / Arbeitseinheit",
+      "netPrice": "Nettopreis",
+      "pricePer": "Preis pro",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "noData": "Keine Daten"
+    }
+  },
   "takeoff": {
     "takeoffItem": "Artikel hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -823,7 +841,8 @@
       "failedDeleteContact": "Fehler beim Löschen des Kontakts",
       "failedSaveContact": "Fehler beim Speichern des Kontakts",
       "failedLoadContacts": "Fehler beim Laden der Kontakte",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "Nachname muss angegeben werden",
+      "emailIsInvalid": "E-Mail ist ungültig"
    },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",

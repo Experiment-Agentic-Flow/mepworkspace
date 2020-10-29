@@ -512,6 +512,24 @@
     },
     "auditTrail":"Audit Trail"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Multiplier",
+      "labor": "Labor",
+      "hrs": "Hrs",
+      "pricePerUnit": "Price / Labor unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor",
+      "noData": "No data"
+    }
+  },  
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -822,7 +840,8 @@
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required"
+    "lastNameRequired": "Last Name is required",
+    "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
