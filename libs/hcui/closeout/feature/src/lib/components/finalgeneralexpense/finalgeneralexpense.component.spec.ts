@@ -20,7 +20,7 @@ describe('FinalgeneralexpenseComponent', () => {
         this.closeoutNavModel$.next((arg))
       }
     }
-    
+
     TestBed.configureTestingModule({
       imports: [ DevextremeTestDoublesModule, HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinalgeneralexpenseComponent ],
@@ -51,7 +51,7 @@ describe('FinalgeneralexpenseComponent', () => {
   });
 
   it('should navigate correctly with onViewGeneralExpense', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewGeneralExpense();
     expect(setSpy).toHaveBeenCalled();

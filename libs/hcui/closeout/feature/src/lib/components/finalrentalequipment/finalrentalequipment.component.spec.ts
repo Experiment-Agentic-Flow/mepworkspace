@@ -51,7 +51,7 @@ describe('FinalrentalequipmentComponent', () => {
   });
 
   it('should navigate correctly with onViewRentalEquipment', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewRentalEquipment();
     expect(setSpy).toHaveBeenCalled();
