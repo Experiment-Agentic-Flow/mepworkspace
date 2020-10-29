@@ -74,4 +74,12 @@ export class DrawingsService {
       `${this.drawingsConfig.drawingsURI}/drawing/${drawingId}`,
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
+
+  requestUploadDrawing(converTo: string, filename: string, estimateId: string, userId: string){
+    return this.httpClient.get(`AWSURLSERVERLESSGOESHERE/?estimateId=${estimateId}`);
+  }
+
+  uploadDrawing(secureURL: string, metadata: string) {
+   return this.httpClient.put(secureURL, { metadata });
+  }
 }

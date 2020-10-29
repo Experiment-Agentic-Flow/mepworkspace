@@ -45,6 +45,11 @@ export enum DrawingsActionTypes {
   SelectUnitOfMeasurement = '[Drawing UoM] Select UoM',
 
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
+
+
+  UploadDrawing = '[Drawings] Upload New Drawing',
+  UploadDrawingError = '[Drawings] Upload Drawing Error',
+  UploadDrawingSuccess = '[Drawings] Upload Drawing Success'
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -206,6 +211,24 @@ export class SelectUnitOfMeasurement implements Action {
   constructor(public scaleId: string) {}
 }
 
+
+export class UploadDrawing implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawing;
+  constructor(public convertTo: string, public filename: string, public estimateId: string, public userId: string) {}
+}
+
+export class UploadDrawingError implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawingError;
+  constructor(public error, public convertId) {}
+}
+
+export class UploadDrawingSuccess implements Action {
+  readonly type = DrawingsActionTypes.UploadDrawingSuccess;
+
+  constructor(public convertId) { }
+}
+
+
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
   | ConvertDrawing | ConvertDrawingError | ConvertDrawingSuccess
@@ -218,7 +241,8 @@ export type DrawingsAction =
   | LoadDrawingScales | DrawingScalesLoaded | DrawingScalesLoadError | SelectDrawingScale
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
-  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError;
+  | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
+  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -259,5 +283,9 @@ export const fromDrawingsActions = {
   LoadUnitsOfMeasurement,
   UnitsOfMeasurementLoaded,
   UnitsOfMeasurementLoadError,
-  SelectUnitOfMeasurement
+  SelectUnitOfMeasurement,
+
+  UploadDrawing,
+  UploadDrawingError,
+  UploadDrawingSuccess
 };

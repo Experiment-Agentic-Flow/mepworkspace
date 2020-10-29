@@ -1,0 +1,20 @@
+SERVERLESS YAY WOOO YAY
+<button class="btn btn-defaul" (click)="requestNewUpload()">NEW UPLOAD</button>
+
+<dx-file-uploader
+  labelText="{{ 'drawings.dragAndDrop' | transloco }}"
+  selectButtonText="{{ 'drawings.browseFiles' | transloco }}"
+  [uploadUrl]="uploadUrl"
+  multiple="true"
+  accept="*"
+  uploadMode="instantly"
+  uploadMethod="PUT"
+  [allowedFileExtensions]="['.pdf']"
+  [uploadHeaders]="httpHeaders"
+  maxFileSize="524288000"
+  (onUploadStarted)="onUploadStarted($event)"
+  (onUploaded)="onUploaded($event)"
+  (onUploadError)="onUploadError($event)"
+  (onUploadAborted)="onUploadAborted($event)"
+  (onValueChanged)="onValueChanged($event)">
+</dx-file-uploader>
