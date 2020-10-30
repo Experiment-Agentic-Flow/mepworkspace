@@ -2,7 +2,7 @@ import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { QuantityIs } from '../models/create-custom-item-form.model';
@@ -400,13 +400,11 @@ describe('Item Manager Reducer', () => {
       const mockData: PartViewModel[] = [
         {
           id: '111',
-          itemListId: 'List1',
+          parentId: 'List1',
           description: 'Part 1',
           price: 10,
           pricePer: '1',
           labor: 1,
-          quantityPerUnit: 100,
-          selectedSize: '',
           sizes: [],
           material: '',
           itemType: '',
@@ -415,13 +413,11 @@ describe('Item Manager Reducer', () => {
         },
         {
           id: '222',
-          itemListId: 'List1',
+          parentId: 'List1',
           description: 'Part 2',
           price: 100,
           pricePer: '100',
           labor: 1,
-          quantityPerUnit: 100,
-          selectedSize: '',
           sizes: [],
           material: '',
           itemType: '',
