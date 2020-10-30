@@ -27,6 +27,8 @@ import {
   EditDrawingRotation,
   EditDrawingRotationError,
   SaveCalibratedDrawingScaleError,
+  RequestUploadDrawing,
+  RequestUploadDrawingError,
   UploadDrawingSuccess,
   UploadDrawing,
   UploadDrawingError
@@ -199,16 +201,27 @@ export class DrawingsEffects {
     }
   });
 
+  @Effect()
+  requestUploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawing, {
+    run: (action: RequestUploadDrawing, state: DrawingsState) => {
+     return this.drawingService.requestUploadDrawing(action.cloudUrl, action.convertTo, action.file, action.estimateId)
+        .pipe(map(data=>new UploadDrawing(data, action.file)))
+    },
+    onError: (action: RequestUploadDrawing, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+      return new RequestUploadDrawingError(error);
+    }
+  });
 
   @Effect()
   uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
     run: (action: UploadDrawing, state: DrawingsState) => {
-      this.drawingService.requestUploadDrawing(action.convertTo, action.filename, action.estimateId, action.userId)
-        .pipe(map(data=> new UploadDrawingSuccess("yay")))
+     return this.drawingService.uploadDrawing(action.response, action.file)
+        .pipe(map(data=> new UploadDrawingSuccess(data)))
     },
     onError: (action: UploadDrawing, error) => {
-      this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
-      return new UploadDrawingError(error, action.filename);
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+      return new UploadDrawingError(error);
     }
   });
 

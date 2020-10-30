@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common/http';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
+import { UploadRequestResponse } from '../models/upload-request-response';
 
 @Injectable({
   providedIn: 'root'
@@ -75,11 +76,19 @@ export class DrawingsService {
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
 
-  requestUploadDrawing(converTo: string, filename: string, estimateId: string, userId: string){
-    return this.httpClient.get(`AWSURLSERVERLESSGOESHERE/?estimateId=${estimateId}`);
+  requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string){
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
   }
 
-  uploadDrawing(secureURL: string, metadata: string) {
-   return this.httpClient.put(secureURL, { metadata });
+  uploadDrawing(response: UploadRequestResponse, file: File){
+    var secureUrl = response.sharedUploadUrl;
+    
+    const headers = new HttpHeaders({'Content-Type': 'application/pdf'});
+    const req = new HttpRequest('PUT', secureUrl, file,
+    {
+       headers: headers,
+       reportProgress: true, 
+    });
+    return this.httpClient.request(req);
   }
 }
