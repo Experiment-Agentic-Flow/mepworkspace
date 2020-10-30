@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { CanvasComponent } from './canvas.component';
 import { IMEPCanvas, MEPCanvas, CanvasCallback, CANVAS_CALLBACK_TYPE, CANVAS_CALLBACK, CanvasCommand, TOOL_TYPE, COMMAND, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
-import { SimpleChange } from '@angular/core';
+import { InjectionToken, SimpleChange } from '@angular/core';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
@@ -10,7 +10,7 @@ describe('CanvasComponent', () => {
   let fixture: ComponentFixture<CanvasComponent>;
 
   let MEPCanvasStub: IMEPCanvas;
-  let canvas: any;
+  let canvas: IMEPCanvas;
   let initSpy: any;
   let resizeSpy: any;
   let calcCanvasSizeSpy: any;
@@ -119,9 +119,9 @@ describe('CanvasComponent', () => {
     component.currentViewport = {};
     component.masterContainerElement = {};
 
-    canvas = TestBed.get(MEPCanvas);
+    canvas = TestBed.inject(MEPCanvas);
     initSpy = spyOn(canvas, 'init').and.returnValue(true);
-    resizeSpy = spyOn(canvas,'setViewport').and.returnValue(true);
+    resizeSpy = spyOn(canvas,'setViewport');
     canvasResizedSpy = spyOn(component, 'canvasResized');
     calcCanvasSizeSpy = spyOn(component, 'calculateCanvasSize');
     spyOn(component.dataChangedEvent, 'emit');
