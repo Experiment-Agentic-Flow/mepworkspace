@@ -25,7 +25,7 @@ import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
-  itemSelected: EventEmitter<any> = new EventEmitter();  
+  itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
   _partList = [];
@@ -98,7 +98,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
       { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' }];
 
-    const localizedKey = quantityIs.find(q => q.value == rowData.quantityIs).localizedLabelKey || '';
+    const localizedKey = quantityIs.find(q => q.value == rowData.quantityIs)?.localizedLabelKey || '';
     return this.translocoService.translate(`itemManager.createCustomItem.${localizedKey}`);
   };
 
@@ -155,7 +155,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
- 
+
   addItem() {
     throw new Error("Method not implemented.");
   }
