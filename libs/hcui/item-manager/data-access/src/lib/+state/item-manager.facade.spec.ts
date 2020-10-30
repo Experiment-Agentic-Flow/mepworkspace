@@ -113,8 +113,8 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US));
+      subject.loadItemList("test-list-id");
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.getItemListParts("test-list-id"));
     });
   });
 
