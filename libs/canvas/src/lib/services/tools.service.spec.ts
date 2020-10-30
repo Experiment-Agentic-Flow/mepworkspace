@@ -89,7 +89,7 @@ describe('ToolsService', () => {
 
   it('should validate takeoff args', () => {
 
-    const toolsService: ToolsService = TestBed.get(ToolsService);
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
     const goodArgs = {
       id: 'myid',
       takeoffId: 'mytakeoffId',
@@ -116,20 +116,20 @@ describe('ToolsService', () => {
   });
 
   it('should translate takeoff command', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
-    const toolsService: ToolsService = TestBed.get(ToolsService);
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
     toolsService.buildAddTakeoffCommand(<any>{});
 
     expect(translationSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should translate tools name', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
-    const toolsService: ToolsService = TestBed.get(ToolsService);
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
     toolsService.getTools(<any>{}, <any>{});
 
     expect(translationSpy).toHaveBeenCalledTimes(10);
