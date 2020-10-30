@@ -44,8 +44,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
-  
-
   onFormSubmit() {
     this.isFormSubmitted = true;
     this.customItemForm.value.parentId = this.selectedItemListId;
@@ -59,7 +57,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
           this.clearForm();
         }
       });
-    
+
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
   }
 
