@@ -1,3 +1,5 @@
+import { QuantityIs } from "./create-custom-item-form.model";
+
 export interface IItemManagerObject {
   id: string; //unique
   name: string;
@@ -47,23 +49,16 @@ export const initFolderInfo = {
   isItemList: false
 }
 
-export interface PartViewModel { //equates to a file...can never be a parent/always a child
+export interface PartViewModel { 
   id: string;
-  name: string;
+  parentId: string;  
+  description: string;
+  price: number;
+  pricePer: string;
+  labor: number;
+  sizes: [];
   material: string;
   itemType: string;
-  jointType: string;
-  size: string;
   manufacturer: string;
-  costs: any[];
-  //price: number;
-  //netPrice: number;
-  //multiplier: number;
-  trimbleLabor: number;
-  mcaaLabor: number;
-  quantityType: string;
-  context: string;
-  catalog: string;
-  estimateId: string;
-  version: string;
+  quantityIs: QuantityIs;
 }

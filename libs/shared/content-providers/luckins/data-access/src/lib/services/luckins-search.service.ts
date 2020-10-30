@@ -15,7 +15,7 @@ export class LuckinsSearchService {
   constructor(
     @Inject(LuckinsDataAccessConfig) private config: LuckinsDataAccessConfig,
     private luckinsHttpClient: LuckinsHttpClientService
-  ) {}
+  ) { }
 
   search(searchParams: LuckinsDataFilter): Observable<LuckinsSearchResultsViewModel[]> {
     return this.luckinsHttpClient.post<LuckinsSearchResultsViewModel[]>(

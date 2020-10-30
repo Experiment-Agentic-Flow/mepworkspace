@@ -512,6 +512,24 @@
     },
     "auditTrail":"Audit Trail"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Multiplier",
+      "labor": "Labour",
+      "hrs": "Hrs",
+      "pricePerUnit": "Price / Labour unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "noData": "No data"
+    }
+  },  
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -642,6 +660,7 @@
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -735,14 +754,14 @@
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
-    "itemDescription": "Item Description",
+    "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "size": "Size",
+    "selectedSize": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labour",
-    "priceLaborUnit": "Price / Labour unit",
+    "pricePer": "Price / Labour unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {
@@ -822,7 +841,8 @@
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required"
+    "lastNameRequired": "Last Name is required",
+    "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",

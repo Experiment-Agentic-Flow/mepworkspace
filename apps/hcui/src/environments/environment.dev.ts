@@ -14,7 +14,8 @@ export const environment: IEnvironment = {
   honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -38,7 +39,8 @@ export const environment: IEnvironment = {
   estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",
-  itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
+  itemManagerFolderURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
+  itemManagerPartURI: "https://dev-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
   loggerURI: "",

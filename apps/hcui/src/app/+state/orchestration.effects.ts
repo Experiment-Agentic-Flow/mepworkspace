@@ -40,7 +40,7 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
