@@ -54,7 +54,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
-import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};

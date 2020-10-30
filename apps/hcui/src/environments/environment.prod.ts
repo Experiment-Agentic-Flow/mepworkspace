@@ -13,7 +13,8 @@ export const environment: IEnvironment = {
     topazDB: "mep",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+      <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -37,7 +38,8 @@ export const environment: IEnvironment = {
     estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
     featureFlagURI : "https://services.trimbleplatform.com/featureflags",
     ipServiceURI: "https://api.ipify.org?format=json",
-    itemManagerURI: "https://services.trimbleplatform.com/inventories/folder",
+    itemManagerFolderURI: "https://services.trimbleplatform.com/inventories/folder",
+    itemManagerPartURI: "https://services.trimbleplatform.com/inventories/part",
     licenseURI : "https://services.trimbleplatform.com/licenses",
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
     loggerURI: "",

@@ -69,7 +69,7 @@ describe('BreakmasterComponent', () => {
     fixture.detectChanges();
   });
 
-  
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -81,19 +81,19 @@ describe('BreakmasterComponent', () => {
       expect(component.breakdownPayloadModelCopy.id).toEqual(expected);
       expect(component.breakdownPayloadModelCopy.estimateId).toEqual(expected);
     });
-  
+
     it('closeoutFacade.breakdown$.subscribe should set booleans false if selectedBreakdown null ', ()=>{
       // Arrange
       component.showSystemBreakdown = true;
       component.showDrawingBreakdown = true;
       let mockNewBreakdown = {...dummyPayload, selectedBreakdown: null};
-      const closeoutFacadeStub = TestBed.get(CloseoutFacade);
-  
+      const closeoutFacadeStub = TestBed.inject(CloseoutFacade);
+
       // Act
       closeoutFacadeStub.breakdown$ = of(mockNewBreakdown);
       component.ngOnInit();
       fixture.detectChanges();
-  
+
       // Assert
       expect(component.showSystemBreakdown).toEqual(false);
       expect(component.showDrawingBreakdown).toEqual(false);
@@ -124,7 +124,7 @@ describe('BreakmasterComponent', () => {
       // Act
       component.onShowBreakdownType('Drawing');
       fixture.detectChanges();
-  
+
       // Assert
       expect(component.showSystemBreakdown).toEqual(false);
       expect(component.showDrawingBreakdown).toEqual(true);
@@ -139,7 +139,7 @@ describe('BreakmasterComponent', () => {
       // Act
       component.onShowBreakdownType('System');
       fixture.detectChanges();
-  
+
       // Assert
       expect(component.showSystemBreakdown).toEqual(true);
       expect(component.showDrawingBreakdown).toEqual(false);
@@ -213,7 +213,7 @@ describe('BreakmasterComponent', () => {
   });
 
   it('should translate modal title and button text on init for System', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     component.breakdownPayloadModelCopy.selectedBreakdown = '0' as BreakdownType;
 
     const spy = spyOn(translocoService, 'translate');
@@ -225,7 +225,7 @@ describe('BreakmasterComponent', () => {
   });
 
   it('should translate modal title and button text on init for Drawing', () => {
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     component.breakdownPayloadModelCopy.selectedBreakdown = '1' as BreakdownType;
 
     const spy = spyOn(translocoService, 'translate');
