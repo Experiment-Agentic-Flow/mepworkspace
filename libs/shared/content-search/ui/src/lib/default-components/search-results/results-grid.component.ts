@@ -30,9 +30,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   private isResettingPageIndex = false;
 
-  constructor() { }
+  constructor() {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {}
 
   setSearchResults(results: any[] = []) {
     this.changePageIndex(0);
@@ -44,7 +44,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
     this.changePageIndex(pageNumber - 1);
 
-    this.componentBusy.emit(true);
+    if (this.searchResults.length > 0 || totalCount > 0) {
+      this.componentBusy.emit(true);
+    }
+
     this.formPagedSearchResults(results, totalCount);
   }
 
@@ -85,7 +88,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         this.isResettingPageIndex = false;
       }
     } else {
-      if (event.fullName === 'paging.pageIndex' ||
+      if (
+        event.fullName === 'paging.pageIndex' ||
         (event.name === 'columns' &&
           (event.fullName.split('.')[1] === 'sortOrder' || event.fullName.split('.')[1] === 'filterValues'))
       ) {
