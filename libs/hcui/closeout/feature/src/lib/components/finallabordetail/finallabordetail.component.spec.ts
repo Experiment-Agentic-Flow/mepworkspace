@@ -17,7 +17,7 @@ describe('FinallabordetailComponent', () => {
         this.closeoutNavModel$.next((arg))
       }
     }
-  
+
     TestBed.configureTestingModule({
       imports: [ TranslocoTestingModule, TranslocoLocaleModule.init() ],
       declarations: [ FinallabordetailComponent ],
@@ -40,21 +40,21 @@ describe('FinallabordetailComponent', () => {
   });
 
   it('should navigate correctly with onViewBreakdownFactoring', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewBreakdownFactoring();
     expect(setSpy).toHaveBeenCalled();
   });
 
   it('should navigate correctly with onViewDirectLabor', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewDirectLabor();
     expect(setSpy).toHaveBeenCalled();
   });
 
   it('should navigate correctly with onViewIndirectLabor', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewIndirectLabor();
     expect(setSpy).toHaveBeenCalled();

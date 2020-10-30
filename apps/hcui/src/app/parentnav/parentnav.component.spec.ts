@@ -47,7 +47,7 @@ describe('ParentnavComponent', () => {
   });
 
   it('should not hide back button on takeoff', fakeAsync(() => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
 
     router.navigate(['/takeoff']).then(() => {
       expect(subject.hideEstimates).toBe(false);
@@ -56,7 +56,7 @@ describe('ParentnavComponent', () => {
   }));
 
   it('should hide back button on estimates', fakeAsync(() => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
 
     router.navigate(['/estimates']).then(() => {
       expect(subject.hideEstimates).toBe(true);

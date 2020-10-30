@@ -512,6 +512,24 @@
     },
     "auditTrail":"Liste d'articles"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Numéro d'article",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "labor": "Main d'oeuvre",
+      "hrs": "hrs",
+      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "netPrice": "Prix net",
+      "pricePer": "Prix par",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'oeuvre",
+      "noData": "Pas de données"
+    }
+  },  
   "takeoff": {
     "takeoffItem": "Ajouter l'article",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -642,6 +660,7 @@
   },
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
     "loadError": "Les articles utilisés n'ont pas pu être chargés",
     "saveError": "Les articles utilisés n'ont pas pu être enregistrés",
     "editError": "Les articles utilisés n'ont pas pu être modifiés",
@@ -736,14 +755,14 @@
     "noItemsMessage": "Aucun dossier ou liste d'éléments. Cliquez sur « Ajouter » pour ajouter votre premier dossier ou première liste d'éléments."
   },
   "itemList": {
-    "itemDescription": "Description de l'article",
+    "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "size": "Dimension",
+    "selectedSize": "Dimension",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est"
   },
   "sidebar": {
@@ -823,14 +842,15 @@
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "Le nom de famille est requis",
+      "emailIsInvalid": "L'e-mail est invalide"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "size": "Dimension",
     "finish": "Finition",
-    "price": "Prix",
+    "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {
