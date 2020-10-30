@@ -113,7 +113,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
-        const selectedId = grid.getSelectedRowsData()[0].id;
+        const selectedId = grid.getSelectedRowsData()[0]?.id;
         this.itemManagerFacade.setSelectedItem(selectedId);
       }
     }
