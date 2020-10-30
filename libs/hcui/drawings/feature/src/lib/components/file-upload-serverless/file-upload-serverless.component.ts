@@ -18,12 +18,25 @@ export class FileUploadServerlessComponent {
   @Output() requestUpload = new EventEmitter();
 
   fileArray = [];
-
+  selectedCloud = 'AWS';
+  selectedConvertType = 'PNG';
+  fileToUpload= null;
 
   requestNewUpload() {
-    this.requestUpload.emit();
+    var awsUrl='https://1hirzrufwb.execute-api.us-west-2.amazonaws.com/dev/uploadrequest';
+    var azureUrl='TBD';
+    var newUploadRequest={
+      url: this.selectedCloud ==='AWS' ? awsUrl : azureUrl,
+      file: this.fileToUpload,
+      estimateId: '073707c0-9320-4749-bc47-51a7b626f292',
+      convertTo: this.selectedConvertType
+    }
+    this.requestUpload.emit(newUploadRequest);
   }
-
+  
+  handleFileInput(files: FileList) {
+    this.fileToUpload = files.item(0);
+}
 
   onUploadStarted(event: any) {
     event.file['id'] = Math.random();

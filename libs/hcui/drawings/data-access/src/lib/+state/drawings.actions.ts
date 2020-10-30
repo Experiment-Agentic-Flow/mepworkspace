@@ -2,6 +2,7 @@ import { Action } from '@ngrx/store';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
+import { UploadRequestResponse } from '../models/upload-request-response';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -46,6 +47,9 @@ export enum DrawingsActionTypes {
 
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
+  // Serverless Conversion PoC Actions
+  RequestUploadDrawing = '[Drawings] Request Upload Url',
+  RequestUploadDrawingError = '[Drawings] Request Upload Url Error',
 
   UploadDrawing = '[Drawings] Upload New Drawing',
   UploadDrawingError = '[Drawings] Upload Drawing Error',
@@ -212,14 +216,25 @@ export class SelectUnitOfMeasurement implements Action {
 }
 
 
+
+export class RequestUploadDrawing implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawing;
+  constructor(public cloudUrl: string, public convertTo: string, public file: File, public estimateId: string ) {}
+}
+
+export class RequestUploadDrawingError implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawingError;
+  constructor(public error) {}
+}
+
 export class UploadDrawing implements Action {
   readonly type = DrawingsActionTypes.UploadDrawing;
-  constructor(public convertTo: string, public filename: string, public estimateId: string, public userId: string) {}
+  constructor(public response: UploadRequestResponse, public file: File ) {}
 }
 
 export class UploadDrawingError implements Action {
   readonly type = DrawingsActionTypes.UploadDrawingError;
-  constructor(public error, public convertId) {}
+  constructor(public error) {}
 }
 
 export class UploadDrawingSuccess implements Action {
@@ -242,6 +257,7 @@ export type DrawingsAction =
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
+  | RequestUploadDrawing | RequestUploadDrawingError 
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess;
 
 export const fromDrawingsActions = {
@@ -284,6 +300,9 @@ export const fromDrawingsActions = {
   UnitsOfMeasurementLoaded,
   UnitsOfMeasurementLoadError,
   SelectUnitOfMeasurement,
+
+  RequestUploadDrawing,
+  RequestUploadDrawingError,
 
   UploadDrawing,
   UploadDrawingError,

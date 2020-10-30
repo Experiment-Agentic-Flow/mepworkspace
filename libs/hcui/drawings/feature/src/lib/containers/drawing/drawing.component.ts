@@ -63,7 +63,7 @@ export class DrawingComponent implements OnInit {
   }
 
   requestUpload(event){
-    this.drawingsFacade.uploadDrawing("PNG", "MYFILE",this.selectedEstimateId, this.userId );
+    this.drawingsFacade.uploadDrawing(event.url, event.convertTo, event.file, event.estimateId);
   }
 
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {

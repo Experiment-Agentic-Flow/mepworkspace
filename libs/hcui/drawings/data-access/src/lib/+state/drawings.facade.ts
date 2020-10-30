@@ -15,7 +15,8 @@ import {
   EditDrawingOrder,
   SaveCalibratedDrawingScale,
   EditDrawingRotation,
-  UploadDrawing
+  UploadDrawing,
+  RequestUploadDrawing
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -119,7 +120,7 @@ export class DrawingsFacade {
   }
 
 
-  uploadDrawing(convertTo: string, filename: string, estimateId, userId: string) {
-    this.store.dispatch(new UploadDrawing(convertTo, filename, estimateId, userId));
+  uploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
+    this.store.dispatch(new RequestUploadDrawing(cloudUrl, convertTo, file, estimateId));
   }
 }
