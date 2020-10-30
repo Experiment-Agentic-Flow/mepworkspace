@@ -22,7 +22,7 @@ describe('CanvasEffects', () => {
       providers: [CanvasEffects, DataPersistence, provideMockActions(() => actions)]
     });
 
-    effects = TestBed.get(CanvasEffects);
+    effects = TestBed.inject(CanvasEffects);
   });
 
   describe('loadCanvas$', () => {
