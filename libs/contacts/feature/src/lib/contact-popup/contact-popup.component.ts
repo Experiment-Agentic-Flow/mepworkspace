@@ -1,5 +1,5 @@
-import { Component, EventEmitter, OnInit, Output} from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit} from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivate.guard';
@@ -12,10 +12,9 @@ import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivat
 export class ContactPopupComponent implements OnInit,CanComponentDeactivate {
   safeForDeactivate: boolean = true;
 
-  @Output() public newContact: EventEmitter<any> = new EventEmitter();
-
   constructor(
     private router: Router,
+    private activatedRoute: ActivatedRoute,
     private translocoService: TranslocoService
   ) {}
 
@@ -57,16 +56,19 @@ export class ContactPopupComponent implements OnInit,CanComponentDeactivate {
   }
 
   onTheFlyContactCreated(event){
-
+    this.closePopup();
   }
 
   onTheFlyContactCancelled(event){
-    this.newContact.emit("Test");
-    this.router.navigate([{ outlets: { popup: null } }]);
+    this.closePopup();
   }
 
   onContactDetailsChanged(event){
     this.safeForDeactivate = event;
+  }
+
+  closePopup(){
+    this.router.navigate([{ outlets: { popup: null } }],{ relativeTo: this.activatedRoute.parent });
   }
 
 }

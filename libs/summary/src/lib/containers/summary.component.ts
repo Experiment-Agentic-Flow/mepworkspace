@@ -5,9 +5,6 @@ import { Component, OnInit } from "@angular/core";
   templateUrl: './summary.component.html'
 })
 export class SummaryComponent implements OnInit {
-
-  activeComponent: any;
-
   constructor() {
 
   }
@@ -15,13 +12,4 @@ export class SummaryComponent implements OnInit {
   ngOnInit() {
 
   }
-
-  onActivate(componentReference) {
-    console.log(componentReference);
-    this.activeComponent = componentReference;
-    this.activeComponent.testEmitter.subscribe((data) => {
-      console.log(data);
-    })
-  }
-
 }
