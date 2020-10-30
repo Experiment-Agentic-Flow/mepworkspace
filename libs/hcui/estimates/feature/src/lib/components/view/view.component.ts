@@ -139,16 +139,10 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   deleteEstimate(estimate: EstimateCard) {
-    let estName = estimate.name;
-    if (estName.length > 55) {
-      const trimmedEstName = estName.substring(0, 55);
-      if (trimmedEstName.indexOf(' ') === -1) {
-        estName = trimmedEstName + '...';
-      }
-    }
-    const result = custom({
+    
+    const result = custom({ 
       title: this.translationEstimates.deleteEstimate,
-      message: this.translationEstimates.warningDelete + '<strong>' + estName + '</strong>?' + this.translationEstimates.cannotBeUndone,
+      message: this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
       buttons: [{
         text: this.translocoService.translate('cancel'),
         onClick: (e) => {
