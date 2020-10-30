@@ -1,5 +1,5 @@
 import { combineLatest, Observable } from 'rxjs';
-import { map, filter } from 'rxjs/operators';
+import { map, filter, tap } from 'rxjs/operators';
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Input, Output, EventEmitter } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
@@ -25,6 +25,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   alive = true;
   contactId = '';
   isBusy$: Observable<boolean>;
+  isSubmitted: boolean;
 
   @ViewChild('okContactButton', { static: false }) okContactButton: ElementRef;
   @ViewChild('contactsPageTitle', { static: false }) contactsPageTitle: ElementRef;
@@ -82,6 +83,17 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       });
 
     this.isBusy$ = this.contactsFacade.isBusy$;
+
+    if(this.onTheFlyContactCreate){
+      this.contactsFacade.isBusy$.pipe(
+        takeWhile(() => this.alive),
+        filter(isBusy => !isBusy && this.isSubmitted),
+        tap(() => {
+          this.onContactDetailsChanged.emit(this.safeForDeactivate);
+          this.onTheFlyContactCreated.emit();
+        })
+      ).subscribe();
+    }
   }
 
   onCancel() {
@@ -167,6 +179,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       company: this.contactForm.controls['company'].value.trim()
     };
     this.safeForDeactivate = true;
+    this.isSubmitted = true;
     this.contactsFacade.saveContact(contact);
   }
 

@@ -1,17 +1,19 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, pairwise, takeWhile } from 'rxjs/operators';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss']
 })
-export class ContactSelectComponent implements OnInit {
+export class ContactSelectComponent implements OnInit,OnDestroy {
   private _selectedContacts: Contact[];
 
+  alive = true;
+  sortedContacts: Contact[];
   @Input() contacts$: Observable<Contact[]>;
   @Input() set selectedContacts(value: Contact[]){
     this._selectedContacts = value;
@@ -23,10 +25,31 @@ export class ContactSelectComponent implements OnInit {
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
 
-  constructor(private router: Router) {}
+  constructor() {}
 
   ngOnInit() {
-    this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.contacts$.pipe(
+      pairwise(),
+      map(pair => {
+          const sortedContacts = [...pair[1]].sort((a,b) => this.compareContacts(a,b));
+          const difference =  _.differenceBy(pair[1],pair[0],'id');
+          const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
+          return {
+            sortedContacts: sortedContacts,
+            createdContact: createdContactOnTheFly
+          }
+      }),
+      takeWhile(() => this.alive)
+    ).subscribe(data => {
+      this.sortedContacts = data.sortedContacts;
+      if(data.createdContact){
+        this.selectedContacts = [...this.selectedContacts,data.createdContact]
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   getContactFormattedName(contact: Contact) {

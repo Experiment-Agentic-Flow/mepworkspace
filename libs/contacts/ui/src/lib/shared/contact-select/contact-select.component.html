@@ -2,7 +2,7 @@
   <ng-select
     class="contact-select"
     [(ngModel)]="selectedContacts"
-    [items]="contacts$ | async"
+    [items]="sortedContacts"
     [addTag]="addCustomEmailOnlyContactTag"
     [multiple]="true"
     [searchFn]="searchContactFn"

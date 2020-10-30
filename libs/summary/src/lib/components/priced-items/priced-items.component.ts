@@ -68,9 +68,6 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
-
-  @Output() public testEmitter: EventEmitter<any> = new EventEmitter();
-
   currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
@@ -603,7 +600,6 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
       this.sendQuoteModel = _.cloneDeep(emptySendQuoteModel);
       this.showSendQuote = true;
       this.sendQuoteComponent.startEditSubject();
-      this.testEmitter.emit("message from pricedItem");
     }
   }
 
