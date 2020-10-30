@@ -52,7 +52,7 @@ import {
 import { By } from '@angular/platform-browser';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListComponent, DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent, 
+import { DrawingListComponent, DrawingListItemComponent, DrawingRotationComponent, DrawingScaleComponent,
   DrawingSelectComponent, FileUploadComponent } from '@hcworkspace/hcui/drawings/feature';;
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { InstructionsService } from '../../services/instructions.service';
@@ -402,7 +402,7 @@ describe('TakeoffComponent', () => {
         { provide: StateService, useValue: takeoffStateServiceStub }
       ]
     }).compileComponents();
-    // store = TestBed.get(Store);
+    // store = TestBed.inject(Store);
   }));
 
   beforeEach(() => {
@@ -480,7 +480,7 @@ describe('TakeoffComponent', () => {
   // });
 
   it('should include the current drawing name as part of the secondary payload when saving the takeoff', () => {
-    const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const facade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     component.activeDrawing = { id: 'id', name: 'drawing-a' };
 
@@ -578,7 +578,7 @@ describe('TakeoffComponent', () => {
 
     //refactor out notify from takeoff, change to call logger service
     // it('should handle notifyUser notifyActionPreventedCallBack', () => {
-    //   notify = TestBed.get(notify);
+    //   notify = TestBed.inject(notify);
     //   spyOn(toolsService, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
     //   const event = { name: CANVAS_CALLBACK.notifyActionPreventedCallBack, data: {} };
     //   component.onNotifyUser(event);
@@ -662,7 +662,7 @@ describe('TakeoffComponent', () => {
         name: 'setDrawingScale',
         cssIcon: 'far fa-meh'
       };
-      toolsServiceStub = TestBed.get(ToolsService);
+      toolsServiceStub = TestBed.inject(ToolsService);
       spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
       spyOn(component, 'setActiveCommand');
 
@@ -680,7 +680,7 @@ describe('TakeoffComponent', () => {
         name: 'setDrawingScale',
         cssIcon: 'far fa-meh'
       };
-      toolsServiceStub = TestBed.get(ToolsService);
+      toolsServiceStub = TestBed.inject(ToolsService);
       spyOn(toolsServiceStub, 'buildSimpleCommand').and.returnValue(mockChangeScaleCommand);
       spyOn(component, 'setActiveCommand');
 
@@ -721,7 +721,7 @@ describe('TakeoffComponent', () => {
 
   describe('getCurrencySymbol', () => {
     it('should get USD currency from EstimatesFacade and call getCurrencySymbol', () => {
-      const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       const expectedCurrency = Currency.USD;
       const expectedCurrencySymbol = '$';
       jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -753,7 +753,7 @@ describe('TakeoffComponent', () => {
     });
 
     it('should get GBP currency from EstimatesFacade and call getCurrencySymbol', () => {
-      const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       const expectedCurrency = Currency.GBP;
       const expectedCurrencySymbol = '£';
       jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
@@ -785,7 +785,7 @@ describe('TakeoffComponent', () => {
     });
 
     it('should translate drawing notification message', () => {
-      const translocoService: TranslocoService = TestBed.get(TranslocoService);
+      const translocoService: TranslocoService = TestBed.inject(TranslocoService);
       const translationSpy = spyOn(translocoService, 'translate');
 
       component.onCalibrateScaleEvent(<any>{});
@@ -881,7 +881,7 @@ describe('TakeoffComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffComponent);
     const component = fixture.componentInstance;
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
     // Act
@@ -930,7 +930,7 @@ describe('TakeoffComponent', () => {
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = { id: 1 };
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.endRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'endNewRun');
 
@@ -946,7 +946,7 @@ describe('TakeoffComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'runCancelled');
 
@@ -962,7 +962,7 @@ describe('TakeoffComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffComponent);
       const component = fixture.componentInstance;
-      const toolStub = TestBed.get(ToolsService);
+      const toolStub = TestBed.inject(ToolsService);
       const cmdRequestStub: CanvasCommandRequest = {
         command: COMMAND.deleteByTakeoffId,
         commandArgs: null,
@@ -1059,7 +1059,7 @@ describe('TakeoffComponent', () => {
   });
 
   it('should collapse the takeoff list when isTickSheetCollapsed is set to true', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.isTicksheetCollapsed$ = of(true);
 
     fixture = TestBed.createComponent(TakeoffComponent);
@@ -1071,7 +1071,7 @@ describe('TakeoffComponent', () => {
   });
 
   it('should have the takeoff list displayed when isTickSheetCollapsed is set to false', () => {
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     takeoffFacade.isTicksheetCollapsed$ = of(false);
 
     fixture = TestBed.createComponent(TakeoffComponent);
