@@ -27,7 +27,7 @@ describe('ProductListHelper', () => {
         }
       ]
     }).compileComponents();
-    dataService = TestBed.get(DataAccessMsdsService);
+    dataService = TestBed.inject(DataAccessMsdsService);
   });
 
   afterEach(() => {
