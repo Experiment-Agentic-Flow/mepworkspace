@@ -25,8 +25,14 @@ SERVERLESS YAY
            id="file"
            (change)="handleFileInput($event.target.files)">
 
+<br>
+<button class="btn btn-primary" (click)="requestNewUpload()">UPLOAD FILE</button>
+<br>
+<br>
+<br>
 
-<button class="btn btn-defaul" (click)="requestNewUpload()">UPLOAD FILE</button>
+<input type="text" id="conversionId" [(ngModel)]="conversionId" /><button class="btn btn-primary" (click)="queryUpload(conversionId)">Query By Conversion Id</button>
+
 
 <!-- <dx-file-uploader
   labelText="{{ 'drawings.dragAndDrop' | transloco }}"

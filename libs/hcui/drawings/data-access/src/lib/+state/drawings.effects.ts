@@ -31,7 +31,10 @@ import {
   RequestUploadDrawingError,
   UploadDrawingSuccess,
   UploadDrawing,
-  UploadDrawingError
+  UploadDrawingError,
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsSuccess,
+  QueryUploadedDrawingsError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -201,6 +204,7 @@ export class DrawingsEffects {
     }
   });
 
+  //Conversion Serverless PoC
   @Effect()
   requestUploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawing, {
     run: (action: RequestUploadDrawing, state: DrawingsState) => {
@@ -222,6 +226,18 @@ export class DrawingsEffects {
     onError: (action: UploadDrawing, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
       return new UploadDrawingError(error);
+    }
+  });
+
+  @Effect()
+  queryUploadedDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.QueryUploadedDrawings, {
+    run: (action: QueryUploadedDrawings, state: DrawingsState) => {
+     return this.drawingService.queryUploadedDrawing(action.cloudUrl, action.conversionId, action.estimateId)
+        .pipe(map(data=>new QueryUploadedDrawingsSuccess(data)))
+    },
+    onError: (action: QueryUploadedDrawings, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+      return new QueryUploadedDrawingsError(error);
     }
   });
 

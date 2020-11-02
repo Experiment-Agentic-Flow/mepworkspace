@@ -53,7 +53,12 @@ export enum DrawingsActionTypes {
 
   UploadDrawing = '[Drawings] Upload New Drawing',
   UploadDrawingError = '[Drawings] Upload Drawing Error',
-  UploadDrawingSuccess = '[Drawings] Upload Drawing Success'
+  UploadDrawingSuccess = '[Drawings] Upload Drawing Success',
+
+  QueryUploadedDrawings = '[Drawings] Query Uploaded Drawings',
+  QueryUploadedDrawingsError = '[Drawings] Query Uploaded Drawings Error',
+  QueryUploadedDrawingsSuccess = '[Drawings] Query Uploaded Drawings Success'
+
 }
 
 // This action is dispatched by ngrx on boostrap
@@ -216,7 +221,7 @@ export class SelectUnitOfMeasurement implements Action {
 }
 
 
-
+///Conversion Serverless PoC
 export class RequestUploadDrawing implements Action {
   readonly type = DrawingsActionTypes.RequestUploadDrawing;
   constructor(public cloudUrl: string, public convertTo: string, public file: File, public estimateId: string ) {}
@@ -243,6 +248,22 @@ export class UploadDrawingSuccess implements Action {
   constructor(public convertId) { }
 }
 
+export class QueryUploadedDrawings implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawings;
+  constructor(public cloudUrl: string, public conversionId: string, public estimateId: string ) {}
+}
+
+export class QueryUploadedDrawingsError implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawingsError;
+  constructor(public error) {}
+}
+
+export class QueryUploadedDrawingsSuccess implements Action {
+  readonly type = DrawingsActionTypes.QueryUploadedDrawingsSuccess;
+
+  constructor(public drawingUploadStatus) { }
+}
+
 
 export type DrawingsAction =
   EffectsInit | LoadDrawings | DrawingsLoaded | DrawingsLoadError
@@ -257,8 +278,10 @@ export type DrawingsAction =
   | LoadUnitsOfMeasurement | UnitsOfMeasurementLoaded
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
+  //Conversion Serverless PoC
   | RequestUploadDrawing | RequestUploadDrawingError 
-  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess;
+  | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
+  | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess;
 
 export const fromDrawingsActions = {
   LoadDrawings,
@@ -301,10 +324,15 @@ export const fromDrawingsActions = {
   UnitsOfMeasurementLoadError,
   SelectUnitOfMeasurement,
 
+  //Conversion Serverless PoC
   RequestUploadDrawing,
   RequestUploadDrawingError,
 
   UploadDrawing,
   UploadDrawingError,
-  UploadDrawingSuccess
+  UploadDrawingSuccess,
+
+  QueryUploadedDrawings,
+  QueryUploadedDrawingsError,
+  QueryUploadedDrawingsSuccess
 };

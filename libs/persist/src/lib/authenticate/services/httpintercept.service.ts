@@ -36,9 +36,14 @@ export class HttpinterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     let skipLicense = false;
+    let skipIntercept = false;
   
     if (request.headers != null) {
       skipLicense = request.headers.has("skipLicense");
+    }
+
+    if(request.headers != null) {
+      skipIntercept = request.headers.has("skip-intercept");
     }
 
     const currentLang = this.translocoService.getActiveLang();
@@ -50,8 +55,10 @@ export class HttpinterceptService implements HttpInterceptor {
     else{
       authToken = this.token;
     }
-
-    if (this.license && this.token && !skipLicense) {
+    if(skipIntercept){
+      finalRequest = request.clone({ headers: request.headers.delete('skip-intercept','true') });
+    }
+    else if (this.license && this.token && !skipLicense) {
       finalRequest = request.clone({
         setHeaders: {
           'Authorization': authToken,
