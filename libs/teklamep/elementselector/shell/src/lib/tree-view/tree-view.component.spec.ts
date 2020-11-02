@@ -145,7 +145,7 @@ describe('TreeViewComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         TreeView: TreeViewState;
@@ -154,13 +154,20 @@ describe('TreeViewComponent', () => {
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      TreeView: TreeViewState;
+      SelectableProperties: SelectablePropertiesState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      EditComponent: EditComponentState;
+    }>;
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
 
-    service = TestBed.get(ErrorHandlerService);
+    service = TestBed.inject(ErrorHandlerService);
     fixture.detectChanges();
-    translate = TestBed.get(TranslocoService);
+    translate = TestBed.inject(TranslocoService);
   });
 
   afterEach(() => {

@@ -29,7 +29,7 @@ describe('FiltersService', () => {
       ]
     });
 
-    service = TestBed.get(FiltersService);
+    service = TestBed.inject(FiltersService);
   });
 
   afterEach(() => {
