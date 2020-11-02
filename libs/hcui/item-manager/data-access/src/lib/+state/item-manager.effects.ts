@@ -150,4 +150,16 @@ export class ItemManagerEffects {
             );
         })
     ));
+
+    deleteCustomItem$ = createEffect(() => this.actions$.pipe(
+        ofType(ItemManagerActions.deleteCustomItem),
+        concatMap(action =>
+        {
+          return this.itemManagerService.deleteCustomItem(action.payload).pipe(
+            map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
+            catchError( _ =>
+              of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
+          )
+        })
+    ));
 }
