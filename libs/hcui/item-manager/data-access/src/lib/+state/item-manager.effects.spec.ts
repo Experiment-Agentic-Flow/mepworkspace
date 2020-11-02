@@ -437,5 +437,39 @@ describe('Item Manager Effects', () => {
       expect(result).toEqual(expectedResult);
     });
   });
- 
+
+  describe('deleteCustomItem$', () => {
+    it('should dispatch the action deleteCustomItemSuccess when the item is deleted successfully', () => {
+      const mockPartId = '1234';
+      const mockResponse = of(true);
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteCustomItem = jasmine.createSpy('deleteCustomItem').and.returnValue(mockResponse);
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      const emits = [];
+      subject.deleteCustomItem$.subscribe(action => emits.push(action));
+      actions$.next(ItemManagerActions.deleteCustomItem(mockPartId));
+
+      expect(emits[0]).toEqual(ItemManagerActions.deleteCustomItemSuccess(true));
+
+    });
+
+    it('should dispatch the action deleteCustomItemError when deleting an item fails', () => {
+      const mockPartId = '1234';
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteCustomItem = jasmine.createSpy('deleteCustomItem').and.returnValue(throwError('delete failed'));
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      let result;
+      subject.deleteCustomItem$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.deleteCustomItem(mockPartId));
+
+      const expectedResult = ItemManagerActions.deleteCustomItemError("translation");
+
+      expect(result).toEqual(expectedResult);
+    })
+  })
+
 });

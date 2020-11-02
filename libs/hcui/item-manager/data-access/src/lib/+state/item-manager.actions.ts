@@ -174,6 +174,21 @@ export const setClearForm = createAction(
   (payload: boolean) => ({payload})
 );
 
+export const deleteCustomItem = createAction(
+    '[Item Manager] Delete Custom Item',
+    (payload: string) => ({payload})
+);
+
+export const deleteCustomItemSuccess = createAction(
+    '[Item Manager] Delete Custom Item - Success',
+    (payload: boolean) => ({payload})
+);
+
+export const deleteCustomItemError = createAction(
+    '[Item Manager] Delete Custom Item - Error',
+    (payload: any) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -206,7 +221,10 @@ const allItemManagerActions = union({
   createCustomItem,
   createCustomItemSuccess,
   createCustomItemError,
-  setClearForm 
+  setClearForm,
+  deleteCustomItem,
+  deleteCustomItemSuccess,
+  deleteCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
