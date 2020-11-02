@@ -203,7 +203,7 @@ describe('DetachedTicksheetComponent', () => {
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const subject = fixture.componentInstance;
 
-    const facade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const facade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     const saveSpy = spyOn(facade, 'saveTakeoff');
     subject.activeDrawing = { id: 'id', name: 'drawing-a' };
 
@@ -213,16 +213,16 @@ describe('DetachedTicksheetComponent', () => {
 
   describe('Load takeoff', () => {
     it('should reload take off for the selected digital drawing', fakeAsync(() => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedPhysicalDrawing$ = of(null);
       estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedDrawing$ = new BehaviorSubject(null);
 
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
@@ -237,16 +237,16 @@ describe('DetachedTicksheetComponent', () => {
     }));
 
     it('should reload take off for the selected physical drawing', fakeAsync(() => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedPhysicalDrawing$ = new BehaviorSubject(null);
       estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedDrawing$ = of(null);
 
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
@@ -262,16 +262,16 @@ describe('DetachedTicksheetComponent', () => {
     }));
 
     it('should reload take off for the estimate when "No Drawing" is selected', fakeAsync(() => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.runCancelled = () => {};
       const unloadSpy = spyOn(takeoffFacade, 'unloadTakeoff');
       const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
 
-      const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedPhysicalDrawing$ = of(null);
       estimatesFacade.selectedEstimateId$ = of('estimate-id');
 
-      const drawingFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedDrawing$ = of(null);
 
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
@@ -286,7 +286,7 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   it('should display the USD currency symbol when the currency has been defined as US Dollars', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.currency$ = of(Currency.USD);
 
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
@@ -303,7 +303,7 @@ describe('DetachedTicksheetComponent', () => {
   });
 
   it('should display the GBP currency symbol when the currency has been defined as GBP', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.currency$ = of(Currency.GBP);
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     fixture.detectChanges();
@@ -375,7 +375,7 @@ describe('DetachedTicksheetComponent', () => {
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
       component.activeDrawing = { id: 1 };
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.endRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'endNewRun');
 
@@ -391,7 +391,7 @@ describe('DetachedTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = { command: COMMAND.cancelRun, commandArgs: null, message: '' };
       const facadeSpy = spyOn(takeoffFacade, 'runCancelled');
 
@@ -407,7 +407,7 @@ describe('DetachedTicksheetComponent', () => {
       // Arrange
       const fixture = TestBed.createComponent(DetachedTicksheetComponent);
       const component = fixture.componentInstance;
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       const cmdRequestStub: CanvasCommandRequest = {
         command: COMMAND.deleteByTakeoffId,
         commandArgs: null,
@@ -428,7 +428,7 @@ describe('DetachedTicksheetComponent', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
     // Act

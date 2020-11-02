@@ -118,7 +118,7 @@ describe('TakeoffEffects', () => {
       ]
     });
 
-    effects = TestBed.get(TakeoffEffects);
+    effects = TestBed.inject(TakeoffEffects);
   });
 
   describe('loadTakeoff$', () => {
@@ -130,10 +130,10 @@ describe('TakeoffEffects', () => {
     it('should emit TakeoffLoadError when an error occurs', () => {
       actions$ = hot('-a-|', { a: new LoadTakeoff('abc') });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'getAllTakeoffRecordsByDrawingId').and.returnValue(cold('#', {}, 'error!'));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.loadTakeoff$).toBeObservable(
         hot('-a-|', {
@@ -153,7 +153,7 @@ describe('TakeoffEffects', () => {
     it('should emit TakeoffLoadError when an error occurs', () => {
       actions$ = hot('-a-|', { a: new NewRunStarted(getMockTakeoffVM()) });
       mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.runStarted$).toBeObservable(
         hot('-a-|', {
@@ -199,7 +199,7 @@ describe('TakeoffEffects', () => {
     it('should emit TakeoffLoadError when an error occurs', () => {
       actions$ = hot('-a-|', { a: new NewRunEnded(null, true, null) });
       mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.runEnded$).toBeObservable(
         hot('-a-|', {
@@ -221,7 +221,7 @@ describe('TakeoffEffects', () => {
     it('should emit TakeoffLoadError when an error occurs', () => {
       actions$ = hot('-a-|', { a: new NewRunCancelled() });
       mockToolsService.buildCommand.and.returnValue(cold('#', {}, 'error!'));
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.runCancelled$).toBeObservable(
         hot('-a-|', {
@@ -235,10 +235,10 @@ describe('TakeoffEffects', () => {
     it('should return TakeoffSaved action', () => {
       actions$ = hot('a', { a: new SaveTakeoff(<any>{ itemId: 'item1', groupOrder: undefined }, 1) });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(of(<any>{ itemId: 'item1', groupOrder: 3 }));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.saveTakeoff$).toBeObservable(
         hot('a', { a: new TakeoffSaved(<any>{ itemId: 'item1', groupOrder: 3 }, 1) })
@@ -250,10 +250,10 @@ describe('TakeoffEffects', () => {
         a: new SaveTakeoff(<any>{ groupId: 'a1', groupOrder: undefined, itemId: 'item1', auditType: '' }, 1)
       });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('a|', {}));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       effects.saveTakeoff$.subscribe();
       getTestScheduler().flush();
@@ -278,10 +278,10 @@ describe('TakeoffEffects', () => {
         )
       });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('a|', {}));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       effects.saveTakeoff$.subscribe();
       getTestScheduler().flush();
@@ -299,10 +299,10 @@ describe('TakeoffEffects', () => {
     it('should emit TakeoffSaveError when an error occurs', () => {
       actions$ = hot('a', { a: new SaveTakeoff(<any>{ itemId: 'item1', groupOrder: undefined }, 1) });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'saveTakeoffRecords').and.returnValue(cold('#', {}, 'error!'));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.saveTakeoff$).toBeObservable(
         hot('a', {
@@ -314,7 +314,7 @@ describe('TakeoffEffects', () => {
 
   describe('getTakeoffList$', () => {
     it('should return a TakeoffListLoaded action with the payload that include a takeoff list', () => {
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
 
       const uniqueLuckinsTakeoffItems = [
         { fittingEntryId: '123', unitPrice: 1, unitLabor: 1 },
@@ -325,7 +325,7 @@ describe('TakeoffEffects', () => {
       spyOn(takeoffService, 'getUniqueTakeoffForUkEstimate').and.returnValue(takeoffListResponse);
 
       actions$ = hot('-a', { a: new LoadUniqueLuckinsTakeoffItems('estimate-id') });
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(
         hot('-a', { a: new UniqueLuckinsTakeoffItemsLoaded(uniqueLuckinsTakeoffItems) })
@@ -335,10 +335,10 @@ describe('TakeoffEffects', () => {
     it('should emit an ApiErrorEstimates when an error occurs', () => {
       actions$ = hot('a', { a: new LoadUniqueLuckinsTakeoffItems(<any>{}) });
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
       spyOn(takeoffService, 'getUniqueTakeoffForUkEstimate').and.returnValue(cold('#', {}, 'error!'));
 
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.getUniqueLuckinsTakeoffItems$).toBeObservable(hot('a', { a: new TakeoffLoadError('error!') }));
     });
@@ -349,7 +349,7 @@ describe('TakeoffEffects', () => {
       const takeoffLuckinsItem: UniqueTakeoffs = { fittingEntryId: '1235', unitPrice: 1, unitLabor: 1 };
 
       actions$ = hot('-a', { a: new AddNewLuckinsTakeoffItem(takeoffLuckinsItem) });
-      effects = TestBed.get(TakeoffEffects);
+      effects = TestBed.inject(TakeoffEffects);
 
       expect(effects.addNewTakeoffItem$).toBeObservable(
         hot('-a', { a: new NewLuckinsTakeoffItemAdded(takeoffLuckinsItem) })
