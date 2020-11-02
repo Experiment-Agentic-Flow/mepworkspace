@@ -20,6 +20,7 @@
           </mep-file-upload> -->
           <mep-file-upload-serverless
             [uploadUrl]="uploadUrl"
+            [estimateId]="selectedEstimateId$ | async"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
             (uploadAborted)="fileUploadAborted()"

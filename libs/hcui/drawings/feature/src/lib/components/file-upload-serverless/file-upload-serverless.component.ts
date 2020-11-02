@@ -15,23 +15,38 @@ export class FileUploadServerlessComponent {
   @Output() uploadAborted = new EventEmitter<void>();
   @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
 
+  @Input() estimateId;
   @Output() requestUpload = new EventEmitter();
+  @Output() queryUpload = new EventEmitter();
 
+
+  
   fileArray = [];
   selectedCloud = 'AWS';
   selectedConvertType = 'PNG';
   fileToUpload= null;
+  conversionId = "";
+  awsUrl='https://aoxcdccc97.execute-api.us-west-2.amazonaws.com/Prod/';
+  azureUrl='TBD';
 
   requestNewUpload() {
-    var awsUrl='https://1hirzrufwb.execute-api.us-west-2.amazonaws.com/dev/uploadrequest';
-    var azureUrl='TBD';
+    
     var newUploadRequest={
-      url: this.selectedCloud ==='AWS' ? awsUrl : azureUrl,
+      url: this.selectedCloud ==='AWS' ? this.awsUrl : this.azureUrl,
       file: this.fileToUpload,
-      estimateId: '073707c0-9320-4749-bc47-51a7b626f292',
+      estimateId: this.estimateId,
       convertTo: this.selectedConvertType
     }
     this.requestUpload.emit(newUploadRequest);
+  }
+
+  queryUploadedDrawing(conversionId: string){
+    var queryUploadRequest={
+      url: this.selectedCloud ==='AWS' ? this.awsUrl : this.azureUrl,
+      conversionId: conversionId,
+      estimateId: this.estimateId
+    }
+    this.requestUpload.emit(queryUploadRequest);
   }
   
   handleFileInput(files: FileList) {

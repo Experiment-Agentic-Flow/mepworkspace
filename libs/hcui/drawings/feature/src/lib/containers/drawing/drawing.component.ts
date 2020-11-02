@@ -48,7 +48,7 @@ export class DrawingComponent implements OnInit {
 
   hasUploadedFile = false;
 
-  selectedEstimateId = "";
+  selectedEstimateId$ = this.stateService.selectedEstimateId$;
   userId = ""; 
 
   constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
@@ -62,9 +62,15 @@ export class DrawingComponent implements OnInit {
     );
   }
 
+  //Conversion Serverless PoC
   requestUpload(event){
     this.drawingsFacade.uploadDrawing(event.url, event.convertTo, event.file, event.estimateId);
   }
+
+  queryUpload(event){
+    this.drawingsFacade.queryDrawings(event.url, event.conversionId, event.estimateId);
+  }
+
 
   fileUploadComplete = (event: FileUploadedEvent<{ convertId: string }>) => {
     this.uploadingDrawings$.next(this.uploadingDrawings$.value - 1);
@@ -101,11 +107,6 @@ export class DrawingComponent implements OnInit {
   }
 
   ngOnInit() {
-
-    
-    this.stateService.selectedEstimateId$.pipe(map(id=>{
-      this.selectedEstimateId = id;
-    }))
 
     this.stateService.userId$.pipe(map(id=>{
       this.userId = id;

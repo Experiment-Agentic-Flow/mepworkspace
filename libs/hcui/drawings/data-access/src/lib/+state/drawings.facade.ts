@@ -16,7 +16,8 @@ import {
   SaveCalibratedDrawingScale,
   EditDrawingRotation,
   UploadDrawing,
-  RequestUploadDrawing
+  RequestUploadDrawing,
+  QueryUploadedDrawings
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
@@ -119,8 +120,12 @@ export class DrawingsFacade {
     this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
   }
 
-
+  //Conversion Serverless PoC
   uploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
     this.store.dispatch(new RequestUploadDrawing(cloudUrl, convertTo, file, estimateId));
+  }
+
+  queryDrawings(cloudUrl: string, conversionId: string, estimateId: string) {
+    this.store.dispatch(new QueryUploadedDrawings(cloudUrl, conversionId, estimateId));
   }
 }

@@ -77,18 +77,24 @@ export class DrawingsService {
   }
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/upload/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
   }
 
   uploadDrawing(response: UploadRequestResponse, file: File){
-    var secureUrl = response.sharedUploadUrl;
+    var secureUrl = response.SharedUploadUrl;
     
-    const headers = new HttpHeaders({'Content-Type': 'application/pdf'});
+    const headers = new HttpHeaders({
+      'Skip-Intercept': 'true'
+    });
+
     const req = new HttpRequest('PUT', secureUrl, file,
     {
-       headers: headers,
-       reportProgress: true, 
+       headers: headers
     });
     return this.httpClient.request(req);
+  }
+
+  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string){
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/conversionrecords/?conversion-id=${conversionId}`);
   }
 }
