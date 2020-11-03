@@ -82,6 +82,7 @@ describe('ItemManagerListComponent', () => {
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
+    setSelectedItem() { },
     loadItemList() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
@@ -430,7 +431,7 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  it('onGridReady() should set isGridRendered to true', ()=> {
+  it('onGridReady() should set isGridRendered to true if currently false', ()=> {
     const fixture = TestBed.createComponent(ItemManagerListComponent);
     const component = fixture.componentInstance;
     component.isGridRendered = false;
@@ -440,12 +441,23 @@ describe('ItemManagerListComponent', () => {
     expect(component.isGridRendered).toEqual(true);
   });
 
+  it('onGridReady() should leave isGridRendered as true if currently true', ()=> {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+    component.isGridRendered = true;
+
+    component.onGridReady({});
+
+    expect(component.isGridRendered).toEqual(true);
+  });
+
   describe('updateRowSelection()', () => {
 
-    it('should call selectRowsByIndexes()', () => {
+    it('should return immediately if rowIndex is undefined', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -457,8 +469,71 @@ describe('ItemManagerListComponent', () => {
 
       component.updateRowSelection(fakeEvent);
 
+      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if columnIndex is 1', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1 };
+      const dataGridStub = {
+        instance: {
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
+    });
+
+    it('should call selectRowsByIndexes()', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1 };
+      const dataGridStub = {
+        instance: {
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
+    });
+
+    it('should call itemManagerFacade.setSelectedItem with the item id', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const dataGridStub = {
+        instance: {
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(setSpy).toHaveBeenCalledWith(fakeEvent.data[0].id);
     });
 
     it('should call deselectRows()', fakeAsync(() => {
@@ -479,6 +554,27 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+    }));
+
+    it('should call itemManagerFacade.setSelectedItem with undefined to clear it', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const dataGridStub = {
+        instance: {
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+      flush();
+
+      expect(setSpy).toHaveBeenCalledWith(undefined);
     }));
   })
 
@@ -619,7 +715,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
         sizes: ["1", "2", "3"]
-      })
+      });
       expect(returnedString).toEqual('1');
     });
 
@@ -629,7 +725,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
         sizes: []
-      })
+      });
       expect(returnedString).toEqual(null);
     });
 
@@ -639,12 +735,8 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
 
-      })
+      });
       expect(returnedString).toEqual(null);
     });
   });
-
-
-
-
 });

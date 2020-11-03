@@ -184,7 +184,7 @@ describe('ElementSelectorShellComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         TreeView: TreeViewState;
@@ -195,11 +195,20 @@ describe('ElementSelectorShellComponent', () => {
         SelectedItem: SelectedItemState;
         UserInfo: fromSharedState.UserInfoState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      TreeView: TreeViewState;
+      SelectableProperties: SelectablePropertiesState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      EditComponent: EditComponentState;
+      SelectedItem: SelectedItemState;
+      UserInfo: fromSharedState.UserInfoState;
+    }>;
     fixture = TestBed.createComponent(ElementSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    errorService = TestBed.get(ErrorHandlerService);
+    errorService = TestBed.inject(ErrorHandlerService);
   });
 
   afterEach(() => {

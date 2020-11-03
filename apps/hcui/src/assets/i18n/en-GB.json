@@ -145,9 +145,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalogue Number",
-      "pricePer": "Price / Labour unit",
+      "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labour unit"
+      "pricePer2": "Labour Unit"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -475,7 +475,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "pricePerUnit": "Price / Labour unit",
+      "pricePerUnit": "Price / Labour Unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -512,6 +512,24 @@
     },
     "auditTrail":"Audit Trail"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Multiplier",
+      "labor": "Labour",
+      "hrs": "Hrs",
+      "pricePerUnit": "Price / Labour unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "noData": "No data"
+    }
+  },  
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -693,7 +711,7 @@
       "pricingSectionHeader": "Pricing And Labour",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "pricePerLabel": "Price / Labour unit",
+      "pricePerLabel": "Price / Labour Unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labour",
       "laborPlaceholder": "0.000",
@@ -744,7 +762,7 @@
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labour",
-    "pricePer": "Price / Labour unit",
+    "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {
@@ -824,15 +842,16 @@
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required"
+    "lastNameRequired": "Last Name is required",
+    "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "size": "Size",
     "finish": "Finish",
-    "price": "Price",
-    "pricePer": "Price / Labour unit"
+    "price": "Price (£)",
+    "pricePer": "Price / Labour Unit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -840,7 +859,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price / Labour unit"
+    "pricePer": "Price / Labour Unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalogue Number",
