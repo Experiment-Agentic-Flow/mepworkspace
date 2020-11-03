@@ -1,5 +1,5 @@
 import { browser } from 'protractor';
-import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from '../pages/create-estimate-pop-up.page';
+import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits, EstimateContentLanguage } from '../pages/create-estimate-pop-up.page';
 import { EstimatesPage } from '../pages/estimates.page';
 import { browserWaitUntilVisibilityOf, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { navigateToEstimatesPage } from '../../common/utils/navigation-helper.util';
@@ -41,6 +41,11 @@ export async function createNewEstimate(estimateName: string, laborUnit: Estimat
     const createEstimatePage = new CreateEstimatePopUpPage();
     await createEstimatePage.enterEstimateName(estimateName);
     await createEstimatePage.enterEstimateId(estimateName);
+
+    if (browser.params.login.region === "CH") {
+        await createEstimatePage.selectContentLanguage(EstimateContentLanguage.German)
+    }
+
     if (laborUnit !== EstimateLaborUnits.NoLaborUnitRequired) {
         await createEstimatePage.selectLaborUnit(laborUnit)
     }

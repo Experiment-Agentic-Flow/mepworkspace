@@ -2,5 +2,6 @@ import { Injectable } from "@angular/core";
 
 @Injectable()
 export class ItemManagerConfig {
-  itemManagerURI: string;
+  itemManagerFolderURI: string;
+  itemManagerPartURI: string;
 }

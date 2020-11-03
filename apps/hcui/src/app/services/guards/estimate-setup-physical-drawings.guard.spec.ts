@@ -28,10 +28,10 @@ describe('Estimate Setup Physical Drawings Guard', () => {
     describe('Estimate Setup Physical Drawings Guard', () => {
 
       it('should return false, when the selected estimate has physical drawings', async () => {
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
         
-        const subject = TestBed.get(EstimateSetupPhysicalDrawingGuard);
+        const subject = TestBed.inject(EstimateSetupPhysicalDrawingGuard);
 
         const emissions = [];
         subject.canActivate().subscribe(v => emissions.push(v));
@@ -40,10 +40,10 @@ describe('Estimate Setup Physical Drawings Guard', () => {
       });
 
       it('should return true, when the selected estimate has no physical drawings', () => {
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>[]);
         
-        const subject = TestBed.get(EstimateSetupPhysicalDrawingGuard);
+        const subject = TestBed.inject(EstimateSetupPhysicalDrawingGuard);
 
         const emissions = [];
         subject.canActivate().subscribe(v => emissions.push(v));
@@ -52,13 +52,13 @@ describe('Estimate Setup Physical Drawings Guard', () => {
       });
 
       it('should navigate to schedule items tab when the selected estimate has physical drawings', async () => {
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimatePhysicalDrawings$ = of(<any>['physical Drawing 1']);
         
-        const router = TestBed.get(Router);
+        const router = TestBed.inject(Router);
         const routerSpy = spyOn(router, 'navigate');
 
-        const subject = TestBed.get(EstimateSetupPhysicalDrawingGuard);
+        const subject = TestBed.inject(EstimateSetupPhysicalDrawingGuard);
         subject.canActivate().subscribe(() => {
           expect(routerSpy).toHaveBeenCalledWith(['estimate-setup/scheduleitems']);
         });

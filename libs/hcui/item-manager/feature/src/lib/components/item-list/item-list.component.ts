@@ -1,10 +1,10 @@
 import { Component, OnInit, AfterViewInit, EventEmitter, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, PartViewModel, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
-import { takeWhile, distinctUntilChanged } from 'rxjs/operators';
+import { takeWhile, distinctUntilChanged, map } from 'rxjs/operators';
 import { DxDataGridComponent } from "devextreme-angular";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
@@ -21,23 +21,7 @@ import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/e
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
-  itemSelected: EventEmitter<any> = new EventEmitter();
-  data = MockItemData;
-
-  visibleColumns = [
-    {name:"itemName", template:"defaultCell"},
-    {name:"detailedMaterial", template:"defaultCell"},
-    {name:"itemType", template:"defaultCell"},
-    {name:"jointType", template:"dropdownCell", source: [{id:0, name:"No Data"}, {id:1, name:"Soldered"}]},
-    {name:"size", template:"dropdownCell", source: [{id:0, name:"No Size"}, {id:2, name:"2"}]},
-    {name:"manufacturer", template:"defaultCell"},
-    {name:"price", template:"precisionTwoCell"},
-    {name:"multiplier", template:"precisionThreeCell"},
-    {name:"netPrice", template:"precisionTwoCell"},
-    {name:"trimbleLabor", template:"precisionThreeCell"},
-    {name:"customLabor", template:"precisionThreeCell"},
-    {name:"countLength", template:"dropdownCell", source: [{id:0, name:"Count"}, {id:1, name:"Length"}]},
-  ];
+  itemSelected: EventEmitter<any> = new EventEmitter();  
 
   alive = true;
   _partList = [];
@@ -48,11 +32,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   listId: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
-  isMaterialVisible: boolean = true;
-  isItemTypeVisible: boolean = true;
-  isSizeVisible: boolean = true;
+  isMaterialVisible = true;
+  isItemTypeVisible = true;
+  isSizeVisible = true;
   locale: string;
-  isGridRendered: boolean = false;
+  isGridRendered = false;
+  partListData$: Observable<PartViewModel[]>;
+  quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
 
@@ -83,6 +69,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       })
     );
 
+    this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive))
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
   }
 
@@ -97,16 +84,32 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
   }
 
+  getSizes(options) {
+    return options.data ? {store: options.data.sizes} : {store:[]};
+  }
+
+  calculateQuantityIsValue(rowData) {
+    return rowData.quantityIs > 0 ? 'Length Based' : "Count Based";    
+  }
+
   updateRowSelection(e) {
-    if ( e.columnIndex === 0 ) {
+    if ( e.rowIndex === undefined)
+      return;
+      
+    if ( e.columnIndex === 0) {
       const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data) ) {
+      if ( grid.isRowSelected(e.data)) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => grid.deselectRows(e.data));
+        setTimeout(() => {
+          grid.deselectRows(e.data);
+          this.itemManagerFacade.setSelectedItem(undefined);
+        });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
+        const selectedId = grid.getSelectedRowsData()[0]?.id;
+        this.itemManagerFacade.setSelectedItem(selectedId);
       }
     }
   }
@@ -115,6 +118,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
     }
+  }
+
+  setSizeCellValue(rowData){
+    if (rowData && rowData.sizes && rowData.sizes.length > 0){
+      return rowData.sizes[0];
+    }
+    return null;
   }
 
   onCellPrepared(e) {
@@ -143,7 +153,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
-
+ 
   addItem() {
     throw new Error("Method not implemented.");
   }

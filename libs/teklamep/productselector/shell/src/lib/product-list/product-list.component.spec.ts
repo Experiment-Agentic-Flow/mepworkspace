@@ -91,14 +91,19 @@ describe('ProductListComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         Products: ProductsState;
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      Products: ProductsState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+    }>;
     fixture = TestBed.createComponent(ProductListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
