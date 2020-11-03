@@ -26,11 +26,11 @@ describe('Item Manager Reducer', () => {
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,         
+          quantityIs: QuantityIs.CountBased,
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',        
+          itemType: 'itemType',
           manufacturer: 'manufacturer',
         }
       ],
@@ -55,11 +55,11 @@ describe('Item Manager Reducer', () => {
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,        
+          quantityIs: QuantityIs.CountBased,
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',        
+          itemType: 'itemType',
           manufacturer: 'manufacturer',
         }
       ],
@@ -344,14 +344,6 @@ describe('Item Manager Reducer', () => {
     });
   });
 
-  describe('Unknown Action', () => {
-    it('should return the initial state', () => {
-      const initialState: ItemManagerState = <any>{};
-      const action = {} as any;
-      const newState = itemManagerReducer(initialState, action);
-      expect(newState).toBe(initialState);
-    });
-  });
 
   describe('Save Custom Item Success', () => {
     it('should add a part to the list of parts', () => {
@@ -376,7 +368,7 @@ describe('Item Manager Reducer', () => {
 
   describe('Set Clear Form', () => {
     it('should set the value of clearForm', () => {
-      
+
       const initialState: ItemManagerState = <any>{
         childFolders: [],
         partList: [],
@@ -389,6 +381,33 @@ describe('Item Manager Reducer', () => {
 
       // Assert
       expect(newState.clearForm).toEqual(true);
+    });
+  });
+
+  describe('Delete Custom Item', () => {
+    it('should remove the deleted item from the list', () => {
+      const part1 = <any>{
+        description: "Part1",
+        id: "123456"
+      };
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [part1]
+      };
+
+      const action = ItemManagerActions.deleteCustomItemSuccess('123456');
+
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.partList.length).toBe(0);
+    });
+  });
+
+  describe('Unknown Action', () => {
+    it('should return the initial state', () => {
+      const initialState: ItemManagerState = <any>{};
+      const action = {} as any;
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState).toBe(initialState);
     });
   });
 

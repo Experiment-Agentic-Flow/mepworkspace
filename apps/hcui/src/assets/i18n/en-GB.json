@@ -736,7 +736,14 @@
       "count-based": "Count Based",
       "length-based": "Length Based",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create"
+      "submitButtonText": "Create",
+      "deleteDialog": {
+        "title": "Delete Item",
+        "message": "Are you sure you want to delete {{itemDescription}}?",
+        "confirmButton": "Delete",
+        "cancelButton": "Cancel",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",

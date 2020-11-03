@@ -737,7 +737,14 @@
       "count-based": "Coût basé sur",
       "length-based": "Longueur basée sur",
       "clearButtonText": "Supprimer",
-      "submitButtonText": "Créer"
+      "submitButtonText": "Créer",
+      "deleteDialog": {
+        "title": "Supprimer les articles",
+        "message": "Voulez-vous vraiment supprimer {{itemDescription}}?",
+        "confirmButton": "Supprimer",
+        "cancelButton": "Annuler",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",

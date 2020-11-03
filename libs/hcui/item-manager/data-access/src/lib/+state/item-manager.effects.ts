@@ -135,7 +135,7 @@ export class ItemManagerEffects {
            ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
          );
        })
-  ));  
+  ));
 
     createCustomItem$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.createCustomItem.type),
@@ -144,22 +144,17 @@ export class ItemManagerEffects {
                ItemManagerActions.createCustomItemSuccess(createdItem),
                ItemManagerActions.setClearForm(true)
         ]),
-          catchError(_ => {
-            return of(
-              ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
-            );
-        })
+      catchError(_ => {
+        return of(
+          ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+        );
+      })
     ));
 
-    deleteCustomItem$ = createEffect(() => this.actions$.pipe(
-        ofType(ItemManagerActions.deleteCustomItem),
-        concatMap(action =>
-        {
-          return this.itemManagerService.deleteCustomItem(action.payload).pipe(
-            map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
-            catchError( _ =>
-              of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
-          )
-        })
-    ));
+  deleteCustomItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteCustomItem),
+    concatMap(action => this.itemManagerService.deleteCustomItem(action.payload)),
+    map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
+    catchError(x => of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
+   ));
 }
