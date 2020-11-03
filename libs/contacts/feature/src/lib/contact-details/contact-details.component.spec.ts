@@ -11,6 +11,7 @@ import { ContactsFacade, Contact } from '@hcworkspace/contacts/data-access';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
 import { By } from '@angular/platform-browser';
+import { hot } from 'jasmine-marbles';
 
 import * as dialog from 'devextreme/ui/dialog';
 
@@ -772,7 +773,34 @@ describe('ContactDetailsComponent', () => {
     });
 
     it('should emit an event which indicates contact created on the fly',() => {
-    
+      const contacts: Contact[] = [
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
+      ];
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(hot('--a--b--c',{ a: false, b: true, c: false }));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      component.onTheFlyContactCreate = true;
+      spyOn(component.onTheFlyContactCreated,'emit');
+      fixture.detectChanges();
+      const contact: Contact = {
+        id: '',
+        firstName: '',
+        lastName: 'Mark',
+        email: '',
+        company: ''
+      };
+      component.contactForm.patchValue(contact);
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      fixture.whenStable().then(() => {
+        expect(component.onTheFlyContactCreated.emit).toHaveBeenCalled();
+      });
     });
   });
 
