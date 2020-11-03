@@ -82,6 +82,7 @@ describe('ItemManagerListComponent', () => {
     saveFolder() { },
     editFolder() { },
     setSelectedArea() { },
+    setSelectedItem() { },
     loadItemList() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
@@ -137,12 +138,23 @@ describe('ItemManagerListComponent', () => {
     expect(component).toBeTruthy();
   });
   describe('Constructor', () => {
+    it('should set partListData$ to the list of items in the store', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      let result;
+      component.partListData$.subscribe((emit) => result = emit )    
+
+      expect(result).toEqual(["part1", "part2", "part3"]);
+    });
 
     describe('Region, Industry, Visible Columns', () => {
 
       it('should set the industry and region', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "tourism", region: "mars"});
+        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of(<any>{industry: "tourism", region: "mars"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -154,8 +166,8 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isMaterialVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "US"});
+        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of(<any>{industry: DiscriminatorIndustry.Mechanical, region: "US"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -166,8 +178,8 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isMaterialVisible should be false', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "CH"});
+        const appSettingsFacadeStub: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacadeStub.companySettings$ = of(<any>{industry: DiscriminatorIndustry.Mechanical, region: "CH"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -178,7 +190,7 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isItemTypeVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
         appSettingsFacadeStub.companySettings$ = of({region: "US"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
@@ -190,7 +202,7 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isItemTypeVisible should be false', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
         appSettingsFacadeStub.companySettings$ = of({region: "CH"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
@@ -202,7 +214,7 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isSizeVisible should be true', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
         appSettingsFacadeStub.companySettings$ = of({region: "UK"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
@@ -214,7 +226,7 @@ describe('ItemManagerListComponent', () => {
       });
 
       it('isSizeVisible should be false', () => {
-        const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
+        const appSettingsFacadeStub = <any>TestBed.inject(ApplicationSettingsFacade);
         appSettingsFacadeStub.companySettings$ = of({region: "CH"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
@@ -229,8 +241,8 @@ describe('ItemManagerListComponent', () => {
 
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
      
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get = 
       (param) => { 
         if (param === 'listId') {
@@ -250,8 +262,8 @@ describe('ItemManagerListComponent', () => {
 
     it('should set the activeArea in state setting the id to the id  passed from the activeRoute', () => {
      
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get = 
       (param) => { 
         if (param === 'listId') {
@@ -268,7 +280,7 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should call populateNavItems with currentFolderInfo', fakeAsync(()  => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
           
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
@@ -284,7 +296,7 @@ describe('ItemManagerListComponent', () => {
     }));
 
     it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
         id: "mock",
         name: "Mock Folder",
@@ -318,7 +330,7 @@ describe('ItemManagerListComponent', () => {
     }));
 
    it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(()  => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
         id: "mock",
         name: "Mock Folder",
@@ -397,8 +409,8 @@ describe('ItemManagerListComponent', () => {
   describe('NgAfterViewInit', () => {
     it('should call loaditemlist in the itemManagerFacade with the activeAreaId', () => {
      
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get = 
       (param) => { 
         if (param === 'listId') {
@@ -419,7 +431,7 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  it('onGridReady() should set isGridRendered to true', ()=> {
+  it('onGridReady() should set isGridRendered to true if currently false', ()=> {
     const fixture = TestBed.createComponent(ItemManagerListComponent);
     const component = fixture.componentInstance;
     component.isGridRendered = false;
@@ -429,12 +441,23 @@ describe('ItemManagerListComponent', () => {
     expect(component.isGridRendered).toEqual(true);
   });
 
+  it('onGridReady() should leave isGridRendered as true if currently true', ()=> {
+    const fixture = TestBed.createComponent(ItemManagerListComponent);
+    const component = fixture.componentInstance;
+    component.isGridRendered = true;
+    
+    component.onGridReady({});
+
+    expect(component.isGridRendered).toEqual(true);
+  });
+
   describe('updateRowSelection()', () => {
 
-    it('should call selectRowsByIndexes()', () => {
+    it('should return immediately if rowIndex is undefined', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined };
       const dataGridStub = { 
         instance: { 
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -446,8 +469,71 @@ describe('ItemManagerListComponent', () => {
 
       component.updateRowSelection(fakeEvent);
 
+      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
+    });
+
+    it('should do nothing if columnIndex is 1', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(component.itemListGrid.instance.isRowSelected).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.deselectRows).not.toHaveBeenCalled();
+      expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
+    });
+
+    it('should call selectRowsByIndexes()', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
+    });
+
+    it('should call itemManagerFacade.setSelectedItem with the item id', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(setSpy).toHaveBeenCalledWith(fakeEvent.data[0].id);
     });
 
     it('should call deselectRows()', fakeAsync(() => {
@@ -469,12 +555,33 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
     }));
+
+    it('should call itemManagerFacade.setSelectedItem with undefined to clear it', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const dataGridStub = { 
+        instance: { 
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        } 
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+      flush();
+
+      expect(setSpy).toHaveBeenCalledWith(undefined);
+    }));
   })
 
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
           
       itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
 
@@ -492,7 +599,7 @@ describe('ItemManagerListComponent', () => {
       }));
 
       it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
             
         itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
   
@@ -553,6 +660,87 @@ describe('ItemManagerListComponent', () => {
     
     });
   });
+
+
+  describe('getSizes', () => {
+    it('should return the sizes array on the model if the model isnt null', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedSizes = component.getSizes({
+        data:{
+          sizes: ["test1", "test2", "test3"]
+        }
+      })    
+      expect(returnedSizes).toEqual({store:["test1", "test2", "test3"]})
+    });
+
+    it('should return an empty array if the model is null', () => {
+     
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedSizes = component.getSizes({
+        
+      })    
+      expect(returnedSizes).toEqual({store:[]})
+    });
+  });
+
+  describe('calculateQuantityIsValue', () => {
+    it('should return length based if quantity is greater than 0', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.calculateQuantityIsValue({
+        quantityIs: 1
+      })    
+      expect(returnedString).toEqual('Length Based');
+    });
+
+    it('should return Count based if quantity is less than 1', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.calculateQuantityIsValue({
+        quantityIs: 0
+      })    
+      expect(returnedString).toEqual('Count Based');
+    });
+  });
+
+
+  describe('setSizecellValue', () => {
+    it('should return the first item in sizes array if the array has items', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        sizes: ["1", "2", "3"]
+      })    
+      expect(returnedString).toEqual('1');
+    });
+
+    it('should return null if the sizes array is an empty array', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        sizes: []
+      })    
+      expect(returnedString).toEqual(null);
+    });
+
+    it('should return null if the sizes array is null', () => {
+
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const returnedString = component.setSizeCellValue({
+        
+      })    
+      expect(returnedString).toEqual(null);
+    });
+  });
+
+
 
 
 });

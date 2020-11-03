@@ -159,7 +159,9 @@ export function contentSearchReducer(
     case ContentSearchActions.updatedSelectedFilters.type: {
       state = {
         ...state,
-        selectedFilterKeys: [...action.payload]
+        selectedFilterKeys: [...action.payload],
+        searchResults: [],
+        totalResultsCount: 0
       };
       break;
     }

@@ -13,7 +13,7 @@ describe('AuthorizationInterceptorService', () => {
   let interceptor: AuthorizationInterceptor;
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    interceptor = TestBed.get(AuthorizationInterceptor);
+    interceptor = TestBed.inject(AuthorizationInterceptor);
   });
   afterEach(() => TestBed.resetTestingModule());
 

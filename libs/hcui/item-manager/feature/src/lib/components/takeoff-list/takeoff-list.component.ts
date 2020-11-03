@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
@@ -23,8 +23,7 @@ export class TakeoffListComponent implements OnInit {
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private translocoService: TranslocoService) {
-
-    this.items = this.getItems();
+    
     this.onReorder = this.onReorder.bind(this);
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffList });
 
@@ -60,67 +59,7 @@ export class TakeoffListComponent implements OnInit {
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
-  getItems(): PartViewModel[] {
-    const items: PartViewModel[] = [
-      {
-        id: '1',
-        name: 'PVC Sch40 DWV Pipe 20ft',
-        material: 'Mat 1',
-        itemType: 'Pipe',
-        jointType: 'Soldered',
-        size: '2"',
-        manufacturer: 'Nibco',
-        trimbleLabor: 0.638,
-        mcaaLabor: 0.851,
-        quantityType: 'lengthBased',
-        context: '',
-        catalog: '',
-        estimateId: 'EST001',
-        version: '',
-        costs: []
-      },
-      {
-        id: '2',
-        name: 'BR STD Nipple x4 Thrd',
-        material: 'Mat 2',
-        itemType: 'Wye',
-        jointType: 'Soldered',
-        size: '2"',
-        manufacturer: 'Cello',
-        trimbleLabor: 0.638,
-        mcaaLabor: 0.851,
-        quantityType: 'countBased',
-        context: '',
-        catalog: '',
-        estimateId: 'EST001',
-        version: '',
-        costs: []
-      },
-      {
-        id: '3',
-        name: 'Nipple Std Wt Galv Stl x4',
-        material: 'Mat 3',
-        itemType: 'Wye',
-        jointType: 'Soldered',
-        size: '2"',
-        manufacturer: 'Nibco',
-        trimbleLabor: 0.638,
-        mcaaLabor: 0.851,
-        quantityType: 'countBased',
-        context: '',
-        catalog: '',
-        estimateId: 'EST001',
-        version: '',
-        costs: []
-      }
-    ];
-
-    for (let i = 4; i <= 60; i++) {
-      items.push(<any>{ id: i.toString(), material: 'Mat ' + i, name: i.toString() });
-    }
-
-    return <PartViewModel[]>items;
-  }
+  
 
   onDragChange(e) {
     let visibleRows = e.component.getVisibleRows();
