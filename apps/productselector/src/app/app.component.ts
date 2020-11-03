@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 
 @Component({
   selector: 'app-root',
@@ -11,4 +11,8 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'productselector';
+  @HostListener('contextmenu', ['$event'])
+    onRightClick(event) {
+    event.preventDefault();
+  }
 }

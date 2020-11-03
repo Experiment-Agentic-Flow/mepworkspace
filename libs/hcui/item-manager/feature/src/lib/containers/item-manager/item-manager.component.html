@@ -31,13 +31,18 @@
     </div>
 
     <div class="button-container">
-      <button id="btnCreateCustomItem" *ngIf="this.isItemListUrl()" class="t-button ghost-button" [class.selected]="sidePanelOpen" (click)="createCustomItem()">
-        <i class="ticons ticons-add"></i>
-        {{ t('createItem') }}
-      </button>
+      <div id="itemListButtonGroup" *ngIf="this.isItemListUrl()">
+        <button *ngIf="(selectedItemId$ | async) == undefined || sidePanelOpen" id="btnCreateCustomItem"  class="t-button ghost-button" [class.selected]="sidePanelOpen" (click)="createCustomItem()">
+          <i class="ticons ticons-add"></i>
+          {{ t('createItem') }}
+        </button>
+        <button *ngIf="(selectedItemId$ | async) && !sidePanelOpen" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+      </div>
 
-      <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
-      <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+      <div id="itemManagerButtonGroup" *ngIf="!this.isItemListUrl()">
+        <button *ngIf="selectedItemId$ | async" id="editNameButton" class="t-button secondary-color" (click)="editButtonClick()">{{t('editName')}}</button>
+        <button *ngIf="selectedItemId$ | async" id="deleteButton" class="t-button delete-button" (click)="deleteButtonClick()">{{t('delete')}}</button>
+      </div>
     </div>
   </div>
 

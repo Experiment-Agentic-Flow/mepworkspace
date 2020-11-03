@@ -850,7 +850,7 @@
     "description": "Description",
     "size": "Dimension",
     "finish": "Finition",
-    "price": "Prix",
+    "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {
