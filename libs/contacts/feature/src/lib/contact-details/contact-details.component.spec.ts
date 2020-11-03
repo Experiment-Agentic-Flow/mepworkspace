@@ -30,6 +30,9 @@ describe('ContactDetailsComponent', () => {
     },
     get loadedContactsStatus$() {
       return of();
+    },
+    get isBusy$(){
+      return of();
     }
   };
 
@@ -555,6 +558,20 @@ describe('ContactDetailsComponent', () => {
 
       expect(router.navigate).toHaveBeenCalledWith(['contacts']);
     });
+
+    it('should emit a cancel output event when cancelling contact creation on the fly',() => {
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      component.onTheFlyContactCreate = true;
+      spyOn(component.onTheFlyContactCancelled,'emit');
+      fixture.detectChanges();
+      
+      component.onCancel();
+
+      expect(component.onTheFlyContactCancelled.emit).toHaveBeenCalled();
+    });
   });
 
   describe('canDeactivate', () => {
@@ -726,6 +743,36 @@ describe('ContactDetailsComponent', () => {
       component.onSubmit();
 
       expect(component.safeForDeactivate).toBeTruthy();
+    });
+
+    it('should emit an event which indicates contact details changed when fill the form',() => {
+      const contacts: Contact[] = [
+        { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+        { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
+        { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
+      ];
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      spyOn(component.onContactDetailsChanged,'emit');
+      fixture.detectChanges();
+      const contact: Contact = {
+        id: '',
+        firstName: '',
+        lastName: 'Mark',
+        email: '',
+        company: ''
+      };
+
+      component.contactForm.patchValue(contact);
+      fixture.detectChanges();
+      
+      expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(false);
+    });
+
+    it('should emit an event which indicates contact created on the fly',() => {
+    
     });
   });
 
