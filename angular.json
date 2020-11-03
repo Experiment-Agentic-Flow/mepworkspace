@@ -4161,56 +4161,61 @@
         }
       }
     },
-    "hangers-state-data-access": {
+    "hangers-lib": {
       "projectType": "library",
-      "root": "libs/hangers/state/data-access",
-      "sourceRoot": "libs/hangers/state/data-access/src",
+      "root": "libs/hangers-lib",
+      "sourceRoot": "libs/hangers-lib/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hangers/state/data-access/tsconfig.lib.json",
-              "libs/hangers/state/data-access/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hangers/state/data-access/**"]
+            "tsConfig": ["libs/hangers-lib/tsconfig.lib.json", "libs/hangers-lib/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hangers-lib/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/hangers/state/data-access/src/test.ts",
-            "tsConfig": "libs/hangers/state/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hangers/state/data-access/karma.conf.js"
+            "main": "libs/hangers-lib/src/test.ts",
+            "tsConfig": "libs/hangers-lib/tsconfig.spec.json",
+            "karmaConfig": "libs/hangers-lib/karma.conf.js"
           }
         }
       },
-      "schematics": {}
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
     },
-    "hangers-data-access": {
+    "hangers-data-acces": {
       "projectType": "library",
-      "root": "libs/hangers/data-access",
-      "sourceRoot": "libs/hangers/data-access/src",
+      "root": "libs/hangers/data-acces",
+      "sourceRoot": "libs/hangers/data-acces/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": ["libs/hangers/data-access/tsconfig.lib.json", "libs/hangers/data-access/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**", "!libs/hangers/data-access/**"]
+            "tsConfig": ["libs/hangers/data-acces/tsconfig.lib.json", "libs/hangers/data-acces/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hangers/data-acces/**"]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/hangers/data-access/src/test.ts",
-            "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hangers/data-access/karma.conf.js"
+            "main": "libs/hangers/data-acces/src/test.ts",
+            "tsConfig": "libs/hangers/data-acces/tsconfig.spec.json",
+            "karmaConfig": "libs/hangers/data-acces/karma.conf.js"
           }
         }
       },
-      "schematics": {}
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
