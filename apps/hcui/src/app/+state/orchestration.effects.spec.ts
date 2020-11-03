@@ -36,10 +36,10 @@ import {
   EstimateCreated,
   LoadEstimate,
   ApiErrorEstimates,
-  EstimateDuplicated
+  EstimateDuplicated, EstimatesActionTypes, CreateEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/summary';
+import { ApiErrorCloseout, CloseoutActionTypes, LoadSub } from '@hcworkspace/hcui/closeout/data-access';
+import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction, LoadSummary, SummaryActionTypes } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
@@ -52,9 +52,11 @@ import {
   ApplicationSettingsError,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
+import { CustomSizeAdded, LoadPicklists, PicklistsActionTypes } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import { DrawingsActionTypes, LoadDrawings } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -455,6 +457,48 @@ describe('Orchestration effects', () => {
 
     expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
   });
+
+
+  it('should dispatch  ContentSearchActions.cancelSearch on CreateEstimate action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a:  new CreateEstimate(null) });
+
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
+  it('should dispatch  ContentSearchActions.cancelSearch on LoadDrawings action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a:  new LoadDrawings("1") });
+
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
+  it('should dispatch  ContentSearchActions.cancelSearch on LoadSummary action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new LoadSummary() });
+
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
+  it('should dispatch  ContentSearchActions.cancelSearch on LoadPicklists action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a:  new LoadPicklists() });
+
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
+  it('should dispatch  ContentSearchActions.cancelSearch on LoadSub action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a:  new LoadSub() });
+
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);

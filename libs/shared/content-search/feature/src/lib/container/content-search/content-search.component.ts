@@ -37,14 +37,14 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-  //   if(this.keepAlive ===true){
-  //     this.contentSearchFacade.searchTerm$.subscribe(
-  //     (data) => {
-  //         if (data) {
-  //           this.contentSearchOptions.searchTerm = data;
-  //         }
-  //     });
-  //  }
+    // if(this.keepAlive ===true){
+    //     this.contentSearchFacade.searchTerm$.subscribe(
+    //     (data) => {
+    //         if (data) {
+    //           this.contentSearchOptions.searchTerm = data;
+    //         }
+    //     });
+    // }
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
@@ -53,10 +53,9 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     if( this.keepAlive !== true ){
       this.contentSearchFacade.cancelSearch();
+      this.configurationService.resetContentSearchOptions();
+      this.eventPublisherService.completeEventStreams();
     }
-    this.configurationService.resetContentSearchOptions();
-    this.eventPublisherService.completeEventStreams();
-
   }
 
   onActionClicked = (e: { actionKey: string; data: any }) => {
