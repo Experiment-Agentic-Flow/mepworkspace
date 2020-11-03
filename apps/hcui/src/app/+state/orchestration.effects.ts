@@ -1,3 +1,6 @@
+import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+
+import { DrawingsActionTypes } from '@hcworkspace/hcui/drawings/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -24,6 +27,7 @@ import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
+
 import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
@@ -182,11 +186,25 @@ export class OrchestrationEffects {
     map(() => new ClearCompanySettings())
   );
 
+
   @Effect()
   checkSessionAcquired$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.ClearCompanySettings),
     map(() => new GetSession())
   );
+
+  @Effect()
+  clearSearchContent$ = this.actions$.pipe(
+    ofType(
+      EstimatesActionTypes.CreateEstimate,
+      DrawingsActionTypes.LoadDrawings,
+      PicklistsActionTypes.LoadPicklists,
+      SummaryActionTypes.LoadSummary,
+      CloseoutActionTypes.LoadSub
+    ),
+    map(() =>  ContentSearchActions.cancelSearch())
+  );
+
 
   @Effect()
   fetchFlags$ = this.actions$.pipe(
