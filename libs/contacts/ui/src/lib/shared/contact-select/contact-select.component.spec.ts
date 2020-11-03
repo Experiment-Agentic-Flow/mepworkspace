@@ -5,10 +5,9 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { Router } from '@angular/router';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 describe('ContactSelectComponent', () => {
@@ -24,7 +23,7 @@ describe('ContactSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
-      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, TranslocoTestingModule, RouterTestingModule],
+      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
@@ -106,13 +105,12 @@ describe('ContactSelectComponent', () => {
       }
     );
 
-  it('redirectToCreateNewContactPage should navigate to create new contact page', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+  it('should emit an event which indicates on the fly creation of new contact', () => {
+    spyOn(component.createNewContact,'emit');
 
-    component.redirectToCreateNewContactPage();
+    component.onCreateNewContact();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/contacts/details']);
+    expect(component.createNewContact.emit).toHaveBeenCalled();
   });
 
   using
@@ -139,11 +137,24 @@ describe('ContactSelectComponent', () => {
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
     ];
-    const spyContactsChanged = spyOn(component.contactsChanged, 'emit');
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
 
     component.onSelectionChanged(contacts);
 
     expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
+  });
+
+  it('should emit selected contacts when set input property',() =>{
+    const contacts = [
+      { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+      { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
+    ];
+    spyOn(component.selectedContactsChange,'emit');
+
+    component.selectedContacts = contacts;
+    fixture.detectChanges();
+
+    expect(component.selectedContactsChange.emit).toHaveBeenCalledWith(contacts);
   });
 
   using
@@ -182,5 +193,52 @@ describe('ContactSelectComponent', () => {
     };
     const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  it('should update the selected contacts when a new one is created on the fly',() => {
+    const contactCreatedOnTheFly: Contact = {
+      id:'4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts,contactCreatedOnTheFly];
+    const sortedContacts = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+      { id:'4',  firstName: 'Laur', lastName: 'Almond', email: 'laur.almond@ymail.com', company: 'Trimble' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' }
+    ]
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('--a-b--|',{ a:mockedContacts,b:updatedContacts });
+    component.selectedContacts = [];
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.sortedContacts).toEqual(sortedContacts);
+    expect(component.selectedContacts).toEqual([contactCreatedOnTheFly]);
+  });
+
+  it('should set the sorted contacts',() => {
+    const sortedContacts = [
+      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
+      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
+      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' }
+    ]
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('--a-b--|',{ a:mockedContacts,b:mockedContacts });
+    component.selectedContacts = [];
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.sortedContacts).toEqual(sortedContacts);
+    expect(component.selectedContacts).toEqual([]);
   });
 });

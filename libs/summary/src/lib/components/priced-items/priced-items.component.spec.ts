@@ -18,6 +18,7 @@ import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { RouterTestingModule } from "@angular/router/testing";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -143,7 +144,8 @@ describe('Priced items component', () => {
         UiCommonTestDoublesModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        RouterTestingModule
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
