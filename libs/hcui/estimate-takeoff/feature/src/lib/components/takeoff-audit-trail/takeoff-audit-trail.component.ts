@@ -61,11 +61,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onBeforeSend(method: any, options: any, accessToken: string): any {
-
-    return options.headers = {
+    return (options.headers = {
       Authorization: accessToken,
       'Content-type': 'application/json'
-    };
+    });
   }
 
   ngOnDestroy() {
