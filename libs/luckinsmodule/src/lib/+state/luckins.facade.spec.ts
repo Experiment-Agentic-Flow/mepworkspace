@@ -30,7 +30,7 @@ describe('LuckinsFacade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = <any>TestBed.inject(Store);
   });
 
   it('isPriceUpdatesAvailable$ should return true if the price updates are available', () => {
