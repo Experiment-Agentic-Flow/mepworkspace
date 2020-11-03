@@ -34,7 +34,7 @@ describe('MissingInformationWarningBoxComponent', () => {
 
   describe('template', () => {
     it('should show the warning box if there are any items with a zero net price', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 0, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
       ]);
@@ -50,7 +50,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should show the warning box if there are any items with a missing net price', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { laborHours: 2 }, { netPrice: 10, laborHours: 3 }
       ]);
@@ -66,7 +66,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should show the warning box if there are any items with a null net price', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: null, laborHours: 2 }, { netPrice: 10, laborHours: 3 }
       ]);
@@ -82,7 +82,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should show the warning box if there are any items with zero labor', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours: 0 }, { netPrice: 10, laborHours: 2 }
       ]);
@@ -98,7 +98,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should show the warning box if there are any items with missing labor', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20 }, { netPrice: 10, laborHours: 2 }
       ]);
@@ -114,7 +114,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should show the warning box if there are any items with null labor', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 1 }, { netPrice: 20, laborHours: null }, { netPrice: 10, laborHours: 2 }
       ]);
@@ -130,7 +130,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     });
 
     it('should NOT show the warning box if all items have both a net price and labor.', () => {
-      const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+      const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
       summaryFacade.pricedItems$ = of(<any>[
         { netPrice: 10, laborHours: 2 }, { netPrice: 10, laborHours: 2 }, { netPrice: 10, laborHours: 2 }
       ]);
@@ -147,7 +147,7 @@ describe('MissingInformationWarningBoxComponent', () => {
 
     describe('net price warning', () => {
       it('should display net price singular warning message if an item is missing a net price', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { netPrice: 10, laborHours: 2 }
         ]);
@@ -160,7 +160,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should display net price plural warning message if more than one item is missing a net price', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
           { laborHours: 1, fittingId: 'fit-2', size: '20' },
@@ -175,7 +175,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should NOT display if all items have net prices but some have no labor', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 2 }
         ]);
@@ -190,7 +190,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should skip duplicate items when counting items without net prices', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
           { fittingId: 'fit-1', size: '10', netPrice: 0, laborHours: 1 },
@@ -210,7 +210,7 @@ describe('MissingInformationWarningBoxComponent', () => {
 
     describe('labor warning', () => {
       it('should display labor singular warning message if an item is missing labor.', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { netPrice: 12 }, { netPrice: 10, laborHours: 2 }
         ]);
@@ -223,7 +223,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should display labor plural warning message if more than one item is missing labor.', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1, fittingId: 'fit-1', size: '10' },
           { netPrice: 12, fittingId: 'fit-2', size: '20' },
@@ -238,7 +238,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should NOT display if all items have labor but some have no net prices', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
         ]);
@@ -253,7 +253,7 @@ describe('MissingInformationWarningBoxComponent', () => {
       });
 
       it('should skip duplicate items when counting items without labor hour', () => {
-        const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+        const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
         summaryFacade.pricedItems$ = of(<any>[
           { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
           { fittingId: 'fit-1', size: '10', netPrice: 1, laborHours: 0 },
@@ -274,7 +274,7 @@ describe('MissingInformationWarningBoxComponent', () => {
     describe('filter link', () => {
       describe('show these items', () => {
         it('should emit showItemsClicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
@@ -293,7 +293,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         });
 
         it('should be hidden after clicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
@@ -310,7 +310,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         });
 
         it('should unhide show all items after clicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
@@ -329,7 +329,7 @@ describe('MissingInformationWarningBoxComponent', () => {
 
       describe('show all these items', () => {
         it('should emit showAllItemsClicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
@@ -349,7 +349,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         });
 
         it('should be hidden after clicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
@@ -367,7 +367,7 @@ describe('MissingInformationWarningBoxComponent', () => {
         });
 
         it('should unhide show items after clicked.', () => {
-          const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+          const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
           summaryFacade.pricedItems$ = of(<any>[
             { netPrice: 10, laborHours: 1 }, { laborHours: 12 }, { laborHours: 2 }
           ]);
