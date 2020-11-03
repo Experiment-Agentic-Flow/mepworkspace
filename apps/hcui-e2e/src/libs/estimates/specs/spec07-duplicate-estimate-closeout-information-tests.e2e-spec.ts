@@ -4,11 +4,9 @@ import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimates, deleteEstimate, duplicateEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToScheduleItemsPage, navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
-import { addNewScheduleItem } from "../../estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
-import { addSystem, assignSheduleListToSystem } from "../../systems/utils/add-system-helper.util";
+import { addSystem } from "../../systems/utils/add-system-helper.util";
 import { EstimatesPage } from '../pages/estimates.page';
 import { SystemsPage } from "../../systems/pages/systems.page";
-import { ScheduleItemsPage, ScheduleItemsGridColumns } from "../../estimate-setup/schedule-items/pages/schedule-items.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
@@ -32,7 +30,7 @@ import { CloseoutRentalEquipmentPage } from "../../closeout/rental-equipment/pag
 import { CloseoutGeneralExpensesPage } from "../../closeout/general-expenses/pages/closeout-general-expenses.page";
 import { CloseoutSubcontractorsPage } from "../../closeout/sub-contractors/pages/closeout-sub-contractor.page";
 import { CloseoutFinalPricingPage } from "../../closeout/pages/closeout-final-pricing.page";
-import { addSystemAndNavigateToTakeOff, addItemsToPicklist } from "../../../../src/libs/search/utils/search-helper.util";
+import { addItemsToPicklist } from "../../../../src/libs/search/utils/search-helper.util";
 import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 
@@ -42,7 +40,6 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
     const emptyEstimateName = generateUniqueName('OriginalEstimateWithNoData');
     const duplicateEmptyEstimateName = generateUniqueName('DuplicateEmptyEstimateWithCloseoutInfo');
     const estimatesPage = new EstimatesPage();
-    const scheduleItemsPage = new ScheduleItemsPage();
     const systemsPage = new SystemsPage();
     const ticksheetPage = new TicksheetPage();
     const secondaryNavigationPage = new SecondaryNavigationPage();
@@ -78,11 +75,8 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
             break;
             case 'US':
                 await createNewEstimates([emptyEstimateName, estimateName], EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-                await navigateToScheduleItemsPage();
-                await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
                 await navigateToSystemsPage();
                 await addSystem('Chilled Water (Return)');
-                await assignSheduleListToSystem('Chilled Water (Return)', 'Pipe', true);
                 await systemsPage.clickBeginTakeoffButton();
                 await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
                 await navigateToCloseoutPage();
@@ -94,7 +88,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 await closeoutPage.clickSubContractorsTab();
                 await addSubContractorGroupWithQuoteAndTaxes(1, subContractorData.USData1);
                 await secondaryNavigationPage.clickEstimateLink(estimateName);
-                await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.ScheduleItems, DeselectOptions.Systems]);
+                await duplicateEstimate(estimateName, duplicateEstimateName, [DeselectOptions.Systems]);
                 await navigateToCloseoutPage();
             break;
         }
@@ -226,22 +220,22 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
         }
     }) 
 
-    it('Test02 ensure that Schedule Item are not copied in duplicated estimate from all data estimate', async () => {
-        switch (browser.params.login.region) {
-            case 'UK':
-            break;
-            case 'US':
-                await navigateToScheduleItemsPage();
-                //expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ '  ', '  ', ' ', ' 0.000 ', ' 0.00 ', 'Count based' ]);
-                //expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Symbol)).toEqual('  ');
-                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Description)).toEqual('  ');
-                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.ItemType)).toEqual(' ');
-                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Price)).toEqual(' 0.00 ');
-                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Labor)).toEqual(' 0.000 ');
-                expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.QuantityIs)).toEqual('Count based');
-            break;
-        }
-    })
+    // it('Test02 ensure that Schedule Item are not copied in duplicated estimate from all data estimate', async () => {
+    //     switch (browser.params.login.region) {
+    //         case 'UK':
+    //         break;
+    //         case 'US':
+    //             await navigateToScheduleItemsPage();
+    //             //expect(await scheduleItemsPage.getAllCellValuesForRow(0)).toEqual([ '  ', '  ', ' ', ' 0.000 ', ' 0.00 ', 'Count based' ]);
+    //             //expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Symbol)).toEqual('  ');
+    //             expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Description)).toEqual('  ');
+    //             expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.ItemType)).toEqual(' ');
+    //             expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Price)).toEqual(' 0.00 ');
+    //             expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.Labor)).toEqual(' 0.000 ');
+    //             expect(await scheduleItemsPage.getValueInGridCell(0, ScheduleItemsGridColumns.QuantityIs)).toEqual('Count based');
+    //         break;
+    //     }
+    // })
 
     it('Test03 ensure that Systems are not copied in duplicated estimate from all data estimate', async () => {
         switch (browser.params.login.region) {
@@ -249,7 +243,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
             break;
             case 'US':
                 await navigateToSystemsPage();
-                expect(await systemsPage.isNoSystemTextDisplayed()).toBe(true);
+                expect(await systemsPage.isSystemSavedAndDisplayed('Chilled Water (Return)')).toBe(false);
                 await navigateToTicksheetPage();
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
@@ -398,7 +392,7 @@ describe('Spec07 - Duplicate Estimate Closeout Information  - region ' + browser
                 expect(await closeoutFinalPricingPage.getTotalLaborHours()).toContain('0.000');
             break;
             case 'US':
-                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.ScheduleItems, DeselectOptions.Systems]);
+                await duplicateEstimate(emptyEstimateName, duplicateEmptyEstimateName, [DeselectOptions.Systems]);
                 await navigateToCloseoutPage();
 
                 // Verifying Final Pricing

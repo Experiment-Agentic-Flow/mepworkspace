@@ -111,7 +111,7 @@
               <div *ngIf="data">
                 <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
                 <div class="d-inline" title="{{ data.picklistName + '-' + data.systemName }}">
-                  {{ data.picklistName }}
+                 {{ data.picklistName }}
                 </div>
               </div>
               <div *ngIf="!data" class="d-inline">
@@ -122,7 +122,7 @@
             </div>
             <!-- group section header -->
             <div *dxTemplate="let data of 'group'">
-              <div class="d-inline" *ngIf="!(showCountLengthColumn$ | async)"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
+              <div class="d-inline"><i [ngStyle]="{ color: data.items[0].color }" class="d-inline fas fa-circle"></i> &nbsp;</div>
               <span class="systemHeader">{{ data.key }}</span>
             </div>
             <!-- individual list item-->

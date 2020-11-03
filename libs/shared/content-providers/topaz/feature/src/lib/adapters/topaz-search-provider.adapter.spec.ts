@@ -22,22 +22,17 @@ describe('TopazSearchProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(TopazSearchProvider);
+    const subject = TestBed.inject(TopazSearchProvider);
     expect(subject).toBeDefined();
   });
 
   it('should be configured to not support category search', () => {
-    const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
+    const subject = TestBed.inject(TopazSearchProvider) as TopazSearchProvider;
     expect(subject.filterCategoriesSupported).toBeFalsy();
   });
 
-  it('should be configured with a client page size of 60 results by default', () => {
-    const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
-    expect(subject.pageSize).toEqual(60);
-  });
-
   it('should be configured to return perform client side paging', () => {
-    const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
+    const subject = TestBed.inject(TopazSearchProvider) as TopazSearchProvider;
     expect(subject.paginationMode).toEqual('client');
   });
 
@@ -49,7 +44,7 @@ describe('TopazSearchProvider', () => {
         .createSpy('search')
         .withArgs({ searchWords: 'search-term', recordCount: 1000, startRecordIndex: 0 })
         .and.returnValue(of([{ fittingEntryID: '1' }]));
-      const subject = TestBed.get(TopazSearchProvider) as TopazSearchProvider;
+      const subject = TestBed.inject(TopazSearchProvider) as TopazSearchProvider;
 
       // Act
       const emits = [];
@@ -58,7 +53,7 @@ describe('TopazSearchProvider', () => {
         .subscribe(results => emits.push(results));
 
       // Assert
-      expect(emits[0]).toEqual([{ id: '1', fittingEntryID: '1' }]);
+      expect(emits[0]).toEqual({ data: [{ id: '1', fittingEntryID: '1' }] });
 
     });
   });

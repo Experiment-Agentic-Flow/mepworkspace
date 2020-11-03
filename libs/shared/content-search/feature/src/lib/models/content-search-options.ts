@@ -20,4 +20,9 @@ export class ContentSearchOptions {
   get actions() {
     return this._actions;
   }
+
+  searchResultComponent = {
+    enableColumnFilter: true,
+    pageSize: null
+  }
 }

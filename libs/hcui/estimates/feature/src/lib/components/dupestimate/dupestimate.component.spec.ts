@@ -19,7 +19,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
-import { Industry, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
@@ -134,7 +134,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -143,7 +143,7 @@ describe('DupestimateComponent', () => {
     const allEstimates = [est];
 
     component.alive = true;
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -154,6 +154,48 @@ describe('DupestimateComponent', () => {
     const res = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
     fixture.detectChanges();
     expect(res).toBeTruthy();
+  }));
+
+  it('should return false if CallBack Estimate name Not Taken', async(() => {
+    const estimate: Estimate = {
+      id: 'abc',
+      name: 'ekp',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'string', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: draft,
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
+    };
+
+    const allEstimates = [estimate];
+
+    component.alive = true;
+    component.estimates = allEstimates;
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const callbackResult = component.validateCallBackEstimateNameNotTaken({ isValid: true, value: 'ekp' });
+    fixture.detectChanges();
+    expect(callbackResult).toBeFalsy();
   }));
 
   it('should validate CallBack EstimateId Not Taken', async(() => {
@@ -175,7 +217,7 @@ describe('DupestimateComponent', () => {
       currency: Currency.USD,
       mcaaLaborChosen: true,
       region: 'US',
-      industry: 'Mechanical',
+      industry: DiscriminatorIndustry.Mechanical,
       status: draft,
       isFinalPricingLoaded: false,
       contentLanguage: 'en'
@@ -184,7 +226,7 @@ describe('DupestimateComponent', () => {
     const allEstimates = [est];
 
     component.alive = true;
-    const facadeStub = TestBed.get(EstimatesFacade);
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
 
     const loadedHot = hot('-a', { a: true });
     spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
@@ -196,6 +238,49 @@ describe('DupestimateComponent', () => {
     fixture.detectChanges();
     expect(res).toBeTruthy();
   }));
+
+  it('should return false if CallBack Estimate id Not Taken', async(() => {
+    const est: Estimate = {
+      id: 'abc',
+      name: 'ekp',
+      isDeleted: false,
+      projectId: '',
+      estimateid: 'id1', // the end user creates this value, it's for their use only and is not to be confused with a hcui identifier
+      estimatorName: 'string',
+      dueDate: null,
+      createdDate: null,
+      firstDrawingThumbUri: 'string',
+      measurementSystem: null,
+      laborUnits: null,
+      priceUpdateAvailable: false,
+      datePriceUpdateAvailable: new Date(),
+      physicalDrawings: [],
+      currency: Currency.USD,
+      mcaaLaborChosen: true,
+      region: 'US',
+      industry: DiscriminatorIndustry.Mechanical,
+      status: draft,
+      isFinalPricingLoaded: false,
+      contentLanguage: 'en'
+    };
+
+    const allEstimates = [est];
+
+    component.alive = true;
+    component.estimates = allEstimates;
+    const facadeStub: any = TestBed.inject(EstimatesFacade);
+
+    const loadedHot = hot('-a', { a: true });
+    spyOn(facadeStub, 'loaded$').and.returnValue(loadedHot);
+
+    const estimatesHot = hot('-a', { a: allEstimates });
+    spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
+
+    const callbackResult = component.validateCallBackEstimateIdNotTaken({ isValid: true, value: 'id1' });
+    fixture.detectChanges();
+    expect(callbackResult).toBeFalsy();
+  }));
+
 
   it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
     const authFacade: AuthFacade = TestBed.inject(AuthFacade);
@@ -491,7 +576,7 @@ describe('DupestimateComponent', () => {
       )
       .it(
         'checkHideSystems() should return the result based on provided region, industry and TruEst_Hide_Systems flag',
-        (region: Region, industry: Industry, hideSystems: boolean, result: boolean) => {
+        (region: Region, industry: DiscriminatorIndustry, hideSystems: boolean, result: boolean) => {
           const stateService: StateService = TestBed.inject(StateService);
 
           stateService.featureFlagData$ = of(<any>{ TruEst_Hide_Systems: hideSystems });

@@ -6,7 +6,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
-import { ReceiveMessageHandler } from '@hcworkspace/teklamep/shared/web-browser-bridge';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from './system-manager-request.controller';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
@@ -17,6 +17,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 })
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
+  private readonly startIndex = 2;
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -154,6 +155,7 @@ export class SystemManagerShellComponent implements OnInit {
     if (confirmation) {
       this.setUserInputs(undefined, undefined);
       this.setDisabledStateOnDeleteButtons(true, false);
+      this.newButtonDisabled = false;
       this.systemNameCodeListDisabled = false;
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
     }
@@ -165,6 +167,7 @@ export class SystemManagerShellComponent implements OnInit {
   newButtonClicked() {
     this.setUserInputs('', '', false, true, false);
     this.disableDeleteButtonAndNameCodeList();
+    this.newButtonDisabled = true;
     this.resetInputsTitleAndNameCodeIndex('newSystemNameCode');
   }
 
@@ -185,7 +188,9 @@ export class SystemManagerShellComponent implements OnInit {
     if (listProperty === undefined) {
       return;
     }
+    this.setUniqueSystemName(listProperty);
     this.setDisabledStateOnDeleteButtons(false, false);
+    this.newButtonDisabled = false;
     if (this.selectedSystemNameCodeIndex === this.unselectIndex) {
       //New mode
       this.setUserInputs(undefined, undefined);
@@ -225,9 +230,84 @@ export class SystemManagerShellComponent implements OnInit {
     } else {
       this.setUserInputs(undefined, undefined);
       this.setDisabledStateOnDeleteButtons(true, true);
+      this.newButtonDisabled = false;
       this.resetInputsTitleAndNameCodeIndex('systemNameCode');
       this.systemNameCodeListDisabled = false;
     }
+  }
+
+  /**
+   * Ensures that the system name of the list property that will be added or modified is unique
+   * @param listProperty The list property that will be added or modified
+   */
+  private setUniqueSystemName(listProperty: ListProperty) {
+    if (!this.systemNameCodeList) return;
+
+    // verify if value already exists, if not leave it unchanged
+    const exists = this.systemNameCodeList.find(systemNameCode => {
+      return systemNameCode.name === listProperty.name;
+    });
+    if (!exists) return;
+
+    // else, ensure that the cloned systemNameCodeList is sorted in ascending order by name property
+    const systemNameCodeListClone = this.systemNameCodeList.slice();
+    const expectedSort = this.sortListsCriteria === SortingCriteria.Ascending && this.sortListsProperty === 'name';
+    if (!expectedSort) {
+      systemNameCodeListClone.sort(function(first: ListProperty, second: ListProperty): number {
+        return first.name.toLowerCase() < second.name.toLowerCase() ? -1 : 1;
+      });
+    }
+
+    // and, start with target index from set starting index finding smallest available one
+    const target = this.getNameIndex(listProperty.name);
+    this.findAvailableIndex(systemNameCodeListClone, target);
+
+    listProperty.name = target.index === -1 ? target.name : `${target.name} ${target.index.toString()}`;
+  }
+
+  /**
+   * Finds smallest available index, starting from this.uniqueNameStartingIndex
+   * @param list List in which it should look out for the index
+   * @param target Target name and index of the listProperty that will be added or modified
+   */
+  private findAvailableIndex(list: ListProperty[], target: { [key: string]: any }) {
+    target.index = -1;
+    const targetName = target.name.toLowerCase();
+    for (const systemNameAndCode of list) {
+      const current = this.getNameIndex(systemNameAndCode.name);
+
+      if (targetName > current.name.toLowerCase()) {
+        continue;
+      } else if (target.name === current.name) {
+        if (target.index === current.index) {
+          target.index = target.index === -1 ? this.startIndex : target.index + 1;
+        } else if (current.index < this.startIndex) {
+          continue;
+        } else {
+          break;
+        }
+      } else {
+        break;
+      }
+    }
+  }
+
+  /**
+   * Splits a given string into a name and index pair (ex: "String 3" => ["String", 3])
+   * @param name String to be split into name and index
+   * @param separator Separator to be considered when splitting the string (default = " ")
+   * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
+   */
+  private getNameIndex(name: string, separator: string = ' '): { [key: string]: any } {
+    const splitString = name.split(separator);
+    const indexSlot = +splitString[splitString.length - 1];
+
+    if (isNaN(indexSlot)) {
+      return { name: name, index: -1 }; // no index
+    }
+
+    const indexLength = indexSlot.toString().length;
+    return { name: name.substring(0, name.length - indexLength - 1), index: indexSlot };
   }
 
   /**
@@ -259,7 +339,7 @@ export class SystemManagerShellComponent implements OnInit {
   }
 
   /**
-   * Sets the user input fields content, the disabled status and user input buttons bisibility
+   * Sets the user input fields content, the disabled status and user input buttons visibility
    * @param systemName String shown in the system name input field
    * @param systemCode String shown in the system code input field
    * @param [fieldsDisabled] Specifies if the fields should be disabled. Default true

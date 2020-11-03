@@ -15,6 +15,7 @@ import { SystemManagerShellComponent } from '../system-manager-shell/system-mana
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
+import { using } from 'jasmine-test-cases';
 
 const testName = 'test-name';
 const testCode = 'test-code';
@@ -111,6 +112,40 @@ describe('UserDefinedSysPropsComponent UT', () => {
     expect(component.systemName).toEqual(component.currentSystemName);
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalledWith(false);
   });
+
+  using
+    .cases(
+      [true, true, true, false, true],
+      [true, true, false, true, false],
+      [true, false, true, false, false],
+      [true, false, false, false, false],
+      [false, false, false, true, false],
+      [false, true, false, true, false]
+    )
+    .it(
+      'focus system name in ngAfterViewChecked method',
+      (
+        systemNameInputEnabled: boolean,
+        focusSystemNameInput: boolean,
+        shellNewButtonDisabled: boolean,
+        expectedFocusSystemNameInput: boolean,
+        expectedFocusActionCall: boolean
+      ) => {
+        component.systemNameInputElement.nativeElement.disabled = !systemNameInputEnabled;
+        component.focusSystemNameInput = focusSystemNameInput;
+        component.shellNewButtonDisabled = shellNewButtonDisabled;
+        spyOn(component.systemNameInputElement.nativeElement, 'focus');
+
+        component.ngAfterViewChecked();
+
+        expect(component.focusSystemNameInput).toBe(expectedFocusSystemNameInput);
+        if (expectedFocusActionCall) {
+          expect(component.systemNameInputElement.nativeElement.focus).toHaveBeenCalled();
+        } else {
+          expect(component.systemNameInputElement.nativeElement.focus).not.toHaveBeenCalled();
+        }
+      }
+    );
 });
 
 describe('UserDefinedSysPropsComponent IT', () => {

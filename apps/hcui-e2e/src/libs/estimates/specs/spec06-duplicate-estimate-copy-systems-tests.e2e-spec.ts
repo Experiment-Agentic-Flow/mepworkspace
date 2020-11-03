@@ -4,7 +4,7 @@ import { login } from "../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate, duplicateEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { navigateToSystemsPage, navigateToCloseoutPage, navigateToEstimatesPage, navigateToScheduleItemsPage, navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
-import { addSystem, assignSheduleListToSystem } from "../../systems/utils/add-system-helper.util";
+import { addSystem } from "../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
@@ -19,14 +19,10 @@ import { addSubContractorGroupWithQuoteAndTaxes } from "../../closeout/sub-contr
 import { subContractorData } from "../../closeout/sub-contractors/test-data/sub-contractor-data";
 import { addLabor } from "../../closeout/labor/utils/add-labor-helper.util";
 import { CloseoutPage } from "../../closeout/pages/closeout.page";
-import { commonTakeoffTestData } from "../../../../test-data/luckins-item-data/common-takeoff-test-data";
 import { DeselectOptions } from '../../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { CloseoutLaborPage } from "../../../../src/libs/closeout/labor/pages/closeout-labor.page";
 import { CloseoutDirectLaborPage } from "../../../../src/libs/closeout/labor/direct-labor/pages/closeout-direct-labor.page";
 import { EstimatesPage } from "../../../../src/libs/estimates/pages/estimates.page";
-import { addNewScheduleItem } from "../../../../src/libs/estimate-setup/schedule-items/utils/add-edit-delete-schedule-item.util";
-import { EstimateSetupPage } from "../../../../src/libs/estimate-setup/pages/estimate-setup.page";
-import { ScheduleItemsPage } from "../../../../src/libs/estimate-setup/schedule-items/pages/schedule-items.page";
 
 describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.params.login.region, () => {
     const estimateName1 = generateUniqueName('estimate copysystems tests1');
@@ -39,8 +35,6 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
     const closeoutLaborPage = new CloseoutLaborPage();
     const closeoutDirectLaborPage = new CloseoutDirectLaborPage();
     const estimatesPage = new EstimatesPage();
-    const estimateSetUpPage = new EstimateSetupPage();
-    const scheduleItemsPage = new ScheduleItemsPage();
 
     beforeAll(async (done) => {
         await login();
@@ -49,11 +43,8 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 break;
             case 'US':
                 await createNewEstimate(estimateName1, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-                await navigateToScheduleItemsPage();
-                await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
                 await navigateToSystemsPage();
                 await addSystem('Chilled Water (Return)');
-                await assignSheduleListToSystem('Chilled Water (Return)', 'Pipe', true);
                 await navigateToTicksheetPage();
                 await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
                 await navigateToCloseoutPage();
@@ -67,7 +58,7 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
                 await navigateToEstimatesPage();
                 await createNewEstimate(estimateName2, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToEstimatesPage();
-                await duplicateEstimate(estimateName1, duplicateestimateName1, [DeselectOptions.ScheduleItems, DeselectOptions.CloseoutInformation]);
+                await duplicateEstimate(estimateName1, duplicateestimateName1, [DeselectOptions.CloseoutInformation]);
                 break;
         }
         done();
@@ -87,16 +78,17 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
         done();
     })
 
-    it('Test01 ensure schedule items are not copied to duplicate estimate', async () => {
-        switch (browser.params.login.region) {
-            case 'UK':
-                break;
-            case 'US':
-                await navigateToScheduleItemsPage();
-                expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
-                break;
-        }
-    });
+    // it('Test01 ensure schedule items are not copied to duplicate estimate', async () => {
+    //     switch (browser.params.login.region) {
+    //         case 'UK':
+    //             break;
+    //         case 'US':
+    //             await navigateToScheduleItemsPage();
+    //             expect(await scheduleItemsPage.getNumberOfRows()).toEqual(1);
+    //             break;
+    //     }
+    // });
+
     it('Test02 ensure systems are copied to duplicate estimate', async () => {
         switch (browser.params.login.region) {
             case 'UK':
@@ -146,9 +138,9 @@ describe('Spec06 - Duplicate Estimate Copy Systems Tests - region ' + browser.pa
             case 'UK':
             break;
             case 'US': {
-                await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.ScheduleItems,DeselectOptions.CloseoutInformation]);
+                await duplicateEstimate(estimateName2, duplicateestimateName2, [DeselectOptions.CloseoutInformation]);
                 await navigateToSystemsPage();
-                expect(await systemsPage.getNumberOfAllAddedSystems()).toEqual(0);
+                expect(await systemsPage.isSystemSavedAndDisplayed('Chilled Water (Return)')).toBeFalsy();
             break;
             }
         }

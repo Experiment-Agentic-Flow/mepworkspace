@@ -19,7 +19,6 @@ import { Guid } from 'guid-typescript';
 @Injectable({ providedIn: 'root' })
 export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
-  pageSize = 60;
   filterCategoriesSupported = true;
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
@@ -27,26 +26,35 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
   constructor(private luckinsSearchService: LuckinsSearchService) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
-    if (
-      pagedSearchParams.filters &&
-      pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0)
-    ) {
-      return this.luckinsSearchService
-        .searchByCategoryFilters(
-          pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue.tSIUniqueIdentifier),
-          pagedSearchParams.pageSize
-        )
-        .pipe(
-          map(results => ({
-            data: results.map(result => ({ id: result.tsiItemCode, ...result })),
-            totalCount: results.length
-          }))
-        );
-    }
-
     if (pagedSearchParams.pageNumber === 1) {
+      if (
+        pagedSearchParams.filters &&
+        pagedSearchParams.filters.some(f => this.filterSearchKeys.indexOf(f.filterKey) >= 0) &&
+        (pagedSearchParams.searchTerm == null || pagedSearchParams.searchTerm.length === 0)
+      ) {
+        return this.luckinsSearchService
+          .searchByCategoryFilters(
+            pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue.tSIUniqueIdentifier),
+            pagedSearchParams.pageSize
+          )
+          .pipe(
+            tap(results => (this.searchResults = [...results])),
+            mergeMap(r => r),
+            map(i => ({ id: i.tsiItemCode, ...i })),
+            toArray(),
+            map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
+          );
+      }
+
+      if(pagedSearchParams.searchTerm?.length > 0) {
       return this.luckinsSearchService
-        .search({ searchWords: pagedSearchParams.searchTerm, pageSize: pagedSearchParams.pageSize })
+        .search({
+          searchWords: pagedSearchParams.searchTerm,
+          pageSize: pagedSearchParams.pageSize,
+          tsiUniqueIdentifierPairs: pagedSearchParams.filters
+            ? pagedSearchParams.filters.map(f => f.filterValue).filter(filterValue => !!filterValue.tSIUniqueIdentifier)
+            : undefined
+        })
         .pipe(
           tap(results => (this.searchResults = [...results])),
           mergeMap(r => r),
@@ -54,6 +62,7 @@ export class LuckinsSearchProvider implements ContentSearchProvider {
           toArray(),
           map(results => ({ data: results.slice(0, pagedSearchParams.pageSize), totalCount: results.length }))
         );
+      }
     }
 
     const startIndex = (pagedSearchParams.pageNumber - 1) * pagedSearchParams.pageSize;

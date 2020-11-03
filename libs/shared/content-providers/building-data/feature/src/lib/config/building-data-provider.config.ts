@@ -43,23 +43,28 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'materialName',
-        caption: this.translocoService.translate('buildingDataProvider.material')
+        caption: this.translocoService.translate('buildingDataProvider.material'),
+        allowFiltering: true
       },
       {
         dataField: 'installType',
-        caption: this.translocoService.translate('buildingDataProvider.installMethod')
+        caption: this.translocoService.translate('buildingDataProvider.installMethod'),
+        allowFiltering: true
       },
       {
         dataField: 'productLine',
-        caption: this.translocoService.translate('buildingDataProvider.productLine')
+        caption: this.translocoService.translate('buildingDataProvider.productLine'),
+        allowFiltering: true
       },
       {
         dataField: 'product',
-        caption: this.translocoService.translate('buildingDataProvider.itemType')
+        caption: this.translocoService.translate('buildingDataProvider.itemType'),
+        allowFiltering: true
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate('buildingDataProvider.manufacturer')
+        caption: this.translocoService.translate('buildingDataProvider.manufacturer'),
+        allowFiltering: true
       }
     ];
   }

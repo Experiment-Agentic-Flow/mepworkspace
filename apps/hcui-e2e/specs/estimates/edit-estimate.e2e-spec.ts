@@ -23,6 +23,7 @@ describe('Edit Estimate', () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
       await _navigationHelper.Estimates();
     } else {
+      await _navigationHelper.DirectlyTo(PagesResources.Customers);
       await new CustomerHelper().ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
     }
     _estimate = await _estimatesHelper.InitializeEstimate();

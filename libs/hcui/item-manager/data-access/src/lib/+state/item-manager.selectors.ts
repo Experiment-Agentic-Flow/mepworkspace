@@ -40,6 +40,9 @@ const getCurrentFolderInfo = createSelector(
 export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
+//For some reason id is set to the value i am interested in.
+export const getId = createSelector(getItemManagerState, (state) => state.id);
+
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
 
 export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
@@ -53,11 +56,29 @@ export const getSelectedIsItemList = createSelector(getItemManagerState, getSele
   return selectedItem ? selectedItem.isItemList : false;
 });
 
+export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getActiveArea, (state, activeArea) => {
+    const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea.id);
+  return activeArea.id && cachedForm ?
+      cachedForm.formState
+      : null;
+});
+
 export const getBreadcrumbs = createSelector(getItemManagerState, (state) => state.breadCrumbs);
 
 export const getHeader = createSelector(getItemManagerState, (state) => state.header);
 
 export const getTakeoffListsLoaded = createSelector(getItemManagerState, (state) => state.takeoffListsLoaded);
+
+
+/* When you navigate away from Item Manager, say back to Estimates and the come back to Item Manager, the whole Item Manager state is reloaded.
+* So this is reset to false because that is what is its default value. This needs to be persisted*/
+export const getCreateCustomItemModalState = createSelector(getItemManagerState, (state) => {
+  return state.createCustomItemModalOpen
+});
+
+
+export const getPartListForSelectedItemList = createSelector(getItemManagerState, getId, (state, itemId) =>
+    [...state.childFolders, ...state.parentFolders].find(x => x.id == itemId)?.partList);
 
 export const itemManagerQuery = {
   getFolders,
@@ -67,10 +88,14 @@ export const itemManagerQuery = {
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,
+  getId,
   getSelectedItemId,
   getSelectedItemName,
   getSelectedIsItemList,
+  getCachedCreateCustomItemData,
   getBreadcrumbs,
   getHeader,
-  getTakeoffListsLoaded
+  getTakeoffListsLoaded,
+  getCreateCustomItemModalState,
+  getPartListForSelectedItemList
 };

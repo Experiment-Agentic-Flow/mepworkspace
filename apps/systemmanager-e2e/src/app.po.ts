@@ -109,4 +109,8 @@ export class AppPage {
   getSystemNameCodeListPlaceholder() {
     return element(by.className('system-name-code-list-area')).element(by.className('empty-list-placeholder'));
   }
+
+  getSelectedSystemNameAndCode() {
+    return element(by.className('system-name-code-list-area')).element(by.className('list-item selected preselected'));
+  }
 }

@@ -7,6 +7,7 @@
     margin-top: 4px;
     border-radius: 0px;
     box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+    z-index: 500;
 
     & .ng-dropdown-footer {
       border: 0px;
@@ -59,6 +60,14 @@
       }
     }
   }
+
+  & .ng-clear-wrapper .ng-clear {
+    vertical-align: middle;
+  }
+
+  & .ng-clear-wrapper:hover .ng-clear {
+    color: $col_blue_dark;
+  }
 }
 
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
@@ -82,6 +91,19 @@
   margin-top: auto;
   margin-bottom: auto;
   cursor: pointer;
+
+  & i.ticons-clear {
+    height: 16px;
+    width: 16px;
+
+    &:before {
+      vertical-align: middle;
+    }
+
+    &:hover {
+      color: $col_gray_1;
+    }
+  }
 }
 
 .contact-tag:hover {
@@ -90,4 +112,31 @@
 
 .contact-tag-wrapper {
   padding-top: 2px;
+}
+
+.contact-tooltip  {
+  position: relative;
+  display: inline-block;
+}
+
+.contact-tooltip .tooltip-content {
+  visibility: hidden;
+  background-color: $col_white;
+  color: $col_black;
+  font-size: 12px;
+  box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
+  padding:8px;
+  text-align: left;
+
+  /* Position the tooltip */
+  position: fixed;
+  z-index: 500;
+}
+
+.contact-tooltip:hover .tooltip-content {
+  visibility: visible;
+}
+
+.tooltip-content-contact-chip {
+  font-weight: bold;
 }

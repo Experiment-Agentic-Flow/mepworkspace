@@ -2,24 +2,21 @@ import { login } from "../../authenticate/utils/login-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
 import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../common/utils/name-helper.util";
-import { DrawingsPage } from "../../drawings/pages/drawings.page";
 import { addSystems, removeSystem } from "../utils/add-system-helper.util";
 import { SystemsPage } from "../pages/systems.page";
-import { browser } from "protractor";
 import { navigateToTicksheetPage, navigateToSystemsPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
 describe('spec03- Remove system Tests', () => {
   const estimateName = generateUniqueName('RemoveNewSystemTests');
-  const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     done();
   })

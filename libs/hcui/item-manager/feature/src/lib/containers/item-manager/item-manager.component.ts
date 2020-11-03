@@ -1,14 +1,13 @@
+import { Router } from '@angular/router';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
-import { takeWhile, map, delay,  filter, tap } from 'rxjs/operators';
-import * as _ from 'lodash';
+import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
-import {Observable, combineLatest, fromEvent} from 'rxjs';
-import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-item-manager',
@@ -34,9 +33,11 @@ export class ItemManagerComponent implements OnInit {
   breadCrumbs$: Observable<BreadCrumb[]>;
   itemFilters: string[] = [];
   header : string;
+  sidePanelOpen = false;
+
   _navDataItems: NavigationElement[] = [
     {
-      path: '/itemmanager',
+      path: '/mycontent',
       name: this.translocoService.translate('sidebar.itemLibrary'),
       area: AreaType.ItemLibrary,
       childElements: [],
@@ -53,7 +54,9 @@ export class ItemManagerComponent implements OnInit {
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
-  constructor(private itemManagerFacade: ItemManagerFacade, private translocoService: TranslocoService) {
+  constructor(private itemManagerFacade: ItemManagerFacade,
+              private translocoService: TranslocoService,
+              private router: Router) {
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
     // The reason looks to be transloco delaying the initilization process until the translations are loaded. It then kicks of the change detection cycle itself.
     // This differs from the default angular initalization process where all child components are constructed before the change detection cycle is kicked off.
@@ -79,7 +82,10 @@ export class ItemManagerComponent implements OnInit {
     );
 
     this.header$ = itemManagerFacade.header$;
+    this.itemManagerFacade.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state);
   }
+
+  isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
     this.navDataItems = this._navDataItems;
@@ -108,6 +114,14 @@ export class ItemManagerComponent implements OnInit {
 
   deleteButtonClick() {
     this.activeComponent.deleteItem();
+  }
+
+  createCustomItem() {
+    if (!this.sidePanelOpen) {
+      this.itemManagerFacade.openCreateCustomItemModal();
+    } else {
+      this.itemManagerFacade.closeCreateCustomItemModal();
+    }
   }
 
   @HostListener('document:mousedown', ["$event.target.attributes.getNamedItem('data-dismiss')"])

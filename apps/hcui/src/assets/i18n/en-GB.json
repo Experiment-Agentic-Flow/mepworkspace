@@ -28,6 +28,7 @@
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
     "contentLanguage": "Content language",
+    "contentLanguageRequired":"Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -56,7 +57,7 @@
     "mcaaExpiredWarningPart3": "to update token.",
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
-    "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
+    "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
     "estimateIdRequired": "Estimate ID is required",
     "noTransferButton": "Don't transfer",
@@ -82,7 +83,7 @@
     "summary": "Summary",
     "closeout": "Tender",
     "backToEstimates": "Back to estimates",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "menu": "Menu",
     "estimateSetup": "Estimate Setup",
     "scheduleItems": "Schedule Items"
@@ -144,7 +145,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalogue Number",
-      "pricePer": "Price per"
+      "pricePer": "Price / Labour unit",
+      "pricePer1": "Price",
+      "pricePer2": "Labour unit"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -244,7 +247,7 @@
     "signOutCancel": "Cancel",
     "amp": "Account Management",
     "contractManagement": "Contract Management",
-    "itemManager": "Item Manager",
+    "myContent": "My Content",
     "companySettings": "Company Settings",
     "contacts": "Contacts"
   },
@@ -472,6 +475,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
+      "pricePerUnit": "Price / Labour unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -645,6 +649,7 @@
     "addNewFolder": "Add New Folder",
     "addNewItemList": "Add New Item List",
     "addNewTakeoffList": "Add New Takeoff List",
+    "createItem": "Create Item",
     "editFolder": "Edit Folder",
     "editItemList": "Edit Item List",
     "editTakeoffList": "Edit Takeoff List",
@@ -663,7 +668,6 @@
     "folders": "Folders",
     "lists": "Lists",
     "backToEstimates": "Back to Estimates",
-    "itemManager": "Item Manager",
     "description": "Description",
     "material": "Material",
     "installType": "Install Type",
@@ -679,16 +683,51 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
+    "createCustomItem": {
+      "createNewItemPanelTitle": "Create An Item",
+      "itemDescription": "Item Description",
+      "itemDescriptionPlaceholder": "Enter Description",
+      "itemNameRequired": "Description is required",
+      "pricingSectionHeader": "Pricing And Labour",
+      "priceLabel": "Price",
+      "pricePlaceholder": "0.00",
+      "pricePerLabel": "Price / Labour unit",
+      "pricePerPlaceholder": " ",
+      "laborLabel": "Labour",
+      "laborPlaceholder": "0.000",
+      "laborValidationMessage": "Labour must be a value of 0.000 or greater",
+      "detailsSectionHeader": "Details",
+      "sizeOneLabel": "Size One",
+      "sizeOnePlaceholder": "Enter size",
+      "sizeTwoLabel": "Size Two",
+      "sizeTwoPlaceholder": "Enter size",
+      "sizeThreeLabel": "Size Three",
+      "sizeThreePlaceholder": "Enter size",
+      "sizeInvalidFormatError": "Invalid format, previous size values required",
+      "materialLabel": "Material",
+      "materialPlaceholder": "Enter material",
+      "itemTypeLabel": "Item Type",
+      "itemTypePlaceholder": "Enter item type",
+      "manufacturerLabel": "Manufacturer",
+      "manufacturerPlaceholder": "Enter manufacturer",
+      "takeoffSectionHeader": "Takeoff",
+      "quantityIs": "Quantity is",
+      "quantityIsPlaceholder": "",
+      "count-based": "Count Based",
+      "length-based": "Length Based",
+      "clearButtonText": "Clear",
+      "submitButtonText": "Create"
+    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
-      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from Item Manager, and any custom items within them will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteFolderErrorMessage": "Error with folder deletion"
     },
     "deleteItemListDialog": {
       "title": "Delete Item List?",
-      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from Item Manager, and any custom items will not be able to be taken off in future estimates.",
+      "message": "Are you sure you want to delete {{itemListName}}? All items on the item list will be removed from \"My Content\", and any custom items will not be able to be taken off in future estimates.",
       "confirmButton": "Delete",
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item list deletion"
@@ -739,7 +778,7 @@
   },
   "contentSearch": {
     "actionPanel": {
-      "addSearchItem": "Add Item",
+      "addSearchItem": "Takeoff Item",
       "createNewItem": "Create new item"
     },
     "defaultComponents": {
@@ -773,16 +812,17 @@
     "discard": "Discard",
     "discardChanges": "Discard Changes",
     "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
-    "noContact": "There are no contacts to display. Create a contact by pressing the 'Create New' button.",
+    "noContact": "There are no contacts to display. Create a contact by pressing the \"Create New\" button.",
     "backToContacts": "Back To Contacts",
     "delete": "Delete",
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
-    "typeToFilter": "Type to filter",
+    "typeToFilterOrEnter": "Type to filter or enter an email address",
     "noContactsFound": "No contacts found",
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
-    "failedLoadContacts": "Failed to load contacts"
+    "failedLoadContacts": "Failed to load contacts",
+    "lastNameRequired": "Last Name is required"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -790,7 +830,7 @@
     "size": "Size",
     "finish": "Finish",
     "price": "Price",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labour unit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -798,7 +838,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price per"
+    "pricePer": "Price / Labour unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalogue Number",

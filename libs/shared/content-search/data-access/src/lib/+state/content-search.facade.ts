@@ -7,6 +7,7 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 @Injectable({ providedIn: 'root' })
 export class ContentSearchFacade {
   searchTerm$ = this.store.select(contentSearchQuery.getSearchTerm);
+  pageSize$ = this.store.select(contentSearchQuery.getPageSize);
   searchResults$ = this.store.select(contentSearchQuery.getSearchResults);
   isSearching$ = this.store.select(contentSearchQuery.getIsSearching);
   isLoadingfilters$ = this.store.select(contentSearchQuery.getIsLoadingFilters);
@@ -20,6 +21,10 @@ export class ContentSearchFacade {
 
   updateSearchTerm(searchTerm: string) {
     this.store.dispatch(ContentSearchActions.updateSearchTerm(searchTerm));
+  }
+
+  updatePageSize(pageSize: number) {
+    this.store.dispatch(ContentSearchActions.updatePageSize(pageSize));
   }
 
   gotoPage(pageNumber: number, pageSize: number) {

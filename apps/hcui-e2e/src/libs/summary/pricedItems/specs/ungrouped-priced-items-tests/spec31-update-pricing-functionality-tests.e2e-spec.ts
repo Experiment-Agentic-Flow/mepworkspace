@@ -10,7 +10,6 @@ import { SecondaryNavigationPage } from "../../../../common/pages/secondary-navi
 import { SystemsPage } from "../../../../systems/pages/systems.page";
 import { browserWaitUntilElementIsClickable } from "../../../../common/utils/browser-wait-helper.util";
 import { EstimatesPage } from "../../../../../../src/libs/estimates/pages/estimates.page";
-import { EstimateSetupPage } from "../../../../../../../../apps/hcui-e2e/src/libs/estimate-setup/pages/estimate-setup.page";
 
 describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const pricingUpdatePage = new PricingUpdatePage();
@@ -21,7 +20,6 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     const takeoffPage = new TakeoffPage();
     const seeder = new SeedDataUtils();
     const secondaryNavigationPage = new SecondaryNavigationPage();
-    const estimateSetupPage = new EstimateSetupPage();
     const fileName = 'E1.1 - Trimble WCO.pdf';
     const dataArray = [
         {
@@ -94,8 +92,8 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
         await pricingUpdatePage.clickUpdatePricesButton();
 
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 0)).toEqual(['1.53']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['21.38']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['262.30']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['23.24']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 2)).toEqual(['285.10']);
     })
 
     it('Test03 ensure that discount multiplier, edited net price are returned to default value when "Update Prices" button is clicked', async () => {
@@ -106,7 +104,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
 
     it('Test04 ensure that edited discount multiplier, net price are returned to default value when "Update Prices" button is clicked', async () => {
         expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.DiscountMultiplier, 1)).toEqual(['1.000']);
-        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['21.38']);
+        expect(await pricedItemsPage.getCellValueForRows(PricedItemsGridColumns.Price, 1)).toEqual(['23.24']);
     })
 
     it('Test05 ensure that edited labor value is retained when "Update Prices" button is clicked', async () => {
@@ -130,8 +128,7 @@ describe('Spec31 - Ungrouped Priced Items - Updating price tests', () => {
     })
 
     it('Test09 ensure that when user clicks on to another page (Closeout, Takeoff, etc.) and return to Summary page, the indicator is no longer there', async () => {
-        await secondaryNavigationPage.clickEstimateSetupLink();
-        await estimateSetupPage.clickSystemsLink();
+        await secondaryNavigationPage.clickSystemsLink();
         await browserWaitUntilElementIsClickable(systemsPage.beginTakeoffButton, 120000);
         await secondaryNavigationPage.clickSummaryLink();
         await browserWaitUntilElementIsClickable(pricedItemsPage.closeoutLink, 120000);

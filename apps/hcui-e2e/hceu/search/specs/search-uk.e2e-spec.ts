@@ -1,13 +1,13 @@
 import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
-import { openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
 import { TicksheetPage } from '../../../src/libs/ticksheet/pages/ticksheet.page';
 import { searchData } from "../../../test-data/search-data/search-data";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
+import { openContentSearchPopUp } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
 
 describe('Verify UK Luckins Search E2E', () => {
   const estimatesPage = new EstimatesPage();
@@ -21,7 +21,7 @@ describe('Verify UK Luckins Search E2E', () => {
     await estimatesPage.navigate();
     await createNewEstimate(estimateName,EstimateLaborUnits.NoLaborUnitRequired,EstimateMeasurementUnits.NoMeasurementUnitRequired );
     await secondaryNavigationPage.clickTakeoffLink();
-    await openSearchWindow();
+    await openContentSearchPopUp();
     done();
   });
 
@@ -52,7 +52,7 @@ describe('Verify UK Luckins Search E2E', () => {
   });
 
   it('Test 005 Verify Clear button clears searched result content', async () => {
-    await openSearchWindow();
+    await openContentSearchPopUp();
     await searchPage.searchForAnItem(searchData.searchInputData.abd);
     await searchPage.selectFirstItemFromGrid();
     expect(await searchPage.clearSearchResults()).toBe(true);

@@ -29,6 +29,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         {
             id: '0',
             fittingEntryId: '141',
+            catalogNumber: null,
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -46,6 +47,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         {
             id: '1',
             fittingEntryId: '141',
+            catalogNumber: null,
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -63,6 +65,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         {
             id: '2',
             fittingEntryId: '141',
+            catalogNumber: null,
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -80,6 +83,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         {
             id: '3',
             fittingEntryId: "142",
+            catalogNumber: null,
             systemName: 'Chilled Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -96,6 +100,7 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         {
             id: '4',
             fittingEntryId: '141',
+            catalogNumber: null,
             systemName: 'Heating Hot Water (Return)',
             materialName: 'Carbon Steel',
             manufacturerName: '',
@@ -137,17 +142,17 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         expect(formatNumber(worksheet.getRow(3).getCell(13).value, '' + localisation, '1.2-2')).toEqual(totalPriceForGroup1Row1);
         expect(formatNumber(worksheet.getRow(3).getCell(14).value, '' + localisation, '1.3-3')).toEqual(totalLaborForGroup1Row1);
         expect(worksheet.getRow(3).getCell(1).value).toEqual(dataArray[3].itemType);
-        expect(worksheet.getRow(3).getCell(2).value).toEqual(dataArray[3].itemName);
-        expect(worksheet.getRow(3).getCell(3).value).toEqual(dataArray[3].sizeId);
-        expect(worksheet.getRow(3).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(3).getCell(2).value).toEqual(dataArray[3].catalogNumber);
+        expect(worksheet.getRow(3).getCell(3).value).toEqual(dataArray[3].itemName);
+        expect(worksheet.getRow(3).getCell(4).value).toEqual(dataArray[3].sizeId);
         expect(worksheet.getRow(3).getCell(5).value).toEqual(null);
-        expect(worksheet.getRow(3).getCell(6).value).toEqual(dataArray[3].quantity);
-        expect(worksheet.getRow(3).getCell(7).value).toEqual(dataArray[3].unitPrice);
-        expect(worksheet.getRow(3).getCell(8).value).toEqual(null);
+        expect(worksheet.getRow(3).getCell(6).value).toEqual(null);
+        expect(worksheet.getRow(3).getCell(7).value).toEqual(dataArray[3].quantity);
+        expect(worksheet.getRow(3).getCell(8).value).toEqual(dataArray[3].unitPrice);
         expect(worksheet.getRow(3).getCell(9).value).toEqual(dataArray[3].discountMultiplier);
         expect(worksheet.getRow(3).getCell(10).value).toEqual(dataArray[3].netPrice);
-        expect(worksheet.getRow(3).getCell(11).value).toEqual(dataArray[3].pricePer);
-        expect(worksheet.getRow(3).getCell(12).value).toEqual(dataArray[3].unitLabor);
+        expect(worksheet.getRow(3).getCell(11).value).toEqual(dataArray[3].unitLabor);
+        expect(worksheet.getRow(3).getCell(12).value).toEqual(dataArray[3].pricePer);
     })
 
     it('Test02 ensure that row values are correct in exported file - group 1, row 2', () => {
@@ -158,17 +163,17 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         expect(formatNumber(worksheet.getRow(4).getCell(13).value, '' + localisation, '1.2-2')).toEqual(totalPriceForGroup1Row2);
         expect(formatNumber(worksheet.getRow(4).getCell(14).value, '' + localisation, '1.3-3')).toEqual(totalLaborForGroup1Row2);
         expect(worksheet.getRow(4).getCell(1).value).toEqual(dataArray[0].itemType);
-        expect(worksheet.getRow(4).getCell(2).value).toEqual(dataArray[0].itemName);
-        expect(worksheet.getRow(4).getCell(3).value).toEqual(dataArray[0].sizeId);
-        expect(worksheet.getRow(4).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(2).value).toEqual(dataArray[0].catalogNumber);
+        expect(worksheet.getRow(4).getCell(3).value).toEqual(dataArray[0].itemName);
+        expect(worksheet.getRow(4).getCell(4).value).toEqual(dataArray[0].sizeId);
         expect(worksheet.getRow(4).getCell(5).value).toEqual(null);
-        expect(worksheet.getRow(4).getCell(6).value).toEqual(dataArray[0].quantity + dataArray[1].quantity);
-        expect(worksheet.getRow(4).getCell(7).value).toEqual(dataArray[0].unitPrice);
-        expect(worksheet.getRow(4).getCell(8).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(6).value).toEqual(null);
+        expect(worksheet.getRow(4).getCell(7).value).toEqual(dataArray[0].quantity + dataArray[1].quantity);
+        expect(worksheet.getRow(4).getCell(8).value).toEqual(dataArray[0].unitPrice);
         expect(worksheet.getRow(4).getCell(9).value).toEqual(dataArray[0].discountMultiplier);
         expect(worksheet.getRow(4).getCell(10).value).toEqual(dataArray[0].netPrice);
-        expect(worksheet.getRow(4).getCell(11).value).toEqual(dataArray[0].pricePer);
-        expect(worksheet.getRow(4).getCell(12).value).toEqual(dataArray[0].unitLabor);
+        expect(worksheet.getRow(4).getCell(11).value).toEqual(dataArray[0].unitLabor);
+        expect(worksheet.getRow(4).getCell(12).value).toEqual(dataArray[0].pricePer);
     })
 
     it('Test03 ensure that total labor summary is correct in exported file - group 1', () => {
@@ -185,23 +190,21 @@ describe('Spec14 - Grouped Priced Items - Export and total labor summary Tests',
         expect(formatNumber(worksheet.getRow(6).getCell(13).value, '' + localisation, '1.2-2')).toEqual(totalPriceForGroup2Row1);
         expect(formatNumber(worksheet.getRow(6).getCell(14).value, '' + localisation, '1.3-3')).toEqual(totalLaborForGroup2Row1);
         expect(worksheet.getRow(6).getCell(1).value).toEqual(dataArray[2].itemType);
-        expect(worksheet.getRow(6).getCell(2).value).toEqual(dataArray[2].itemName);
-        expect(worksheet.getRow(6).getCell(3).value).toEqual(dataArray[2].sizeId);
-        expect(worksheet.getRow(6).getCell(4).value).toEqual(null);
+        expect(worksheet.getRow(6).getCell(2).value).toEqual(dataArray[2].catalogNumber);
+        expect(worksheet.getRow(6).getCell(3).value).toEqual(dataArray[2].itemName);
+        expect(worksheet.getRow(6).getCell(4).value).toEqual(dataArray[2].sizeId);
         expect(worksheet.getRow(6).getCell(5).value).toEqual(null);
-        expect(worksheet.getRow(6).getCell(6).value).toEqual(dataArray[2].quantity);
-        expect(worksheet.getRow(6).getCell(7).value).toEqual(dataArray[2].unitPrice);
-        expect(worksheet.getRow(6).getCell(8).value).toEqual(null);
+        expect(worksheet.getRow(6).getCell(6).value).toEqual(null);
+        expect(worksheet.getRow(6).getCell(7).value).toEqual(dataArray[2].quantity);
+        expect(worksheet.getRow(6).getCell(8).value).toEqual(dataArray[2].unitPrice);
         expect(worksheet.getRow(6).getCell(9).value).toEqual(dataArray[2].discountMultiplier);
         expect(worksheet.getRow(6).getCell(10).value).toEqual(dataArray[2].netPrice);
-        expect(worksheet.getRow(6).getCell(11).value).toEqual(dataArray[2].pricePer);
-        expect(worksheet.getRow(6).getCell(12).value).toEqual(dataArray[2].unitLabor);
+        expect(worksheet.getRow(6).getCell(11).value).toEqual(dataArray[2].unitLabor);
+        expect(worksheet.getRow(6).getCell(12).value).toEqual(dataArray[2].pricePer);
     })
 
     it('Test05 ensure that total labor summary is correct in exported file - group 2', () => {
         const expectedTotalLaborSummaryForGroup2 = totalLaborForGroup2Row1;
         expect(worksheet.getRow(5).getCell(14).value).toEqual(expectedTotalLaborSummaryForGroup2);
     })
-
-    
 });

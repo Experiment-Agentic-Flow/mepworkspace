@@ -1,8 +1,8 @@
 import { Product, LocalesRecord } from "@hcworkspace/data-models/estimate-models";
+import { IEnvironment } from "./ienvironment";
 
-export const environment = {
+export const environment : IEnvironment = {
     production: false,
-    isUnitTestEnvironment: false,
     showToasts: true,
     tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl: "http://localhost:4200/login",
@@ -10,70 +10,11 @@ export const environment = {
     consumerKey: "YVVr5F41kDheOVVQ1g4wjwhUjbAa",
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
-
-    logoutUrl: "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin",
-    closeoutURI: "https://dev-services.trimbleplatform.ninja/closeouts",
-    authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
-    licenseURI: "https://dev-services.trimbleplatform.ninja/licenses",
-    takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
-    toolsURI: "toolsuri-goes-here",
-    settingsURI: "settingsuri-goes-here",
-    estimateURI: "https://dev-services.trimbleplatform.ninja/estimates/estimate",
-    consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
-    picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
-    systemURI: "https://dev-services.trimbleplatform.ninja/estimates/system",
-    drawingsURI: "https://dev-services.trimbleplatform.ninja/drawings",
-    drawingScalesURI: "https://dev-services.trimbleplatform.ninja/canvasutilities",
-    honeycombProductSKU: "HON-LCC-PROD-D",
-    drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
-    summaryV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
-    pricingUpdateURI: "https://dev-services.trimbleplatform.ninja/priceupdates",
-    mcaaWebLemURI: "https://dev-services.trimbleplatform.ninja/mcaaweblems",
-    scheduleItemsURI: "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
-    contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contacts",
-    licenseURIv2: "https://dev-services.trimbleplatform.ninja/licenses/v2",
-    socketsURI: "wss://dev-services.trimbleplatform.ninja/sockets/ws",
-    loggerURI: "",
-    topazURI: "https://topaz-dev.mepdevops.com/v2.0",
     topazDB: "pocbd",
-    luckinsURI: "https://dev-services.trimbleplatform.ninja/luckinsservice",
-    luckinsURIv2: "https://dev-services.trimbleplatform.ninja/luckinsservice/v2",
-    trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
-    ipServiceURI: "https://api.ipify.org?format=json",
-    ampURI: "https://ecom-stg.trimblepaas.com/account",
-    companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
-    applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
-    contractManagementAppURI: "https://dev.mep-jasper.com",
-    contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
-    itemManagerURI: "https://dev-services.trimbleplatform.ninja/inventories/folder",
-    termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
-
-    //local
-    //closeoutURI: "http://localhost:49792/closeouts",
-    //authenicationURI : "http://localhost:5000/authentications",
-    //licenseURI : "http://localhost:5000/licenses",
-    //estimateURI : "http://localhost:49791/estimates/estimate",
-    //consumerURI: "http://localhost:49791/estimates/consumer",
-    //picklistURI: "http://localhost:49791/estimates/picklist",
-    //systemURI: "http://localhost:49791/estimates/system",
-    //takeoffV2_URI: "http://localhost:49792/takeoffs/v2",
-    //luckinsURI : "http://localhost:59792/luckinsservice",
-    //luckinsURIv2 : "http://localhost:59792/luckinsservice/v2",
-    //companySettingsURI: "http://localhost:49793/companysettings",
-    //applicationSettingsURI: "http://localhost:49799/applicationsettings",
-    //summaryV2_URI: "http://localhost:49792/takeoffs/v2/summary",
-    //drawingsURI: "http://localhost:49791/drawings",
-    //drawingScalesURI: "http://localhost:49795/canvasutilities",
-    //scheduleItemsURI : "http://localhost:49791/estimates/scheduleitem",
-    //contactsURI: "http://localhost:49791/contacts",
-    //licenseURIv2 : "http://localhost:5000/licenses/v2",
-    //itemManagerURI: "http://localhost:5025/inventories/folder",
-    //pricingUpdateURI: "http://localhost:49769/priceupdates",
-    // termsURI: "http://localhost:50010/termsofservices",
-
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+      <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -81,8 +22,130 @@ export const environment = {
     ],
     regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
-    // productSKU : "HNYCMB-01",
-    // trialproductSKU : "HNYCMB-01-TRIAL",
-    authenticationURIv2: "https://dev-services.trimbleplatform.ninja/authentications/v2",
-    featureFlagURI: "https://dev-services.trimbleplatform.ninja/featureflags",
+    get ampURI() {
+      return "https://ecom-stg.trimblepaas.com/account";
+    },
+    get applicationSettingsURI() {
+      return "https://dev-services.trimbleplatform.ninja/applicationsettings";
+      //return "http://localhost:49799/applicationsettings";
+    },
+    get authenticationURI() {
+      return "https://dev-services.trimbleplatform.ninja/authentications";
+      //return "http://localhost:5000/authentications";
+    },
+    get authenticationURIv2() {
+      return "https://dev-services.trimbleplatform.ninja/authentications/v2";
+    },
+    get closeoutURI() {
+      return "https://dev-services.trimbleplatform.ninja/closeouts";
+      //return "http://localhost:49792/closeouts";
+    },
+    get companySettingsURI() {
+      return "https://dev-services.trimbleplatform.ninja/companysettings";
+      //return "http://localhost:49793/companysettings";
+    },
+    get consumerURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimates/consumer";
+      //return "http://localhost:49791/estimates/consumer";
+    },
+    get contactsURI() {
+      return "https://dev-services.trimbleplatform.ninja/contacts/contact";
+      //return "http://localhost:49791/contacts/contact";
+    },
+    get contractManagementAppURI() {
+      return "https://dev.mep-jasper.com";
+    },
+    get contractManagementURI() {
+      return "https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api";
+    },
+    get drawingConvertURI() {
+      return "https://dev-services.trimbleplatform.ninja/conversions";
+    },
+    get drawingScalesURI() {
+      return "https://dev-services.trimbleplatform.ninja/canvasutilities";
+      //return "http://localhost:49795/canvasutilities";
+    },
+    get drawingsURI() {
+      return "https://dev-services.trimbleplatform.ninja/drawings";
+      //return "http://localhost:49791/drawings";
+    },
+    get estimateURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
+      //return "http://localhost:49791/estimates/estimate";
+    },
+    get featureFlagURI() {
+      return "https://dev-services.trimbleplatform.ninja/featureflags";
+    },
+    get ipServiceURI() {
+      return "https://api.ipify.org?format=json";
+    },
+    get itemManagerURI() {
+      return "https://dev-services.trimbleplatform.ninja/inventories/folder";
+      //return "http://localhost:5025/inventories/folder";
+    },
+    get licenseURI() {
+      return "https://dev-services.trimbleplatform.ninja/licenses";
+      //return "http://localhost:5000/licenses";
+    },
+    get licenseURIv2() {
+      return "https://dev-services.trimbleplatform.ninja/licenses/v2";
+      //return "http://localhost:5000/licenses/v2";
+    },
+    get loggerURI() {
+      return "";
+    },
+    get logoutUrl() {
+      return "https://identity-stg.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=http%3A%2F%2Flocalhost%3A4200%2Flogin";
+    },
+    get luckinsURI() {
+      return "https://dev-services.trimbleplatform.ninja/luckinsservice";
+      //return "http://localhost:59792/luckinsservice";
+    },
+    get luckinsURIv2() {
+      return "https://dev-services.trimbleplatform.ninja/luckinsservice/v2";
+      //return "http://localhost:59792/luckinsservice/v2";
+    },
+    get mcaaWebLemURI() {
+      return "https://dev-services.trimbleplatform.ninja/mcaaweblems";
+    },
+    get picklistURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
+      //return  "http://localhost:49791/estimates/picklist";
+    },
+    get pricingUpdateURI() {
+      return "https://dev-services.trimbleplatform.ninja/priceupdates";
+      //return "http://localhost:49769/priceupdates";
+    },
+    get scheduleItemsURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
+      //return "http://localhost:49791/estimates/scheduleitem";
+    },
+    get socketsURI() {
+      return "wss://dev-services.trimbleplatform.ninja/sockets/ws";
+    },
+    get summaryV2_URI() {
+      return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
+      //return "http://localhost:49792/takeoffs/v2/summary";
+    },
+    get systemURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimates/system";
+      //return "http://localhost:49791/estimates/system";
+    },
+    get takeoffV2_URI() {
+      return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
+      //return  "http://localhost:49792/takeoffs/v2";
+    },
+    get termsURI() {
+      return "https://dev-services.trimbleplatform.ninja/termsofservices";
+      //return "http://localhost:50010/termsofservices";
+    },
+    get toolsURI() {
+      return "";
+    },
+    get topazURI() {
+      return "https://topaz-dev.mepdevops.com/v2.0";
+    },
+    get trimbleEcom() {
+      return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
+    },
 };

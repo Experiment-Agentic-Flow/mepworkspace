@@ -18,11 +18,10 @@ import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/op
 import { combineLatest, Observable, of, EMPTY, merge } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
-import { Scale, DrawingsFacade } from '@hcworkspace/drawings';
 import { HotkeysService, Hotkey } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
-import { TranslocoDecimalPipe } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import {
   Catalog,
   AuditTrailRecord,
@@ -30,7 +29,6 @@ import {
   CanvasCommandRequest,
   COMMAND,
   UniqueTakeoffs,
-  Industry,
   Region,
   DiscriminatorIndustry,
   Discriminator
@@ -54,11 +52,11 @@ import {
   CreateJobItemModel,
   PricingViewModel
 } from '@hcworkspace/hcui/picklist/data-access';
+import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 @Component({
   selector: 'mep-takeoff-ticksheet',
   templateUrl: './takeoff-ticksheet.component.html',
   styleUrls: ['./takeoff-ticksheet.component.scss'],
-  providers: [TranslocoDecimalPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
@@ -122,9 +120,10 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   userQuantityEdit = false;
   laborUnit: LaborUnits;
   region: Region;
-  industry: Industry;
+  industry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
+  isPriceLaborUnitColumn = false;
 
   //devnote: historical sortDate used to persist the ticksheet grid row to the topmost row during takeoff
   //only when saved to the database will it sort to the bottom of the grid: FIFO, first in, last out.
@@ -197,7 +196,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     public takeoffFacade: TakeoffFacade,
     private hotkeysService: HotkeysService,
     private ref: ChangeDetectorRef,
-    private translocoDecimalPipe: TranslocoDecimalPipe,
+    private translocoLocaleService: TranslocoLocaleService,
     private ticksheetStateService: StateService,
     private contentSearchService: ContentSearchService,
     private createCustomItemService: CreateCustomItemService,
@@ -341,6 +340,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe(companySettings => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
+      // HON-5341 show a slightly different column if NA + Electrical
+      this.isPriceLaborUnitColumn = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Electrical;
     });
 
     this.featureFlagData$
@@ -353,14 +354,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       });
 
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-    this.showCountLengthColumn$ = combineLatest([
-      this.drawingsFacade.allDrawings$,
-      this.ticksheetStateService.isCountLengthEnabled$
-    ]).pipe(
-      map(([allDrawings, isCountLengthEnabled]) => {
-        return isCountLengthEnabled ? allDrawings.some(drawing => drawing.isDigitalDrawing) : false;
-      })
+
+    this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
+    .pipe(
+      map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
     );
+
+
   }
 
   bindHotkeys() {
@@ -457,6 +457,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     if (this.showNewContentSearchDialog) {
       this.contentSearchService.options.searchTerm = itemName;
+      this.contentSearchService.options.searchResultComponent.pageSize = 60;
       this.isContentSearchVisible = true;
     } else {
       this.estimatesFacade.selectedEstimates$.pipe(take(1))
@@ -1009,7 +1010,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
   onCreateJobItem(item: CreateJobItemModel) {
     this.contentDataService.setJobItemStatus(false);
-    this.picklistFacade.createNewJobItem(item);
+    this.createCustomItemService.createNewCustomItem(item)
   }
 
   onCancelJobItem() {
@@ -1156,21 +1157,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.picklistFacade.unloadPricing();
     this.alive = false;
-  }
-
-  formatTotalValue(unit: number, quantity: number, digits: number) {
-    const number = unit * quantity;
-    let formattedResult: string | number;
-    if (number || number === 0) {
-      formattedResult = number;
-    } else {
-      formattedResult = '';
-    }
-    formattedResult = this.translocoDecimalPipe.transform(formattedResult, {
-      minimumFractionDigits: digits,
-      maximumFractionDigits: digits
-    });
-    return formattedResult;
   }
 
   startNewTakeoff() {
@@ -1412,25 +1398,19 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPricePerValue(fitting: TakeoffPartView) {
-    if (this.region === Discriminator.UK || this.region === Discriminator.CH) {
-      if (this.industry === DiscriminatorIndustry.Mechanical || this.industry === DiscriminatorIndustry.Electrical) {
-        return fitting.shortDescription;
-      }
+    if((this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Mechanical) {
+      return fitting.type === 'count' ? 'E' : 'Ft'
     }
+    return fitting.pricePerUnit;
+  }
 
-    if (this.region === Discriminator.US || this.region === Discriminator.CA) {
-      if (this.industry === DiscriminatorIndustry.Mechanical) {
-        if (fitting.type === 'count') {
-          return 'E'; // each
-        } else {
-          return 'Ft'; // feet
-        }
-      }
-      // TODO: Topaz is not ready at the time of this issue being worked on, so this cannot yet be completed.
-      else if (this.industry === DiscriminatorIndustry.Electrical) {
-        return fitting.shortDescription;
-      }
+  formatPricePerUnit = (cellInfo) => {
+    let converted = cellInfo.value;
+    let temp = parseInt(converted);
+    if ( temp > 0 ) {
+      converted = this.translocoLocaleService.localizeNumber(temp, 'decimal');
     }
+    return converted;
   }
 
   @HostListener('window:mouseup', ['$event'])

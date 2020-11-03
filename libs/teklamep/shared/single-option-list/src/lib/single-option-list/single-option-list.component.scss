@@ -64,7 +64,7 @@
         padding-right: 8px;
         line-height: 18px;
         font-size: 12px;
-        font-family: 'Segoe UI Regular', 'Open Sans', sans-serif;
+        font-family: 'Segoe UI', 'Open Sans', sans-serif;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -83,5 +83,11 @@
     display: flex;
     justify-content: center;
     align-items: center;
+  }
+
+  .focus-disabled {
+    &:focus {
+      border: 1px solid $col_gray_1;
+    }
   }
 }
