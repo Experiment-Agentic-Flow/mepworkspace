@@ -15,6 +15,7 @@ import {
   QuantityType
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { sizeValidator } from '../../validators/size-validator';
@@ -44,7 +45,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
-  
+  materialsList$: Observable<string[]>;
 
   onFormSubmit() {
     this.isFormSubmitted = true;
@@ -189,6 +190,18 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
     applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
     applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));
+      // map((materials => {
+      //   if ((this.createCustomItemViewModel && !this.createCustomItemViewModel.material) && this.customItemForm && materials && materials.length > 0){
+      //     this.customItemForm.controls['material'].setValue(materials[0]);          
+      //   }
+
+      //   this.materialsList = materials;
+      //   return materials;
+      // })));
+
+    this.itemManagerFacade.loadMaterialsList();
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){

@@ -174,6 +174,22 @@ export const setClearForm = createAction(
   (payload: boolean) => ({payload})
 );
 
+export const loadMaterialsList = createAction (
+  '[Item Manager] Load Materials Lists'
+);
+
+export const loadMaterialsListSuccess = createAction (
+  '[Item Manager] Load Materials Lists Success',
+  (payload: any) => ({payload})
+);
+
+export const loadMaterialsListFailed = createAction(
+    '[Item Manager] Load Materials Failed',
+    (payload: any) => ({payload})
+);
+
+
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -206,7 +222,11 @@ const allItemManagerActions = union({
   createCustomItem,
   createCustomItemSuccess,
   createCustomItemError,
-  setClearForm 
+  setClearForm,
+  loadMaterialsList,
+  loadMaterialsListSuccess,
+  loadMaterialsListFailed
+
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
