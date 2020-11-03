@@ -132,7 +132,7 @@
        
           <ng-select
             [items]="materialsList$ | async" 
-            placeholder="placeholder"
+            [placeholder]="t('materialPlaceholder')"
             [addTag]="true"
             addTagText=""
             (change)="onChange($event)"

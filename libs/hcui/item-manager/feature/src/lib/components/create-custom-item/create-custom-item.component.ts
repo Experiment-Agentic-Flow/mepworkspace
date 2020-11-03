@@ -191,15 +191,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
     applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
 
-    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));
-      // map((materials => {
-      //   if ((this.createCustomItemViewModel && !this.createCustomItemViewModel.material) && this.customItemForm && materials && materials.length > 0){
-      //     this.customItemForm.controls['material'].setValue(materials[0]);          
-      //   }
-
-      //   this.materialsList = materials;
-      //   return materials;
-      // })));
+    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));      
 
     this.itemManagerFacade.loadMaterialsList();
   }
