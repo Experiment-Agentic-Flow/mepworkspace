@@ -3,7 +3,7 @@ import { combineLatest, Observable } from 'rxjs';
 import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { CompanySettings, RegionRecord, IndustryRecord, Customer } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, RegionRecord, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
 
@@ -43,26 +43,21 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     CA: this.translocoService.translate('region.CA'),
     CH: this.translocoService.translate('region.CH')
   };
-  industriesRecord: IndustryRecord = {
-    Mechanical: this.translocoService.translate('region.mechanical'),
-    Electrical: this.translocoService.translate('region.electrical')
-  };
+
   regions = Object.entries(this.regionsRecord).map(([regionKey, regionValue]) => {
     return { region: regionKey, localisedRegion: regionValue };
   });
-  industries = Object.entries(this.industriesRecord).map(([industryKey, industryValue]) => {
-    return { industry: industryKey, localisedIndustry: industryValue };
-  });
 
-  isRegionSaved: boolean = false;
-  isIndustrySaved: boolean = false;
-  isIndustryEnabled: boolean = false;
-  isSubmitEnabled: boolean = false;
-  isEditOrReset: boolean = false;
+  industries = [];
+  isRegionSaved = false;
+  isIndustrySaved = false;
+  isIndustryEnabled = false;
+  isSubmitEnabled = false;
+  isEditOrReset = false;
   isCompanySettingsPending$: Observable<boolean>;
   productSKU: string;
   allowedRegions: string[] = null;
-  destroyed = false;
+  isAlive = true;
 
   constructor(
     private appSettingsStateService: AppSettingsStateService,
@@ -71,10 +66,15 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService
   ) {
     this.isEditOrReset = this.router.url === '/companysettings';
-    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(_ => this.destroyed));
+    this.isCompanySettingsPending$ = this.appSettingsFacade.isCompanySettingsPending$.pipe(takeWhile(() => this.isAlive));
   }
 
   ngOnInit() {
+    for (const industry in DiscriminatorIndustry) {
+      const localised = this.translocoService.translate(`region.${industry.toLowerCase()}`);
+      this.industries.push(<any>{ industry: industry, localisedIndustry: localised });
+    }
+
     this.appSettingsStateService.selectedCustomer$.pipe(take(1)).subscribe((customer: Customer) => {
       if (customer && customer.accountId) {
         this.companySettingsModel.tenant = customer.accountId;
@@ -101,7 +101,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
         }
 
         this.regions = Object.entries(this.regionsRecord)
-          .filter((key) => { return regionsMatched.indexOf(key[0]) >= 0 })
+          .filter((key) => regionsMatched.indexOf(key[0]) >= 0 )
           .map(([regionKey, regionValue]) => {
             return { region: regionKey, localisedRegion: regionValue };
           });
@@ -139,7 +139,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.isIndustryEnabled = true;
       this.onIndustryChanged(e);
     } else {
-      this.companySettingsModel.industry = "Mechanical";
+      this.companySettingsModel.industry = DiscriminatorIndustry.Mechanical;
       this.isSubmitEnabled = true;
     }
   }
@@ -159,6 +159,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.destroyed = true;
+    this.isAlive = false;
   }
 }

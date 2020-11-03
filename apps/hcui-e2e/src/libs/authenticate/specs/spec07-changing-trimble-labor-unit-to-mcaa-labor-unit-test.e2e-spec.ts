@@ -1,5 +1,4 @@
 import { login } from "../utils/login-helper.util";
-import { browser } from "protractor";
 import { McaaAuthenticationPassPage } from "../pages/mcaa-authentication-pass.page";
 import { editEstimate, deleteEstimate, createNewEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
 import { EstimatesPage } from "../../estimates/pages/estimates.page";
@@ -15,7 +14,7 @@ import { mcaaAuthenticateUser } from "../utils/mcaa-authentication-helper.util";
 import { addSystems } from "../../systems/utils/add-system-helper.util";
 import { navigateToTicksheetPage } from "../../common/utils/navigation-helper.util";
 import { addTakeoffItem } from "../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimateSetupPage } from "../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
 describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit and update to labor value tests', () => {
   const mcaaAuthenticationPassPage = new McaaAuthenticationPassPage();
@@ -26,7 +25,7 @@ describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit
   const systemsPage = new SystemsPage();
   const takeoffPage = new TakeoffPage();
   const pricedItemsPage = new PricedItemsPage();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
   const estimateName = generateUniqueName('ChangingTrimbleLaborToMCAALabor');
   const drawingName = 'E1.1 - Trimble WCO';
 
@@ -45,7 +44,7 @@ describe('Spec07 - Authenticate - Changing Trimble labor unit to MCAA labor unit
   it('Test01 - ensure that takeoff items with correct labor unit and values are created for an estimate with mcaa labor unit', async () => {   
     await createNewEstimate(estimateName, EstimateLaborUnits.MCAALabor, EstimateMeasurementUnits.USCustomaryUnit);
     await drawingsPage.uploadSingleFile(drawingName);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await setDrawingScale([drawingName]);

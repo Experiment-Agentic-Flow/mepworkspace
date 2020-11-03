@@ -24,6 +24,9 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
+import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
+import { MockComponent } from 'ng-mocks';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -105,7 +108,10 @@ describe('ItemManagerListComponent', () => {
         TranslocoTestingModule, 
         TranslocoLocaleModule.init(), 
         RouterModule.forRoot([])],
-      declarations: [ItemManagerListComponent],
+      declarations: [
+        ItemManagerListComponent,
+        MockComponent(CreateCustomItemComponent)
+      ],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
@@ -149,7 +155,7 @@ describe('ItemManagerListComponent', () => {
 
       it('isMaterialVisible should be true', () => {
         const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "US"});
+        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "US"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -161,7 +167,7 @@ describe('ItemManagerListComponent', () => {
 
       it('isMaterialVisible should be false', () => {
         const appSettingsFacadeStub = <any>TestBed.get(ApplicationSettingsFacade);
-        appSettingsFacadeStub.companySettings$ = of({industry: "Mechanical", region: "CH"});
+        appSettingsFacadeStub.companySettings$ = of({industry: DiscriminatorIndustry.Mechanical, region: "CH"});
         const fixture = TestBed.createComponent(ItemManagerListComponent);
         const component = fixture.componentInstance;
 
@@ -500,9 +506,9 @@ describe('ItemManagerListComponent', () => {
         component.populateNavItems(mockFolderInfo);
   
         expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/itemmanager/' }, 
-          { name: 'Mock Parent', path: '/itemmanager/mock parent' },
-          { name: 'Mock Folder', path: '/itemmanager/mock' },
+          { name: 'Mock Root', path: '/mycontent/' }, 
+          { name: 'Mock Parent', path: '/mycontent/mock parent' },
+          { name: 'Mock Folder', path: '/mycontent/mock' },
           { name: 'Mock Item List 1', path: '' }
         ]);
       }));

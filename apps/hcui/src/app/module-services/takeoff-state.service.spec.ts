@@ -3,7 +3,7 @@ import { EMPTY } from 'rxjs';
 import { TakeoffStateService } from './takeoff-state.service';
 import { TestBed } from '@angular/core/testing';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 import { of } from 'rxjs';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { HideSystemsService } from '../services/hide-systems.service';
@@ -14,8 +14,7 @@ describe('TakeoffStateService', () => {
       isUkLicenseFlag$: EMPTY,
       featureFlagData$: EMPTY,
       isEUContent$: EMPTY,
-      isCHLicenseFlag$: EMPTY,
-      featureCountLength$: EMPTY
+      isCHLicenseFlag$: EMPTY
     };
 
     const drawingsFacadeStub: DrawingsFacade = <any>{
@@ -55,7 +54,7 @@ describe('TakeoffStateService', () => {
   it('should set "isUkLicense$" to value of "isUkLicenseFlag$" flag from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isUkLicenseFlag$ = of(true);
-    licenseFacade.featureCountLength$ = of(true);
+
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
@@ -67,7 +66,6 @@ describe('TakeoffStateService', () => {
   it('should set "featureFlagData$" to value of "featureFlagData$" flag from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureFlagData$ = of(<any>true);
-    licenseFacade.featureCountLength$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
@@ -79,7 +77,6 @@ describe('TakeoffStateService', () => {
   it('should set "isEUContent$" to value of "isEUContent$" flag from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isEUContent$ = of(<any>{});
-    licenseFacade.featureCountLength$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
@@ -91,7 +88,6 @@ describe('TakeoffStateService', () => {
   it('should set "isCHLicense$" to value of "isCHLicenseFlag$" flag from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isCHLicenseFlag$ = of(true);
-    licenseFacade.featureCountLength$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
@@ -103,7 +99,6 @@ describe('TakeoffStateService', () => {
   it('should set "isCHLicense$" to value of "isCHLicenseFlag$" flag from the license facade', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isCHLicenseFlag$ = of(true);
-    licenseFacade.featureCountLength$ = of(true);
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService);
@@ -112,15 +107,6 @@ describe('TakeoffStateService', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('should set "isCountLengthEnabled$" to value of "featureCountLength$" flag from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureCountLength$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(TakeoffStateService) as TakeoffStateService;
-    subject.isCountLengthEnabled$.subscribe(e => emits.push(e));
-    expect(emits[0]).toEqual(true);
-  });
 
   it('should provide "contentProvider$"', () => {
     const providerFactory = TestBed.inject(ContentProviderFactory);

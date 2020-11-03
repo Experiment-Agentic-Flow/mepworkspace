@@ -34,7 +34,7 @@ describe('Content Search Effects', () => {
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
-      subject.loadSearchResults$.subscribe(() => {}, () => {});
+      subject.loadSearchResults$.subscribe(() => { }, () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -48,14 +48,14 @@ describe('Content Search Effects', () => {
       const mockProvider = {
         searchProvider: {
           runSearchQuery() {
-            return of(['search-result-1', 'search-result-2']);
+            return of({ data: ['search-result-1', 'search-result-2'] });
           }
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action), () => {});
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -77,7 +77,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
-      subject.loadSearchResults$.subscribe(action => emits.push(action), () => {});
+      subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -98,7 +98,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const dispatchedActions = [];
-      subject.loadSearchResults$.subscribe(action => dispatchedActions.push(action), () => {});
+      subject.loadSearchResults$.subscribe(action => dispatchedActions.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
@@ -115,21 +115,24 @@ describe('Content Search Effects', () => {
       const mockProvider = {
         searchProvider: {
           paginationMode: 'server',
-          pageSize: 5,
           runSearchQuery: jasmine.createSpy('runSearchQuery')
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.pageSize$ = of(<any>50);
+
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
-      subject.loadSearchResults$.subscribe(action => (dispatchedAction = action), () => {});
+      subject.loadSearchResults$.subscribe(action => (dispatchedAction = action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
 
       // Assert
       expect(mockProvider.searchProvider.runSearchQuery).not.toHaveBeenCalled();
-      expect(dispatchedAction).toEqual(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 5 }));
+      expect(dispatchedAction).toEqual(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 50 }));
     });
   });
 
@@ -142,21 +145,23 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('search-term');
       searchFacade.selectedFilterCategories$ = of([]);
+      searchFacade.pageSize$ = of(<any>50);
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
-      subject.loadPagedResults$.subscribe(() => {}, () => {});
+      subject.loadPagedResults$.subscribe(() => { }, () => { });
 
       // Act
-      actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 2 }));
+      actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 50 }));
 
       // Assert
       expect(mockProvider.searchProvider.runPagedSearchQuery).toHaveBeenCalledWith({
         searchTerm: 'search-term',
         pageNumber: 1,
-        pageSize: 2,
+        pageSize: 50,
         filters: []
       });
     });
@@ -174,13 +179,15 @@ describe('Content Search Effects', () => {
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
+      searchFacade.pageSize$ = of(<any>10);
+
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
 
       let dispatchedAction;
-      subject.loadPagedResults$.subscribe(action => (dispatchedAction = action), () => {});
+      subject.loadPagedResults$.subscribe(action => (dispatchedAction = action), () => { });
 
       // Act
-      actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 2 }));
+      actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 10 }));
 
       // Assert
       expect(dispatchedAction).toEqual(
@@ -204,11 +211,12 @@ describe('Content Search Effects', () => {
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
+      searchFacade.pageSize$ = of(<any>4);
 
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
-      subject.loadPagedResults$.subscribe(action => emits.push(action), () => {});
+      subject.loadPagedResults$.subscribe(action => emits.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 2, pageSize: 4 }));
@@ -230,10 +238,11 @@ describe('Content Search Effects', () => {
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.searchTerm$ = of('');
       searchFacade.selectedFilterCategories$ = of([]);
+      searchFacade.pageSize$ = of(<any>2);
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const dispatchedActions = [];
-      subject.loadPagedResults$.subscribe(action => dispatchedActions.push(action), () => {});
+      subject.loadPagedResults$.subscribe(action => dispatchedActions.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 2 }));
@@ -260,7 +269,7 @@ describe('Content Search Effects', () => {
         searchFacade.filterCategories$ = of([]);
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
-        subject.loadFilterCategories$.subscribe(() => {}, () => {});
+        subject.loadFilterCategories$.subscribe(() => { }, () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
@@ -284,7 +293,7 @@ describe('Content Search Effects', () => {
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
 
         const emits = [];
-        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
+        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
@@ -311,7 +320,7 @@ describe('Content Search Effects', () => {
         providerFacade.selectedContentProvider$ = of(<any>mockProvider);
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const emits = [];
-        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
+        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
@@ -334,7 +343,7 @@ describe('Content Search Effects', () => {
         searchFacade.filterCategories$ = of(<any>['existing-filter-category']);
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
-        subject.loadFilterCategories$.subscribe(() => {}, () => {});
+        subject.loadFilterCategories$.subscribe(() => { }, () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
@@ -359,7 +368,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const emits = [];
-        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => {});
+        subject.loadFilterCategories$.subscribe(action => emits.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterCategories());
@@ -389,7 +398,7 @@ describe('Content Search Effects', () => {
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const dispatchedActions = [];
-      subject.loadFilterCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+      subject.loadFilterCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.loadFilterCategories());
@@ -414,7 +423,7 @@ describe('Content Search Effects', () => {
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
-      subject.loadFilterSubCategories$.subscribe(() => {}, () => {});
+      subject.loadFilterSubCategories$.subscribe(() => { }, () => { });
 
       // Act
       actions$.next(
@@ -443,7 +452,7 @@ describe('Content Search Effects', () => {
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
-      subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => {});
+      subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -470,7 +479,7 @@ describe('Content Search Effects', () => {
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
-      subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => {});
+      subject.loadFilterSubCategories$.subscribe(action => (dispatchedAction = action), () => { });
 
       // Act
       actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{}));
@@ -493,7 +502,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -518,7 +527,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -543,7 +552,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -568,7 +577,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -595,7 +604,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.loadFilterSubCategories$.subscribe(action => dispatchedActions.push(action), () => { });
 
         // Act
         actions$.next(ContentSearchActions.loadFilterSubCategories(<any>{ filterId: 'filter-id' }));
@@ -628,7 +637,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => { });
 
         actions$.next(ContentSearchActions.updatedSelectedFilters([]));
 
@@ -652,7 +661,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => { });
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
 
@@ -674,7 +683,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => { });
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
 
@@ -706,7 +715,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => { });
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-unloaded-children']));
 
@@ -725,7 +734,7 @@ describe('Content Search Effects', () => {
 
         const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
         const dispatchedActions = [];
-        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => {});
+        subject.filterSelection$.subscribe(action => dispatchedActions.push(action), () => { });
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-no-children']));
 

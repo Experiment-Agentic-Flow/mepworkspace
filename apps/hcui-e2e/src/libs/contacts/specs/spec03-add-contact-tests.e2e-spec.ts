@@ -69,6 +69,8 @@ describe('Add Contacts Tests', () => {
   afterAll(async (done) => {
     await deleteContact();
     expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain('01 FirstName LastName test@test.com Company');
+    await deleteContact();
+    expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain('01 LastName');
     done();
   });
 });

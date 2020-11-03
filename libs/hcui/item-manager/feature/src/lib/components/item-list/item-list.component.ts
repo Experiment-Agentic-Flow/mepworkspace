@@ -23,7 +23,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
   itemSelected: EventEmitter<any> = new EventEmitter();
   data = MockItemData;
-  
+
   visibleColumns = [
     {name:"itemName", template:"defaultCell"},
     {name:"detailedMaterial", template:"defaultCell"},
@@ -54,12 +54,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   locale: string;
   isGridRendered: boolean = false;
 
+  createCustomItemModalState$: Observable<boolean>;
+
   constructor(
-    private itemManagerFacade: ItemManagerFacade, 
-    private route: ActivatedRoute, 
+    private itemManagerFacade: ItemManagerFacade,
+    private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade
   ) {
-    
+
     appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
@@ -78,14 +80,17 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
           previous.childFolders === current.childFolders &&
           previous.isItemList === current.isItemList &&
           previous.name === current.name
-      })    
+      })
     );
+
+    this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
   }
 
   ngOnInit() {
     this.currentFolderInfo$.subscribe((folderInfo) => {
       this.populateNavItems(folderInfo);
     });
+    
   }
 
   ngAfterViewInit(): void {
@@ -125,9 +130,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       crumbs.push({
         name: breadCrumbData.parentFolders[i].name,
         path:
-          i == breadCrumbData.parentFolders.length - 1  
-            ? '/itemmanager/' 
-            : '/itemmanager/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
+          i == breadCrumbData.parentFolders.length - 1
+            ? '/mycontent/'
+            : '/mycontent/' + breadCrumbData.parentFolders[i].id // Path to root uses base path instead of id path
       });
     }
 
@@ -135,7 +140,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     if (child) {
       crumbs.push({ name: child.name, path: '' });
     }
-  
+
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 

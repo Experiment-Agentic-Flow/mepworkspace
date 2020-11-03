@@ -21,10 +21,13 @@ export class ContactSelectComponent implements OnInit {
   }
 
   getContactFormattedName(contact: Contact) {
+    if (contact.firstName === '' && contact.lastName === '' && contact.company === '') {
+      return contact.email;
+    }
     const fullName = [contact.firstName, contact.lastName].join(' ');
     const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
 
-    return formattedName;
+    return formattedName.trim();
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -71,4 +74,25 @@ export class ContactSelectComponent implements OnInit {
   onSelectionChanged(event) {
     this.contactsChanged.emit(event);
   }
+
+  getContactChipTooltipValue(contact: Contact) {
+    if (contact.firstName === '' && contact.lastName === '') {
+      return contact.company;
+    } else {
+      const fullName = [contact.firstName, contact.lastName].join(' ').trim();
+      const tooltipValue = contact.company ? `${fullName} (${contact.company})` : fullName;
+      return tooltipValue;
+    }
+  }
+
+  addCustomEmailOnlyContactTag = (customEmail: string) => {
+    const contactWithCustomEmail: Contact = {
+      id: customEmail,
+      email: customEmail,
+      firstName: '',
+      lastName: '',
+      company: ''
+    };
+    return contactWithCustomEmail;
+  };
 }

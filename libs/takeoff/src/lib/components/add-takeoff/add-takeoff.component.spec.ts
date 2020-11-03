@@ -10,7 +10,7 @@ import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffFacade, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
-import { DrawingsFacade } from '@hcworkspace/drawings';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
 import { SimpleChange, SimpleChanges } from '@angular/core';
 
 const mockNewTakeoff: AuditTrailRecord = {
@@ -56,7 +56,6 @@ const mockNewRun: TakeoffViewModel = {
 
 const stateServiceStub = <any>{
   isCHLicense$: of(false),
-  isCountLengthEnabled$: EMPTY,
   hideSystems$: EMPTY,
   get customItem$() {
     return of(null);
@@ -556,9 +555,7 @@ describe('AddTakeoffComponent', () => {
   });
 
   describe('showCountLengthColumn', () => {
-    it('should emit true when feature isCountLength is enabled and there are digital drawings', () => {
-      const stateServiceStub: StateService = TestBed.get(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
+    it('should emit true when there are digital drawings', () => {
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -572,9 +569,7 @@ describe('AddTakeoffComponent', () => {
       expect(emits[0]).toBeTruthy();
     });
 
-    it('should emit false when feature isCountLength is enabled and there are no digital drawings', () => {
-      const stateServiceStub: StateService = TestBed.get(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
+    it('should emit false there are no digital drawings', () => {
 
       const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
@@ -588,26 +583,9 @@ describe('AddTakeoffComponent', () => {
       expect(emits[0]).toBeFalsy();
     });
 
-    it('should emit false when feature isCountLength is disabled', () => {
-      const stateServiceStub: StateService = TestBed.get(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-      drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
-
-      const fixture = TestBed.createComponent(AddTakeoffComponent);
-      const component = fixture.componentInstance;
-      const emits = [];
-      component.newRun = {};
-      component.showCountLengthColumn$.subscribe(result => emits.push(result));
-      fixture.detectChanges();
-
-      expect(emits[0]).toBeFalsy();
-    });
 
     it('should disable the draw selection in the ticksheet when there is no item selected yet', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -623,8 +601,6 @@ describe('AddTakeoffComponent', () => {
     });
 
     it('should disable the draw selection in the ticksheet when the user starting drawing on the canvas or set the quantity manually', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -641,8 +617,7 @@ describe('AddTakeoffComponent', () => {
 
 
     it('should enable the draw selection in the ticksheet an item is selected but the user did not update the quantity or started drawing on the canvas', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
+
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -661,8 +636,6 @@ describe('AddTakeoffComponent', () => {
 
 
     it('should toggle when the draw selection is enabled based on quantity', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isCountLengthEnabled$ = of(true);
 
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);

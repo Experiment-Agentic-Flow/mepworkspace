@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -8,7 +8,8 @@ import {
   DxiColumnTestDoubleComponent,
   DxoPagingTestDoubleComponent,
   DxoPagerTestDoubleComponent,
-  DxoSortingTestDoubleComponent
+  DxoSortingTestDoubleComponent,
+  DxoHeaderFilterTestDoubleComponent
 } from '@hcworkspace/devextreme-test-doubles';
 import { ResultsGridComponent } from './results-grid.component';
 
@@ -36,6 +37,7 @@ describe('ResultsGridComponent', () => {
   });
 
   it('should ensure that the grid datasource is set', () => {
+    spyOn(component.componentBusy, 'emit');
     component.setSearchResults(['search 1', 'search 2']);
     fixture.detectChanges();
 
@@ -43,7 +45,23 @@ describe('ResultsGridComponent', () => {
       .query(By.directive(DxDataGridTestDoubleComponent))
       .injector.get(DxDataGridTestDoubleComponent);
 
+    expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     expect(grid.dataSource).toBeDefined();
+  });
+
+  it('should emit component is not busy when datasource is ready', () => {
+    const mockEventArg = {
+      component: {
+        totalCount() {
+          return 10;
+        }
+      }
+    };
+
+    spyOn(component.componentBusy, 'emit');
+    component.datasourceReady(mockEventArg);
+
+    expect(component.componentBusy.emit).toHaveBeenCalledWith(false);
   });
 
   describe('Grid Display Configuration', () => {
@@ -145,12 +163,30 @@ describe('ResultsGridComponent', () => {
 
     it('should show grid paging when result count > page size', () => {
       component.pageSize = 2;
-      component.setPagedSearchResults(['item-1', 'item-2', 'item-3'], 0, 9);
+      component.setPagedSearchResults(['item-1', 'item-2', 'item-3'], 1, 9);
+
+      const mockEventArg = {
+        component: {
+          totalCount() {
+            return 3;
+          }
+        }
+      };
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxDataGridTestDoubleComponent))
+        .injector.get(DxDataGridTestDoubleComponent);
+
+      // Act
+      grid.onContentReady.emit(mockEventArg);
+
       fixture.detectChanges();
 
       const pager = fixture.debugElement
         .query(By.directive(DxoPagerTestDoubleComponent))
         .injector.get(DxoPagerTestDoubleComponent);
+
+
       expect(pager.visible).toEqual(true);
     });
 
@@ -188,6 +224,30 @@ describe('ResultsGridComponent', () => {
       expect(pageChangedSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should ONLY emit page busy event when client side paging and paging.pageIndex', () => {
+      const componentBusySpy = spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+      component.gridOptionChanged({ fullName: 'other.option' });
+
+      // Assert
+      expect(componentBusySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should ONLY emit page busy event when client side paging and column sortOrder or filterValues event', () => {
+      const componentBusySpy = spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ name: 'columns', fullName: 'columns.sortOrder', value: 1 });
+      component.gridOptionChanged({ name: 'columns', fullName: 'columns.filterValues', value: 1 });
+
+      // Assert
+      expect(componentBusySpy).toHaveBeenCalledTimes(2);
+    });
+
     it('should not emit the page details when the pagination mode is client', () => {
       const pageChangedSpy = spyOn(component.pageChanged, 'emit');
       component.paginationMode = 'client';
@@ -211,6 +271,17 @@ describe('ResultsGridComponent', () => {
 
       // Assert
       expect(pageChangedSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit the component is busy when the pagination mode is client', () => {
+      spyOn(component.componentBusy, 'emit');
+      component.paginationMode = 'client';
+
+      // Act
+      component.gridOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+      // Assert
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
   });
 
@@ -285,25 +356,111 @@ describe('ResultsGridComponent', () => {
       expect(component.searchResults[4].id).toBeNull();
       expect(component.searchResults.length).toEqual(5);
     });
+
+    it('should set component busy status while setting paged search results', () => {
+      component.pageSize = 2;
+      component.paginationMode = 'server';
+      spyOn(component.componentBusy, 'emit');
+
+      component.setPagedSearchResults([{ id: '3' }, { id: '4' }], 2, 5);
+
+      expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
+    });
   });
 
   describe('Sorting', () => {
     it('should enable the sorting opiton', () => {
       component.paginationMode = 'client';
-      
+
       fixture.detectChanges();
 
-      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      const sorting = fixture.debugElement
+        .query(By.directive(DxoSortingTestDoubleComponent))
+        .injector.get(DxoSortingTestDoubleComponent);
       expect(sorting.mode).toEqual('single');
     });
 
     it('should disable the sorting opiton', () => {
       component.paginationMode = 'server';
-      
+
       fixture.detectChanges();
 
-      const sorting = fixture.debugElement.query(By.directive(DxoSortingTestDoubleComponent)).injector.get(DxoSortingTestDoubleComponent);
+      const sorting = fixture.debugElement
+        .query(By.directive(DxoSortingTestDoubleComponent))
+        .injector.get(DxoSortingTestDoubleComponent);
       expect(sorting.mode).toEqual('none');
+    });
+  });
+
+  describe('Filtering', () => {
+    it('should configure the grid columns filter to display filter option', () => {
+      component.enableColumnFilter = true;
+      component.searchResults = [{ id: 1 }];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeTruthy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+      expect(component.enableColumnFilter).toBeTruthy();
+    });
+
+    it('should not enable the header filter option if content search "enableColumnFilter" is false', () => {
+      component.enableColumnFilter = false;
+      component.searchResults = [{ id: 1 }];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeFalsy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
+    });
+
+    it('should not enable the header filter option if search results are empty', () => {
+      component.enableColumnFilter = true;
+      component.searchResults = [];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowFiltering: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      const grid = fixture.debugElement
+        .query(By.directive(DxoHeaderFilterTestDoubleComponent))
+        .injector.get(DxoHeaderFilterTestDoubleComponent);
+      expect(grid.visible).toBeFalsy();
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowHeaderFiltering).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowHeaderFiltering).toBeTruthy();
     });
   });
 });

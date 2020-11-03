@@ -24,17 +24,17 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
 
     const exportedColumnsArray = [
         "Item Type",
+        "Catalog Number",
         "Item Description",
         "Size",
         "Manufacturer",
         "Supplier",
         "Quantity",
         " Price ($)",
-        " Price Unit",
         " Discount Multiplier",
         "Net Price ($)",
-        "Price per",
         "Labor (hrs)",
+        "Price / Labor unit",
         "Total Price ($)",
         " Total Labor (hrs)"
     ]

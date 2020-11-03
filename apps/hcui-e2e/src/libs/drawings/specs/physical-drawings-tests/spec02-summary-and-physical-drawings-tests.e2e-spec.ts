@@ -1,34 +1,29 @@
 import { login } from "../../../authenticate/utils/login-helper.util";
 import { createNewEstimate, deleteEstimate, deleteAllEstimates } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
 import { browser } from "protractor";
-import { DrawingsPage } from "../../pages/drawings.page";
 import { generateUniqueName } from "../../../common/utils/name-helper.util";
 import { SystemsPage } from "../../../systems/pages/systems.page";
 import { selectPhysicalDrawingInGrid, renamePhysicalDrawingTo, openManageDrawingsDialogue, addPhysicalDrawings } from "../../utils/physical-drawing-helper.util";
 import { TicksheetPage } from "../../../ticksheet/pages/ticksheet.page";
 import { addTakeoffItem } from "../../../ticksheet/utils/upload-takeoff-item-helper.util";
-import { EstimatesPage } from "../../../estimates/pages/estimates.page";
-import { SummaryPage } from "../../../summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../summary/pricedItems/pages/grouping-drop-down-list.page";
 import { PricedItemsGridColumns, PricedItemsPage } from "../../../summary/pricedItems/pages/priced-items.page";
 import { addSystems } from "../../../systems/utils/add-system-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
-import { EstimateSetupPage } from "../../../estimate-setup/pages/estimate-setup.page";
+import { SecondaryNavigationPage } from "../../../common/pages/secondary-navigation.page";
 
 describe('Spec02 - Summary and physical drawings tests', () => {
   const estimateName = generateUniqueName('SummaryAndPhysicalDrawingTests');
-  const drawingsPage = new DrawingsPage();
   const systemsPage = new SystemsPage();
   const ticksheetPage = new TicksheetPage();
-  const estimatesPage = new EstimatesPage();
   const pricedItemsPage = new PricedItemsPage();
   const groupingDropDownList = new GroupingDropDownList();
-  const estimateSetupPage = new EstimateSetupPage();
+  const secondaryNavigationPage = new SecondaryNavigationPage();
 
   beforeAll(async (done) => {
     await login();
     await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
-    await estimateSetupPage.clickSystemsLink();
+    await secondaryNavigationPage.clickSystemsLink();
     await addSystems(['Chilled Water (Supply)','Chilled Water (Return)']);
     await systemsPage.clickBeginTakeoffButton();
     await addPhysicalDrawings('TestDrawing1', 'TestDrawing2');

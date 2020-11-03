@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { takeWhile, map, filter, withLatestFrom } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
@@ -6,6 +6,7 @@ import { ComponentCreatorService } from '../../../services/component-creator.ser
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
+import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
 @Component({
   selector: 'mep-content-search-results-panel',
@@ -16,10 +17,12 @@ import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   private isAlive = true;
   isSearching$: Observable<boolean>;
+  isComponentBusy = false;
 
   constructor(
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade,
+    private configurationService: ContentSearchConfigurationService,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -64,11 +67,24 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
-    this.contentProviderFacade.selectedContentProvider$.pipe(takeWhile(() => this.isAlive)).subscribe(provider => {
-      component.pageSize = provider.searchProvider.pageSize;
-      component.paginationMode = provider.searchProvider.paginationMode;
-    });
-  }
+    const options = this.configurationService.options;
+
+    this.contentProviderFacade.selectedContentProvider$
+      .pipe(
+        withLatestFrom(this.contentSearchFacade.pageSize$),
+        takeWhile(() => this.isAlive))
+      .subscribe(([provider, currentPageSize]) => {
+        if (options.searchResultComponent.pageSize != null && options.searchResultComponent.pageSize > 0) {
+          this.contentSearchFacade.updatePageSize(options.searchResultComponent.pageSize);
+          component.pageSize = options.searchResultComponent.pageSize;
+        } else {
+          component.pageSize = currentPageSize;
+        }
+        component.paginationMode = provider.searchProvider.paginationMode;
+      });
+
+    component.enableColumnFilter = options.searchResultComponent.enableColumnFilter
+  };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
     component.pageChanged
@@ -78,10 +94,14 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         filter(([_, provider]) => provider.searchProvider.paginationMode === 'server'),
         map(([pageParams, _]) => pageParams)
       )
-      .subscribe(pageParams => this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize));
+      .subscribe(pageParams => {
+        this.contentSearchFacade.gotoPage(pageParams.pageNumber, pageParams.pageSize);
+      });
 
     component.selectionChanged
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(selectedItemKeys => this.contentSearchFacade.updateSelectedSearchResults(selectedItemKeys));
+
+    component.componentBusy.pipe(takeWhile(() => this.isAlive)).subscribe(isComponentBusy => (this.isComponentBusy = isComponentBusy));
   }
 }

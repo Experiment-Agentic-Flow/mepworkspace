@@ -7,7 +7,6 @@ import { EstimatesFacade, Estimate } from '@hcworkspace/hcui/estimates/data-acce
 import { ContentDataService, ContentDataFacade, SearchItemComponent, DataFilter } from '@hcworkspace/content-data';
 import { of, EMPTY, BehaviorSubject, Subject } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DrawingsConfig, DrawingsFacade, DrawingSelectComponent, DrawingScaleComponent } from '@hcworkspace/drawings';
 import { DevextremeTestDoublesModule, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { HotkeysService } from 'angular2-hotkeys';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -40,6 +39,8 @@ import {
   CreateJobItemModel,
   CustomSizeData
 } from '@hcworkspace/hcui/picklist/data-access';
+import { DrawingScaleComponent, DrawingSelectComponent } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('TakeoffTicksheetComponent', () => {
   const mockAuditTrail: AuditTrailRecord[] = [
@@ -249,7 +250,6 @@ describe('TakeoffTicksheetComponent', () => {
       featureFlagData$: of(new FeatureToggleData()),
       isEUContent$: of(false),
       isCHLicense$: of(false),
-      isCountLengthEnabled: of(false),
       hideSystems$: EMPTY
     };
 
@@ -267,11 +267,16 @@ describe('TakeoffTicksheetComponent', () => {
         actions: {
           addSearchItem: {},
           createNewItem: {}
+        },
+        searchResultComponent: {
+          pageSize: 60
         }
       }
     };
 
-    const createCustomItemServiceStub = {};
+    const createCustomItemServiceStub = {
+      createNewCustomItem: () => {}
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -302,7 +307,6 @@ describe('TakeoffTicksheetComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: DrawingsConfig, useValue: {} },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: ContentDataService, useValue: contentDataServiceStub },
         { provide: TakeoffService, useValue: takeoffServiceStub },
@@ -1231,29 +1235,29 @@ describe('TakeoffTicksheetComponent', () => {
     expect(spyOnSelectItemSize).toHaveBeenCalledWith(sizeId, 0);
   });
 
-  it('should return formatted number when formatTotalValue is called', () => {
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
+  describe('formatPricePerUnit()', () => {
+    it('should return a formatted decimal if numeric', ()=> {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "1000" };
 
-    const result = component.formatTotalValue(3, 3, 2);
+      const result = component.formatPricePerUnit(fakeData);
 
-    expect(spy).toHaveBeenCalled();
-    expect(result).toEqual('9.00');
+      expect(result).toEqual("1,000");
+    });
+
+    it('should return the input value if non-numeric', ()=> {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "I hate 2020" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("I hate 2020");
+    });
+
   });
 
-  it('should return empty string when formatTotalValue is called with an undefined parameter', () => {
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const spy = spyOn((component as any).translocoDecimalPipe, 'transform').and.callThrough();
-
-    const result = component.formatTotalValue(undefined, 0, 2);
-
-    expect(spy).toHaveBeenCalled();
-    expect(result).toEqual('');
-  });
 
   describe('add new takeoff event handlers', () => {
     it('startNewTakeoff should start a new run with no options and reset the picklist if there is no activeAuditTrail', () => {
@@ -2279,64 +2283,32 @@ describe('TakeoffTicksheetComponent', () => {
     expect(deleteSpy).toHaveBeenCalled();
   });
 
-  describe('getPricePerValue()', () => {
-    it('should return a value if CH||UK and Mechanical||Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {shortDescription: "other"} as TakeoffPartView;
+  describe('getPricePerValue', () => {
+    const cases = [
+      { region: Discriminator.CH, industry: DiscriminatorIndustry.Mechanical, priceUnit: '1', expected: '1' },
+      { region: Discriminator.UK, industry: DiscriminatorIndustry.Mechanical, priceUnit: '2', expected: '2' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, priceUnit: '3', expected: '3' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical, priceUnit: '4', expected: '4' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '5', fittingType: 'count', expected: 'E' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '6', fittingType: 'count', expected: 'E' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '7', fittingType: 'length', expected: 'Ft' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '8', fittingType: 'length', expected: 'Ft' },
+    ];
+    cases.forEach(testData => {
+      it(`should return the expected item price unit value for the region ${testData.region}, industry ${testData.industry} and fitting type`, () => {
+        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+        appSettingsFacade.companySettings$ = of(<any>{ region: testData.region, industry: testData.industry });
+        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
+        // Act
+        const mockFittingData = { pricePerUnit: testData.priceUnit, type: testData.fittingType } as TakeoffPartView;
+        const result = component.getPricePerValue(mockFittingData);
 
-      expect(result).toEqual("other");
-    });
-
-    it('should return a value if CA||US and Mechanical and type is count', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {type:"count"} as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("E");
-    });
-
-    it('should return a value if CA||US and Mechanical and type is length', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {type:"length"} as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("Ft");
-    });
-
-    // TODO: result values must be added once Topaz is in place
-    it('should return a value if CA||US and Electrical', () => {
-      const appSettingsFacade = TestBed.get(ApplicationSettingsFacade);
-      appSettingsFacade.companySettings$ = of({ region: Discriminator.US, industry: DiscriminatorIndustry.Electrical });
-      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-      const component = fixture.componentInstance;
-      component.ngOnInit();
-      const mockFittingData = {
-        shortDescription: "Electrical test"
-      } as TakeoffPartView;
-
-      fixture.detectChanges();
-      const result = component.getPricePerValue(mockFittingData);
-
-      expect(result).toEqual("Electrical test");
+        // Assert
+        expect(result).toEqual(testData.expected);
+      });
     });
   });
 
@@ -2557,31 +2529,24 @@ describe('TakeoffTicksheetComponent', () => {
     expect(result.shortDescription).toEqual('match');
   });
 
-  it('onCreateJobItem() should create and set status', () => {
+  it('onCreateJobItem() should create the specified item and hide the create new dialog by setting job item status to false', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const item: CreateJobItemModel = {
-      estimateId: '',
-      picklistId: '',
-      itemName: '',
-      size: '',
-      shortDescription: '',
-      catalogueNumber: ''
-    };
-    const contentServiceStub = TestBed.get(ContentDataService);
-    const pickListFacadeStub = TestBed.get(PicklistsFacade);
+    const item = <any>{ estimateId: 'estimate-id' };
+    const contentServiceStub = TestBed.inject(ContentDataService);
+    const itemService = TestBed.inject(CreateCustomItemService);
     const setJobSpy = spyOn(contentServiceStub, 'setJobItemStatus');
-    const createSpy = spyOn(pickListFacadeStub, 'createNewJobItem');
+    const createSpy = spyOn(itemService, 'createNewCustomItem');
 
     // Act
-    const result = component.onCreateJobItem(item);
+    component.onCreateJobItem(item);
     fixture.detectChanges();
 
     // Assert
-    expect(setJobSpy).toHaveBeenCalled();
-    expect(createSpy).toHaveBeenCalled();
+    expect(setJobSpy).toHaveBeenCalledWith(false);
+    expect(createSpy).toHaveBeenCalledWith({ estimateId: 'estimate-id'});
   });
 
   it('onCancelJobItem() should set job item status', () => {
@@ -3159,9 +3124,8 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('sizeId', 'visible', false);
   });
 
-  it('should show drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings exist', () => {
+  it('should show drawOption column when digital drawing drawings exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(true);
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
@@ -3176,9 +3140,8 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-  it('should hide drawOption column when isCountLengthEnabled feature is enabled and digital drawing drawings do not exist', () => {
+  it('should hide drawOption column when digital drawing drawings do not exist', () => {
     const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(true);
 
     const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
@@ -3193,21 +3156,4 @@ describe('TakeoffTicksheetComponent', () => {
     expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
   });
 
-
-  it('should hide drawOption column when feature isCountLengthEnabled is disabled', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
-    stateServiceStub.isCountLengthEnabled$ = of(false);
-
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
-    drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
-
-
-    const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-    component.ngAfterViewInit();
-
-    expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith('drawOption', 'visible', false);
-  });
 });

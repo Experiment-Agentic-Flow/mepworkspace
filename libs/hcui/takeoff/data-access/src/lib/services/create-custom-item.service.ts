@@ -28,9 +28,7 @@ export class CreateCustomItemService {
           this.createLuckinsCustomItem(itemId);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-          if (itemId) {
-            this.createTopazCustomItem(itemId);
-          }
+          this.createTopazCustomItem(itemId);
         }
         else {
           this.createBuildingDataCustomItem(itemId);
@@ -39,6 +37,7 @@ export class CreateCustomItemService {
   }
 
   createNewCustomItem(item: CreateJobItemModel) {
+    item.pricePerUnit = item.pricePerUnit || "1";
     this.picklistFacade.createNewJobItem(item);
   }
 
@@ -55,10 +54,10 @@ export class CreateCustomItemService {
           const item: CreateJobItemModel = <any>{
             itemName: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
-            shortDescription: luckinsFitting.sizes[0] != null ? luckinsFitting.sizes[0].calculatedPriceUnit : undefined,
-            laborHours: undefined,
-            unitPrice: undefined,
-            fittingEntryId: luckinsFitting != null ? luckinsFitting.tsiItemCode : null,
+            // item is marked as length based if the shortDescription contains a value of "M". This needs to re-worked to be sensible.
+            shortDescription: luckinsFitting.sizes[0]?.priceUnit,
+            pricePerUnit: luckinsFitting.sizes[0]?.priceQuantity?.toString(),
+            fittingEntryId: luckinsFitting.tsiItemCode,
             luckinsManufacturerName: luckinsFitting.manufacturerName,
             catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
           };
@@ -83,7 +82,9 @@ export class CreateCustomItemService {
           usPrice: unitPrice,
           manufacturerName: luckinsManufacturerName,
           usCatalogueNumber: catalogueNumber,
-          product
+          product,
+          pricePerUnit
+
         } = topazFitting;
 
         const item: CreateJobItemModel = <any>{
@@ -96,7 +97,8 @@ export class CreateCustomItemService {
           luckinsManufacturerName,
           catalogueNumber,
           catalog: Catalog.Topaz,
-          product
+          product,
+          pricePerUnit
         };
         return item;
       })

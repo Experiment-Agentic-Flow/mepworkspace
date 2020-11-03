@@ -94,7 +94,7 @@ describe('System Manager Advanced', async () => {
 
       await browserWaitHelper.verifyElementClickability(page.getSaveButton());
       await browserWaitHelper.verifyElementClickability(cancelButton);
-      await browserWaitHelper.verifyElementClickability(page.getNewButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getNewButton());
       await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
       expect(page.getSystemNameInput().getAttribute(value)).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute(value)).toEqual(newSystemCodeTest);
@@ -129,9 +129,8 @@ describe('System Manager Advanced', async () => {
       await saveButton.click();
       await browser.driver.sleep(defaultTime);
 
-      //TODO: Verify instead that the element is present in the list (not necessary on the same position, because of sorting)
-      // await browserWaitHelper.verifyElementTextPresence(page.getSystemNameCode(0), newSystemNameTest);
-      // await browserWaitHelper.verifyElementTextPresence(page.getSystemNameCode(0), newSystemCodeTest);
+      await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemNameTest);
+      await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemCodeTest);
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
       await browserWaitHelper.verifyElementClickability(page.getCancelButton());
       await browserWaitHelper.verifyElementClickability(page.getNewButton());
@@ -189,7 +188,7 @@ describe('System Manager Advanced', async () => {
       await systemNameInput.clear();
       await systemCodeInput.clear();
       await systemNameInput.sendKeys(whiteSpacesValue);
-      await systemCodeInput.sendKeys(whiteSpacesValue);      
+      await systemCodeInput.sendKeys(whiteSpacesValue);
       const saveButton = page.getSaveButton();
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
 

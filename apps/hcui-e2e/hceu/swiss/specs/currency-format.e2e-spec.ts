@@ -2,7 +2,7 @@ import { login } from '../../../src/libs/authenticate/utils/login-helper.util';
 import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/utils/create-view-delete-estimates-helper.util";
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { EstimateMeasurementUnits,EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
-import { createNewCustomItem, addCustomItemToTakeoff, openSearchWindow } from "../../../src/libs/search/utils/search-helper.util";
+import { addCustomItemToTakeoff } from "../../../src/libs/search/utils/search-helper.util";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
 import { CloseoutFinalPricingPage } from "../../../src/libs/closeout/pages/closeout-final-pricing.page";
@@ -10,6 +10,8 @@ import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page"
 import { TakeoffPage } from "../../../src/libs/takeoff/pages/takeoff.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { customItemData } from "../../../test-data/custom-item-data/custom-item-data";
+import { openContentSearchPopUp } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
+import { createNewCustomItem } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/create-new-item-helper.util';
 
 describe('Verify Swiss Currency Format Separator', () => {
   const estimateName = generateUniqueName('Swiss currency format e2e');
@@ -28,7 +30,7 @@ describe('Verify Swiss Currency Format Separator', () => {
   });
 
   it('Test01 Verify Swiss Currency format separator in Takeoff grid and footer total', async () => {
-    await openSearchWindow();
+    await openContentSearchPopUp();
     await createNewCustomItem(customItemData.swissItem);
     await addCustomItemToTakeoff(customItemData.swissItem);
     await takeoffPage.validateTotalPriceLabourInTakeoff(customItemData.swissItem.footerMaterial,customItemData.swissItem.footerLabour);

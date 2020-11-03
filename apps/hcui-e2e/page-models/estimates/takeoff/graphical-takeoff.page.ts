@@ -11,26 +11,27 @@ export class GraphicalTakeoffPage {
 
   BusySpinnerInSearch = element(
     by.css(
-      '[style = "max-height: 24px; max-width: 24px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
+      '[style = "max-height: 48px; max-width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;"]'
     )
   );
-  ChooseAScaleDropdown = element.all(by.css('[aria-label="Select"]')).get(1);
+  ChooseAScaleDropdown = element(by.id('btnScaleSelector'));
   DoneButton = element(by.css('[class="btn btn-warning btn-that-floats"]'));
-  ItemDescriptionReturned = element.all(by.css('[aria-colindex="2"]'));
+  ItemDescriptionReturned = element.all(by.css('[data-test-field="longDescription"]'));
   ItemToSelectInScaleDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInSelectItemDropdown = element.all(by.css('[class="dx-item dx-list-item"]'));
   ItemInItemDropdown = element.all(by.css('.ng-option-child'));
-  ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(5);
+  ManufacturerFilterIcon = element.all(by.css('[class="dx-header-filter dx-header-filter-empty"]')).get(3);
   ManufacturerFilteredNames = element.all(by.css('[class="dx-item-content dx-list-item-content"]'));
-  ManufacturerReturned = element.all(by.css('[aria-colindex="7"]'));
+  ManufacturerReturned = element.all(by.css('[aria-colindex="5"]'));
   QuantityField = element(by.css('[class="quantity-label"]'));
   SearchAndCreateItemLink = element(by.id('createNewItemDivNewTakeoff'));
-  SearchButton = element(by.id('btnSearchItemDB'));
-  SearchTrimbleDatabaseTextbox = element(by.css('[name="searchTerm"]'));
+  SearchButton = element(by.id('btnSearch'));
+  SearchTrimbleDatabaseTextbox = element(by.id('contentSearchInput'));
   SetScaleButton = element(by.id('btnSetScale2'));
   SizeInSizeDropdown = element.all(by.css('[class="ng-option-label"]'));
   StartTakeoffButton = element(by.id('btnAddNewTakeoff'));
   UseSelectedItemButton = element(by.css('[aria-label="Use selected item"]'));
+  TakeoffItemButton = element(by.id('add-search-item'));
 
   public async ClickChooseAScaleDropdown() {
     await this.EventHandler.Click(this.ChooseAScaleDropdown);
@@ -66,11 +67,17 @@ export class GraphicalTakeoffPage {
 
   public async ClickItemInSelectItemDropdown(item) {
     const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.ItemInSelectItemDropdown);
-    await browser.sleep(1000);
+    await browser.sleep(2000);
     for (let i = 0; i < countOfAllItemsFound; i++) {
-      const itemFound = await this.EventHandler.GetElementText(this.ItemInSelectItemDropdown, i);
-      if (itemFound === item) {
-        await this.EventHandler.Click(this.ItemInSelectItemDropdown, i);
+      const itemFound = await this.ItemInSelectItemDropdown.get(i).element(by.css('[class="d-inline-block"]'));
+      const attr = await this.ItemInSelectItemDropdown.get(i)
+        .element(by.css('[class="d-inline-block"]'))
+        .getAttribute('title');
+      browser.controlFlow().execute(function() {
+        browser.executeScript('arguments[0].scrollIntoView(true)', itemFound);
+      });
+      if (attr === item) {
+        await this.EventHandler.Click(itemFound);
         break;
       }
     }
@@ -98,6 +105,9 @@ export class GraphicalTakeoffPage {
   }
 
   public async ClickPageNumber(pageNumber) {
+    if (pageNumber === '-1') {
+      return;
+    }
     await browser.sleep(2000);
     const PageNumber = element(by.css('[aria-label="Page ' + pageNumber + '"]'));
     const num = pageNumber as number;
@@ -142,6 +152,10 @@ export class GraphicalTakeoffPage {
 
   public async ClickUseSelectedItemButton() {
     await this.EventHandler.Click(this.UseSelectedItemButton);
+  }
+
+  public async ClickTakeoffItemButton() {
+    await this.EventHandler.Click(this.TakeoffItemButton);
   }
 
   public async EnterValueInSearchTrimbleDatabaseTextbox(value) {

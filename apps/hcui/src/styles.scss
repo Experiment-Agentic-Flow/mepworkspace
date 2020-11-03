@@ -2,6 +2,7 @@
 @import './styles/bootstrap-overrides';
 @import './styles/devextreme-overrides';
 @import './styles/ngselect-overrides';
+@import '../../../trimbleStyles/ng-bootstrap-overrides/_tooltips.scss';
 @import '../../../trimbleStyles/font.scss';
 @import '../../../trimbleStyles/buttons.scss';
 @import '../../../trimbleStyles/inputs.scss';
@@ -18,10 +19,6 @@ $table-border-style: 1px solid $col_gray_1;
 .nav.row.fixed-top{
   z-index: 1600;
 }
-
-// .noOstTicksheet .ng-dropdown-panel.ng-select-bottom{
-//  margin-top: 52px;
-// }
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
@@ -563,8 +560,6 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
 }
 
 
-
-
 // Cross-browser select styles
 
 .select-css {
@@ -631,3 +626,4 @@ div.dx-template-wrapper[data-test-field="adjustedTotal"],
   max-width: 96px;
   transform: translate(-50%, -50%);
 }
+

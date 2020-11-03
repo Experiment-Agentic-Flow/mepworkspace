@@ -1,0 +1,119 @@
+import { Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
+import { drawingsQuery } from './drawings.selectors';
+import {
+  LoadDrawings,
+  ConvertDrawing,
+  SelectDrawing,
+  ClearSelectedDrawing,
+  EditDrawingName,
+  LoadDrawingScales,
+  SelectDrawingScale,
+  SetCalibratedDrawingScale,
+  EditDrawingScale,
+  DeleteDrawing,
+  EditDrawingOrder,
+  SaveCalibratedDrawingScale,
+  EditDrawingRotation
+} from './drawings.actions';
+import { map, withLatestFrom } from 'rxjs/operators';
+import { Scale } from '../models/scale-model';
+import { StateService } from '../application-services/state.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class DrawingsFacade {
+
+  constructor(private store: Store<any>,
+    private stateService: StateService) {
+  }
+
+  loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
+
+  selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawings);
+
+  isDigitalDrawing$ = this.store.select(drawingsQuery.getIsDigitalDrawing);
+
+  activeDrawingScale$ = this.store.select(drawingsQuery.getActiveDrawingScale);
+
+  selectedId$ = this.store.select(drawingsQuery.getSelectedId);
+
+  scalesLoaded$ = this.store.select(drawingsQuery.getScalesLoaded);
+
+  allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
+
+  selectedScaleId$ = this.store.select(drawingsQuery.getSelectedScaleId);
+
+  selectedScale$ = this.store.select(drawingsQuery.getSelectedDrawingScale);
+
+  suggestedScale$ = this.store.select(drawingsQuery.getSuggestedScale);
+
+  allDrawings$ = this.store.select(drawingsQuery.getAllDrawings).pipe(
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    map(([drawings, estId]) => {
+      return drawings.filter(drawing => drawing.estimateId === estId)
+    })
+  );
+
+  allScales$ = this.store.select(drawingsQuery.getAllScales);
+
+  convertingDrawings$ = this.store.select(drawingsQuery.getConvertingDrawings).pipe(
+    withLatestFrom(this.stateService.selectedEstimateId$),
+    map(([conversions, estId]) => {
+      return conversions ? conversions.filter(drawing => drawing.estimateId === estId) : []
+    })
+  );
+
+  loadAll(estimateId) {
+    this.store.dispatch(new LoadDrawings(estimateId));
+  }
+
+  loadAllScales() {
+    this.store.dispatch(new LoadDrawingScales());
+  }
+
+  convertDrawing(convertId: string, filename: string, estimateId, userId: string) {
+    this.store.dispatch(new ConvertDrawing(convertId, filename, estimateId, userId));
+  }
+
+  selectDrawing(drawingId: string) {
+    this.store.dispatch(new SelectDrawing(drawingId));
+  }
+
+  clearSelectedDrawing() {
+    this.store.dispatch(new ClearSelectedDrawing());
+  }
+
+  deleteDrawing(drawingId: string) {
+    this.store.dispatch(new DeleteDrawing(drawingId));
+  }
+
+  editDrawingName(drawingId: string, newName: string, oldName: string) {
+    this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
+  }
+
+  editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
+    this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
+  }
+
+  editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {
+    this.store.dispatch(new EditDrawingRotation(drawingId, newRotation, oldRotation));
+  }
+
+  editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
+    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
+  }
+
+  selectDrawingScale(scaleId: string) {
+    this.store.dispatch(new SelectDrawingScale(scaleId));
+  }
+
+  setCalibratedDrawingScale(calibratedScale: Scale) {
+    this.store.dispatch(new SetCalibratedDrawingScale(calibratedScale));
+  }
+
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+  }
+}

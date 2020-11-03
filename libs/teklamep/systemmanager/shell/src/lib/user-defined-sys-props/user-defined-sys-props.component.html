@@ -5,6 +5,7 @@
     <div class="form-group">
       <label class="input-label" for="system-name-input">{{ t('systemName') }}</label>
       <input
+        #systemNameInput
         class="input-textbox form-control"
         name="systemName"
         [ngModel]="systemName"
@@ -30,7 +31,7 @@
         [maxlength]="inputsMaxLength"
       />
     </div>
-    <div *ngIf="buttonsRemoved">
+    <div *ngIf="buttonsRemoved" class="buttons-bar">
       <hcworkspace-button
         [label]="t('save')"
         [isPrimary]="true"

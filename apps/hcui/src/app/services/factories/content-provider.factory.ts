@@ -32,7 +32,6 @@ export class ContentProviderFactory {
     this.appSettingsFacade.companySettings$.pipe(map(x => x.region))
   ]).pipe(
     map(([isUKLicense, isCHLicense, selectedEstimate, region]) => {
-      console.dir(selectedEstimate);
       if (isUKLicense) {
         return this.luckinsProviderConfig;
       } else if (isCHLicense) {

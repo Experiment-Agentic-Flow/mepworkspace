@@ -7,9 +7,9 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ContactsFeatureGuard } from './guards/contacts-feature.guard';
+import { ContactsFeatureCanDeactivateGuard } from './guards/contacts-feature-can-deactivate.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
-import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 
 export const contactsFeatureRoutes: Route[] = [
@@ -17,16 +17,17 @@ export const contactsFeatureRoutes: Route[] = [
     path: '',
     component: ContactsComponent,
     resolve: [ContactsResolverService],
-    canActivate: [ContactsFeatureGuard]
+    canActivate: [FeatureFlagGuard],
+    data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
   },
   {
     path: 'details',
     component: ContactDetailsComponent,
-    resolve: [
-      ContactsResolverService
-    ],
+    resolve: [ContactsResolverService],
     pathMatch: 'full',
-    canActivate: [ContactsFeatureGuard]
+    canActivate: [FeatureFlagGuard],
+    canDeactivate: [ContactsFeatureCanDeactivateGuard],
+    data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
   }
 ];
 
@@ -43,13 +44,7 @@ export const contactsFeatureRoutes: Route[] = [
     ReactiveFormsModule,
     UtilsCommonModule
   ],
-  declarations: [
-    ContactsComponent,
-    ContactDetailsComponent
-  ],
-  providers: [
-    ContactsFacade,
-    ContactsResolverService
-  ]
+  declarations: [ContactsComponent, ContactDetailsComponent],
+  providers: [ContactsFacade, ContactsResolverService]
 })
 export class ContactsFeatureModule {}

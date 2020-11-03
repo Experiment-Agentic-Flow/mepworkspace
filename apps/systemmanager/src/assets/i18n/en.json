@@ -18,7 +18,7 @@
 
   "generalError": {
     "title": "General error",
-    "message": "There seems to be a problem.",
+    "message": "There seems to be a problem generating the content of this dialog. Please close and reopen it.",
     "linkMessage": " "
   },
   "discardChanges": {
