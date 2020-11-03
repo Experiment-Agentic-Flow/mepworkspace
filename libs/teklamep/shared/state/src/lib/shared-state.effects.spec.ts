@@ -61,12 +61,14 @@ describe('SharedEffects', () => {
         }
       ]
     });
-    sharedEffects = TestBed.get(SharedEffects);
-    store = TestBed.get<
+    sharedEffects = TestBed.inject(SharedEffects);
+    store = TestBed.inject<
       Store<{
         userInfo: UserInfoState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      userInfo: UserInfoState;
+    }>;
   });
 
   afterEach(() => {
