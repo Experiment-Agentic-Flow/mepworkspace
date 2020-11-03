@@ -4,12 +4,13 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
 import { takeWhile, distinctUntilChanged, map } from 'rxjs/operators';
 import { DxDataGridComponent } from "devextreme-angular";
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
-import { MockItemData } from '../item-list/mock-data';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
 
@@ -21,7 +22,7 @@ import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/e
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
-  itemSelected: EventEmitter<any> = new EventEmitter();  
+  itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
   _partList = [];
@@ -41,8 +42,11 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
+  selectedPartId: string;
+  selectedPartName: string;
 
   constructor(
+    private translocoService: TranslocoService,
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade
@@ -71,13 +75,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive))
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
+
+    this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
+    this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
   }
 
   ngOnInit() {
     this.currentFolderInfo$.subscribe((folderInfo) => {
       this.populateNavItems(folderInfo);
     });
-    
+
   }
 
   ngAfterViewInit(): void {
@@ -89,13 +96,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   calculateQuantityIsValue(rowData) {
-    return rowData.quantityIs > 0 ? 'Length Based' : "Count Based";    
+    return rowData.quantityIs > 0 ? 'Length Based' : "Count Based";
   }
 
   updateRowSelection(e) {
     if ( e.rowIndex === undefined)
       return;
-      
+
     if ( e.columnIndex === 0) {
       const grid = this.itemListGrid.instance;
       if ( grid.isRowSelected(e.data)) {
@@ -153,7 +160,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
- 
+
   addItem() {
     throw new Error("Method not implemented.");
   }
@@ -163,7 +170,44 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   deleteItem() {
-    throw new Error("Method not implemented.");
+    if (this.selectedPartId) {
+      const result = this.showDeleteConfirmationDialog(this.selectedPartName);
+      if (result) {
+        result.show().then((dialogResult: any) =>{
+          if (dialogResult) {
+            this.itemManagerFacade.deletePart(this.selectedPartId);
+          }
+        });
+      }
+    }
+  }
+
+  showDeleteConfirmationDialog(itemDescription: string) {
+    let title, message, confirmButtonLabel, cancelButtonLabel;
+      const translationRootKey = 'itemManager.createCustomItem.deleteDialog';
+      title = this.translocoService.translate(`${translationRootKey}.title`);
+      message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
+      cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
+      confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
+
+    return custom({
+      title,
+      messageHtml: message,
+      buttons: [
+        <dxButtonOptions>{
+          text: cancelButtonLabel,
+          elementAttr: { class: 'modal-cancel-button' },
+          onClick: e =>  false
+        },
+        <dxButtonOptions>{
+          text: confirmButtonLabel,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => true
+        }
+      ],
+      showTitle: true
+    });
+
   }
 
   clearSelectedItem() {

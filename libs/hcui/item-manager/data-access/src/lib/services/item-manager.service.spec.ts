@@ -70,7 +70,7 @@ describe('ItemManagerService', () => {
   describe('Create Custom Item', () => {
     it('should call the web service and emit the custom Item', () =>{
       const mockCustomItem = <any>{
-        description: "created"       
+        description: "created"
       }
 
       const returnedItem = <any>{
@@ -102,28 +102,27 @@ describe('ItemManagerService', () => {
 
 
   describe('Delete Custom Item', () => {
-    it('should call the web service and emit the boolean value', () =>{
+    it('should call the web service and emit the partId', () =>{
       const mockPartId = "1234";
-      const returnResult = true;
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
-      let result: boolean = false;
+      let result: string = null;
+
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
 
       let testRequest;
-      subject.deleteCustomItem(mockPartId).subscribe(res => {
-        result = res;
+      testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/'+ mockPartId);
+      testRequest.flush(mockPartId);
 
-        testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/' + mockPartId);
-        testRequest.flush(returnResult);
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
 
-        expect(testRequest.request.method).toEqual('DELETE');
-        expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/' + mockPartId);
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/' + mockPartId);
 
-        expect(result).toEqual(returnResult);
-      });
+      expect(result).toEqual(mockPartId);
     });
 
   });

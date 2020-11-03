@@ -68,7 +68,7 @@ export class ItemManagerService {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
 
-  deleteCustomItem(partId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.config.itemManagerPartURI}/${partId}`);
+  deleteCustomItem(partId: string): Observable<any> {
+    return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }
 }

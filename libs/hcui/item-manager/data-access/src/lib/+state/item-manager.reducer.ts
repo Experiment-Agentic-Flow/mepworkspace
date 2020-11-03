@@ -17,7 +17,8 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
-  setClearForm
+  setClearForm,
+  deleteCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -216,6 +217,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
+    case deleteCustomItemSuccess.type: {
+      const excluded = state.partList.filter(item => item.id != action.payload);
+      state = {
+        ...state,
+        partList: [...excluded],
+        selectedItemId: null
+      }
+    }
   }
   return state;
 }

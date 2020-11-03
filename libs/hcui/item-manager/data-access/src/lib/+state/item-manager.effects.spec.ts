@@ -388,14 +388,14 @@ describe('Item Manager Effects', () => {
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
-  
+
       let result;
       subject.createCustomItem$.subscribe(action => result = action);
       // Act
       actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
       // Assert
       expect(service.createCustomItem).toHaveBeenCalledWith(mockCustomItem);
-      
+
     });
 
     it('should dispatch the action createCustomItemSuccess and dispatch the action setClearForm to true if the item was created succesfully', () => {
@@ -406,7 +406,7 @@ describe('Item Manager Effects', () => {
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
-     
+
       subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
       const emits = [];
       subject.createCustomItem$.subscribe(action => emits.push(action));
@@ -415,7 +415,7 @@ describe('Item Manager Effects', () => {
 
       expect(emits[0]).toEqual(ItemManagerActions.createCustomItemSuccess(mockCustomItem));
       expect(emits[1]).toEqual(ItemManagerActions.setClearForm(true));
-      
+
     });
 
     it('should dispatch the action createCustomItemError if creating the item failed', () => {
@@ -429,19 +429,19 @@ describe('Item Manager Effects', () => {
       subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
       subject.createCustomItem$.subscribe(action => result = action);
       const expectedResult = ItemManagerActions.createCustomItemError("translation");
-  
+
       // Act
       actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
-  
+
       // Assert
       expect(result).toEqual(expectedResult);
     });
   });
 
   describe('deleteCustomItem$', () => {
-    it('should dispatch the action deleteCustomItemSuccess when the item is deleted successfully', () => {
+    it('should dispatch the action deleteCustomItemSuccess when the item is deleted successfully and clear selection', () => {
       const mockPartId = '1234';
-      const mockResponse = of(true);
+      const mockResponse = of('1234');
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
 
       service.deleteCustomItem = jasmine.createSpy('deleteCustomItem').and.returnValue(mockResponse);
@@ -451,8 +451,7 @@ describe('Item Manager Effects', () => {
       subject.deleteCustomItem$.subscribe(action => emits.push(action));
       actions$.next(ItemManagerActions.deleteCustomItem(mockPartId));
 
-      expect(emits[0]).toEqual(ItemManagerActions.deleteCustomItemSuccess(true));
-
+      expect(emits[0]).toEqual(ItemManagerActions.deleteCustomItemSuccess(mockPartId));
     });
 
     it('should dispatch the action deleteCustomItemError when deleting an item fails', () => {

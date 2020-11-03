@@ -181,7 +181,7 @@ export const deleteCustomItem = createAction(
 
 export const deleteCustomItemSuccess = createAction(
     '[Item Manager] Delete Custom Item - Success',
-    (payload: boolean) => ({payload})
+    (payload: string) => ({payload})
 );
 
 export const deleteCustomItemError = createAction(

@@ -737,7 +737,14 @@
       "count-based": "Anzahl basiert",
       "length-based": "Länge basiert",
       "clearButtonText": "Löschen",
-      "submitButtonText": "Erstellen"
+      "submitButtonText": "Erstellen",
+      "deleteDialog": {
+        "title": "Artikel löschen",
+        "message": "Soll {{itemDescription}} wirklich gelöscht werden? ?",
+        "confirmButton": "Löschen",
+        "cancelButton": "Abbrechen",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
