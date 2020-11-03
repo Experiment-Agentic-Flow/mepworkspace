@@ -529,7 +529,7 @@
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données"
     }
-  },  
+  },
   "takeoff": {
     "takeoffItem": "Ajouter l'article",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -661,6 +661,7 @@
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Les articles utilisés n'ont pas pu être chargés",
     "saveError": "Les articles utilisés n'ont pas pu être enregistrés",
     "editError": "Les articles utilisés n'ont pas pu être modifiés",
