@@ -1,5 +1,5 @@
 import { TakeoffSummaryModel } from './../../models/takeoff-summary.model';
-import { Component, ViewChild, OnDestroy, OnInit, Output, EventEmitter } from "@angular/core";
+import { Component, ViewChild, OnDestroy, OnInit } from "@angular/core";
 import { formatDate, getCurrencySymbol, formatNumber } from "@angular/common";
 import { SummaryFacade } from "../../+state/summary.facade";
 import DataSource from 'devextreme/data/data_source';
