@@ -208,6 +208,10 @@ describe('Contacts effects', () => {
 
   describe('operationSuccess$', () => {
     it('should redirect to contacts overview after SaveContactSuccess dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/contacts/details');
+
       effects = TestBed.inject(ContactsEffects);
       const contact: Contact = {
         id: 'a4f9g',
@@ -220,21 +224,40 @@ describe('Contacts effects', () => {
 
       actions$ = hot('-a', { a: action });
 
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
 
       expect(effects.operationSuccess$).toBeObservable(actions$);
       expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
     });
 
+    it('should not redirect to contacts overview after SaveContactSuccess dispatched when creating contact on the fly', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+  
+      effects = TestBed.inject(ContactsEffects);
+      const contact: Contact = {
+        id: 'a4f9g',
+        firstName: 'Tim',
+        lastName: 'Kevin',
+        company: 'Accenture',
+        email: 'tim.kevin@yahoo.com'
+      };
+      const action = ContactsActions.saveContactSuccess({ payload: contact });
+
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.operationSuccess$).toBeObservable(actions$);
+      expect(router.navigate).not.toHaveBeenCalled();
+    });
+
     it('should redirect to contacts overview after DeleteContactSuccess dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/contacts/details');
+
       effects = TestBed.inject(ContactsEffects);
       const action = ContactsActions.deleteContactSuccess({ payload: 'id' });
 
       actions$ = hot('-a', { a: action });
-
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
 
       expect(effects.operationSuccess$).toBeObservable(actions$);
       expect(router.navigate).toHaveBeenCalledWith(['/contacts']);
