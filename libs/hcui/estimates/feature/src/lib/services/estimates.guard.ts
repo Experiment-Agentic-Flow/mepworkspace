@@ -1,17 +1,23 @@
 import { Injectable } from '@angular/core';
-import { CanActivate } from '@angular/router';
+import { CanActivate, Router, UrlTree } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
-import { take, map } from 'rxjs/operators';
+import { Observable, of } from 'rxjs';
+import { take, map, switchMap } from 'rxjs/operators';
 
 @Injectable()
 export class EstimatesGuard implements CanActivate {
+  constructor(private estimatesFacade: EstimatesFacade, private router: Router) {}
 
-    constructor(private estimatesFacade: EstimatesFacade) { }
+  buildTree(url: string): Observable<UrlTree> {
+    const tree: UrlTree = this.router.parseUrl(url);
+    return of(tree);
+  }
 
-    canActivate(): Observable<boolean> {
-        return  this.estimatesFacade.selectedEstimates$.pipe(take(1), map((data) => {
-           return data !== undefined;
-        }));
-    }
+  canActivate(): Observable<boolean | UrlTree> {
+    return this.estimatesFacade.selectedEstimates$.pipe(
+      switchMap(data => {
+        return data === undefined ? this.buildTree('estimates') : of(true);
+      })
+    );
+  }
 }

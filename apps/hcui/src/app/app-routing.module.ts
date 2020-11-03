@@ -112,7 +112,7 @@ const appRoutes: Routes = [
     {
       path: 'estimate-takeoff',
       children: [...estimateTakeoffRoutes],
-      canActivate: [FeatureFlagGuard],
+      canActivate: [FeatureFlagGuard, EstimatesGuard],
       data: { featureFlag: 'TruEst_NewTakeoff' }
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard] },
@@ -158,7 +158,7 @@ const appRoutes: Routes = [
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],      
+        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],
     }
 ];
 
