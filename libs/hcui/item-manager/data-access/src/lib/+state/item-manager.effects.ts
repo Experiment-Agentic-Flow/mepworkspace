@@ -150,4 +150,20 @@ export class ItemManagerEffects {
             );
         })
     ));
+
+    loadMaterialsList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadMaterialsList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadMaterialsList().pipe(
+          map(materialsList => {
+            return ItemManagerActions.loadMaterialsListSuccess(materialsList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadMaterialsListFailed(this.translocoService.translateObject('itemManager.loadAllMaterialsListError'))
+            );
+          })
+        );
+      })
+    ));
 }

@@ -17,7 +17,8 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
-  setClearForm
+  setClearForm,
+  loadMaterialsListSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -41,6 +42,7 @@ export interface ItemManagerState  //get response object
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   clearForm: boolean;
+  materialsList: string[];
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
@@ -67,7 +69,8 @@ export const initialState: ItemManagerState = {
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
-  clearForm: false
+  clearForm: false,
+  materialsList: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -201,9 +204,11 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case createCustomItemSuccess.type: {
+      const addmaterialToList = action.payload.material && !state.materialsList.includes(action.payload.material)
       state = {
         ...state,
-        partList: [action.payload, ...state.partList]
+        partList: [action.payload, ...state.partList],
+        materialsList: addmaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList]
       };
       break;
     }
@@ -212,6 +217,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         clearForm: action.payload
+      };
+      break;
+    }
+
+    case loadMaterialsListSuccess.type: {
+      state = {
+          ...state,
+          materialsList: [...action.payload]
       };
       break;
     }
