@@ -41,8 +41,8 @@ describe('ErrorHandlerComponent', () => {
     fixture = TestBed.createComponent(MessageAlertComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    translateService = TestBed.get(TranslocoService);
-    errorService = TestBed.get(ErrorHandlerService);
+    translateService = TestBed.inject(TranslocoService);
+    errorService = TestBed.inject(ErrorHandlerService);
   });
 
   afterEach(() => {

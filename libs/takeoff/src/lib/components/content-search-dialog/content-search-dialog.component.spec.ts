@@ -16,7 +16,7 @@ describe('ContentSearchDialogComponent', () => {
     const estimateFacadeStub = {
       selectedEstimates$: of()
     }
-    
+
     const providerFactoryStub = {
       getContentProvider() {
         return EMPTY;
@@ -173,10 +173,10 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should customize content search add selected button text for takeoff', () => {
-    const translocoService = TestBed.get(TranslocoService) as TranslocoService;
+    const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
     translocoService.translateObject = () => <any>'takeoff-item';
 
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.addSearchItem = { text: '' };
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
@@ -195,7 +195,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should configure content search to display the "Create New Item" button', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.createNewItem.isVisible = false;
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
@@ -214,9 +214,9 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should configure content search with a provider', () => {
-    const providerFactory = TestBed.get(StateService) as StateService;
+    const providerFactory = TestBed.inject(StateService) as StateService;
     providerFactory.contentProvider$ = of(<any>{ providerName: 'content-provider' });
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
@@ -235,7 +235,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should close the dialog when an item is added', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     const addItemSubject = new Subject();
     spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
 
@@ -258,7 +258,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should close the dialog when a new item is selected to be created.', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     const createNewSubject = new Subject();
     spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
 
@@ -312,7 +312,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should report that the create new button was clicked', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     const createNewSubject = new Subject();
     spyOnProperty(contentSearchService.events, 'createNewItem$').and.returnValue(createNewSubject.asObservable());
 
@@ -335,7 +335,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should not be resizeable', () => {
-    const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.createNewItem.isVisible = false;
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
@@ -353,7 +353,7 @@ describe('ContentSearchDialogComponent', () => {
   });
 
   it('should have a title', () => {
-    const translocoPipe = TestBed.get(TranslocoPipe) as TranslocoPipe;
+    const translocoPipe = TestBed.inject(TranslocoPipe) as TranslocoPipe;
     translocoPipe.transform = () => 'search-title';
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
