@@ -51,6 +51,9 @@ export class DrawingComponent implements OnInit {
   selectedEstimateId$ = this.stateService.selectedEstimateId$;
   userId = ""; 
 
+  conversionId$ = this.drawingsFacade.conversionId$;
+  conversionResults$ = this.drawingsFacade.conversionResults$;
+
   constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
     private drawingsFacade: DrawingsFacade,
     private aptrinsic: AptrinsicService,

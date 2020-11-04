@@ -77,7 +77,7 @@ export class DrawingsService {
   }
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/upload/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
   }
 
   uploadDrawing(response: UploadRequestResponse, file: File){
@@ -95,6 +95,6 @@ export class DrawingsService {
   }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/conversionrecords/?conversion-id=${conversionId}`);
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?conversion-id=${conversionId}`);
   }
 }

@@ -16,6 +16,10 @@ export interface DrawingsState {
   scalesLoaded: boolean;
   uomsLoaded: boolean;
   error?: any; // last none error (if any)
+
+  //Conversion Serverless PoC
+  conversionResults: any;
+  conversionId: any;
 }
 
 export const initialState: DrawingsState = {
@@ -25,7 +29,11 @@ export const initialState: DrawingsState = {
   scales: [],
   uoms: [],
   scalesLoaded: false,
-  uomsLoaded: false
+  uomsLoaded: false,
+
+  //Conversion Serverless PoC
+  conversionId: null,
+  conversionResults: null
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -193,6 +201,28 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
+
+    //Conversion Serverless PoC
+    case DrawingsActionTypes.UploadDrawing: {
+      const conversionId = JSON.parse(action.response.Metadata).ConversionId;
+
+      state = {
+        ...state,
+        conversionId: conversionId
+      };
+      break;
+    }
+
+    case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {
+      const data = action.drawingUploadStatus;
+
+      state = {
+        ...state,
+        conversionResults: data
+      };
+      break;
+    }
+
   }
   return state;
 }
