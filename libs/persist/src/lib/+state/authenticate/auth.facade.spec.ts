@@ -4,7 +4,7 @@ import { EMPTY } from "rxjs";
 import { TestBed } from "@angular/core/testing";
 import { authQuery } from "./auth.selectors";
 import { hot, getTestScheduler } from "jasmine-marbles";
-import { Logout, AuthenticateMcaaToken, SetToken, GetSession, ClearSession } from "./actions/actions";
+import { Logout, AuthenticateMcaaToken, SetToken, GetSession, ClearSession, NavigateToCustomer, ClearToken, LoginViaTpass } from "./actions/actions";
 
 describe('AuthFacade', () => {
 
@@ -23,14 +23,14 @@ describe('AuthFacade', () => {
 
     describe('logout', () => {
         it('should dispatch an action to logout with the current session token id', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
             const dispatchSpy = spyOn(storeStub, 'dispatch');
             spyOn(storeStub, 'select').and.callFake((selector) => {
                 return selector === authQuery.getSessionToken ?
                 hot('a', { a: { uuid: 'token-uuid'} }) : hot('-');
             });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             component.logout();
             getTestScheduler().flush();
 
@@ -42,13 +42,13 @@ describe('AuthFacade', () => {
 
         it('should return the MCAA Auth details from the store', () => {
 
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
             spyOn(storeStub, 'select').and.callFake((selector) => {
                 return selector === authQuery.getMcaaAuthDetails?
                 hot('a', { a: 'mcaaDetails'  }) : hot('-');
             });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             expect(component.mcaaAuthDetails$).toBeObservable(hot('a', { a: 'mcaaDetails' }));
 
         });
@@ -56,39 +56,39 @@ describe('AuthFacade', () => {
 
     describe('userName$', () => {
         it('should provide the authenticated user name from the stored session token', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
             spyOn(storeStub, 'select').and.callFake((selector) => {
                 return selector === authQuery.getUserName ?
                 hot('a', { a: 'user-name'  }) : hot('-');
             });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             expect(component.userName$).toBeObservable(hot('a', { a: 'user-name' }));
         });
     });
 
     describe('isAuthenticated$', () => {
         it('should provide the authenticated flag from state', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
 
             spyOn(storeStub, 'select').and.callFake((selector) => {
                 return selector === authQuery.getAuthenticated ?
                 hot('a', { a: true }) : hot('-');
             });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             expect(component.isAuthenticated$).toBeObservable(hot('a', { a: true }));
         });
     });
 
     describe('user id', () => {
         it('should return a user id', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
             const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
                 return selector === authQuery.getUserId ?
                 hot('a', { a: { uuid: 'booya' }} ) : hot('-');
             });
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             const result = component.userId$;
             expect(spy).toHaveBeenCalled();
             expect(result).toBeObservable( hot('a', {a: {uuid: 'booya'}}) )
@@ -97,12 +97,12 @@ describe('AuthFacade', () => {
 
     describe('token', () => {
         it('should return a token', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
             const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
                 return selector === authQuery.getAccessToken ?
                 hot('a', { a: { token: {accessToken: 'at'}  }} ) : hot('-');
             });
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             const result = component.token$;
             expect(spy).toHaveBeenCalled();
             expect(result).toBeObservable( hot('a', { a: { token: {accessToken: 'at'}  }}   ) )
@@ -111,14 +111,14 @@ describe('AuthFacade', () => {
 
     describe('trimble admin', () => {
         it('should return true', () => {
-            const storeStub = TestBed.get(Store);
+            const storeStub = TestBed.inject(Store);
 
             const spy = spyOn(storeStub, 'select').and.callFake( (selector) => {
                 return selector === authQuery.isTrimbleAdmin ?
                 hot('a', { a: true }) : hot('-');
             });
 
-            const component = <AuthFacade>TestBed.get(AuthFacade);
+            const component = <AuthFacade>TestBed.inject(AuthFacade);
             const result = component.isTrimbleAdmin$;
             expect(spy).toHaveBeenCalled();
             expect(result).toBeObservable( hot('a', {a: true }) )
@@ -127,7 +127,7 @@ describe('AuthFacade', () => {
     });
 
   it('should dispatch a ClearSession action', () => {
-    const storeStub = TestBed.get(Store);
+    const storeStub = TestBed.inject(Store);
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
@@ -139,7 +139,7 @@ describe('AuthFacade', () => {
   });
 
   it('should dispatch a GetSession action', () => {
-    const storeStub = TestBed.get(Store);
+    const storeStub = TestBed.inject(Store);
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
@@ -151,7 +151,7 @@ describe('AuthFacade', () => {
   });
 
   it('should dispatch a SetToken action with the current session token', () => {
-    const storeStub = TestBed.get(Store);
+    const storeStub = TestBed.inject(Store);
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
@@ -163,7 +163,7 @@ describe('AuthFacade', () => {
   });
 
   it('should dispatch an AuthenticateMcaaToken action with the current authentication details', () => {
-    const storeStub = TestBed.get(Store);
+    const storeStub = TestBed.inject(Store);
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
@@ -175,9 +175,45 @@ describe('AuthFacade', () => {
   });
 
   it('should set alive to false when facade gets destroyed', () => {
-    const facade = <AuthFacade>TestBed.get(AuthFacade);
+    const facade = <AuthFacade>TestBed.inject(AuthFacade);
 
     facade.ngOnDestroy();
     expect(facade.alive).toBeFalsy();
+  });
+
+  it('should dispatch a NavigateToCustomer action', () => {
+    const storeStub = TestBed.inject(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.navigateToCustomer();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(NavigateToCustomer));
+  });
+
+  it('should dispatch a ClearToken action', () => {
+    const storeStub = TestBed.inject(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.clearToken();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(ClearToken));
+  });
+
+  it('should dispatch a LoginViaTpass action', () => {
+    const storeStub = TestBed.inject(Store);
+
+    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+
+    const facade = new AuthFacade(storeStub);
+    facade.loginViaTpass(<any>{}, <any>{});
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(LoginViaTpass));
   });
 })

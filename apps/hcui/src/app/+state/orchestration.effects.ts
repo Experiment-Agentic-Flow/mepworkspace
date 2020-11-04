@@ -17,7 +17,9 @@ import {
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
   RequestTrial,
-  CustomerFacade, InitialFeatureFlagSuccess
+  CustomerFacade,
+  InitialFeatureFlagSuccess,
+  LoginViaTpass
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -40,7 +42,7 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -110,10 +112,7 @@ export class OrchestrationEffects {
 
   @Effect()
   applicationSettingsError$ = this.actions$.pipe(
-    ofType(
-      LicenseActionTypes.FeatureFlagError,
-      AppSettingsActionTypes.ApplicationSettingsError
-    ),
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
   );
@@ -203,7 +202,8 @@ export class OrchestrationEffects {
       if (featureData.TruEst_Terms) {
         return TermsActions.getAcceptanceTermsStatus(sku);
       }
-      return new LoadCompanySettings()})
+      return new LoadCompanySettings();
+    })
   );
 
   @Effect()
@@ -230,7 +230,11 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region), new UpdateCompanySettingsLoading(true)])
+    mergeMap(action => [
+      new SendGainsightInfo(),
+      new LoadFeatureFlagsByGroup(action.payload.region),
+      new UpdateCompanySettingsLoading(true)
+    ])
   );
 
   @Effect()
@@ -245,6 +249,24 @@ export class OrchestrationEffects {
       ofType(SummaryActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
     )
+  );
+
+  @Effect({ dispatch: false })
+  navigateToCustomer$ = this.actions$.pipe(
+    ofType(AuthActionTypes.NavigateToCustomer),
+    tap(() => this.router.navigate(['customers']))
+  );
+
+  @Effect({ dispatch: false })
+  loginViaTpass$ = this.actions$.pipe(
+    ofType(AuthActionTypes.LoginViaTpass),
+    switchMap((action: LoginViaTpass) => {
+      return this.credentialsService.loginAuthViaTpass(action.code, action.productId).pipe(
+        map(sessionToken => {
+          this.authFacade.setToken(sessionToken);
+        })
+      );
+    })
   );
 
   navigateApiError(errorString: any) {
