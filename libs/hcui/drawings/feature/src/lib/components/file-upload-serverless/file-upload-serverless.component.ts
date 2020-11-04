@@ -34,7 +34,7 @@ export class FileUploadServerlessComponent {
   requestNewUpload() {
     
     var newUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl+ 'upload/' : this.azureUrl + 'UploadRequest',
+      url: this.selectedCloud ==='AWS' ? this.awsUrl+ 'upload' : this.azureUrl + 'UploadRequest',
       file: this.fileToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType

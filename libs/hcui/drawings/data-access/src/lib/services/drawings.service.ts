@@ -95,6 +95,6 @@ export class DrawingsService {
   }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?conversion-id=${conversionId}`);
+    return this.httpClient.get(`${cloudUrl}/?conversion-id=${conversionId}`);
   }
 }
