@@ -30,7 +30,7 @@ describe('LuckinsFacade', () => {
       ]
     });
 
-    store = <any>TestBed.inject(Store);
+    store = TestBed.inject(Store) as MockStore<LuckinsPartialState>;
   });
 
   it('isPriceUpdatesAvailable$ should return true if the price updates are available', () => {
