@@ -33,8 +33,8 @@ describe('DataAccessMsdsService', () => {
       ]
     });
 
-    service = TestBed.get(DataAccessMsdsService);
-    httpClient = TestBed.get(HttpClient);
+    service = TestBed.inject(DataAccessMsdsService);
+    httpClient = TestBed.inject(HttpClient);
   });
 
   afterEach(() => {
@@ -82,7 +82,7 @@ describe('DataAccessMsdsService', () => {
     });
 
   it('getProductsWithPagination', () => {
-    service = TestBed.get(DataAccessMsdsService);
+    service = TestBed.inject(DataAccessMsdsService);
     spyOn(service, 'productsUrl').and.returnValue('testUrl');
     spyOn(service as any, 'batchGetOnePage').and.returnValue(
       hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
@@ -100,7 +100,7 @@ describe('DataAccessMsdsService', () => {
   });
 
   it('getProductsWithPagination', () => {
-    service = TestBed.get(DataAccessMsdsService);
+    service = TestBed.inject(DataAccessMsdsService);
     spyOn(service, 'productsUrl').and.returnValue('testUrl');
     spyOn(service as any, 'batchGetOnePage').and.returnValue(
       hot('(a|)', { a: DataAccessMSDSServiceMocks.componentResultsWithData })
@@ -117,7 +117,7 @@ describe('DataAccessMsdsService', () => {
   });
 
   it('getProductsWithPagination with undefined batch data', () => {
-    service = TestBed.get(DataAccessMsdsService);
+    service = TestBed.inject(DataAccessMsdsService);
     spyOn(service, 'productsUrl').and.returnValue('testUrl');
     spyOn(service as any, 'batchGetOnePage').and.returnValue(hot('(a|)', { a: undefined }));
 

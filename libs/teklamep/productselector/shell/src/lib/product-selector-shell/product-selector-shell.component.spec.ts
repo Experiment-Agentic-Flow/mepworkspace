@@ -154,7 +154,7 @@ describe('ProductSelectorShellComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         Products: ProductsState;
@@ -162,7 +162,13 @@ describe('ProductSelectorShellComponent', () => {
         TrimbleId: TrimbleIdState;
         UserInfo: fromSharedState.UserInfoState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      Products: ProductsState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      UserInfo: fromSharedState.UserInfoState;
+    }>;
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

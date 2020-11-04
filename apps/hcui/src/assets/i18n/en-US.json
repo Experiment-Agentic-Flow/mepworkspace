@@ -145,9 +145,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalog Number",
-      "pricePer": "Price / Labor unit",
+      "pricePer": "Price / Labor Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labor unit"
+      "pricePer2": "Labor Unit"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -475,7 +475,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "pricePerUnit": "Price / Labor unit",
+      "pricePerUnit": "Price / Labor Unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -725,7 +725,7 @@
       "pricingSectionHeader": "Pricing And Labor",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "pricePerLabel": "Price / Labor unit",
+      "pricePerLabel": "Price / Labor Unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
@@ -761,7 +761,7 @@
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",
-    "pricePer": "Price / Labor unit",
+    "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {
@@ -849,8 +849,8 @@
     "description": "Description",
     "size": "Size",
     "finish": "Finish",
-    "price": "Price",
-    "pricePer": "Price / Labor unit"
+    "price": "Price (£)",
+    "pricePer": "Price / Labor Unit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -858,7 +858,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price / Labor unit"
+    "pricePer": "Price / Labor Unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",
