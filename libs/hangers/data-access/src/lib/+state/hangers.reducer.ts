@@ -1,37 +1,56 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { EntityState, EntityAdapter, createEntityAdapter } from '@ngrx/entity';
-
-import * as HangersActions from './hangers.actions';
-import { HangersEntity } from './hangers.models';
+import { Issue } from '../models/issue';
+import * as HangersInitializeActions from './hangers-initialize.actions';
+import * as HangersPrepareActions from './hangers-prepare.actions';
+import * as HangersStartActions from './hangers-start.actions';
+import * as HangersStatusActions from './hangers-status.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
-export interface State extends EntityState<HangersEntity> {
-  selectedId?: string | number; // which Hangers record has been selected
-  loaded: boolean; // has the Hangers list been loaded
-  error?: string | null; // last none error (if any)
+export interface HangersState {
+  accessToken: string;
+  sessionId: string;
+  calculationKey: string;
+  prepareStatus: string;
+  progressStatus: string;
+  issues: Issue[];
+  platformURL: string;
+  hangersOptions: HangersOptions;
+  hangersOptionsLoaded: boolean;
 }
 
 export interface HangersPartialState {
-  readonly [HANGERS_FEATURE_KEY]: State;
+  readonly [HANGERS_FEATURE_KEY]: HangersState;
 }
 
-export const hangersAdapter: EntityAdapter<HangersEntity> = createEntityAdapter<HangersEntity>();
+export const initialHangersState: HangersState = {
+  accessToken: '',
+  sessionId: '',
+  calculationKey: '',
+  progressStatus: '',
+  prepareStatus: '',
+  issues: [],
+  platformURL: '',
+  hangersOptions: {
+    EqualDistances: false,
+    DistanceFromFitting: 0.00,
+  },
+  hangersOptionsLoaded: false,
+};
 
-export const initialState: State = hangersAdapter.getInitialState({
-  // set initial required properties
-  loaded: false
-});
+export class HangersOptions {
+  EqualDistances: boolean;
+  DistanceFromFitting: number;
+}
 
-const hangersReducer = createReducer(
-  initialState,
-  on(HangersActions.loadHangers, state => ({ ...state, loaded: false, error: null })),
-  on(HangersActions.loadHangersSuccess, (state, { hangers }) =>
-    hangersAdapter.addAll(hangers, { ...state, loaded: true })
-  ),
-  on(HangersActions.loadHangersFailure, (state, { error }) => ({ ...state, error }))
+const reducerHangers = createReducer(
+  initialHangersState,
+  // on(HangersStartActions.actionOne, state => ({ ...state, loaded: false, error: null })),
+  // on(HangersStartActions.actionOneSuccess, state => ({ ...state, loaded: true })),
+  // on(HangersStartActions.actionOneFailure, (state, { error }) => ({ ...state, error }))
 );
 
-export function reducer(state: State | undefined, action: Action) {
-  return hangersReducer(state, action);
+export function hangersReducer(state: HangersState | undefined, action: Action) : HangersState {
+  return reducerHangers(state, action);
 }
+

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromHangers from './+state/hangers.reducer';
-import { HangersEffects } from './+state/hangers.effects';
+import { HangersEffects } from './+state/hangers-initialize.effects';
 
 @NgModule({
   imports: [

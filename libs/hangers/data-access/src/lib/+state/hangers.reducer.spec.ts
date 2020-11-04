@@ -1,5 +1,5 @@
 import { HangersEntity } from './hangers.models';
-import * as HangersActions from './hangers.actions';
+import * as HangersActions from './hangers-start.actions';
 import { State, initialState, reducer } from './hangers.reducer';
 
 describe('Hangers Reducer', () => {
