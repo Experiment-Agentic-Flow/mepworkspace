@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angul
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
+import {ItemManagerFacade, Origin, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
@@ -73,6 +73,7 @@ describe('ItemManagerListComponent', () => {
   const regionServiceStub = <any> {
     region$: of('UK')
   }
+
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
     currentFolderInfo$: of(),
@@ -84,6 +85,7 @@ describe('ItemManagerListComponent', () => {
     setSelectedArea() { },
     setSelectedItem() { },
     loadItemList() {},
+    loadItemListParts() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
   };
@@ -137,6 +139,7 @@ describe('ItemManagerListComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
   describe('Constructor', () => {
     it('should set partListData$ to the list of items in the store', () => {
       const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -417,9 +420,9 @@ describe('ItemManagerListComponent', () => {
           return 'LIS_123456';
         }
         return '';
-      }
+      };
 
-      itemManagerFacadeStub.loadItemList = jasmine.createSpy('loadItemList');
+      itemManagerFacadeStub.loadItemList = jasmine.createSpy('loadItemList',);
 
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
@@ -427,7 +430,7 @@ describe('ItemManagerListComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456');
+      expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456', Origin.ItemManager, 'UK');
     });
   });
 
@@ -576,7 +579,7 @@ describe('ItemManagerListComponent', () => {
 
       expect(setSpy).toHaveBeenCalledWith(undefined);
     }));
-  })
+  });
 
   describe('populateNavItems', () => {
 
@@ -661,7 +664,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-
   describe('getSizes', () => {
     it('should return the sizes array on the model if the model isnt null', () => {
 
@@ -707,7 +709,6 @@ describe('ItemManagerListComponent', () => {
       expect(returnedString).toEqual('en.itemManager.createCustomItem.count-based');
     });
   });
-
 
   describe('setSizecellValue', () => {
     it('should return the first item in sizes array if the array has items', () => {
