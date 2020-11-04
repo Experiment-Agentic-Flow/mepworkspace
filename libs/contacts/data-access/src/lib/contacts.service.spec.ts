@@ -26,7 +26,7 @@ describe('ContactsService', () => {
   });
 
   it('should be created', () => {
-    const contactsService: ContactsService = TestBed.get(ContactsService);
+    const contactsService: ContactsService = TestBed.inject(ContactsService);
     expect(contactsService).toBeTruthy();
   });
 
@@ -37,8 +37,8 @@ describe('ContactsService', () => {
         { id: '5000', firstName: 'Dummy', lastName: 'Dummy', email: 'dummy.dummy@dummy.dummy', company: 'CovrigiSRL' }
       ];
 
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let emits = [];
       contactsService.getContacts().subscribe(data => {
@@ -53,8 +53,8 @@ describe('ContactsService', () => {
     });
 
     it('should be a GET call to contacts uri with "No-Toast-On-Error" in headers', () => {
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       contactsService.getContacts().subscribe();
 
@@ -65,8 +65,8 @@ describe('ContactsService', () => {
     });
 
     it('should receive an error on getting contacts', () => {
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
       contactsService.getContacts().subscribe({
@@ -98,8 +98,8 @@ describe('ContactsService', () => {
         email: 'errataImpex@ei.ro',
         company: null
       };
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let receivedContact;
       contactsService.saveContact(contact).subscribe(data => (receivedContact = data));
@@ -112,8 +112,8 @@ describe('ContactsService', () => {
 
     it('should be a PUT call to contacts save uri with "No-Toast-On-Error" in headers', () => {
       const contact: Contact = { "id": "2000", "firstName": "Errata", "lastName": "Impex", "email": "errataImpex@ei.ro", "company": null };
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       contactsService.saveContact(contact).subscribe();
 
@@ -131,8 +131,8 @@ describe('ContactsService', () => {
         email: 'errataImpex@ei.ro',
         company: null
       };
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
       contactsService.saveContact(contact).subscribe({
@@ -157,8 +157,8 @@ describe('ContactsService', () => {
 
   describe("DeleteContact()", () => {
     it("should return NoContent on received No Content server response", () => {
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let receivedResponse;
       contactsService.deleteContact("id").subscribe(data => (receivedResponse = data));
@@ -177,8 +177,8 @@ describe('ContactsService', () => {
     });
 
     it("should return Not Found error on not received Not Found server response", () => {
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const errors = [];
       contactsService.deleteContact("id").subscribe({
@@ -202,8 +202,8 @@ describe('ContactsService', () => {
     });
 
     it('should be a DELETE call to contacts delete uri with "No-Toast-On-Error" in headers', () => {
-      const contactsService: ContactsService = TestBed.get(ContactsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const contactsService: ContactsService = TestBed.inject(ContactsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       contactsService.deleteContact('id').subscribe();
       const deleteUri = uri + "/id";
