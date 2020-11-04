@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable, of } from 'rxjs';
-import { take, map, switchMap } from 'rxjs/operators';
+import { switchMap } from 'rxjs/operators';
 
 @Injectable()
 export class EstimatesGuard implements CanActivate {
@@ -13,10 +13,10 @@ export class EstimatesGuard implements CanActivate {
     return of(tree);
   }
 
-  canActivate(): Observable<boolean | UrlTree> {
+  canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
     return this.estimatesFacade.selectedEstimates$.pipe(
       switchMap(data => {
-        return data === undefined ? this.buildTree('estimates') : of(true);
+        return data === undefined ? this.buildTree(next.data.redirectTo) : of(true);
       })
     );
   }
