@@ -5,38 +5,38 @@ import { HANGERS_FEATURE_KEY, HangersState } from './hangers.reducer';
 export const getHangersState = createFeatureSelector<HangersState>(HANGERS_FEATURE_KEY);
 
 // Create selectors
-const getAccessToken = createSelector(
+export const getAccessToken = createSelector(
   getHangersState,
   (state: HangersState) => state.accessToken);
 
-const getSessionId = createSelector(
+export const getSessionId = createSelector(
   getHangersState,
   (state: HangersState) => state.sessionId);
 
-const getCalculationKey = createSelector(
+export const getCalculationKey = createSelector(
   getHangersState,
   (state: HangersState) => state.calculationKey);
 
-const getPrepareStatus = createSelector(
+export const getPrepareStatus = createSelector(
   getHangersState,
   (state: HangersState) => state.prepareStatus);
 
-const getProgressStatus = createSelector(
+export const getProgressStatus = createSelector(
   getHangersState,
   (state: HangersState) => state.progressStatus);
 
-const getIssues = createSelector(
+export const getIssues = createSelector(
   getHangersState,
   (state: HangersState) => state.issues);
 
-const getPlatformURL = createSelector(
+export const getPlatformURL = createSelector(
   getHangersState,
   (state: HangersState) => state.platformURL);
 
-const getHangersOptions = createSelector(
+export const getHangersOptions = createSelector(
   getHangersState,
   (state: HangersState) => state.hangersOptions);
 
-const getHangersOptionsLoaded = createSelector(
+export const getHangersOptionsLoaded = createSelector(
   getHangersState,
   (state: HangersState) => state.hangersOptionsLoaded);

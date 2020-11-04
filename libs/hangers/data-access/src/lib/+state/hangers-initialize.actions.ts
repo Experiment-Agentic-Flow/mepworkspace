@@ -15,5 +15,3 @@ export const InitDistributionSuccess = createAction('[HangersInitialize] InitDis
 );
 
 export const InitDistributionNoAction = createAction('[HangersInitialize] InitDistributionNoAction');
-
-// used in sw-prepare-configurator.ts onInit() -> used in sw-prepare.resolver.ts -> used in app-routing.module.ts from app at 'prepare' route

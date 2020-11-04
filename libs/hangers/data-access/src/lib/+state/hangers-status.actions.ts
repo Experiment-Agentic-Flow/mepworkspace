@@ -1,7 +1,3 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
-
 import { createAction } from '@ngrx/store';
 
 export const PollDistributionStart = createAction(
