@@ -8,8 +8,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { NxModule, DataPersistence } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
 
-import { HangersEffects } from './hangers.effects';
-import * as HangersActions from './hangers.actions';
+import { HangersEffects } from './hangers-initialize.effects';
+import * as HangersActions from './hangers-start.actions';
 
 describe('HangersEffects', () => {
   let actions: Observable<any>;

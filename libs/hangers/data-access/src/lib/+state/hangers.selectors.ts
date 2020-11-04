@@ -1,38 +1,42 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { HANGERS_FEATURE_KEY, State, HangersPartialState, hangersAdapter } from './hangers.reducer';
+import { HANGERS_FEATURE_KEY, HangersState } from './hangers.reducer';
 
 // Lookup the 'Hangers' feature state managed by NgRx
-export const getHangersState = createFeatureSelector<HangersPartialState, State>(HANGERS_FEATURE_KEY);
+export const getHangersState = createFeatureSelector<HangersState>(HANGERS_FEATURE_KEY);
 
-const { selectAll, selectEntities } = hangersAdapter.getSelectors();
-
-export const getHangersLoaded = createSelector(
+// Create selectors
+const getAccessToken = createSelector(
   getHangersState,
-  (state: State) => state.loaded
-);
+  (state: HangersState) => state.accessToken);
 
-export const getHangersError = createSelector(
+const getSessionId = createSelector(
   getHangersState,
-  (state: State) => state.error
-);
+  (state: HangersState) => state.sessionId);
 
-export const getAllHangers = createSelector(
+const getCalculationKey = createSelector(
   getHangersState,
-  (state: State) => selectAll(state)
-);
+  (state: HangersState) => state.calculationKey);
 
-export const getHangersEntities = createSelector(
+const getPrepareStatus = createSelector(
   getHangersState,
-  (state: State) => selectEntities(state)
-);
+  (state: HangersState) => state.prepareStatus);
 
-export const getSelectedId = createSelector(
+const getProgressStatus = createSelector(
   getHangersState,
-  (state: State) => state.selectedId
-);
+  (state: HangersState) => state.progressStatus);
 
-export const getSelected = createSelector(
-  getHangersEntities,
-  getSelectedId,
-  (entities, selectedId) => selectedId && entities[selectedId]
-);
+const getIssues = createSelector(
+  getHangersState,
+  (state: HangersState) => state.issues);
+
+const getPlatformURL = createSelector(
+  getHangersState,
+  (state: HangersState) => state.platformURL);
+
+const getHangersOptions = createSelector(
+  getHangersState,
+  (state: HangersState) => state.hangersOptions);
+
+const getHangersOptionsLoaded = createSelector(
+  getHangersState,
+  (state: HangersState) => state.hangersOptionsLoaded);
