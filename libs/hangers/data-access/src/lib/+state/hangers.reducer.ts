@@ -1,9 +1,5 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import { Issue } from '../models/issue';
-import * as HangersInitializeActions from './hangers-initialize.actions';
-import * as HangersPrepareActions from './hangers-prepare.actions';
-import * as HangersStartActions from './hangers-start.actions';
-import * as HangersStatusActions from './hangers-status.actions';
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
