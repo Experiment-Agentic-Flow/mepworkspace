@@ -8,6 +8,7 @@ import {
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
+  Origin,
   PartViewModel,
   QuantityIs,
   QuantityType
@@ -106,7 +107,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   updateRowSelection(e) {
     if ( e.rowIndex === undefined)
       return;
-      
+
     if ( e.columnIndex === 0) {
       const grid = this.itemListGrid.instance;
       if ( grid.isRowSelected(e.data)) {
