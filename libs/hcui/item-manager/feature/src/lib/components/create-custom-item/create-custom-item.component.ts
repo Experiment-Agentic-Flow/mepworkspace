@@ -46,6 +46,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   isFormSubmitted = false;
 
   materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
 
   onFormSubmit() {
     this.isFormSubmitted = true;
@@ -103,9 +105,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       sizeTwo: '',
       sizeThree: '',
       sizes: [],
-      material: '',
-      itemType: '',
-      manufacturer: '',
+      material: null,
+      itemType: null,
+      manufacturer: null,
       quantityIs: QuantityIs.CountBased
     };
   }
@@ -191,9 +193,14 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
     applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
 
-    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));      
+    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));  
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$.pipe(takeWhile(_ => this.alive));      
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$.pipe(takeWhile(_ => this.alive));          
 
     this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){

@@ -188,7 +188,33 @@ export const loadMaterialsListFailed = createAction(
     (payload: any) => ({payload})
 );
 
+export const loadItemTypesList = createAction (
+  '[Item Manager] Load Item Types'
+);
 
+export const loadItemTypesListSuccess = createAction (
+  '[Item Manager] Load Item Types Success',
+  (payload: any) => ({payload})
+);
+
+export const loadItemTypesListFailed = createAction(
+    '[Item Manager] Load Item Types Failed',
+    (payload: any) => ({payload})
+);
+
+export const loadManufacturersList = createAction (
+  '[Item Manager] Load Manufacturers'
+);
+
+export const loadManufacturersListSuccess = createAction (
+  '[Item Manager] Load Manufacturers Success',
+  (payload: any) => ({payload})
+);
+
+export const loadManufacturersListFailed = createAction(
+    '[Item Manager] Load Manufacturers Failed',
+    (payload: any) => ({payload})
+);
 
 const allItemManagerActions = union({
   loadFolder,
@@ -225,8 +251,13 @@ const allItemManagerActions = union({
   setClearForm,
   loadMaterialsList,
   loadMaterialsListSuccess,
-  loadMaterialsListFailed
-
+  loadMaterialsListFailed,
+  loadItemTypesList,
+  loadItemTypesListSuccess,
+  loadItemTypesListFailed,
+  loadManufacturersList,
+  loadManufacturersListSuccess,
+  loadManufacturersListFailed
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

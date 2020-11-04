@@ -166,4 +166,36 @@ export class ItemManagerEffects {
         );
       })
     ));
+
+    loadItemTypesList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadItemTypesList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadItemTypesList().pipe(
+          map(itemTypesList => {
+            return ItemManagerActions.loadItemTypesListSuccess(itemTypesList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadItemTypesListFailed(this.translocoService.translateObject('itemManager.loadAllItemTypesListError'))
+            );
+          })
+        );
+      })
+    ));
+
+    loadManufacturersList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadManufacturersList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadManufacturersList().pipe(
+          map(manufacturersList => {
+            return ItemManagerActions.loadManufacturersListSuccess(manufacturersList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadManufacturersListFailed(this.translocoService.translateObject('itemManager.loadAllManufacturersListError'))
+            );
+          })
+        );
+      })
+    ));
 }
