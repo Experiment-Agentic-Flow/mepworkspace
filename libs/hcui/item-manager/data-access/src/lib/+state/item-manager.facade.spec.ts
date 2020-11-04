@@ -10,7 +10,7 @@ import { ReplaySubject } from 'rxjs';
 
 
 let actions$: ReplaySubject<any>;
-describe('ItemManagerFacade', () => {  
+describe('ItemManagerFacade', () => {
   const mockFolder: ItemManagerObject = {
     id: null,
     name: null,
@@ -39,7 +39,7 @@ describe('ItemManagerFacade', () => {
         provideMockActions(() => actions$),
       ]
     });
-  }); 
+  });
 
   describe('loadFolder', () => {
     it('should dispatch an action to load a folder', () => {
@@ -113,7 +113,17 @@ describe('ItemManagerFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.loadItemList("test-list-id");
+      subject.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US);
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.loadItemList("test-list-id", Origin.ItemManager, Discriminator.US));
+    });
+  });
+
+  describe('loadItemList', () => {
+    it('should dispatch an action to load an itemList', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadItemListParts("test-list-id");
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.getItemListParts("test-list-id"));
     });
   });
@@ -180,7 +190,7 @@ describe('ItemManagerFacade', () => {
       subject.setClearForm(true);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setClearForm(true));
     });
-     
+
   });
 
 });
