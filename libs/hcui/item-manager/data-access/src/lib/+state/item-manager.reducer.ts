@@ -120,7 +120,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
           name: action.payload.name,
           childFolders: [...action.payload.childFolders],
           parentFolders: [...action.payload.parentFolders],
-          partList: [...action.payload.partList],
           isItemList: action.payload.isItemList
       };
       break;

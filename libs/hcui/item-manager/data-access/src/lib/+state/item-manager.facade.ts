@@ -48,7 +48,11 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.deleteFolder());
   }
 
-  loadItemList(listId: string) {
+  loadItemList(listId, origin, region) {
+    this.store.dispatch(ItemManagerActions.loadItemList(listId, origin, region));
+  }
+
+  loadItemListParts(listId: string) {
     this.store.dispatch(ItemManagerActions.getItemListParts(listId));
   }
 

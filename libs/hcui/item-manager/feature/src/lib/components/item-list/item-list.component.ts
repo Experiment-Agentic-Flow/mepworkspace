@@ -86,7 +86,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   ngAfterViewInit(): void {
-    this.itemManagerFacade.loadItemList(this.activeArea.id);
+    this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
+    this.itemManagerFacade.loadItemListParts(this.activeArea.id);
   }
 
   getSizes(options) {
