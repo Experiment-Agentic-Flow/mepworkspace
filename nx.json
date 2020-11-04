@@ -287,18 +287,9 @@
     "hangers-e2e": {
       "tags": [],
       "implicitDependencies": ["hangers"]
-    },
-    "hangers-state-data-access": {
-      "tags": ["scope:<scope-name>", "type:data-access"]
-    },
+    },   
     "hangers-data-access": {
       "tags": ["scope:<scope-name>", "type:data-access"]
-    },
-    "hangers-lib": {
-      "tags": []
-    },
-    "hangers-data-acces": {
-      "tags": []
     }
   }
 }
