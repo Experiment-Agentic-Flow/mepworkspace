@@ -223,7 +223,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...state,
         partList: [...excluded],
         selectedItemId: null
-      }
+      };
+      break;
     }
   }
   return state;
