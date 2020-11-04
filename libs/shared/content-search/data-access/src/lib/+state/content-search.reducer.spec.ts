@@ -282,11 +282,13 @@ describe('Content Search Reducer', () => {
 
   describe('updatedSelectedFilters', () => {
     it('should update the selected filter keys', () => {
-      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [] };
+      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [], searchResults: [{id: 1}], totalResultsCount: 2 };
       const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.selectedFilterKeys).toEqual(<any>['filter-a', 'filter-b']);
+      expect(newState.searchResults).toEqual([]);
+      expect(newState.totalResultsCount).toEqual(0);
     });
   });
 
