@@ -185,16 +185,51 @@ describe('Item Manager Reducer', () => {
       expect(newState.childFolders[0].name === "def");
     });
   });
+
   describe('Item List', () => {
+    let testItemList;
+
+    beforeEach(() => {
+      testItemList = {
+        id: 'abc123',
+        name: 'name',
+        parentId: null,
+        sortOrder: 1,
+        isItemList: true,
+        partList: [
+          {
+            id: 'id',
+            parentId: "parentId",
+            labor: 0,
+            price: 0,
+            pricePer: "0",
+            quantityIs: QuantityIs.CountBased,
+            sizes: [],
+            description: 'name',
+            material: 'material',
+            itemType: 'itemType',
+            manufacturer: 'manufacturer',
+          }
+        ],
+        parentFolders: [],
+        childFolders: [],
+        version: null,
+        origin: null,
+        discriminator: null
+
+      };
+    });
+
     it('should load item list', () => {
       let initialState: ItemManagerState = <any>{
         partList: []
       };
 
-      const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
       const newState = itemManagerReducer(initialState, initialAction);
 
-      expect(newState.partList.length).toBe(1);
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
     });
 
     it('should load item list with child folders', () => {
@@ -202,27 +237,12 @@ describe('Item Manager Reducer', () => {
         partList: []
       };
 
-      let newTestFolder = testFolderWithParts;
-      newTestFolder.childFolders = [
-        <ItemManagerObject>{
-          id: 'childFolder',
-          name: 'childName',
-          parentId: null,
-          sortOrder: 0,
-          isItemList: false,
-          partList: [],
-          parentFolders: [],
-          childFolders: [],
-          version: null,
-          origin: null,
-          discriminator: null
-        }
-      ]
 
-      const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
       const newState = itemManagerReducer(initialState, initialAction);
 
-      expect(newState.partList.length).toBe(1);
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
     })
   });
 
