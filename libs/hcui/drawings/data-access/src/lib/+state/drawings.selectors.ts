@@ -98,6 +98,16 @@ const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id)
   return result ? Object.assign({}, result) : undefined;
 });
 
+
+//Conversion Serverless PoC
+const getConversionId = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.conversionId;
+});
+const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.conversionResults;
+});
+
+
 export const drawingsQuery = {
   getDrawingsLoaded,
   getScalesLoaded,
@@ -117,5 +127,10 @@ export const drawingsQuery = {
   getSelectedUoMId,
   getSelectedUoM,
   getIsDigitalDrawing,
-  getLoadedUoMs
+  getLoadedUoMs,
+
+  //Conversion Serverless PoC
+  getConversionId,
+  getConversionResults
+
 };

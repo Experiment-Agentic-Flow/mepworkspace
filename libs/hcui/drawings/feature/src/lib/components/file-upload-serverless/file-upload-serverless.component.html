@@ -31,8 +31,10 @@ SERVERLESS YAY
 <br>
 <br>
 
-<input type="text" id="conversionId" [(ngModel)]="conversionId" /><button class="btn btn-primary" (click)="queryUpload(conversionId)">Query By Conversion Id</button>
+<input type="text" id="conversionId" [(ngModel)]="conversionId" /><button class="btn btn-primary" (click)="queryUploadedDrawing(conversionId)">Query By Conversion Id</button>
 
+
+{{conversionResults}}
 
 <!-- <dx-file-uploader
   labelText="{{ 'drawings.dragAndDrop' | transloco }}"

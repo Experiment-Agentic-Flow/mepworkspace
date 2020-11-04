@@ -21,6 +21,8 @@
           <mep-file-upload-serverless
             [uploadUrl]="uploadUrl"
             [estimateId]="selectedEstimateId$ | async"
+            [conversionId]="conversionId$ | async"
+            [conversionResults]="conversionResults$ | async"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
             (uploadAborted)="fileUploadAborted()"
@@ -28,6 +30,7 @@
             (uploadError)="fileUploadError($event)"
             (uploadInvalidType)="fileUploadInvalidType($event)"
             (requestUpload)="requestUpload($event)"
+            (queryUpload)="queryUpload($event)"
           >
           </mep-file-upload-serverless>
         </div>

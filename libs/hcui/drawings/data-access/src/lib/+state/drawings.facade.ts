@@ -68,6 +68,11 @@ export class DrawingsFacade {
     })
   );
 
+  //Conversion Serverless PoC
+  conversionId$ = this.store.select(drawingsQuery.getConversionId);
+  conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
+
+
   loadAll(estimateId) {
     this.store.dispatch(new LoadDrawings(estimateId));
   }

@@ -16,6 +16,8 @@ export class FileUploadServerlessComponent {
   @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
 
   @Input() estimateId;
+  @Input() conversionId;
+  @Input() conversionResults;
   @Output() requestUpload = new EventEmitter();
   @Output() queryUpload = new EventEmitter();
 
@@ -25,14 +27,14 @@ export class FileUploadServerlessComponent {
   selectedCloud = 'AWS';
   selectedConvertType = 'PNG';
   fileToUpload= null;
-  conversionId = "";
-  awsUrl='https://aoxcdccc97.execute-api.us-west-2.amazonaws.com/Prod/';
-  azureUrl='TBD';
+
+  awsUrl='https://dev-conversionserverless.trimbleplatform.ninja/';
+  azureUrl='https://mepapimanagement.azure-api.net/ConversionServerless/';
 
   requestNewUpload() {
     
     var newUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl : this.azureUrl,
+      url: this.selectedCloud ==='AWS' ? this.awsUrl+ 'upload/' : this.azureUrl + 'UploadRequest',
       file: this.fileToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
@@ -42,11 +44,11 @@ export class FileUploadServerlessComponent {
 
   queryUploadedDrawing(conversionId: string){
     var queryUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl : this.azureUrl,
+      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'conversionrecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
-    this.requestUpload.emit(queryUploadRequest);
+    this.queryUpload.emit(queryUploadRequest);
   }
   
   handleFileInput(files: FileList) {
