@@ -221,7 +221,8 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         partList: [...action.payload]
-      }
+      };
+      break;
     }
   }
   return state;
