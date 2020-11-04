@@ -71,4 +71,12 @@ export class ItemManagerService {
   loadMaterialsList(): Observable<string[]> {
     return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/materials`);
   }
+
+  loadItemTypesList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/itemtypes`);
+  }
+
+  loadManufacturersList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/manufacturers`);
+  }
 }
