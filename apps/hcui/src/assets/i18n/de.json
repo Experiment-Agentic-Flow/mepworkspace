@@ -850,7 +850,7 @@
     "description": "Bezeichnung",
     "size": "Abmessung",
     "finish": "Ausführung",
-    "price": "Preis",
+    "price": "Preis (£)",
     "pricePer": "Preis / Arbeitseinheit"
   },
   "luckinsIghProvider": {

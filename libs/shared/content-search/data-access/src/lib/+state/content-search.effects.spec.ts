@@ -742,4 +742,72 @@ describe('Content Search Effects', () => {
       });
     });
   });
+
+  describe('loadFilterSubCategoriesSuccess$', () => {
+    it('should auto-select single child filter', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of(<any>[
+        {
+          id: 'filter-with-single-child',
+          hasChildren: true,
+          children: [{ id: 'child-1' }]
+        }
+      ]);
+
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      let dispatchedAction;
+      subject.loadFilterSubCategoriesSuccess$.subscribe(action => (dispatchedAction = action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{}));
+
+      // Assert
+      expect(dispatchedAction).toEqual(ContentSearchActions.updatedSelectedFilters(['filter-with-single-child', 'child-1']));
+    });
+
+    it('should NOT auto-select any child filter that has siblings', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of(<any>[
+        {
+          id: 'filter-with-single-child',
+          hasChildren: true,
+          children: [{ id: 'child-1' }, { id: 'child-2' }]
+        }
+      ]);
+
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      let dispatchedAction;
+      subject.loadFilterSubCategoriesSuccess$.subscribe(action => (dispatchedAction = action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{}));
+
+      // Assert
+      expect(dispatchedAction).toBeUndefined();
+    });
+
+    it('should handle no selected filters', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      providerFacade.selectedContentProvider$ = of(<any>{ searchProvider: {} });
+
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of([]);
+
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      let dispatchedAction;
+      subject.loadFilterSubCategoriesSuccess$.subscribe(action => (dispatchedAction = action), () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.loadFilterSubCategoriesSuccess(<any>{}));
+
+      // Assert
+      expect(dispatchedAction).toBeUndefined();
+    });
+  });
 });
