@@ -29,7 +29,9 @@ import {
   FeatureFlagSuccess,
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
-  CustomerFacade
+  CustomerFacade,
+  NavigateToCustomer,
+  LoginViaTpass
 } from '@hcworkspace/persist';
 import {
   EstimateSelected,
@@ -42,7 +44,7 @@ import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import {
   ClearCompanySettings,
   LoadCompanySettings,
@@ -54,7 +56,8 @@ import {
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
-import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -66,13 +69,14 @@ describe('Orchestration effects', () => {
     const credentialsService = {
       get logoutUrl() {
         return '';
-      }
+      },
+      loginAuthViaTpass(){}
     };
     const customerFacadeStub = <any>{
       get sku$() {
         return EMPTY;
       }
-    }
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -274,7 +278,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: featureFlagError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -286,7 +292,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: applicationSettingsError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -501,7 +509,11 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload), c: new UpdateCompanySettingsLoading(true) })
+      hot('(abc)', {
+        a: new SendGainsightInfo(),
+        b: new LoadFeatureFlagsByGroup(payload),
+        c: new UpdateCompanySettingsLoading(true)
+      })
     );
   });
 
@@ -516,12 +528,12 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action',() =>{
+  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
-    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
+    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on InitialFeatureFlagSuccess action when TruEst_Terms flag is true', () => {
@@ -568,5 +580,30 @@ describe('Orchestration effects', () => {
 
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
+  });
+
+  it('should redirect to customers page on request trial success', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new NavigateToCustomer() });
+
+    expect(subject.navigateToCustomer$).toBeObservable(actions$);
+    expect(routerSpy).toHaveBeenCalledWith(['customers']);
+  });
+
+  it('should set the token when the LoginViaTpass action is dispatched', () => {
+    actions$ = of(new LoginViaTpass('code', 'productId'));
+    const credServiceStub = TestBed.inject(MepCredentialService);
+    const loginAuthViaTpass = spyOn(credServiceStub, 'loginAuthViaTpass').and.callFake(() => of(<SessionToken>{}));
+    const emissions = [];
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    subject.loginViaTpass$.subscribe(x => {
+      emissions.push(x);
+    });
+
+    expect(loginAuthViaTpass).toHaveBeenCalled();
   });
 });
