@@ -56,6 +56,11 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
     this.customItemForm.value.selectedSize = sizeOne;
 
+    //trim white space from the back and front of strings that make up list items
+    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
+    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
+    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
+
     this.itemManagerFacade.clearForm$.pipe(takeWhile(() => this.alive))
       .subscribe((clearForm) => {
         if (clearForm){
