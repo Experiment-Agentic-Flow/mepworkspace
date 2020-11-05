@@ -18,6 +18,7 @@ import {
   deleteFolderSuccess,
   createCustomItemSuccess,
   setClearForm,
+  getItemListPartsSuccess,
   deleteCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
@@ -120,7 +121,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
           name: action.payload.name,
           childFolders: [...action.payload.childFolders],
           parentFolders: [...action.payload.parentFolders],
-          partList: [...action.payload.partList],
           isItemList: action.payload.isItemList
       };
       break;
@@ -213,6 +213,14 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         clearForm: action.payload
+      };
+      break;
+    }
+
+    case getItemListPartsSuccess.type: {
+      state = {
+        ...state,
+        partList: [...action.payload]
       };
       break;
     }

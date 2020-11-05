@@ -1,4 +1,4 @@
-import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -189,6 +189,21 @@ export const deleteCustomItemError = createAction(
     (payload: any) => ({payload})
 );
 
+export const getItemListParts = createAction(
+    '[Item Manager] Get Item List Parts',
+    (payload: string) => ({payload})
+);
+
+export const getItemListPartsSuccess = createAction(
+    '[Item Manager] Get Item List Parts Success',
+    (payload: PartViewModel[]) => ({payload})
+);
+
+export const getItemListPartsError = createAction(
+    '[Item Manager] Get Item List Parts Error',
+    (payload: string) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -222,6 +237,9 @@ const allItemManagerActions = union({
   createCustomItemSuccess,
   createCustomItemError,
   setClearForm,
+  getItemListParts,
+  getItemListPartsSuccess,
+  getItemListPartsError,
   deleteCustomItem,
   deleteCustomItemSuccess,
   deleteCustomItemError
