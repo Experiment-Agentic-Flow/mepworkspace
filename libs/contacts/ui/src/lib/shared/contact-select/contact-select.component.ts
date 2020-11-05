@@ -1,8 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
-import { map, pairwise, takeWhile } from 'rxjs/operators';
-import * as _ from 'lodash';
+import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
+import { differenceBy } from 'lodash';
 
 @Component({
   selector: 'mep-contact-select',
@@ -10,42 +10,30 @@ import * as _ from 'lodash';
   styleUrls: ['./contact-select.component.scss']
 })
 export class ContactSelectComponent implements OnInit,OnDestroy {
-  private _selectedContacts: Contact[];
-
   alive = true;
-  sortedContacts: Contact[];
+  sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
-  @Input() set selectedContacts(value: Contact[]){
-    this._selectedContacts = value;
-    this.selectedContactsChange.emit(value);
-  }
-  get selectedContacts(){
-    return this._selectedContacts
-  };
+  @Input() selectedContacts: Contact[];
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
 
   constructor() {}
 
   ngOnInit() {
-    this.contacts$.pipe(
-      pairwise(),
+    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.sortedContacts$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(), // Retrieves consecutive emitted lists in order to detect the new contact created on the fly
       map(pair => {
-          const sortedContacts = [...pair[1]].sort((a,b) => this.compareContacts(a,b));
-          const difference =  _.differenceBy(pair[1],pair[0],'id');
-          const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
-          return {
-            sortedContacts: sortedContacts,
-            createdContact: createdContactOnTheFly
-          }
+        const difference = differenceBy(pair[1],pair[0],'id');
+        const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
+        return createdContactOnTheFly;
       }),
-      takeWhile(() => this.alive)
-    ).subscribe(data => {
-      this.sortedContacts = data.sortedContacts;
-      if(data.createdContact){
-        this.selectedContacts = [...this.selectedContacts,data.createdContact]
-      }
-    });
+      filter(createdContactOnTheFly => createdContactOnTheFly)
+      ).subscribe(createdContactOnTheFly => {
+        this.selectedContacts = [...this.selectedContacts,createdContactOnTheFly];
+        this.selectedContactsChange.emit(this.selectedContacts);
+      });
   }
 
   ngOnDestroy(): void {

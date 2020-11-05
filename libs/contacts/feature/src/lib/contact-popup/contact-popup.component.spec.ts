@@ -120,10 +120,11 @@ describe('ContactPopupComponent', () => {
   });
 
   using.cases([false],[true]).
-  it('should set safeForDeactivate flag',(value) =>{
-    component.onContactDetailsChanged(value);
+  it('should set safeForDeactivate flag',(contactDetailsChanged) => {
+    const safeForDeactivate = !contactDetailsChanged;
+    component.onContactDetailsChanged(contactDetailsChanged);
     fixture.detectChanges();
 
-    expect(component.safeForDeactivate).toEqual(value);
+    expect(component.safeForDeactivate).toEqual(safeForDeactivate);
   })
 });

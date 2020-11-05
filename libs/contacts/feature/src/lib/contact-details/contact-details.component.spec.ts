@@ -769,7 +769,7 @@ describe('ContactDetailsComponent', () => {
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
       
-      expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(false);
+      expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(true);
     });
 
     it('should emit an event which indicates contact created on the fly',() => {
@@ -785,6 +785,7 @@ describe('ContactDetailsComponent', () => {
       component = fixture.componentInstance;
       component.onTheFlyContactCreate = true;
       spyOn(component.onTheFlyContactCreated,'emit');
+      spyOn(component.onContactDetailsChanged,'emit');
       fixture.detectChanges();
       const contact: Contact = {
         id: '',
@@ -800,6 +801,7 @@ describe('ContactDetailsComponent', () => {
 
       fixture.whenStable().then(() => {
         expect(component.onTheFlyContactCreated.emit).toHaveBeenCalled();
+        expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(false);
       });
     });
   });

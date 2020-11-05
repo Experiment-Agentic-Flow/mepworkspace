@@ -207,7 +207,7 @@ describe('Contacts effects', () => {
   });
 
   describe('operationSuccess$', () => {
-    it('should redirect to contacts overview after SaveContactSuccess dispatched', () => {
+    it('should redirect to contacts overview after SaveContactSuccess dispatched when not using contacts on a popup', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       spyOnProperty(router, 'url', 'get').and.returnValue('/contacts/details');
@@ -249,7 +249,7 @@ describe('Contacts effects', () => {
       expect(router.navigate).not.toHaveBeenCalled();
     });
 
-    it('should redirect to contacts overview after DeleteContactSuccess dispatched', () => {
+    it('should redirect to contacts overview after DeleteContactSuccess dispatched when not using contacts on a popup', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       spyOnProperty(router, 'url', 'get').and.returnValue('/contacts/details');
