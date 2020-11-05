@@ -4,14 +4,14 @@ import { NgModule } from '@angular/core';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
 
-import { HangersDataAccesModule, hangersReducer } from '@hcworkspace/hangers/data-access'
+import { HangersDataAccessModule, hangersReducer } from '@hcworkspace/hangers/data-access'
 import { StoreModule } from '@ngrx/store';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [BrowserModule,
      RouterModule.forRoot([], { initialNavigation: 'enabled' }),
-     HangersDataAccesModule,
+     HangersDataAccessModule,
     ],
   providers: [],
   bootstrap: [AppComponent]

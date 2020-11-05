@@ -31,10 +31,10 @@ import { HangersProgressResolver } from './progress/hangers-progress.resolver';
   exports: [HangersShellComponent],
   providers: [HangersPrepareConfig, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver]
 })
-export class HangersDataAccesModule {
-  static forRoot(): ModuleWithProviders<HangersDataAccesModule> {
+export class HangersDataAccessModule {
+  static forRoot(): ModuleWithProviders<HangersDataAccessModule> {
     return {
-      ngModule: HangersDataAccesModule,
+      ngModule: HangersDataAccessModule,
       providers: [HangersConfigService] //todo?
     };
   }
