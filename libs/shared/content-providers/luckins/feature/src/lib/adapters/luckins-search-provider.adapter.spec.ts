@@ -133,12 +133,13 @@ describe('LuckinsSearchProvider', () => {
         luckinsSearchService.lookupItems = () => EMPTY;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
-          .and.returnValue(EMPTY);
+          .and.returnValue(of([]));
 
         const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
+            pageNumber: 1,
             filters: <any>[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } }
@@ -150,6 +151,8 @@ describe('LuckinsSearchProvider', () => {
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
+            pageNumber: 1,
+            searchTerm: '',
             filters: <any>[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: 'filter-1-value' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } },
@@ -172,12 +175,13 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
-          .and.returnValue(EMPTY);
+          .and.returnValue(of([]));
 
         const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
+            pageNumber: 1,
             filters: <any>[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: 'filter-2', filterValue: { tSIUniqueIdentifier: 'filter-2-value' } },
@@ -202,7 +206,7 @@ describe('LuckinsSearchProvider', () => {
         luckinsSearchService.searchByCategoryFilters = jasmine
           .createSpy('searchByCategoryFilters')
           .and.returnValue(
-            of(<any>[
+            of([
               { tsiItemCode: 'tsi-code-1', description: 'item-1' },
               { tsiItemCode: 'tsi-code-2', description: 'item-2' }
             ])
@@ -213,6 +217,7 @@ describe('LuckinsSearchProvider', () => {
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
+            pageNumber: 1,
             filters: <any>[
               { filterKey: 'filter-1', filterValue: { tSIUniqueIdentifier: '' } },
               { filterKey: CategoryFilterKeys.minorRange, filterValue: { tSIUniqueIdentifier: 'filter-2-value' } }

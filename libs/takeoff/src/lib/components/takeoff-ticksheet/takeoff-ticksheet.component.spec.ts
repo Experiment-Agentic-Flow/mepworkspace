@@ -492,10 +492,10 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('isStartTakeoffAllowed$', () => {
     it('should emit false when in fullscreen takeoff without a scale set', () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
       drawingsFacade.isDigitalDrawing$ = of(true);
@@ -511,10 +511,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should emit true when in graphical takeoff and the selected drawing is physical one and a scale has been selected', () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = <any>of({});
       drawingsFacade.isDigitalDrawing$ = of(true);
@@ -529,10 +529,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should emit false when in graphical takeoff and the selected drawing is physical one and a scale has NOT been selected', () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = <any>of({ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = <any>of(undefined);
       drawingsFacade.isDigitalDrawing$ = of(true);
@@ -572,7 +572,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should NOT display takeoff instructions when takeoff already exists.', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -590,10 +590,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should NOT display takeoff instructions when a drawing scale has not been set.', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.activeDrawingScale$ = of(null);
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.tickSheetDataGrid = <any>{
@@ -615,7 +615,7 @@ describe('TakeoffTicksheetComponent', () => {
       fittingEntryId: 'abc'
     };
 
-    const picklistFacade: PicklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistFacade: PicklistsFacade = TestBed.inject(PicklistsFacade);
     picklistFacade.customItem$ = of(part);
 
     const spy = spyOn(picklistFacade, 'selectTakeoffItem');
@@ -647,10 +647,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should NOT display scale instructions for physical drawings that have no scale in fullscreen takeoff', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -670,10 +670,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should NOT display scale instructions for virtual drawings.', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(false);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -697,12 +697,12 @@ describe('TakeoffTicksheetComponent', () => {
         dummy(p1) {}
       }
 
-      const ticksheetStateService: StateService = TestBed.get(StateService);
+      const ticksheetStateService: StateService = TestBed.inject(StateService);
       ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
-      const pick = TestBed.get(PicklistsFacade);
+      const pick = TestBed.inject(PicklistsFacade);
       const spya = spyOn(pick, 'selectItemSize');
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
@@ -723,12 +723,12 @@ describe('TakeoffTicksheetComponent', () => {
         dummy() {}
       }
 
-      const ticksheetStateService: StateService = TestBed.get(StateService);
+      const ticksheetStateService: StateService = TestBed.inject(StateService);
       ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       spyOn(mkc, 'dummy');
-      const pick = TestBed.get(PicklistsFacade);
+      const pick = TestBed.inject(PicklistsFacade);
       const selectItemSpy = spyOn(pick, 'selectItemSize');
 
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -754,12 +754,12 @@ describe('TakeoffTicksheetComponent', () => {
         dummy(p1) {}
       }
 
-      const ticksheetStateService: StateService = TestBed.get(StateService);
+      const ticksheetStateService: StateService = TestBed.inject(StateService);
       ticksheetStateService.isEUContent$ = of(false);
 
       const mkc = new Stub();
       const mypy = spyOn(mkc, 'dummy');
-      const pick = TestBed.get(PicklistsFacade);
+      const pick = TestBed.inject(PicklistsFacade);
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
@@ -774,7 +774,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should create new size', () => {
-      const pick = TestBed.get(PicklistsFacade);
+      const pick = TestBed.inject(PicklistsFacade);
       const spy = spyOn(pick, 'addCustomSize');
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
@@ -834,10 +834,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should NOT display scale instructions when in graphical takeoff and the ticksheet panel is collapsed', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: true });
       drawingsFacade.activeDrawingScale$ = of(undefined);
 
@@ -858,10 +858,10 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('isManageDrawingsAllowed$', () => {
     it('should enable the manage drawings option for the drawing selector when in fullscreen takeoff and no physical drawings exist', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
@@ -882,10 +882,10 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should disable the manage drawings options for the drawing selector when in fullscreen takeoff and physical drawings exist', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: true }]);
       drawingsFacade.selectedDrawing$ = of();
       drawingsFacade.activeDrawingScale$ = of(undefined);
@@ -907,11 +907,11 @@ describe('TakeoffTicksheetComponent', () => {
 
     //drawing select has been moved off this component during graphical takeoff
     // it('should disable the manage drawings options for the drawing selector when in graphical takeoff', async () => {
-    //   const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    //   const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     //   takeoffFacade.isTicksheetCollapsed$ = of(true);
     //   // takeoffFacade.allTakeoff$ = of(<any>[]);
 
-    //   const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    //   const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     //   drawingsFacade.allDrawings$ = of([<any>{ isDigitalDrawing: false }]);
     //   drawingsFacade.selectedDrawing$ = of();
     //   drawingsFacade.activeDrawingScale$ = of(undefined);
@@ -932,7 +932,7 @@ describe('TakeoffTicksheetComponent', () => {
 
   describe('showUploadDrawing$', () => {
     it('should emit true if the no drawing option has NO take off and the ticksheet is used in full screen mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
       testFixture.componentInstance.tickSheetDataGrid = <any>{
@@ -950,7 +950,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should emit true if the no drawing option has take off and the ticksheet is used in OST mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -969,19 +969,19 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should emit false if the no drawing option has take off and the ticksheet is used in full screen mode', async () => {
-      const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
 
       spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('p', { p: [] }));
 
       takeoffFacade.isTicksheetCollapsed$ = of(true);
       // takeoffFacade.allTakeoff$ = of(<any>[{ groupId: 'estimate-id' }]);
 
-      // const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      // const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       // drawingsFacade.selectedDrawing$ = of(<any>{});
       // drawingsFacade.activeDrawingScale$ = of(undefined);
       // drawingsFacade.allDrawings$ = of(<any>[]);
 
-      // const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1003,19 +1003,19 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should re-evaluate when takeoff changes', async () => {
-      const takeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
       takeoffFacade.isTicksheetCollapsed$ = of(true);
 
       spyOnProperty(takeoffFacade, 'auditTrail$').and.returnValue(hot('pk', { p: true, k: true }));
 
       // takeoffFacade.auditTrail$ = new BehaviorSubject(<any>[]);
 
-      // const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      // const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       // drawingsFacade.selectedDrawing$ = of(<any>{ isDigitalDrawing: false });
       // drawingsFacade.activeDrawingScale$ = of(undefined);
       // drawingsFacade.allDrawings$ = of(<any>[]);
 
-      // const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+      // const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       // estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
       const testFixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1041,10 +1041,10 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call selectedItemSizeLoaded when there is a luckinsItemPrice$ returned from Luckins', () => {
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'luckinsItemPrice$').and.returnValue(
       of(<any>{
         price: {
@@ -1056,7 +1056,7 @@ describe('TakeoffTicksheetComponent', () => {
       })
     );
 
-    const picklistFacade: PicklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistFacade: PicklistsFacade = TestBed.inject(PicklistsFacade);
     const spySelectItem = spyOn(picklistFacade, 'selectedItemSizeLoaded');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1070,11 +1070,11 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call picklistFacade.selectItemSize on addNewTakeoffSizeChanged', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.BuildingData });
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1089,15 +1089,15 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK/CH license and catalog is "Custom"', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123' });
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(of(null));
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1112,11 +1112,11 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call fetchPriceForLuckinsItems on addNewTakeoffItemChanged when is UK/CH license', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.autoAssignedSize$ = of('29mm');
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '1235', catalog: Catalog.Luckins });
 
-    const contentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(contentDataFacade, 'luckinsItemPrice$').and.returnValue(
       of(<any>{
         price: {
@@ -1129,7 +1129,7 @@ describe('TakeoffTicksheetComponent', () => {
     );
     const spyOnFetchPrice = spyOn(contentDataFacade, 'fetchPriceForLuckinsItems');
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1144,18 +1144,18 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not call fetchPriceForLuckinsItems when is UK/CH license and is an existing item', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.Luckins });
 
-    const takeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade = TestBed.inject(TakeoffFacade);
     spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(
       of(<any>[{ fittingEntryId: '123', unitPrice: 2, unitLabor: 0 }])
     );
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
-    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.inject(ContentDataFacade);
     const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1170,13 +1170,13 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call fetchPriceForLuckinsItems when is UK/CH license and uniqueLuckinsTakeoffItems$ is null', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123', catalog: Catalog.Luckins });
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
-    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.inject(ContentDataFacade);
     const spyOnFetchPrice = spyOn(contentDataFacadeStub, 'fetchPriceForLuckinsItems');
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1184,7 +1184,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
     fixture.detectChanges();
 
-    const takeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade = TestBed.inject(TakeoffFacade);
     spyOnProperty(takeoffFacade, 'uniqueLuckinsTakeoffItems$').and.returnValue(of([]));
 
     const event = { fittingEntryId: '123', type: <any>{}, name: '', catalog: Catalog.Luckins };
@@ -1194,13 +1194,13 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call picklistFacade.selectItemSize on addNewTakeoffItemChanged when is US license and catalog is "Custom"', () => {
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     const sizeId = '1/2';
     picklistsFacade.autoAssignedSize$ = of(sizeId);
     picklistsFacade.selectedTakeoffItem$ = of(<any>{ fittingEntryId: '123' });
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1216,11 +1216,11 @@ describe('TakeoffTicksheetComponent', () => {
 
   it('should update autoAssigmentSize with value from fitting when is US license, catalog is "Custom" and fitting size array has only 1 item', () => {
     const sizeId = '1/2';
-    const picklistsFacade = TestBed.get(PicklistsFacade);
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
     const spyOnSelectItemSize = spyOn(picklistsFacade, 'selectItemSize');
     picklistsFacade.allPicklistParts$ = of([<any>{ fittingEntryId: '123', materialName: 'Copper', sizes: [sizeId] }]);
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -1388,7 +1388,7 @@ describe('TakeoffTicksheetComponent', () => {
     it('should update the newTakeoff object and reset quantity if addNewTakeoffItemChanged is executed with a valid value', () => {
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
       subject.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-      const picklistsFacade = TestBed.get(PicklistsFacade);
+      const picklistsFacade = TestBed.inject(PicklistsFacade);
       subject.enableOST = true;
       picklistsFacade.autoAssignedSize$ = of('29mm');
       subject.autoAssignedSize = '29mm';
@@ -1419,7 +1419,7 @@ describe('TakeoffTicksheetComponent', () => {
     // });
 
     it('should update the newTakeoff if addNewTakeoffSizeChanged is executed', () => {
-      const picklistsFacade = TestBed.get(PicklistsFacade);
+      const picklistsFacade = TestBed.inject(PicklistsFacade);
       picklistsFacade.selectedTakeoffItem$ = of(<any>{});
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -1482,7 +1482,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     //per HON-3037 size reset on end run was breaking auto size detection for next run
     it('should end takeoff and reset selectd size if endNewTakeoff is executed', () => {
-      const ticksheetStateService: StateService = TestBed.get(StateService);
+      const ticksheetStateService: StateService = TestBed.inject(StateService);
       ticksheetStateService.isEUContent$ = of(false);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -1500,7 +1500,7 @@ describe('TakeoffTicksheetComponent', () => {
     });
 
     it('should end takeoff and call reset selectd size if endNewTakeoff is executed and is UK/CH license', () => {
-      const ticksheetStateService: StateService = TestBed.get(StateService);
+      const ticksheetStateService: StateService = TestBed.inject(StateService);
       ticksheetStateService.isEUContent$ = of(true);
 
       const subject = TestBed.createComponent(TakeoffTicksheetComponent).componentInstance;
@@ -1519,10 +1519,10 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should call contentDataFacade.unloadPricing on ngOnDestroy when there is a UK/CH license', () => {
-    const contentDataFacadeStub = TestBed.get(ContentDataFacade);
+    const contentDataFacadeStub = TestBed.inject(ContentDataFacade);
     const spyOnUnloadPricing = spyOn(contentDataFacadeStub, 'unloadPricing');
 
-    const ticksheetStateService: StateService = TestBed.get(StateService);
+    const ticksheetStateService: StateService = TestBed.inject(StateService);
     ticksheetStateService.isEUContent$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2165,7 +2165,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.runPending = false;
     component.pendingRunId = '';
     component.activeDrawing = { id: '' };
-    const takeoffFacade: TakeoffFacade = TestBed.get(TakeoffFacade);
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
     const facadeSpy = spyOn(takeoffFacade, 'deleteTakeoff');
     const mockData = {
       data: { id: 'abc123', takeoffId: 'xyz' },
@@ -2554,7 +2554,7 @@ describe('TakeoffTicksheetComponent', () => {
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
     const component = fixture.componentInstance;
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    const contentServiceStub = TestBed.get(ContentDataService);
+    const contentServiceStub = TestBed.inject(ContentDataService);
     const setJobSpy = spyOn(contentServiceStub, 'setJobItemStatus');
 
     // Act
@@ -2646,7 +2646,7 @@ describe('TakeoffTicksheetComponent', () => {
     component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
     component.addCustomSizeVisible = true;
     const sizeData: CustomSizeData = { laborHours: 2, unitPrice: 3, itemId: 'a', size: 'b' };
-    const pickListFacadeStub = TestBed.get(PicklistsFacade);
+    const pickListFacadeStub = TestBed.inject(PicklistsFacade);
     const addSpy = spyOn(pickListFacadeStub, 'addCustomSize');
     const emitSpy = spyOn(component.loadingEvent, 'emit');
 
@@ -2681,7 +2681,7 @@ describe('TakeoffTicksheetComponent', () => {
   describe('Content Search', () => {
     describe('Exsting Search', () => {
       it('should customize the text displayed when there are no search results for UK/CH users', () => {
-        const ticksheetStateService: StateService = TestBed.get(StateService);
+        const ticksheetStateService: StateService = TestBed.inject(StateService);
         ticksheetStateService.isEUContent$ = of(true);
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2689,7 +2689,7 @@ describe('TakeoffTicksheetComponent', () => {
         component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
         fixture.detectChanges();
 
-        const contentDataService: ContentDataService = TestBed.get(ContentDataService);
+        const contentDataService: ContentDataService = TestBed.inject(ContentDataService);
         const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
 
         const addTakeoffComponent = fixture.debugElement
@@ -2702,7 +2702,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should customize the text displayed when there are no search results for US users', () => {
-        const ticksheetStateService: StateService = TestBed.get(StateService);
+        const ticksheetStateService: StateService = TestBed.inject(StateService);
         ticksheetStateService.isEUContent$ = of(false);
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2710,7 +2710,7 @@ describe('TakeoffTicksheetComponent', () => {
         component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
         fixture.detectChanges();
 
-        const contentDataService: ContentDataService = TestBed.get(ContentDataService);
+        const contentDataService: ContentDataService = TestBed.inject(ContentDataService);
         const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
 
         const addTakeoffComponent = fixture.debugElement
@@ -2723,7 +2723,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display the existing dialog when the feature flag is disabled for ticksheet', () => {
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
         contentDataService.fittingId$ = EMPTY;
         const showSearchSource = new BehaviorSubject(false);
@@ -2732,7 +2732,7 @@ describe('TakeoffTicksheetComponent', () => {
           showSearchSource.next(showSearch);
         };
 
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2756,7 +2756,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display the existing dialog when the feature flag is disabled for graphical takeoff', () => {
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
         contentDataService.fittingId$ = EMPTY;
         const showSearchSource = new BehaviorSubject(false);
@@ -2765,7 +2765,7 @@ describe('TakeoffTicksheetComponent', () => {
           showSearchSource.next(showSearch);
         };
 
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2790,14 +2790,14 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should add the item to the picklist when the user adds a building data item from content search', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         const itemAddedSource = new Subject<string>();
         contentDataService.fittingId$ = itemAddedSource.asObservable();
 
-        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
         createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2811,14 +2811,14 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should add the item to the picklist when the user adds a Luckins item from content search', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         const itemAddedSource = new Subject<string>();
         contentDataService.tsiItemCode$ = itemAddedSource.asObservable();
 
-        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
         createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2832,15 +2832,15 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should close the search dialog when the user adds an item from content search', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         const fittingIdSource = new Subject<string>();
         contentDataService.fittingId$ = fittingIdSource.asObservable();
         contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
 
-        const createItemService = TestBed.get(CreateCustomItemService) as CreateCustomItemService;
+        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
         createItemService.createCustomItemFromCatalog = () => {};
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2854,7 +2854,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display catalogueNumber column when isEUContent is true', () => {
-        const stateServiceStub: StateService = TestBed.get(StateService);
+        const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isCHLicense$ = of(true);
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2948,7 +2948,7 @@ describe('TakeoffTicksheetComponent', () => {
 
     describe('New Search', () => {
       it('should display the search dialog when the content search feature flag is enabled for ticksheet', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2972,7 +2972,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display the search dialog when the content search feature flag is enabled for graphical takeoff', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -2997,7 +2997,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should NOT display the search dialog when the content search feature flag is disabled', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3022,7 +3022,7 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should NOT display the search dialog until the user has requested to search for an item', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3054,13 +3054,13 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
-        const contentSearchService = TestBed.get(ContentSearchService) as ContentSearchService;
+        const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
         contentSearchService.options.searchTerm = '';
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3077,10 +3077,10 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display the create new item dialog when the create new action is emitted from content search', () => {
-        const ticksheetStateService = TestBed.get(StateService) as StateService;
+        const ticksheetStateService = TestBed.inject(StateService) as StateService;
         ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
-        const contentDataService = TestBed.get(ContentDataService) as ContentDataService;
+        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3099,7 +3099,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should hide sizeId column when isCHLicense is true', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
+    const stateServiceStub: StateService = TestBed.inject(StateService);
     stateServiceStub.isCHLicense$ = of(true);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3112,7 +3112,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should not hide sizeId column when isCHLicense is false', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
+    const stateServiceStub: StateService = TestBed.inject(StateService);
     stateServiceStub.isCHLicense$ = of(false);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3125,9 +3125,9 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should show drawOption column when digital drawing drawings exist', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
+    const stateServiceStub: StateService = TestBed.inject(StateService);
 
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
@@ -3141,9 +3141,9 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   it('should hide drawOption column when digital drawing drawings do not exist', () => {
-    const stateServiceStub: StateService = TestBed.get(StateService);
+    const stateServiceStub: StateService = TestBed.inject(StateService);
 
-    const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+    const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
 
     const fixture = TestBed.createComponent(TakeoffTicksheetComponent);

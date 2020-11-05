@@ -1,9 +1,8 @@
-import {TakeoffList} from '../models/takeoff-list.model';
+import { QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { AreaType } from '../models/area-type';
-import { QuantityIs } from '../models/create-custom-item-form.model';
 
 describe('ItemManager Selectors', () => {
 
@@ -25,29 +24,29 @@ describe('ItemManager Selectors', () => {
       }
     };
 
-    const results = itemManagerQuery.getBreadcrumbs(storeState);   
+    const results = itemManagerQuery.getBreadcrumbs(storeState);
     expect(results.length).toBe(2);
     expect(results[0]).toEqual(<any> {name: "bread1", path: "mockpath1"});
-    expect(results[1]).toEqual(<any> {name: "bread2", path: "mockpath2"}); 
+    expect(results[1]).toEqual(<any> {name: "bread2", path: "mockpath2"});
   });
 
   it('should return the header', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         header: "Mock Header"
       }
     };
-    const results = itemManagerQuery.getHeader(storeState);    
+    const results = itemManagerQuery.getHeader(storeState);
     expect(results).toEqual("Mock Header");
   });
 
   it('should return takeofflistsLoaded', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         takeoffListsLoaded: true
       }
     };
-    const results = itemManagerQuery.getTakeoffListsLoaded(storeState);    
+    const results = itemManagerQuery.getTakeoffListsLoaded(storeState);
     expect(results).toEqual(true);
   });
 
@@ -80,11 +79,11 @@ describe('ItemManager Selectors', () => {
 
   it('should return selected id', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         id: "selectedId"
       }
     };
-    const results = itemManagerQuery.getSelectedItem(storeState);    
+    const results = itemManagerQuery.getSelectedItem(storeState);
     expect(results).toEqual("selectedId");
   });
 
@@ -96,11 +95,11 @@ describe('ItemManager Selectors', () => {
     };
 
     let storeState = {
-      itemManager: {  
+      itemManager: {
         activeArea: mockActiveArea
       }
     };
-    const results = itemManagerQuery.getActiveArea(storeState);    
+    const results = itemManagerQuery.getActiveArea(storeState);
     expect(results).toEqual(mockActiveArea);
   });
 
@@ -130,17 +129,17 @@ describe('ItemManager Selectors', () => {
     ];
 
     let storeState = {
-      itemManager: {  
+      itemManager: {
         parentFolders: mockParentFolders
       }
     };
-    const results = itemManagerQuery.getParentFolders(storeState);    
+    const results = itemManagerQuery.getParentFolders(storeState);
     expect(results).toEqual(mockParentFolders);
   });
 
   it('should return the current folder info object', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         id: "Current Folder Id",
         name: "Current Folder",
         childFolders: [],
@@ -148,7 +147,7 @@ describe('ItemManager Selectors', () => {
         isItemList: false
       }
     };
-    const results = itemManagerQuery.getCurrentFolderInfo(storeState);    
+    const results = itemManagerQuery.getCurrentFolderInfo(storeState);
     expect(results).toEqual(<ItemManagerObject>{
         id: "Current Folder Id",
         name: "Current Folder",
@@ -161,7 +160,7 @@ describe('ItemManager Selectors', () => {
   it('should return part list', () => {
     let mockPartList = [
       <PartViewModel>{
-        
+
         name: "partName1",
         material: "mat",
         itemType: "pipe",
@@ -182,7 +181,7 @@ describe('ItemManager Selectors', () => {
         sizes: [],
         description: 'name',
         selectedSize: 'size',
-    
+
       },
       <PartViewModel>{
         id: "partId2",
@@ -213,27 +212,27 @@ describe('ItemManager Selectors', () => {
     ]
 
     let storeState = {
-      itemManager: {  
+      itemManager: {
         partList: mockPartList
       }
     };
-    const results = itemManagerQuery.getPartList(storeState);    
+    const results = itemManagerQuery.getPartList(storeState);
     expect(results).toEqual(mockPartList);
   });
 
   it('should return selected item id', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         selectedItemId: "Selected Item Id"
       }
     };
-    const results = itemManagerQuery.getSelectedItemId(storeState);    
+    const results = itemManagerQuery.getSelectedItemId(storeState);
     expect(results).toEqual("Selected Item Id");
   });
 
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
     let storeState = {
-      itemManager: {  
+      itemManager: {
         activeArea: {
           id: "selecteditem123"
         },
@@ -253,7 +252,7 @@ describe('ItemManager Selectors', () => {
         ]
       }
     };
-    const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);    
+    const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result.description).toEqual("selected description");
   });
 
