@@ -7,7 +7,7 @@ import { Injectable } from '@angular/core';
 import { HangersState } from '../+state/hangers.reducer';
 
 @Injectable()
-export class HangersProgressConfigurator {
+export class HangersProgressConfigurator { //todo - config or configurator?
     constructor(private router: Router,  private readonly hangersStore: Store<HangersState>) {
     }
 
