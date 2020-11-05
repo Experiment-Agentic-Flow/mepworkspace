@@ -1,16 +1,10 @@
 import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { TestBed } from "@angular/core/testing";
 import { SummaryService } from "./summary.service";
-import { TestScheduler } from "rxjs/testing";
 import { SummaryConfig } from "@hcworkspace/summary";
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
 import { DrawingViewModel } from '@hcworkspace/hcui/drawings/data-access';
-const scheduler = new TestScheduler((actual, expected) => {
-  // asserting the two objects are equal
-  // e.g. using chai.
-  expect(actual).toEqual(expected);
-});
 
 describe('Summary Services', () => {
   beforeEach(() => {
@@ -20,24 +14,24 @@ describe('Summary Services', () => {
       ],
       providers: [
         SummaryService,
-        { provide: SummaryConfig, useValue: {  } }
+        { provide: SummaryConfig, useValue: {} }
       ]
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(SummaryService);
+    const subject = TestBed.inject(SummaryService);
     expect(subject).toBeTruthy();
   });
 
   describe('applyPricingUpdate', () => {
     it('should call the price update endpoint with the correct estimate id.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.pricingUpdateURI = 'http://priceupdate.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryService = TestBed.inject(SummaryService);
 
       subject.applyPricingUpdate("estimate-id").subscribe();
 
@@ -52,12 +46,12 @@ describe('Summary Services', () => {
 
   describe('getSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'http://summary.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryService = TestBed.inject(SummaryService);
       const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
       singleDrawing.id = "123";
@@ -74,12 +68,12 @@ describe('Summary Services', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'http://summary.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryService = TestBed.inject(SummaryService);
 
       let data: TakeoffSummary;
 
@@ -104,13 +98,12 @@ describe('Summary Services', () => {
 
   describe('putSummaryWithDrawings', () => {
     it('should call httpClient get with correct URL.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'http://summary.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: SummaryService = TestBed.get(SummaryService);
-      //summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate
+      const subject: SummaryService = TestBed.inject(SummaryService);
 
       const drawings: any = new Array<DrawingViewModel>();
       const singleDrawing: DrawingViewModel = new DrawingViewModel;
@@ -126,17 +119,16 @@ describe('Summary Services', () => {
       subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
 
       const req = httpTestingController.expectOne(config.summaryV2_URI);
-      //expect(req.request.body).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('PUT');
     });
 
     it('should return an observable that emits.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary/vendorquote';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: SummaryService = TestBed.get(SummaryService);
+      const subject: SummaryService = TestBed.inject(SummaryService);
 
       let hasEmitted = false;
 
@@ -161,11 +153,11 @@ describe('Summary Services', () => {
 
   describe('postVendorQuote()', () => {
     it('should call postVendorQuote() and httpClient post with correct URL', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const service: SummaryService = TestBed.get(SummaryService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: SummaryService = TestBed.inject(SummaryService);
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest).subscribe();
 
@@ -177,16 +169,16 @@ describe('Summary Services', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const config: SummaryConfig = TestBed.get(SummaryConfig);
+      const config: SummaryConfig = TestBed.inject(SummaryConfig);
       config.summaryV2_URI = 'https://dev-services.summary';
 
-      const service: SummaryService = TestBed.get(SummaryService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: SummaryService = TestBed.inject(SummaryService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       let result: TakeoffSummary;
       const mantaEmailRequest = <any>{};
       service.postVendorQuote(mantaEmailRequest).subscribe(summaryResult => (result = summaryResult));
 
-      const testRequest = httpTestingController.expectOne(config.summaryV2_URI +`/vendorquote`);
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
       const expectedSummaryResult = <any>{};
       testRequest.flush(expectedSummaryResult);
 
