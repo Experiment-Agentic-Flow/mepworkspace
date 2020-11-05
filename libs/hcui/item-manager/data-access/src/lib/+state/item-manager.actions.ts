@@ -174,6 +174,21 @@ export const setClearForm = createAction(
   (payload: boolean) => ({payload})
 );
 
+export const getItemListParts = createAction(
+    '[Item Manager] Get Item List Parts',
+    (payload: string) => ({payload})
+);
+
+export const getItemListPartsSuccess = createAction(
+    '[Item Manager] Get Item List Parts Success',
+    (payload: PartViewModel[]) => ({payload})
+);
+
+export const getItemListPartsError = createAction(
+    '[Item Manager] Get Item List Parts Error',
+    (payload: string) => ({payload})
+);
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -206,7 +221,10 @@ const allItemManagerActions = union({
   createCustomItem,
   createCustomItemSuccess,
   createCustomItemError,
-  setClearForm 
+  setClearForm,
+  getItemListParts,
+  getItemListPartsSuccess,
+  getItemListPartsError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
