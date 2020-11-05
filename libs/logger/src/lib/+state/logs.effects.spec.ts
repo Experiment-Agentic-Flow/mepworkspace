@@ -34,7 +34,7 @@ describe('LogsEffects', () => {
       ]
     });
 
-    effects = TestBed.get(LogsEffects);
+    effects = TestBed.inject(LogsEffects);
   });
 
   describe('loadLogs$', () => {
@@ -54,7 +54,7 @@ describe('LogsEffects', () => {
         message: 'logType' + ': ' + 'message',
         occured: new Date()
       };
-      const mockLoggerService = TestBed.get(LoggerService);
+      const mockLoggerService = TestBed.inject(LoggerService);
       const saveLogSpy = spyOn(mockLoggerService, 'saveLog').and.returnValue(of(expectedData));
 
       expect(effects.saveLog$).toBeObservable(hot('-a-|', { a: new LogAdded(expectedData) }));
