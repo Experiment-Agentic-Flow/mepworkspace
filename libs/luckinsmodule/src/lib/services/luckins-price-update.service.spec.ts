@@ -7,7 +7,7 @@ import { of, throwError } from "rxjs";
 import { LogsFacade } from "@hcworkspace/logger";
 
 const logsFacade: LogsFacade = <any>{
-  saveLog() {}
+  saveLog() { }
 };
 
 describe('LuckinsPriceUpdateService', () => {
@@ -16,7 +16,7 @@ describe('LuckinsPriceUpdateService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         LuckinsPriceUpdateService,
-        { provide: LuckinsConfig, useValue: {} }, 
+        { provide: LuckinsConfig, useValue: {} },
         { provide: LuckinsHttpClientService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
       ]
@@ -24,22 +24,21 @@ describe('LuckinsPriceUpdateService', () => {
   );
 
   describe('checkForPriceUpdate', () => {
-
     it('should provide price updates from the Luckins API for the specified items', () => {
-      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
 
       const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
       luckinsHttpMock.post = jasmine.createSpy('post').withArgs(checkForPriceUpdateUri, [{ tsiItemCode: '1234' }]).and.returnValue(of(
         [{
-            tsiItemCode: '1234',
-            price: 10.5
-          }
+          tsiItemCode: '1234',
+          price: 10.5
+        }
         ]
       ));
-      
-      const subject = TestBed.get(LuckinsPriceUpdateService) as LuckinsPriceUpdateService;
+
+      const subject = TestBed.inject(LuckinsPriceUpdateService) as LuckinsPriceUpdateService;
 
       let priceUpdatesResult = [];
       subject.checkForPriceUpdate(<any>[{ tsiItemCode: '1234' }]).subscribe(result => (priceUpdatesResult = result));
@@ -53,16 +52,16 @@ describe('LuckinsPriceUpdateService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
       config.luckinsURI = 'https://dev-luckinsserviceTest';
-      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const subject: LuckinsPriceUpdateService = TestBed.inject(LuckinsPriceUpdateService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const pricedItems = <any>[{ }];
+      const pricedItems = <any>[{}];
       const checkForPriceUpdateUri = config.luckinsURI + '/luckins/checkForPriceUpdate';
 
-      const luckinsHttpMock = TestBed.get(LuckinsHttpClientService) as LuckinsHttpClientService
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
       const errorMessage = { message: 'Server error' };
       luckinsHttpMock.post = jasmine.createSpy('post').withArgs(checkForPriceUpdateUri, pricedItems).and.returnValue(throwError(errorMessage));
 
@@ -80,12 +79,12 @@ describe('LuckinsPriceUpdateService', () => {
 
   describe('applyPriceUpdate', () => {
     it('should post the items with price updates for an estimate', () => {
-      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
+      const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
       config.pricingUpdateURI = 'http://priceupdate.service';
 
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
+      const subject: LuckinsPriceUpdateService = TestBed.inject(LuckinsPriceUpdateService);
 
       const estimateId = 'esti1234';
       const priceItemsToUpdate = <any>{};
@@ -93,7 +92,7 @@ describe('LuckinsPriceUpdateService', () => {
       subject.applyPriceUpdate(estimateId, priceItemsToUpdate).subscribe();
 
       const priceUpdateRequestMock = httpTestingController.expectOne(
-        config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId, 
+        config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId,
         priceItemsToUpdate
       );
 
@@ -102,14 +101,14 @@ describe('LuckinsPriceUpdateService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const config = TestBed.get(LuckinsConfig) as LuckinsConfig;
-      config.pricingUpdateURI = 'http://priceupdate.service';      
-      const subject: LuckinsPriceUpdateService = TestBed.get(LuckinsPriceUpdateService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
+      config.pricingUpdateURI = 'http://priceupdate.service';
+      const subject: LuckinsPriceUpdateService = TestBed.inject(LuckinsPriceUpdateService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const estimateId = <any> String;
+      const estimateId = <any>String;
       const priceItemsToUpdate = <any>{};
       const pricingUpdateURI = config.pricingUpdateURI + '/PriceUpdate/luckins/' + estimateId;
 
@@ -121,7 +120,7 @@ describe('LuckinsPriceUpdateService', () => {
       });
 
       const priceUpdateRequestMock = httpTestingController.expectOne(
-        pricingUpdateURI, 
+        pricingUpdateURI,
         priceItemsToUpdate
       );
       const message = 'Server Error';
