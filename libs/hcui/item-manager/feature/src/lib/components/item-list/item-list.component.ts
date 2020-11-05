@@ -14,6 +14,8 @@ import {
   QuantityType
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from "devextreme-angular";
 import { Observable } from 'rxjs';
 import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
@@ -46,6 +48,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
+  selectedPartId: string;
+  selectedPartName: string;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -77,6 +81,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
+
+    this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
+    this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
   }
 
   ngOnInit() {
@@ -175,7 +182,44 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   deleteItem() {
-    throw new Error("Method not implemented.");
+    if (this.selectedPartId) {
+      const result = this.showDeleteConfirmationDialog(this.selectedPartName);
+      if (result) {
+        result.show().then((dialogResult: any) =>{
+          if (dialogResult) {
+            this.itemManagerFacade.deletePart(this.selectedPartId);
+          }
+        });
+      }
+    }
+  }
+
+  showDeleteConfirmationDialog(itemDescription: string) {
+    let title, message, confirmButtonLabel, cancelButtonLabel;
+      const translationRootKey = 'itemManager.createCustomItem.deleteDialog';
+      title = this.translocoService.translate(`${translationRootKey}.title`);
+      message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
+      cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
+      confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
+
+    return custom({
+      title,
+      messageHtml: message,
+      buttons: [
+        <dxButtonOptions>{
+          text: cancelButtonLabel,
+          elementAttr: { class: 'modal-cancel-button' },
+          onClick: e =>  false
+        },
+        <dxButtonOptions>{
+          text: confirmButtonLabel,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => true
+        }
+      ],
+      showTitle: true
+    });
+
   }
 
   clearSelectedItem() {

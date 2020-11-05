@@ -230,6 +230,22 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual("Selected Item Id");
   });
 
+  it('should return selected part name', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "123"
+      }
+    };
+    const result = itemManagerQuery.getSelectedItemId(storeState);
+    expect(result).toEqual("123");
+  });
+
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
     let storeState = {
       itemManager: {
