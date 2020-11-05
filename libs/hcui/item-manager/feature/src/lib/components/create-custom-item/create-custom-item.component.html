@@ -139,14 +139,13 @@
             (change)="onChange($event)"
             id="txtMaterial"
             formControlName="material" 
-            name="material"
-            scroll="none">
+            name="material">
           </ng-select>
        
         </div>
 
         <!--Item Type: Show only when region is not EU-->
-        <div class="form-group"   *ngIf="!isEURegion">
+        <div class="form-group"   *ngIf="!isSwissRegion">
           <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
           
           <ng-select
@@ -158,8 +157,7 @@
             (change)="onChange($event)"
             id="txtItemType"
             name="itemType" 
-            formControlName="itemType"
-            scroll="none">
+            formControlName="itemType">
           </ng-select>
         </div>
 
@@ -175,7 +173,7 @@
             (change)="onChange($event)"
             id="txtManufacturer" 
             name="manufacturer" 
-            formControlName="manufacturer" >
+            formControlName="manufacturer">
           </ng-select>
         
         </div>
