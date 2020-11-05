@@ -226,7 +226,7 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case deleteCustomItemSuccess.type: {
-      const excluded = state.partList.filter(item => item.id != action.payload);
+      const excluded = state.partList.filter(item => item.id !== action.payload);
       state = {
         ...state,
         partList: [...excluded],
