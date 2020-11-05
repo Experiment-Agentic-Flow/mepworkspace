@@ -1,4 +1,3 @@
-import {HttpErrorResponse} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
@@ -6,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerEffects } from './item-manager.effects';
 import * as ItemManagerActions from './item-manager.actions';
-import { MockStore, provideMockStore} from '@ngrx/store/testing';
+import { provideMockStore} from '@ngrx/store/testing';
 import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
@@ -33,7 +32,7 @@ describe('Item Manager Effects', () => {
       version: null,
       origin: null,
       discriminator: null
-    }
+    };
 
     const initialState = {
       id: null,
@@ -402,7 +401,7 @@ describe('Item Manager Effects', () => {
       const mockCustomItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
@@ -422,7 +421,7 @@ describe('Item Manager Effects', () => {
       const mockCustomItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(throwError("Create custom item error"));
       let result;
@@ -436,6 +435,41 @@ describe('Item Manager Effects', () => {
       // Assert
       expect(result).toEqual(expectedResult);
     });
+  });
+
+
+  it('should make an API request to get the part list', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(mockPartList);
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsSuccess([]);
+    expect(result).toEqual(expected);
+  });
+
+  it('should make an API request to get the part list and fail', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(throwError('Unable to get the list'));
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsError('translation');
+    expect(result).toEqual(expected);
   });
 
   describe('deleteCustomItem$', () => {
@@ -469,6 +503,6 @@ describe('Item Manager Effects', () => {
 
       expect(result).toEqual(expectedResult);
     })
-  })
+  });
 
 });

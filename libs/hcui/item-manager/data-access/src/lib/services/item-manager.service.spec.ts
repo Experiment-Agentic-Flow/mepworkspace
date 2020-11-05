@@ -71,19 +71,19 @@ describe('ItemManagerService', () => {
     it('should call the web service and emit the custom Item', () =>{
       const mockCustomItem = <any>{
         description: "created"
-      }
+      };
 
       const returnedItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
 
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
-      const results = []
+      const results = [];
       subject.createCustomItem(<any> mockCustomItem).subscribe(result => results.push(result));
 
       const testRequest = httpTestingController.expectOne(config.itemManagerPartURI);
@@ -100,6 +100,21 @@ describe('ItemManagerService', () => {
 
   });
 
+  describe('Part List', () => {
+    it('should emit the returned part list', () =>{
+      const listId = 'list-123';
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.getPartList(listId).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/'+ listId);
+      expect(req.request.method).toEqual('GET');
+    })
+  });
 
   describe('Delete Custom Item', () => {
     it('should call the web service and emit the partId', () =>{

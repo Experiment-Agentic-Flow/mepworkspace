@@ -1,12 +1,10 @@
 import { async, ComponentFixture, TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
-import {MeasurementSystem} from '@hcworkspace/hcui/estimates/data-access';
-import {ContextSetting, SystemViewModel} from '@hcworkspace/hcui/picklist/data-access';
 import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { ItemManagerFacade, Origin, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -24,7 +22,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
@@ -76,6 +74,7 @@ describe('ItemManagerListComponent', () => {
   const regionServiceStub = <any> {
     region$: of('UK')
   }
+
   const itemManagerFacadeStub = <any>{
     childFolders$: of([]),
     currentFolderInfo$: of(),
@@ -89,6 +88,7 @@ describe('ItemManagerListComponent', () => {
     setSelectedArea() { },
     setSelectedItem() { },
     loadItemList() {},
+    loadItemListParts() {},
     setHeader(header: string) {},
     setBreadcrumbs(breadcrumbs: string) { }
   };
@@ -142,6 +142,7 @@ describe('ItemManagerListComponent', () => {
 
     expect(component).toBeTruthy();
   });
+
   describe('Constructor', () => {
     it('should set partListData$ to the list of items in the store', () => {
       const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
@@ -422,9 +423,9 @@ describe('ItemManagerListComponent', () => {
           return 'LIS_123456';
         }
         return '';
-      }
+      };
 
-      itemManagerFacadeStub.loadItemList = jasmine.createSpy('loadItemList');
+      itemManagerFacadeStub.loadItemList = jasmine.createSpy('loadItemList',);
 
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
@@ -432,7 +433,7 @@ describe('ItemManagerListComponent', () => {
 
       component.ngAfterViewInit();
 
-      expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456',Origin.ItemManager,'UK');
+      expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456', Origin.ItemManager, 'UK');
     });
   });
 
@@ -581,7 +582,7 @@ describe('ItemManagerListComponent', () => {
 
       expect(setSpy).toHaveBeenCalledWith(undefined);
     }));
-  })
+  });
 
   describe('populateNavItems', () => {
 
@@ -668,7 +669,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-
   describe('getSizes', () => {
     it('should return the sizes array on the model if the model isnt null', () => {
 
@@ -699,9 +699,9 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
-        quantityIs: 1
+        quantityIs: QuantityIs.LengthBased
       })
-      expect(returnedString).toEqual('Length Based');
+      expect(returnedString).toEqual('en.itemManager.createCustomItem.length-based');
     });
 
     it('should return Count based if quantity is less than 1', () => {
@@ -709,12 +709,11 @@ describe('ItemManagerListComponent', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
-        quantityIs: 0
+        quantityIs: QuantityIs.CountBased
       })
-      expect(returnedString).toEqual('Count Based');
+      expect(returnedString).toEqual('en.itemManager.createCustomItem.count-based');
     });
   });
-
 
   describe('setSizecellValue', () => {
     it('should return the first item in sizes array if the array has items', () => {
@@ -722,7 +721,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
         sizes: ["1", "2", "3"]
-      })
+      });
       expect(returnedString).toEqual('1');
     });
 
@@ -732,7 +731,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
         sizes: []
-      })
+      });
       expect(returnedString).toEqual(null);
     });
 
@@ -742,12 +741,8 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       const returnedString = component.setSizeCellValue({
 
-      })
+      });
       expect(returnedString).toEqual(null);
     });
   });
-
-
-
-
 });
