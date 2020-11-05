@@ -45,7 +45,7 @@ export const getId = createSelector(getItemManagerState, (state) => state.id);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
 
-export const getSelectedPartName = createSelector( getPartList, getSelectedItemId, (state, id) => state.find(part => part.id == id)?.description || '');
+export const getSelectedPartName = createSelector( getPartList, getSelectedItemId, (state, id) => state.find(part => part.id === id)?.description || '');
 
 export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
     (state, selectedItemId) => {
