@@ -1,14 +1,14 @@
 import { async, TestBed } from '@angular/core/testing';
-import { HangersDataAccesModule } from './hangers-data-acces.module';
+import { HangersDataAccessModule } from './hangers-data-access.module';
 
 describe('HangersDataAccesModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HangersDataAccesModule]
+      imports: [HangersDataAccessModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(HangersDataAccesModule).toBeDefined();
+    expect(HangersDataAccessModule).toBeDefined();
   });
 });
