@@ -29,7 +29,7 @@ describe('IpaddressEffects', () => {
       ]
     });
 
-    ipEffects = TestBed.get<IpaddressEffects>(IpaddressEffects);
+    ipEffects = TestBed.inject<IpaddressEffects>(IpaddressEffects);
   });
 
   it('should be created', () => {
@@ -39,7 +39,7 @@ describe('IpaddressEffects', () => {
   it('should return an IpaddressLoaded action with the ip address from service', () => {
     actions$ = of(new IpAddressLoad());
 
-    const clientService = TestBed.get(ClientService);
+    const clientService = TestBed.inject(ClientService);
     const ipData = { ip: '1.20.31.22' };
     const serviceSpy = spyOn(clientService, 'getUserIp').and.returnValue(Promise.resolve(ipData));
 
