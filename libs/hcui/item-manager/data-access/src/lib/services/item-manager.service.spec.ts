@@ -100,7 +100,6 @@ describe('ItemManagerService', () => {
 
   });
 
-
   describe('Part List', () => {
     it('should emit the returned part list', () =>{
       const listId = 'list-123';
@@ -116,4 +115,31 @@ describe('ItemManagerService', () => {
       expect(req.request.method).toEqual('GET');
     })
   });
+
+  describe('Delete Custom Item', () => {
+    it('should call the web service and emit the partId', () =>{
+      const mockPartId = "1234";
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      let result: string = null;
+
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
+
+      let testRequest;
+      testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/'+ mockPartId);
+      testRequest.flush(mockPartId);
+
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/' + mockPartId);
+
+      expect(result).toEqual(mockPartId);
+    });
+
+  });
+
 });
