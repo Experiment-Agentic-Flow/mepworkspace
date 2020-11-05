@@ -14,12 +14,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get currency$() {
       return of();
     },
-    get selectedPhysicalDrawingId$() {
-      return of();
-    },
-    get selectedDrawingId$() {
-      return of();
-    },
     get selectedEstimateId$() {
       return of();
     },
@@ -86,44 +80,9 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should use selectedPhysicalDrawingId to create the custom store for the audit trail datagrid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'selectedPhysicalDrawingId$').and.returnValue(of('physicalDrawingId'));
-    spyOnProperty(stateService, 'selectedDrawingId$').and.returnValue(of(''));
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(''));
-
-    const estimateTakeoffService: EstimateTakeoffService = TestBed.inject(EstimateTakeoffService);
-    spyOn(estimateTakeoffService, 'getTakeoffServiceUrl').and.returnValue('htts://test/takeoff/physicalDrawingId');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.auditTrail).toBeDefined();
-    expect(component.auditTrail.key()).toEqual('id');
-  });
-
-  it('should use selectedDrawingId to create the custom store for the audit trail datagrid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'selectedPhysicalDrawingId$').and.returnValue(of(''));
-    spyOnProperty(stateService, 'selectedDrawingId$').and.returnValue(of('selectedDrawingId'));
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(''));
-
-    const estimateTakeoffService: EstimateTakeoffService = TestBed.inject(EstimateTakeoffService);
-    spyOn(estimateTakeoffService, 'getTakeoffServiceUrl').and.returnValue('htts://test/takeoff/selectedDrawingId');
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.auditTrail).toBeDefined();
-    expect(component.auditTrail.key()).toEqual('id');
-  });
 
   it('should use selectedEstimateId to create the custom store for the audit trail datagrid', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'selectedPhysicalDrawingId$').and.returnValue(of(''));
-    spyOnProperty(stateService, 'selectedDrawingId$').and.returnValue(of(''));
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('selectedEstimateId'));
 
     const estimateTakeoffService: EstimateTakeoffService = TestBed.inject(EstimateTakeoffService);

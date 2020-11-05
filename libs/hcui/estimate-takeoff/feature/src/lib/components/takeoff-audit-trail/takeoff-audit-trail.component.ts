@@ -30,27 +30,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   loadTakeoff() {
-    combineLatest([
-      this.stateService.selectedPhysicalDrawingId$,
-      this.stateService.selectedDrawingId$,
-      this.stateService.selectedEstimateId$,
-      this.stateService.accessToken$
-    ])
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
         takeWhile(() => this.alive),
-        switchMap(([selectedPhysicalDrawingId, selectedDrawingId, selectedEstimateId, accessToken]) => {
+        switchMap(([selectedEstimateId, accessToken]) => {
           const options: AspNetData.Options = {
             key: 'id',
-            onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken)
+            onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
+            loadUrl: this.estimateTakeoffService.getTakeoffServiceUrl(selectedEstimateId)
           };
-
-          if (selectedPhysicalDrawingId) {
-            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedPhysicalDrawingId);
-          } else if (selectedDrawingId) {
-            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedDrawingId);
-          } else {
-            options.loadUrl = this.estimateTakeoffService.getTakeoffServiceUrl(selectedEstimateId);
-          }
 
           return of(options);
         })

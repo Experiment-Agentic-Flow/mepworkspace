@@ -20,15 +20,12 @@ export class EstimateTakeoffStateService extends StateService {
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private estimatesFacade: EstimatesFacade,
-    private drawingsFacade: DrawingsFacade,
     private authFacade: AuthFacade,
   ) {
     super();
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
     this.currency$ = this.estimatesFacade.currency$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.selectedDrawingId$ = this.drawingsFacade.selectedId$;
-    this.accessToken$ = authFacade.token$;
+    this.accessToken$ = this.authFacade.token$;
   }
 }
