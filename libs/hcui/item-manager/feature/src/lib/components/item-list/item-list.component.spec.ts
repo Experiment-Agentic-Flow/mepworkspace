@@ -335,7 +335,7 @@ describe('ItemManagerListComponent', () => {
       expect(emits.length).toEqual(1);
     }));
 
-   it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(()  => {
+    it('currentFolderInfo$ should emit if the current folder info in state has changed', fakeAsync(()  => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
         id: "mock",
@@ -410,6 +410,24 @@ describe('ItemManagerListComponent', () => {
       flush();
       expect(emits.length).toEqual(3);
     }));
+
+    it('should set the value emitted from selectedItemId$ to selectedItemId', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.selectedItemId$ = of('123');
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.selectedPartId).toEqual('123');
+    });
+
+    it('should set the value emitted from selectedPartName$ to selectedPartName', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.selectedPartName$ = of('Part 1');
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      expect(component.selectedPartName).toEqual('Part 1');
+    });
   });
 
   describe('NgAfterViewInit', () => {
