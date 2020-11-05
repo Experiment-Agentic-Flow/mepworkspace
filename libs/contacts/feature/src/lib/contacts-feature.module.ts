@@ -17,8 +17,10 @@ export const newContactPopupRoute: Route = {
   path: 'contact',
   outlet: 'popup',
   component: ContactPopupComponent,
-  canDeactivate:[ContactsFeatureCanDeactivateGuard],
-  resolve: [ContactsResolverService]
+  resolve: [ContactsResolverService],
+  canActivate: [FeatureFlagGuard],
+  canDeactivate: [ContactsFeatureCanDeactivateGuard],
+  data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
 };
 
 export const contactsFeatureRoutes: Route[] = [

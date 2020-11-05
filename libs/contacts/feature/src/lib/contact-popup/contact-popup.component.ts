@@ -10,7 +10,7 @@ import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivat
   styleUrls: ['./contact-popup.component.scss']
 })
 export class ContactPopupComponent implements OnInit,CanComponentDeactivate {
-  safeForDeactivate: boolean = true;
+  safeForDeactivate = true;
 
   constructor(
     private router: Router,
@@ -64,7 +64,8 @@ export class ContactPopupComponent implements OnInit,CanComponentDeactivate {
   }
 
   onContactDetailsChanged(event){
-    this.safeForDeactivate = event;
+    const contactDetailsChanged = event;
+    this.safeForDeactivate = !contactDetailsChanged;
   }
 
   closePopup(){

@@ -53,7 +53,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
       this.safeForDeactivate = false;
-      this.onContactDetailsChanged.emit(this.safeForDeactivate);
+      this.onContactDetailsChanged.emit(true);
     });
   }
 
@@ -87,12 +87,11 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
     if(this.onTheFlyContactCreate){
       this.contactsFacade.isBusy$.pipe(
         takeWhile(() => this.alive),
-        filter(isBusy => !isBusy && this.isSubmitted),
-        tap(() => {
-          this.onContactDetailsChanged.emit(this.safeForDeactivate);
-          this.onTheFlyContactCreated.emit();
-        })
-      ).subscribe();
+        filter(isBusy => !isBusy && this.isSubmitted)
+      ).subscribe(() => {
+        this.onContactDetailsChanged.emit(false);
+        this.onTheFlyContactCreated.emit();
+      });
     }
   }
 

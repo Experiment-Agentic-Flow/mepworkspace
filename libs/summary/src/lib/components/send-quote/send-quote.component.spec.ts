@@ -281,7 +281,7 @@ describe('SendQuoteComponent', () => {
     expect(component.sendQuoteModel.vendors).toEqual(vendors);
   });
 
-  it('should display the popup when creating new contact on the fly', () => {
+  it('should navigate to contact popup auxiliary route when creating new contact on the fly', () => {
     const router = TestBed.inject(Router);
     spyOn(router,'navigate');
 
