@@ -3,8 +3,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { LoginComponent } from './login.component';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
 import { MepCredentialService } from '../services/credential.service';
-import { of, Observable } from 'rxjs';
-import { ActivatedRoute, Params } from '@angular/router';
+import { of } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
 import { WindowToken } from '../config/MepAuthConfigService';
 
 describe('LoginComponent', () => {
@@ -12,11 +12,9 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
 
   const authApiMock: MepAuthApi = <any>{
-    get token$() { return of('abc'); },
-    setToken(token) { },
-    authenticateMcaaToken(x, y) { },
-    logout() { },
-    get validAuthentication$() { return of(false); }
+    get validAuthentication$() { return of(false); },
+    loginViaTpass() { },
+    navigateToCustomer() { }
   }
 
   class MockActivatedRoute {
@@ -24,7 +22,7 @@ describe('LoginComponent', () => {
 
     get snapshot() {
       if (this.useUndefined) {
-        return { queryParams: { } };
+        return { queryParams: {code: undefined } };
       }
       else {
         return { queryParams: {code: "test"} };
@@ -45,9 +43,7 @@ describe('LoginComponent', () => {
     get redirectUrl() { return; },
     get clientIdQ() { return; },
     get consumerKey() { return; },
-    get productId() { return; },
-    loginAuthViaTpass(a, b) { return of('ab') },
-    isSessionValid(x) { return of( {'accesstoken': 'token'} ) }
+    get productId() { return; }
   }
 
   beforeEach(async(() => {
@@ -78,8 +74,9 @@ describe('LoginComponent', () => {
   });
 
   it('should create with a valid token', () => {
-    const apiFake = TestBed.get(MepAuthApi);
+    const apiFake = TestBed.inject(MepAuthApi);
     spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(true));
+    spyOn(apiFake, 'navigateToCustomer').and.callFake(()=>{});
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -89,11 +86,8 @@ describe('LoginComponent', () => {
 
   // below hangs the test.  redirects window
   it('should create without a token and without a code', () => {
-    const apiFake = TestBed.get(MepAuthApi);
+    const apiFake = TestBed.inject(MepAuthApi);
     spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(false));
-
-    const routeFake = TestBed.get(ActivatedRoute);
-    routeFake.useUndefined = true;
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;

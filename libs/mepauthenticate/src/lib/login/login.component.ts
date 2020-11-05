@@ -14,7 +14,12 @@ import { WindowToken } from '../config/MepAuthConfigService';
 export class LoginComponent implements OnInit, OnDestroy {
   private alive = true;
 
-  constructor(private credentialService: MepCredentialService, private appApi: MepAuthApi, private route: ActivatedRoute, @Inject(WindowToken) private windowService: Window) { }
+  constructor(
+    private credentialService: MepCredentialService,
+    private appApi: MepAuthApi,
+    private route: ActivatedRoute,
+    @Inject(WindowToken) private windowService: Window
+  ) {}
 
   ngOnInit() {
     const tpassUrl = this.credentialService.tpassUrl;
@@ -24,24 +29,23 @@ export class LoginComponent implements OnInit, OnDestroy {
     const productId = this.credentialService.productId;
 
     // Confirm the auth token is valid
-    this.appApi.validAuthentication$.pipe(
-      watch('valid auth token', 500),
-      takeWhile(() => this.alive)
-    ).subscribe( isValid => {
-
-      if (isValid) {
-        this.appApi.navigateToCustomer();
-      }
-      else {
-        const code = this.route.snapshot.queryParams.code;
-        if (code === undefined) {
-          this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+    this.appApi.validAuthentication$
+      .pipe(
+        watch('valid auth token', 500),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(isValid => {
+        if (isValid) {
+          this.appApi.navigateToCustomer();
+        } else {
+          const code = this.route.snapshot.queryParams.code;
+          if (code === undefined) {
+            this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+          } else {
+            this.appApi.loginViaTpass(code, productId);
+          }
         }
-        else {
-          this.appApi.loginViaTpass(code, productId);
-        }
-      }
-    })
+      });
   }
 
   ngOnDestroy() {
