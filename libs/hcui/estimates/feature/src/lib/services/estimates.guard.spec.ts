@@ -60,7 +60,7 @@ describe('Estimates Guard', () => {
       const expected$ = hot('d|', { d: 'test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          redirectTo: 'estimates'
+          estimateGuard: {redirectTo: 'estimates'}
         }
       };
 
