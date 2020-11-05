@@ -46,26 +46,26 @@ describe('SummaryEffects', () => {
   });
   const initialState = {
     auth: {
-        authenticated: true,
-        token: {
-            uuid: 'abc',
-            email: 'email',
-            name: 'name'
-        },
-        mcaaAuthDetails: {
-            mcaaToken: undefined,
-            mcaaLinkDate: undefined,
-            mcaaTokenExpired: undefined
-        }
+      authenticated: true,
+      token: {
+        uuid: 'abc',
+        email: 'email',
+        name: 'name'
+      },
+      mcaaAuthDetails: {
+        mcaaToken: undefined,
+        mcaaLinkDate: undefined,
+        mcaaTokenExpired: undefined
+      }
     },
     license: {
-        productSku: 'sku'
+      productSku: 'sku'
     },
     customer: {
       customer: {
-          accountId: '123',
-          accountName: 'accname',
-          sku: 'sku'
+        accountId: '123',
+        accountName: 'accname',
+        sku: 'sku'
       }
     },
     summary: {
@@ -88,7 +88,7 @@ describe('SummaryEffects', () => {
       error: ERROR_MSG,
       loaded: true
     }
-    }
+  }
 
 
   beforeEach(() => {
@@ -101,7 +101,7 @@ describe('SummaryEffects', () => {
 
     const toastServiceStub = <any>{
       error(message: string) { },
-      success() {}
+      success() { }
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -127,15 +127,13 @@ describe('SummaryEffects', () => {
         DataPersistence,
         provideMockActions(() => actions$)]
     });
-
-
   });
 
   describe('loadSummary$', () => {
     it('should call getSummaryWithDrawings with estimate id provided by getSelectedEstimateId', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: StateService = TestBed.get(StateService);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      const config: StateService = TestBed.inject(StateService);
       config.selectedEstimateId$ = of('estimate-id');
 
       const getSummarySpy = spyOn(summaryService, 'getSummaryWithDrawings');
@@ -149,9 +147,9 @@ describe('SummaryEffects', () => {
     });
 
     it('should dispatch a SummaryLoaded action and return an observable of SummaryLoaded', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: StateService = TestBed.get(StateService);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      const config: StateService = TestBed.inject(StateService);
       config.selectedEstimateId$ = of('estimate-id');
 
       const pricedItem: PricedItem = <any>{
@@ -171,9 +169,9 @@ describe('SummaryEffects', () => {
     });
 
     it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const config: StateService = TestBed.get(StateService);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      const config: StateService = TestBed.inject(StateService);
       config.selectedEstimateId$ = of('estimate-id');
 
       spyOn(summaryService, 'getSummaryWithDrawings').and.returnValue(throwError('error loading priced items'));
@@ -190,8 +188,8 @@ describe('SummaryEffects', () => {
 
   describe('saveSummary$', () => {
     it('should call putSummaryWithDrawings with summary from state', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       summaryService.putSummaryWithDrawings = jasmine.createSpy('putSummaryWithDrawings');
 
@@ -200,12 +198,12 @@ describe('SummaryEffects', () => {
       const result: any[] = [];
       subject.saveSummary$.subscribe(res => result.push(res));
       getTestScheduler().flush();
-       expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
+      expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
     });
 
     it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       summaryService.putSummaryWithDrawings = jasmine.createSpy('putSummary').and.returnValue(of(undefined));
 
@@ -221,12 +219,12 @@ describe('SummaryEffects', () => {
     });
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       summaryService.putSummaryWithDrawings = () => throwError('error loading priced items');
@@ -246,8 +244,8 @@ describe('SummaryEffects', () => {
     it('should call putSummaryWithDrawings with summary from state on SaveAndRefreshPage', () => {
       actions$ = hot('a', { a: new SaveAndRefreshPage() });
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       summaryService.putSummaryWithDrawings = jasmine.createSpy('putSummaryWithDrawings');
 
@@ -258,12 +256,12 @@ describe('SummaryEffects', () => {
     });
 
     it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
-      const toastServiceStub = TestBed.get(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => {});
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error').and.callFake(() => { });
 
-      const translocoService = TestBed.get(TranslocoService);
+      const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
       summaryService.putSummaryWithDrawings = () => throwError('error loading priced items');
@@ -283,13 +281,13 @@ describe('SummaryEffects', () => {
 
     it('should dispatch a LoadSummary action after pricing update was successfull', () => {
 
-      const applicationState: StateService = TestBed.get(StateService);
+      const applicationState: StateService = TestBed.inject(StateService);
       applicationState.selectedEstimateId$ = of('estimate-id');
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
       summaryService.applyPricingUpdate = () => of(true);
 
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       actions$ = hot('-a', { a: new ApplyPricingUpdate() });
       expect(subject.applyPricingUpdate$).toBeObservable(hot('-(ab)', { a: new ApplyPricingUpdateSuccess('estimate-id'), b: new LoadSummary() }));
@@ -297,16 +295,16 @@ describe('SummaryEffects', () => {
 
     it('should disptach an ApplyPricingUpdateError action', () => {
 
-      const applicationState: StateService = TestBed.get(StateService);
+      const applicationState: StateService = TestBed.inject(StateService);
       applicationState.selectedEstimateId$ = of('estimate-id');
 
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       logsFacade.saveLog = jasmine.createSpy('saveLog');
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
       summaryService.applyPricingUpdate = () => throwError('error applying price update');
 
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       actions$ = hot('a', { a: new ApplyPricingUpdate() });
 
       expect(subject.applyPricingUpdate$).toBeObservable(
@@ -321,8 +319,8 @@ describe('SummaryEffects', () => {
     it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
       actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(<any>{}));
 
@@ -338,8 +336,8 @@ describe('SummaryEffects', () => {
     it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
       actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(undefined));
 
@@ -355,8 +353,8 @@ describe('SummaryEffects', () => {
     it('should handle errors by returning a RequestVendorQuoteError action and notify the user on RequestVendorQuote', () => {
       actions$ = hot('a', { a: new RequestVendorQuote(<any>{}) });
 
-      const summaryService: SummaryService = TestBed.get(SummaryService);
-      const subject: SummaryEffects = TestBed.get(SummaryEffects);
+      const summaryService: SummaryService = TestBed.inject(SummaryService);
+      const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       spyOn(summaryService, 'postVendorQuote').and.returnValue(cold('#', {}, 'error!'));
 

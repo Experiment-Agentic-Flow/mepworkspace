@@ -661,6 +661,7 @@
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
     "loadError": "Les articles utilisés n'ont pas pu être chargés",
     "saveError": "Les articles utilisés n'ont pas pu être enregistrés",
     "editError": "Les articles utilisés n'ont pas pu être modifiés",
@@ -850,7 +851,7 @@
     "description": "Description",
     "size": "Dimension",
     "finish": "Finition",
-    "price": "Prix",
+    "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {

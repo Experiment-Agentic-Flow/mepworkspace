@@ -9,7 +9,7 @@ describe('AptrinsicService', () => {
   let service: AptrinsicService;
 
   beforeEach(() => {
-    service = TestBed.get(AptrinsicService);
+    service = TestBed.inject(AptrinsicService);
   });
 
   afterEach(() => {
