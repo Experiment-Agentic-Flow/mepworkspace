@@ -10,6 +10,7 @@ import { RegionPage } from "../../../../hceu/region-selection/pages/region.page"
 import { CustomersPage } from "../../../app/pages/customers.page";
 import { TermsOfServicePage } from "../../../app/pages/terms-of-service.page";
 import { ContactsPage } from "../../contacts/pages/contactsPage";
+import { FullscreenTakeoff } from "../../fullscreen-takeoff/pages/fullscreen-takeoff.page";
 
 export async function navigateToEstimatesPage(): Promise<void> {
   const estimatesPage = new EstimatesPage();
@@ -101,4 +102,11 @@ export async function navigateToContactsPage(): Promise<void> {
   
   await browser.get(browser.baseUrl + '/contacts');
   await browserWaitUntilElementIsClickable(contactsPage.createNewButton, 1200000);
+}
+
+export async function navigateToFullscreenTakeoffPage(): Promise<void> {
+  const fullscreenTakeoff = new FullscreenTakeoff();
+
+  await browser.get(browser.baseUrl + '/estimate-takeoff');
+  await browserWaitUntilElementIsClickable(fullscreenTakeoff.searchIcon, 1200000);
 }
