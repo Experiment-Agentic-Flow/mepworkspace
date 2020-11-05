@@ -13,7 +13,7 @@ import { OptionsComponent } from './components/options/options.component';
 import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
 import { HangersConfigService } from './services/hangers-config.service';
-import { HangersPrepareConfig } from './prepare/Hangers-prepare-config';
+import { HangersPrepareConfig } from './prepare/hangers-prepare-config';
 import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
