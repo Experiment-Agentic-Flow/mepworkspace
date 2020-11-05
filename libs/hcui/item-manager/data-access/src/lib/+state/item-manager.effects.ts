@@ -8,7 +8,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap, withLatestFrom, switchMap} from 'rxjs/operators';
+import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -144,11 +144,11 @@ export class ItemManagerEffects {
                ItemManagerActions.createCustomItemSuccess(createdItem),
                ItemManagerActions.setClearForm(true)
         ]),
-          catchError(_ => {
-            return of(
-              ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
-            );
-        })
+      catchError(_ => {
+        return of(
+          ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+        );
+      })
     ));
 
     loadMaterialsList$ = createEffect(() => this.actions$.pipe(
@@ -215,4 +215,13 @@ export class ItemManagerEffects {
         })
     ));
 
+  deleteCustomItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteCustomItem),
+    concatMap(action => {
+      return this.itemManagerService.deleteCustomItem(action.payload).pipe(
+        map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
+        catchError(_ => of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
+      );
+    })
+  ));
 }

@@ -1,4 +1,4 @@
-import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -212,7 +212,22 @@ export const loadManufacturersListSuccess = createAction (
 );
 
 export const loadManufacturersListFailed = createAction(
-    '[Item Manager] Load Manufacturers Failed',
+  '[Item Manager] Load Manufacturers Failed',
+  (payload: any) => ({payload})
+);
+
+export const deleteCustomItem = createAction(
+    '[Item Manager] Delete Custom Item',
+    (payload: string) => ({payload})
+);
+
+export const deleteCustomItemSuccess = createAction(
+    '[Item Manager] Delete Custom Item - Success',
+    (payload: string) => ({payload})
+);
+
+export const deleteCustomItemError = createAction(
+    '[Item Manager] Delete Custom Item - Error',
     (payload: any) => ({payload})
 );
 
@@ -275,7 +290,10 @@ const allItemManagerActions = union({
   loadManufacturersListFailed,
   getItemListParts,
   getItemListPartsSuccess,
-  getItemListPartsError
+  getItemListPartsError,
+  deleteCustomItem,
+  deleteCustomItemSuccess,
+  deleteCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
