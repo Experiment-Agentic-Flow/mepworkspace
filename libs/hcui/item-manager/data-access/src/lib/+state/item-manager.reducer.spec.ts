@@ -2,7 +2,7 @@ import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { QuantityIs } from '../models/create-custom-item-form.model';
@@ -26,11 +26,11 @@ describe('Item Manager Reducer', () => {
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,         
+          quantityIs: QuantityIs.CountBased,
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',        
+          itemType: 'itemType',
           manufacturer: 'manufacturer',
         }
       ],
@@ -55,11 +55,11 @@ describe('Item Manager Reducer', () => {
           labor: 0,
           price: 0,
           pricePer: "0",
-          quantityIs: QuantityIs.CountBased,        
+          quantityIs: QuantityIs.CountBased,
           sizes: [],
           description: 'name',
           material: 'material',
-          itemType: 'itemType',        
+          itemType: 'itemType',
           manufacturer: 'manufacturer',
         }
       ],
@@ -123,7 +123,7 @@ describe('Item Manager Reducer', () => {
         version: "0",
         origin: Origin.ItemManager,
         discriminator: Discriminator.UK
-      }
+      };
       const action = ItemManagerActions.loadFolderSuccess(mockPayload);
 
       let newState = itemManagerReducer(initialState, action);
@@ -185,16 +185,51 @@ describe('Item Manager Reducer', () => {
       expect(newState.childFolders[0].name === "def");
     });
   });
+
   describe('Item List', () => {
+    let testItemList;
+
+    beforeEach(() => {
+      testItemList = {
+        id: 'abc123',
+        name: 'name',
+        parentId: null,
+        sortOrder: 1,
+        isItemList: true,
+        partList: [
+          {
+            id: 'id',
+            parentId: "parentId",
+            labor: 0,
+            price: 0,
+            pricePer: "0",
+            quantityIs: QuantityIs.CountBased,
+            sizes: [],
+            description: 'name',
+            material: 'material',
+            itemType: 'itemType',
+            manufacturer: 'manufacturer',
+          }
+        ],
+        parentFolders: [],
+        childFolders: [],
+        version: null,
+        origin: null,
+        discriminator: null
+
+      };
+    });
+
     it('should load item list', () => {
       let initialState: ItemManagerState = <any>{
         partList: []
       };
 
-      const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
       const newState = itemManagerReducer(initialState, initialAction);
 
-      expect(newState.partList.length).toBe(1);
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
     });
 
     it('should load item list with child folders', () => {
@@ -202,27 +237,12 @@ describe('Item Manager Reducer', () => {
         partList: []
       };
 
-      let newTestFolder = testFolderWithParts;
-      newTestFolder.childFolders = [
-        <ItemManagerObject>{
-          id: 'childFolder',
-          name: 'childName',
-          parentId: null,
-          sortOrder: 0,
-          isItemList: false,
-          partList: [],
-          parentFolders: [],
-          childFolders: [],
-          version: null,
-          origin: null,
-          discriminator: null
-        }
-      ]
 
-      const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
       const newState = itemManagerReducer(initialState, initialAction);
 
-      expect(newState.partList.length).toBe(1);
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
     })
   });
 
@@ -376,7 +396,7 @@ describe('Item Manager Reducer', () => {
 
   describe('Set Clear Form', () => {
     it('should set the value of clearForm', () => {
-      
+
       const initialState: ItemManagerState = <any>{
         childFolders: [],
         partList: [],
@@ -392,5 +412,42 @@ describe('Item Manager Reducer', () => {
     });
   });
 
+  describe('Part List', () => {
+    it('should set the part list', () =>{
+      const initialState: ItemManagerState = <any> {
+        partList: []
+      };
+      const mockData: PartViewModel[] = [
+        {
+          id: '111',
+          parentId: 'List1',
+          description: 'Part 1',
+          price: 10,
+          pricePer: '1',
+          labor: 1,
+          sizes: [],
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+        },
+        {
+          id: '222',
+          parentId: 'List1',
+          description: 'Part 2',
+          price: 100,
+          pricePer: '100',
+          labor: 1,
+          sizes: [],
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+        }];
+      const action = ItemManagerActions.getItemListPartsSuccess(mockData);
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.partList).toEqual(mockData);
+    })
+  });
 });
 

@@ -1,4 +1,4 @@
-<mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async" (createNewItem)="onCreateNewItem($event)"></mep-create-custom-item>
+<mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async"></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
     id="itemListGrid"
@@ -54,7 +54,7 @@
       [calculateCellValue]="setSizeCellValue"
       dataField="selectedSize"
       caption="size">
-      <dxo-lookup 
+      <dxo-lookup
         [dataSource]="getSizes" >
       </dxo-lookup>
     </dxi-column>
