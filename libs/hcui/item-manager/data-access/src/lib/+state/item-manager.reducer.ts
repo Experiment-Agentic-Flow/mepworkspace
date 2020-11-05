@@ -211,9 +211,9 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case createCustomItemSuccess.type: {
-      const addMaterialToList = action.payload.material && !state.materialsList.includes(action.payload.material);
-      const addItemTypeToList = action.payload.itemType && !state.itemTypesList.includes(action.payload.itemType);
-      const addManufacturerToList = action.payload.manufacturer && !state.manufacturersList.includes(action.payload.manufacturer);
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
 
       state = {
         ...state,
