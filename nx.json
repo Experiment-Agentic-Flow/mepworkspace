@@ -285,11 +285,10 @@
       "tags": []
     },
     "hangers-e2e": {
-      "tags": [],
-      "implicitDependencies": ["hangers"]
+      "tags": []
     },   
     "hangers-data-access": {
-      "tags": ["scope:<scope-name>", "type:data-access"]
+      "tags": []
     }
   }
 }

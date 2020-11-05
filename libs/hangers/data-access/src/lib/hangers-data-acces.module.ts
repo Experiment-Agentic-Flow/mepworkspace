@@ -12,6 +12,11 @@ import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
 import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
+import { HangersConfigService } from './services/hangers-config.service';
+import { HangersPrepareConfig } from './prepare/Hangers-prepare-config';
+import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
+import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
+import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 
 @NgModule({
   imports: [
@@ -23,13 +28,14 @@ import { HangersShellComponent } from './components/hangers-shell/hangers-shell.
     EffectsModule.forFeature([HangersInitializeEffects]) //todo add rest of effects
   ],
   declarations: [FooterComponent, DistributionComponent, SelectionComponent, OptionsComponent, UserpreferencesComponent, HangersShellComponent],
-  exports: [HangersShellComponent]
+  exports: [HangersShellComponent],
+  providers: [HangersPrepareConfig, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver]
 })
 export class HangersDataAccesModule {
   static forRoot(): ModuleWithProviders<HangersDataAccesModule> {
     return {
       ngModule: HangersDataAccesModule,
-      providers: [] //todo?
+      providers: [HangersConfigService] //todo?
     };
   }
 }
