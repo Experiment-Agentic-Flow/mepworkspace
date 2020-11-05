@@ -1,7 +1,7 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
-import { mapTo, map, catchError, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
@@ -85,4 +85,7 @@ export class ItemManagerService {
     return this.httpClient.get<PartViewModel[]>(url);
   }
   
+  deleteCustomItem(partId: string): Observable<any> {
+    return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
+  }
 }

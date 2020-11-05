@@ -27,6 +27,7 @@ export class ItemManagerFacade {
   materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
+  selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
 
 
   constructor(private store: Store<ItemManagerPartialState>) {}
@@ -113,5 +114,9 @@ export class ItemManagerFacade {
 
   loadManufacturersList(){
     this.store.dispatch(ItemManagerActions.loadManufacturersList());
+  }
+  
+  deletePart(partId: string) {
+    this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
   }
 }
