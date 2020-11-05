@@ -42,7 +42,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'featureFlag'
+        featureFlagGuard: { name: 'featureFlag' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -60,7 +60,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: ''
+        featureFlagGuard: { name: '' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -75,8 +75,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'TruEst_flagName',
-        redirectTo: 'estimates'
+        featureFlagGuard: { name: 'TruEst_flagName', redirectTo: 'estimates' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -94,8 +93,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: '',
-        redirectTo: 'estimates'
+        featureFlagGuard: { name: '', redirectTo: 'estimates' }
       }
     };
     stateService.featureFlagData$ = of(<any>{

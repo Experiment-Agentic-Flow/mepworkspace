@@ -53,7 +53,7 @@ const estimateSetupRoutes: Route[] = [
                     systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
                 },
                 canActivate: [FeatureFlagGuard, HideSystemsGuard],
-                data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', redirectTo: 'estimates' }
+                data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' }}
             },
             {
                 path: 'scheduleitems',
@@ -83,48 +83,48 @@ const appRoutes: Routes = [
         path: 'mycontent',
         children: [...itemManagerRoutes],
         canActivate: [FeatureFlagGuard],
-        data: { featureFlag: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' }
+        data: { featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' }}
     },
     {
         path: 'takeofflists',
         redirectTo: 'mycontent/takeofflists',
         pathMatch: 'full',
         canActivate: [FeatureFlagGuard],
-        data: { featureFlag: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' }
+        data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
     },
     {
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],
         canActivate: [AccessGuard, EstimatesGuard],
-        data: { estimateGuard: {redirectTo: 'estimates'}}
+        data: { estimatesGuard: { redirectTo: 'estimates' }}
     },
     {
         path: 'takeoff',
         children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService },
-        data: { estimateGuard: {redirectTo: 'estimates'}}
+        data: { estimatesGuard: { redirectTo: 'estimates' }}
     },
     {
         path: 'ticksheet',
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, TermsGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService },
-        data: { estimateGuard: {redirectTo: 'estimates'}}
+        data: { estimatesGuard: { redirectTo: 'estimates' }}
     },
     {
       path: 'estimate-takeoff',
       children: [...estimateTakeoffRoutes],
       canActivate: [FeatureFlagGuard, EstimatesGuard],
-      data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates' }
+      data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
     },
-    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: {estimateGuard: {redirectTo: 'estimates'}} },
+    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' }} },
     {
         path: 'drawings',
         children: [...drawingRoutes, estimateNameRoute],
         canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
         resolve: [DrawingsResolverService],
-        data: { estimateGuard: {redirectTo: 'estimates'}}
+        data: { estimatesGuard: { redirectTo: 'estimates' }}
     },
     { path: 'picklist', redirectTo: '/systems' },
     {
@@ -134,7 +134,7 @@ const appRoutes: Routes = [
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
         },
-        data: { context: 'TENANT', featureFlag: 'TruEst_Hide_Systems', redirectTo: 'estimates' }
+        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates'}, estimatesGuard: { redirectTo: 'estimates' }}
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],
@@ -145,7 +145,7 @@ const appRoutes: Routes = [
             labors: LaborResolverService,
             subs: SubResolverService
         },
-        data: { estimateGuard: {redirectTo: 'estimates'}}
+        data: { estimatesGuard: { redirectTo: 'estimates' }}
     },
     {
         path: 'adminpicklist', children: adminpicklistRoutes,
@@ -160,7 +160,7 @@ const appRoutes: Routes = [
     { path: 'licenseError', component: LicenseErrorsComponent },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
     canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard],
-    data: { estimateGuard: {redirectTo: 'estimates'}} },
+    data: { estimatesGuard: { redirectTo: 'estimates' }} },
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
