@@ -188,6 +188,8 @@ export class ContentSearchEffects {
         if (selectedFilters.length === 0) {
           return [];
         }
+
+        // Auto-select single child
         const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
         if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length === 1) {
           const selectedIds = selectedFilters.map(sfc => sfc.id);
