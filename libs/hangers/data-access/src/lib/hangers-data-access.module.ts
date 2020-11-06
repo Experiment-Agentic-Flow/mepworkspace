@@ -17,11 +17,13 @@ import { HangersPrepareConfig } from './prepare/hangers-prepare-config';
 import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
+import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module'
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
+    TeklamepSharedButtonsModule,
     StoreModule.forRoot({}),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer, {initialState: initialHangersState}),
     EffectsModule.forRoot([HangersInitializeEffects]),
