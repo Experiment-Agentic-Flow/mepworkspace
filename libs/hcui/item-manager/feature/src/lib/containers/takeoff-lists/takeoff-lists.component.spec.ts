@@ -12,17 +12,20 @@ import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 
+class MockItemManagerFacade {
+  addTakeoffList = undefined;
+  loadTakeoffLists = jasmine.createSpy('loadTakeoffLists');
+  setSelectedArea = jasmine.createSpy();
+  get takeoffLists$() { return of()}
+  setHeader(header: string) {}
+  setBreadcrumbs(breadcrumbs: string) { }
+}
+
 describe('TakeoffListsComponent', () => {
 
+
   beforeEach(async(() => {
-    const itemManagerFacade = {
-      addTakeoffList: undefined,
-      loadTakeoffLists: jasmine.createSpy('loadTakeoffLists'),
-      setSelectedArea: jasmine.createSpy(),
-      takeoffLists$: of(),
-      setHeader(header: string) {},
-      setBreadcrumbs(breadcrumbs: string) { }
-    };
+    const itemManagerFacade = new MockItemManagerFacade();
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
@@ -202,7 +205,7 @@ describe('TakeoffListsComponent', () => {
 
   it('should provide a list of takeoff lists', async () => {
     const facadeStub = TestBed.inject(ItemManagerFacade);
-    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
+    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a'}]));
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
@@ -215,7 +218,7 @@ describe('TakeoffListsComponent', () => {
 
   it('should display the name of takeoff list items', async () => {
     const facadeStub = TestBed.inject(ItemManagerFacade);
-    facadeStub.takeoffLists$ = of([{ id: '1', name: 'list a'}]);
+    spyOnProperty(facadeStub, 'takeoffLists$').and.returnValue(of([{ id: '1', name: 'list a'}]));
 
     const fixture = TestBed.createComponent(TakeoffListsComponent);
     fixture.detectChanges();
