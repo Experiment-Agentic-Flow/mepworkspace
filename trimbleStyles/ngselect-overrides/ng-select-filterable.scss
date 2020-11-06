@@ -1,0 +1,59 @@
+@import '../colors.scss';
+
+.ng-select {
+    background-color: $col_white;
+    border-color: $col_gray_1;
+  }
+
+  .ng-select .ng-select-container {
+    min-height: 32px;
+  }
+
+  .ng-select.ng-select-single .ng-select-container {
+    height: 32px;
+    cursor: pointer;
+  }
+  
+
+  .ng-select .ng-dropdown-panel{
+    margin-top: 4px;
+    box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.4);
+  }
+  
+  .ng-select.ng-select-opened.ng-select-bottom>.ng-select-container  {            
+    border-bottom: 2px solid $col_blue_light;
+  
+  }
+  
+  .ng-select.ng-select-opened.ng-select-bottom>.ng-select-container  {            
+    border-bottom: 2px solid $col_blue_light;
+  
+  }
+  
+  .ng-select.ng-select-focused:not(.ng-select-opened)>.ng-select-container{
+    border-color: $col_gray_1;
+  }
+  
+  /* Hide scrollbar for Chrome, Safari and Opera */
+  .ng-select .ng-dropdown-panel .scroll-host::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Hide scrollbar for IE, Edge and Firefox */
+  .ng-select .ng-dropdown-panel .scroll-host{
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  .ng-select .ng-clear-wrapper .ng-clear {
+    display: none !important;
+  }
+    
+  .ng-select .ng-clear-wrapper:after {     
+    font-family: trimble-icons !important;
+    font-style: normal;
+    font-weight: normal !important;
+    vertical-align: top;
+    content: "\f17a";
+  }
+
