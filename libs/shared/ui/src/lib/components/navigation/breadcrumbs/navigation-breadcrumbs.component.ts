@@ -27,4 +27,10 @@ export class NavigationBreadcrumbsComponent {
       this.router.navigate([item.path]);
     }
   }
+
+  onMouseEnterEllipsis(e: any) {
+    const ellipsisDiv = document.getElementById('breadcrumbDropdown');
+    ellipsisDiv.style.left = (ellipsisDiv.parentElement.offsetLeft - 16) + 'px';
+    ellipsisDiv.style.top = ellipsisDiv.parentElement.offsetTop + 28 + 'px';
+  }
 }
