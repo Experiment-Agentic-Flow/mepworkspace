@@ -44,8 +44,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
-  
-
   onFormSubmit() {
     this.isFormSubmitted = true;
     this.customItemForm.value.parentId = this.selectedItemListId;
@@ -59,7 +57,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
           this.clearForm();
         }
       });
-    
+
     this.itemManagerFacade.createCustomItem(this.customItemForm.value);
   }
 
@@ -176,8 +174,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private decimalPipe: DecimalPipe
   ) {
 
-    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
-      .subscribe(itemListId => this.selectedItemListId = itemListId);
+    itemManagerFacade.activeArea$.pipe(takeWhile(() => this.alive))
+      .subscribe(activeArea => this.selectedItemListId = activeArea?.id || '');
 
     //Subscribe to the cached form. if no cache is found then return the empty form
     itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
