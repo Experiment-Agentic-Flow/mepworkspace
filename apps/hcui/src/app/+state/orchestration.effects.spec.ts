@@ -29,9 +29,7 @@ import {
   FeatureFlagSuccess,
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
-  CustomerFacade,
-  NavigateToCustomer,
-  LoginViaTpass
+  CustomerFacade
 } from '@hcworkspace/persist';
 import {
   EstimateSelected,
@@ -57,7 +55,6 @@ import {
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
-import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -70,7 +67,7 @@ describe('Orchestration effects', () => {
       get logoutUrl() {
         return '';
       },
-      loginAuthViaTpass(){}
+      loginAuthViaTpass() {}
     };
     const customerFacadeStub = <any>{
       get sku$() {
@@ -580,30 +577,5 @@ describe('Orchestration effects', () => {
 
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
-  });
-
-  it('should redirect to customers page on request trial success', () => {
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new NavigateToCustomer() });
-
-    expect(subject.navigateToCustomer$).toBeObservable(actions$);
-    expect(routerSpy).toHaveBeenCalledWith(['customers']);
-  });
-
-  it('should set the token when the LoginViaTpass action is dispatched', () => {
-    actions$ = of(new LoginViaTpass('code', 'productId'));
-    const credServiceStub = TestBed.inject(MepCredentialService);
-    const loginAuthViaTpass = spyOn(credServiceStub, 'loginAuthViaTpass').and.callFake(() => of(<SessionToken>{}));
-    const emissions = [];
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    subject.loginViaTpass$.subscribe(x => {
-      emissions.push(x);
-    });
-
-    expect(loginAuthViaTpass).toHaveBeenCalled();
   });
 });

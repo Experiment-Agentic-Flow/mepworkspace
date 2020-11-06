@@ -2,8 +2,6 @@ import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MepCredentialService } from '../services/credential.service';
 import { MepAuthApi } from '../publicapi/MepAuthApi';
-import { takeWhile } from 'rxjs/operators';
-import { watch } from 'rxjs-watcher';
 import { WindowToken } from '../config/MepAuthConfigService';
 
 @Component({
@@ -29,23 +27,13 @@ export class LoginComponent implements OnInit, OnDestroy {
     const productId = this.credentialService.productId;
 
     // Confirm the auth token is valid
-    this.appApi.validAuthentication$
-      .pipe(
-        watch('valid auth token', 500),
-        takeWhile(() => this.alive)
-      )
-      .subscribe(isValid => {
-        if (isValid) {
-          this.appApi.navigateToCustomer();
-        } else {
-          const code = this.route.snapshot.queryParams.code;
-          if (code === undefined) {
-            this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
-          } else {
-            this.appApi.loginViaTpass(code, productId);
-          }
-        }
-      });
+
+    const code = this.route.snapshot.queryParams.code;
+    if (code === undefined) {
+      this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
+    } else {
+      this.appApi.loginViaTpass(code, productId);
+    }
   }
 
   ngOnDestroy() {
