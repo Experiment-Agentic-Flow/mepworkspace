@@ -364,15 +364,6 @@ describe('Item Manager Reducer', () => {
     });
   });
 
-  describe('Unknown Action', () => {
-    it('should return the initial state', () => {
-      const initialState: ItemManagerState = <any>{};
-      const action = {} as any;
-      const newState = itemManagerReducer(initialState, action);
-      expect(newState).toBe(initialState);
-    });
-  });
-
   describe('Save Custom Item Success', () => {
     it('should add a part to the list of parts', () => {
       const mockCustomItem = <any>{
@@ -449,5 +440,33 @@ describe('Item Manager Reducer', () => {
       expect(newState.partList).toEqual(mockData);
     })
   });
+
+  describe('Delete Custom Item', () => {
+    it('should remove the deleted item from the list', () => {
+      const part1 = <any>{
+        description: "Part1",
+        id: "123456"
+      };
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [part1]
+      };
+
+      const action = ItemManagerActions.deleteCustomItemSuccess('123456');
+
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.partList.length).toBe(0);
+    });
+  });
+
+  describe('Unknown Action', () => {
+    it('should return the initial state', () => {
+      const initialState: ItemManagerState = <any>{};
+      const action = {} as any;
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState).toBe(initialState);
+    });
+  });
+
 });
 

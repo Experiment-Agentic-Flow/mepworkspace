@@ -24,6 +24,7 @@ export class ItemManagerFacade {
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
   clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
+  selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
 
 
   constructor(private store: Store<ItemManagerPartialState>) {}
@@ -98,5 +99,9 @@ export class ItemManagerFacade {
 
   setClearForm(clearForm: boolean) {
     this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
+  }
+
+  deletePart(partId: string) {
+    this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
   }
 }
