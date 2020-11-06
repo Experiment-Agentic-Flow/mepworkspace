@@ -60,13 +60,12 @@ a {
 .breadcrumb-ellipsis-dropdown {
   display: none;
   position: absolute;
-  top: 32px;
   background-color: white;
   font-size: 14px;
   font-weight: normal;
   padding: 8px 0;
   box-shadow: 0 0 6px 0 rgba(0, 0, 0, 0.3);
-  z-index: 9;
+  z-index: 1000;
 }
 
 .breadcrumb-ellipsis-content:hover .breadcrumb-ellipsis-dropdown {
