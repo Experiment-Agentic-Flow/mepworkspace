@@ -12,4 +12,20 @@ export class SelectionComponent implements OnInit {
   ngOnInit() {
   }
 
+  selectedSystem(){
+    console.log('Selected System(s) of selected elements');
+  }
+
+  selectedElements(){
+    console.log('Selected Elements');
+  }
+
+  selectedView(){
+    console.log('Selected View');
+  }
+
+  selectedModel(){
+    console.log('Selected Model');
+  }
+
 }

@@ -1,21 +1,14 @@
 <div style="margin: 5px 0 5px 20px;">
-  <div class="btn-group" style="background-color: #005f9e; color:white">
-      <button type="button" class="btn" style="color: white">Select system(s)</button>
+  <div class="btn-group">
+      <button type="button" class="btn">Select system(s)</button>
       <button type="button" class="btn dropdown-toggle dropdown-toggle-split" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="color: white">
         <span class="sr-only">Toggle Dropdown</span>
       </button>
-      <div class="dropdown-menu pull-right">
-        <a class="dropdown-item" href="#">Action</a>
-        <a class="dropdown-item" href="#">Another action</a>
-        <a class="dropdown-item" href="#">Something else here</a>
-        <div class="dropdown-divider"></div>
-        <a class="dropdown-item" href="#">Separated link</a>
+      <div class="dropdown-menu">
+        <a class="dropdown-item" (click)="selectedSystem()">System(s) of selected elements</a>
+        <a class="dropdown-item" (click)="selectedElements()">Selected elements</a>
+        <a class="dropdown-item" (click)="selectedView()">Current view</a>
+        <a class="dropdown-item" (click)="selectedModel()">Entire model</a>
       </div>
   </div>
-
-  <style>
-  .dropdown-menu {
-      transform: translate(0px, 36px) !important;
-  }
-  </style>
 </div>
