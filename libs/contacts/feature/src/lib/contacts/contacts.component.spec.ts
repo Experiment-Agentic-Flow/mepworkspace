@@ -71,7 +71,7 @@ describe('ContactsComponent', () => {
     });
 
   it('should navigate to details page when the create new button is pressed', () => {
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     component.createNew();
     expect(router.navigate).toHaveBeenCalledWith(['contacts/details']);
@@ -79,7 +79,7 @@ describe('ContactsComponent', () => {
 
   it('should navigate to details page for selected contact', () => {
     const selectedId = '__test__';
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     spyOn(router, 'navigate');
     const event = {
       data: { id: selectedId }

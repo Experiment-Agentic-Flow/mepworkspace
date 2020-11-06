@@ -1,4 +1,3 @@
-import {HttpErrorResponse} from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { ReplaySubject, of, throwError } from 'rxjs';
@@ -6,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerEffects } from './item-manager.effects';
 import * as ItemManagerActions from './item-manager.actions';
-import { MockStore, provideMockStore} from '@ngrx/store/testing';
+import { provideMockStore} from '@ngrx/store/testing';
 import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
@@ -33,7 +32,7 @@ describe('Item Manager Effects', () => {
       version: null,
       origin: null,
       discriminator: null
-    }
+    };
 
     const initialState = {
       id: null,
@@ -388,25 +387,25 @@ describe('Item Manager Effects', () => {
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
-  
+
       let result;
       subject.createCustomItem$.subscribe(action => result = action);
       // Act
       actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
       // Assert
       expect(service.createCustomItem).toHaveBeenCalledWith(mockCustomItem);
-      
+
     });
 
     it('should dispatch the action createCustomItemSuccess and dispatch the action setClearForm to true if the item was created succesfully', () => {
       const mockCustomItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
 
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(of(mockCustomItem));
-     
+
       subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
       const emits = [];
       subject.createCustomItem$.subscribe(action => emits.push(action));
@@ -415,27 +414,95 @@ describe('Item Manager Effects', () => {
 
       expect(emits[0]).toEqual(ItemManagerActions.createCustomItemSuccess(mockCustomItem));
       expect(emits[1]).toEqual(ItemManagerActions.setClearForm(true));
-      
+
     });
 
     it('should dispatch the action createCustomItemError if creating the item failed', () => {
       const mockCustomItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
       service.createCustomItem = jasmine.createSpy('createCustomItem').and.returnValue(throwError("Create custom item error"));
       let result;
       subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
       subject.createCustomItem$.subscribe(action => result = action);
       const expectedResult = ItemManagerActions.createCustomItemError("translation");
-  
+
       // Act
       actions$.next(ItemManagerActions.createCustomItem(mockCustomItem));
-  
+
       // Assert
       expect(result).toEqual(expectedResult);
     });
   });
- 
+
+
+  it('should make an API request to get the part list', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(mockPartList);
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsSuccess([]);
+    expect(result).toEqual(expected);
+  });
+
+  it('should make an API request to get the part list and fail', () =>{
+    const itemList = 'test123';
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    const mockPartList = of([]);
+
+    let result;
+
+    subject.getPartList$.subscribe(action => result = action);
+
+    service.getPartList = jasmine.createSpy('getPartList').and.returnValue(throwError('Unable to get the list'));
+
+    actions$.next(ItemManagerActions.getItemListParts(itemList));
+
+    const expected = ItemManagerActions.getItemListPartsError('translation');
+    expect(result).toEqual(expected);
+  });
+
+  describe('deleteCustomItem$', () => {
+    it('should dispatch the action deleteCustomItemSuccess when the item is deleted successfully and clear selection', () => {
+      const mockPartId = '1234';
+      const mockResponse = of('1234');
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteCustomItem = jasmine.createSpy('deleteCustomItem').and.returnValue(mockResponse);
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      const emits = [];
+      subject.deleteCustomItem$.subscribe(action => emits.push(action));
+      actions$.next(ItemManagerActions.deleteCustomItem(mockPartId));
+
+      expect(emits[0]).toEqual(ItemManagerActions.deleteCustomItemSuccess(mockPartId));
+    });
+
+    it('should dispatch the action deleteCustomItemError when deleting an item fails', () => {
+      const mockPartId = '1234';
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.deleteCustomItem = jasmine.createSpy('deleteCustomItem').and.returnValue(throwError('delete failed'));
+
+      subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+      let result;
+      subject.deleteCustomItem$.subscribe(action => result = action);
+      actions$.next(ItemManagerActions.deleteCustomItem(mockPartId));
+
+      const expectedResult = ItemManagerActions.deleteCustomItemError("translation");
+
+      expect(result).toEqual(expectedResult);
+    })
+  });
+
 });

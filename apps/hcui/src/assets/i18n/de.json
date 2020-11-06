@@ -661,6 +661,8 @@
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Verwaltete Artikel konnten nicht geladen werden",
     "saveError": "Verwaltete Artikel konnten nicht gespeichert werden",
     "editError": "Verwaltete Artikel konnten nicht bearbeitet werden",
@@ -736,7 +738,14 @@
       "count-based": "Anzahl basiert",
       "length-based": "Länge basiert",
       "clearButtonText": "Löschen",
-      "submitButtonText": "Erstellen"
+      "submitButtonText": "Erstellen",
+      "deleteDialog": {
+        "title": "Artikel löschen",
+        "message": "Soll {{itemDescription}} wirklich gelöscht werden?",
+        "confirmButton": "Löschen",
+        "cancelButton": "Abbrechen",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",

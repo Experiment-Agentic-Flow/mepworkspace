@@ -58,7 +58,7 @@ describe('ContentDataFacade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = TestBed.inject<any>(Store);
   });
 
   it('loaded$ should return the loaded$ observable', () => {
@@ -69,7 +69,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.loaded$).toBeDefined;
@@ -92,7 +92,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.selectedContentId$).toBeDefined;
@@ -113,7 +113,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.allContentData$).toBeDefined;
@@ -135,7 +135,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.selectedContentData$).toBeDefined;
@@ -151,9 +151,9 @@ describe('ContentDataFacade', () => {
 
   it('should dispatch a RowItemSelected action and call loadItemDetails', () => {
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-    TestBed.get(ContentDataFacade);
+    TestBed.inject(ContentDataFacade);
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const subject = new ContentDataFacade(store, service);
 
     spyOn(subject, 'loadItemDetails');
@@ -166,9 +166,9 @@ describe('ContentDataFacade', () => {
 
   describe('grid Columns', () => {
     it('should load gridColumns$ on ctor', () => {
-      const contentDataService = TestBed.get(ContentDataService);
-      contentDataService.getGridColumns = () => of(['column 1', 'column 2']);
-      const contentDataFacade = TestBed.get(ContentDataFacade);
+      const contentDataService = TestBed.inject(ContentDataService);
+      contentDataService.getGridColumns = () => of<any>(['column 1', 'column 2']);
+      const contentDataFacade = TestBed.inject(ContentDataFacade);
 
       expect(contentDataFacade.gridColumns$).toBeDefined;
 
@@ -185,7 +185,7 @@ describe('ContentDataFacade', () => {
     it('should dispatch a LoadContentData action', () => {
       const fittingDataFilter: FittingDataFilter = <any>{};
 
-      const service = TestBed.get(ContentDataService);
+      const service = TestBed.inject(ContentDataService);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       const subject = new ContentDataFacade(store, service);
 
@@ -198,7 +198,7 @@ describe('ContentDataFacade', () => {
 
   describe('clearContentData', () => {
     it('should dispatch a ClearContentData action', () => {
-      const service = TestBed.get(ContentDataService);
+      const service = TestBed.inject(ContentDataService);
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
       const subject = new ContentDataFacade(store, service);
 
@@ -218,7 +218,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.itemDetails$).toBeDefined;
@@ -233,7 +233,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('clearSelectedId should dispatch a ClearSelectedId action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -244,7 +244,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('loadItemDetails should dispatch a LoadItemDetails action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -255,7 +255,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('loadDataSourceItems should dispatch a LoadDataSourceItems action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -266,7 +266,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('cancelLoadPaging should dispatch a CancelLoadPaging action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -277,7 +277,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('cancelLoadItemDetails should dispatch a CancelLoadItemDetails action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -296,7 +296,7 @@ describe('ContentDataFacade', () => {
       return EMPTY;
     });
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const facade = new ContentDataFacade(store, service);
 
     expect(facade.luckinsItemPrice$).toBeDefined;
@@ -311,7 +311,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('fetchPriceForLuckinsItems should dispatch a FetchPriceForLuckinsItems action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
@@ -322,7 +322,7 @@ describe('ContentDataFacade', () => {
   });
 
   it('unloadPricing should dispatch an UnloadPricing action', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
     const subject = new ContentDataFacade(store, service);
 
