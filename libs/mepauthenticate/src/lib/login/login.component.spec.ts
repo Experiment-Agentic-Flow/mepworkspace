@@ -12,44 +12,52 @@ describe('LoginComponent', () => {
   let fixture: ComponentFixture<LoginComponent>;
 
   const authApiMock: MepAuthApi = <any>{
-    get validAuthentication$() { return of(false); },
-    loginViaTpass() { },
-    navigateToCustomer() { }
-  }
-
-  class MockActivatedRoute {
-    useUndefined: boolean;
-
-    get snapshot() {
-      if (this.useUndefined) {
-        return { queryParams: {code: undefined } };
-      }
-      else {
-        return { queryParams: {code: "test"} };
-      }
-    }
-  }
+    get validAuthentication$() {
+      return of(false);
+    },
+    loginViaTpass() {},
+    navigateToCustomer() {}
+  };
 
   const mockWindow = {
     location: {
       _href: '',
-      set href(url: string) { this._href = url },
-      get href() { return this._href }
+      set href(url: string) {
+        this._href = url;
+      },
+      get href() {
+        return this._href;
+      }
     }
   };
-  
+
   const mockCredentialService: MepCredentialService = <any>{
-    get tpassUrl() { return ; },
-    get redirectUrl() { return; },
-    get clientIdQ() { return; },
-    get consumerKey() { return; },
-    get productId() { return; }
-  }
+    get tpassUrl() {
+      return;
+    },
+    get redirectUrl() {
+      return;
+    },
+    get clientIdQ() {
+      return;
+    },
+    get consumerKey() {
+      return;
+    },
+    get productId() {
+      return;
+    }
+  };
+
+  const mockActivatedRoute: ActivatedRoute = <any>{
+    snapshot: {
+      queryParams: {
+        code: undefined
+      }
+    }
+  };
 
   beforeEach(async(() => {
-    let mockActivatedRoute: MockActivatedRoute;
-    mockActivatedRoute = new MockActivatedRoute();
-
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       declarations: [LoginComponent],
@@ -59,8 +67,7 @@ describe('LoginComponent', () => {
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
         { provide: WindowToken, useValue: mockWindow }
       ]
-    })
-      .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -69,14 +76,10 @@ describe('LoginComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  it('should create with a valid code', () => {
+    const activatedRoute = TestBed.inject(ActivatedRoute);
+    activatedRoute.snapshot.queryParams.code = <any>{};
 
-  it('should create with a valid token', () => {
-    const apiFake = TestBed.inject(MepAuthApi);
-    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(true));
-    spyOn(apiFake, 'navigateToCustomer').and.callFake(()=>{});
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -85,16 +88,14 @@ describe('LoginComponent', () => {
   });
 
   // below hangs the test.  redirects window
-  it('should create without a token and without a code', () => {
-    const apiFake = TestBed.inject(MepAuthApi);
-    spyOnProperty(apiFake, 'validAuthentication$').and.returnValue( of(false));
+  it('should redirect to tpass login page', () => {
+    const activatedRoute = TestBed.inject(ActivatedRoute);
+    activatedRoute.snapshot.queryParams.code = undefined;
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
-
   });
-
 });

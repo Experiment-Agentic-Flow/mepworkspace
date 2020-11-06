@@ -7,6 +7,5 @@ export abstract class MepAuthApi {
 
   abstract authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean);
   abstract logout();
-  abstract navigateToCustomer();
   abstract loginViaTpass(code: string, productId: string);
 }

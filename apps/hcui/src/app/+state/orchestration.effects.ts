@@ -18,8 +18,7 @@ import {
   LoadFeatureFlagsByGroup,
   RequestTrial,
   CustomerFacade,
-  InitialFeatureFlagSuccess,
-  LoginViaTpass
+  InitialFeatureFlagSuccess
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -249,24 +248,6 @@ export class OrchestrationEffects {
       ofType(SummaryActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
     )
-  );
-
-  @Effect({ dispatch: false })
-  navigateToCustomer$ = this.actions$.pipe(
-    ofType(AuthActionTypes.NavigateToCustomer),
-    tap(() => this.router.navigate(['customers']))
-  );
-
-  @Effect({ dispatch: false })
-  loginViaTpass$ = this.actions$.pipe(
-    ofType(AuthActionTypes.LoginViaTpass),
-    switchMap((action: LoginViaTpass) => {
-      return this.credentialsService.loginAuthViaTpass(action.code, action.productId).pipe(
-        map(sessionToken => {
-          this.authFacade.setToken(sessionToken);
-        })
-      );
-    })
   );
 
   navigateApiError(errorString: any) {
