@@ -7,6 +7,9 @@ import { Component, OnInit } from '@angular/core';
 })
 export class FooterComponent implements OnInit {
 
+  primaryButtonTextName = 'Place';
+  secondaryButtonTextName = 'Cancel';
+
   constructor() { }
 
   ngOnInit() {
