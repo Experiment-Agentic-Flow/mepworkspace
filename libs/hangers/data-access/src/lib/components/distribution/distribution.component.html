@@ -1,4 +1,13 @@
-<div style="margin: 0px 0 0 20px;">
+<div style="margin: 0 0 0 20px;">
+  <label for="exampleFormControlSelect1">Default preset</label>
+  <select class="preset form-control col-2">
+    <option>Random preset 1</option>
+    <option>Random preset 2</option>
+    <option>Random preset 3</option>
+    <option>Random preset 4</option>
+    <option>Random preset 5</option>
+  </select>
+
   <table class="table col-2">
       <thead class="thead-light">
         <tr>
@@ -7,30 +16,10 @@
         </tr>
       </thead>
       <tbody>
-        <tr>
-          <td>30</td>
-          <td>1</td>
-        </tr>
-        <tr>
-          <td>40</td>
-          <td>2</td>
-        </tr>
-        <tr>
-          <td>50</td>
-          <td>3</td>
-        </tr>
-        <tr>
-          <td>60</td>
-          <td>4</td>
-        </tr>
-        <tr>
-          <td>70</td>
-          <td>5</td>
-        </tr>
-        <tr>
-          <td>80</td>
-          <td>6</td>
-        </tr>
+        <tr *ngFor="let data of tableData">
+          <td>{{data.diameter}}</td>
+          <td>{{data.maximalDistance}}</td>
+       </tr>
       </tbody>
   </table>
 </div>

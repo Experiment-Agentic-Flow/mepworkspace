@@ -1,0 +1,26 @@
+.btn {
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    font-size: 12px;
+    line-height: 10px;
+}
+
+.btn:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.btn-group{
+    background-color: #005f9e;
+    height: 24px;
+    border-radius: 0%;
+    border: 0;
+    margin-right: 8px;
+    text-align: center;
+}
+
+//to align the dropdown menu from the split button
+.dropdown-menu {
+    transform: translate(0px, 36px) !important;
+}

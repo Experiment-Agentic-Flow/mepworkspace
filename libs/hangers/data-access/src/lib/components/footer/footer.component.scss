@@ -1,57 +1,23 @@
+.button{
+    height: 24px;
+    width: 72px;
+    border-radius: 0%;
+    border: 0;
+    margin-right: 8px;
+    text-align: center;
+    font-size: 12px;
+    line-height: 10px;
+    text-align: center;
+}
 
-.body-class {
-  height: 100%;
-  width: 100%;
-  margin: 0;
-  background-color: gray;
-  display: flex;
-  flex-direction: column;
-  padding: 16px;
+.place {
+    left: 14%;
+    background-color: #005f9e;
+    color: #ffffff;
+}
 
-  .filter-list {
-    flex: 0 1 auto;
-    padding-bottom: 16px;
-  }
-
-  .height-fitting {
-    max-height: calc(100% - 108px);
-  }
-
-  .height-flowpath {
-    max-height: calc(100% - 84px);
-  }
-
-  .selectable-properties {
-    flex: 1 1 auto;
-    display: flex;
-    height: inherit;
-
-    .tree-view {
-      height: inherit;
-      ::ng-deep.dx-treeview-toggle-item-visibility {
-        left: 0px;
-      }
-    }
-
-    .minw-250 {
-      min-width: 250px;
-    }
-
-    .no-padding-left {
-      padding-left: 0px;
-    }
-
-    .no-padding-right {
-      padding-right: 0px;
-    }
-
-    .properties-table {
-      height: inherit;
-    }
-  }
-
-  .selector-buttons {
-    flex: 0 1 auto;
-    padding-top: 16px;
-  }
+.cancel{
+    left: 17%;
+    background-color: #d0d0d7;
+    color: #363545;
 }
