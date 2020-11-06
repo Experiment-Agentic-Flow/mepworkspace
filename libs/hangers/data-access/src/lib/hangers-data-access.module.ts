@@ -29,13 +29,14 @@ import { HangersProgressResolver } from './progress/hangers-progress.resolver';
   ],
   declarations: [FooterComponent, DistributionComponent, SelectionComponent, OptionsComponent, UserpreferencesComponent, HangersShellComponent],
   exports: [HangersShellComponent],
-  providers: [HangersPrepareConfig, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver]
+  providers: [HangersPrepareConfig, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
+  bootstrap: [HangersDataAccessModule]
 })
 export class HangersDataAccessModule {
   static forRoot(): ModuleWithProviders<HangersDataAccessModule> {
     return {
       ngModule: HangersDataAccessModule,
-      providers: [HangersConfigService] //todo?
+      providers: [HangersConfigService], //todo?
     };
   }
 }
