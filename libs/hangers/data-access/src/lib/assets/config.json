@@ -1,0 +1,5 @@
+{
+    "dev": "https://api-stg.trimble.com/t/trimble.com/mep-networkmodel-dev/1.0/calculation/api/v1",
+    "prod": "",
+    "stg": "https://api-stg.trimble.com/t/trimble.com/mep-networkmodel-stg/1.0/calculation/api/v1"
+}
