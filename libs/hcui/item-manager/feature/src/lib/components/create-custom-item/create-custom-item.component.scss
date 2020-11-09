@@ -113,6 +113,8 @@
 }
 .size-separator {
   color: $col-gray_5;
+  display: flex;
+  align-items: flex-end;
 }
 
 input::-webkit-outer-spin-button,
@@ -145,4 +147,8 @@ input::-webkit-inner-spin-button {
   & button.t-input-icon.clear.ticons.ticons-clear {
     font-size: 16px;
   }
+}
+
+.size-container {
+  max-width: 77px;
 }

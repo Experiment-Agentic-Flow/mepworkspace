@@ -74,10 +74,10 @@
 
         <!--Sizes:-->
         <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
-          <div>
+          <div class="size-container">
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
             <div class="search-container">
-              <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')" 
+              <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"
                 (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
               <button
                 id="btnClearSizeOne"
@@ -90,10 +90,10 @@
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
-          <div>
+          <div class="size-container">
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
             <div class="search-container">
-              <input id="txtSizeTwo" class="form-control size-box" name="sizeTwo" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')" 
+              <input id="txtSizeTwo" class="form-control size-box" name="sizeTwo" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"
                 (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
               <button
                   id="btnClearsizeTwo"
@@ -106,10 +106,10 @@
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
-          <div>
+          <div class="size-container">
             <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
             <div class="search-container">
-              <input id="txtSizeThree" class="form-control size-box" name="sizeThree" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')" 
+              <input id="txtSizeThree" class="form-control size-box" name="sizeThree" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"
                 [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }"/>
               <button
                   id="btnClearSizeThree"
@@ -129,34 +129,34 @@
         <!-- Material: Show only when industry is not electrical and region is not EU -->
         <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
           <label for="txtMaterial">{{ t('materialLabel') }}</label>
-       
+
           <ng-select
-            [items]="materialsList$ | async" 
+            [items]="materialsList$ | async"
             [placeholder]="t('materialPlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"
             addTagText=""
             (change)="onChange($event)"
             id="txtMaterial"
-            formControlName="material" 
+            formControlName="material"
             name="material">
           </ng-select>
-       
+
         </div>
 
         <!--Item Type: Show only when region is not EU-->
         <div class="form-group"   *ngIf="!isSwissRegion">
           <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
-          
+
           <ng-select
-            [items]="itemTypesList$ | async" 
+            [items]="itemTypesList$ | async"
             [placeholder]="t('itemTypePlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"
             addTagText=""
             (change)="onChange($event)"
             id="txtItemType"
-            name="itemType" 
+            name="itemType"
             formControlName="itemType">
           </ng-select>
         </div>
@@ -165,17 +165,17 @@
           <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
 
           <ng-select
-            [items]="manufacturersList$ | async" 
+            [items]="manufacturersList$ | async"
             [placeholder]="t('manufacturerPlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"
             addTagText=""
             (change)="onChange($event)"
-            id="txtManufacturer" 
-            name="manufacturer" 
+            id="txtManufacturer"
+            name="manufacturer"
             formControlName="manufacturer">
           </ng-select>
-        
+
         </div>
 
         <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
