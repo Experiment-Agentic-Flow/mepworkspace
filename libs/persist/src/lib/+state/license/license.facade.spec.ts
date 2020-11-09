@@ -140,6 +140,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+  it('featureItemManager$ should return whether the current user has the TRUEST_ITEMMANAGER feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>(<unknown>{ TRUEST_ITEMMANAGER: true }));
+      }
+    });
+    const facade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureItemManager$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
   it('featureContacts$ should return whether the current user has the TruEst_Contacts feature flag', () => {
     const mockStore = TestBed.inject(Store);
     spyOn(mockStore, 'select').and.callFake(selector => {
