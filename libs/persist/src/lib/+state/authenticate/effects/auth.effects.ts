@@ -33,10 +33,7 @@ import {
   CustomerState
 } from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import {
-  APPLICATION_SETTINGS_FEATURE_KEY,
-  ApplicationSettingsState
-} from 'libs/application-settings/src/lib/+state/application-settings.reducer';
+import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from '@hcworkspace/application-settings';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AuthFacade } from '../auth.facade';
 import { Router } from '@angular/router';
