@@ -15,6 +15,7 @@ import {
   QuantityType
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
 import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { sizeValidator } from '../../validators/size-validator';
@@ -44,12 +45,21 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
+  materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
+
   onFormSubmit() {
     this.isFormSubmitted = true;
     this.customItemForm.value.parentId = this.selectedItemListId;
     const { sizeOne, sizeTwo, sizeThree} = this.customItemForm.value;
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
     this.customItemForm.value.selectedSize = sizeOne;
+
+    //trim white space from the back and front of strings that make up list items
+    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
+    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
+    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
 
     this.itemManagerFacade.clearForm$.pipe(takeWhile(() => this.alive))
       .subscribe((clearForm) => {
@@ -100,9 +110,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       sizeTwo: '',
       sizeThree: '',
       sizes: [],
-      material: '',
-      itemType: '',
-      manufacturer: '',
+      material: null,
+      itemType: null,
+      manufacturer: null,
       quantityIs: QuantityIs.CountBased
     };
   }
@@ -187,6 +197,15 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
     applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
     applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));  
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$.pipe(takeWhile(_ => this.alive));      
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$.pipe(takeWhile(_ => this.alive));          
+
+    this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel){
