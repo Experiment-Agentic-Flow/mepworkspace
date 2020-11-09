@@ -144,19 +144,6 @@ describe('ContactSelectComponent', () => {
     expect(spyContactsChanged).toHaveBeenCalledWith(contacts);
   });
 
-  it('should emit selected contacts when set input property',() =>{
-    const contacts = [
-      { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
-      { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
-    ];
-    spyOn(component.selectedContactsChange,'emit');
-
-    component.selectedContacts = contacts;
-    fixture.detectChanges();
-
-    expect(component.selectedContactsChange.emit).toHaveBeenCalledWith(contacts);
-  });
-
   using
     .cases(
       [
@@ -204,41 +191,28 @@ describe('ContactSelectComponent', () => {
       company: 'Trimble'
     };
     const updatedContacts = [...mockedContacts,contactCreatedOnTheFly];
-    const sortedContacts = [
-      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
-      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
-      { id:'4',  firstName: 'Laur', lastName: 'Almond', email: 'laur.almond@ymail.com', company: 'Trimble' },
-      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' }
-    ]
     fixture = TestBed.createComponent(ContactSelectComponent);
     component = fixture.componentInstance;
-    component.contacts$ = hot('--a-b--|',{ a:mockedContacts,b:updatedContacts });
+    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:updatedContacts });
     component.selectedContacts = [];
     fixture.detectChanges();
 
     getTestScheduler().flush();
-    fixture.detectChanges();
-
-    expect(component.sortedContacts).toEqual(sortedContacts);
+    fixture.detectChanges(); 
+   
     expect(component.selectedContacts).toEqual([contactCreatedOnTheFly]);
   });
 
-  it('should set the sorted contacts',() => {
-    const sortedContacts = [
-      { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
-      { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' },
-      { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' }
-    ]
+  it('should not update the selected contacts when there is not a new one created on the fly',() => {
     fixture = TestBed.createComponent(ContactSelectComponent);
     component = fixture.componentInstance;
-    component.contacts$ = hot('--a-b--|',{ a:mockedContacts,b:mockedContacts });
+    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:mockedContacts });
     component.selectedContacts = [];
     fixture.detectChanges();
 
     getTestScheduler().flush();
     fixture.detectChanges();
 
-    expect(component.sortedContacts).toEqual(sortedContacts);
     expect(component.selectedContacts).toEqual([]);
   });
 });
