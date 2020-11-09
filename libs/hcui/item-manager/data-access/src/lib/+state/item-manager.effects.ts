@@ -151,21 +151,69 @@ export class ItemManagerEffects {
       })
     ));
 
-  getPartList$ = createEffect(() => this.actions$.pipe(
-      ofType(ItemManagerActions.getItemListParts.type),
-      concatMap( action => {
-        return this.itemManagerService.getPartList(action.payload).pipe(
-            map(parts => {
-              return ItemManagerActions.getItemListPartsSuccess(parts);
-            }),
-            catchError(_ => {
-              return of(
-                ItemManagerActions.getItemListPartsError(this.translocoService.translateObject('itemManager.getPartListError'))
-              );
-            })
+    loadMaterialsList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadMaterialsList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadMaterialsList().pipe(
+          map(materialsList => {
+            return ItemManagerActions.loadMaterialsListSuccess(materialsList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadMaterialsListFailed(this.translocoService.translateObject('itemManager.loadAllMaterialsListError'))
+            );
+          })
         );
       })
-  ));
+    ));
+
+    loadItemTypesList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadItemTypesList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadItemTypesList().pipe(
+          map(itemTypesList => {
+            return ItemManagerActions.loadItemTypesListSuccess(itemTypesList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadItemTypesListFailed(this.translocoService.translateObject('itemManager.loadAllItemTypesListError'))
+            );
+          })
+        );
+      })
+    ));
+
+    loadManufacturersList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadManufacturersList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadManufacturersList().pipe(
+          map(manufacturersList => {
+            return ItemManagerActions.loadManufacturersListSuccess(manufacturersList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadManufacturersListFailed(this.translocoService.translateObject('itemManager.loadAllManufacturersListError'))
+            );
+          })
+        );
+      })
+    ));
+    
+    getPartList$ = createEffect(() => this.actions$.pipe(
+        ofType(ItemManagerActions.getItemListParts.type),
+        concatMap( action => {
+          return this.itemManagerService.getPartList(action.payload).pipe(
+              map(parts => {
+                return ItemManagerActions.getItemListPartsSuccess(parts);
+              }),
+              catchError(_ => {
+                return of(
+                  ItemManagerActions.getItemListPartsError(this.translocoService.translateObject('itemManager.getPartListError'))
+                );
+              })
+          );
+        })
+    ));
 
   deleteCustomItem$ = createEffect(() => this.actions$.pipe(
     ofType(ItemManagerActions.deleteCustomItem),

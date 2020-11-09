@@ -437,6 +437,105 @@ describe('Item Manager Effects', () => {
     });
   });
 
+  describe('loadMaterialsList$', () => {
+    it('should make an API request to get the materials list for the customer and return a list of strings', () => {
+      const mockMaterialsList = ["copper", "steel", "plastic","iron"];
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.loadMaterialsList = jasmine.createSpy('loadMaterialsList').and.returnValue(of(mockMaterialsList));
+
+      let result;
+      subject.loadMaterialsList$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.loadMaterialsList());
+      // Assert
+      expect(service.loadMaterialsList).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.loadMaterialsListSuccess(mockMaterialsList));
+
+    });
+
+    it('should dispatch the action loadMaterialsListFailed whenloading materials fails', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.loadMaterialsList = jasmine.createSpy('loadMaterialsList').and.returnValue(throwError('load material failed'));
+
+      let result;
+      subject.loadMaterialsList$.subscribe(action => result = action);
+      
+      actions$.next(ItemManagerActions.loadMaterialsList());
+
+      const expectedResult = ItemManagerActions.loadMaterialsListFailed("translation");
+
+      expect(service.loadMaterialsList).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);
+    })
+  });
+
+  describe('loadItemTypesList$', () => {
+    it('should make an API request to get the ItemTypes list for the customer and return a list of strings', () => {
+      const mockItemTypesList = ["Pipe", "sheet", "conduit","switches"];
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.loadItemTypesList = jasmine.createSpy('loadItemTypesList').and.returnValue(of(mockItemTypesList));
+
+      let result;
+      subject.loadItemTypesList$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.loadItemTypesList());
+      // Assert
+      expect(service.loadItemTypesList).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.loadItemTypesListSuccess(mockItemTypesList));
+
+    });
+
+    it('should dispatch the action loadItemTypesListFailed whenloading ItemTypes fails', () => {
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.loadItemTypesList = jasmine.createSpy('loadItemTypesList').and.returnValue(throwError('load ItemType failed'));
+
+      let result;
+      subject.loadItemTypesList$.subscribe(action => result = action);
+      
+      actions$.next(ItemManagerActions.loadItemTypesList());
+
+      const expectedResult = ItemManagerActions.loadItemTypesListFailed("translation");
+
+      expect(service.loadItemTypesList).toHaveBeenCalled();
+      expect(result).toEqual(expectedResult);
+    })
+  });
+
+  describe('loadManufacturersList$', () => {
+    it('should make an API request to get the Manufacturers list for the customer and return a list of strings', () => {
+      const mockManufacturersList = ["Wickes", "BandQ", "Bosch","Trimble"];
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+      service.loadManufacturersList = jasmine.createSpy('loadManufacturersList').and.returnValue(of(mockManufacturersList));
+
+      let result;
+      subject.loadManufacturersList$.subscribe(action => result = action);
+      // Act
+      actions$.next(ItemManagerActions.loadManufacturersList());
+      // Assert
+      expect(service.loadManufacturersList).toHaveBeenCalled();
+      expect(result).toEqual(ItemManagerActions.loadManufacturersListSuccess(mockManufacturersList));
+
+    });
+
+    it('should dispatch the action loadManufacturersListFailed when loading Manufacturers fails', () => {
+    
+      const service: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      service.loadManufacturersList = jasmine.createSpy('loadManufacturersList').and.returnValue(throwError('load Manufacturer failed'));
+
+      let result;
+      subject.loadManufacturersList$.subscribe(action => result = action);
+      
+      actions$.next(ItemManagerActions.loadManufacturersList());
+
+      const expectedResult = ItemManagerActions.loadManufacturersListFailed("translation");
+
+      expect(result).toEqual(expectedResult);
+    })
+  });
+
 
   it('should make an API request to get the part list', () =>{
     const itemList = 'test123';

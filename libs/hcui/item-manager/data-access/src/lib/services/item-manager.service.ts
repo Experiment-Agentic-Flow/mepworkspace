@@ -68,11 +68,23 @@ export class ItemManagerService {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
 
+  loadMaterialsList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/materials`);
+  }
+
+  loadItemTypesList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/itemtypes`);
+  }
+
+  loadManufacturersList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/manufacturers`);
+  }
+
   getPartList(itemListId: string): Observable<PartViewModel[]> {
     const url = `${this.config.itemManagerPartURI}/${itemListId}`;
     return this.httpClient.get<PartViewModel[]>(url);
   }
-
+  
   deleteCustomItem(partId: string): Observable<any> {
     return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }
