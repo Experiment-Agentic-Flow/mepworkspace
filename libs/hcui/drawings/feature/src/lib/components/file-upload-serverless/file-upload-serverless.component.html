@@ -20,6 +20,7 @@ SERVERLESS YAY
     <input type="radio" class="form-check-input" name="convertType" [(ngModel)]="selectedConvertType" [value]="'SVG'">SVG
   </label>
 </div>
+<br>
 <label for="file">Choose File</label>
     <input type="file"
            id="file"
@@ -33,8 +34,38 @@ SERVERLESS YAY
 
 <input type="text" id="conversionId" [(ngModel)]="conversionId" /><button class="btn btn-primary" (click)="queryUploadedDrawing(conversionId)">Query By Conversion Id</button>
 
+<br>
+<div *ngFor="let result of conversionResults;">
+  <h2>Conversion Results: {{result.ConversionId}}</h2>
 
-{{conversionResults | json}}
+  Job Started: {{result.Modified | date:'medium' }}
+  <br>
+
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">Page</th>
+      <th scope="col">Path</th>
+      <th scope="col">Success</th>
+      <th scope="col">Finished</th>
+    </tr>
+  </thead>
+  <tbody>
+      <tr *ngFor="let page of result.Pages; let i = index; ">
+        <td>{{page.PageNumber}}</td>
+        <td>{{page.StorageName}}</td>
+        <td>{{page.Converted}}</td>
+        <td>{{page.Modified | date:'medium'}}</td>
+      </tr>
+  </tbody>
+</table>
+
+</div>
+
+
+
+
+
 
 <!-- <dx-file-uploader
   labelText="{{ 'drawings.dragAndDrop' | transloco }}"
