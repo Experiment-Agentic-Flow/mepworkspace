@@ -529,7 +529,7 @@
       "totalLabor": "Total Labor",
       "noData": "No data"
     }
-  },  
+  },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
@@ -661,6 +661,8 @@
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -750,7 +752,14 @@
       "count-based": "Count Based",
       "length-based": "Length Based",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create"
+      "submitButtonText": "Create",
+      "deleteDialog": {
+        "title": "Delete Item",
+        "message": "Are you sure you want to delete {{itemDescription}}?",
+        "confirmButton": "Delete",
+        "cancelButton": "Cancel",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     }
   },
   "itemList": {

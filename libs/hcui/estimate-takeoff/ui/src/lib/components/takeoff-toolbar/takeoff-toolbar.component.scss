@@ -1,4 +1,5 @@
-@import '../../../../../../../../apps/hcui/src/styles/colors';
+@import 'theme.scss';
+
 .takeoff-toolbar-container {
   height: 48px;
   background: $col_gray_half;
@@ -8,16 +9,6 @@
     background: $col_gray_half;
     ::ng-deep.dx-toolbar-items-container {
       height: 46px;
-    }
-  }
-
-  i.ticons {
-    font-size: 22px;
-  }
-
-  .ticons-history {
-    &:before {
-      color: $col_blue_light;
     }
   }
 
@@ -35,110 +26,31 @@
   .dx-toolbar-after {
     right: none !important;
   }
+
   .audit-trial-icon-text {
     margin-left: 5px;
     margin-right: 2px;
-    font-size: 12px;
+    font-size: 14px;
   }
 
-  .ticons {
-    &:active:before {
-      color: $col_blue !important;
-      background-color: $col_blue_pale;
-      border-color: none;
-    }
-  }
-
-  .ticons {
-    &:active {
-      color: $col_blue !important;
-      background-color: $col_blue !important;
-      border-color: none;
-    }
-  }
-  a.btn.btn-light {
-    padding: 0;
-    height: 32px;
-    width: 32px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  a.btn.btn-light.audit-trail {
+  #estimateTakeoffAuditTrail {
     width: auto;
     color: $col_blue;
-    margin-right: 5px;
+    margin-right: 7px;
     border-radius: 2px;
     padding: 4px 8px 4px 8px;
-  }
 
-  .btn-light:not(:disabled):not(.disabled):active {
-    background-color: $col_blue_pale;
-    color: $col_blue !important;
-    .svg-icon-toolbar ::ng-deep svg {
-      path {
-        fill: $col_blue;
-      }
+    &:hover > i:before {
+      color: $col_blue;
     }
   }
 
-  .btn.active {
-    background-color: $col_blue_pale !important;
-    color: $col_blue !important;
-    border-color: none;
-    border-bottom: 0;
-    .svg-icon-toolbar ::ng-deep svg {
-      path {
-        fill: $col_blue !important;
-      }
-    }
-    .btn.focus {
-      box-shadow: none;
-    }
-    .btn {
-      &:focus {
-        box-shadow: none;
-      }
-    }
-  }
-
-  .btn-light.favorites {
+  #quickTakeoff {
     margin-left: 5px;
   }
-  .btn-light.focus {
-    box-shadow: none;
-  }
 
-  .btn-light {
-    color: $col_gray_8;
+  .trimble-icon-anchor {
+    @include trimble-icon-wrapper;
     background: $col_gray_half;
-    .svg-icon-toolbar ::ng-deep svg {
-      width: 25px;
-      height: 25px;
-      path {
-        fill: $col_gray_8;
-      }
-    }
-    &:hover {
-      background-color: $col_gray_1;
-      color: $col_gray_dark_3;
-    }
-    &:focus {
-      box-shadow: none;
-    }
-    .svg-icon-toolbar:hover ::ng-deep svg {
-      path {
-        fill: $col_gray_dark_3;
-      }
-    }
-  }
-  .btn-light.audit-trail {
-    &:hover:not(.active) {
-      background-color: $col_gray_1 !important;
-      color: $col_blue_dark !important;
-    }
-  }
-  .rounded-toolbar-btn {
-    border-radius: 4px;
   }
 }

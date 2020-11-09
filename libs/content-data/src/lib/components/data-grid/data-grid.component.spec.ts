@@ -109,7 +109,7 @@ describe('DataGridComponent', () => {
     const itemDetails = <any>{ tSIItemCode: '1234', manufacturerName: 'manufacturerName' };
     spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(itemDetails));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const noItemDetailsSpy = spyOn(service, "showNoItemDetails");
@@ -129,7 +129,7 @@ describe('DataGridComponent', () => {
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
@@ -150,7 +150,7 @@ describe('DataGridComponent', () => {
   it('should NOT set itemDetails and NOT show spinner when results are undefined', () => {
     spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(undefined));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
@@ -171,7 +171,7 @@ describe('DataGridComponent', () => {
   it('should NOT set itemDetails and NOT show spinner when results are null', () => {
     spyOnProperty(contentDataFacade, 'itemDetails$').and.returnValue(of(null));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     const itemDetailsEventSpy = spyOn(component.itemDetailsEvent, 'emit');
@@ -190,7 +190,7 @@ describe('DataGridComponent', () => {
   });
 
   it('should display text "No results found" when results.length = 0', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
@@ -210,12 +210,12 @@ describe('DataGridComponent', () => {
   });
 
   it('should display text "No results found" when results == null', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of(null));
 
     fixture = TestBed.createComponent(DataGridComponent);
@@ -233,10 +233,10 @@ describe('DataGridComponent', () => {
   });
 
   it('showGridSpinner$ should be initially false', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
     fixture = TestBed.createComponent(DataGridComponent);
@@ -252,10 +252,10 @@ describe('DataGridComponent', () => {
   });
 
   it('gridSpinner$ should be hidden when an error happened when trying to get the search results', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(of([]));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
     const setErrorSpy = spyOn(service, 'setError');
@@ -273,10 +273,10 @@ describe('DataGridComponent', () => {
   });
 
   it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'itemDetails$').and.returnValue(of(undefined));
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: 'error Message' }));
@@ -292,11 +292,11 @@ describe('DataGridComponent', () => {
   });
 
   it('should set showRowAndColumnLines on true and isSearchingStatus, showGridSpinner on false when there are search results', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
 
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'allContentData$').and.returnValue(
       of([<any>{ tsiItemCode: '12' }, <any>{ tsiItemCode: '13' }])
     );
@@ -312,12 +312,12 @@ describe('DataGridComponent', () => {
   });
 
   it('onOptionChanged should call cancelLoadPaging, loadDataSourceItems for paging.pageIndex event and set showRowAndColumnLines on false when a page was not loaded', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
     const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
 
-    const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
     const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
     const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
@@ -351,13 +351,13 @@ describe('DataGridComponent', () => {
   });
 
   it('onOptionChanged should call cancelLoadPaging and should not call loadDataSourceItems for paging.pageIndex event when a page was already loaded', () => {
-    const contentDataFacade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const contentDataFacade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     const cancelLoadPagingSpy = spyOn(contentDataFacade, 'cancelLoadPaging');
     const cancelLoadItemDetailsSpy = spyOn(contentDataFacade, 'cancelLoadItemDetails');
     const clearSelectedIdSpy = spyOn(contentDataFacade, 'clearSelectedId');
     const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
 
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
 
     const firstPage = [
@@ -390,10 +390,10 @@ describe('DataGridComponent', () => {
   });
 
   it('should set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits true and there is a UK/CH license', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(true));
 
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     fixture = TestBed.createComponent(DataGridComponent);
@@ -409,10 +409,10 @@ describe('DataGridComponent', () => {
   });
 
   it('should not set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits false and there is a UK/CH license', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(false));
 
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     fixture = TestBed.createComponent(DataGridComponent);
@@ -428,10 +428,10 @@ describe('DataGridComponent', () => {
   });
 
   it('should not set isPageChanged on false and pageIndex to 0 when isPageResetOnSearch$ emits true and there is no UK/CH license', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'isPageResetOnSearch$').and.returnValue(of(true));
 
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
 
     fixture = TestBed.createComponent(DataGridComponent);
@@ -447,7 +447,7 @@ describe('DataGridComponent', () => {
   });
 
   it('should set isAlive on false and emit false on resetPageOnSearch when ngOnDestroy is called', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
 
     fixture = TestBed.createComponent(DataGridComponent);
