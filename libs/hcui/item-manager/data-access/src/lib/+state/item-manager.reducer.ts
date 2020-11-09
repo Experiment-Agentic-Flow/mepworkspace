@@ -18,7 +18,10 @@ import {
   deleteFolderSuccess,
   createCustomItemSuccess,
   setClearForm,
-  getItemListPartsSuccess,
+  loadMaterialsListSuccess,
+  loadItemTypesListSuccess,
+  loadManufacturersListSuccess,
+  getItemListPartsSuccess,  
   deleteCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
@@ -43,6 +46,9 @@ export interface ItemManagerState  //get response object
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   clearForm: boolean;
+  materialsList: string[];
+  itemTypesList: string[];
+  manufacturersList: string[];
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
@@ -69,7 +75,10 @@ export const initialState: ItemManagerState = {
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
-  clearForm: false
+  clearForm: false,
+  materialsList: [],
+  itemTypesList: [],
+  manufacturersList: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -202,9 +211,16 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case createCustomItemSuccess.type: {
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
+
       state = {
         ...state,
-        partList: [action.payload, ...state.partList]
+        partList: [action.payload, ...state.partList],
+        materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
+        itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
+        manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]
       };
       break;
     }
@@ -213,6 +229,30 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         clearForm: action.payload
+      };
+      break;
+    }
+
+    case loadMaterialsListSuccess.type: {
+      state = {
+          ...state,
+          materialsList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadItemTypesListSuccess.type: {
+      state = {
+          ...state,
+          itemTypesList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadManufacturersListSuccess.type: {
+      state = {
+          ...state,
+          manufacturersList: [...action.payload]
       };
       break;
     }
