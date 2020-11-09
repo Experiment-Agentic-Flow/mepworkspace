@@ -48,7 +48,7 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
     this.selectedFilterIds.push(category.id);
 
     // Auto-select single child(ren) from cached list
-    while (category.hasChildren && category.children && category.children.length === 1) {
+    while (category.hasChildren && category.children?.length === 1) {
       category = category.children[0];
       this.selectedFilterIds.push(category.id);
     }

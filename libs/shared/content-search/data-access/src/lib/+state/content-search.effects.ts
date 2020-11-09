@@ -186,7 +186,7 @@ export class ContentSearchEffects {
       withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([_, selectedFilters]) => {
         if (selectedFilters.length === 0) {
-          return [];
+          return EMPTY;
         }
 
         // Auto-select single child
@@ -196,7 +196,7 @@ export class ContentSearchEffects {
           selectedIds.push(lastSelectedFilter.children[0].id);
           return [ContentSearchActions.updatedSelectedFilters(selectedIds)];
         }
-        return [];
+        return EMPTY;
       })
     )
   );
