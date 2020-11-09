@@ -7,7 +7,7 @@ describe('DateutilsService', () => {
   }));
 
   it('should be created', () => {
-    const service: DateutilsService = TestBed.get(DateutilsService);
+    const service: DateutilsService = TestBed.inject(DateutilsService);
     expect(service).toBeTruthy();
   });
 
@@ -18,7 +18,7 @@ describe('DateutilsService', () => {
     const res = fixture.compareDate(date1, date2);
 
     expect(res).toEqual(0);
- 
+
   }));
 
   it('should return -1 if first date < second date', inject([DateutilsService], (service: DateutilsService)=>{
@@ -28,7 +28,7 @@ describe('DateutilsService', () => {
     const res = fixture.compareDate(date1, date2);
 
     expect(res).toEqual(-1);
- 
+
   }));
 
   it('should return 1 if first date > second date', inject([DateutilsService], (service: DateutilsService)=>{
@@ -38,7 +38,7 @@ describe('DateutilsService', () => {
     const res = fixture.compareDate(date1, date2);
 
     expect(res).toEqual(1);
- 
+
   }));
 
 });
