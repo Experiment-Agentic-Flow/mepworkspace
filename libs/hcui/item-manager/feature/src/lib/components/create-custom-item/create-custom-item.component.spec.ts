@@ -26,6 +26,9 @@ describe('CreateCustomItemComponent', () => {
 
   const itemManagerFacadeStub: ItemManagerFacade = <any>{
     childFolders$: of([]),
+    materialsList$: of([]),
+    itemTypesList$: of([]),
+    manufacturersList$: of([]),
     currentFolderInfo$: of(),
     selectedItemFilter$: of({}),
     selectedItemFilters$: of([]),
@@ -45,7 +48,10 @@ describe('CreateCustomItemComponent', () => {
     closeCreateCustomItemModal: () => { },
     updateCreateItemFormState: () => { },
     createCustomItem: () => { },
-    setClearForm: () => {}
+    setClearForm: () => {},
+    loadMaterialsList: () => {},
+    loadManufacturersList: () => {},
+    loadItemTypesList: () => {},
   };
 
   const applicationSettingsApiService: ApplicationSettingsApiService = <any>{
@@ -77,16 +83,13 @@ describe('CreateCustomItemComponent', () => {
   }));
 
   describe('Constructor Tests', () => {
-    it('should set selectedItemListId from selectedId$', () => {
+    it('should set selectedItemListId from activeArea$', () => {
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectedId$ = of("testId");
+      itemManagerFacade.activeArea$ = of(<any>{ id:"testId" });
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       fixture.detectChanges();
-
-
-      
 
       expect(component.selectedItemListId).toBe("testId");
     });
@@ -135,6 +138,48 @@ describe('CreateCustomItemComponent', () => {
 
       expect(component.isElectricalIndustry).toBe(true);
     });
+
+    it('should set materialsList from itemManagerFacade.materialsList$', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.materialsList$ = of(["copper", "steel", "plastic","iron"]);
+
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emit;
+      component.materialsList$.subscribe(result => emit = result)
+
+      expect(emit).toEqual(["copper", "steel", "plastic","iron"]);
+    });
+
+    it('should set manufacturersList from itemManagerFacademanufacturersList$', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.manufacturersList$ = of(["Wickes", "BandQ", "Bosch","Trimble"]);
+
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emit;
+      component.manufacturersList$.subscribe(result => emit = result)
+
+      expect(emit).toEqual(["Wickes", "BandQ", "Bosch","Trimble"]);
+    });
+
+    it('should set itemTypesList from itemManagerFacade.itemTypesList$', () => {
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.itemTypesList$ = of(["Pipe", "sheet", "conduit","switches"]);
+
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      fixture.detectChanges();
+
+      let emit;
+      component.itemTypesList$.subscribe(result => emit = result)
+
+      expect(emit).toEqual(["Pipe", "sheet", "conduit","switches"]);
+    });
   });
 
   describe("Post-Constructor tests", () => {
@@ -160,14 +205,14 @@ describe('CreateCustomItemComponent', () => {
         description: '',
         price: null,
         pricePer: "1",
-        labor: null,       
+        labor: null,
         sizeOne: '',
         sizeTwo: '',
         sizeThree: '',
         sizes: [],
-        material: '',
-        itemType: '',
-        manufacturer: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
         quantityIs: QuantityIs.CountBased
       };
 
@@ -449,9 +494,9 @@ describe('CreateCustomItemComponent', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeOne'].setValue("");
-        
+
         component.setSizeFieldsDisabled();
-  
+
         expect(component.customItemForm.controls['sizeTwo'].disabled).toBeTruthy();
         expect(component.customItemForm.controls['sizeThree'].disabled).toBeTruthy();
       });
@@ -461,9 +506,9 @@ describe('CreateCustomItemComponent', () => {
         const component: CreateCustomItemComponent = fixture.componentInstance;
         component.customItemForm.controls['sizeOne'].setValue("test");
         component.customItemForm.controls['sizeTwo'].setValue("");
-        
+
         component.setSizeFieldsDisabled();
-  
+
         expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
         expect(component.customItemForm.controls['sizeThree'].disabled).toBeTruthy();
       });
@@ -476,7 +521,7 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.controls['sizeTwo'].setValue("");
       component.customItemForm.controls['sizeTwo'].disable();
       component.customItemForm.controls['sizeThree'].disable();
-      
+
       component.setSizeFieldsDisabled();
 
       expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
@@ -490,15 +535,15 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.controls['sizeTwo'].setValue("test also");
       component.customItemForm.controls['sizeTwo'].disable();
       component.customItemForm.controls['sizeThree'].disable();
-      
+
       component.setSizeFieldsDisabled();
 
       expect(component.customItemForm.controls['sizeTwo'].disabled).toBeFalsy();
       expect(component.customItemForm.controls['sizeThree'].disabled).toBeFalsy();
     });
-    
+
     it('clearForm() should call itemManagerFacade to update form state with default (cleared) form values', () => {
-      
+
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
@@ -513,9 +558,9 @@ describe('CreateCustomItemComponent', () => {
       component.selectedItemListId = 'testItemListId';
 
       const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
-  
+
       component.clearForm();
-  
+
       expect(updateSpy).toHaveBeenCalledWith(jasmine.objectContaining({ pricePer: '1', quantityIs: QuantityIs.CountBased, labor: null }), 'testItemListId');
     });
 
@@ -557,7 +602,7 @@ describe('CreateCustomItemComponent', () => {
 
       expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
     });
-   
+
 
     it('should call createCustomItem, setting parentId to selectedItemListId', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -567,27 +612,46 @@ describe('CreateCustomItemComponent', () => {
 
       component.customItemForm.value.parentId = null;
       component.selectedItemListId = "test123"
-      
+
       component.onFormSubmit();
 
       expect(component.customItemForm.value.parentId).toEqual("test123");
     });
 
+    it('should trim white space from material, itemTpe and manufacturer', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacade.clearForm$ = of(false);
+
+      component.customItemForm.value.parentId = null;
+      component.customItemForm.value.material = "          material test         ";
+      component.customItemForm.value.manufacturer = "          manufacturer test         ";
+      component.customItemForm.value.itemType = "          item type test         ";
+      component.selectedItemListId = "test123"
+
+      component.onFormSubmit();
+
+      expect(component.customItemForm.value.material).toEqual("material test");
+      expect(component.customItemForm.value.itemType).toEqual("item type test");
+      expect(component.customItemForm.value.manufacturer).toEqual("manufacturer test");
+    });
+
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;      
+      const component: CreateCustomItemComponent = fixture.componentInstance;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
 
       component.customItemForm.value.sizeOne = "1 metre";
       component.customItemForm.value.sizeTwo = "10 foot";
       component.customItemForm.value.sizeThree = "5 yards";
-      
+
       component.onFormSubmit();
 
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
     });
-    
+
   });
 
 });
