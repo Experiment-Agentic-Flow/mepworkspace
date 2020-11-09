@@ -24,6 +24,7 @@ export class SummaryPage {
     getAllManufacturers(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="manufacturer"]')) };
     getManufacturerGroups():ElementArrayFinder{return browser.element.all(by.css('[data-test-group-header="manufacturer"]'))};
     getAllItemType(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="itemType"]')) };
+    getAllCatalogueNumber(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="catalogueNumber"]')) };
     getAllItemDescription(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="itemDescription"]')) };
     getAllSize(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="size"]')) };
     getAllVendor(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="vendor"]')) };
@@ -116,6 +117,10 @@ export class SummaryPage {
         return await this.getAllItemType().get(index).getText();
     }
 
+    async getCatalogueNumber(index:number): Promise<string> {
+        return await this.getAllCatalogueNumber().get(index).getText();
+    }
+
     async getItemDescription(index:number): Promise<string> {
         return await this.getAllItemDescription().get(index).getText();
     }
@@ -158,22 +163,23 @@ export class SummaryPage {
 
     async validateSummaryGrid(index:number,dataArray,customItemFlag:boolean=false):Promise<void>{
         expect(await this.getItemType(index-1)).toContain(dataArray.itemType);
-        expect(await this.getItemDescription(index)).toContain(dataArray.itemName);
-        expect(await this.getSize(index)).toContain(dataArray.size);
+        expect(await this.getCatalogueNumber(index-1)).toContain(dataArray.searchKey);
+        expect(await this.getItemDescription(index-1)).toContain(dataArray.itemName);
+        expect(await this.getSize(index-1)).toContain(dataArray.size);
         if(customItemFlag){
-            expect(await this.getManufacturerName(index)).toEqual('');
+            expect(await this.getManufacturerName(index-1)).toEqual('');
         }
         else{
-            expect(await this.getManufacturerName(index)).toContain(dataArray.manufacturerName);
+            expect(await this.getManufacturerName(index-1)).toContain(dataArray.manufacturerName);
         }
-        expect(await this.getVendor(index)).toEqual('');
-        expect(await this.getQuantity(index)).toContain(dataArray.totQuantity);
-        expect(await this.getPrice(index)).toContain(dataArray.priceValidate);
-        expect(await this.getDiscountMultiplier(index)).toContain(dataArray.discountMultiplier);
-        expect(await this.getNetPrice(index)).toContain(dataArray.netPrice);
-        expect(await this.getLabourHrs(index)).toContain(dataArray.labourHrs);
-        expect(await this.getTotalPrice(index)).toContain(dataArray.totPrice);
-        expect(await this.getTotalLabourHrs(index)).toContain(dataArray.totLabour);
+        expect(await this.getVendor(index-1)).toEqual('');
+        expect(await this.getQuantity(index-1)).toContain(dataArray.totQuantity);
+        expect(await this.getPrice(index-1)).toContain(dataArray.priceValidate);
+        expect(await this.getDiscountMultiplier(index-1)).toContain(dataArray.discountMultiplier);
+        expect(await this.getNetPrice(index-1)).toContain(dataArray.netPrice);
+        expect(await this.getLabourHrs(index-1)).toContain(dataArray.labourHrs);
+        expect(await this.getTotalPrice(index-1)).toContain(dataArray.totPrice);
+        expect(await this.getTotalLabourHrs(index-1)).toContain(dataArray.totLabour);
     }
 
     async validateTotalPriceLabourInSummary(totalPrice,totalLabour){
