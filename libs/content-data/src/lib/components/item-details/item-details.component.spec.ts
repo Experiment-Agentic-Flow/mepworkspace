@@ -39,7 +39,7 @@ describe('ItemDetailsComponent', () => {
   });
 
   it('should set itemDetails Panel properties from contentDataService on init', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
 
     spyOnProperty(service, 'showItemDetails$').and.returnValue(of(false));
     spyOnProperty(service, 'showDetailsSpinner$').and.returnValue(of(false));
