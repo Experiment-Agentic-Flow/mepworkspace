@@ -59,7 +59,7 @@ describe('ContentDataEffects', () => {
       ]
     });
 
-    subject = TestBed.get(ContentDataEffects);
+    subject = TestBed.inject(ContentDataEffects);
   });
 
   describe('loadContentData$', () => {
@@ -67,7 +67,7 @@ describe('ContentDataEffects', () => {
       const dataFilter: DataFilter = <any>{};
       actions$ = of(new LoadContentData(dataFilter));
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       const initialData: SearchResultsViewModel = <any>{};
       const serviceSpy = spyOn(contentDataServiceStub, 'getContentData').and.returnValue(of([initialData]));
 
@@ -86,7 +86,7 @@ describe('ContentDataEffects', () => {
       const dataFilter: DataFilter = <any>{};
       actions$ = hot('a', { a: new LoadContentData(dataFilter) });
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       spyOn(contentDataServiceStub, 'getContentData').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadContentData$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
@@ -98,7 +98,7 @@ describe('ContentDataEffects', () => {
       const itemId: string = 'aaaa';
       actions$ = of(new LoadItemDetails(itemId));
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       const initialData: LuckinsFittingViewModel = <any>{};
       const serviceSpy = spyOn(contentDataServiceStub, 'getItemDetails').and.returnValue(of(initialData));
 
@@ -116,7 +116,7 @@ describe('ContentDataEffects', () => {
       const itemId: string = 'aaaa';
       actions$ = hot('a', { a: new LoadItemDetails(itemId) });
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       spyOn(contentDataServiceStub, 'getItemDetails').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadItemDetails$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
@@ -127,7 +127,7 @@ describe('ContentDataEffects', () => {
     it('should return a DataSourceItemsLoaded action with the payload that includes LuckinsSearchResultsViewModel', () => {
       actions$ = of(new LoadDataSourceItems([<any>{}]));
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       const initialData: LuckinsSearchResultsViewModel = <any>{};
       const serviceSpy = spyOn(contentDataServiceStub, 'getDataSourceItems').and.returnValue(of([initialData]));
 
@@ -145,7 +145,7 @@ describe('ContentDataEffects', () => {
     it('should emit a ContentDataLoadError when an error occurs', () => {
       actions$ = hot('a', { a: new LoadDataSourceItems([<any>{}]) });
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       spyOn(contentDataServiceStub, 'getDataSourceItems').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.loadDataSourceItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
@@ -156,7 +156,7 @@ describe('ContentDataEffects', () => {
     it('should return a PriceForLuckinsItemsLoaded action with the payload that includes LuckinsItemPriceViewModel', () => {
       actions$ = of(new FetchPriceForLuckinsItems(<any>{}));
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       const initialPrice: LuckinsItemPriceViewModel = <any>{};
       const serviceSpy = spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(of(initialPrice));
 
@@ -173,7 +173,7 @@ describe('ContentDataEffects', () => {
     it('should emit a ContentDataLoadError when an error occurs', () => {
       actions$ = hot('a', { a: new FetchPriceForLuckinsItems(<any>{}) });
 
-      const contentDataServiceStub = TestBed.get(ContentDataService);
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
       spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.fetchPriceForLuckinsItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
