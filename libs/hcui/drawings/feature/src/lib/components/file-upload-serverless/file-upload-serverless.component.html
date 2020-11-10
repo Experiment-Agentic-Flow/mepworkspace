@@ -62,10 +62,12 @@
 
 <br>
 <div *ngFor="let result of conversionResults;">
-  <h3>File: {{result.Name}}</h3>
+  <h3>File: {{result.FileName}}</h3>
 
-  Job Started: {{result.Modified | date:'medium' }}
-  <br>
+  Job Started: {{result.Modified | date:'medium' }}<br/>
+  Total Pages Converted: {{result.TotalPages}}<br/>
+  Elapsed Time: {{result.TotalConversionSeconds}} seconds
+  <br/>
 
   <table class="table table-hover">
     <thead>
