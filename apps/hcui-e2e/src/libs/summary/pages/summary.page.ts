@@ -163,13 +163,14 @@ export class SummaryPage {
 
     async validateSummaryGrid(index:number,dataArray,customItemFlag:boolean=false):Promise<void>{
         expect(await this.getItemType(index-1)).toContain(dataArray.itemType);
-        expect(await this.getCatalogueNumber(index-1)).toContain(dataArray.searchKey);
         expect(await this.getItemDescription(index-1)).toContain(dataArray.itemName);
         expect(await this.getSize(index-1)).toContain(dataArray.size);
         if(customItemFlag){
+            expect(await this.getCatalogueNumber(index-1)).toEqual('');
             expect(await this.getManufacturerName(index-1)).toEqual('');
         }
         else{
+            expect(await this.getCatalogueNumber(index-1)).toContain(dataArray.searchKey);
             expect(await this.getManufacturerName(index-1)).toContain(dataArray.manufacturerName);
         }
         expect(await this.getVendor(index-1)).toEqual('');

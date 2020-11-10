@@ -86,14 +86,18 @@ export const lengthBasedItemData =
     "priceValidate": "0.92",
     "discountMultiplier":"1.000",
     "netPrice":"0.92",
-    "priceLabourUnit":"1",
+    //"priceLabourUnit":"1",
+    "priceLabourUnit":"1.2",
     "labourHrs":"0.000",
-    "totalPrice":"1.10",            // (quantity * netPrice * discountMultiplier) in take-off grid
+    //"totalPrice":"1.10",            // (quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"0.92",
     "totalLabourHrs":"0.000",
     "totQuantity":"1.20",
-    "totPrice":"1.10",
+    //"totPrice":"1.10",
+    "totPrice":"0.92",
     "totLabour":"0.000",
-    "footerMaterial": "£57.91",
+    //"footerMaterial": "£57.91",
+    "footerMaterial": "£57.73",
     "footerLabour": "0.000"
   },
   "combinedSearch": {
