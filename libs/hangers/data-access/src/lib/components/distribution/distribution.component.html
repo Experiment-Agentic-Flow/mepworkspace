@@ -1,1 +1,25 @@
-<p>distribution works!</p>
+<div style="margin: 0 0 0 20px;">
+  <label for="exampleFormControlSelect1">Default preset</label>
+  <select class="preset form-control col-2">
+    <option>Random preset 1</option>
+    <option>Random preset 2</option>
+    <option>Random preset 3</option>
+    <option>Random preset 4</option>
+    <option>Random preset 5</option>
+  </select>
+
+  <table class="table col-2">
+    <thead class="thead-light">
+      <tr>
+        <th scope="col-2">Diameter</th>
+        <th scope="col-2">Maximal distance between hangers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let data of tableData">
+        <td>{{ data.diameter }}</td>
+        <td>{{ data.maximalDistance }}</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

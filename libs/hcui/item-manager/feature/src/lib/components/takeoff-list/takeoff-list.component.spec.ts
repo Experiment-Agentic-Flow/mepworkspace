@@ -110,7 +110,7 @@ describe('TakeoffListComponent', () => {
   });
 
   it('should set the current active area to Takeoff List', () => {
-    const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+    const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
     itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
     TestBed.createComponent(TakeoffListComponent);
 
@@ -119,8 +119,8 @@ describe('TakeoffListComponent', () => {
   describe('Constructor', () => {
 
     it('should call populateNavItems with the id passed in from the route and the takeoff list from state', fakeAsync(() => {
-      
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -130,7 +130,7 @@ describe('TakeoffListComponent', () => {
             return '';
           }
         });
-      
+
       const fixture = TestBed.createComponent(TakeoffListComponent);
       const component = fixture.componentInstance;
       component.populateNavItems = jasmine.createSpy('populateNavItems');
@@ -146,56 +146,56 @@ describe('TakeoffListComponent', () => {
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing in the name ', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-          
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
       itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
 
       const fixture = TestBed.createComponent(TakeoffListComponent);
       const component = fixture.componentInstance;
-     
+
       component.populateNavItems([],"1");
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('');
-     
+
       }));
 
       it('should call itemManagerFacade.setBreadcrumbs passing in an array of breadcrumbs ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-          
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
         itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
         const fixture = TestBed.createComponent(TakeoffListComponent);
         const component = fixture.componentInstance;
-     
+
         component.populateNavItems([
           {id: "ID1", name: "Takeoff List 1"},
           {id: "ID2", name: "Takeoff List 2"},
           {id: "ID3", name: "Takeoff List 3"}
         ],"ID2");
 
-     
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
+
+        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
           {name: "itemManager.takeoffLists", path: '/mycontent/takeofflists' },
           { name: 'Takeoff List 2', path: '' }
         ]);
       }));
 
       it('should call itemManagerFacade.setBreadcrumbs passing in only the Takeoff url and name if teh selectedId is not in the takeofflists array', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-          
+        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
         itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
         const fixture = TestBed.createComponent(TakeoffListComponent);
         const component = fixture.componentInstance;
-     
+
         component.populateNavItems([
           {id: "ID1", name: "Takeoff List 1"},
           {id: "ID2", name: "Takeoff List 2"},
           {id: "ID3", name: "Takeoff List 3"}
         ],"ID4");
 
-     
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([ 
+
+        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
           {name: "itemManager.takeoffLists", path: '/mycontent/takeofflists' }
         ]);
       }));

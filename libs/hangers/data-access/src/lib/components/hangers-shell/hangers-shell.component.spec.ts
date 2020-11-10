@@ -8,9 +8,8 @@ describe('HangersShellComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ HangersShellComponent ]
-    })
-    .compileComponents();
+      declarations: [HangersShellComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
