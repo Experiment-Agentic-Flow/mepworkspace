@@ -1,8 +1,6 @@
-import { getCurrencySymbol } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -11,17 +9,29 @@ import { map, takeWhile } from 'rxjs/operators';
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
-  currencySymbol$: Observable<string>;
+  isNaMechanicalGrid: boolean;
+  isNAElectricalGrid: boolean;
+  isUKGrid: boolean;
+  isCHGrid: boolean;
 
-  constructor(private estimatesFacade: EstimatesFacade) {}
+  constructor(private stateService: StateService) {}
 
   ngOnInit() {
-    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
-      takeWhile(() => this.alive),
-      map(data => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
+    this.stateService.isNAMechanicalGrid$.pipe(takeWhile(() => this.alive)).subscribe(isNaMechanicalGrid => {
+      this.isNaMechanicalGrid = isNaMechanicalGrid;
+    });
+
+    this.stateService.isNAElectricalGrid$.pipe(takeWhile(() => this.alive)).subscribe(isNAElectricalGrid => {
+      this.isNAElectricalGrid = isNAElectricalGrid;
+    });
+
+    this.stateService.isUkGrid$.pipe(takeWhile(() => this.alive)).subscribe(isUKLicense => {
+      this.isUKGrid = isUKLicense;
+    });
+
+    this.stateService.isCHGrid$.pipe(takeWhile(() => this.alive)).subscribe(isCHLicense => {
+      this.isCHGrid = isCHLicense;
+    });
   }
 
   ngOnDestroy() {
