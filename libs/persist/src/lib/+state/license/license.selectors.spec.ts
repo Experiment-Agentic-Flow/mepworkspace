@@ -4,7 +4,6 @@ import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/
 
 describe('License Selectors', () => {
   const ERROR_MSG = 'No Error Available';
-  const getLicenseId = it => it['licenseId'];
 
   let storeState;
 
@@ -19,7 +18,6 @@ describe('License Selectors', () => {
 
     storeState = {
       license: {
-        single: createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku'),
         selectedId: 'PRODUCT-AAA',
         error: ERROR_MSG,
         loaded: true,
@@ -30,27 +28,6 @@ describe('License Selectors', () => {
   });
 
   describe('License Selectors', () => {
-    it('getAllLicense() should return the list of License', () => {
-      const results = licenseQuery.getAllLicense(storeState);
-      const selId = getLicenseId(results);
-
-      expect(results).toBeDefined();
-      expect(selId).toBe('PRODUCT-AAA');
-    });
-
-    it('getSelectedLicense() should return the selected Entity', () => {
-      const result = licenseQuery.getSelectedLicense(storeState);
-      const selId = getLicenseId(result);
-
-      expect(selId).toBe('PRODUCT-AAA');
-    });
-
-    it("getLoaded() should return the current 'loaded' status", () => {
-      const result = licenseQuery.getLoaded(storeState);
-
-      expect(result).toBe(true);
-    });
-
     it("getFlagsLoaded() should return the current 'flagsLoaded' status", () => {
       const result = licenseQuery.getFlagsLoaded(storeState);
       expect(result).toBe(false);
