@@ -8,9 +8,8 @@ describe('DistributionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DistributionComponent ]
-    })
-    .compileComponents();
+      declarations: [DistributionComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

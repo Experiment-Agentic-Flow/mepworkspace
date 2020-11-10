@@ -7,36 +7,45 @@ export const getHangersState = createFeatureSelector<HangersState>(HANGERS_FEATU
 // Create selectors
 export const getAccessToken = createSelector(
   getHangersState,
-  (state: HangersState) => state.accessToken);
+  (state: HangersState) => state.accessToken
+);
 
 export const getSessionId = createSelector(
   getHangersState,
-  (state: HangersState) => state.sessionId);
+  (state: HangersState) => state.sessionId
+);
 
 export const getCalculationKey = createSelector(
   getHangersState,
-  (state: HangersState) => state.calculationKey);
+  (state: HangersState) => state.calculationKey
+);
 
 export const getPrepareStatus = createSelector(
   getHangersState,
-  (state: HangersState) => state.prepareStatus);
+  (state: HangersState) => state.prepareStatus
+);
 
 export const getProgressStatus = createSelector(
   getHangersState,
-  (state: HangersState) => state.progressStatus);
+  (state: HangersState) => state.progressStatus
+);
 
 export const getIssues = createSelector(
   getHangersState,
-  (state: HangersState) => state.issues);
+  (state: HangersState) => state.issues
+);
 
 export const getPlatformURL = createSelector(
   getHangersState,
-  (state: HangersState) => state.platformURL);
+  (state: HangersState) => state.platformURL
+);
 
 export const getHangersOptions = createSelector(
   getHangersState,
-  (state: HangersState) => state.hangersOptions);
+  (state: HangersState) => state.hangersOptions
+);
 
 export const getHangersOptionsLoaded = createSelector(
   getHangersState,
-  (state: HangersState) => state.hangersOptionsLoaded);
+  (state: HangersState) => state.hangersOptionsLoaded
+);
