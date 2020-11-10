@@ -129,18 +129,53 @@
         <!-- Material: Show only when industry is not electrical and region is not EU -->
         <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
           <label for="txtMaterial">{{ t('materialLabel') }}</label>
-          <input id="txtMaterial" class="form-control" name="material" formControlName="material" autocomplete="false" [placeholder]="t('materialPlaceholder')"/>
+       
+          <ng-select
+            [items]="materialsList$ | async" 
+            [placeholder]="t('materialPlaceholder')"
+            [addTag]="true"
+            [selectOnTab]="true"
+            addTagText=""
+            (change)="onChange($event)"
+            id="txtMaterial"
+            formControlName="material" 
+            name="material">
+          </ng-select>
+       
         </div>
 
         <!--Item Type: Show only when region is not EU-->
-        <div class="form-group"   *ngIf="!isEURegion">
+        <div class="form-group"   *ngIf="!isSwissRegion">
           <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
-          <input id="txtItemType" class="form-control" name="itemType" formControlName="itemType" autocomplete="false" [placeholder]="t('itemTypePlaceholder')"/>
+          
+          <ng-select
+            [items]="itemTypesList$ | async" 
+            [placeholder]="t('itemTypePlaceholder')"
+            [addTag]="true"
+            [selectOnTab]="true"
+            addTagText=""
+            (change)="onChange($event)"
+            id="txtItemType"
+            name="itemType" 
+            formControlName="itemType">
+          </ng-select>
         </div>
 
         <div class="form-group">
           <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
-          <input id="txtManufacturer" class="form-control" name="manufacturer" formControlName="manufacturer" autocomplete="false" [placeholder]="t('manufacturerPlaceholder')"/>
+
+          <ng-select
+            [items]="manufacturersList$ | async" 
+            [placeholder]="t('manufacturerPlaceholder')"
+            [addTag]="true"
+            [selectOnTab]="true"
+            addTagText=""
+            (change)="onChange($event)"
+            id="txtManufacturer" 
+            name="manufacturer" 
+            formControlName="manufacturer">
+          </ng-select>
+        
         </div>
 
         <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
