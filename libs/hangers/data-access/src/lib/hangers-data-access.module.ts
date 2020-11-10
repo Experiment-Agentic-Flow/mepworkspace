@@ -13,11 +13,11 @@ import { OptionsComponent } from './components/options/options.component';
 import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
 import { HangersConfigService } from './services/hangers-config.service';
-import { HangersPrepareConfig } from './prepare/hangers-prepare-config';
+import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
 import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
-import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module'
+import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module';
 
 @NgModule({
   imports: [
@@ -25,21 +25,29 @@ import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons
     HttpClientModule,
     TeklamepSharedButtonsModule,
     StoreModule.forRoot({}),
-    StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer, {initialState: initialHangersState}),
+    StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer, {
+      initialState: initialHangersState
+    }),
     EffectsModule.forRoot([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersInitializeEffects]) //todo add rest of effects
   ],
-  declarations: [FooterComponent, DistributionComponent, SelectionComponent, OptionsComponent, UserpreferencesComponent, HangersShellComponent],
+  declarations: [
+    FooterComponent,
+    DistributionComponent,
+    SelectionComponent,
+    OptionsComponent,
+    UserpreferencesComponent,
+    HangersShellComponent
+  ],
   exports: [HangersShellComponent],
-  providers: [HangersPrepareConfig, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
+  providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
   bootstrap: [HangersDataAccessModule]
 })
 export class HangersDataAccessModule {
   static forRoot(): ModuleWithProviders<HangersDataAccessModule> {
     return {
       ngModule: HangersDataAccessModule,
-      providers: [HangersConfigService], //todo?
+      providers: [HangersConfigService] //todo?
     };
   }
 }
-

@@ -1,5 +1,4 @@
 export interface TableData {
-    diameter: number;
-    maximalDistance: number;
-  }
-  
+  diameter: number;
+  maximalDistance: number;
+}

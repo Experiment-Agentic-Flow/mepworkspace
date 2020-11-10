@@ -6,26 +6,23 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./selection.component.scss']
 })
 export class SelectionComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
+  ngOnInit() {}
 
-  ngOnInit() {
-  }
-
-  selectedSystem(){
+  selectedSystem() {
     console.log('Selected System(s) of selected elements');
   }
 
-  selectedElements(){
+  selectedElements() {
     console.log('Selected Elements');
   }
 
-  selectedView(){
+  selectedView() {
     console.log('Selected View');
   }
 
-  selectedModel(){
+  selectedModel() {
     console.log('Selected Model');
   }
-
 }
