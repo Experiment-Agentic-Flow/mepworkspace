@@ -1,3 +1,4 @@
+import { browser } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
@@ -6,9 +7,10 @@ import * as itemManagerResources from '../../../common/resources/item-manager/it
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
+import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
-xdescribe('Add Item List', () => {
+describe('Add Item List', () => {
   const _itemLibraryPage = new ItemLibraryPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
@@ -47,6 +49,12 @@ xdescribe('Add Item List', () => {
   });
 
   describe('Add Item List - Item List Name Scenarios', () => {
+    afterEach(async () => {
+      await new ItemManagerPage().ClickDeleteButton();
+      await browser.sleep(1000);
+      await new ItemManagerPage().ClickDeleteButtonPopup();
+    });
+
     it('Single alpha', async () => {
       const alphaSingle = commonResources.AlphaSingle;
       await _modalHelper.AddNewItemList(alphaSingle);
