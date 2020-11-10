@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-footer',
+  selector: 'mep-hangers-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss']
 })

@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { TableData } from '../../models/tableData';
 
 @Component({
-  selector: 'hcworkspace-distribution',
+  selector: 'mep-hangers-distribution',
   templateUrl: './distribution.component.html',
   styleUrls: ['./distribution.component.scss']
 })
