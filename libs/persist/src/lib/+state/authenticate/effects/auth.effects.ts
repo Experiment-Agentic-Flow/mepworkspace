@@ -45,7 +45,7 @@ export class AuthEffects {
   @Effect()
   authLogout$ = this.actions$.pipe(
     ofType(AuthActionTypes.LOG_OUT),
-    switchMap((action: Logout) => this.credentialSerivce.logout(action.payload)),
+    switchMap((action: Logout) => this.credentialService.logout(action.payload)),
     filter(success => success === true),
     mergeMap(() => [new ClearToken(), new LogoutSuccess()])
   );
@@ -54,7 +54,7 @@ export class AuthEffects {
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
       const authState = { ...state[AUTH_FEATURE_KEY] };
-      return this.credentialSerivce.isSessionValid().pipe(
+      return this.credentialService.isSessionValid().pipe(
         map(data => {
           return new SessionAcquired();
         })
@@ -140,9 +140,9 @@ export class AuthEffects {
     withLatestFrom(this.authFacade.validAuthentication$),
     switchMap(([[code, productId], isValid]) => {
       if (isValid) {
-        return this.router.navigate(['']);
+        return this.router.navigate(['estimates']);
       }
-      return this.credentialSerivce.loginAuthViaTpass(code, productId).pipe(
+      return this.credentialService.loginAuthViaTpass(code, productId).pipe(
         map(sessionToken => {
           return this.authFacade.setToken(sessionToken);
         })
@@ -217,7 +217,7 @@ export class AuthEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
-    private credentialSerivce: MepCredentialService,
+    private credentialService: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
