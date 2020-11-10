@@ -2,10 +2,10 @@ import { Action } from '@ngrx/store';
 
 export enum IpAddressActionTypes {
   IpAddressLoad = '[IpAddress] IpAddress Load',
-  IpAddressLoadSucess = '[IpAddress] IpAddress Load Success'
+  IpAddressLoadSuccess = '[IpAddress] IpAddress Load Success'
 }
 export class IpAddressLoadSuccess implements Action {
-  readonly type = IpAddressActionTypes.IpAddressLoadSucess;
+  readonly type = IpAddressActionTypes.IpAddressLoadSuccess;
   constructor(public payload: string) {}
 }
 
@@ -14,4 +14,4 @@ export class IpAddressLoad implements Action {
   constructor() {}
 }
 
-export type IpAddressAction = IpAddressLoad | IpAddressLoadSuccess ;
+export type IpAddressAction = IpAddressLoad | IpAddressLoadSuccess;
