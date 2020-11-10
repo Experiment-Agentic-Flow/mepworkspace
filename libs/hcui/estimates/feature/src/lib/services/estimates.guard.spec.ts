@@ -4,6 +4,7 @@ import { EstimatesGuard } from './estimates.guard';
 import { of } from 'rxjs';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { readFirst, hot } from '@nrwl/angular/testing';
+import { using } from 'jasmine-test-cases';
 
 describe('Estimates Guard', () => {
     let subject: EstimatesGuard;
@@ -63,6 +64,35 @@ describe('Estimates Guard', () => {
           estimatesGuard: { redirectTo: 'estimates' }
         }
       };
+
+      estimatesFacade.selectedEstimates$ = of(undefined);
+      subject.canActivate(next).subscribe(result => emits.push(result));
+
+      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+
+      expect(subject.canActivate(next)).toBeObservable(expected$);
+    });
+
+    using
+    .cases([
+      {
+        data: undefined
+      },
+      {
+        data: {
+          estimatesGuard: undefined
+        }
+      },
+      {
+        data: {
+          estimatesGuard: { redirectTo: undefined }
+        }
+      }
+    ])
+    .it('should not activate, when next data is undefined', (next: ActivatedRouteSnapshot) => {
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const emits = [];
+      const expected$ = hot('d|', { d: undefined });
 
       estimatesFacade.selectedEstimates$ = of(undefined);
       subject.canActivate(next).subscribe(result => emits.push(result));

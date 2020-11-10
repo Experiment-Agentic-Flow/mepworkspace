@@ -26,7 +26,7 @@ export class FeatureFlagGuard implements CanActivate, CanActivateChild {
   activateRoute(next: ActivatedRouteSnapshot) {
     return this.stateService.featureFlagData$.pipe(
       switchMap(featureFlagData => {
-        return featureFlagData[next.data.featureFlagGuard.name] ? of(true) : this.buildTree(next.data.featureFlagGuard.redirectTo);
+        return featureFlagData[next.data?.featureFlagGuard?.name] ? of(true) : this.buildTree(next.data?.featureFlagGuard?.redirectTo);
       })
     );
   }
