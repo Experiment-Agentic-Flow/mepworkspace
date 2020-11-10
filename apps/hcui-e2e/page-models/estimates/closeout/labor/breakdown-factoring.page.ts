@@ -105,6 +105,10 @@ export class BreakdownFactoringPage {
     }
   }
 
+  public async ReturnProjectTotalInFooterValue() {
+    return await this.EventHandler.GetElementText(this.ProjectTotalInFooter);
+  }
+
   public async ReturnTotalDrawingOrSystemHoursTextboxValue() {
     return await this.EventHandler.GetElementText(this.TotalDrawingOrSystemHoursTextbox);
   }
@@ -119,6 +123,10 @@ export class BreakdownFactoringPage {
 
   public async ReturnTotalLaborHoursInCloseoutFooterValue() {
     return await this.EventHandler.GetElementText(this.TotalLaborHoursInCloseoutFooter);
+  }
+
+  public async ReturnTotalLaborHoursInFooterValue() {
+    return await this.EventHandler.GetElementText(this.TotalLaborHoursInFooter);
   }
 
   public async ReturnUnfactoredLaborHoursInCloseoutFooterValue() {
@@ -148,14 +156,5 @@ export class BreakdownFactoringPage {
     await this.EventHandler.Click(this.GlobalFactorTextbox);
     await this.EventHandler.SendKeys(value);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
-  }
-
-  // Added
-  public async ReturnTotalLaborHoursInFooterValue() {
-    return await this.EventHandler.GetElementText(this.TotalLaborHoursInFooter);
-  }
-
-  public async ReturnProjectTotalInFooterValue() {
-    return await this.EventHandler.GetElementText(this.ProjectTotalInFooter);
   }
 } // end CloseoutBreakdownFactoringPage
