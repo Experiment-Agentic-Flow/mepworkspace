@@ -532,7 +532,7 @@ describe('Auth Effects', () => {
         emissions.push(x);
       });
 
-      expect(routerSpy).toHaveBeenCalledWith(['']);
+      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 
