@@ -17,7 +17,9 @@ import {
   SendGainsightInfo,
   NavigateToCustomer,
   LoginViaTpass,
-  SetToken
+  SetToken,
+  LoginIsValid,
+  NavigateToEstimate
 } from '../actions/actions';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
@@ -497,42 +499,29 @@ describe('Auth Effects', () => {
   });
 
   describe('loginViaTpass$ (LoginViaTpass action)', () => {
-    it('should set the token when the LoginViaTpass action is dispatched', () => {
+    it('should dispatch SetToken action when the LoginViaTpass action is dispatched', () => {
       const authFacade: AuthFacade = TestBed.inject(AuthFacade);
       authFacade.validAuthentication$ = of(false);
 
       const credServiceStub = TestBed.inject(MepCredentialService);
-      const loginAuthViaTpass = spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<SessionToken>{}));
-      const setTokenSpy = spyOn(authFacade, 'setToken');
+      spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<SessionToken>{}));
 
-      actions$ = of(new LoginViaTpass(<any>{}, <any>{}));
+      actions$ = hot('a', { a: new LoginViaTpass(<any>{}, <any>{}) });
 
-      const emissions = [];
       const subject: AuthEffects = TestBed.inject(AuthEffects);
-      subject.loginViaTpass$.subscribe(x => {
-        emissions.push(x);
-      });
 
-      expect(loginAuthViaTpass).toHaveBeenCalledTimes(1);
-      expect(setTokenSpy).toHaveBeenCalledTimes(1);
+      expect(subject.loginViaTpass$).toBeObservable(hot('a', { a: new SetToken(<SessionToken>{}) }));
     });
 
-    it('should redirect when validAuthentication is true', () => {
+    it('should dispatch LoginIsValid action when validAuthentication is true', () => {
       const authFacade: AuthFacade = TestBed.inject(AuthFacade);
       authFacade.validAuthentication$ = of(true);
 
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      actions$ = hot('a', { a: new LoginViaTpass(<any>{}, <any>{}) });
+
       const subject: AuthEffects = TestBed.inject(AuthEffects);
 
-      actions$ = of(new LoginViaTpass(<any>{}, <any>{}));
-
-      const emissions = [];
-      subject.loginViaTpass$.subscribe(x => {
-        emissions.push(x);
-      });
-
-      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+      expect(subject.loginViaTpass$).toBeObservable(hot('a', { a: new LoginIsValid() }));
     });
   });
 
@@ -541,6 +530,27 @@ describe('Auth Effects', () => {
       actions$ = hot('a', { a: new SetToken(<any>{}) });
       const subject: AuthEffects = TestBed.inject(AuthEffects);
       expect(subject.setToken$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
+    });
+  });
+
+  describe('loginIsValid$ (LoginIsValid action)', () => {
+    it('should dispatch an action to redirect to estimates if the user is authenticated', () => {
+      actions$ = hot('a', { a: new LoginIsValid() });
+      const subject: AuthEffects = TestBed.inject(AuthEffects);
+      expect(subject.loginIsValid$).toBeObservable(hot('a', { a: new NavigateToEstimate() }));
+    });
+  });
+
+  describe('navigateToEstimate$ (NavigateToEstimate action)', () => {
+    it('should redirect to estimates page on request trial success', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject: AuthEffects = TestBed.inject(AuthEffects);
+
+      actions$ = hot('a', { a: new NavigateToEstimate() });
+
+      expect(subject.navigateToEstimate$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 });
