@@ -28,7 +28,7 @@ describe('UtilsService', () => {
       ]
     });
 
-    utilService = TestBed.get(UtilsService);
+    utilService = TestBed.inject(UtilsService);
   });
 
   afterEach(() => {

@@ -142,7 +142,7 @@ describe('FiltersComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         TreeView: TreeViewState;
@@ -151,7 +151,14 @@ describe('FiltersComponent', () => {
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      TreeView: TreeViewState;
+      SelectableProperties: SelectablePropertiesState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      EditComponent: EditComponentState;
+    }>;
     fixture = TestBed.createComponent(FiltersComponent);
 
     component = fixture.componentInstance;

@@ -10,7 +10,7 @@ import { ReplaySubject } from 'rxjs';
 
 
 let actions$: ReplaySubject<any>;
-describe('ItemManagerFacade', () => {  
+describe('ItemManagerFacade', () => {
   const mockFolder: ItemManagerObject = {
     id: null,
     name: null,
@@ -39,7 +39,7 @@ describe('ItemManagerFacade', () => {
         provideMockActions(() => actions$),
       ]
     });
-  }); 
+  });
 
   describe('loadFolder', () => {
     it('should dispatch an action to load a folder', () => {
@@ -118,6 +118,16 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('loadItemList', () => {
+    it('should dispatch an action to load an itemList', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadItemListParts("test-list-id");
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(ItemManagerActions.getItemListParts("test-list-id"));
+    });
+  });
+
   describe('loadTakeoffLists', () => {
     it('should dispatch an action to get takeoff lists', () => {
       const storeStub = TestBed.inject(Store);
@@ -180,7 +190,39 @@ describe('ItemManagerFacade', () => {
       subject.setClearForm(true);
       expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setClearForm(true));
     });
-     
+
   });
+
+  describe('loadMaterialsList', () => {
+    it('should dispatch an action to get the materials list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadMaterialsList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadMaterialsList());
+    })
+  });
+
+  describe('loadItemTypesList', () => {
+    it('should dispatch an action to get the ItemTypes list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadItemTypesList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadItemTypesList());
+    })
+  });
+
+  describe('loadManufacturersList', () => {
+    it('should dispatch an action to get the manufacturers list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadManufacturersList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadManufacturersList());
+    })
+  });
+
+
 
 });

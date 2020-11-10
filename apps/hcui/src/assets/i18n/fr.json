@@ -512,6 +512,24 @@
     },
     "auditTrail":"Liste d'articles"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Numéro d'article",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "labor": "Main d'oeuvre",
+      "hrs": "hrs",
+      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "netPrice": "Prix net",
+      "pricePer": "Prix par",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'oeuvre",
+      "noData": "Pas de données"
+    }
+  },
   "takeoff": {
     "takeoffItem": "Ajouter l'article",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -643,6 +661,8 @@
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Les articles utilisés n'ont pas pu être chargés",
     "saveError": "Les articles utilisés n'ont pas pu être enregistrés",
     "editError": "Les articles utilisés n'ont pas pu être modifiés",
@@ -718,7 +738,14 @@
       "count-based": "Coût basé sur",
       "length-based": "Longueur basée sur",
       "clearButtonText": "Supprimer",
-      "submitButtonText": "Créer"
+      "submitButtonText": "Créer",
+      "deleteDialog": {
+        "title": "Supprimer les articles",
+        "message": "Voulez-vous vraiment supprimer {{itemDescription}}?",
+        "confirmButton": "Supprimer",
+        "cancelButton": "Annuler",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Supprimer le dossier?",
@@ -824,14 +851,15 @@
       "failedDeleteContact": "Échec de la suppression du contact",
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "Le nom de famille est requis",
+      "emailIsInvalid": "L'e-mail est invalide"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "size": "Dimension",
     "finish": "Finition",
-    "price": "Prix",
+    "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {

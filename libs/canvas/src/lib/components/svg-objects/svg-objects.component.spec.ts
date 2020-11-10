@@ -10,8 +10,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('SvgObjectsComponent', () => {
   let component: SvgObjectsComponent;
-  let fixture: ComponentFixture<SvgObjectsComponent>;
-  let toolsService: ToolsService;
+  let fixture: ComponentFixture<SvgObjectsComponent>;  
 
   beforeEach(async(() => {
 
@@ -54,7 +53,7 @@ describe('SvgObjectsComponent', () => {
       name: 'setDrawingScale',
       cssIcon: 'far fa-meh'
     };
-    toolsService = TestBed.get(ToolsService);
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
     spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
       mockDrawSVGCommand
     );
@@ -73,7 +72,7 @@ describe('SvgObjectsComponent', () => {
       name: 'setDrawingScale',
       cssIcon: 'far fa-meh'
     };
-    toolsService = TestBed.get(ToolsService);
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
     spyOn(toolsService, 'buildSimpleCommand').and.returnValue(
       mockDrawSVGCommand
     );
