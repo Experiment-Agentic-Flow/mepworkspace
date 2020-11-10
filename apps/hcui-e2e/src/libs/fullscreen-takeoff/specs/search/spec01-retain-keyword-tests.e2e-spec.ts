@@ -1,12 +1,12 @@
 import { browser } from "protractor"
-import { login } from "../../authenticate/utils/login-helper.util";
-import { generateUniqueName } from "../../common/utils/name-helper.util"
-import { navigateToFullscreenTakeoffPage, navigateToSummaryPage } from "../../common/utils/navigation-helper.util";
-import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../estimates/pages/create-estimate-pop-up.page";
-import { createNewEstimate, deleteEstimate } from "../../estimates/utils/create-view-delete-estimates-helper.util";
-import { FullscreenTakeoff } from "../pages/fullscreen-takeoff.page";
-import { fullscreenTakeoffData } from "../test-data/fullscreen-takeoff-test-data";
-import { searchItem } from "../utils/fullscreen-takeoff.util";
+import { login } from "../../../authenticate/utils/login-helper.util";
+import { generateUniqueName } from "../../../common/utils/name-helper.util"
+import { navigateToFullscreenTakeoffPage, navigateToSummaryPage } from "../../../common/utils/navigation-helper.util";
+import { EstimateLaborUnits, EstimateMeasurementUnits } from "../../../estimates/pages/create-estimate-pop-up.page";
+import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/create-view-delete-estimates-helper.util";
+import { FullscreenTakeoff } from "../../pages/fullscreen-takeoff.page";
+import { fullscreenTakeoffData } from "../../test-data/fullscreen-takeoff-test-data";
+import { searchItem } from "../../utils/fullscreen-takeoff.util";
 
 describe('Make search and retain keyword - ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName("RetainKeyword");
