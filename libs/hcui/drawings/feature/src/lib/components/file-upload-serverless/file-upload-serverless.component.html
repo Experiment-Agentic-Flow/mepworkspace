@@ -1,64 +1,90 @@
-SERVERLESS YAY
+<form>
+  <div class="form-group row">
+    <label for="file" class="col-sm-2 col-form-label text-left">File</label>
+    <div class="col-sm-10">
+      <input type="file" class="form-control" id="file" (change)="handleFileInput($event.target.files)">
+    </div>
+  </div>
+  <fieldset class="form-group">
+    <div class="row">
+      <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Cloud Provider</legend>
+      <div class="col-sm-4">
+        <div class="form-check form-check-inline">
+          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAws" [(ngModel)]="selectedCloud" [value]="'AWS'">
+          <label class="form-check-label" for="cloudTypeAws">
+            AWS
+          </label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAzure" [(ngModel)]="selectedCloud" [value]="'Azure'">
+          <label class="form-check-label" for="cloudTypeAzure">
+            Azure
+          </label>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+  <fieldset class="form-group">
+    <div class="row">
+      <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Convert To</legend>
+      <div class="col-sm-4">
+        <div class="form-check form-check-inline">
+          <input type="radio" class="form-check-input" name="convertType" id="convertTypePng" [(ngModel)]="selectedConvertType" [value]="'PNG'">
+          <label class="form-check-label" for="convertTypePng">
+            PNG
+          </label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input type="radio" class="form-check-input" name="convertType" id="convertTypeSvg" [(ngModel)]="selectedConvertType" [value]="'SVG'">
+          <label class="form-check-label" for="convertTypeSvg">
+            SVG
+          </label>
+        </div>
+      </div>
+    </div>
+  </fieldset>
+  <div class="form-group row">
+    <div class="col-sm-10">
+      <button type="submit" class="btn btn-primary" (click)="requestNewUpload()">Upload</button>
+    </div>
+  </div>
+</form>
 
-<div class="form-check">
-  <label class="form-check-label">
-    <input type="radio" class="form-check-input" name="cloudType" [(ngModel)]="selectedCloud" [value]="'AWS'" >AWS
-  </label>
-</div>
-<div class="form-check">
-  <label class="form-check-label">
-    <input type="radio" class="form-check-input" name="cloudType" [(ngModel)]="selectedCloud" [value]="'Azure'">Azure
-  </label>
-</div>
-<div class="form-check">
-  <label class="form-check-label">
-    <input type="radio" class="form-check-input" name="convertType" [(ngModel)]="selectedConvertType" [value]="'PNG'" >PNG
-  </label>
-</div>
-<div class="form-check">
-  <label class="form-check-label">
-    <input type="radio" class="form-check-input" name="convertType" [(ngModel)]="selectedConvertType" [value]="'SVG'">SVG
-  </label>
-</div>
-<br>
-<label for="file">Choose File</label>
-    <input type="file"
-           id="file"
-           (change)="handleFileInput($event.target.files)">
+<hr />
+<h2>Conversion Results</h2>
 
-<br>
-<button class="btn btn-primary" (click)="requestNewUpload()">UPLOAD FILE</button>
-<br>
-<br>
-<br>
-
-<input type="text" id="conversionId" [(ngModel)]="conversionId" /><button class="btn btn-primary" (click)="queryUploadedDrawing(conversionId)">Query By Conversion Id</button>
+<div class="input-group mb-3">
+  <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
+  <div class="input-group-append">
+    <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check Progress</button>
+  </div>
+</div>
 
 <br>
 <div *ngFor="let result of conversionResults;">
-  <h2>Conversion Results: {{result.ConversionId}}</h2>
+  <h3>File: {{result.Name}}</h3>
 
   Job Started: {{result.Modified | date:'medium' }}
   <br>
 
-<table class="table table-hover">
-  <thead>
-    <tr>
-      <th scope="col">Page</th>
-      <th scope="col">Path</th>
-      <th scope="col">Success</th>
-      <th scope="col">Finished</th>
-    </tr>
-  </thead>
-  <tbody>
+  <table class="table table-hover">
+    <thead>
+      <tr>
+        <th scope="col">Page</th>
+        <th scope="col">Path</th>
+        <th scope="col">Success</th>
+        <th scope="col">Finished</th>
+      </tr>
+    </thead>
+    <tbody>
       <tr *ngFor="let page of result.Pages; let i = index; ">
         <td>{{page.PageNumber}}</td>
         <td>{{page.StorageName}}</td>
         <td>{{page.Converted}}</td>
         <td>{{page.Modified | date:'medium'}}</td>
       </tr>
-  </tbody>
-</table>
+    </tbody>
+  </table>
 
 </div>
 
