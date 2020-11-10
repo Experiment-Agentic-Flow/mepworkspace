@@ -8,8 +8,7 @@ import { ActivatedRoute } from '@angular/router';
   providedIn: 'root'
 })
 export class HangersConfigService {
-
-  constructor(private http: HttpClient, private route: ActivatedRoute) { }
+  constructor(private http: HttpClient, private route: ActivatedRoute) {}
 
   public getParamsFromUrl(key: string) {
     return this.route.snapshot.queryParamMap.get(key);
@@ -28,14 +27,14 @@ export class HangersConfigService {
       return this.getUrl();
     }
 
-    return this.http
-    .get<any>('assets/config.json')
-    .pipe(map(config => {
-      if (!(platform in config)) {
-        console.error('Platform: \'' + platform + '\' cannot be found in the configuration file!');
-      }
-      return config[platform];
-    }));
+    return this.http.get<any>('assets/config.json').pipe(
+      map(config => {
+        if (!(platform in config)) {
+          console.error("Platform: '" + platform + "' cannot be found in the configuration file!");
+        }
+        return config[platform];
+      })
+    );
   }
 
   private getUrl(): Observable<string> {
