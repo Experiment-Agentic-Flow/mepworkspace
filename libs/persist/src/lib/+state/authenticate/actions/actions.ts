@@ -16,12 +16,14 @@ export enum AuthActionTypes {
   FailedMcaaAuthentication = '[Auth] FailedMcaaAuthentication',
   SendGainsightInfo = '[Auth] SendGainsightInfo',
   NavigateToCustomer = '[Auth] Navigate To Customer',
-  LoginViaTpass = '[Auth] Login Via Tpass'
+  LoginViaTpass = '[Auth] Login Via Tpass',
+  LoginIsValid = '[Auth] Login Is Valid',
+  NavigateToEstimate = '[Auth] Navigate To Estimate'
 }
 
 export class SetToken implements Action {
   readonly type = AuthActionTypes.SetToken;
-  constructor(public payload: SessionToken) { }
+  constructor(public payload: SessionToken) {}
 }
 
 export class ClearToken implements Action {
@@ -30,12 +32,12 @@ export class ClearToken implements Action {
 
 export class Logout implements Action {
   readonly type = AuthActionTypes.LOG_OUT;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class LogoutSuccess implements Action {
   readonly type = AuthActionTypes.LOG_OUT_SUCCESS;
-  constructor() { }
+  constructor() {}
 }
 
 export class GetSession implements Action {
@@ -57,7 +59,11 @@ export class GetSessionError implements Action {
 
 export class AuthenticateMcaaToken implements Action {
   readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(public mcaaAuthDetails: McaaAuthDetails, public isAtLogonCheck: boolean, public existingMcaaAuthDetails: McaaAuthDetails) {}
+  constructor(
+    public mcaaAuthDetails: McaaAuthDetails,
+    public isAtLogonCheck: boolean,
+    public existingMcaaAuthDetails: McaaAuthDetails
+  ) {}
 }
 
 export class SaveMcaaDetails implements Action {
@@ -88,6 +94,13 @@ export class LoginViaTpass implements Action {
   constructor(public code: string, public productId: string) {}
 }
 
+export class LoginIsValid implements Action {
+  readonly type = AuthActionTypes.LoginIsValid;
+}
+
+export class NavigateToEstimate implements Action {
+  readonly type = AuthActionTypes.NavigateToEstimate;
+}
 export type AuthActionsUnion =
   | Logout
   | ClearToken
@@ -103,4 +116,5 @@ export type AuthActionsUnion =
   | SendGainsightInfo
   | NavigateToCustomer
   | LoginViaTpass
-;
+  | LoginIsValid
+  | NavigateToEstimate;

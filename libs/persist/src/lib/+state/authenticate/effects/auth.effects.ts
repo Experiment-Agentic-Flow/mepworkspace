@@ -12,7 +12,10 @@ import {
   ExpireMcaaToken,
   SendGainsightInfo,
   LoginViaTpass,
-  NavigateToCustomer
+  NavigateToCustomer,
+  NavigateToEstimate,
+  LoginIsValid,
+  SetToken
 } from '../actions/actions';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType } from '@ngrx/effects';
@@ -133,18 +136,18 @@ export class AuthEffects {
     tap(() => this.router.navigate(['customers']))
   );
 
-  @Effect({ dispatch: false })
+  @Effect()
   loginViaTpass$ = this.actions$.pipe(
     ofType(AuthActionTypes.LoginViaTpass),
     map((action: LoginViaTpass) => [action.code, action.productId]),
     withLatestFrom(this.authFacade.validAuthentication$),
     switchMap(([[code, productId], isValid]) => {
       if (isValid) {
-        return this.router.navigate(['estimates']);
+        return of(new LoginIsValid());
       }
       return this.credentialService.loginAuthViaTpass(code, productId).pipe(
         map(sessionToken => {
-          return this.authFacade.setToken(sessionToken);
+          return new SetToken(sessionToken);
         })
       );
     })
@@ -154,6 +157,18 @@ export class AuthEffects {
   setToken$ = this.actions$.pipe(
     ofType(AuthActionTypes.SetToken),
     map(() => new NavigateToCustomer())
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimate$ = this.actions$.pipe(
+    ofType(AuthActionTypes.NavigateToEstimate),
+    tap(() => this.router.navigate(['estimates']))
+  );
+
+  @Effect()
+  loginIsValid$ = this.actions$.pipe(
+    ofType(AuthActionTypes.LoginIsValid),
+    map(() => new NavigateToEstimate())
   );
 
   isTokenValid$ = (mcaaAuthDetails, existingMcaaAuthDetails, isAtLogonCheck) => {
