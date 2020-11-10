@@ -55,6 +55,15 @@ export class FileUploadServerlessComponent {
     this.fileToUpload = files.item(0);
 }
 
+
+sortBy(prop: string) {
+  return this.conversionResults.Pages.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
+}
+
+
+
+
+
   onUploadStarted(event: any) {
     event.file['id'] = Math.random();
     this.uploadStarted.emit();
