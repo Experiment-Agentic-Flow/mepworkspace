@@ -43,7 +43,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    if( this.keepAlive !== true ){
+    if( this.keepAlive === false ){
       this.contentSearchFacade.cancelSearch();
       this.configurationService.resetContentSearchOptions();
       this.eventPublisherService.completeEventStreams();

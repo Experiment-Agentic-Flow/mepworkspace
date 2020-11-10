@@ -1,6 +1,5 @@
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
-
-import { DrawingsActionTypes } from '@hcworkspace/hcui/drawings/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
@@ -45,6 +44,8 @@ import {
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -54,7 +55,8 @@ export class OrchestrationEffects {
     private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
     private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade
+    private customerFacade: CustomerFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
   @Effect()
@@ -194,15 +196,47 @@ export class OrchestrationEffects {
   );
 
   @Effect()
+  setActivateTakeoffOnTrue$ = this.actions$.pipe(
+    ofType(
+      ROUTER_NAVIGATION
+    ),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    filter(({ url}) =>{
+      return url.startsWith('/estimate-takeoff')}),
+      map(() => EstimateTakeoffActions.setActivateTakeoff({activated:true}))
+  );
+
+  @Effect()
+  setActivateTakeoffOnFalse$ = this.actions$.pipe(
+    ofType(
+      ROUTER_REQUEST
+    ),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    filter(({ url}) =>{
+      return !url.startsWith('/estimate-takeoff')}
+      ),
+    map(() => EstimateTakeoffActions.setActivateTakeoff({activated:false}))
+  );
+
+  @Effect()
   clearSearchContent$ = this.actions$.pipe(
     ofType(
-      EstimatesActionTypes.CreateEstimate,
-      DrawingsActionTypes.LoadDrawings,
-      PicklistsActionTypes.LoadPicklists,
-      SummaryActionTypes.LoadSummary,
-      CloseoutActionTypes.LoadSub
+      ROUTER_NAVIGATED
     ),
-    map(() =>  ContentSearchActions.cancelSearch())
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    withLatestFrom(this.estimateTakeoffFacade.activated$),
+    filter(([{ url}, activated]) =>{
+     return !url.startsWith('/estimate-takeoff') && activated === true}
+    ),
+    map(() => {
+      return ContentSearchActions.cancelSearch();
+    })
   );
 
 

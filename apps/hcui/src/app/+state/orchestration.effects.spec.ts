@@ -52,18 +52,21 @@ import {
   ApplicationSettingsError,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { CustomSizeAdded, LoadPicklists, PicklistsActionTypes } from '@hcworkspace/hcui/picklist/data-access';
+import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+
+import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
-import { DrawingsActionTypes, LoadDrawings } from '@hcworkspace/hcui/drawings/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {}
+      navigate() {},
     };
     const credentialsService = {
       get logoutUrl() {
@@ -76,6 +79,12 @@ describe('Orchestration effects', () => {
       }
     }
 
+    const estimateTakeoffFacadeStub = <any>{
+      get activated$() {
+        return EMPTY;
+      }
+    }
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -84,6 +93,7 @@ describe('Orchestration effects', () => {
         { provide: AuthFacade, useValue: <any>{} },
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -459,45 +469,51 @@ describe('Orchestration effects', () => {
   });
 
 
-  it('should dispatch  ContentSearchActions.cancelSearch on CreateEstimate action', () => {
+  it('should dispatch  setActivateTakeoff true on ROUTER_NAVIGATION action  when the url contain /estimate-takeoff', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATION,
+      payload: {
+        routerState: {
+          url: '/estimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.setActivateTakeoffOnTrue$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:true})}));
+  });
 
-    actions$ = hot('a', { a:  new CreateEstimate(null) });
+  it('should dispatch  setActivateTakeoff  false on ROUTER_REQUEST action  when the url not contain /estimate-takeoff', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_REQUEST,
+      payload: {
+        routerState: {
+          url: '/notestimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.setActivateTakeoffOnFalse$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:false})}));
+  });
 
+  it('should dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action  when the url not contain /estimate-takeoff', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'activated$').and.returnValue(of(true));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATED,
+      payload: {
+        routerState: {
+          url: '/notestimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
   });
 
-  it('should dispatch  ContentSearchActions.cancelSearch on LoadDrawings action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a:  new LoadDrawings("1") });
-
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
-  });
-
-  it('should dispatch  ContentSearchActions.cancelSearch on LoadSummary action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new LoadSummary() });
-
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
-  });
-
-  it('should dispatch  ContentSearchActions.cancelSearch on LoadPicklists action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a:  new LoadPicklists() });
-
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
-  });
-
-  it('should dispatch  ContentSearchActions.cancelSearch on LoadSub action', () => {
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a:  new LoadSub() });
-
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
-  });
 
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
