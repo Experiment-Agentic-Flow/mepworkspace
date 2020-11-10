@@ -162,8 +162,6 @@
     "ts-node": "8.3.0",
     "tsickle": "0.38.1",
     "tslint": "5.18.0",
-    "typescript": "3.8.3",
-    "@ngrx/schematics": "9.0.0",
-    "@ngrx/store-devtools": "9.0.0"
+    "typescript": "3.8.3"
   }
 }
