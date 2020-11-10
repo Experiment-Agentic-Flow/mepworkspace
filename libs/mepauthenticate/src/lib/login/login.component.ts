@@ -14,7 +14,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   constructor(
     private credentialService: MepCredentialService,
-    private appApi: MepAuthApi,
+    private mepAuthenticationApi: MepAuthApi,
     private route: ActivatedRoute,
     @Inject(WindowToken) private windowService: Window
   ) {}
@@ -32,7 +32,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (code === undefined) {
       this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
     } else {
-      this.appApi.loginViaTpass(code, productId);
+      this.mepAuthenticationApi.loginViaTpass(code, productId);
     }
   }
 
