@@ -19,25 +19,25 @@ describe('CustomerResolverService', () => {
   });
 
   it('should be created', () => {
-    const service: CustomerResolverService = TestBed.get(CustomerResolverService);
+    const service: CustomerResolverService = TestBed.inject(CustomerResolverService);
     expect(service).toBeTruthy();
   });
 
   it('should call loadCustomerList on resolve', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     const spyOnLoadCustomerList = spyOn(mepLicenseApi, 'loadCustomerList');
 
-    const service: CustomerResolverService = TestBed.get(CustomerResolverService);
+    const service: CustomerResolverService = TestBed.inject(CustomerResolverService);
     service.resolve();
 
     expect(spyOnLoadCustomerList).toHaveBeenCalledTimes(1);
   });
 
   it('should emit true when the customer list is loaded and has more than one customer', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'showCustomerSelection$').and.returnValue(of(true));
 
-    const service: CustomerResolverService = TestBed.get(CustomerResolverService);
+    const service: CustomerResolverService = TestBed.inject(CustomerResolverService);
     const emits = [];
     (service.resolve() as Observable<boolean>).subscribe(result => emits.push(result));
 
