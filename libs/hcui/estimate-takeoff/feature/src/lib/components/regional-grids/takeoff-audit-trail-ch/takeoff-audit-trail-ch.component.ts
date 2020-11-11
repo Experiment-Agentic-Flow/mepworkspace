@@ -12,15 +12,15 @@ import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/take
 })
 export class TakeoffAuditTrailChComponent extends TakeoffAuditTrailBaseComponent implements OnInit {
   constructor(
-    public estimatesFacade: EstimatesFacade,
-    public dataGridConfigFactory: DataGridConfigFactory,
-    public translocoService: TranslocoService
+    protected estimatesFacade: EstimatesFacade,
+    private dataGridConfigFactory: DataGridConfigFactory,
+    private translocoService: TranslocoService
   ) {
-    super(estimatesFacade, dataGridConfigFactory, translocoService);
-    this.gridConfig = dataGridConfigFactory.getGridConfig(DataGridType.CH, translocoService);
+    super(estimatesFacade);
   }
 
   ngOnInit() {
     super.ngOnInit();
+    this.gridConfig = this.dataGridConfigFactory.getGridConfig(DataGridType.CH, this.translocoService);
   }
 }

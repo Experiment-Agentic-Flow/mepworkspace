@@ -1,24 +1,24 @@
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Currency } from '@hcworkspace/utils-common';
-import { of } from 'rxjs';
-
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { of } from 'rxjs';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
+  let estimateTakeoffStateService: StateService;
 
-  const estimatesFacadeStub = <any>{
-    get currency$() {
-      return of();
-    }
-  }
+  estimateTakeoffStateService = <any>{
+    isNAMechanicalGrid$: of(),
+    isNAElectricalGrid$: of(),
+    isUkGrid$: of(),
+    isCHGrid$: of()
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAuditTrailComponent],
-      providers: [ { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },]
+      providers: [{ provide: StateService, useValue: estimateTakeoffStateService }]
     }).compileComponents();
   }));
 
@@ -32,29 +32,63 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get the currency$ from EstimatesFacade and set the currencySymbol$', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const expectedCurrency = Currency.GBP;
-    const expectedCurrencySymbol = '£';
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+  it('should use the NaMechanical grid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isNAMechanicalGrid$ = of(true);
+    stateService.isNAElectricalGrid$ = of(false);
+    stateService.isUkGrid$ = of(false);
+    stateService.isCHGrid$ = of(false);
 
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.currencySymbol$).toBeDefined();
-    const emits = [];
-    component.currencySymbol$.subscribe(data => {
-      emits.push(data);
-      console.log(data);
-    });
-
-    expect(emits.length).toBe(1);
-    expect(expectedCurrencySymbol).toEqual(emits[0]);
+    expect(component.isNaMechanicalGrid).toEqual(true);
   });
 
-  it('should set alive to false when ngOnDestroy() is called', ()=>{
+  it('should use the NaElectrical grid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isNAMechanicalGrid$ = of(false);
+    stateService.isNAElectricalGrid$ = of(true);
+    stateService.isUkGrid$ = of(false);
+    stateService.isCHGrid$ = of(false);
+
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isNAElectricalGrid).toEqual(true);
+  });
+
+  it('should use the Uk grid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isNAMechanicalGrid$ = of(false);
+    stateService.isNAElectricalGrid$ = of(false);
+    stateService.isUkGrid$ = of(true);
+    stateService.isCHGrid$ = of(false);
+
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isUKGrid).toEqual(true);
+  });
+
+  it('should use the Swiss grid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isNAMechanicalGrid$ = of(false);
+    stateService.isNAElectricalGrid$ = of(false);
+    stateService.isUkGrid$ = of(false);
+    stateService.isCHGrid$ = of(true);
+
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.isCHGrid).toEqual(true);
+  });
+
+  it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
 
