@@ -29,9 +29,9 @@ export const initialHangersState: HangersState = {
   platformURL: '',
   hangersOptions: {
     EqualDistances: false,
-    DistanceFromFitting: 0.00,
+    DistanceFromFitting: 0.0
   },
-  hangersOptionsLoaded: false,
+  hangersOptionsLoaded: false
 };
 
 export class HangersOptions {
@@ -40,13 +40,12 @@ export class HangersOptions {
 }
 
 const reducerHangers = createReducer(
-  initialHangersState,
+  initialHangersState
   // on(HangersStartActions.actionOne, state => ({ ...state, loaded: false, error: null })),
   // on(HangersStartActions.actionOneSuccess, state => ({ ...state, loaded: true })),
   // on(HangersStartActions.actionOneFailure, (state, { error }) => ({ ...state, error }))
 );
 
-export function hangersReducer(state: HangersState | undefined, action: Action) : HangersState {
+export function hangersReducer(state: HangersState | undefined, action: Action): HangersState {
   return reducerHangers(state, action);
 }
-

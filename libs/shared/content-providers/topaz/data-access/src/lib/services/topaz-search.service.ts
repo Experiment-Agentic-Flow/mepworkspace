@@ -171,10 +171,10 @@ export class TopazSearchService {
     return mappedData;
   }
 
-  // HON-5341 remove trailing zeros from value like "100.0000"
+  // HON-5341/HON-5949 Convert pricePerUnit value like "1.0000" to "1" but don't modify value like "1.2"
   formatPricePerUnit(pricePerUnit: string): string {
-    const converted = parseFloat(pricePerUnit);
-    return Number.isNaN(converted) ? pricePerUnit : converted.toFixed(0);
+    const converted = Number(pricePerUnit);
+    return Number.isNaN(converted) ? pricePerUnit : converted.toString();
   }
 
   private getValueAsTranslatedString(value: any): string {
