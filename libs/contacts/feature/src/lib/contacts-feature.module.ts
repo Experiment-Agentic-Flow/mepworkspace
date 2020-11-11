@@ -15,7 +15,7 @@ import { ContactPopupComponent } from './contact-popup/contact-popup.component';
 
 export const newContactPopupRoute: Route = {
   path: 'contact',
-  outlet: 'popup',
+  outlet: 'create-contact-popup',
   component: ContactPopupComponent,
   resolve: [ContactsResolverService],
   canActivate: [FeatureFlagGuard],

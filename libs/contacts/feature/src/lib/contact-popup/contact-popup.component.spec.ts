@@ -31,7 +31,7 @@ describe('ContactPopupComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ 
+      declarations: [
         ContactPopupComponent,
         MepContactDetailsComponent
       ],
@@ -78,7 +78,7 @@ describe('ContactPopupComponent', () => {
       result.then(value => expect(value).toBeFalsy());
     }));
 
-    
+
     it('should return a promise of bool which contains true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
       component.safeForDeactivate = false;
       fixture.detectChanges();
@@ -98,7 +98,7 @@ describe('ContactPopupComponent', () => {
 
     component.closePopup();
 
-    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { popup: null } }],{ relativeTo: activatedRoute.parent });
+    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { 'create-contact-popup': null } }],{ relativeTo: activatedRoute.parent });
   });
 
   it('should close popup when contact is created on the fly',() =>{

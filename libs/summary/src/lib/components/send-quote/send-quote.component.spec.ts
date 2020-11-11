@@ -287,7 +287,7 @@ describe('SendQuoteComponent', () => {
 
     component.onCreateNewContact({});
 
-    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { popup: ['contact'] } }]);
+    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { 'create-contact-popup': ['contact'] } }]);
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {

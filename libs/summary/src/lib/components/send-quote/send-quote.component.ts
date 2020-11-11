@@ -105,7 +105,7 @@ export class SendQuoteComponent implements OnInit {
     this.editingSubject = true;
     setTimeout(()=>{ // For some reason this doesn't work if called inline but always works with 0 timeout
       this.selectVendorQuoteTitleInput();
-    },0); 
+    },0);
   }
 
   endEditSubject() {
@@ -262,7 +262,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   onCreateNewContact(event){
-    this.router.navigate([{ outlets: { popup: ['contact'] } }]);
+    this.router.navigate([{ outlets: { 'create-contact-popup': ['contact'] } }]);
   }
 
   // Helper function to work around JS not having a replace all function (yet)
