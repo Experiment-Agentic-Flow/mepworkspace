@@ -196,7 +196,7 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  setActivateTakeoffOnTrue$ = this.actions$.pipe(
+  activateEstimateTakeoff$ = this.actions$.pipe(
     ofType(
       ROUTER_NAVIGATION
     ),
@@ -209,7 +209,7 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  setActivateTakeoffOnFalse$ = this.actions$.pipe(
+  deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(
       ROUTER_REQUEST
     ),
