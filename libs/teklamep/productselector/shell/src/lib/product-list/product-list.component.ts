@@ -13,6 +13,8 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
+import * as errorUtil from '@hcworkspace/teklamep/shared/utils/error-config';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 @Component({
   selector: 'hcworkspace-product-list',
@@ -24,7 +26,8 @@ export class ProductListComponent implements OnInit {
   constructor(
     private readonly filtersStore: Store<fromPSState.FiltersState>,
     private readonly productsStore: Store<fromPSState.ProductsState>,
-    private readonly dataService: DataAccessMsdsService
+    private readonly dataService: DataAccessMsdsService,
+    private readonly handlerService: ErrorHandlerService
   ) {}
   @ViewChild('gridContainer') dataGrid: DxDataGridComponent;
   readonly availableElementsDisplayedNumber = 7;
@@ -55,7 +58,7 @@ export class ProductListComponent implements OnInit {
   };
   private editProduct: util.Product;
   private middleAditionalIndex: number;
-
+  
   ngOnInit() {
     this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
     const halfDivider = 2;
@@ -223,6 +226,7 @@ export class ProductListComponent implements OnInit {
         this.validationLoadData.isNextPage = true;
         this.setCustomStore(
           this.dataService,
+          this.handlerService,
           store.selectedCategory ? [store.selectedCategory] : store.categories,
           store.selectedManufacturers,
           store.selectedDiameter,
@@ -246,6 +250,7 @@ export class ProductListComponent implements OnInit {
    */
   private setCustomStore(
     dataService: DataAccessMsdsService,
+    handlerService: ErrorHandlerService,
     selectedCategory: string[],
     selectedManufacturers: string[],
     selectedDiameter: string,
@@ -269,6 +274,7 @@ export class ProductListComponent implements OnInit {
           while (index < 0 && validationLoadData.isNextPage) {
             const result = await getParsedProducts(
               dataService,
+              handlerService,
               selectedCategory,
               selectedManufacturers,
               selectedDiameter,
@@ -295,6 +301,7 @@ export class ProductListComponent implements OnInit {
         if (validationLoadData.isNextPage && shouldLoadPage) {
           const result = await getParsedProducts(
             dataService,
+            handlerService,
             selectedCategory,
             selectedManufacturers,
             selectedDiameter,
@@ -305,7 +312,7 @@ export class ProductListComponent implements OnInit {
 
           entities = entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
-          resetPage = false;
+          resetPage = false;     
         }
         store.dispatch(
           fromPSShellAction.loadProductsSuccess({
@@ -320,6 +327,7 @@ export class ProductListComponent implements OnInit {
   /**
    * Get parsed products
    * @param dataService :DataAccessMsdsService[]
+   * @param handlerService: ErrorHandlerService
    * @param selectedCategory: string[]
    * @param selectedManufacturers: string[]
    * @param selectedDiameter: number
@@ -330,6 +338,7 @@ export class ProductListComponent implements OnInit {
    */
   private async getParsedProducts(
     dataService: DataAccessMsdsService,
+    handlerService: ErrorHandlerService,
     selectedCategory: string[],
     selectedManufacturers: string[],
     selectedDiameter: string,
@@ -345,9 +354,14 @@ export class ProductListComponent implements OnInit {
     let entitiesResulted = new Array<util.Product>();
     if (result && result.data && result.data.length > 0) {
       entitiesResulted = ProductHelper.parseEntities(result.data, manufacturersList, dataService);
-
       isNextPage = !!result.pageToken;
-    }
+
+      // close warning
+      handlerService.toggleWarning(errorUtil.noDataWarning, true);
+    } else {
+      // show warning
+      handlerService.toggleWarning(errorUtil.noDataWarning);
+    }    
     return { entitiesResulted, isNextPage };
   }
 }

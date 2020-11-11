@@ -46,7 +46,7 @@ describe('RestLicenseService', () => {
 
   describe('addCustomerClaim', () => {
     it('should add customer claim', () => {
-      const subject = TestBed.get(RestLicenseService);
+      const subject = TestBed.inject(RestLicenseService);
       spyOn(subject, 'addCustomerClaim').and.returnValue(of());
       subject.addCustomerClaim('123', '456').subscribe();
       expect(subject.addCustomerClaim).toHaveBeenCalled();
@@ -55,8 +55,8 @@ describe('RestLicenseService', () => {
 
   describe('getCustomers', () => {
     it('should get customers', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       restService.getCustomers().subscribe();
 
@@ -72,8 +72,8 @@ describe('RestLicenseService', () => {
 
   describe('saveCustomer', () => {
     it('should save customer', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let customerInfo = {
         accountId: 'testId',
@@ -94,8 +94,8 @@ describe('RestLicenseService', () => {
 
   describe('getEntitlements', () => {
     it('should fetch Entitlements belongs to customerId', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const customerId = 'testCustomerId';
 
@@ -110,8 +110,8 @@ describe('RestLicenseService', () => {
 
   describe('getLicense', () => {
     it('should fetch license belongs to customerId and Sku combination', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const customerId = 'testCustomerId';
       const sku = 'testSku';
@@ -127,8 +127,8 @@ describe('RestLicenseService', () => {
 
   describe('deleteUserCustomer', () => {
     it('should delete user associated customer', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const customerId = 'testCustomerId';
       const email = 'fake-user@mail.com';
@@ -145,8 +145,8 @@ describe('RestLicenseService', () => {
 
   describe('addCustomerClaim', () => {
     it('Add customer claim to customerId', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const customerId = 'testCustomerId';
       const sku = 'testSku';
@@ -162,8 +162,8 @@ describe('RestLicenseService', () => {
 
   describe('checkoutLicense', () => {
     it('Checkout license for the current user', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const sku = 'testSku';
 
@@ -178,8 +178,8 @@ describe('RestLicenseService', () => {
 
   describe('validateLicense', () => {
     it('Validate license currently associated with current user', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       restService.validateLicense().subscribe();
 
@@ -191,7 +191,7 @@ describe('RestLicenseService', () => {
   });
 
   it('should populate queryString', () => {
-    const restService: RestLicenseService = TestBed.get(RestLicenseService);
+    const restService: RestLicenseService = TestBed.inject(RestLicenseService);
 
     const query = `sku=${configStub.productSKUs[0].sku}&sku=${configStub.productSKUs[1].sku}&trialSku=${configStub.trialproductSKUs[0].sku}&trialSku=${configStub.trialproductSKUs[1].sku}`;
 
@@ -201,8 +201,8 @@ describe('RestLicenseService', () => {
 
   describe('requestTrial', () => {
     it('should create trial by calling license service with the trial sku', () => {
-      const restService: RestLicenseService = TestBed.get(RestLicenseService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const restService: RestLicenseService = TestBed.inject(RestLicenseService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       restService.requestTrial().subscribe();
 
