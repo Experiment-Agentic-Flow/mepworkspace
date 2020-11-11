@@ -5,7 +5,7 @@
     <dxi-item [template]="'customItemTemplate'" location="before"> </dxi-item>
     <dxi-item [template]="'auditTrialTemplate'" location="after"> </dxi-item>
 
-    <div *dxTemplate="let data of 'historyTemplate'">
+    <div *dxTemplate="let data of 'historyTemplate'" [hidden] = "true">
       <a
         routerLink="/estimate-takeoff/quick"
         routerLinkActive="active"
