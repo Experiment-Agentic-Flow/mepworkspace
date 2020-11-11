@@ -12,10 +12,12 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../coverage/libs/ipaddress'),
       thresholds: {
-        emitWarning: false,
+        emitWarning: true,
         global: {
-          branches: 81,
-          functions: 80
+          branches: 90,
+          functions: 90,
+          lines: 90,
+          statements: 90
         }
       }
     }
