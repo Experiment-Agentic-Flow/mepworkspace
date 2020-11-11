@@ -1,7 +1,7 @@
 import { filter } from 'rxjs/operators';
 import CustomStore from 'devextreme/data/custom_store';
 import { getCurrencySymbol } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable, of, scheduled } from 'rxjs';
 import { map, switchMap, takeWhile } from 'rxjs/operators';
@@ -11,7 +11,8 @@ import DataSource from 'devextreme/data/data_source';
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
-  styleUrls: ['./takeoff-audit-trail.component.scss']
+  styleUrls: ['./takeoff-audit-trail.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
