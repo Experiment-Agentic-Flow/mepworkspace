@@ -22,11 +22,11 @@ describe('IpAddressFacade', () => {
         })
       ]
     });
-    store = TestBed.get(Store);
+    store = TestBed.inject(MockStore);
   });
 
   it('IpAddressFacade should be created', () => {
-    const service: IpAddressFacade = TestBed.get(IpAddressFacade);
+    const service: IpAddressFacade = TestBed.inject(IpAddressFacade);
     expect(service).toBeTruthy();
   });
 

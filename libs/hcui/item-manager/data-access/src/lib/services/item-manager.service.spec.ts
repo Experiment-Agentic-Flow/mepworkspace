@@ -70,20 +70,20 @@ describe('ItemManagerService', () => {
   describe('Create Custom Item', () => {
     it('should call the web service and emit the custom Item', () =>{
       const mockCustomItem = <any>{
-        description: "created"       
-      }
+        description: "created"
+      };
 
       const returnedItem = <any>{
         description: "created",
         id: "123456"
-      }
+      };
 
       const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
       config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
 
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: ItemManagerService = TestBed.inject(ItemManagerService);
-      const results = []
+      const results = [];
       subject.createCustomItem(<any> mockCustomItem).subscribe(result => results.push(result));
 
       const testRequest = httpTestingController.expectOne(config.itemManagerPartURI);
@@ -99,5 +99,120 @@ describe('ItemManagerService', () => {
     });
 
   });
+
+  describe('Part List', () => {
+    it('should emit the returned part list', () =>{
+      const listId = 'list-123';
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.getPartList(listId).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/'+ listId);
+      expect(req.request.method).toEqual('GET');
+    })
+  });
+
+  describe('Delete Custom Item', () => {
+    it('should call the web service and emit the partId', () =>{
+      const mockPartId = "1234";
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      let result: string = null;
+
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
+
+      let testRequest;
+      testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/'+ mockPartId);
+      testRequest.flush(mockPartId);
+
+      subject.deleteCustomItem(mockPartId).subscribe(res => { result = res;});
+
+      expect(testRequest.request.method).toEqual('DELETE');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/' + mockPartId);
+
+      expect(result).toEqual(mockPartId);
+    });
+
+  });
+
+  describe('loadMaterialsList', () => {
+    it('should call the web service and emit the material list returned', () =>{
+      const mockmaterialList = ["copper", "steel", "plastic","iron"];
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      const results = [];
+      subject.loadMaterialsList().subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/materials');
+      testRequest.flush(mockmaterialList);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(mockmaterialList);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/materials');
+      
+    });
+  });
+
+  describe('loaditemTypesList', () => {
+    it('should call the web service and emit the itemType list returned', () =>{
+      const mockitemTypeList = ["Pipe", "sheet", "conduit","switches"];
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      const results = [];
+      subject.loadItemTypesList().subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/itemtypes');
+      testRequest.flush(mockitemTypeList);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(mockitemTypeList);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/itemtypes');
+      
+    });
+  });
+
+  describe('loadManufacturersList', () => {
+    it('should call the web service and emit the Manufacturer list returned', () =>{
+      const mockManufacturerList = ["Pipe", "sheet", "conduit","switches"];
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerPartURI = 'http://itemmanager.service/itemmanager/part';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      const results = [];
+      subject.loadManufacturersList().subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerPartURI + '/manufacturers');
+      testRequest.flush(mockManufacturerList);
+
+      expect(results.length).toEqual(1);
+      expect(results[0]).toEqual(mockManufacturerList);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(config.itemManagerPartURI + '/manufacturers');
+      
+    });
+  });
+
 
 });

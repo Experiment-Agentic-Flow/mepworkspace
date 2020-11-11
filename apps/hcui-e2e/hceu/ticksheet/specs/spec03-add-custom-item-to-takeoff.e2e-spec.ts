@@ -91,10 +91,10 @@ describe('Verify Adding Custom Item to Takeoff', () => {
     await tickSheetPage.clickNextSummaryButton();
   });
   it('Test10 Verify grid in summary screen',async()=>{
-    await summaryPage.validateSummaryGrid(0,customItemData.test2,true);
-    await summaryPage.validateSummaryGrid(1,customItemData.test4,true);
-    await summaryPage.validateSummaryGrid(2,customItemData.test1,true);
-    await summaryPage.validateSummaryGrid(3,customItemData.test5,true);
+    await summaryPage.validateSummaryGrid(1,customItemData.test2,true);
+    await summaryPage.validateSummaryGrid(2,customItemData.test4,true);
+    await summaryPage.validateSummaryGrid(3,customItemData.test1,true);
+    await summaryPage.validateSummaryGrid(4,customItemData.test5,true);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
