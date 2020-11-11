@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
 import { Resolve } from '@angular/router';
-import { HangersPrepareConfig } from './hangers-prepare-config';
+import { HangersPrepareConfigurator } from './hangers-prepare-config';
 
 @Injectable()
-export class HangersPrepareResolver implements Resolve<HangersPrepareConfig> {
+export class HangersPrepareResolver implements Resolve<HangersPrepareConfigurator> {
+  constructor(private configurator: HangersPrepareConfigurator) {}
 
-    constructor(private configurator: HangersPrepareConfig) { }
-
-    resolve(): HangersPrepareConfig {
-        return this.configurator;
-    }
+  resolve(): HangersPrepareConfigurator {
+    return this.configurator;
+  }
 }

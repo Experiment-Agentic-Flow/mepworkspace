@@ -74,7 +74,7 @@
 
         <!--Sizes:-->
         <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
-          <div>
+          <div class="size-container">
             <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
             <div class="search-container">
               <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"
@@ -90,7 +90,7 @@
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
-          <div>
+          <div class="size-container">
             <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
             <div class="search-container">
               <input id="txtSizeTwo" class="form-control size-box" name="sizeTwo" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"
@@ -106,7 +106,7 @@
           <div class="p-2 mt-4 size-separator">
             <span>X</span>
           </div>
-          <div>
+          <div class="size-container">
             <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
             <div class="search-container">
               <input id="txtSizeThree" class="form-control size-box" name="sizeThree" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"

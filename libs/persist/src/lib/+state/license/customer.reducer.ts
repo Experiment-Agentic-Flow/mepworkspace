@@ -32,12 +32,6 @@ export function customerReducer(
       };
       break;
     }
-    case CustomerActionTypes.SelectCurrentCustomer: {
-      state = {
-        ...state
-      };
-      break;
-    }
 
     case CustomerActionTypes.CustomerSelected: {
       state = {
@@ -59,13 +53,9 @@ export function customerReducer(
 
     case CustomerActionTypes.CustomerLoadError: {
       state = {
-        ...state
+        ...state,
+        loaded: false
       };
-      break;
-    }
-
-    case AuthActionTypes.SetToken: {
-      state = initialStateCust;
       break;
     }
 

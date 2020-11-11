@@ -1,4 +1,4 @@
-import { by, element } from 'protractor/built';
+import { browser, by, element } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
 
 export class ItemLibraryPage {
@@ -10,12 +10,22 @@ export class ItemLibraryPage {
 
   ActiveFolder = element(by.css('[class="folder list-item activeElement"]'));
   ActiveItemList = element(by.css('[class="list list-item activeElement"]'));
+  NonActiveFolder = element(by.css('[class="ticons ticons-folder"]'));
+
+  public async ClickNonActiveFolder() {
+    await browser
+      .actions()
+      .mouseMove(this.NonActiveFolder)
+      .mouseDown()
+      .mouseUp()
+      .perform();
+  }
 
   public async GetActiveFolderName() {
-    await this.EventHandler.GetElementText(this.ActiveFolder);
+    return await this.EventHandler.GetElementText(this.ActiveFolder);
   }
 
   public async GetActiveItemListName() {
-    await this.EventHandler.GetElementText(this.ActiveItemList);
+    return await this.EventHandler.GetElementText(this.ActiveItemList);
   }
 }
