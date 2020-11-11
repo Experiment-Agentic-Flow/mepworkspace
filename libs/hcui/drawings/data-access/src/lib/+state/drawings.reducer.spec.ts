@@ -5,6 +5,11 @@ import {
   drawingsReducer,
 } from './drawings.reducer';
 import { Drawing } from '../models/drawing-model';
+import { StateService } from '../application-services/state.service';
+import { of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+
+
 
 describe('Drawings Reducer', () => {
   let createDrawings;
@@ -13,6 +18,16 @@ describe('Drawings Reducer', () => {
     createDrawings = (id: string, name = ''): Drawing => (<any>{
       id: id,
       name: name
+    });
+
+    const mockStateService: StateService = {
+      selectedEstimateId$: of('estimate-id-1')
+    };
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: StateService, useFactory: () => mockStateService }
+      ]
     });
   });
 
@@ -131,12 +146,6 @@ describe('Drawings Reducer', () => {
       const state = { selectedDrawingScaleId: 'abc' };
       const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
       expect(result.selectedDrawingScaleId).toBeFalsy();
-    });
-
-    it('LoadDrawings - should set the active estimateId that the drawings have been loaded for', () =>  {
-      const state = { activeEstimateId: '' };
-      const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
-      expect(result.activeEstimateId).toEqual('estimate-id');
     });
 
     it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {

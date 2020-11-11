@@ -3,27 +3,21 @@ import { createNewEstimate, deleteEstimate } from "../../../src/libs/estimates/u
 import { generateUniqueName } from "../../../src/libs/common/utils/name-helper.util";
 import { CreateEstimatePopUpPage, EstimateMeasurementUnits, EstimateLaborUnits } from "../../../src/libs/estimates/pages/create-estimate-pop-up.page";
 import { SecondaryNavigationPage } from "../../../src/libs/common/pages/secondary-navigation.page";
-import { DrawingsPage } from '../../../src/libs/drawings/pages/drawings.page';
-import { SystemsPage } from '../../../src/libs/systems/pages/systems.page';
 import { CloseoutPage } from "../../../src/libs/closeout/pages/closeout.page";
 import { CloseoutDirectLaborPage } from "../../../src/libs/closeout/pages/closeout-direct-labor.page";
 import { CloseoutIndirectLaborPage } from "../../../src/libs/closeout/pages/closeout-indirect-labor.page";
-import { systemsData } from "../../../test-data/systems/systems-data";
 import { TicksheetPage } from "../../../src/libs/ticksheet/pages/ticksheet.page";
 import { SummaryPage } from "../../../src/libs/summary/pages/summary.page";
 import { GroupingDropDownList } from "../../../src/libs/summary/pricedItems/pages/grouping-drop-down-list.page";
 import { SearchPage } from '../../../src/libs/search/pages/search.page';
-import { openSearchWindow, addSystemAndNavigateToTakeOff } from "../../../src/libs/search/utils/search-helper.util";
-import { searchData } from "../../../test-data/search-data/search-data";
 import { CreateNewItemPopUpPage } from '../../../src/libs/takeoff-ticksheet/pages/createNewItemPopUp.page';
 import { DuplicateEstimatePopUpPage } from '../../../src/libs/estimates/pages/duplicate-estimate-pop-up.page';
 import { EstimatesPage } from '../../../src/libs/estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../../src/libs/estimate-setup/pages/estimate-setup.page';
+import { openContentSearchPopUp } from '../../../../hcui-e2e/src/libs/takeoff-ticksheet/content-search/utils/content-search.util';
 
 describe('Verify Swiss Login', () => {
   const estimateName = generateUniqueName('Swiss login e2e');
-  const drawingsPage = new DrawingsPage();
-  const systemsPage = new SystemsPage();
   const closeoutPage = new CloseoutPage();
   const secondaryNavigationPage = new SecondaryNavigationPage();
   const closeoutDirectLabourPage = new CloseoutDirectLaborPage();
@@ -59,7 +53,7 @@ describe('Verify Swiss Login', () => {
   });
 
   it('Test03 Ensure Size One,Size Two,Size Three drop down are not displayed in Create New Item Pop up', async () => {
-    await openSearchWindow();
+    await openContentSearchPopUp();
     await searchPage.hasPageLoaded();
     await searchPage.clickCreateNewItemButton();
     expect(await createNewItemPopUpPage.isSizeOneComboDisplayed()).toBe(false);

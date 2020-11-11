@@ -25,9 +25,9 @@ describe('HttpErrorInterceptor Service', () => {
         }
       ]
     });
-    httpMock = TestBed.get(HttpTestingController);
-    httpClient = TestBed.get(HttpClient);
-    interceptor = TestBed.get(HttpErrorInterceptor);
+    httpMock = TestBed.inject(HttpTestingController);
+    httpClient = TestBed.inject(HttpClient);
+    interceptor = TestBed.inject(HttpErrorInterceptor);
   });
 
   afterEach(() => {

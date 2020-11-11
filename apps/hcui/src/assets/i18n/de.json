@@ -512,6 +512,24 @@
     },
     "auditTrail":"Stückliste"
   },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Katalognummer",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "quantity": "Menge",
+      "price": "Preis",
+      "discountMultiplier": "Rabattfaktor",
+      "labor": "Arbeit",
+      "hrs": "Std",
+      "pricePerUnit": "Preis / Arbeitseinheit",
+      "netPrice": "Nettopreis",
+      "pricePer": "Preis pro",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "noData": "Keine Daten"
+    }
+  },
   "takeoff": {
     "takeoffItem": "Artikel hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -642,6 +660,9 @@
   },
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Verwaltete Artikel konnten nicht geladen werden",
     "saveError": "Verwaltete Artikel konnten nicht gespeichert werden",
     "editError": "Verwaltete Artikel konnten nicht bearbeitet werden",
@@ -717,7 +738,14 @@
       "count-based": "Anzahl basiert",
       "length-based": "Länge basiert",
       "clearButtonText": "Löschen",
-      "submitButtonText": "Erstellen"
+      "submitButtonText": "Erstellen",
+      "deleteDialog": {
+        "title": "Artikel löschen",
+        "message": "Soll {{itemDescription}} wirklich gelöscht werden?",
+        "confirmButton": "Löschen",
+        "cancelButton": "Abbrechen",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
@@ -736,14 +764,14 @@
     "noItemsMessage": "Hier gibt es keine Verzeichnisse oder Artikellisten! Klicken Sie auf „Neue hinzufügen“, um Ihr erstes Verzeichnis oder Ihre erste Artikelliste hinzuzufügen."
   },
   "itemList": {
-    "itemDescription": "Artikel Bezeichnung",
+    "description": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Artikeltyp",
-    "size": "Abmessung",
+    "selectedSize": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit",
-    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist"
   },
   "sidebar": {
@@ -823,14 +851,15 @@
       "failedDeleteContact": "Fehler beim Löschen des Kontakts",
       "failedSaveContact": "Fehler beim Speichern des Kontakts",
       "failedLoadContacts": "Fehler beim Laden der Kontakte",
-      "lastNameRequired": "[Last Name is required]"
+      "lastNameRequired": "Nachname muss angegeben werden",
+      "emailIsInvalid": "E-Mail ist ungültig"
    },
   "luckinsProvider": {
     "catalogueNumber": "Katalognummer",
     "description": "Bezeichnung",
     "size": "Abmessung",
     "finish": "Ausführung",
-    "price": "Preis",
+    "price": "Preis (£)",
     "pricePer": "Preis / Arbeitseinheit"
   },
   "luckinsIghProvider": {

@@ -8,7 +8,7 @@ import { DataPersistence } from '@nrwl/angular';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, catchError, concatMap, withLatestFrom, switchMap} from 'rxjs/operators';
+import { map, catchError, concatMap, withLatestFrom, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 @Injectable()
@@ -135,5 +135,93 @@ export class ItemManagerEffects {
            ItemManagerActions.addTakeoffListFailed(this.translocoService.translateObject('itemManager.addTakeofflistError'))
          );
        })
+  ));
+
+    createCustomItem$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.createCustomItem.type),
+      concatMap((action) => this.itemManagerService.createCustomItem(action.payload)),
+      switchMap(createdItem => [
+               ItemManagerActions.createCustomItemSuccess(createdItem),
+               ItemManagerActions.setClearForm(true)
+        ]),
+      catchError(_ => {
+        return of(
+          ItemManagerActions.createCustomItemError(this.translocoService.translateObject('itemManager.createCustomItemError'))
+        );
+      })
+    ));
+
+    loadMaterialsList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadMaterialsList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadMaterialsList().pipe(
+          map(materialsList => {
+            return ItemManagerActions.loadMaterialsListSuccess(materialsList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadMaterialsListFailed(this.translocoService.translateObject('itemManager.loadAllMaterialsListError'))
+            );
+          })
+        );
+      })
+    ));
+
+    loadItemTypesList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadItemTypesList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadItemTypesList().pipe(
+          map(itemTypesList => {
+            return ItemManagerActions.loadItemTypesListSuccess(itemTypesList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadItemTypesListFailed(this.translocoService.translateObject('itemManager.loadAllItemTypesListError'))
+            );
+          })
+        );
+      })
+    ));
+
+    loadManufacturersList$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.loadManufacturersList.type),
+      concatMap(action => {
+        return this.itemManagerService.loadManufacturersList().pipe(
+          map(manufacturersList => {
+            return ItemManagerActions.loadManufacturersListSuccess(manufacturersList);
+          }),
+          catchError(_ => {
+            return of(
+              ItemManagerActions.loadManufacturersListFailed(this.translocoService.translateObject('itemManager.loadAllManufacturersListError'))
+            );
+          })
+        );
+      })
+    ));
+    
+    getPartList$ = createEffect(() => this.actions$.pipe(
+        ofType(ItemManagerActions.getItemListParts.type),
+        concatMap( action => {
+          return this.itemManagerService.getPartList(action.payload).pipe(
+              map(parts => {
+                return ItemManagerActions.getItemListPartsSuccess(parts);
+              }),
+              catchError(_ => {
+                return of(
+                  ItemManagerActions.getItemListPartsError(this.translocoService.translateObject('itemManager.getPartListError'))
+                );
+              })
+          );
+        })
+    ));
+
+  deleteCustomItem$ = createEffect(() => this.actions$.pipe(
+    ofType(ItemManagerActions.deleteCustomItem),
+    concatMap(action => {
+      return this.itemManagerService.deleteCustomItem(action.payload).pipe(
+        map(result => ItemManagerActions.deleteCustomItemSuccess(result)),
+        catchError(_ => of(ItemManagerActions.deleteCustomItemError(this.translocoService.translateObject('itemManager.deleteCustomItemError'))))
+      );
+    })
   ));
 }

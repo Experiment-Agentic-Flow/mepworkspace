@@ -14,7 +14,7 @@ describe('AppModule', () => {
 
   describe('ngDoBootstrap()', () => {
     beforeEach(() => {
-      const appModule: AppModule = TestBed.get(AppModule);
+      const appModule = TestBed.inject(AppModule);
       appModule.ngDoBootstrap();
     });
 

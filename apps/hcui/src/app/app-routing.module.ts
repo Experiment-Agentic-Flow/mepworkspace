@@ -25,7 +25,6 @@ import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contact
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
-import { TermsOfServiceComponent, TermsOfServiceResolverService, TermsRendererComponent } from '@hcworkspace/shared/terms-of-service/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 
@@ -71,10 +70,8 @@ const appRoutes: Routes = [
     { path: 'login', component: LoginComponent },
     {
       path: 'eula',
-      component: TermsOfServiceComponent,
-      resolve: { TermsOfServiceResolverService }
+      loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m=> m.SharedTermsOfServiceFeatureModule)
     },
-    { path: 'terms', component:  TermsRendererComponent, resolve: { TermsOfServiceResolverService } },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, AccessGuard] },
@@ -162,8 +159,7 @@ const appRoutes: Routes = [
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],
-        data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
+        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],      
     }
 ];
 

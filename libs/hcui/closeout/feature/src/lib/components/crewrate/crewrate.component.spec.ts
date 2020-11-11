@@ -229,7 +229,7 @@ describe('CrewrateComponent', () => {
 
     describe('CH License', () => {
       it('shoud check no. of visible columns', () => {
-        const closeoutStateService = TestBed.get(CloseoutStateService);
+        const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
         );
@@ -247,7 +247,7 @@ describe('CrewrateComponent', () => {
       });
 
       it('should hide "Fringe" column', () => {
-        const closeoutStateService = TestBed.get(CloseoutStateService);
+        const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: true, TruEst_UKLicense: false })
         );
@@ -267,7 +267,7 @@ describe('CrewrateComponent', () => {
 
     describe('US License', () => {
       it('shoud check no. of visible columns', () => {
-        const closeoutStateService = TestBed.get(CloseoutStateService);
+        const closeoutStateService = TestBed.inject(CloseoutStateService);
         spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
           of({ TruEst_SwissLicense: false, TruEst_UKLicense: false })
         );

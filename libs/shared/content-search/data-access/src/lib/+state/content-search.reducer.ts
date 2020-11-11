@@ -62,8 +62,7 @@ export function contentSearchReducer(
         ...state,
         searchTerm: action.payload,
         isSearching: true,
-        selectedSearchResultsKeys: [],
-        selectedFilterKeys: []
+        selectedSearchResultsKeys: []
       };
       break;
     }
@@ -160,7 +159,9 @@ export function contentSearchReducer(
     case ContentSearchActions.updatedSelectedFilters.type: {
       state = {
         ...state,
-        selectedFilterKeys: [...action.payload]
+        selectedFilterKeys: [...action.payload],
+        searchResults: [],
+        totalResultsCount: 0
       };
       break;
     }
@@ -191,7 +192,6 @@ export function contentSearchReducer(
     case ContentSearchActions.loadFilterSearch.type: {
       state = {
         ...state,
-        searchTerm: '',
         searchResults: [],
         totalResultsCount: 0,
         pageNumber: 1,
