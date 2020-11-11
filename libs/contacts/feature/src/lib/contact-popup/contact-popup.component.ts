@@ -69,7 +69,7 @@ export class ContactPopupComponent implements OnInit,CanComponentDeactivate {
   }
 
   closePopup(){
-    this.router.navigate([{ outlets: { popup: null } }],{ relativeTo: this.activatedRoute.parent });
+    this.router.navigate([{ outlets: { 'create-contact-popup': null } }],{ relativeTo: this.activatedRoute.parent });
   }
 
 }
