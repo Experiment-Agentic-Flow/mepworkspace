@@ -4071,10 +4071,8 @@
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
-            "styles": ["apps/hangers/src/styles.scss",
-                       "node_modules/bootstrap/dist/css/bootstrap.min.css"],
-            "scripts": ["node_modules/jquery/dist/jquery.min.js",
-                        "node_modules/bootstrap/dist/js/bootstrap.bundle.js"]
+            "styles": ["apps/hangers/src/styles.scss", "node_modules/bootstrap/dist/css/bootstrap.min.css"],
+            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"]
           },
           "configurations": {
             "production": {
@@ -4082,6 +4080,64 @@
                 {
                   "replace": "apps/hangers/src/environments/environment.ts",
                   "with": "apps/hangers/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.stg.ts"
                 }
               ],
               "optimization": true,
@@ -4170,7 +4226,7 @@
           }
         }
       }
-    },   
+    },
     "hangers-data-access": {
       "projectType": "library",
       "root": "libs/hangers/data-access",
