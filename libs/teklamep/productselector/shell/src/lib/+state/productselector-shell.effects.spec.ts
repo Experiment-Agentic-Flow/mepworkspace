@@ -87,15 +87,19 @@ describe('PSEffects', () => {
         }
       ]
     });
-    psEffects = TestBed.get(ProductSelectorEffects);
-    store = TestBed.get<
+    psEffects = TestBed.inject(ProductSelectorEffects);
+    store = TestBed.inject<
       Store<{
         Filters: FiltersState;
         Error: ErrorState;
         Products: ProductsState;
       }>
-    >(Store);
-    service = TestBed.get(DataAccessMsdsService);
+    >(Store) as MockStore<{
+      Filters: FiltersState;
+      Error: ErrorState;
+      Products: ProductsState;
+    }>;
+    service = TestBed.inject(DataAccessMsdsService);
   });
 
   afterEach(() => {

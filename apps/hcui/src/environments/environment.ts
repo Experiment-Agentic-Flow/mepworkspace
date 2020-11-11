@@ -13,7 +13,8 @@ export const environment : IEnvironment = {
     topazDB: "pocbd",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+      <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -76,11 +77,15 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
     },
     get ipServiceURI() {
-      return "https://api.ipify.org?format=json";
-    },
-    get itemManagerURI() {
+      return "https://api.ipify.org?format=json"; 
+    },    
+    get itemManagerFolderURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";
+    },
+    get itemManagerPartURI() {
+      return "https://dev-services.trimbleplatform.ninja/inventories/part";
+      //return "http://localhost:5025/inventories/part";
     },
     get licenseURI() {
       return "https://dev-services.trimbleplatform.ninja/licenses";

@@ -14,7 +14,7 @@ describe('SignedDecimalPipe', () => {
         SignedDecimalPipe
       ]
     });
-    pipe = TestBed.get(SignedDecimalPipe);
+    pipe = TestBed.inject(SignedDecimalPipe);
   });
 
   it('create an instance', () => {

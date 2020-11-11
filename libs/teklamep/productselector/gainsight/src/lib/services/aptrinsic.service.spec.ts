@@ -11,7 +11,7 @@ describe('AptrinsicService', () => {
     TestBed.configureTestingModule({
       providers: [AptrinsicService]
     });
-    aptrinsicService = TestBed.get(AptrinsicService);
+    aptrinsicService = TestBed.inject(AptrinsicService);
   }));
 
   it('should create', () => {

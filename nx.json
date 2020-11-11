@@ -101,9 +101,6 @@
     "teklamep-shared-loading-screen": {
       "tags": []
     },
-    "teklamep-shared-web-browser-bridge": {
-      "tags": []
-    },
     "teklamep-elementselector-gainsight": {
       "tags": []
     },
@@ -283,6 +280,15 @@
     },
     "hcui-drawings-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "hangers": {
+      "tags": []
+    },
+    "hangers-e2e": {
+      "tags": []
+    },   
+    "hangers-data-access": {
+      "tags": []
     }
   }
 }

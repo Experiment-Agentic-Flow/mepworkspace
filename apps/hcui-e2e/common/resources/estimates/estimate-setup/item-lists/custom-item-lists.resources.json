@@ -1,0 +1,14 @@
+{
+  "ItemDescription": "Custom Item Description",
+  "Price": "2.22",
+  "Labor": "3.333",
+  "PriceLaborUnit": "44",
+  "SizeDisplayed": "5",
+  "SizeOne": "5",
+  "SizeTwo": "6",
+  "SizeThree": "7",
+  "Material": "Custom Material",
+  "ItemType": "Custom Item Type",
+  "Manufacturer": "Custom Manufacturer",
+  "LengthBased": "Length Based"
+}

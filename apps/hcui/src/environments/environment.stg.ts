@@ -13,7 +13,8 @@ export const environment: IEnvironment = {
   topazDB: "mep",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+    <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+    <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
   ],
   trialproductSKUs: [
     <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
@@ -37,7 +38,8 @@ export const environment: IEnvironment = {
   estimateURI: "https://stg-services.trimbleplatform.ninja/estimates/estimate",
   featureFlagURI: "https://stg-services.trimbleplatform.ninja/featureflags",
   ipServiceURI: "https://api.ipify.org?format=json",
-  itemManagerURI: "https://stg-services.trimbleplatform.ninja/inventories/folder",
+  itemManagerFolderURI: "https://stg-services.trimbleplatform.ninja/inventories/folder",
+  itemManagerPartURI:"https://stg-services.trimbleplatform.ninja/inventories/part",
   licenseURI: "https://stg-services.trimbleplatform.ninja/licenses",
   licenseURIv2: "https://stg-services.trimbleplatform.ninja/licenses/v2",
   loggerURI: "",
