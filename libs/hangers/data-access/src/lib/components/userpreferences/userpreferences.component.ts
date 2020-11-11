@@ -1,15 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-userpreferences',
+  selector: 'mep-hangers-userpreferences',
   templateUrl: './userpreferences.component.html',
   styleUrls: ['./userpreferences.component.scss']
 })
 export class UserpreferencesComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
-
-  ngOnInit() {
-  }
-
+  ngOnInit() {}
 }
