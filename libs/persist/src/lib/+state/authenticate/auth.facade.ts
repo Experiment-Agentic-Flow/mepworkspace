@@ -8,7 +8,7 @@ import {
   SetToken,
   AuthenticateMcaaToken,
   ClearToken,
-  LoginViaTpass
+  Login
 } from './actions/actions';
 import { authQuery } from './auth.selectors';
 import { AuthState, SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
@@ -61,8 +61,8 @@ export class AuthFacade implements OnDestroy {
     this.store.dispatch(new SetToken(sessionToken));
   }
 
-  loginViaTpass(code: string, productId: string) {
-    this.store.dispatch(new LoginViaTpass(code, productId));
+  login(code: string, productId: string) {
+    this.store.dispatch(new Login(code, productId));
   }
 
   authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {

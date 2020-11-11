@@ -16,9 +16,9 @@ export enum AuthActionTypes {
   FailedMcaaAuthentication = '[Auth] FailedMcaaAuthentication',
   SendGainsightInfo = '[Auth] SendGainsightInfo',
   NavigateToCustomer = '[Auth] Navigate To Customer',
-  LoginViaTpass = '[Auth] Login Via Tpass',
-  LoginIsValid = '[Auth] Login Is Valid',
-  NavigateToEstimate = '[Auth] Navigate To Estimate'
+  NavigateToEstimate = '[Auth] Navigate To Estimate',
+  Login = '[Auth] Login',
+  LoginIsValid = '[Auth] Login Is Valid'
 }
 
 export class SetToken implements Action {
@@ -89,8 +89,8 @@ export class NavigateToCustomer implements Action {
   readonly type = AuthActionTypes.NavigateToCustomer;
 }
 
-export class LoginViaTpass implements Action {
-  readonly type = AuthActionTypes.LoginViaTpass;
+export class Login implements Action {
+  readonly type = AuthActionTypes.Login;
   constructor(public code: string, public productId: string) {}
 }
 
@@ -115,6 +115,6 @@ export type AuthActionsUnion =
   | FailedMcaaAuthentication
   | SendGainsightInfo
   | NavigateToCustomer
-  | LoginViaTpass
+  | Login
   | LoginIsValid
   | NavigateToEstimate;

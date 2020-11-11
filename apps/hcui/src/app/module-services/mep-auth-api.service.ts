@@ -23,7 +23,7 @@ export class MepAuthApiService extends MepAuthApi {
     this.authFacade.logout();
   }
 
-  loginViaTpass(code: string, productId: string) {
-    this.authFacade.loginViaTpass(code, productId);
+  login(code: string, productId: string) {
+    this.authFacade.login(code, productId);
   }
 }
