@@ -109,7 +109,7 @@ describe('ItemManagerComponent', () => {
 
   describe('Add New Button', () => {
     it('should be hidden when the active area is Item Lists', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -124,7 +124,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should have a dropdown when the active area is Item Library ', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -139,7 +139,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should NOT have a dropdown when the active area is Takeoff Lists', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.TakeoffLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -156,7 +156,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should NOT show the nav sidebar when the active area is Item List', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: true, type: AreaType.ItemLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -173,7 +173,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should call addItem on the active component when clicked and the active area is Takeoff Lists', fakeAsync(async () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.TakeoffLists });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -196,7 +196,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should call addItem on the active component with the list option "folder"', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
@@ -220,7 +220,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should call addItem on the active component with the list option "itemList"', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.activeArea$ = <any>of({ id: '', isItemList: false, type: AreaType.ItemLibrary });
       itemManagerFacadeStub.currentFolderInfo$ = <any>of({ parentFolders: [] });
 
@@ -306,7 +306,7 @@ describe('ItemManagerComponent', () => {
 
   describe('mousedown', () => {
     it('should set the selected Item in state to undefined if event.value equals selected and call clear selected item on the child component', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -327,7 +327,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should not set the selected Item in state to undefined if event is null and not call clear selected item on the child component', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);
@@ -346,7 +346,7 @@ describe('ItemManagerComponent', () => {
     }));
 
     it('should not set the selected Item in state to undefined if event.value does not equal selected and not call clear selected item on the child component', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.setSelectedItem = jasmine.createSpy('setSelectedItem');
 
       const fixture = TestBed.createComponent(ItemManagerComponent);

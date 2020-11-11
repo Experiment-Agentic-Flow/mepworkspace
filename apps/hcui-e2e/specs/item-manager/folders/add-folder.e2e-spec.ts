@@ -1,3 +1,4 @@
+import { browser } from 'protractor/built';
 import { NavigationHelper } from '../../../common/helpers/common/navigation.helper';
 import { ItemManagerHelper } from '../../../common/helpers/item-manager/item-manager.helper';
 import { ModalHelper } from '../../../common/helpers/item-manager/modal.helper';
@@ -6,9 +7,10 @@ import * as itemManagerResources from '../../../common/resources/item-manager/it
 import * as PagesResources from '../../../common/resources/pages/pages.resources.json';
 import { HeaderPage } from '../../../page-models/common/header.page';
 import { ItemLibraryPage } from '../../../page-models/item-manager/item-library/item-library.page';
+import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
-xdescribe('Add Folder', () => {
+describe('Add Folder', () => {
   const _itemLibraryPage = new ItemLibraryPage();
   const _modalPage = new ModalPage();
   const _modalHelper = new ModalHelper();
@@ -47,8 +49,14 @@ xdescribe('Add Folder', () => {
   });
 
   describe('Add Folder - Folder Name Scenarios', () => {
+    afterEach(async () => {
+      await new ItemManagerPage().ClickDeleteButton();
+      await browser.sleep(1000);
+      await new ItemManagerPage().ClickDeleteButtonPopup();
+    });
+
     it('Single alpha', async () => {
-      const alphaSingle = commonResources.AlphaSingle;
+      const alphaSingle = await commonResources.AlphaSingle;
       await _modalHelper.AddNewFolder(alphaSingle);
       expect(await _itemLibraryPage.GetActiveFolderName()).toBe(alphaSingle);
     });

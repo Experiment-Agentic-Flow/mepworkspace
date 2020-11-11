@@ -4,7 +4,7 @@
   "Customers": "/customers",
   "Estimates": "/estimates",
   "EstimateSetup": "/estimate-setup",
-  "ItemManager": "/itemmanager",
+  "ItemManager": "/mycontent",
   "Region": "/region",  
   "Systems": "/systems",
   "Takeoff": "/ticksheet"

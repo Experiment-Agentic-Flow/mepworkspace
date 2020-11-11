@@ -37,16 +37,16 @@ describe('CompanySettingsService', () => {
   );
 
   it('should be created', () => {
-    const service: CompanySettingsService = TestBed.get(CompanySettingsService);
+    const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
     expect(service).toBeTruthy();
   });
 
   describe('getcompanySettings', () => {
     it('should call getCompanySettings(accountId) and httpClient get with correct URL', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
@@ -73,9 +73,9 @@ describe('CompanySettingsService', () => {
     });
 
     it('should call getCompanySettings(accountId) from applicationsettings when featureAppSettings is true', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(true);
 
       const accountId = '123456';
@@ -101,12 +101,12 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const accountId = '123456';
@@ -136,10 +136,10 @@ describe('CompanySettingsService', () => {
 
   describe('saveCompanySettings', () => {
     it('should call saveCompanySettings(settings) and httpClient POST with correct URL.', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const settings = <any>{
@@ -167,10 +167,10 @@ describe('CompanySettingsService', () => {
     });
 
     it('should call saveCompanySettings(settings) from applicationsettings when featureAppSettings is true', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(true);
 
       const settings = <any>{
@@ -198,12 +198,12 @@ describe('CompanySettingsService', () => {
     });
 
     it('should catchError when the httpClient POST throws an error', () => {
-      const service: CompanySettingsService = TestBed.get(CompanySettingsService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: CompanySettingsService = TestBed.inject(CompanySettingsService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const appSettingsStateService: AppSettingsStateService = TestBed.get(AppSettingsStateService);
+      const appSettingsStateService: AppSettingsStateService = TestBed.inject(AppSettingsStateService);
       appSettingsStateService.featureAppSettings$ = of(false);
 
       const companySettingsUri = config.companySettingsURI + '/companysettings/';
