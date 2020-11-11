@@ -469,7 +469,7 @@ describe('Orchestration effects', () => {
   });
 
 
-  it('should dispatch  setActivateTakeoff true on ROUTER_NAVIGATION action  when the url contain /estimate-takeoff', () => {
+  it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
       type: ROUTER_NAVIGATION,
@@ -480,24 +480,24 @@ describe('Orchestration effects', () => {
       }
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.setActivateTakeoffOnTrue$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:true})}));
+    expect(subject.activateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:true})}));
   });
 
-  it('should dispatch  setActivateTakeoff  false on ROUTER_REQUEST action  when the url not contain /estimate-takeoff', () => {
+  it('should  not be starts with /estimate-takeoff to dispatch  setActivateTakeoff  false on ROUTER_REQUEST action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
       type: ROUTER_REQUEST,
       payload: {
         routerState: {
-          url: '/notestimate-takeoff'
+          url: '/not/estimate-takeoff'
         }
       }
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.setActivateTakeoffOnFalse$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:false})}));
+    expect(subject.deactivateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:false})}));
   });
 
-  it('should dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action  when the url not contain /estimate-takeoff', () => {
+  it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
     const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     spyOnProperty(estimateTakeoffFacade, 'activated$').and.returnValue(of(true));
 
@@ -506,7 +506,7 @@ describe('Orchestration effects', () => {
       type: ROUTER_NAVIGATED,
       payload: {
         routerState: {
-          url: '/notestimate-takeoff'
+          url: '/not/estimate-takeoff'
         }
       }
     };
