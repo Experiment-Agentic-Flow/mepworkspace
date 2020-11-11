@@ -16,7 +16,7 @@ export class HeaderPage {
   SignOutButton = element(by.id('settingsLogout'));
   SignOutPopupButton = element(by.css('[aria-label="Sign Out"]'));
   UserName = element(by.css('[class="user-name"]'));
-  UserSettings = element(by.id('userSettings'));
+  UserSettings = element(by.id('settings-cog'));
   ContantactsLink = element(by.id('contactsMenuLink'));
 
   public async GetEstimateName() {
