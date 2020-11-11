@@ -1,3 +1,4 @@
+import { filter } from 'rxjs/operators';
 import CustomStore from 'devextreme/data/custom_store';
 import { getCurrencySymbol } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
@@ -5,6 +6,7 @@ import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate
 import { combineLatest, Observable, of, scheduled } from 'rxjs';
 import { map, switchMap, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -14,7 +16,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
-  auditTrail: CustomStore;
+  auditTrail: DataSource;
 
   constructor(private stateService: StateService, private estimateTakeoffService: EstimateTakeoffService) {}
 
@@ -32,19 +34,19 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   loadTakeoff() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(
-        takeWhile(() => this.alive),
-        switchMap(([selectedEstimateId, accessToken]) => {
-          const options: AspNetData.Options = {
-            key: 'id',
-            onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-            loadUrl: this.estimateTakeoffService.getTakeoffServiceUrl(selectedEstimateId)
-          };
-
-          return of(options);
-        })
+        takeWhile(() => this.alive)
       )
-      .subscribe((options: AspNetData.Options) => {
-        this.auditTrail = AspNetData.createStore(options);
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const options: AspNetData.Options = {
+          key: 'id',
+          onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
+          loadUrl: this.estimateTakeoffService.getTakeoffServiceUrl()
+        };
+
+        this.auditTrail = new DataSource({
+          store: AspNetData.createStore(options),
+          filter: [["estimateId", "=", selectedEstimateId]]
+        });
       });
   }
 
