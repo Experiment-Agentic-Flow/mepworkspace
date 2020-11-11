@@ -11,7 +11,7 @@ import {
   GetSession,
   ClearSession,
   ClearToken,
-  LoginViaTpass
+  Login
 } from './actions/actions';
 
 describe('AuthFacade', () => {
@@ -190,15 +190,15 @@ describe('AuthFacade', () => {
     expect(action).toEqual(jasmine.any(ClearToken));
   });
 
-  it('should dispatch a LoginViaTpass action', () => {
+  it('should dispatch a Login action', () => {
     const storeStub = TestBed.inject(Store);
 
     const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
     const facade = new AuthFacade(storeStub);
-    facade.loginViaTpass(<any>{}, <any>{});
+    facade.login(<any>{}, <any>{});
 
     const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(LoginViaTpass));
+    expect(action).toEqual(jasmine.any(Login));
   });
 });

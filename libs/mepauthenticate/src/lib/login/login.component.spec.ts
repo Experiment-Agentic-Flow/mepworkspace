@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { LoginComponent } from './login.component';
-import { MepAuthApi } from '../publicapi/MepAuthApi';
+import { MepAuthApi } from '../publicapi/mep-auth-api';
 import { MepCredentialService } from '../services/credential.service';
 import { of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
@@ -15,7 +15,7 @@ describe('LoginComponent', () => {
     get validAuthentication$() {
       return of(false);
     },
-    loginViaTpass() {},
+    login() {},
     navigateToCustomer() {}
   };
 

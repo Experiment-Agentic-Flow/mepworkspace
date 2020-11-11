@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MepCredentialService } from '../services/credential.service';
-import { MepAuthApi } from '../publicapi/MepAuthApi';
+import { MepAuthApi } from '../publicapi/mep-auth-api';
 import { WindowToken } from '../config/MepAuthConfigService';
 
 @Component({
@@ -32,7 +32,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     if (code === undefined) {
       this.windowService.location.href = tpassUrl + redirectUrl + clientIdQ + clientId;
     } else {
-      this.mepAuthenticationApi.loginViaTpass(code, productId);
+      this.mepAuthenticationApi.login(code, productId);
     }
   }
 

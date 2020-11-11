@@ -16,7 +16,7 @@ import {
   FailedMcaaAuthentication,
   SendGainsightInfo,
   NavigateToCustomer,
-  LoginViaTpass,
+  Login,
   SetToken,
   LoginIsValid,
   NavigateToEstimate
@@ -498,30 +498,30 @@ describe('Auth Effects', () => {
     });
   });
 
-  describe('loginViaTpass$ (LoginViaTpass action)', () => {
-    it('should dispatch SetToken action when the LoginViaTpass action is dispatched', () => {
+  describe('login$ (Login action)', () => {
+    it('should dispatch SetToken action when the Login action is dispatched', () => {
       const authFacade: AuthFacade = TestBed.inject(AuthFacade);
       authFacade.validAuthentication$ = of(false);
 
       const credServiceStub = TestBed.inject(MepCredentialService);
       spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<SessionToken>{}));
 
-      actions$ = hot('a', { a: new LoginViaTpass(<any>{}, <any>{}) });
+      actions$ = hot('a', { a: new Login(<any>{}, <any>{}) });
 
       const subject: AuthEffects = TestBed.inject(AuthEffects);
 
-      expect(subject.loginViaTpass$).toBeObservable(hot('a', { a: new SetToken(<SessionToken>{}) }));
+      expect(subject.login$).toBeObservable(hot('a', { a: new SetToken(<SessionToken>{}) }));
     });
 
     it('should dispatch LoginIsValid action when validAuthentication is true', () => {
       const authFacade: AuthFacade = TestBed.inject(AuthFacade);
       authFacade.validAuthentication$ = of(true);
 
-      actions$ = hot('a', { a: new LoginViaTpass(<any>{}, <any>{}) });
+      actions$ = hot('a', { a: new Login(<any>{}, <any>{}) });
 
       const subject: AuthEffects = TestBed.inject(AuthEffects);
 
-      expect(subject.loginViaTpass$).toBeObservable(hot('a', { a: new LoginIsValid() }));
+      expect(subject.login$).toBeObservable(hot('a', { a: new LoginIsValid() }));
     });
   });
 

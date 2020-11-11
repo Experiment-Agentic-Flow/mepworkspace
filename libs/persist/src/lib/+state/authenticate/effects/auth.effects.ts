@@ -11,7 +11,7 @@ import {
   FailedMcaaAuthentication,
   ExpireMcaaToken,
   SendGainsightInfo,
-  LoginViaTpass,
+  Login,
   NavigateToCustomer,
   NavigateToEstimate,
   LoginIsValid,
@@ -137,9 +137,9 @@ export class AuthEffects {
   );
 
   @Effect()
-  loginViaTpass$ = this.actions$.pipe(
-    ofType(AuthActionTypes.LoginViaTpass),
-    map((action: LoginViaTpass) => [action.code, action.productId]),
+  login$ = this.actions$.pipe(
+    ofType(AuthActionTypes.Login),
+    map((action: Login) => [action.code, action.productId]),
     withLatestFrom(this.authFacade.validAuthentication$),
     switchMap(([[code, productId], isValid]) => {
       if (isValid) {
