@@ -48,4 +48,12 @@ describe('NavigationBreadcrumbsComponent', () => {
 
     expect(routerSpy).not.toHaveBeenCalled();
   });
+
+  it('should handle mouse enter event for ellipsis', () => {
+    spyOn(document, 'getElementById').and.returnValue(<any>{ style: {}, parentElement: { offsetLeft: 0, offsetTop: 0 } });
+
+    component.onMouseEnterEllipsis();
+
+    expect(document.getElementById).toHaveBeenCalledTimes(1);
+  });
 });
