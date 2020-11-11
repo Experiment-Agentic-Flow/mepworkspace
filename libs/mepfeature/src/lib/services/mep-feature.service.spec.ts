@@ -33,8 +33,8 @@ describe('MepFeatureService', () => {
 
   describe('getFeatureFlagsByGroup()', () => {
     it('should call httpClient GET with correct URL', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
 
@@ -50,8 +50,8 @@ describe('MepFeatureService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
 
@@ -69,9 +69,9 @@ describe('MepFeatureService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error for getFeatureFlagsByGroup', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
       const group = 'UK';
@@ -103,9 +103,9 @@ describe('MepFeatureService', () => {
       .it(
         'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
         serviceResponse => {
-          const service: MepFeatureService = TestBed.get(MepFeatureService);
-          const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-          const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+          const service: MepFeatureService = TestBed.inject(MepFeatureService);
+          const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+          const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
           const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
           config.featureFlagURI = 'https://dev-featureFlagServiceTest';
@@ -125,8 +125,8 @@ describe('MepFeatureService', () => {
 
   describe('requestFeatureFlags()', () => {
     it('should call httpClient GET with correct URL', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
 
@@ -141,8 +141,8 @@ describe('MepFeatureService', () => {
     });
 
     it('should return an observable that emits the result.', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
 
@@ -159,9 +159,9 @@ describe('MepFeatureService', () => {
     });
 
     it('should catchError when the httpClient GET throws an error for requestFeatureFlags', () => {
-      const service: MepFeatureService = TestBed.get(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.get(LogsFacade);
-      const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
+      const service: MepFeatureService = TestBed.inject(MepFeatureService);
+      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
@@ -189,9 +189,9 @@ describe('MepFeatureService', () => {
       .it(
         'should throw an error when the service returns a null, empty result or does not have the default TruEst_App flag.',
         serviceResponse => {
-          const service: MepFeatureService = TestBed.get(MepFeatureService);
-          const httpTestingController: HttpTestingController = TestBed.get(HttpTestingController);
-          const logsFacade: LogsFacade = TestBed.get(LogsFacade);
+          const service: MepFeatureService = TestBed.inject(MepFeatureService);
+          const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+          const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
           const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
           config.featureFlagURI = 'https://dev-featureFlagServiceTest';
