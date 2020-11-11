@@ -299,5 +299,10 @@ export class DrawingsPage {
             await this.deleteDrawing(i);
         }
     }
+
+    async getNextButtonTextText(): Promise<string> {
+        return await this.selectSystemsButton.getText();
+    }
+
 }
 
