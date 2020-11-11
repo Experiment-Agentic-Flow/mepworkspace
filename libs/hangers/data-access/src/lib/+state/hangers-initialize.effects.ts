@@ -6,7 +6,6 @@ import { Store } from '@ngrx/store';
 import { HangersConfigService } from '../services/hangers-config.service';
 import { map, withLatestFrom, concatMap } from 'rxjs/operators';
 
-
 @Injectable()
 export class HangersInitializeEffects {
   constructor(
@@ -20,51 +19,46 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select(store => store.Hangers)),
       concatMap(([action, storeState]) => {
-        return this.configService.getDefaultUrl(this.configService.getParamsFromUrl('platform'))
-        .pipe(map(platformUrl => {
-          if (
-            storeState.accessToken === '' ||
-            storeState.sessionId === '' ||
-            storeState.calculationKey === ''
-          ) {
-            const params = new Map<string, any>([
-              [
-                'accessToken',
-                {
-                  required: true,
-                  value: this.configService.getParamsFromUrl(
-                    'access_token'
-                  )
-                }
-              ],
-              [
-                'sessionId',
-                {
-                  required: true,
-                  value: this.configService.getParamsFromUrl('session_id')
-                }
-              ],
-              ['calcKey', { required: true, value: 'CALC-SW-EN12056' }],
-            ]);
-  
-            const nullParams = Array.from(params)
-              .filter(e => e[1].required && e[1].value === null)
-              .map(e => e[0]);
-            if (nullParams.length > 0) {
-              return HangersInitializeActions.InitDistributionFailed({ nullParams });
+        return this.configService.getDefaultUrl(this.configService.getParamsFromUrl('platform')).pipe(
+          map(platformUrl => {
+            if (storeState.accessToken === '' || storeState.sessionId === '' || storeState.calculationKey === '') {
+              const params = new Map<string, any>([
+                [
+                  'accessToken',
+                  {
+                    required: true,
+                    value: this.configService.getParamsFromUrl('access_token')
+                  }
+                ],
+                [
+                  'sessionId',
+                  {
+                    required: true,
+                    value: this.configService.getParamsFromUrl('session_id')
+                  }
+                ],
+                ['calcKey', { required: true, value: 'CALC-SW-EN12056' }]
+              ]);
+
+              const nullParams = Array.from(params)
+                .filter(e => e[1].required && e[1].value === null)
+                .map(e => e[0]);
+              if (nullParams.length > 0) {
+                return HangersInitializeActions.InitDistributionFailed({ nullParams });
+              }
+
+              return HangersInitializeActions.InitDistributionSuccess({
+                accessToken: params.get('accessToken').value,
+                sessionId: params.get('sessionId').value,
+                calcKey: params.get('calcKey').value,
+                platformURL: platformUrl,
+                successAction: action.successAction
+              });
             }
-  
-            return HangersInitializeActions.InitDistributionSuccess({
-              accessToken: params.get('accessToken').value,
-              sessionId: params.get('sessionId').value,
-              calcKey: params.get('calcKey').value,
-              platformURL: platformUrl,
-              successAction: action.successAction
-            });
-          }
-          return HangersInitializeActions.InitDistributionNoAction();
-        }));
-      }
-    ),
-  ));
+            return HangersInitializeActions.InitDistributionNoAction();
+          })
+        );
+      })
+    )
+  );
 }

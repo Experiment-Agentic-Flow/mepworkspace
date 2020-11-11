@@ -5,10 +5,8 @@ import { DataPersistence } from '@nrwl/angular';
 import { LicenseState } from './license.reducer';
 
 import {
-  LoadSingleLicense,
   LicenseLoadError,
   LicenseActionTypes,
-  LicenseSingleLoaded,
   MaterialsAndItemsSeededTenant,
   CheckoutLicense,
   LicenseCheckedOut,
@@ -32,21 +30,6 @@ import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/
 
 @Injectable()
 export class LicenseEffects {
-  @Effect()
-  loadLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LoadSingleLicense, {
-    run: (single: LoadSingleLicense, state: LicenseState) => {
-      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(
-        map(data => {
-          return new LicenseSingleLoaded(data);
-        })
-      );
-    },
-    onError: (action: LoadSingleLicense, error) => {
-      console.error('Error', error);
-      return new LicenseLoadError(error);
-    }
-  });
-
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
