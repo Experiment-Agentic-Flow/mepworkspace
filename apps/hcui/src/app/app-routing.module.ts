@@ -24,7 +24,6 @@ import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { contactsFeatureRoutes} from '@hcworkspace/contacts/feature';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { TermsGuardService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 
@@ -74,8 +73,8 @@ const appRoutes: Routes = [
     },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
-    { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, TermsGuardService] },
-    { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, TermsGuardService] },
+    { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, AccessGuard] },
+    { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, AccessGuard] },
     { path: 'apiError', component: ApierrorComponent },
     { path: 'login/:code', component: LoginComponent },
     { path: 'estimates', children: [...estimatesRoutes] },
@@ -100,13 +99,13 @@ const appRoutes: Routes = [
     {
         path: 'takeoff',
         children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
     },
     {
         path: 'ticksheet',
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
-        canActivate: [MepAuthGuard, TermsGuardService, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService }
     },
     {
@@ -119,13 +118,13 @@ const appRoutes: Routes = [
     {
         path: 'drawings',
         children: [...drawingRoutes, estimateNameRoute],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
         resolve: [DrawingsResolverService]
     },
     { path: 'picklist', redirectTo: '/systems' },
     {
         path: 'systems', children: [...picklistRoutes, estimateNameRoute],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
         resolve: {
             systemsetupestimate: SystemsetupestimateResolveService,
             systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
@@ -134,7 +133,7 @@ const appRoutes: Routes = [
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard],
         resolve: {
             equipments: EquipmentResolverService,
             generalexpenses: GeneralExpenseResolverService,
@@ -154,11 +153,11 @@ const appRoutes: Routes = [
     },
     { path: 'licenseError', component: LicenseErrorsComponent },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
-    canActivate: [MepAuthGuard, TermsGuardService, AccessGuard, EstimatesGuard] },
+    canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard] },
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
-        canActivate: [MepAuthGuard, TermsGuardService, AccessGuard],      
+        canActivate: [MepAuthGuard, AccessGuard]
     }
 ];
 
