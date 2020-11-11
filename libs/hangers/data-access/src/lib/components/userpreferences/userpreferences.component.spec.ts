@@ -8,9 +8,8 @@ describe('UserpreferencesComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UserpreferencesComponent ]
-    })
-    .compileComponents();
+      declarations: [UserpreferencesComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {

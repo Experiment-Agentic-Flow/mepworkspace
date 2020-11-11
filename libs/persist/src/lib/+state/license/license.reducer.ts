@@ -1,4 +1,4 @@
-import { License, TrimbleLicense } from '@hcworkspace/meplicense';
+import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
 import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
@@ -10,7 +10,6 @@ export interface LicensePartialState {
 }
 
 export interface LicenseState {
-  single: License;
   selectedId?: string | number; // which License record has been selected
   loaded: boolean; // has the License list been loaded
   error?: any; // last none error (if any)
@@ -27,7 +26,6 @@ export interface LicenseState {
 
 export const initialStateLicense: LicenseState = {
   loaded: false,
-  single: null,
   license: null,
   customerClaimAcquired: false,
   licenseValid: false,
@@ -52,16 +50,6 @@ export function licenseReducer(
       };
       break;
     }
-    case LicenseActionTypes.LicenseSingleLoaded: {
-      state = {
-        ...state,
-        single: action.payload,
-        loaded: true,
-        licenseValid: true
-      };
-      break;
-    }
-
     case LicenseActionTypes.LicenseCheckedOut: {
       state = {
         ...state,
