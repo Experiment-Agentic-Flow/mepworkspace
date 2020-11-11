@@ -194,9 +194,14 @@ describe('Priced Item View Model', () => {
       expect(result).toEqual(5236.43);
     });
 
-    it('calculateTotalPrice() should calc with quantity, price and pricePerUnit', () => {
+    it('calculateTotalPrice() should calc with quantity, price and integer pricePerUnit', () => {
       const result = calculateTotalPrice(42, 4.2, 100);
       expect(result).toEqual(1.76);
+    });
+
+    it('calculateTotalPrice() should calc with quantity, price and fractional pricePerUnit', () => {
+      const result = calculateTotalPrice(42, 4.2, 1.5);
+      expect(result).toEqual(117.6);
     });
 
     it('calculateTotalLaborHours() should calc with laborHours, laborFactor and quantity', () => {
@@ -204,9 +209,14 @@ describe('Priced Item View Model', () => {
       expect(result).toEqual(4200);
     });
 
-    it('calculateTotalLaborHours() should calc with laborHours, laborFactor, quantity, and pricePerUnit', () => {
+    it('calculateTotalLaborHours() should calc with laborHours, laborFactor, quantity, and integer pricePerUnit', () => {
       const result = calculateTotalLaborHours(42, 10, 10, 100);
       expect(result).toEqual(42);
+    });
+
+    it('calculateTotalLaborHours() should calc with laborHours, laborFactor, quantity, and fractional pricePerUnit', () => {
+      const result = calculateTotalLaborHours(42, 10, 10, 1.5);
+      expect(result).toEqual(2800);
     });
   });
 
