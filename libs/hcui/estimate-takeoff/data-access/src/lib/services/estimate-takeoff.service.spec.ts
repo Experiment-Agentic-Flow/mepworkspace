@@ -20,9 +20,8 @@ describe('EstimateTakeoffService', () => {
   it('should get the service url based on drawing id', () => {
     const service: EstimateTakeoffService = TestBed.inject(EstimateTakeoffService);
 
-    const drawingId = 'test';
-    const url = service.getTakeoffServiceUrl(drawingId);
+    const url = service.getTakeoffServiceUrl();
 
-    expect(url).toBeTruthy(`${config.estimateItemURI}/takeoffs/${drawingId}`);
+    expect(url).toBeTruthy(`${config.estimateItemURI}/takeoffs`);
   });
 });
