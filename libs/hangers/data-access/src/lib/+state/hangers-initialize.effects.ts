@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 
 import * as HangersInitializeActions from './hangers-initialize.actions';
+import * as HangersPrepareActions from './hangers-prepare.actions';
 import { Store } from '@ngrx/store';
 import { HangersConfigService } from '../services/hangers-config.service';
 import { map, withLatestFrom, concatMap } from 'rxjs/operators';
@@ -14,7 +15,7 @@ export class HangersInitializeEffects {
     private readonly configService: HangersConfigService
   ) {}
 
-  initCalculation = createEffect(() =>
+  initDistribution = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select(store => store.Hangers)),
@@ -51,14 +52,27 @@ export class HangersInitializeEffects {
                 accessToken: params.get('accessToken').value,
                 sessionId: params.get('sessionId').value,
                 calcKey: params.get('calcKey').value,
-                platformURL: platformUrl,
-                successAction: action.successAction
+                platformURL: platformUrl
               });
             }
             return HangersInitializeActions.InitDistributionNoAction();
           })
         );
       })
+    )
+  );
+
+  initDistributionFailed = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitDistributionFailed),
+      map(() => HangersInitializeActions.InitDistributionNoAction())
+    )
+  );
+
+  initDistributionSuccess = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitDistributionSuccess),
+      map(() => HangersPrepareActions.LoadModelProperties())
     )
   );
 }
