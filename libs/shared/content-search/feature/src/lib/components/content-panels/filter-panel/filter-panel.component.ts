@@ -28,7 +28,16 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         debounceTime(500)  // Wait half a second before showing spinner
       );
 
-    contentSearchFacade.loadFilterCategories();
+      this.contentSearchFacade.filterCategories$.subscribe(
+            (data) => {
+                if (data && data.length === 0) {
+                  contentSearchFacade.loadFilterCategories();
+                }
+            }
+      );
+
+
+
   }
 
   get contentComponentKey(): ContentPanelComponentKey {
@@ -63,6 +72,7 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   };
 
   bindComponentOutputs(component: ISearchFilterPanelComponent) {
+    debugger;
     component.itemExpanded.pipe(takeWhile(() => this.isAlive)).subscribe(filterId => {
       this.contentSearchFacade.updateSelectedFilters([filterId]);
     });
