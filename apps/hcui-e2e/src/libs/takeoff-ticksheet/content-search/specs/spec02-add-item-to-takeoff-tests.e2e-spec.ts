@@ -26,7 +26,7 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToTicksheetPage();
                 break;
-            case 'Swiss':
+            case 'CH':
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 await navigateToTicksheetPage();
                 break;
@@ -80,7 +80,7 @@ describe('Spec02 - Add searched items to takeoff tests - ' + browser.params.logi
             })
             break;
 
-        case 'Swiss':
+        case 'CH':
             it('Test01 ensure that selected search item can be added to takeoff', async () => {
                 await ticksheetPage.clickStartTakeoffButton();
                 await searchAndAddTakeoffItem('prod', 1);
