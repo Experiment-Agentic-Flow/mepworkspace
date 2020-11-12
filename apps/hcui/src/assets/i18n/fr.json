@@ -725,7 +725,7 @@
       "sizeTwoPlaceholder": "Saisir la taille",
       "sizeThreeLabel": "Troisième dimension",
       "sizeThreePlaceholder": "Saisir la taille",
-      "sizeInvalidFormatError": "Invalid format, previous size values required",
+      "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises",
       "materialLabel": "Matériel",
       "materialPlaceholder": "Saisir le matériel",
       "itemTypeLabel": "Type d'article",
