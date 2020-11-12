@@ -14,8 +14,8 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
   constructor(private contentSearchService: ContentSearchService, private stateService: StateService) {}
 
   ngOnInit() {
-    this.stateService.contentProvider$.pipe(takeWhile(() => this.alive)).subscribe(provider => {
-      this.contentSearchService.addContentProvider(provider);
+    this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
+      providers.forEach(provider => this.contentSearchService.addContentProvider(provider));
     });
   }
 

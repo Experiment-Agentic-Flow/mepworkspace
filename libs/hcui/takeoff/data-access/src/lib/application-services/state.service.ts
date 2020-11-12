@@ -8,7 +8,7 @@ export abstract class StateService {
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract isEUContent$: Observable<boolean>;
   abstract isCHLicense$: Observable<boolean>;
-  abstract contentProvider$: Observable<ContentProviderConfig>;
+  abstract contentProviders$: Observable<ContentProviderConfig[]>;
   abstract customItem$: Observable<TakeoffPartView>;
   abstract hideSystems$: Observable<boolean>;
 }

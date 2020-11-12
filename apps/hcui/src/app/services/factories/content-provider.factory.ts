@@ -9,7 +9,7 @@ import { TopazCaElectricalProviderConfig, TopazUsElectricalProviderConfig } from
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
-
+import { ItemLibraryProviderConfig } from '@hcworkspace/shared/content-providers/item-library/feature';
 @Injectable({
   providedIn: 'root'
 })
@@ -22,28 +22,38 @@ export class ContentProviderFactory {
     private luckinsProviderConfig: LuckinsProviderConfig,
     private luckinsIghProviderConfig: LuckinsIghProviderConfig,
     private topazUsEleProviderConfig: TopazUsElectricalProviderConfig,
-    private topazCaEleProviderConfig: TopazCaElectricalProviderConfig
+    private topazCaEleProviderConfig: TopazCaElectricalProviderConfig,
+    private itemLibraryProviderConfig: ItemLibraryProviderConfig
   ) { }
 
-  contentProvider$: Observable<ContentProviderConfig> = combineLatest([
+  contentProviders$: Observable<ContentProviderConfig[]> = combineLatest([
     this.licenseFacade.isUkLicenseFlag$,
     this.licenseFacade.isCHLicenseFlag$,
     this.estimatesFacade.selectedEstimates$.pipe(filter(estimate => !!estimate)),
-    this.appSettingsFacade.companySettings$.pipe(map(x => x.region))
+    this.appSettingsFacade.companySettings$.pipe(map(x => x.region)),
+    this.licenseFacade.featureItemManager$
   ]).pipe(
-    map(([isUKLicense, isCHLicense, selectedEstimate, region]) => {
+    map(([isUKLicense, isCHLicense, selectedEstimate, region, itemManagerFlag]) => {
+      const contentProviders: ContentProviderConfig[] = [];
       if (isUKLicense) {
-        return this.luckinsProviderConfig;
+        contentProviders.push(this.luckinsProviderConfig);
       } else if (isCHLicense) {
-        return this.luckinsIghProviderConfig;
+        contentProviders.push(this.luckinsIghProviderConfig);
       } else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
         if (region === Discriminator.CA) {
-          return this.topazCaEleProviderConfig;
+          contentProviders.push(this.topazCaEleProviderConfig);
         } else if (region === Discriminator.US) {
-          return this.topazUsEleProviderConfig;
+          contentProviders.push(this.topazUsEleProviderConfig);
         }
+      } else {
+        contentProviders.push(this.buildDataProviderConfig);
       }
-      return this.buildDataProviderConfig;
-    })
+
+      if(itemManagerFlag) {
+        contentProviders.push(this.itemLibraryProviderConfig);
+      }
+      return contentProviders;
+    }),
+
   );
 }
