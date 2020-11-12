@@ -10,7 +10,7 @@ import { BuildingDataSearchProvider } from '../adapters/building-data-search-pro
 export class BuildingDataProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: BuildingDataSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Buiding Data';
+    this.providerName = 'Building Data';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
