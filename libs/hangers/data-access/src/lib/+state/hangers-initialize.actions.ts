@@ -17,7 +17,6 @@ export const InitDistributionSuccess = createAction(
     sessionId: string;
     calcKey: string;
     platformURL: string;
-    successAction: Action;
   }>()
 );
 

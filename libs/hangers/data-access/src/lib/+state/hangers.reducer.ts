@@ -28,6 +28,7 @@ export const initialHangersState: HangersState = {
   issues: [],
   platformURL: '',
   hangersOptions: {
+    TableName: '',
     EqualDistances: false,
     DistanceFromFitting: 0.0
   },
@@ -35,6 +36,7 @@ export const initialHangersState: HangersState = {
 };
 
 export class HangersOptions {
+  TableName: string;
   EqualDistances: boolean;
   DistanceFromFitting: number;
 }
