@@ -13,7 +13,7 @@ export const initialState: IpAddressState = {
 
 export function ipAddressReducer(state: IpAddressState = initialState, action: IpAddressAction): IpAddressState {
   switch (action.type) {
-    case IpAddressActionTypes.IpAddressLoadSucess: {
+    case IpAddressActionTypes.IpAddressLoadSuccess: {
       state = {
         ...state,
         ip: action.payload

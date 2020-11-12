@@ -1,8 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Router } from '@angular/router';
-import { CookieService } from 'ngx-cookie-service';
 import { AcceptedTerms, Terms, TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-terms-of-service',
@@ -10,23 +8,15 @@ import { filter, take, takeWhile } from 'rxjs/operators';
   styleUrls: ['./terms-of-service.component.scss']
 })
 export class TermsOfServiceComponent implements OnInit, OnDestroy {
-  termsOfServiceAccepted = 'no';
   pdfUrl$ = this.termsFacade.termsDownloadUrl$;
-  showTermsView$ = this.termsFacade.featureTerms$;
   isTermsLoaded$ = this.termsFacade.isTermsLoaded$;
-  showTermsView = false;
   termsOfService: Terms = null;
   alive = true;
   showBusy = false;
 
-  constructor(
-    private cookieService: CookieService,
-    private router: Router,
-    private termsFacade: TermsOfServiceFacade
-  ) {}
+  constructor(private termsFacade: TermsOfServiceFacade) {}
 
   ngOnInit() {
-    this.showTermsView$.pipe(take(1)).subscribe(result => (this.showTermsView = result));
     this.termsFacade.termsOfService$
       .pipe(
         filter(terms => terms != null),
@@ -36,20 +26,15 @@ export class TermsOfServiceComponent implements OnInit, OnDestroy {
   }
 
   accept() {
-    if (this.showTermsView) {
-      this.showBusy = true;
-      const acceptedTerms = <AcceptedTerms>{
-        dateAccepted: new Date(),
-        termsId: this.termsOfService.id,
-        language: this.termsOfService.language,
-        majorVersion: this.termsOfService.majorVersion,
-        productSku: this.termsOfService.productSku
-      };
-      this.termsFacade.acceptTermsOfService(acceptedTerms);
-    } else {
-      this.cookieService.set('MEPEula', 'yes', 1000);
-      this.router.navigate(['estimates']);
-    }
+    this.showBusy = true;
+    const acceptedTerms = <AcceptedTerms>{
+      dateAccepted: new Date(),
+      termsId: this.termsOfService.id,
+      language: this.termsOfService.language,
+      majorVersion: this.termsOfService.majorVersion,
+      productSku: this.termsOfService.productSku
+    };
+    this.termsFacade.acceptTermsOfService(acceptedTerms);
   }
 
   decline() {

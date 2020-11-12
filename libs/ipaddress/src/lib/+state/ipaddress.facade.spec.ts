@@ -5,6 +5,7 @@ import { EMPTY, of } from 'rxjs';
 import { ipAddressQuery } from './ipAddress.selectors';
 import { IpAddressPartialState, IpAddressState } from './ipaddress.reducer';
 import { Store } from '@ngrx/store';
+import { IpAddressLoad } from './ipaddress.actions';
 
 describe('IpAddressFacade', () => {
   const initialState: IpAddressState = {
@@ -40,12 +41,23 @@ describe('IpAddressFacade', () => {
     });
 
     const facade = new IpAddressFacade(store);
-    expect(facade.userIpAddress$).toBeDefined;
+    expect(facade.userIpAddress$).toBeDefined();
 
     const emits = [];
     facade.userIpAddress$.subscribe(ip => {
       emits.push(ip);
     });
     expect(emits).toEqual([ip]);
+  });
+
+  it('loadIpAddress() should dispatch a LoadLicense action', () => {
+    const facade = TestBed.inject(IpAddressFacade);
+    const store = TestBed.inject(Store);
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    facade.loadIpAddress();
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(jasmine.any(IpAddressLoad));
   });
 });
