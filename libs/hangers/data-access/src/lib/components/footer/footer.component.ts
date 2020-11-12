@@ -1,15 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-footer',
+  selector: 'mep-hangers-footer',
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss']
 })
 export class FooterComponent implements OnInit {
+  constructor() {}
 
-  constructor() { }
+  ngOnInit() {}
 
-  ngOnInit() {
+  place() {
+    console.log('Hanger placed');
   }
 
+  cancel() {
+    console.log('Cancel');
+  }
 }

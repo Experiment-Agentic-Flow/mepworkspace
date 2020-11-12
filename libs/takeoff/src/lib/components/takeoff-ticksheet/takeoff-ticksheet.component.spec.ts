@@ -1236,7 +1236,7 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('formatPricePerUnit()', () => {
-    it('should return a formatted decimal if numeric', ()=> {
+    it('should return whole number value with thousands separator if numeric (int)', ()=> {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
       const component = fixture.componentInstance;
       const fakeData = { value: "1000" };
@@ -1245,6 +1245,17 @@ describe('TakeoffTicksheetComponent', () => {
 
       expect(result).toEqual("1,000");
     });
+
+    it('should return fractional value with digits if numeric (decimal)', ()=> {
+      const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
+      const component = fixture.componentInstance;
+      const fakeData = { value: "1.234" };
+
+      const result = component.formatPricePerUnit(fakeData);
+
+      expect(result).toEqual("1.234");
+    });
+
 
     it('should return the input value if non-numeric', ()=> {
       const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
