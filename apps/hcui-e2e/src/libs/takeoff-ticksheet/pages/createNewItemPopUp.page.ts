@@ -25,6 +25,7 @@ export class CreateNewItemPopUpPage {
   itemIsLengthBasedCheckBox = browser.element(by.css('.dx-checkbox-icon'));
   validationText = browser.element(by.css('.dx-validationsummary-item-content'));
   cancelCreateNewItem = browser.element(by.id('buttonCancelJobItemSave'));
+  chooseTakeoffListDropdown = browser.element(by.css('input[id$="_picklistId"]'));
 
   async getField(requiredField: CreateNewItemFormFields): Promise<ElementFinder> {
     return await this.allFieldsOnJobItemForm.filter(async (fieldOnJobItemForm) => {
@@ -129,6 +130,14 @@ export class CreateNewItemPopUpPage {
 
   async isSizeThreeComboDisplayed(): Promise<boolean> {
     return this.sizeThreeCombo.isDisplayed().then(() => {
+        return true;
+    }, () => {
+        return false;
+    });
+  }
+
+  async isChooseTakeoffListDropDown(): Promise<boolean> {
+    return this.chooseTakeoffListDropdown.isDisplayed().then(() => {
         return true;
     }, () => {
         return false;
