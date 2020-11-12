@@ -486,7 +486,7 @@ describe('Auth Effects', () => {
   });
 
   describe('navigateToCustomer$ (NavigateToCustomer action)', () => {
-    it('should redirect to customers page on request trial success', () => {
+    it('should navigate to customers page on NavigateToCustomer action', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject: AuthEffects = TestBed.inject(AuthEffects);
@@ -499,7 +499,7 @@ describe('Auth Effects', () => {
   });
 
   describe('login$ (Login action)', () => {
-    it('should dispatch SetToken action when the Login action is dispatched', () => {
+    it('should dispatch SetToken action when the Login action is dispatched if no valid token is available', () => {
       const authFacade: AuthFacade = TestBed.inject(AuthFacade);
       authFacade.validAuthentication$ = of(false);
 
@@ -542,7 +542,7 @@ describe('Auth Effects', () => {
   });
 
   describe('navigateToEstimate$ (NavigateToEstimate action)', () => {
-    it('should redirect to estimates page on request trial success', () => {
+    it('should navigate to estimates page on NavigateToEstimate action', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject: AuthEffects = TestBed.inject(AuthEffects);
