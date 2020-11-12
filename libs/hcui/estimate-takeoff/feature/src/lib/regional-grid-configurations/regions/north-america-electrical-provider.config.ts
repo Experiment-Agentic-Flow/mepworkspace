@@ -13,62 +13,6 @@ export class NorthAmericaElectricalProviderConfig {
   private getGridColumns() {
     return <GridColumn[]>[
       {
-        dataField: 'id',
-        visible: false
-      },
-      {
-        dataField: 'takeoffId',
-        visible: false
-      },
-      {
-        dataField: 'picklistName',
-        visible: false
-      },
-      {
-        dataField: 'systemId',
-        visible: false
-      },
-      {
-        dataField: 'systemName',
-        visible: false
-      },
-      {
-        dataField: 'systemColor',
-        visible: false
-      },
-      {
-        dataField: 'fittingEntryId',
-        visible: false
-      },
-      {
-        dataField: 'itemName',
-        visible: false
-      },
-      {
-        dataField: 'customItem',
-        visible: false
-      },
-      {
-        dataField: 'jobItem',
-        visible: false
-      },
-      {
-        dataField: 'picklistId',
-        visible: false
-      },
-      {
-        dataField: 'catalog',
-        visible: false
-      },
-      {
-        dataField: 'sortOrder',
-        visible: false
-      },
-      {
-        dataField: 'version',
-        visible: false
-      },
-      {
         dataField: 'catalogueNumber',
         caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
         allowFiltering: true,
@@ -137,7 +81,7 @@ export class NorthAmericaElectricalProviderConfig {
         dataField: 'priceTotal',
         allowFiltering: true,
         allowEditing: false,
-        cssClass: "price-total-template",
+        cssClass: 'price-total-template',
         cellTemplate: 'precisionTwoCell',
         headerCellTemplate: 'priceTotalHeaderTemplate'
       },
@@ -148,7 +92,7 @@ export class NorthAmericaElectricalProviderConfig {
         )} (${this.translocoService.translate('estimateTakeoff.grid.hrs')})`,
         allowFiltering: true,
         allowEditing: false,
-        cssClass: "labor-total-template",
+        cssClass: 'labor-total-template',
         cellTemplate: 'precisionThreeCell'
       }
     ];

@@ -23,7 +23,7 @@ describe('DataGridConfigFactory', () => {
 
     const config = factory.getGridConfig(DataGridType.NAMechanical, translationStub);
 
-    expect(config.columnDefinitions.length).toEqual(25);
+    expect(config.columnDefinitions.length).toEqual(11);
   });
 
   it('should get Na Electrical column config', () => {
@@ -31,7 +31,7 @@ describe('DataGridConfigFactory', () => {
 
     const config = factory.getGridConfig(DataGridType.NAElectrical, translationStub);
 
-    expect(config.columnDefinitions.length).toEqual(25);
+    expect(config.columnDefinitions.length).toEqual(11);
   });
 
   it('should get UK column config', () => {
@@ -39,7 +39,7 @@ describe('DataGridConfigFactory', () => {
 
     const config = factory.getGridConfig(DataGridType.UK, translationStub);
 
-    expect(config.columnDefinitions.length).toEqual(25);
+    expect(config.columnDefinitions.length).toEqual(11);
   });
 
   it('should get Swiss column config', () => {
@@ -47,7 +47,7 @@ describe('DataGridConfigFactory', () => {
 
     const config = factory.getGridConfig(DataGridType.CH, translationStub);
 
-    expect(config.columnDefinitions.length).toEqual(24);
+    expect(config.columnDefinitions.length).toEqual(10);
   });
 
   it('should not provide configuration if region does not exist', () => {
