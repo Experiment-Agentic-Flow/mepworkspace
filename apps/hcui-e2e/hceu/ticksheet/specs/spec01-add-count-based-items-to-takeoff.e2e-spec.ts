@@ -62,9 +62,9 @@ describe('Add count based luckins Items to takeoff', () => {
     await summaryPage.validateTotalPriceLabourInSummary(countBasedItemData.countBasedSearch4.footerMaterial,countBasedItemData.countBasedSearch4.footerLabour+" hrs");
   });
   it('Test09 Verify grid in summary screen',async()=>{
-    await summaryPage.validateSummaryGrid(2,countBasedItemData.countBasedSearch2);
-    await summaryPage.validateSummaryGrid(1,countBasedItemData.countBasedSearch4);
-    await summaryPage.validateSummaryGrid(0,countBasedItemData.countBasedSearch1);
+    await summaryPage.validateSummaryGrid(-1,countBasedItemData.countBasedSearch1);
+    await summaryPage.validateSummaryGrid(0,countBasedItemData.countBasedSearch4);
+    await summaryPage.validateSummaryGrid(1,countBasedItemData.countBasedSearch2);
   });
   afterAll(async (done) => {
     await deleteEstimate(estimateName);
