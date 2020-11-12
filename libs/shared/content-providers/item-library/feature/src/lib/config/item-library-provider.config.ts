@@ -41,40 +41,46 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
   private getGridColumns() {
     return <any>[
       {
-        dataField: 'longDescription',
-        caption: this.translocoService.translate('topazProvider.description')
+        dataField: 'catalogueNumber',
+        caption: this.translocoService.translate('itemLibraryProvider.catalogueNumber')
       },
       {
-        dataField: 'size',
-        caption: this.translocoService.translate('topazProvider.size'),
+        dataField: 'description',
+        caption: this.translocoService.translate('itemLibraryProvider.description')
+      },
+      {
+        dataField: 'material',
+        caption: this.translocoService.translate('itemLibraryProvider.material'),
         allowFiltering: true
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate('topazProvider.itemType'),
+        caption: this.translocoService.translate('itemLibraryProvider.itemType'),
         allowFiltering: true
       },
       {
-        dataField: 'manufacturerName',
-        caption: this.translocoService.translate('topazProvider.manufacturer'),
+        dataField: 'size',
+        caption: this.translocoService.translate('itemLibraryProvider.size')
+      },
+      {
+        dataField: 'manufacturer',
+        caption: this.translocoService.translate('itemLibraryProvider.manufacturer'),
         allowFiltering: true
       },
       {
-        dataField: 'pricePerUnit',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        dataField: 'price',
+        caption: this.translocoService.translate('itemLibraryProvider.price'),
         cellTextAlign: 'right'
       },
       {
-        dataField: 'canPrice',
-        caption: this.translocoService.translate('topazProvider.price'),
-        cellTextAlign: 'right',
-        precision: 2
+        dataField: 'labor',
+        caption: this.translocoService.translate('itemLibraryProvider.labor'),
+        cellTextAlign: 'right'
       },
       {
-        dataField: 'trimbleLabor',
-        caption: this.translocoService.translate('topazProvider.laborHours'),
-        precision: 3
-      }
+        dataField: 'pricePerUnit',
+        caption: this.translocoService.translate('itemLibraryProvider.pricePerUnit')
+      },
     ];
   }
 }
