@@ -5,11 +5,15 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
+import { HubConnection, HubConnectionBuilder} from '@aspnet/signalr';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DrawingsService {
+  connectionIsEstablished: boolean;
+  connectionEstablished: any;
+  messageReceived: any;
 
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
@@ -76,25 +80,58 @@ export class DrawingsService {
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
 
-  requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+  requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
+    return this.httpClient.post<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, {
+      headers: { 'Uuid': 'dummy' }
+    });
   }
 
-  uploadDrawing(response: UploadRequestResponse, file: File){
-    var secureUrl = response.SharedUploadUrl;
-    
+  uploadDrawing(response: UploadRequestResponse, file: File) {
+    var secureUrl = response.sharedUploadUrl;
+
     const headers = new HttpHeaders({
-      'Skip-Intercept': 'true'
+      'Skip-Intercept': 'true',
+      // 'Access-Control-Allow-Credentials': 'true',
+      // 'Access-Control-Allow-Origin': '*',
+      // 'Access-Control-Allow-Methods': '*',
+      // 'Access-Control-Request-Headers': '*'
     });
 
     const req = new HttpRequest('PUT', secureUrl, file,
-    {
-       headers: headers
-    });
+      {
+        headers: headers
+      });
+
+    //this.activateSignalRConnection("http://localhost:7071/api", response.accessToken, file.name);
+
     return this.httpClient.request(req);
   }
 
-  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string){
+  activateSignalRConnection(url: string, accessToken: string, fileName: string) {
+    this._hubConnection = new HubConnectionBuilder()
+      .withUrl(url, {
+        accessTokenFactory: () => accessToken
+      })
+      .build();
+
+    this._hubConnection
+      .start().then(() => {
+        this.connectionIsEstablished = true;
+        console.log('Hub connection started');
+        this.connectionEstablished.emit(true);
+      }).catch(err => {
+        console.log('Error while establishing connection, retrying...' + err);
+      });
+
+    this._hubConnection.on(fileName, (x: string, receivedMessage: string) => {
+      console.log(x);
+      console.log(receivedMessage);
+    });
+  }
+
+  private _hubConnection: HubConnection;
+
+  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
     return this.httpClient.get(`${cloudUrl}/?conversion-id=${conversionId}`);
   }
 }

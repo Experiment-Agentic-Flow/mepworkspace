@@ -30,6 +30,7 @@ export class FileUploadServerlessComponent {
 
   awsUrl='https://dev-conversionserverless.trimbleplatform.ninja/';
   azureUrl='https://mepapimanagement.azure-api.net/ConversionServerless/';
+  azureUrlLocal='http://localhost:7071/api/';
 
   requestNewUpload() {
     
