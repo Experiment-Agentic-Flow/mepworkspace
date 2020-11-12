@@ -9,6 +9,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { Location } from '@angular/common';
+import { By } from '@angular/platform-browser';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -86,5 +87,10 @@ describe('TakeoffToolbarComponent', () => {
     tick();
 
     expect(location.path()).toBe('/estimate-takeoff/audit-trail');
+  }));
+
+  it('Quick takeoff (favourites) button should be hidden', fakeAsync(() => {
+    const quickTakeoff = fixture.debugElement.query(By.css('#quickTakeoffBtn')).nativeElement;
+      expect(quickTakeoff.hidden).toBeTruthy();
   }));
 });
