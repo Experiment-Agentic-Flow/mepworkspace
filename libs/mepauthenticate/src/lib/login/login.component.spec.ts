@@ -33,19 +33,19 @@ describe('LoginComponent', () => {
 
   const mockCredentialService: MepCredentialService = <any>{
     get tpassUrl() {
-      return;
+      return 'tpassUrl';
     },
     get redirectUrl() {
-      return;
+      return 'redirectUrl';
     },
     get clientIdQ() {
-      return;
+      return 'clientIdQ';
     },
     get consumerKey() {
-      return;
+      return 'consumerKey';
     },
     get productId() {
-      return;
+      return 'productId';
     }
   };
 
@@ -65,7 +65,8 @@ describe('LoginComponent', () => {
         { provide: MepAuthApi, useFactory: () => authApiMock },
         { provide: MepCredentialService, useFactory: () => mockCredentialService },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
-        { provide: WindowToken, useValue: mockWindow }
+        { provide: WindowToken, useValue: mockWindow },
+        { provide: Window, useValue: mockWindow }
       ]
     }).compileComponents();
   }));
@@ -76,15 +77,19 @@ describe('LoginComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create with a valid code', () => {
+  it('should call the login method if the code is valid', () => {
     const activatedRoute = TestBed.inject(ActivatedRoute);
     activatedRoute.snapshot.queryParams.code = <any>{};
+
+    const mepAuthApi: MepAuthApi = TestBed.inject(MepAuthApi);
+    const loginSpyOn = spyOn(mepAuthApi, 'login');
 
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+    expect(loginSpyOn).toHaveBeenCalledTimes(1);
   });
 
   // below hangs the test.  redirects window
@@ -92,10 +97,18 @@ describe('LoginComponent', () => {
     const activatedRoute = TestBed.inject(ActivatedRoute);
     activatedRoute.snapshot.queryParams.code = undefined;
 
+    const window: Window = TestBed.inject(Window);
+
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
+    expect(window.location.href).toEqual(
+      mockCredentialService.tpassUrl +
+        mockCredentialService.redirectUrl +
+        mockCredentialService.clientIdQ +
+        mockCredentialService.consumerKey
+    );
   });
 });
