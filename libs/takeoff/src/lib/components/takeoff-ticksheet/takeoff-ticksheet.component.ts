@@ -1405,12 +1405,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   formatPricePerUnit = (cellInfo) => {
-    let converted = cellInfo.value;
-    let temp = parseInt(converted);
-    if ( temp > 0 ) {
-      converted = this.translocoLocaleService.localizeNumber(temp, 'decimal');
-    }
-    return converted;
+    const converted = Number(cellInfo.value);
+    return Number.isNaN(converted) ? cellInfo.value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
   }
 
   @HostListener('window:mouseup', ['$event'])

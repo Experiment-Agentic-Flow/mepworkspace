@@ -24,6 +24,10 @@ export class ItemManagerFacade {
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
   clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
+  materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
+  itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
+  manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
+  selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
 
 
   constructor(private store: Store<ItemManagerPartialState>) {}
@@ -98,5 +102,21 @@ export class ItemManagerFacade {
 
   setClearForm(clearForm: boolean) {
     this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
+  }
+
+  loadMaterialsList(){
+    this.store.dispatch(ItemManagerActions.loadMaterialsList());
+  }
+
+  loadItemTypesList(){
+    this.store.dispatch(ItemManagerActions.loadItemTypesList());
+  }
+
+  loadManufacturersList(){
+    this.store.dispatch(ItemManagerActions.loadManufacturersList());
+  }
+  
+  deletePart(partId: string) {
+    this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
   }
 }

@@ -10,22 +10,24 @@ export const environment: IEnvironment = {
   consumerKey: 'usiJoNbIc8_CnT7S98KyIvd5Fska',
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
-  topazDB: "pocbd",
+  topazDB: 'pocbd',
   honeycombProductSKU: 'HON-LCC-PROD-D',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
   ],
-  trialproductSKUs: [<Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }],
+  trialproductSKUs: [
+    <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
+  ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  applicationSettingsURI: "https://euservices.trimbleplatform.com/applicationsettings",
+  applicationSettingsURI: 'https://euservices.trimbleplatform.com/applicationsettings',
   authenticationURI: 'https://services.trimbleplatform.com/authentications',
   authenticationURIv2: 'https://services.trimbleplatform.com/authentications/v2',
   closeoutURI: 'https://euservices.trimbleplatform.com/closeouts',
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
-  contactsURI: "https://euservices.trimbleplatform.com/contacts/contact",
+  contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
@@ -38,8 +40,9 @@ export const environment: IEnvironment = {
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
   licenseURI: 'https://services.trimbleplatform.com/licenses',
   licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
-  loggerURI: "",
-  logoutUrl: 'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
+  loggerURI: '',
+  logoutUrl:
+    'https://identity.trimble.com/i/commonauth?commonAuthLogout=true&type=samlsso&sessionDataKey=E294FEF4A64BF7E14940E2964F78E351&commonAuthCallerPath=https%3A%2F%2Fmetrics.trimble.com%3A%2Flogin',
   luckinsURI: 'https://euservices.trimbleplatform.com/luckinsservice',
   luckinsURIv2: 'https://euservices.trimbleplatform.com/luckinsservice/v2',
   mcaaWebLemURI: 'https://euservices.trimbleplatform.com/mcaaweblems',
@@ -50,8 +53,10 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
-  termsURI: "https://services.trimbleplatform.com/termsofservices",
-  toolsURI: "",
-  topazURI: "https://topaz-dev.mepdevops.com/v2.0",
-  trimbleEcom: 'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
+  estimateItemURI: "",
+  termsURI: 'https://services.trimbleplatform.com/termsofservices',
+  toolsURI: '',
+  topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
+  trimbleEcom:
+    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com'
 };
