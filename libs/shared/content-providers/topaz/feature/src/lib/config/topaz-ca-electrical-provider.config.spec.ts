@@ -28,21 +28,21 @@ describe('Topaz CA Electrical Provider Config', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(TopazCaElectricalProviderConfig);
+    const subject = TestBed.inject(TopazCaElectricalProviderConfig);
 
     expect(subject).toBeDefined();
   });
 
   it('should configure the content name', () => {
 
-    const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
     expect(subject.providerName).toEqual('Topaz Electrical (CA)');
   });
 
   it('should configure the content search provider', () => {
-    const mockSearchProvider = TestBed.get(TopazSearchProvider);
-    const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+    const mockSearchProvider = TestBed.inject(TopazSearchProvider);
+    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
     expect(subject.searchProvider).toBe(mockSearchProvider);
   });
@@ -50,97 +50,105 @@ describe('Topaz CA Electrical Provider Config', () => {
   describe('Results Component Configuration for Canada', () => {
 
     it('should display the Catalogue Number column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'canCatalogueNumber',
           caption: 'topazProvider.catalogueNumber',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Description column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'longDescription',
-          caption: 'topazProvider.description'
+          caption: 'topazProvider.description',
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Size column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'size',
           caption: 'topazProvider.size',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Item Type column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'itemType',
           caption: 'topazProvider.itemType',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Manufacturer Name column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'manufacturerName',
           caption: 'topazProvider.manufacturer',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Price / Labor Unit column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Price column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'canPrice',
           caption: 'topazProvider.price',
           cellTextAlign: 'right',
-          precision: 2
+          precision: 2,
+          allowSorting: true
         }]
       ));
     });
 
     it('should display the Labor Hours column', () => {
-      const subject = TestBed.get(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'trimbleLabor',
           caption: 'topazProvider.laborHours',
-          precision: 3
+          precision: 3,
+          allowSorting: true
         }]
       ));
     });
