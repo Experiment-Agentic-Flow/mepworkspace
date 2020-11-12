@@ -6,10 +6,10 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService {
-  contentProvider$: Observable<ContentProviderConfig>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
 
   constructor(private contentProviderFactory: ContentProviderFactory) {
     super();
-    this.contentProvider$ = this.contentProviderFactory.contentProvider$;
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
   }
 }
