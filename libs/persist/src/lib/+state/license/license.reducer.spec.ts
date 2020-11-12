@@ -1,8 +1,7 @@
 import {
-  LicenseSingleLoaded,
   InitialFeatureFlagSuccess,
   FeatureFlagSuccess,
-  NewCustomerSelection
+  NewCustomerSelection, LicenseSelected, LicenseCheckedOut, CustomerClaimAdded, ValidateLicense, LicenseValid, ValidationError, TrialRequestSuccess, TrialRequestError
 } from './license.actions';
 import { License } from '@hcworkspace/meplicense';
 import { LicenseState, initialStateLicense, licenseReducer } from './license.reducer';
@@ -22,15 +21,82 @@ describe('License Reducer', () => {
   });
 
   describe('valid License actions ', () => {
-    it('should return set the list of known License', () => {
-      const licenses = createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku');
-      const action = new LicenseSingleLoaded(licenses);
+    it('should set the selected License id', () => {
+      const licenseId = 'licenseId';
+      const action = new LicenseSelected(licenseId);
       const result: LicenseState = licenseReducer(initialStateLicense, action);
-      const selId: string = result.single.licenseId;
 
-      expect(result.loaded).toBe(true);
       expect(result).toBeDefined();
-      expect(selId).toBe('PRODUCT-AAA');
+      expect(result.loaded).toBe(true);
+      expect(result.selectedId).toBe(licenseId);
+    });
+
+    it('should set the selected License', () => {
+      const license = createLicense('PRODUCT-AAA', 'uid', 'email', 'cid', 'sku');
+      const action = new LicenseCheckedOut(license);
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.loaded).toBe(true);
+      expect(result.license).toBe(license);
+    });
+
+    it('should set the validate license attributes to false', () => {
+      const action = new ValidateLicense();
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.validationComplete).toBe(false);
+      expect(result.licenseValid).toBe(false);
+    });
+
+    it('should set the valid license to true', () => {
+      const action = new LicenseValid();
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.validationComplete).toBe(true);
+      expect(result.licenseValid).toBe(true);
+    });
+
+    it('should return validation error', () => {
+      const action = new ValidationError();
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.validationComplete).toBe(true);
+      expect(result.licenseValid).toBe(false);
+    });
+  });
+
+  describe('CustomerClaimAdded action ', () => {
+    it('should set the customer claim aquired to true', () => {
+      const customerSku = 'sku';
+      const action = new CustomerClaimAdded(customerSku);
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.customerClaimAcquired).toBe(true);
+    });
+  });
+
+  describe('trial request actions ', () => {
+    it('should return TrialRequestSuccesed', () => {
+      const action = new TrialRequestSuccess();
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.trialRequestSucceeded).toBe(true);
+      expect(result.trialExpired).toBe(false);
+    });
+
+    it('should return TrialRequestError', () => {
+      const action = new TrialRequestError('error');
+      const result: LicenseState = licenseReducer(initialStateLicense, action);
+
+      expect(result).toBeDefined();
+      expect(result.trialRequestSucceeded).toBe(false);
+      expect(result.trialExpired).toBe(true);
     });
   });
 

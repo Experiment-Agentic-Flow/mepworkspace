@@ -5,7 +5,6 @@ import { CustomerFacade } from './customer.facade';
 
 import {
   LoadCustomer,
-  SaveCustomer,
   CustomerSelected,
   SelectCurrentCustomer,
   CustomerSelectedError
@@ -111,16 +110,6 @@ describe('CustomerFacade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(customer.sku);
-  });
-
-  it('saveCustomer() should dispatch a SaveCustomer action', () => {
-    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
-
-    facade = new CustomerFacade(store);
-    facade.saveCustomer(createCustomer, '12');
-
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(SaveCustomer));
   });
 
   it('selectCustomer() should dispatch a CustomerSelected action', () => {
