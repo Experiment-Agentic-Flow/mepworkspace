@@ -24,7 +24,7 @@
             {{ getContactFormattedName(item) }}
               <div class="tooltip-content">
                 <p class="mb-0 tooltip-content-contact-chip">{{getContactChipTooltipValue(item)}}</p>
-                <p class="mb-0">{{ item.email }}</p>
+                <p class="mb-0">{{ item.email.slice(0,displayValueMaxLength) }}</p>
               </div>
           </div>
           <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
