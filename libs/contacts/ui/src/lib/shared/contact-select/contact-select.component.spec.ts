@@ -48,7 +48,9 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com']
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com'],
+      [{id:'', firstName:'Aaaaaaaaaaaaaaa',lastName:'Bbbbbbbbbbbbbbb',email:'',company:'Ccccccccccccccc'},
+       'Aaaaaaaaaaaaaaa Bbbbbbbbbbbbbbb (Ccccccc']
     )
     .it(
       'getContactFormattedName should retrieve formatted name of a contact',
@@ -164,7 +166,9 @@ describe('ContactSelectComponent', () => {
       ],
       [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
-      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, ''],
+      [{id:'', firstName:'Aaaaaaaaaaaaaaa',lastName:'Bbbbbbbbbbbbbbb',email:'',company:'Ccccccccccccccc'},
+      'Aaaaaaaaaaaaaaa Bbbbbbbbbbbbbbb (Ccccccc']
     )
     .it('getContactChipTooltipValue should retrieve correct tooltip value for tooltip', (contact, formattedName) => {
       const result = component.getContactChipTooltipValue(contact);
