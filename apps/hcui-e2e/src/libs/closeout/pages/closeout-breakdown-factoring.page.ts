@@ -20,6 +20,7 @@ export class CloseoutBreakdownFactoringPage {
 
     // Dropdowns
     breakdownDropdown = element(by.css('[class="dx-dropdowneditor-icon"]'));
+    breakDownOptionInDropDown = browser.element.all(by.css('.dx-item.dx-list-item .dx-list-item-content'));
 
     // Breakdown list
     systemBreakdown = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(0);
@@ -234,6 +235,16 @@ export class CloseoutBreakdownFactoringPage {
         await browser.sleep(5000);
 
     };
+
+    async getAllBreakDownOptionsDisplayedInDropDownList() {
+        const addBreakDownBy = [];
+        await this.clickBreakdownDropdown();
+        const noOfBreakdownOptions = await this.breakDownOptionInDropDown.count();
+        for (let listIndex = 0; listIndex < noOfBreakdownOptions; listIndex++) {
+            addBreakDownBy.push(await this.breakDownOptionInDropDown.get(listIndex).getText());
+        }
+        await browser.actions().sendKeys(protractor.Key.ESCAPE).perform();
+        return addBreakDownBy;
+    }
     
- 
 }; // end CloseoutBreakdownFactoringPage

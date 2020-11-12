@@ -4,7 +4,7 @@ import { IpaddressModule } from './ipaddress.module';
 describe('IpaddressModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [IpaddressModule]
+      imports: [IpaddressModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
