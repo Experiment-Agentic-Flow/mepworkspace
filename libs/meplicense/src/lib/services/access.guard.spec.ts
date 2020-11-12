@@ -22,7 +22,11 @@ describe('AccessGuard', () => {
       },
       get flagsByGroupLoaded$() {
         return EMPTY;
-      }
+      },
+      get isTermsAccepted$() {
+        return EMPTY;
+      },
+      logout() {}
     };
 
     const routerStub: Router = <any>{
@@ -47,6 +51,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
@@ -63,6 +68,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
@@ -84,6 +90,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
@@ -105,6 +112,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
@@ -126,6 +134,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
@@ -147,6 +156,7 @@ describe('AccessGuard', () => {
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(false));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
     const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
@@ -171,5 +181,26 @@ describe('AccessGuard', () => {
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(new UrlTree());
+  });
+
+  it('should logout when terms are not accepted', () => {
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
+    spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(false));
+
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
+
+    const spylogout = spyOn(mepLicenseApi, 'logout');
+
+    const emits = [];
+    (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
+
+    expect(emits.length).toEqual(1);
+    expect(emits[0]).toBeFalsy();
+    expect(spylogout).toHaveBeenCalled();
   });
 });

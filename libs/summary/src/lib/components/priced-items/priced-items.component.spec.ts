@@ -17,7 +17,6 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl, NgForm } from '@angular/forms';
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
-import { RouterTestingModule } from "@angular/router/testing";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -152,8 +151,7 @@ describe('Priced items component', () => {
         UiCommonTestDoublesModule,
         FormsModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init(),
-        RouterTestingModule
+        TranslocoLocaleModule.init()
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -165,8 +163,6 @@ describe('Priced items component', () => {
       ]
     }).compileComponents();
   }));
-
-
 
   it('should be created', () => {
     const subject: PricedItemsComponent = TestBed.inject(PricedItemsComponent);
