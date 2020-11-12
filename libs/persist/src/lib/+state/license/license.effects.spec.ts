@@ -8,8 +8,6 @@ import { DataPersistence } from '@nrwl/angular';
 import { hot, cold } from '@nrwl/angular/testing';
 import { LicenseEffects } from './license.effects';
 import {
-  LicenseSingleLoaded,
-  LoadSingleLicense,
   RequestInitialFeatureFlags,
   InitialFeatureFlagSuccess,
   LicenseLoadError,
@@ -65,15 +63,6 @@ describe('LicenseEffects', () => {
     });
 
     subject = TestBed.get(LicenseEffects);
-  });
-
-  describe('loadLicense$', () => {
-    it('should work', () => {
-      actions$ = hot('-a-|', { a: new LoadSingleLicense('custId', 'sku') });
-      expect(subject.loadLicense$).toBeObservable(
-        hot('-a-|', { a: new LicenseSingleLoaded({ licenseId: '', userId: '', email: '', customerId: '', sku: '' }) })
-      );
-    });
   });
 
   describe('requestFlagsWithoutGroup$', () => {

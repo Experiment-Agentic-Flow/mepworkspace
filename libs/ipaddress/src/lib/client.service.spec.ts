@@ -17,19 +17,20 @@ describe('ClientService', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: IpAddressConfigService, useFactory: () => ipConfig },
-        { provide: WindowToken, useFactory: () => windowMock }
+        { provide: WindowToken, useFactory: () => windowMock },
+        { provide: Window, useFactory: () => windowMock }
       ]
     });
   });
 
   it('should be created', () => {
-    const service: ClientService = TestBed.get(ClientService);
+    const service: ClientService = TestBed.inject(ClientService);
     expect(service).toBeTruthy();
   });
 
   it('getUserIp should return the ip from json() result', async () => {
-    const service: ClientService = TestBed.get(ClientService);
-    const window: Window = TestBed.get(WindowToken);
+    const service: ClientService = TestBed.inject(ClientService);
+    const window: Window = TestBed.inject(Window);
     const ipAddress = '10.20.30.213';
     const fetchResponse = {
       ok: true,
@@ -47,8 +48,8 @@ describe('ClientService', () => {
   });
 
   it('getUserIp should return defaultIp response is not OK', async () => {
-    const service: ClientService = TestBed.get(ClientService);
-    const window: Window = TestBed.get(WindowToken);
+    const service: ClientService = TestBed.inject(ClientService);
+    const window: Window = TestBed.inject(Window);
     const fetchResponse = {
       ok: false
     };
@@ -62,8 +63,8 @@ describe('ClientService', () => {
   });
 
   it('getUserIp should return defaultIp when an error is catched', async () => {
-    const service: ClientService = TestBed.get(ClientService);
-    const window: Window = TestBed.get(WindowToken);
+    const service: ClientService = TestBed.inject(ClientService);
+    const window: Window = TestBed.inject(Window);
     const fetchResponse = {
       ok: true
     };
