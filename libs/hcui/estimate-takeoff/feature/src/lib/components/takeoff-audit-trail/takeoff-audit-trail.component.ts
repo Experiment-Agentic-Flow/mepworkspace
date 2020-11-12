@@ -1,10 +1,8 @@
-import { filter } from 'rxjs/operators';
-import CustomStore from 'devextreme/data/custom_store';
 import { getCurrencySymbol } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable, of, scheduled } from 'rxjs';
-import { map, switchMap, takeWhile } from 'rxjs/operators';
+import { map, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 

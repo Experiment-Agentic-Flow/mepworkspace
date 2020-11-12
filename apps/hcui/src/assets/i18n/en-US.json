@@ -527,9 +527,23 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
-      "noData": "No data"
+      "noData": "No data",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
     }
-  },  
+  },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
     "uploadNewDrawing": "Upload new drawing",
