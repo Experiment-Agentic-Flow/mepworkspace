@@ -36,12 +36,7 @@
           <div *ngIf="isTrimbleAdmin$ | async">
             <a id="picklistMenuLink" [routerLink]="['/adminpicklist']" routerLinkActive="active">{{ t('picklistManagement') }}</a>
           </div>
-          <div *ngIf="(featureToggleData$ | async).TruEst_Terms">
-            <a id="termsMenuLink" target="_blank" routerLink="/eula/download">{{ t('termsOfService') }}</a>
-          </div>
-          <div *ngIf="!(featureToggleData$ | async).TruEst_Terms">
-            <a id="termsMenuLink" href="./assets/docs/TruEstTrimbleMetricsTermsofService05-Mar-2020.pdf" target="_blank">{{ t('termsOfService') }}</a>
-          </div>
+          <a id="termsMenuLink" target="_blank" routerLink="/eula/download">{{ t('termsOfService') }}</a>
           <div *ngIf="(featureToggleData$ | async).TruEst_UKLicense || (featureToggleData$ | async).TruEst_SwissLicense">
             <a id="contracMenuLink" href={{contractManagementAppURI}} target="_blank">{{ t('contractManagement') }}</a>
           </div>

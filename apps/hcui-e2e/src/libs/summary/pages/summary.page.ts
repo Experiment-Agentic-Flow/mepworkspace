@@ -24,6 +24,7 @@ export class SummaryPage {
     getAllManufacturers(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="manufacturer"]')) };
     getManufacturerGroups():ElementArrayFinder{return browser.element.all(by.css('[data-test-group-header="manufacturer"]'))};
     getAllItemType(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="itemType"]')) };
+    getAllCatalogueNumber(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="catalogueNumber"]')) };
     getAllItemDescription(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="itemDescription"]')) };
     getAllSize(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="size"]')) };
     getAllVendor(): ElementArrayFinder { return browser.element.all(by.css('[data-test-field="vendor"]')) };
@@ -116,6 +117,10 @@ export class SummaryPage {
         return await this.getAllItemType().get(index).getText();
     }
 
+    async getCatalogueNumber(index:number): Promise<string> {
+        return await this.getAllCatalogueNumber().get(index).getText();
+    }
+
     async getItemDescription(index:number): Promise<string> {
         return await this.getAllItemDescription().get(index).getText();
     }
@@ -157,13 +162,15 @@ export class SummaryPage {
     }
 
     async validateSummaryGrid(index:number,dataArray,customItemFlag:boolean=false):Promise<void>{
-        expect(await this.getItemType(index-1)).toContain(dataArray.itemType);
+        expect(await this.getItemType(index)).toContain(dataArray.itemType);
         expect(await this.getItemDescription(index)).toContain(dataArray.itemName);
         expect(await this.getSize(index)).toContain(dataArray.size);
         if(customItemFlag){
+            expect(await this.getCatalogueNumber(index)).toEqual('');
             expect(await this.getManufacturerName(index)).toEqual('');
         }
         else{
+            expect(await this.getCatalogueNumber(index)).toContain(dataArray.searchKey);
             expect(await this.getManufacturerName(index)).toContain(dataArray.manufacturerName);
         }
         expect(await this.getVendor(index)).toEqual('');

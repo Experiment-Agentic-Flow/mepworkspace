@@ -22,7 +22,11 @@ describe('AccessGuard', () => {
       },
       get flagsByGroupLoaded$() {
         return EMPTY;
-      }
+      },
+      get isTermsAccepted$() {
+        return EMPTY;
+      },
+      logout() {}
     };
 
     const routerStub: Router = <any>{
@@ -41,14 +45,15 @@ describe('AccessGuard', () => {
   });
 
   it('should activate route when the information about the user and selected customer is acquired', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
     (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
 
@@ -57,14 +62,15 @@ describe('AccessGuard', () => {
   });
 
   it('should navigate to customers route when there is no customer selected', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const customerUrl = new UrlTree();
     const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(customerUrl));
@@ -78,14 +84,15 @@ describe('AccessGuard', () => {
   });
 
   it('should navigate to region route when there is no region for selected customer', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const regionUrl = new UrlTree();
     const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(regionUrl));
@@ -99,14 +106,15 @@ describe('AccessGuard', () => {
   });
 
   it('should navigate to apiError route when the licensing information is not acquired', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const apiErrorUrl = new UrlTree();
     const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
@@ -120,14 +128,15 @@ describe('AccessGuard', () => {
   });
 
   it('should navigate to apiError route when the session information is not acquired', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(false));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const apiErrorUrl = new UrlTree();
     const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
@@ -141,14 +150,15 @@ describe('AccessGuard', () => {
   });
 
   it('should navigate to apiError route when feature flags by group are not acquired', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
     spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(false));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(true));
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
 
     const apiErrorUrl = new UrlTree();
     const spyOnBuildTree = spyOn(accessGuard, 'buildTree').and.returnValue(of(apiErrorUrl));
@@ -162,14 +172,35 @@ describe('AccessGuard', () => {
   });
 
   it('should return a UrlTree on buildTree', () => {
-    const router: Router = TestBed.get(Router);
+    const router: Router = TestBed.inject(Router);
     spyOn(router, 'parseUrl').and.returnValue(new UrlTree());
 
-    const accessGuard: AccessGuard = TestBed.get(AccessGuard);
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
     const emits = [];
     accessGuard.buildTree('').subscribe(result => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(new UrlTree());
+  });
+
+  it('should logout when terms are not accepted', () => {
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
+    spyOnProperty(mepLicenseApi, 'customerSelected$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'licenseCheckedOut$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'sessionAcquired$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isValidRegion$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'flagsByGroupLoaded$').and.returnValue(of(true));
+    spyOnProperty(mepLicenseApi, 'isTermsAccepted$').and.returnValue(of(false));
+
+    const accessGuard: AccessGuard = TestBed.inject(AccessGuard);
+
+    const spylogout = spyOn(mepLicenseApi, 'logout');
+
+    const emits = [];
+    (accessGuard.canActivate() as Observable<boolean>).subscribe(result => emits.push(result));
+
+    expect(emits.length).toEqual(1);
+    expect(emits[0]).toBeFalsy();
+    expect(spylogout).toHaveBeenCalled();
   });
 });

@@ -3426,7 +3426,11 @@
           "options": {
             "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
@@ -3457,7 +3461,11 @@
           "options": {
             "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },
@@ -4033,6 +4041,211 @@
             "main": "libs/hcui/drawings/feature/src/test.ts",
             "tsConfig": "libs/hcui/drawings/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/drawings/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hangers": {
+      "projectType": "application",
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/hangers",
+      "sourceRoot": "apps/hangers/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/hangers",
+            "index": "apps/hangers/src/index.html",
+            "main": "apps/hangers/src/main.ts",
+            "polyfills": "apps/hangers/src/polyfills.ts",
+            "tsConfig": "apps/hangers/tsconfig.app.json",
+            "aot": true,
+            "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
+            "styles": ["apps/hangers/src/styles.scss", "node_modules/bootstrap/dist/css/bootstrap.min.css"],
+            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "dev": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "hangers:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "hangers:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "hangers:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/hangers/tsconfig.app.json", "apps/hangers/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/hangers/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/hangers/src/test.ts",
+            "tsConfig": "apps/hangers/tsconfig.spec.json",
+            "karmaConfig": "apps/hangers/karma.conf.js",
+            "polyfills": "apps/hangers/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
+    },
+    "hangers-e2e": {
+      "root": "apps/hangers-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/hangers-e2e/protractor.conf.js",
+            "devServerTarget": "hangers:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "hangers:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": "apps/hangers-e2e/tsconfig.e2e.json",
+            "exclude": ["**/node_modules/**", "!apps/hangers-e2e/**"]
+          }
+        }
+      }
+    },
+    "hangers-data-access": {
+      "projectType": "library",
+      "root": "libs/hangers/data-access",
+      "sourceRoot": "libs/hangers/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hangers/data-access/tsconfig.lib.json", "libs/hangers/data-access/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hangers/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hangers/data-access/src/test.ts",
+            "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hangers/data-access/karma.conf.js"
           }
         }
       },
