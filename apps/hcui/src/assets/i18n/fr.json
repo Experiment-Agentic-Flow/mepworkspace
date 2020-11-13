@@ -773,7 +773,7 @@
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
-    "noItemsMessage": "Il n'y a aucun article ici ! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
