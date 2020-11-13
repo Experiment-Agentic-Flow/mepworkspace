@@ -1,3 +1,4 @@
+import { AuditTrailRecord } from './../../../../../../../data-models/estimate-models/src/lib/models/takeoff/takeoffObjects';
 import { getCurrencySymbol } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -12,6 +13,7 @@ import { map, takeWhile } from 'rxjs/operators';
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
   currencySymbol$: Observable<string>;
+  showDeleteButton =true;
 
   constructor(private estimatesFacade: EstimatesFacade) {}
 
@@ -23,6 +25,21 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       })
     );
   }
+
+  onSelectionChanged(e) {
+    this.showDeleteButton =true;
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string, template: string, name?: string, click?: any }] = e.toolbarOptions.items;
+
+      items.unshift(
+          {
+          location: 'before',
+          template: 'deteleButtonTemplate'
+        }
+      );
+    }
 
   ngOnDestroy() {
     this.alive = false;
