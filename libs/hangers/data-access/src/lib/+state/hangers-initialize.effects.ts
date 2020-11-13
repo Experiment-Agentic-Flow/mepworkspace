@@ -45,13 +45,13 @@ export class HangersInitializeEffects {
                 .filter(e => e[1].required && e[1].value === null)
                 .map(e => e[0]);
               if (nullParams.length > 0) {
-                return HangersInitializeActions.InitDistributionFailed({ nullParams });
+                return HangersInitializeActions.InitDistributionFailure({ nullParams });
               }
 
               return HangersInitializeActions.InitDistributionSuccess({
                 accessToken: params.get('accessToken').value,
                 sessionId: params.get('sessionId').value,
-                calcKey: params.get('calcKey').value,
+                distributionKey: params.get('distributionKey').value,
                 platformURL: platformUrl
               });
             }
@@ -62,9 +62,9 @@ export class HangersInitializeEffects {
     )
   );
 
-  initDistributionFailed = createEffect(() =>
+  initDistributionFailure = createEffect(() =>
     this.action$.pipe(
-      ofType(HangersInitializeActions.InitDistributionFailed),
+      ofType(HangersInitializeActions.InitDistributionFailure),
       map(() => HangersInitializeActions.InitDistributionNoAction())
     )
   );
