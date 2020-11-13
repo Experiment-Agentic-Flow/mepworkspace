@@ -12,7 +12,13 @@
         [allowColumnResizing]="false"
         [height]="'100%'"
         [noDataText]="t('grid.noData')"
+        (onToolbarPreparing)="onToolbarPreparing($event)"
+        (onSelectionChanged)="onSelectionChanged($event)"
       >
+      <div *dxTemplate="let data of 'deteleButtonTemplate'">
+        <dx-button   class="t-button --small action-item delete-button"  [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
+      </div>
+
         <dxo-sorting mode="none"></dxo-sorting>
         <dxo-scrolling mode="virtual" [useNative]="true"></dxo-scrolling>
         <dxo-paging [enabled]="false"></dxo-paging>

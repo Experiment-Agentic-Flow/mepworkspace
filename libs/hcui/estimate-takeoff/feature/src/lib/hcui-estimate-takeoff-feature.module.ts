@@ -9,7 +9,7 @@ import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -79,7 +79,8 @@ export const estimateTakeoffRoutes: Route[] = [
     NgSelectModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    DxButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,
