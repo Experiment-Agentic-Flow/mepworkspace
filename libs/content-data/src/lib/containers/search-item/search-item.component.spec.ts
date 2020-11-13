@@ -100,7 +100,7 @@ describe('SearchItemComponent', () => {
     expect(component.selectedItemDetails).toBeUndefined;
 
     const intialItem: LuckinsFittingViewModel = <any>{ tsiItemCode: 'code123' };
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const noItemDetailsSpy = spyOn(service, 'showNoItemDetails');
 
     component.showItemDetails(intialItem);
@@ -114,8 +114,8 @@ describe('SearchItemComponent', () => {
     expect(component.selectedItemDetails).toBeUndefined;
 
     const intialItem: LuckinsFittingViewModel = <any>{ tsiItemCode: null };
-    const service = TestBed.get(ContentDataService);
-    const facade = TestBed.get(ContentDataFacade);
+    const service = TestBed.inject(ContentDataService);
+    const facade = TestBed.inject(ContentDataFacade);
     const noItemDetailsSpy = spyOn(service, 'showNoItemDetails');
     const contentDataSpy = spyOn(facade, 'clearSelectedId');
 

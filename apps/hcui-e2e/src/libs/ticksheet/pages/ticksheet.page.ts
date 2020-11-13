@@ -71,6 +71,9 @@ export class TicksheetPage {
   sizeGridColumn = element(by.css('[aria-label="Column Size"]'));
   sizeTakeoffSelectBox = element(by.css('.grid-takeoff-size .ng-select-container'));
 
+  gridHeaderRow = element(by.css('.dx-datagrid-headers .dx-row.dx-column-lines'));
+  gridHeaderRowValues = this.gridHeaderRow.all(by.tagName('td'));
+
   getSizeInputBox(rowNumber: number): ElementFinder {
     return this.getGridCell(rowNumber, TicksheetGridColumns.Size).element(by.css('ng-select[class^="ticksheetItemSelect ng-select"]')).element(by.tagName('input'));
   }
@@ -358,5 +361,17 @@ export class TicksheetPage {
     const addTakeoffPage = new AddTakeoffPage();
     await addTakeoffPage.clickQuantityTab();
   }
+
+  async getAllTakeoffColumnHeaderValues(): Promise<string[]> {
+    const allColumnHeaderValues: string[] = [];
+    const allColumnsCount = await this.gridHeaderRowValues.count();
+    for (let columnIndex = 0; columnIndex < allColumnsCount-1; columnIndex++) {
+        const columnValue = await this.gridHeaderRowValues.get(columnIndex).getText();
+        allColumnHeaderValues.push(columnValue);
+    }
+    return allColumnHeaderValues;
+}
+
+
 }
 

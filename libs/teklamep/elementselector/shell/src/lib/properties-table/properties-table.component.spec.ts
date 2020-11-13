@@ -174,7 +174,7 @@ describe('PropertiesTableComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         TreeView: TreeViewState;
@@ -183,7 +183,14 @@ describe('PropertiesTableComponent', () => {
         TrimbleId: TrimbleIdState;
         EditComponent: EditComponentState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      TreeView: TreeViewState;
+      SelectableProperties: SelectablePropertiesState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      EditComponent: EditComponentState;
+    }>;
 
     jasmine.clock().uninstall();
     jasmine.clock().install();
@@ -192,8 +199,8 @@ describe('PropertiesTableComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
     component.properties = PropertiesTableComponentMocks.propertiesMock;
-    translate = TestBed.get(TranslocoService);
-    errorService = TestBed.get(ErrorHandlerService);
+    translate = TestBed.inject(TranslocoService);
+    errorService = TestBed.inject(ErrorHandlerService);
   });
 
   afterEach(() => {

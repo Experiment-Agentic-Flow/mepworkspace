@@ -14,6 +14,11 @@ export enum EstimateMeasurementUnits {
     NoMeasurementUnitRequired = "No Measurement Unit Required"
 };
 
+export enum EstimateContentLanguage {
+    French = "French (Switzerland)",
+    German = "German (Switzerland)"
+};
+
 export class CreateEstimatePopUpPage {
     estimateNameInput = browser.element(by.css('[name="name"]'));
     estimateIdInput = browser.element(by.css('input[name="estimateid"]'));
@@ -35,6 +40,8 @@ export class CreateEstimatePopUpPage {
     estimatorNameMandatoryMark = browser.element.all(by.css('.dx-field-item-required-mark')).get(2);
     estimateNameValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(0);
     estimateIDValidationMessage = browser.element.all(by.css('.dx-validationsummary-item-content')).get(1);
+    contentLanguageComboBox = browser.element(by.css("div[class^='dx-show-invalid-badge dx-selectbox dx-textbox dx-texteditor']"));
+    getAllContentLanguageOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
     getAllLaborUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css("div[class^='dx-item dx-list-item']")) };
     getAllMeasurementUnitsOptions(): ElementArrayFinder { return browser.element.all(by.css('div[role="radio"]')) }
     
@@ -62,6 +69,20 @@ export class CreateEstimatePopUpPage {
             const measurementUnitOption = await measurementUnitOptions.getText();
             return measurementUnitOption === measurementUnit;
         }).first().click();
+    }
+
+    async selectContentLanguage(contentLanguage: EstimateContentLanguage): Promise<void> {
+        await this.clickContentLanguageComboBox();
+        await this.getAllContentLanguageOptions().filter(async (contentLanguageOptions) => {
+            const contentLanguageOption = await contentLanguageOptions.getText();
+            return contentLanguageOption === contentLanguage;
+        }).first().click();
+        await browserWaitUntilInvisibilityOf(this.getAllContentLanguageOptions().last(), 120000);
+    }
+
+    async clickContentLanguageComboBox(): Promise<void> {
+        await this.contentLanguageComboBox.click();
+        await browserWaitUntilVisibilityOf(this.getAllContentLanguageOptions().last(), 120000);
     }
 
     async clickLaborUnitsComboBox(): Promise<void> {

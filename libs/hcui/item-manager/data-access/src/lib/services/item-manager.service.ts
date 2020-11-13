@@ -1,10 +1,11 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { ItemManagerConfig } from '../config/item-manager.config';
-import { mapTo, map, catchError, tap } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
-import { ItemManagerObject, Discriminator, Origin } from '../models/item-manager.model';
+import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 
 @Injectable( )
 export class ItemManagerService {
@@ -25,41 +26,66 @@ export class ItemManagerService {
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
   loadFolder(parentId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerURI}/navigation/${discriminator}/${origin}/${parentId}`;
+    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${parentId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
   saveFolder(saveFolder: ItemManagerObject): Observable<ItemManagerObject> {
-    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, saveFolder);
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerFolderURI, saveFolder);
   }
 
   editFolder(editFolder: ItemManagerObject): Observable<ItemManagerObject> {
-    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, editFolder);
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerFolderURI, editFolder);
   }
 
   deleteFolder(folderId: string): Observable<string> {
-    return this.httpClient.delete<string>(`${this.config.itemManagerURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
+    return this.httpClient.delete<string>(`${this.config.itemManagerFolderURI}/${folderId}`, { headers: { "No-Toast-On-Error" : "true" }});
   }
 
   loadTakeoffLists(): Observable<TakeoffList[]> {
-    const url = `${this.config.itemManagerURI}/takeofflists`;
+    const url = `${this.config.itemManagerFolderURI}/takeofflists`;
     return this.httpClient.get<any>(url).pipe(
       catchError(()=> of(this.mockTakeoffListData)),
     );
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerURI}/navigation/${discriminator}/${origin}/${listId}`;
+    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${listId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
   saveTakeoffList(takeoffListName: string, region?: string): Observable<ItemManagerObject> {
     let takeOffListObject: ItemManagerObject = new ItemManagerObject(region);
     takeOffListObject = {...takeOffListObject, name: takeoffListName, origin: Origin.TakeoffList, isItemList: true };
-    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerURI, takeOffListObject);
+    return this.httpClient.post<ItemManagerObject>(this.config.itemManagerFolderURI, takeOffListObject);
   }
 
   editTakeoffList(takeoffList: TakeoffList): Observable<TakeoffList> {
-    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerURI}/takeofflist`, takeoffList)
+    return this.httpClient.put<TakeoffList>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
+  }
+
+  createCustomItem(customItem: CreateCustomItemFormModel): Observable<PartViewModel> {
+    return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
+  }
+
+  loadMaterialsList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/materials`);
+  }
+
+  loadItemTypesList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/itemtypes`);
+  }
+
+  loadManufacturersList(): Observable<string[]> {
+    return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/manufacturers`);
+  }
+
+  getPartList(itemListId: string): Observable<PartViewModel[]> {
+    const url = `${this.config.itemManagerPartURI}/${itemListId}`;
+    return this.httpClient.get<PartViewModel[]>(url);
+  }
+  
+  deleteCustomItem(partId: string): Observable<any> {
+    return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }
 }

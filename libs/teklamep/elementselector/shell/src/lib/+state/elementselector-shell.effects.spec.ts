@@ -136,7 +136,7 @@ describe('ElementSelectorEffects', () => {
         }
       ]
     });
-    esEffects = TestBed.get(ElementSelectorEffects);
+    esEffects = TestBed.inject(ElementSelectorEffects);
   });
 
   afterEach(() => {
@@ -176,7 +176,7 @@ describe('ElementSelectorEffects', () => {
       actions$ = hot('-a', {
         a: action
       });
-      const service = TestBed.get(DataAccessMsdsService);
+      const service = TestBed.inject(DataAccessMsdsService);
 
       spyOn(service, 'getManufacturersAndProductLines').and.returnValue(
         cold('b|', { b: getManufacturersAndProductLinesResult })
@@ -193,7 +193,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.changeFitting({ newFitting: 'test' })
     });
 
-    const service = TestBed.get(DataAccessMsdsService);
+    const service = TestBed.inject(DataAccessMsdsService);
 
     spyOn(service, 'getManufacturersAndProductLines').and.returnValue(cold('#', {}, error));
 
@@ -301,7 +301,7 @@ describe('ElementSelectorEffects', () => {
         a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
       });
 
-      const service = TestBed.get(UtilsService);
+      const service = TestBed.inject(UtilsService);
       spyOn(service, 'getSelectableProperties').and.returnValue(cold('b|', { b: getSelectablePropertiesResult }));
 
       expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(hot('-a', { a: expectedEffectResult }));
@@ -312,7 +312,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.changeProductLine({ newSelectedProductLine: 'Generic' })
     });
 
-    const service = TestBed.get(UtilsService);
+    const service = TestBed.inject(UtilsService);
     spyOn(service, 'getSelectableProperties').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadSelectablePropertiesContent$).toBeObservable(
@@ -327,7 +327,7 @@ describe('ElementSelectorEffects', () => {
         a: actions.initializeFilters({ editComponent })
       });
 
-      const service = TestBed.get(FiltersService);
+      const service = TestBed.inject(FiltersService);
       spyOn(service, 'loadCategories').and.returnValue(
         of({
           categoriesList: ['Bend', 'Double Tee'],
@@ -350,7 +350,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.initializeFilters({ editComponent: null })
     });
 
-    const service = TestBed.get(FiltersService);
+    const service = TestBed.inject(FiltersService);
     spyOn(service, 'loadCategories').and.returnValue(cold('#', {}, error));
 
     expect(esEffects.loadFittings$).toBeObservable(hot('-(a|)', { a: actions.displayError({ newError: error }) }));
@@ -392,7 +392,7 @@ describe('ElementSelectorEffects', () => {
       a: actions.loadToBeEditedComponent({ id: 'test' })
     });
 
-    const service = TestBed.get(DataAccessMsdsService);
+    const service = TestBed.inject(DataAccessMsdsService);
 
     spyOn(service, 'getProductById').and.returnValue(cold('#', {}, error));
 
@@ -418,8 +418,8 @@ describe('ElementSelectorEffects', () => {
         })
       });
 
-      const service = TestBed.get(DataAccessMsdsService);
-      const utilService = TestBed.get(UtilsService);
+      const service = TestBed.inject(DataAccessMsdsService);
+      const utilService = TestBed.inject(UtilsService);
       spyOn(service, 'getProductById').and.returnValue(of(product));
       spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
 
@@ -439,8 +439,8 @@ describe('ElementSelectorEffects', () => {
       })
     });
 
-    const service = TestBed.get(DataAccessMsdsService);
-    const utilService = TestBed.get(UtilsService);
+    const service = TestBed.inject(DataAccessMsdsService);
+    const utilService = TestBed.inject(UtilsService);
     spyOn(service, 'getProductById').and.returnValue(of(product));
     spyOn(utilService, 'getValidEditComponent').and.returnValue(of(product));
 

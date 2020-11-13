@@ -32,8 +32,8 @@ describe('LogsFacade', () =>{
 
   describe('loadUserLogs', () => {
     it('should load user logs', ()=>{
-      const store = TestBed.get(Store);
-      const loggerService = TestBed.get(LoggerService);
+      const store = TestBed.inject(Store);
+      const loggerService = TestBed.inject(LoggerService);
       const logsFacade = new LogsFacade(store, loggerService);
 
       const dispatchSpy = spyOn(store, 'dispatch');

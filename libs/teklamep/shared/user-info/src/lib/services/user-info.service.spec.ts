@@ -20,7 +20,7 @@ describe('UserInfoService', () => {
       imports: [HttpClientModule],
       providers: [TeklamepSharedUserInfoModule, { provide: 'trimbleIdentityUrl', useValue: 'fakeUrl' }]
     });
-    service = TestBed.get(UserInfoService);
+    service = TestBed.inject(UserInfoService);
   });
 
   afterEach(() => TestBed.resetTestingModule());
