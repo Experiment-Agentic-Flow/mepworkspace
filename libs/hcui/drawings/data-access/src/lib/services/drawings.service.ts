@@ -5,7 +5,7 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
-import { HubConnection, HubConnectionBuilder} from '@aspnet/signalr';
+import { HubConnection, HubConnectionBuilder } from '@aspnet/signalr';
 
 @Injectable({
   providedIn: 'root'
@@ -20,7 +20,7 @@ export class DrawingsService {
     private httpClient: HttpClient) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    return this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
+    return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string, userId: string) {
@@ -81,7 +81,9 @@ export class DrawingsService {
   }
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
-    return this.httpClient.post<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, {
+    return this.httpClient.post<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, null, {
+      
+      // todo: delete this
       headers: { 'Uuid': 'dummy' }
     });
   }
@@ -91,6 +93,7 @@ export class DrawingsService {
 
     const headers = new HttpHeaders({
       'Skip-Intercept': 'true',
+      'x-ms-blob-type': 'BlockBlob'
       // 'Access-Control-Allow-Credentials': 'true',
       // 'Access-Control-Allow-Origin': '*',
       // 'Access-Control-Allow-Methods': '*',
