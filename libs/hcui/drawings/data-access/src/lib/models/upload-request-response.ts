@@ -1,4 +1,4 @@
 export interface UploadRequestResponse {
-    Metadata : string,
-    SharedUploadUrl : string
+    metadata : string,
+    sharedUploadUrl : string
   }

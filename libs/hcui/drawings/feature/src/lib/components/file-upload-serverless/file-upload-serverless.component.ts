@@ -29,7 +29,8 @@ export class FileUploadServerlessComponent {
   fileToUpload= null;
 
   awsUrl='https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrl='https://mepapimanagement.azure-api.net/ConversionServerless/';
+  //azureUrl='https://mepapimanagement.azure-api.net/ConversionServerless/';
+  azureUrl='http://localhost:7071/api/';
 
   requestNewUpload() {
     
@@ -44,7 +45,7 @@ export class FileUploadServerlessComponent {
 
   queryUploadedDrawing(conversionId: string){
     var queryUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'conversionrecords',
+      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
