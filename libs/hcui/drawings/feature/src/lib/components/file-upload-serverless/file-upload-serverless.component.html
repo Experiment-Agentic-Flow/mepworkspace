@@ -61,12 +61,12 @@
 </div>
 
 <br>
-<div *ngFor="let result of conversionResults;">
-  <h3>File: {{result.FileName}}</h3>
 
-  Job Started: {{result.Modified | date:'medium' }}<br/>
-  Total Pages Converted: {{result.TotalPages}}<br/>
-  Elapsed Time: {{result.TotalConversionSeconds}} seconds
+  <h3>File: {{conversionResults.fileName}}</h3>
+
+  Job Started: {{conversionResults.started | date:'medium' }}<br/>
+  Total Pages Converted / Expected: {{conversionResults.pageCount}} / {{conversionResults.expectedPageCount}}<br/>
+  Elapsed Time: {{conversionResults.totalConversionSeconds}} seconds
   <br/>
 
   <table class="table table-hover">
@@ -79,16 +79,16 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let page of result.Pages; let i = index; ">
-        <td>{{page.PageNumber}}</td>
-        <td>{{page.StorageName}}</td>
-        <td>{{page.Converted}}</td>
-        <td>{{page.Modified | date:'medium'}}</td>
+      <tr *ngFor="let page of conversionResults.pages; let i = index; ">
+        <td>{{page.pageNumber}}</td>
+        <td>{{page.storageName}}</td>
+        <td>{{page.converted}}</td>
+        <td>{{page.modified | date:'medium'}}</td>
       </tr>
     </tbody>
   </table>
 
-</div>
+
 
 
 

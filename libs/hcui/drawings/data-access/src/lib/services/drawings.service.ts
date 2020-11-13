@@ -81,10 +81,12 @@ export class DrawingsService {
   }
 
   uploadDrawing(response: UploadRequestResponse, file: File){
-    var secureUrl = response.SharedUploadUrl;
-    
+    //var secureUrl = response.SharedUploadUrl ? response.SharedUploadUrl : response.sharedUploadUrl;
+    var secureUrl = response.sharedUploadUrl
     const headers = new HttpHeaders({
-      'Skip-Intercept': 'true'
+      'Skip-Intercept': 'true',
+      'x-ms-blob-type': 'BlockBlob',
+      'x-ms-meta-drawingdata': response.metadata
     });
 
     const req = new HttpRequest('PUT', secureUrl, file,
