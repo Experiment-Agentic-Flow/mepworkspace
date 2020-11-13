@@ -13,6 +13,10 @@
   display: flex;
 }
 
+:host ::ng-deep .dx-freespace-row {
+  display: none;
+}
+
 :host ::ng-deep .dx-datagrid-nowrap .dx-header-row>td>.dx-datagrid-text-content {
   white-space: pre-wrap !important;
 }
@@ -131,4 +135,13 @@
     height: 32px;
     line-height: 32px;
   }
+}
+
+// no items section
+mep-no-items {
+  position: fixed;
+  left: 20%;
+  top: 50%;
+  right: 20%;
+  bottom: 50%;
 }
