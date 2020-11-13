@@ -50,10 +50,10 @@ describe('BreadcrumbPanelComponent', () => {
   });
 
   it('should load the breadcrumb panel component for the currently selected provider', () => {
-    const contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderService = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
 
-    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(breadcrumbComponentMock));
 
     // Act
@@ -70,13 +70,13 @@ describe('BreadcrumbPanelComponent', () => {
 
   describe('Breadcrumb Panel Component Inputs', () => {
     it('should set the breadcrumb list to be a list of selected filter category headings', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = of(<any>[{ filterHeading: 'filter-heading' }]);
 
       // Act
@@ -90,13 +90,13 @@ describe('BreadcrumbPanelComponent', () => {
 
   describe('Breadcrumb Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[]);
 
       const fixture = TestBed.createComponent(BreadcrumbPanelComponent);
@@ -110,13 +110,13 @@ describe('BreadcrumbPanelComponent', () => {
     });
 
     it('should update the selected filters when breadcrumb item is clicked', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = of(<any>[
         { id: '1', filterHeading: 'one' },
         { id: '2', filterHeading: 'two' },

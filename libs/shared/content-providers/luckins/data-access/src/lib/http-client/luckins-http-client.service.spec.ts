@@ -28,15 +28,15 @@ describe('LuckinsHttpClientService', () => {
     ipAddressFacadeStub.userIpAddress$ = of('1.1.1.1');
     const stateServiceStub = TestBed.inject(StateService) as StateService;
     stateServiceStub.customerIdentifier$ = of(`CustomerIdentifier uk-luckins-identifier`);
-   
-    const requestHandler = TestBed.get(HttpHandler);
+
+    const requestHandler = TestBed.inject(HttpHandler);
     requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
     const subject = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
-    
+
     // Act
     subject.request('post', 'http://luckins-request', { headers: { custom: 'custom-header-value' } }).subscribe();
     const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
-    
+
     // Assert
     expect(actualRequest.headers.get('custom')).toEqual('custom-header-value');
   });
@@ -47,13 +47,13 @@ describe('LuckinsHttpClientService', () => {
     const stateServiceStub = TestBed.inject(StateService) as StateService;
     stateServiceStub.customerIdentifier$ = of(`CustomerIdentifier uk-luckins-identifier`);
 
-    const requestHandler = TestBed.get(HttpHandler);
+    const requestHandler = TestBed.inject(HttpHandler);
     requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
     const subject = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
 
     // Assert
     expect(actualRequest.headers.get('Luckins')).toEqual(
@@ -68,13 +68,14 @@ describe('LuckinsHttpClientService', () => {
     const stateServiceStub = TestBed.inject(StateService) as StateService;
     stateServiceStub.customerIdentifier$ = of(`CustomerIdentifier uk-luckins-identifier`);
 
-    const requestHandler = TestBed.get(HttpHandler);
+    const requestHandler = TestBed.inject(HttpHandler);
     requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
     const subject = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
+
 
     // Assert
     expect(actualRequest.headers.get('Content-Type')).toEqual('application/json');
@@ -85,13 +86,13 @@ describe('LuckinsHttpClientService', () => {
     ipAddressFacadeStub.userIpAddress$ = of('');
     const stateServiceStub = TestBed.inject(StateService) as StateService;
     stateServiceStub.customerIdentifier$ = of(`CustomerIdentifier uk-luckins-identifier`);
-    const requestHandler = TestBed.get(HttpHandler);
+    const requestHandler = TestBed.inject(HttpHandler);
     requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
     const subject = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
 
     // Assert
     expect(actualRequest.url).toEqual('http://luckins-request');
@@ -103,13 +104,13 @@ describe('LuckinsHttpClientService', () => {
     const stateServiceStub = TestBed.inject(StateService) as StateService;
     stateServiceStub.customerIdentifier$ = of(`CustomerIdentifier uk-luckins-identifier`);
 
-    const requestHandler = TestBed.get(HttpHandler);
+    const requestHandler = TestBed.inject(HttpHandler);
     requestHandler.handle = jasmine.createSpy('handle').and.returnValue(EMPTY);
     const subject = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService;
 
     // Act
     subject.request('post', 'http://luckins-request', {}).subscribe();
-    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0];
 
     // Assert
     expect(actualRequest.method).toEqual('POST');
