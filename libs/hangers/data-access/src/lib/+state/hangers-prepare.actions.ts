@@ -26,7 +26,7 @@ export const LoadModelProperties = createAction('[HangersPrepare] LoadModelPrope
 
 export const LoadModelPropertiesSuccess = createAction(
   '[HangersPrepare] LoadModelPropertiesSuccess',
-  props<{ calculationProperties: any }>()
+  props<{ distributionProperties: any }>()
 );
 
 export const LoadModelPropertiesFailure = createAction('[HangersPrepare] LoadModelPropertiesFailure');

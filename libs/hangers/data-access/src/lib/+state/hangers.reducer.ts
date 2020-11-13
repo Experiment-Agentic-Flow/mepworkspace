@@ -1,12 +1,14 @@
 import { createReducer, on, Action } from '@ngrx/store';
 import { Issue } from '../models/issue';
+import * as HangersInitializeActions from './hangers-initialize.actions';
+
 
 export const HANGERS_FEATURE_KEY = 'hangers';
 
 export interface HangersState {
   accessToken: string;
   sessionId: string;
-  calculationKey: string;
+  distributionKey: string;
   prepareStatus: string;
   progressStatus: string;
   issues: Issue[];
@@ -22,7 +24,7 @@ export interface HangersPartialState {
 export const initialHangersState: HangersState = {
   accessToken: '',
   sessionId: '',
-  calculationKey: '',
+  distributionKey: '',
   progressStatus: '',
   prepareStatus: '',
   issues: [],
@@ -42,10 +44,19 @@ export class HangersOptions {
 }
 
 const reducerHangers = createReducer(
-  initialHangersState
-  // on(HangersStartActions.actionOne, state => ({ ...state, loaded: false, error: null })),
-  // on(HangersStartActions.actionOneSuccess, state => ({ ...state, loaded: true })),
-  // on(HangersStartActions.actionOneFailure, (state, { error }) => ({ ...state, error }))
+  initialHangersState,
+  on(
+    HangersInitializeActions.InitDistributionSuccess,
+    (state, { accessToken, sessionId, distributionKey, platformURL }) => {
+      return {
+        ...state,
+        accessToken,
+        sessionId,
+        distributionKey: distributionKey,
+        platformURL
+      };
+    }
+  ),
 );
 
 export function hangersReducer(state: HangersState | undefined, action: Action): HangersState {

@@ -15,9 +15,9 @@ export const getSessionId = createSelector(
   (state: HangersState) => state.sessionId
 );
 
-export const getCalculationKey = createSelector(
+export const getDistributionKey = createSelector(
   getHangersState,
-  (state: HangersState) => state.calculationKey
+  (state: HangersState) => state.distributionKey
 );
 
 export const getPrepareStatus = createSelector(
