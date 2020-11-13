@@ -18,7 +18,7 @@
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item" let-clear="clear">
-      <div class="contact-tag">
+      <div [ngClass]="(item.id === item.email)?'contact-tag contact-tag-grey':'contact-tag contact-tag-blue'">
         <div class="contact-tag-wrapper">
           <div class="ng-value-label contact-tooltip" id="contactDisplayValue">
             {{ getContactFormattedName(item) }}
