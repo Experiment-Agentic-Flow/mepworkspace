@@ -9,7 +9,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { Location } from '@angular/common';
-import { By } from '@angular/platform-browser';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { of } from 'rxjs';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -26,6 +27,10 @@ describe('TakeoffToolbarComponent', () => {
   let location: Location;
 
   beforeEach(async(() => {
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+      companySettings$: of(<any>{ region: 'US' || 'CA', industry: 'Mechanical' })
+    };
+
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent, StubComponent],
       imports: [
@@ -35,6 +40,9 @@ describe('TakeoffToolbarComponent', () => {
         AngularSvgIconModule,
         RouterTestingModule.withRoutes(routes),
         HttpClientTestingModule
+      ],
+      providers: [
+        {provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
@@ -48,16 +56,6 @@ describe('TakeoffToolbarComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should navigate to "estimate-takeoff/quick" when clicking on the Quick Takeoff button in the toolbar', fakeAsync(() => {
-    location = TestBed.get(Location);
-    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#quickTakeoff');
-    quickTakeoffButton.click();
-
-    tick();
-
-    expect(location.path()).toBe('/estimate-takeoff/quick');
-  }));
 
   it('should navigate to "estimate-takeoff/search" when clicking on the Search button in the toolbar', fakeAsync(() => {
     location = TestBed.get(Location);
@@ -90,7 +88,7 @@ describe('TakeoffToolbarComponent', () => {
   }));
 
   it('Quick takeoff (favourites) button should be hidden', fakeAsync(() => {
-    const quickTakeoff = fixture.debugElement.query(By.css('#quickTakeoffBtn')).nativeElement;
-      expect(quickTakeoff.hidden).toBeTruthy();
+    const quickTakeoff = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
+      expect(quickTakeoff).toBeNull();
   }));
 });
