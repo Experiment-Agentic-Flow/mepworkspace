@@ -28,20 +28,20 @@ describe('Topaz US Electrical Provider Config', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(TopazUsElectricalProviderConfig);
+    const subject = TestBed.inject(TopazUsElectricalProviderConfig);
 
     expect(subject).toBeDefined();
   });
 
   it('should configure the content name', () => {
-    const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+    const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
     expect(subject.providerName).toEqual('Topaz Electrical (US)');
   });
 
   it('should configure the content search provider', () => {
-    const mockSearchProvider = TestBed.get(TopazSearchProvider);
-    const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+    const mockSearchProvider = TestBed.inject(TopazSearchProvider);
+    const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
     expect(subject.searchProvider).toBe(mockSearchProvider);
   });
@@ -49,7 +49,7 @@ describe('Topaz US Electrical Provider Config', () => {
   describe('Results Component Configuration for US', () => {
 
     it('should display the Catalogue Number column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -61,7 +61,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Description column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -72,7 +72,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Size column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -84,7 +84,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Item Type column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -96,7 +96,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Manufacturer Name column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -108,7 +108,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Price / Labor Unit column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -120,7 +120,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Price column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -133,7 +133,7 @@ describe('Topaz US Electrical Provider Config', () => {
     });
 
     it('should display the Labor Hours column', () => {
-      const subject = TestBed.get(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+      const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
