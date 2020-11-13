@@ -35,18 +35,18 @@ describe('SystemsetupestimateResolveService', () => {
       ]
     });
 
-    
+
   });
 
   it('should be created', () => {
-    const service: SystemsetupestimateResolveService = TestBed.get(SystemsetupestimateResolveService);
+    const service: SystemsetupestimateResolveService = TestBed.inject(SystemsetupestimateResolveService);
     expect(service).toBeTruthy();
   });
 
   it('should provide true on action PicklistsLoaded', () => {
     // Arrange
-    const service = TestBed.get(SystemsetupestimateResolveService);
-    const picklistFacadeStub = TestBed.get(PicklistsFacade);
+    const service = TestBed.inject(SystemsetupestimateResolveService);
+    const picklistFacadeStub = TestBed.inject(PicklistsFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
       () => { hasLoaded = true; },
@@ -54,7 +54,7 @@ describe('SystemsetupestimateResolveService', () => {
 
     // Act
     actions$.next(new PicklistsLoaded(<any>{}));
-    picklistFacadeStub.loaded$.next(true);
+    (picklistFacadeStub.loaded$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);
@@ -62,7 +62,7 @@ describe('SystemsetupestimateResolveService', () => {
 
   it('should provide error on action PicklistsLoadError', () => {
     // Arrange
-    const service = TestBed.get(SystemsetupestimateResolveService);
+    const service = TestBed.inject(SystemsetupestimateResolveService);
     let hasError = false;
     service.resolve().subscribe(
       () => { },
