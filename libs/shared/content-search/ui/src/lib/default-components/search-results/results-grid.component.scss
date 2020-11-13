@@ -23,19 +23,25 @@
 }
 
 :host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row {
-
   background-color: $col_white;
 
   &:hover {
     background-color: $col_yellow_pale_darkened;
   }
 
-  td, td div.dx-template-wrapper{
+  td,
+  td div.dx-template-wrapper {
     background-color: transparent;
   }
 }
 
-:host ::ng-deep #contentSearchResultsGrid .dx-datagrid .dx-datagrid-content tr.dx-data-row.dx-selection.dx-row:not(.dx-row-focused) > td {
+:host
+  ::ng-deep
+  #contentSearchResultsGrid
+  .dx-datagrid
+  .dx-datagrid-content
+  tr.dx-data-row.dx-selection.dx-row:not(.dx-row-focused)
+  > td {
   background-color: $col_blue_pale;
 }
 
@@ -46,4 +52,8 @@
 
 ::ng-deep .dx-header-filter-menu .dx-button {
   height: auto !important;
+}
+
+::ng-deep #resultsView .dx-datagrid-drag-action {
+    cursor: default;
 }
