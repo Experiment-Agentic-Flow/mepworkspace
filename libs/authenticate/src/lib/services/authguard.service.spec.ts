@@ -36,10 +36,10 @@ describe('AuthguardService', () => {
   }));
 
   xit('should return true', () => {
-    guard = TestBed.get(AuthguardService);
+    guard = TestBed.inject(AuthguardService);
 
 
-    // stub = TestBed.get(Store);
+    // stub = TestBed.inject(Store);
     // spyOn(stub, 'select').and.returnValue({ token: '', accessToken: '', authenticated: true, selectedCustomer: '' });
 
     expect(guard.canActivate(null, null)).toBe( of(true)) ;    
