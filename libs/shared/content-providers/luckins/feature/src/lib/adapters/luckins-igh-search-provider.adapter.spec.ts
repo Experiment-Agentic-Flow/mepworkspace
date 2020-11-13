@@ -17,12 +17,12 @@ describe('LuckinsSearchProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(LuckinsIghSearchProvider);
+    const subject = TestBed.inject(LuckinsIghSearchProvider);
     expect(subject).toBeDefined();
   });
 
   it('should disable drilldown filter support', () => {
-    const subject = TestBed.get(LuckinsIghSearchProvider) as LuckinsIghSearchProvider;
+    const subject = TestBed.inject(LuckinsIghSearchProvider) as LuckinsIghSearchProvider;
     expect(subject.filterCategoriesSupported).toBeFalsy();
   });
 });
