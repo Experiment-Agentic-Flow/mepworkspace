@@ -21,7 +21,7 @@ import {
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
-import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/hcui/summary/data-access';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import {
