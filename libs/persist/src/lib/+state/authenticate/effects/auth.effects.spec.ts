@@ -94,11 +94,11 @@ describe('Auth Effects', () => {
     describe('authLogout$ (AuthActionTypes.LOG_OUT action)', () => {
         it('should log out', () => {
             actions$ = of(new Logout('payload'));
-            const credServiceStub = TestBed.get(MepCredentialService);
+            const credServiceStub = TestBed.inject(MepCredentialService);
             const logoutSpy = spyOn(credServiceStub, 'logout').and.callFake(() => of(true));
             const emissions = [];
 
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             authEffects.authLogout$.subscribe((x) => {
                 emissions.push(x);
             });
@@ -110,11 +110,11 @@ describe('Auth Effects', () => {
     describe('getSession$ (AuthActionTypes.GetSession action)', () => {
         it('should get a sessions', () => {
             actions$ = of(new GetSession());
-            const credServiceStub = TestBed.get(MepCredentialService);
-            const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.callFake((x) => of(true));
+            const credServiceStub = TestBed.inject(MepCredentialService);
+            const isSessionValidSpy = spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(<any>true));
             const emissions = [];
 
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             authEffects.getSession$.subscribe((x => { emissions.push }));
 
             expect(isSessionValidSpy).toHaveBeenCalled();
@@ -140,7 +140,7 @@ describe('Auth Effects', () => {
             accountFields.name = 'accname';
             accountFields.Program = 'sku';
 
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             spyOn(authEffects, '_getBrowserCultureLang').and.returnValue('en-GB');
             authEffects.gainSight$.subscribe();
 
@@ -150,7 +150,7 @@ describe('Auth Effects', () => {
 
     xdescribe('featureFlagsSet$ (FeatureFlagSuccess action)', () => {
         it('should call IsTokenValid$ if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaToken: "PASSED",
@@ -164,14 +164,14 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
             const featureFlags = new FeatureToggleData();
             featureFlags.TruEst_MCAA_Labor = true;
             actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
             authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
@@ -181,7 +181,7 @@ describe('Auth Effects', () => {
         });
 
         it('should not call IsTokenValid$ if a valid MCAA cookie exists and the MCAALabor feature flag is false', () => {
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaToken: "PASSED",
@@ -195,14 +195,14 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(false);
             const featureFlags = new FeatureToggleData();
             featureFlags.TruEst_MCAA_Labor = false;
 
             actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$')
             authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
@@ -212,7 +212,7 @@ describe('Auth Effects', () => {
         });
 
         it('should not call IsTokenValid$ if an invalid MCAA cookie exists and the MCAALabor feature flag is true', () => {
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
 
             const mcaaDetailsAsString = JSON.stringify({
                 mcaaLinkDate: new Date('01/01/2019'),
@@ -225,13 +225,13 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
             const featureFlags = new FeatureToggleData();
             featureFlags.TruEst_MCAA_Labor = true;
             actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
             authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
@@ -242,7 +242,7 @@ describe('Auth Effects', () => {
 
         xit('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
             // turned off as test is causing intermittent build failures on bamboo
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
 
             const mcaaDetailsAsString = JSON.stringify({
@@ -257,14 +257,14 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
             const featureFlags = new FeatureToggleData();
             featureFlags.TruEst_MCAA_Labor = true;
             actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
             });
@@ -277,7 +277,7 @@ describe('Auth Effects', () => {
         });
 
         it('should return an ExpireMcaaToken action if a valid MCAA cookie exists and the MCAALabor feature flag is true, but the authservice.isTokenValid returns false', () => {
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
 
             const mcaaDetailsAsString = JSON.stringify({
@@ -292,14 +292,14 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
 
             const featureFlags = new FeatureToggleData();
             featureFlags.TruEst_MCAA_Labor = true;
             actions$ = of(new FeatureFlagSuccess(featureFlags));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             authEffects.featureFlagsSet$.subscribe(x => {
                 emissions.push(x);
             });
@@ -314,7 +314,7 @@ describe('Auth Effects', () => {
 
     xdescribe('authenticateMcaaToken$ (AuthenticateMcaaToken action)', () => {
         it('should call setMcaaAuthCookie if mcaa token is valid', () => {
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
 
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
@@ -333,7 +333,7 @@ describe('Auth Effects', () => {
         });
 
         it('should NOT call setMcaaAuthCookie if mcaa token is invalid', () => {
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             const setMcaaAuthCookieSpy = spyOn(authEffects, 'setMcaaAuthCookie');
 
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
@@ -353,7 +353,7 @@ describe('Auth Effects', () => {
 
         it('should return an ExpireMcaaToken action if no MCAA cookie exists and the MCAALabor feature flag is true, ' +
             'but the authservice.isTokenValid returns false and there is an existing token in the state', () => {
-                const cookieService = TestBed.get(CookieService);
+                const cookieService = TestBed.inject(CookieService);
                 mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
 
                 const existingMcaaAuthDetails = {
@@ -370,13 +370,13 @@ describe('Auth Effects', () => {
 
                 cookieService.set = () => { }
 
-                const licenseFacade = TestBed.get(LicenseFacade);
+                const licenseFacade = TestBed.inject(LicenseFacade);
                 licenseFacade.featureMCAALabor$ = of(true);
                 const isAtLogonCheck = false;
 
                 actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, existingMcaaAuthDetails));
                 const emissions = [];
-                const authEffects = TestBed.get(AuthEffects);
+                const authEffects = TestBed.inject(AuthEffects);
                 authEffects.authenticateMcaaToken$.subscribe(x => {
                     emissions.push(x);
                 });
@@ -389,7 +389,7 @@ describe('Auth Effects', () => {
 
         it('should return a FailedMcaaAuthentication action if no mcaa token exists in state and ' +
             'the MCAALabor feature flag is true, but the authservice.isTokenValid returns false and not isAtLogonCheck', () => {
-                const cookieService = TestBed.get(CookieService);
+                const cookieService = TestBed.inject(CookieService);
                 mockMcaaAuthService.isTokenValid.and.returnValue(of(false));
 
                 const mcaaAuthDetails = {
@@ -400,13 +400,13 @@ describe('Auth Effects', () => {
 
                 cookieService.set = () => { }
 
-                const licenseFacade = TestBed.get(LicenseFacade);
+                const licenseFacade = TestBed.inject(LicenseFacade);
                 licenseFacade.featureMCAALabor$ = of(true);
                 const isAtLogonCheck = false;
 
                 actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, undefined));
                 const emissions = [];
-                const authEffects = TestBed.get(AuthEffects);
+                const authEffects = TestBed.inject(AuthEffects);
                 authEffects.authenticateMcaaToken$.subscribe(x => {
                     emissions.push(x);
                 });
@@ -414,7 +414,7 @@ describe('Auth Effects', () => {
             });
 
         it('should return a SaveMcaaDetails action if a valid MCAA cookie exists and the MCAALabor feature flag is true', () => {
-            const cookieService = TestBed.get(CookieService);
+            const cookieService = TestBed.inject(CookieService);
             mockMcaaAuthService.isTokenValid.and.returnValue(of(true));
 
             const mcaaAuthDetails = {
@@ -425,13 +425,13 @@ describe('Auth Effects', () => {
 
             cookieService.set = () => { }
 
-            const licenseFacade = TestBed.get(LicenseFacade);
+            const licenseFacade = TestBed.inject(LicenseFacade);
             licenseFacade.featureMCAALabor$ = of(true);
             const isAtLogonCheck = false;
 
             actions$ = of(new AuthenticateMcaaToken(mcaaAuthDetails, isAtLogonCheck, <any>{ test: 'test' }));
             const emissions = [];
-            const authEffects = TestBed.get(AuthEffects);
+            const authEffects = TestBed.inject(AuthEffects);
             authEffects.authenticateMcaaToken$.subscribe(x => {
                 emissions.push(x);
             });
