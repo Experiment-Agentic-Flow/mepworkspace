@@ -11,13 +11,11 @@ import { AzureSignalRService } from './azure-signalr.service';
   providedIn: 'root'
 })
 export class DrawingsService {
-  connectionIsEstablished: boolean;
-  connectionEstablished: any;
-  messageReceived: any;
 
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
-    private httpClient: HttpClient, private azureSignalRService: AzureSignalRService) { }
+    private httpClient: HttpClient, 
+    private azureSignalRService: AzureSignalRService) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
