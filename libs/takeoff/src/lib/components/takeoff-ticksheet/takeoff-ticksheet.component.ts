@@ -121,6 +121,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   laborUnit: LaborUnits;
   region: Region;
   industry: DiscriminatorIndustry;
+  estimateIndustry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
   isPriceLaborUnitColumn = false;
@@ -201,7 +202,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private contentSearchService: ContentSearchService,
     private createCustomItemService: CreateCustomItemService,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -212,6 +213,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.spySearchPopupVisible();
     this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
+
+    this.selectedEstimates$.subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
 
     this.ticksheetStateService.hideSystems$.pipe(take(1)).subscribe(result => {
       this.hideSystems = result;
@@ -301,7 +304,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
 
     this.picklistFacade.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.selectedPicklistId = result;
+      this.selectedPicklistId = result;
     });
 
     this.picklistFacade.loadedPicklistParts$
@@ -326,8 +329,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.estimateId = result;
     });
 
-     // load the takeoff list per estimate only for EU (UK/CH) users
-     if (this.isEUContent && this.estimateId) {
+    // load the takeoff list per estimate only for EU (UK/CH) users
+    if (this.isEUContent && this.estimateId) {
       this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
     }
 
@@ -341,7 +344,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.region = companySettings.region;
       this.industry = companySettings.industry;
       // HON-5341 show a slightly different column if NA + Electrical
-      this.isPriceLaborUnitColumn = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Electrical;
+      this.isPriceLaborUnitColumn = (this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Electrical;
     });
 
     this.featureFlagData$
@@ -356,9 +359,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
 
     this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
-    .pipe(
-      map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
-    );
+      .pipe(
+        map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
+      );
 
 
   }
@@ -1051,7 +1054,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //devnote: without this, spinner was eternally spinning with no way to stop it
   //when escape key used in new size or job item popup
   onInitialized(e) {
-    e.component.registerKeyHandler('escape', function(arg) {
+    e.component.registerKeyHandler('escape', function (arg) {
       arg.stopPropagation();
     });
   }
@@ -1219,7 +1222,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       laborUnits: this.laborUnit
     };
 
-    if(this.hideSystems) {
+    if (this.hideSystems) {
       options.systemId = this.estimateId;
       options.systemName = 'DefaultSystem';
       options.systemColor = this.trimbleRedColor;
@@ -1398,7 +1401,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPricePerValue(fitting: TakeoffPartView) {
-    if((this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Mechanical) {
+    if ((this.region === Discriminator.US || this.region === Discriminator.CA) && this.estimateIndustry === DiscriminatorIndustry.Mechanical) {
       return fitting.type === 'count' ? 'E' : 'Ft'
     }
     return fitting.pricePerUnit;
