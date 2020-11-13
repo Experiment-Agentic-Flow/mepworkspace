@@ -14,7 +14,7 @@ describe('SharedContentProvidersTopazDataAccessModule', () => {
   });
 
   it('should provide the configuration file', () => {
-    const config = TestBed.get(TopazDataAccessConfig);
+    const config = TestBed.inject(TopazDataAccessConfig);
     expect(config).toBeDefined();
   });
 });
