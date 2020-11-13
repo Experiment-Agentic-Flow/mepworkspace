@@ -35,13 +35,9 @@
         placement="top" ngbTooltip="{{ t('clear') }}"
       ></button>
     </div>
-    <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
-      {{ t('searchTermRequired') }}
-    </label>
   </div>
   <div *ngIf="!(featureFlagData$ | async).TRUEST_ITEMMANAGER" class="search-container">
     <button id="btnSearch" class="t-input-icon ticons ticons-search " (click)="onSearch()" placement="top" ngbTooltip="{{ t('search') }}"
-
     ></button>
     <input
             name="searchText"
@@ -64,9 +60,9 @@
             (click)="onClear()"
             placement="top" ngbTooltip="{{ t('clear') }}"
     ></button>
-    <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
-      {{ t('searchTermRequired') }}
-    </label>
-
   </div>
+
+  <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
+    {{ t('searchTermRequired') }}
+  </label>
 </div>
