@@ -35,7 +35,7 @@ describe('LuckinsHttpClientService', () => {
 
     // Act
     subject.request('post', 'http://luckins-request', { headers: { custom: 'custom-header-value' } }).subscribe();
-    const actualRequest = requestHandler.handle.calls.first().args[0] as HttpRequest<any>;
+    const actualRequest = (requestHandler.handle as jasmine.Spy<InferableFunction>).calls.first().args[0] as HttpRequest<any>;
 
     // Assert
     expect(actualRequest.headers.get('custom')).toEqual('custom-header-value');
