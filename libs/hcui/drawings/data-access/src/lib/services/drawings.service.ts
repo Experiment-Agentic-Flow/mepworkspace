@@ -5,7 +5,7 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
-import { HubConnection, HubConnectionBuilder } from '@aspnet/signalr';
+import { AzureSignalRService } from './azure-signalr.service';
 
 @Injectable({
   providedIn: 'root'
@@ -17,7 +17,7 @@ export class DrawingsService {
 
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
-    private httpClient: HttpClient) { }
+    private httpClient: HttpClient, private azureSignalRService: AzureSignalRService) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
@@ -82,7 +82,7 @@ export class DrawingsService {
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
     return this.httpClient.post<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, null, {
-      
+
       // todo: delete this
       headers: { 'Uuid': 'dummy' }
     });
@@ -102,34 +102,15 @@ export class DrawingsService {
         headers: headers
       });
 
-    //this.activateSignalRConnection("http://localhost:7071/api", response.accessToken, file.name);
-
-    return this.httpClient.request(req);
-  }
-
-  activateSignalRConnection(url: string, accessToken: string, fileName: string) {
-    this._hubConnection = new HubConnectionBuilder()
-      .withUrl(url, {
-        accessTokenFactory: () => accessToken
-      })
-      .build();
-
-    this._hubConnection
-      .start().then(() => {
-        this.connectionIsEstablished = true;
-        console.log('Hub connection started');
-        this.connectionEstablished.emit(true);
-      }).catch(err => {
-        console.log('Error while establishing connection, retrying...' + err);
-      });
-
-    this._hubConnection.on(fileName, (x: string, receivedMessage: string) => {
-      console.log(x);
-      console.log(receivedMessage);
+    var res = this.httpClient.request(req);
+    
+    this.azureSignalRService.init();
+    this.azureSignalRService.messages.subscribe(msg => {
+      console.log(msg);
     });
-  }
 
-  private _hubConnection: HubConnection;
+    return res;
+  }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
     return this.httpClient.get(`${cloudUrl}/?conversion-id=${conversionId}`);
