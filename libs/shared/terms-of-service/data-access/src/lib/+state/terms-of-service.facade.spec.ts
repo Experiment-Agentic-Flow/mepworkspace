@@ -10,7 +10,6 @@ import { StateService } from '../application-services/state.service';
 describe('TermsOfServiceFacade', () => {
   const stateServiceStub = <any>{
     logout() {},
-    featureTerms$: EMPTY,
     sku$: EMPTY,
     validAuthentication$: EMPTY
   };
@@ -72,18 +71,6 @@ describe('TermsOfServiceFacade', () => {
     const emits = [];
     subject.isTermsLoaded$.subscribe(result => emits.push(result));
     expect(emits[0]).toEqual(true);
-  });
-
-  it('should return featureTerms$ from StateService', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureTerms$ = of(true);
-
-    const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
-
-    const emit = [];
-    subject.featureTerms$.subscribe(result => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 
   it('should return sku$ from StateService', () => {

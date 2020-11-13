@@ -11,12 +11,12 @@ describe('Aptrinsic Service', () => {
   );
 
   it('should be created', () => {
-    const service: AptrinsicService = TestBed.get(AptrinsicService);
+    const service: AptrinsicService = TestBed.inject(AptrinsicService);
     expect(service).toBeTruthy();
   });
 
   it('should call window track', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
     aptrinsicService.initializeGainsight();
@@ -27,7 +27,7 @@ describe('Aptrinsic Service', () => {
   });
 
   it('should NOT track when gainsight has not been initialised', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
 
     aptrinsicService.aptrinsicTrack(<any>{}, <any>{});
@@ -36,7 +36,7 @@ describe('Aptrinsic Service', () => {
   });
 
   it('should call window bot', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
     aptrinsicService.initializeGainsight();
@@ -47,7 +47,7 @@ describe('Aptrinsic Service', () => {
   });
 
   it('should NOT call window bot when gainsight has not been initialised', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
 
     aptrinsicService.aptrinsicBot(<any>{}, <any>{});
@@ -56,7 +56,7 @@ describe('Aptrinsic Service', () => {
   });
 
   it('should call window identify', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
     const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
     aptrinsicService.initializeGainsight();
@@ -69,7 +69,7 @@ describe('Aptrinsic Service', () => {
   });
 
   it('should NOT call window identify when gainsight has not been initialised', () => {
-    const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+    const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
     
     const userFields = new GainsightUser();
@@ -83,7 +83,7 @@ describe('Aptrinsic Service', () => {
   describe('initialize gainsight', () => {
     it('should provide an aptrinsic initialization function when not initialized', () => {
       window['aptrinsic'] = undefined;
-      const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
       aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
@@ -95,7 +95,7 @@ describe('Aptrinsic Service', () => {
 
     it('should set the an array of params when the aptrinsic initialization function is executed', () => {
       window['aptrinsic'] = undefined;
-      const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
       aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
@@ -106,9 +106,9 @@ describe('Aptrinsic Service', () => {
     });
 
     it('should set the product key on the aptrinsic', () => {
-      const config = TestBed.get(GainsightConfigService);
+      const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
-      const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
       aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // Act
@@ -119,9 +119,9 @@ describe('Aptrinsic Service', () => {
     });
 
     it('should inject the correctly configured gainsight script tag', () => {
-      const config = TestBed.get(GainsightConfigService);
+      const config = TestBed.inject(GainsightConfigService);
       config.productKey = 'product-key';
-      const aptrinsicService: AptrinsicService = TestBed.get(AptrinsicService);
+      const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
       aptrinsicService.apiUri = 'http://aptrinsic-uri';
 
       // tslint:disable-next-line: deprecation

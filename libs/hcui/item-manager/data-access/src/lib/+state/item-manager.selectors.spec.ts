@@ -230,6 +230,22 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual("Selected Item Id");
   });
 
+  it('should return selected part name', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "123"
+      }
+    };
+    const result = itemManagerQuery.getSelectedItemId(storeState);
+    expect(result).toEqual("123");
+  });
+
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
     let storeState = {
       itemManager: {
@@ -264,5 +280,47 @@ describe('ItemManager Selectors', () => {
     };
     const results = itemManagerQuery.getClearForm(storeState);    
     expect(results).toEqual(true);
+  });
+
+  describe('getMaterialsList', () => {
+    it('should return the material lists', () => {
+      let storeState = {
+        itemManager: {
+          materialsList :  ["copper", "steel", "plastic","iron"]
+        }
+      };
+
+      const result = itemManagerQuery.getMaterialsList(storeState);
+      expect(result.length).toBe(4);
+      expect(result).toEqual(["copper", "steel", "plastic","iron"]); 
+    });
+  });
+
+  describe('getItemTypesList', () => {
+    it('should return the item types lists', () => {
+      let storeState = {
+        itemManager: {
+          itemTypesList :  ["Pipe", "sheet", "conduit","switches"]
+        }
+      };
+
+      const result = itemManagerQuery.getItemTypesList(storeState);
+      expect(result.length).toBe(4);
+      expect(result).toEqual(["Pipe", "sheet", "conduit","switches"]); 
+    });
+  });
+
+  describe('getManufacturersList', () => {
+    it('should return the manufacturers lists', () => {
+      let storeState = {
+        itemManager: {
+          manufacturersList :  ["Wickes", "BandQ", "Bosch","Trimble"]
+        }
+      };
+
+      const result = itemManagerQuery.getManufacturersList(storeState);
+      expect(result.length).toBe(4);
+      expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]); 
+    });
   });
 });

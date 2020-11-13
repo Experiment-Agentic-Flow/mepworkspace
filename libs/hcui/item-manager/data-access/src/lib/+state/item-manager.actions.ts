@@ -1,4 +1,4 @@
-import {CreateCustomItemFormModel} from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -174,6 +174,63 @@ export const setClearForm = createAction(
   (payload: boolean) => ({payload})
 );
 
+export const loadMaterialsList = createAction (
+  '[Item Manager] Load Materials Lists'
+);
+
+export const loadMaterialsListSuccess = createAction (
+  '[Item Manager] Load Materials Lists Success',
+  (payload: any) => ({payload})
+);
+
+export const loadMaterialsListFailed = createAction(
+    '[Item Manager] Load Materials Failed',
+    (payload: any) => ({payload})
+);
+
+export const loadItemTypesList = createAction (
+  '[Item Manager] Load Item Types'
+);
+
+export const loadItemTypesListSuccess = createAction (
+  '[Item Manager] Load Item Types Success',
+  (payload: any) => ({payload})
+);
+
+export const loadItemTypesListFailed = createAction(
+    '[Item Manager] Load Item Types Failed',
+    (payload: any) => ({payload})
+);
+
+export const loadManufacturersList = createAction (
+  '[Item Manager] Load Manufacturers'
+);
+
+export const loadManufacturersListSuccess = createAction (
+  '[Item Manager] Load Manufacturers Success',
+  (payload: any) => ({payload})
+);
+
+export const loadManufacturersListFailed = createAction(
+  '[Item Manager] Load Manufacturers Failed',
+  (payload: any) => ({payload})
+);
+
+export const deleteCustomItem = createAction(
+    '[Item Manager] Delete Custom Item',
+    (payload: string) => ({payload})
+);
+
+export const deleteCustomItemSuccess = createAction(
+    '[Item Manager] Delete Custom Item - Success',
+    (payload: string) => ({payload})
+);
+
+export const deleteCustomItemError = createAction(
+    '[Item Manager] Delete Custom Item - Error',
+    (payload: any) => ({payload})
+);
+
 export const getItemListParts = createAction(
     '[Item Manager] Get Item List Parts',
     (payload: string) => ({payload})
@@ -222,9 +279,21 @@ const allItemManagerActions = union({
   createCustomItemSuccess,
   createCustomItemError,
   setClearForm,
+  loadMaterialsList,
+  loadMaterialsListSuccess,
+  loadMaterialsListFailed,
+  loadItemTypesList,
+  loadItemTypesListSuccess,
+  loadItemTypesListFailed,
+  loadManufacturersList,
+  loadManufacturersListSuccess,
+  loadManufacturersListFailed,
   getItemListParts,
   getItemListPartsSuccess,
-  getItemListPartsError
+  getItemListPartsError,
+  deleteCustomItem,
+  deleteCustomItemSuccess,
+  deleteCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
