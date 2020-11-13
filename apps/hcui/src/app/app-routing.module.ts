@@ -9,7 +9,7 @@ import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworks
 import { drawingRoutes, DrawingsResolverService } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
-import { summaryRoutes } from '@hcworkspace/summary';
+import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
 import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
 import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';

@@ -29,21 +29,19 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-//import { CloseoutModule } from '@hcworkspace/closeout';
 import { SocketsModule } from '@hcworkspace/sockets';
 import { socketsConfig } from './module-configs/socketsConfig';
-import { SummaryModule } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { summaryConfig } from './module-configs/summaryConfig';
+import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
-import { SummaryStateService } from './module-services/summary-state.service';
+import { StateService as SummaryStateServiceInterface} from '@hcworkspace/hcui/summary/feature';
+import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { PersistStateService } from './module-services/persist-state.service';
@@ -134,11 +132,12 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
-    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
@@ -200,7 +199,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
-    SummaryModule.forRoot(summaryConfig),
+    HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),

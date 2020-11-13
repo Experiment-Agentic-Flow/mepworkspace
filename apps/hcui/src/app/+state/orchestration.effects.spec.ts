@@ -39,7 +39,7 @@ import {
   EstimateDuplicated
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/summary';
+import { ApplyPricingUpdateSuccess, LoadContacts as HcuiSummaryFeatureLoadContactsAction } from '@hcworkspace/hcui/summary/feature';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
@@ -516,10 +516,10 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action',() =>{
+  it('should dispatch [Contacts] loadContacts action on [HcuiSummaryFeature] loadContacts action',() =>{
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new SummaryLoadContactsAction() });
+    actions$ = hot('a', { a: new HcuiSummaryFeatureLoadContactsAction() });
 
     expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
   });
