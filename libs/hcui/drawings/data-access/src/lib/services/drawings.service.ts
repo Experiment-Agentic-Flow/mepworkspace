@@ -93,11 +93,8 @@ export class DrawingsService {
 
     const headers = new HttpHeaders({
       'Skip-Intercept': 'true',
-      'x-ms-blob-type': 'BlockBlob'
-      // 'Access-Control-Allow-Credentials': 'true',
-      // 'Access-Control-Allow-Origin': '*',
-      // 'Access-Control-Allow-Methods': '*',
-      // 'Access-Control-Request-Headers': '*'
+      'x-ms-blob-type': 'BlockBlob',
+      'x-ms-meta-drawingdata': response.metadata
     });
 
     const req = new HttpRequest('PUT', secureUrl, file,
