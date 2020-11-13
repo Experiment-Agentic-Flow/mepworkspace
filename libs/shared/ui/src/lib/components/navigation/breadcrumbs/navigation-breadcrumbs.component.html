@@ -29,7 +29,7 @@
     <div *ngIf="i === (breadcrumbList.length - maxItemsShown)" class="breadcrumb-ellipsis">
       <div class="breadcrumb-ellipsis-content">
         ...
-        <div class="breadcrumb-ellipsis-dropdown">
+        <div class="breadcrumb-ellipsis-dropdown" id="breadcrumbDropdown">
           <!-- Slice and dice! Cool angular default pipe https://angular.io/api/common/SlicePipe -->
           <div class="breadcrumb-ellipsis-item" *ngFor="let hiddenItem of breadcrumbList | slice:1:(breadcrumbList.length - maxItemsShown + 1); let j = index">
             <a (click)="itemClicked(j + 1)">{{hiddenItem.name}}</a>

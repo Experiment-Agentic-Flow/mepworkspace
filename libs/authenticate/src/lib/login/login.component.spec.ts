@@ -82,12 +82,12 @@ describe('LoginComponent', () => {
   });
 
   it('should navigate to "" when user is not authenticated', () => {
-    const credServiceStub = TestBed.get(CredentialService);
+    const credServiceStub = TestBed.inject(CredentialService);
     const sessionToken: SessionToken = null;
     spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
     spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(<any>{ tpaasdata: 'data' }));
 
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
     fixture = TestBed.createComponent(LoginComponent);
@@ -111,7 +111,7 @@ describe('LoginComponent', () => {
       roles: null,
       jwt: ''
     };
-    const credServiceStub = TestBed.get(CredentialService);
+    const credServiceStub = TestBed.inject(CredentialService);
     spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
 
     // Act
@@ -128,7 +128,7 @@ describe('LoginComponent', () => {
     fixture = TestBed.createComponent(LoginComponent);
     component = fixture.componentInstance;
     const sessionToken: SessionToken = null;
-    const credServiceStub = TestBed.get(CredentialService);
+    const credServiceStub = TestBed.inject(CredentialService);
     spyOn(credServiceStub, 'isSessionValid').and.returnValue(of(sessionToken));
     spyOn(credServiceStub, 'loginAuthViaTpass').and.returnValue(of(sessionToken));
 
