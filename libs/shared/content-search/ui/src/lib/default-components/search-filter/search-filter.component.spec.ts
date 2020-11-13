@@ -213,6 +213,102 @@ describe('SearchFilterComponent', () => {
 
       expect(emits[0]).toEqual(['filter-id']);
     });
+
+    it('should auto-select single child when the filter selection changes', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      const mockFilter = {
+        id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
+          { id: 'child-1', filterHeading: 'child-heading-1' }
+        ]
+      }
+      component.filters = <any>[mockFilter];
+      const emits = [];
+      component.selectionChanged.subscribe(value => emits.push(value));
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(emits[0]).toEqual(['filter-id', 'child-1']);
+    });
+
+    it('should auto-select single children when the filter selection changes', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      const mockFilter = {
+        id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
+          {
+            id: 'child-1', filterHeading: 'child-heading-1', hasChildren: true, children: [
+              { id: 'child-2', filterHeading: 'child-heading-2' }
+            ]
+          }
+        ]
+      }
+      component.filters = <any>[mockFilter];
+      const emits = [];
+      component.selectionChanged.subscribe(value => emits.push(value));
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(emits[0]).toEqual(['filter-id', 'child-1', 'child-2']);
+    });
+
+    it('should NOT auto-select any child that has siblings when the filter selection changes', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      const mockFilter = {
+        id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: [
+          { id: 'child-1', filterHeading: 'child-heading-1' },
+          { id: 'child-2', filterHeading: 'child-heading-2' }
+        ]
+      }
+      component.filters = <any>[mockFilter];
+      const emits = [];
+      component.selectionChanged.subscribe(value => emits.push(value));
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(emits[0]).toEqual(['filter-id']);
+    });
+
+    it('should NOT auto-select any child when the selected filter does not have chilren', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      const mockFilter = {
+        id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: false
+      }
+      component.filters = <any>[mockFilter];
+      const emits = [];
+      component.selectionChanged.subscribe(value => emits.push(value));
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(emits[0]).toEqual(['filter-id']);
+    });
+
+    it('should NOT auto-select any child when the selected filter has no previously loaded children', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      const mockFilter = {
+        id: 'filter-id', filterHeading: 'category-heading-1', hasChildren: true, children: undefined
+      }
+      component.filters = <any>[mockFilter];
+      const emits = [];
+      component.selectionChanged.subscribe(value => emits.push(value));
+      fixture.detectChanges();
+
+      const filterCategory = fixture.debugElement.query(By.directive(CategorySelectorComponent)).componentInstance as CategorySelectorComponent;
+      filterCategory.subCategorySelected.emit(<any>mockFilter);
+
+      expect(emits[0]).toEqual(['filter-id']);
+    });
   });
 
   describe('Filter Expanded', () => {

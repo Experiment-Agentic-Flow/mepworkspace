@@ -193,4 +193,36 @@ describe('ItemManagerFacade', () => {
 
   });
 
+  describe('loadMaterialsList', () => {
+    it('should dispatch an action to get the materials list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadMaterialsList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadMaterialsList());
+    })
+  });
+
+  describe('loadItemTypesList', () => {
+    it('should dispatch an action to get the ItemTypes list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadItemTypesList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadItemTypesList());
+    })
+  });
+
+  describe('loadManufacturersList', () => {
+    it('should dispatch an action to get the manufacturers list', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(ItemManagerFacade);
+      subject.loadManufacturersList();
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.loadManufacturersList());
+    })
+  });
+
+
+
 });

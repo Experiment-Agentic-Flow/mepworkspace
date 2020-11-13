@@ -19,6 +19,8 @@ export abstract class  MepLicenseApi {
   abstract trialExpired$: Observable<boolean>;
   abstract isValidRegion$: Observable<boolean>;
   abstract showCustomerSelection$: Observable<boolean>;
+  abstract isTermsAccepted$: Observable<boolean>;
+
   abstract selectCustomer(customer: Customer);
   abstract selectCurrentCustomer(customer: Customer);
   abstract requestTrial();
@@ -30,4 +32,5 @@ export abstract class  MepLicenseApi {
   abstract clearSession();
   abstract sameCustomerSelection();
   abstract newCustomerSelection(customer: Customer);
+  abstract logout();
 }
