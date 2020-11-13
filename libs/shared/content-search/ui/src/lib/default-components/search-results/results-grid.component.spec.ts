@@ -366,6 +366,16 @@ describe('ResultsGridComponent', () => {
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
+
+    it('should not set component busy status while setting empty paged search results and datasource already empty', () => {
+      component.pageSize = 2;
+      component.paginationMode = 'server';
+      spyOn(component.componentBusy, 'emit');
+
+      component.setPagedSearchResults([], 2, 0);
+
+      expect(component.componentBusy.emit).not.toHaveBeenCalled();
+    });
   });
 
   describe('Sorting', () => {

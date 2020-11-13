@@ -145,9 +145,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalog Number",
-      "pricePer": "Price / Labor unit",
+      "pricePer": "Price / Labor Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labor unit"
+      "pricePer2": "Labor Unit"
     },
     "footer": {
       "summaryLabor": "Summary Labor",
@@ -475,7 +475,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "pricePerUnit": "Price / Labor unit",
+      "pricePerUnit": "Price / Labor Unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -511,6 +511,24 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail":"Audit Trail"
+  },
+  "estimateTakeoff": {
+    "grid": {
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Multiplier",
+      "labor": "Labor",
+      "hrs": "Hrs",
+      "pricePerUnit": "Price / Labor unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor",
+      "noData": "No data"
+    }
   },
   "takeoff": {
     "takeoffItem": "Takeoff Item",
@@ -642,6 +660,9 @@
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -706,7 +727,7 @@
       "pricingSectionHeader": "Pricing And Labor",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "pricePerLabel": "Price / Labor unit",
+      "pricePerLabel": "Price / Labor Unit",
       "pricePerPlaceholder": " ",
       "laborLabel": "Labor",
       "laborPlaceholder": "0.000",
@@ -731,18 +752,25 @@
       "count-based": "Count Based",
       "length-based": "Length Based",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create"
+      "submitButtonText": "Create",
+      "deleteDialog": {
+        "title": "Delete Item",
+        "message": "Are you sure you want to delete {{itemDescription}}?",
+        "confirmButton": "Delete",
+        "cancelButton": "Cancel",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     }
   },
   "itemList": {
-    "itemDescription": "Item Description",
+    "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "size": "Size",
+    "selectedSize": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",
-    "priceLaborUnit": "Price / Labor unit",
+    "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is"
   },
   "sidebar": {
@@ -822,15 +850,16 @@
     "failedDeleteContact":"Failed to delete the contact",
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
-    "lastNameRequired": "Last Name is required"
+    "lastNameRequired": "Last Name is required",
+    "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
     "description": "Description",
     "size": "Size",
     "finish": "Finish",
-    "price": "Price",
-    "pricePer": "Price / Labor unit"
+    "price": "Price (£)",
+    "pricePer": "Price / Labor Unit"
   },
   "luckinsIghProvider": {
     "catalogueNumber": "Catalogue Number",
@@ -838,7 +867,7 @@
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price / Labor unit"
+    "pricePer": "Price / Labor Unit"
   },
   "topazProvider": {
     "catalogueNumber": "Catalog Number",

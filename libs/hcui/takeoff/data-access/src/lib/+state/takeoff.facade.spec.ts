@@ -81,7 +81,7 @@ describe('TakeoffFacade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = TestBed.inject(Store) as MockStore<TakeoffPartialState>;
   });
 
   it('loadAll() should dispatch a LoadTakeoff action', () => {

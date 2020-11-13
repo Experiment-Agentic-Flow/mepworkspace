@@ -22,22 +22,21 @@ import { StateService } from '../../application-services/state.service';
 })
 class UniqueQuoteNameValidatorStubDirective {
   // tslint:disable-next-line: no-input-rename
-    @Input('uniqueQuoteName') originalName;
-    validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
-  }
+  @Input('uniqueQuoteName') originalName;
+  validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
+}
 
-
-  @Directive({ selector: '[featureToggle]' })
-  class FeatureToggleStubDirective{
-    @Input() featureToggle;
-  }
+@Directive({ selector: '[featureToggle]' })
+class FeatureToggleStubDirective {
+  @Input() featureToggle;
+}
 
 describe('SendQuoteComponent', () => {
   let component: SendQuoteComponent;
   let fixture: ComponentFixture<SendQuoteComponent>;
 
   const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
+    translate() { },
     getActiveLang() {
       return '';
     },
@@ -50,7 +49,7 @@ describe('SendQuoteComponent', () => {
   };
 
   const summaryFacadeStub = <any>{
-    loadContacts() {}
+    loadContacts() { }
   }
 
   @Component({ selector: 'mep-contact-select', template: '' })
@@ -59,7 +58,7 @@ describe('SendQuoteComponent', () => {
   }
 
   const stateServiceStub = <any>{
-    get contacts$() {return of([])},
+    get contacts$() { return of([]) },
     isFeatureContacts$: of(false)
   }
 
@@ -81,10 +80,10 @@ describe('SendQuoteComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub}
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -95,7 +94,8 @@ describe('SendQuoteComponent', () => {
       fromAddress: "",
       //numItems: 69,
       vendors: [
-        { vendorName: "",
+        {
+          vendorName: "",
           vendorEmail: ""
         }
       ],
@@ -129,7 +129,6 @@ describe('SendQuoteComponent', () => {
     };
 
     jasmine.getEnv().allowRespy(true);
-
   });
 
   it('should create', () => {
@@ -165,14 +164,14 @@ describe('SendQuoteComponent', () => {
   });
 
   it('nameChanged should set isTranslationNeeded to false', () => {
-    component.sender = {name: "test", email: null};
+    component.sender = { name: "test", email: null };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.nameChanged(null);
     expect(component.isTranslationNeeded).toBe(false);
   });
 
   it('nameChanged should set sender.name to a new value if fromName is truthy', () => {
-    component.sender = {name: "test", email: null};
+    component.sender = { name: "test", email: null };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = "name";
     component.nameChanged(null);
@@ -180,7 +179,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('nameChanged should not set sender.name to a new value if fromName is non-truthy', () => {
-    component.sender = {name: "test", email: null};
+    component.sender = { name: "test", email: null };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = null;
     component.nameChanged(null);
@@ -188,7 +187,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('nameChanged should update htmlContent if it contains sender name and fromName is truthy', () => {
-    component.sender = {name: "lorem", email: null};
+    component.sender = { name: "lorem", email: null };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = "name";
     component.nameChanged(null);
@@ -196,7 +195,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('nameChanged should not update htmlContent if it contains sender name and fromName is non-truthy', () => {
-    component.sender = {name: "lorem", email: null};
+    component.sender = { name: "lorem", email: null };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromName = null;
     component.nameChanged(null);
@@ -204,14 +203,14 @@ describe('SendQuoteComponent', () => {
   });
 
   it('emailChanged should set isTranslationNeeded to false', () => {
-    component.sender = {name: null, email: "test"};
+    component.sender = { name: null, email: "test" };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.emailChanged(null);
     expect(component.isTranslationNeeded).toBe(false);
   });
 
   it('emailChanged should set sender.email to a new value if fromAddress is truthy', () => {
-    component.sender = {name: null, email: "test"};
+    component.sender = { name: null, email: "test" };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = "email";
     component.emailChanged(null);
@@ -219,7 +218,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('emailChanged should not set sender.email to a new value if fromAddress is non-truthy', () => {
-    component.sender = {name: null, email: "test"};
+    component.sender = { name: null, email: "test" };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = null;
     component.emailChanged(null);
@@ -227,7 +226,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('emailChanged should update htmlContent if it contains sender email and fromAddress is truthy', () => {
-    component.sender = {name: null, email: "lorem"};
+    component.sender = { name: null, email: "lorem" };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = "email";
     component.emailChanged(null);
@@ -235,7 +234,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('emailChanged should not update htmlContent if it contains sender email and fromAddress is non-truthy', () => {
-    component.sender = {name: null, email: "lorem"};
+    component.sender = { name: null, email: "lorem" };
     component.sendQuoteModel.htmlContent = "lorem ipsum";
     component.sendQuoteModel.fromAddress = null;
     component.emailChanged(null);
@@ -256,21 +255,20 @@ describe('SendQuoteComponent', () => {
     expect(component.sender.email).toBeFalsy();
   });
 
-
-  it('contactsChanged should set vendors in send quote model',() => {
+  it('contactsChanged should set vendors in send quote model', () => {
     const contacts = [
-      { id:'1',firstName: 'Alan',lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
-      { id:'2',firstName: 'Mike',lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
-      { id:'3',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
-      { id:'4',firstName: '',lastName: '', email: 'mike.ralph@gmail.com', company: '' },
-      { id:'5',firstName: '',lastName: '', email: '  mike.ralph@gmail.com  ', company: '' }
+      { id: '1', firstName: 'Alan', lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
+      { id: '2', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
+      { id: '3', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: 'Trimble' },
+      { id: '4', firstName: '', lastName: '', email: 'mike.ralph@gmail.com', company: '' },
+      { id: '5', firstName: '', lastName: '', email: '  mike.ralph@gmail.com  ', company: '' }
     ];
     const vendors = [
       { vendorName: 'Alan Harper (Trimble)', vendorEmail: 'alan.harper@trimble.com' },
       { vendorName: 'Mike Ralph', vendorEmail: 'mike.ralph@gmail.com' },
-      { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com'},
-      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'},
-      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com'}
+      { vendorName: '(Trimble)', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' },
+      { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' }
     ]
 
     component.contactsChanged(contacts);
@@ -312,7 +310,7 @@ describe('SendQuoteComponent', () => {
 
   describe('textAreaKeyUp', () => {
     it('textAreaKeyUp should focus the textArea on enter press', () => {
-      let keyEvent = new KeyboardEvent("keyup", {key: "Enter"});
+      let keyEvent = new KeyboardEvent("keyup", { key: "Enter" });
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
@@ -322,7 +320,7 @@ describe('SendQuoteComponent', () => {
     });
 
     it('textAreaKeyUp should not focus the textArea on backspace press', () => {
-      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
       let textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
@@ -333,7 +331,7 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
       component.isQuoteMessageInvalid = true;
-      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
       const functionSpy = spyOn(component, "isTextAreaEmpty");
 
       component.textAreaKeyUp(keyEvent);
@@ -342,7 +340,7 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
       component.isQuoteMessageInvalid = false;
-      let keyEvent = new KeyboardEvent("keyup", {key: "Backspace"});
+      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
       const functionSpy = spyOn(component, "isTextAreaEmpty");
 
       component.textAreaKeyUp(keyEvent);
@@ -351,7 +349,6 @@ describe('SendQuoteComponent', () => {
   });
 
   it('addVendor should add a new empty vendor to the list of vendors', () => {
-
     expect(component.sendQuoteModel.vendors.length).toEqual(1);
     component.addVendor();
     expect(component.sendQuoteModel.vendors.length).toEqual(2);
@@ -379,7 +376,7 @@ describe('SendQuoteComponent', () => {
   });
 
   it('startEditSubject should call translateTemplate', () => {
-    const translocoService = TestBed.get(TranslocoService);
+    const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate');
 
     component.startEditSubject();
@@ -410,7 +407,7 @@ describe('SendQuoteComponent', () => {
 
     component.titleEdit = titleRef;
 
-    component.submitQuoteForm.form.controls['send-quote-title'].setErrors({'required': true});
+    component.submitQuoteForm.form.controls['send-quote-title'].setErrors({ 'required': true });
 
     component.endEditSubject();
     expect(component.editingSubject).toEqual(true);
@@ -497,7 +494,7 @@ describe('SendQuoteComponent', () => {
   it('uploadedFilesChange should call processFileForModel for each file', () => {
     let mockEvent = {
       srcElement: {
-        files: [ {}, {}, {} ]
+        files: [{}, {}, {}]
       }
     };
 
@@ -518,7 +515,7 @@ describe('SendQuoteComponent', () => {
   it('uploadedFilesChange should null the additionalAttachmentUpload element\'s value so change event fires on reupload of same file', () => {
     let mockEvent = {
       srcElement: {
-        files: [ {}, {}, {} ]
+        files: [{}, {}, {}]
       }
     };
 
@@ -580,7 +577,7 @@ describe('SendQuoteComponent', () => {
     expect(component.sendQuoteModel.attachments.length).toEqual(2);
 
     component.deleteAttachment(0);
-    expect(component.sendQuoteModel.attachments[0]).toEqual({fileName: "mockFile3", fileData: "TestStringData" });
+    expect(component.sendQuoteModel.attachments[0]).toEqual({ fileName: "mockFile3", fileData: "TestStringData" });
   });
 
   it('checkFileSizeLimit should return value called', () => {
@@ -612,10 +609,10 @@ describe('SendQuoteComponent', () => {
 
   it('updateTotalFileSize should add up size of all attached files and call convertToMB with that number, update totalFileSizeMB', () => {
     var testFile1 = new File([], 'test1.txt');
-    Object.defineProperty(testFile1, 'size', {value: .42 * 1024 * 1024, writable: false}); // Manually set size to .42 MB ('read only' property) so we can know what to expect
+    Object.defineProperty(testFile1, 'size', { value: .42 * 1024 * 1024, writable: false }); // Manually set size to .42 MB ('read only' property) so we can know what to expect
 
     var testFile2 = new File([], 'test2.txt');
-    Object.defineProperty(testFile2, 'size', {value: 2 * 1024 * 1024, writable: false}); // Manually set size to 2 MB so we can know what to expect
+    Object.defineProperty(testFile2, 'size', { value: 2 * 1024 * 1024, writable: false }); // Manually set size to 2 MB so we can know what to expect
 
     component.attachedFiles = [];
     component.attachedFiles.push(testFile1);
@@ -637,19 +634,19 @@ describe('SendQuoteComponent', () => {
 
     // Size < 10MB, should still be true
     var testFile1 = new File([], 'test1.txt');
-    Object.defineProperty(testFile1, 'size', {value: 9.99 * 1024 * 1024, writable: false}); // Manually set size to 9.99 ('read only' property) so we can know what to expect
+    Object.defineProperty(testFile1, 'size', { value: 9.99 * 1024 * 1024, writable: false }); // Manually set size to 9.99 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile1);
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
     // Size == 10MB, should still be true
     var testFile2 = new File([], 'test2.txt');
-    Object.defineProperty(testFile2, 'size', {value: 10 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    Object.defineProperty(testFile2, 'size', { value: 10 * 1024 * 1024, writable: false }); // Manually set size to 10.01 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile2);
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
     // Size > 10MB, should be false
     var testFile3 = new File([], 'test3.txt');
-    Object.defineProperty(testFile3, 'size', {value: 10.01 * 1024 * 1024, writable: false}); // Manually set size to 10.01 ('read only' property) so we can know what to expect
+    Object.defineProperty(testFile3, 'size', { value: 10.01 * 1024 * 1024, writable: false }); // Manually set size to 10.01 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile3);
     expect(component.allFilesUnderLimit()).toBeFalsy();
 

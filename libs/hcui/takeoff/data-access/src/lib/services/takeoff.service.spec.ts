@@ -32,7 +32,7 @@ describe('TakeoffService', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
       ]
     });
-    httpMock = TestBed.get(HttpTestingController);
+    httpMock = TestBed.inject(HttpTestingController);
   });
 
   it('should be created', inject([TakeoffService], (service: TakeoffService) => {
@@ -40,13 +40,13 @@ describe('TakeoffService', () => {
   }));
 
   it('should create a new run takeoff object', inject([TakeoffService], (service: TakeoffService) => {
-    const takeoffService = TestBed.get(TakeoffService);
+    const takeoffService = TestBed.inject(TakeoffService);
     const newRun = takeoffService.createNewRun("DrawingId1", "EstimateId", null);
     expect(newRun).toBeTruthy();
   }));
 
   it('should set unitPrice null when a new takeoff object is created for UK/CH users', inject([TakeoffService], (service: TakeoffService) => {
-    const stateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     const takeoffService = new TakeoffService(config, null,stateService);
 
@@ -59,12 +59,12 @@ describe('TakeoffService', () => {
 
   describe('getAllUniqueTakeoffs()', () => {
     it('should return an observable that emits the result with takeoffURI_V2', () => {
-      const httpMockController: HttpTestingController = TestBed.get(HttpTestingController);
-      const stateService: StateService = TestBed.get(StateService);
+      const httpMockController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
 
       config.takeoffV2_URI = 'https://dev-takeoffTestV2';
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
 
       const estimateId = '1234';
 
@@ -92,13 +92,13 @@ describe('TakeoffService', () => {
     });
 
     it('should call httpClient get with correct URL.', () => {
-      const httpMockController: HttpTestingController = TestBed.get(HttpTestingController);
-      const stateService: StateService = TestBed.get(StateService);
+      const httpMockController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
 
       config.takeoffV2_URI = 'https://dev-takeoffTestV2';
 
-      const takeoffService = TestBed.get(TakeoffService);
+      const takeoffService = TestBed.inject(TakeoffService);
 
       const estimateId = '1234';
 

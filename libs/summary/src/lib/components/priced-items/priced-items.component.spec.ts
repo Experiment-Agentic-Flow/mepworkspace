@@ -215,13 +215,16 @@ describe('Priced items component', () => {
   });
 
   it('should display the busy indicator while the update status is pending and summary has not been loaded', async () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.saveSummary = () => { };
 
-    summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
-    summaryFacade.priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Pending);
+    const summaryLoaded$ = new BehaviorSubject(false);
+    summaryFacade.summaryLoaded$ = summaryLoaded$;
 
-    const stateService = TestBed.get(StateService);
+    const priceUpdateStatus$ = new BehaviorSubject(PriceUpdateStatus.Pending);
+    summaryFacade.priceUpdateStatus$ = priceUpdateStatus$;
+
+    const stateService = TestBed.inject(StateService);
     stateService.isLuckinsPriceUpdatePending$ = of(false);
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
@@ -234,22 +237,24 @@ describe('Priced items component', () => {
 
     expect(emits[0]).toBeTruthy();
 
-    summaryFacade.priceUpdateStatus$.next(PriceUpdateStatus.Undefined);
+    priceUpdateStatus$.next(PriceUpdateStatus.Undefined);
     expect(emits[1]).toBeTruthy();
 
-    summaryFacade.summaryLoaded$.next(true);
+    summaryLoaded$.next(true);
     expect(emits[2]).toBeFalsy();
   });
 
   it('should display the busy indicator while the luckins price update status is pending and summary has not been loaded', () => {
-    const summaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade = TestBed.inject(SummaryFacade);
     summaryFacade.saveSummary = () => { };
 
-    summaryFacade.summaryLoaded$ = new BehaviorSubject(false);
+    const summaryLoaded$ = new BehaviorSubject(false);
+    summaryFacade.summaryLoaded$ = summaryLoaded$;
     summaryFacade.priceUpdateStatus$ = of(PriceUpdateStatus.Undefined);
 
-    const stateService = TestBed.get(StateService);
-    stateService.isLuckinsPriceUpdatePending$ = new BehaviorSubject(true);
+    const stateService = TestBed.inject(StateService);
+    const isLuckinsPriceUpdatePending$ = new BehaviorSubject(true);
+    stateService.isLuckinsPriceUpdatePending$ = isLuckinsPriceUpdatePending$;
 
     const fixture = TestBed.createComponent(PricedItemsComponent);
     const subject: PricedItemsComponent = fixture.componentInstance;
@@ -261,10 +266,10 @@ describe('Priced items component', () => {
 
     expect(emits[0]).toBeTruthy();
 
-    stateService.isLuckinsPriceUpdatePending$.next(false);
+    isLuckinsPriceUpdatePending$.next(false);
     expect(emits[1]).toBeTruthy();
 
-    summaryFacade.summaryLoaded$.next(true);
+    summaryLoaded$.next(true);
     expect(emits[2]).toBeFalsy();
   });
 

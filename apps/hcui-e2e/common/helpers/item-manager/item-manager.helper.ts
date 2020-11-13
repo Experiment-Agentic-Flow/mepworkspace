@@ -1,11 +1,49 @@
+import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 
 export class ItemManagerHelper {
   constructor() {
     this.ItemManagerPage = new ItemManagerPage();
+    this.CustomItemPage = new CustomItemPage();
   }
 
   ItemManagerPage: ItemManagerPage;
+  CustomItemPage: CustomItemPage;
+
+  public async CreateCustomItem(region, ItemDescription, Price, Labor, PriceLaborUnit, SizeOne, SizeTwo, SizeThree, Material, ItemType, Manufacturer, QuantityIs) {
+    await this.ItemManagerPage.ClickFirstItemListDisplayed();
+    await this.CustomItemPage.ClickCreateItemButton();
+    await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
+    await this.CustomItemPage.EnterValueInPriceTextbox(Price);
+    await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
+    await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
+    if (region !== 'Switzerland') {
+      await this.CustomItemPage.EnterValueInSizeOneTextbox(SizeOne);
+      await this.CustomItemPage.EnterValueInSizeTwoTextbox(SizeTwo);
+      await this.CustomItemPage.EnterValueInSizeThreeTextbox(SizeThree);
+    }
+
+    // only for NA Mechanical
+    if (region === 'NA Mechanical') {
+      await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
+    }
+
+    // all regions except Switzerland
+    if (region !== 'Switzerland') {
+      await this.CustomItemPage.EnterValueInItemTypeTextbox(ItemType);
+    }
+
+    await this.CustomItemPage.EnterValueInManufacturerTextbox(Manufacturer);
+    await this.CustomItemPage.ClickQuantityIsSelectorDropdown();
+    if (QuantityIs === 'Length Based') {
+      await this.CustomItemPage.SelectLengthBased();
+    } else {
+      await this.CustomItemPage.SelectCountBased();
+    }
+    
+    await this.CustomItemPage.ClickCreateButtonOnSlidout();
+    await this.CustomItemPage.ClickCreateItemButton();
+  }
 
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
