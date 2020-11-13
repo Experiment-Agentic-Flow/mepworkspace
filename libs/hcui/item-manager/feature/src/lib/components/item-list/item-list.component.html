@@ -123,4 +123,5 @@
 
 
   </dx-data-grid>
+  <mep-no-items [message]="il('noItemsMessage')" *ngIf="isGridRendered && (partListData$ | async).length < 1"></mep-no-items>
 </div>
