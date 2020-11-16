@@ -112,7 +112,7 @@ export class EstimatesEffects {
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate) => {
-        return this.restestimateService.createEstimate(action.payload).pipe(
+        return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
           map(data => {
             if (data) {
               return new EstimateCreated(data)
@@ -136,7 +136,7 @@ export class EstimatesEffects {
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
       // devnote: createEstimate handles save and update
-      return this.restestimateService.createEstimate(action.payload).pipe(
+      return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
         tap(data => {
           if (data) {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
@@ -202,7 +202,7 @@ export class EstimatesEffects {
         map(result => {
           if (result === true) {
             this.toastService.success(this.translocoService.translate('estimates.transferWonEstimate'));
-            return new EditEstimateStatus(action.estimate);
+            return new EditEstimateStatus(action.estimate, action.featureScheduleItems);
           } else {
             this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
             const estimate = action.estimate;
@@ -234,7 +234,7 @@ export class EstimatesEffects {
   editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
     run: (action: EditEstimateStatus) => {
       // devnote: createEstimate handles save and update
-      return this.restestimateService.createEstimate(action.payload).pipe(
+      return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
         map(data => {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
             return new EstimateEdited(data);
@@ -257,7 +257,7 @@ export class EstimatesEffects {
           if(data && data.footerProjectTotal > 0) {
             return new EstimateFinalPricingLoaded(true, action.payload);
           }
-          else {            
+          else {
             return new EstimateFinalPricingLoaded(false, action.payload);
           }
         })

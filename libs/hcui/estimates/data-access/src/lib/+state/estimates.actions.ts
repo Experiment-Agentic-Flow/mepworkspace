@@ -84,7 +84,7 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class EstimateCreateError implements Action {
@@ -133,7 +133,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class EditEstimateError implements Action {
@@ -188,7 +188,7 @@ export class SelectPhysicalDrawing implements Action {
 
 export class TransferWonEstimate implements Action {
   readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimate: Estimate, public previousStatus: estimateStatus) {}
+  constructor(public estimate: Estimate, public previousStatus: estimateStatus, public featureScheduleItems: boolean) {}
 }
 
 export class EstimateTransferError implements Action {
@@ -203,7 +203,7 @@ export class ReloadEstimate implements Action {
 
 export class EditEstimateStatus implements Action {
   readonly type = EstimatesActionTypes.EditEstimateStatus;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class LoadEstimateFinalPricing implements Action {
