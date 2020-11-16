@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["jasmine"]
   },
-  "include": ["**/*.ts", "../share/src/lib/components/send-quote/unique-quote-name.directive.ts", "../data-access/src/lib/services/summary.service.spec.ts", "../data-access/src/lib/services/summary.service.ts", "../data-access/src/lib/models/price-update-status.enum.ts", "../data-access/src/lib/models/composite-object-put-model.ts", "../data-access/src/lib/models/composite-object-get-model.ts"]
+  "include": ["**/*.ts"]
 }

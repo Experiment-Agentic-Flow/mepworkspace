@@ -63,7 +63,6 @@ export class SummaryEffects {
     }
   });
 
-  //unable to handle two effects with optimisticUpdate so setup a new effect for SaveAndRefreshPage action
   @Effect()
   saveSummaryAndRefresh$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.SaveAndRefreshPage, {
     run: (_action, state: any) => this.saveSummary(state),

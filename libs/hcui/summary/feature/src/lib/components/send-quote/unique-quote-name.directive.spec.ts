@@ -1,9 +1,7 @@
 
-import { VendorQuoteViewModel, PricedItem } from './../../models/priced-item.model';
 import { of, BehaviorSubject } from 'rxjs';
 import { UniqueQuoteNameValidatorDirective } from './unique-quote-name.directive';
-import { TakeoffSummaryModel } from '../../models/takeoff-summary.model';
-import { TestBed } from '@angular/core/testing';
+import { TakeoffSummaryModel, PricedItem, VendorQuote } from '@hcworkspace/hcui/summary/data-access';
 
 describe('UniqueQuoteNameValidatorDirective', () => {
   it('should create an instance', () => {
@@ -36,9 +34,8 @@ describe('UniqueQuoteNameValidatorDirective', () => {
 
      const piArray = new Array<PricedItem>();
      const piSingle = new PricedItem();
-     piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
-     const vqSingle = new VendorQuoteViewModel;
-     vqSingle.subject = "test";
+     piSingle.vendorQuotes = new Array<VendorQuote>();
+     const vqSingle = { subject: "test" };
      piSingle.vendorQuotes.push(vqSingle);
      piArray.push(piSingle);
      takeoffSummaryView.pricedItems = piArray;
@@ -59,9 +56,8 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       takeoffSummaryView.id = '123';
       const piArray = new Array<PricedItem>();
       const piSingle = new PricedItem();
-      piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
-      const vqSingle = new VendorQuoteViewModel;
-      vqSingle.subject = "test";
+      piSingle.vendorQuotes = new Array<VendorQuote>();
+      const vqSingle = { subject: "test" };
       piSingle.vendorQuotes.push(vqSingle);
       piArray.push(piSingle);
       takeoffSummaryView.pricedItems = piArray;
@@ -81,9 +77,8 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       takeoffSummaryView.id = '123';
       const piArray = new Array<PricedItem>();
       const piSingle = new PricedItem();
-      piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
-      const vqSingle = new VendorQuoteViewModel;
-      vqSingle.subject = "test";
+      piSingle.vendorQuotes = new Array<VendorQuote>();
+      const vqSingle = { subject: "test" };
       piSingle.vendorQuotes.push(vqSingle);
       piArray.push(piSingle);
       takeoffSummaryView.pricedItems = piArray;
@@ -119,7 +114,7 @@ describe('UniqueQuoteNameValidatorDirective', () => {
       takeoffSummaryView.id = '123';
       const piArray = new Array<PricedItem>();
       const piSingle = new PricedItem();
-      piSingle.vendorQuotes = new Array<VendorQuoteViewModel>();
+      piSingle.vendorQuotes = new Array<VendorQuote>();
 
       piSingle.vendorQuotes.push(undefined);
       piArray.push(piSingle);
