@@ -5,7 +5,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { EffectsModule } from '@ngrx/effects';
 import * as fromHangers from './+state/hangers.reducer';
 import { HangersInitializeEffects } from './+state/hangers-initialize.effects';
-import { initialHangersState } from './+state/hangers.reducer';
 import { FooterComponent } from './components/footer/footer.component';
 import { DistributionComponent } from './components/distribution/distribution.component';
 import { SelectionComponent } from './components/selection/selection.component';
@@ -18,18 +17,18 @@ import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
 import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
 import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module';
+import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     HttpClientModule,
     TeklamepSharedButtonsModule,
-    StoreModule.forRoot({}),
-    StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer, {
-      initialState: initialHangersState
-    }),
+    EffectsModule.forFeature([HangersInitializeEffects]),
+    EffectsModule.forFeature([HangersPrepareEffects]),
+    StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
     EffectsModule.forRoot([HangersInitializeEffects]),
-    EffectsModule.forFeature([HangersInitializeEffects]) //todo add rest of effects
+    EffectsModule.forRoot([HangersPrepareEffects])
   ],
   declarations: [
     FooterComponent,
@@ -47,7 +46,7 @@ export class HangersDataAccessModule {
   static forRoot(): ModuleWithProviders<HangersDataAccessModule> {
     return {
       ngModule: HangersDataAccessModule,
-      providers: [HangersConfigService] //todo?
+      providers: [HangersConfigService]
     };
   }
 }

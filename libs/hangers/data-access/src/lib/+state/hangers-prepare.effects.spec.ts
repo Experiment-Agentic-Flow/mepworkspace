@@ -8,11 +8,7 @@ import { HangersPrepareEffects } from './hangers-prepare.effects';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import { Observable, of } from 'rxjs';
-import { EffectsModule } from '@ngrx/effects';
-//import { RouterTestingModule } from '@angular/router/testing';
 import { HangersConfigServiceProvider } from '../services/hangers-config-service-provider';
-//import { HangersConfigService } from '../services/hangers-config.service';
-import { HttpClient, HttpHandler } from '@angular/common/http';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
 import { Router } from '@angular/router';
@@ -22,12 +18,11 @@ import { TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { StoreModule } from '@ngrx/store';
 
-
 describe('HangersPrepareEffects', () => {
   let actions: Observable<any>;
 
   const initialState = {
-    HangersState: {
+    hangers: {
       accessToken: '',
       sessionId: '',
       calculationKey: '',
@@ -44,9 +39,7 @@ describe('HangersPrepareEffects', () => {
     }
   };
 
-  let status: TransferStatus;
-  // tslint:disable-next-line: prefer-const
-  let simpleStatus: TransferStatus;
+  const status: TransferStatus = {returnCode: '', status: ""};
 
   @Injectable()
   class ControllerMock extends ClientController {
@@ -75,7 +68,7 @@ describe('HangersPrepareEffects', () => {
     jasmine.clock().uninstall();
     jasmine.clock().install();
     TestBed.configureTestingModule({
-      imports: [ HttpClientTestingModule, StoreModule.forRoot({})], //StoreModule.forRoot({}), EffectsModule.forRoot([]),
+      imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
         { provide: ClientController, useClass: ControllerMock },
         provideMockActions(() => actions),
@@ -89,18 +82,9 @@ describe('HangersPrepareEffects', () => {
             navigate = jasmine.createSpy('navigate');
           }
         },
-
         HangersConfigServiceProvider,
         URLProvider,
-        
-        //{ provide: HangersConfigServiceProvider, useClass: HangersConfigServiceMock },
-       
-        
-        
-        HangersPropertiesClientService,
-        
-        //HttpHandler,
-        //HttpClient
+        HangersPropertiesClientService
       ]
     });
   });
@@ -126,6 +110,4 @@ describe('HangersPrepareEffects', () => {
       })
     );
   });
-
- 
 });

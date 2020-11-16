@@ -38,7 +38,7 @@ export class HangersInitializeEffects {
                     value: this.configService.getParamsFromUrl('session_id')
                   }
                 ],
-                ['calcKey', { required: true, value: 'CALC-SW-EN12056' }]
+                ['distributionKey', { required: true, value: 'CALC-HANGERS-EN12056' }]
               ]);
 
               const nullParams = Array.from(params)
