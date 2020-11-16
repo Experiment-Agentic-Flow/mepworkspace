@@ -62,7 +62,9 @@
     ></button>
   </div>
 
-  <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine">
+  <label id="search-term-validation-message" class="t-input-error-message" *ngIf="!isValidOrPristine"
+  [class.validation-message-left-margin]="(featureFlagData$ | async).TRUEST_ITEMMANAGER"
+  >
     {{ t('searchTermRequired') }}
   </label>
 </div>
