@@ -28,6 +28,7 @@ export const environment: IEnvironment = {
   companySettingsURI: 'https://euservices.trimbleplatform.com/companysettings',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
   contactsURI: 'https://euservices.trimbleplatform.com/contacts/contact',
+  sitesURI: "https://euservices.trimbleplatform.com/sites/site",
   contractManagementAppURI: 'https://contractmanagement.trimble.com',
   contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
   drawingConvertURI: 'https://euservices.trimbleplatform.com/conversions',
