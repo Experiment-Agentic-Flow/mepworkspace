@@ -15,7 +15,7 @@ export class HangersPrepareEffects {
     protected propertiesClient: HangersPropertiesClientService
   ) {}
 
-  loadModelProperties: Observable<TypedAction<any>> = createEffect(() =>
+  loadModelProperties = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.LoadModelProperties),
       withLatestFrom(this.store$.select(store => store.hangers)),
@@ -30,5 +30,26 @@ export class HangersPrepareEffects {
       }),
       catchError(async () => prepareActions.LoadModelPropertiesFailure())
     )
+  );
+
+  loadModelPropertiesFailure = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.LoadModelPropertiesFailure),
+      withLatestFrom(this.store$.select(store => store.hangers)),
+      map(() => {
+        console.error('Loading property model failed!'); //todo efenech
+        return prepareActions.PrepareDistributionIgnore();
+      })
+    )
+  );
+
+  loadModelPropertiesSuccess = createEffect(() =>
+      this.action$.pipe(
+          ofType(prepareActions.LoadModelPropertiesSuccess),
+          withLatestFrom(this.store$.select(store => store.hangers)),
+          map(() => {
+              return prepareActions.PollUploadModelStatus();
+          })
+      )
   );
 }

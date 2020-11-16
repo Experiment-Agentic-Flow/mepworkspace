@@ -27,8 +27,8 @@ import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
     EffectsModule.forFeature([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersPrepareEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
-    EffectsModule.forRoot([HangersInitializeEffects]),
-    EffectsModule.forRoot([HangersPrepareEffects])
+    // EffectsModule.forRoot([HangersInitializeEffects]), // todo
+    // EffectsModule.forRoot([HangersPrepareEffects])
   ],
   declarations: [
     FooterComponent,

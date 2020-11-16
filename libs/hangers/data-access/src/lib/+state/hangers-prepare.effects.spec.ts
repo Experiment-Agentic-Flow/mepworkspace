@@ -25,7 +25,7 @@ describe('HangersPrepareEffects', () => {
     hangers: {
       accessToken: '',
       sessionId: '',
-      calculationKey: '',
+      distributionKey: '',
       progressStatus: '',
       prepareStatus: '',
       issues: [],
@@ -65,8 +65,8 @@ describe('HangersPrepareEffects', () => {
   }
 
   beforeEach(() => {
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    // jasmine.clock().uninstall();
+    // jasmine.clock().install();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
@@ -75,14 +75,14 @@ describe('HangersPrepareEffects', () => {
         HangersInitializeEffects,
         HangersPrepareEffects,
         provideMockStore({ initialState }),
-        DistributionRouter,
-        {
-          provide: Router,
-          useClass: class {
-            navigate = jasmine.createSpy('navigate');
-          }
-        },
-        HangersConfigServiceProvider,
+        // DistributionRouter,
+        // {
+        //   provide: Router,
+        //   useClass: class {
+        //     navigate = jasmine.createSpy('navigate');
+        //   }
+        // },
+        //HangersConfigServiceProvider,
         URLProvider,
         HangersPropertiesClientService
       ]
@@ -93,7 +93,7 @@ describe('HangersPrepareEffects', () => {
     jasmine.clock().uninstall();
   });
 
-  it('loadModelProperties completed should dispatch loadModelPropertiesSuccess', () => {
+  it('loadModelProperties should dispatch loadModelPropertiesSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
@@ -107,6 +107,41 @@ describe('HangersPrepareEffects', () => {
     expect(effects.loadModelProperties).toBeObservable(
       hot('-a', {
         a: prepareActions.LoadModelPropertiesSuccess({ distributionProperties: expectedValue })
+      })
+    );
+  });
+
+  it('loadModelPropertiesFailure should log error and dispatch PrepareDistributionIgnore', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    spyOn(console, 'error'); //todo efenech
+
+    // Act
+    actions = hot('-a', { a: prepareActions.LoadModelPropertiesFailure() });
+
+    // Assert
+    expect(effects.loadModelPropertiesFailure).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+
+    expect(console.error).toHaveBeenCalledWith( //todo efenech
+      'Loading property model failed!'
+    );
+  });
+
+  it('loadModelPropertiesSuccess should dispatch PollUploadModelStatus', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+
+    // Act
+    actions = hot('-a', { a: prepareActions.LoadModelPropertiesSuccess({distributionProperties: 'test'}) });
+
+    // Assert
+    expect(effects.loadModelPropertiesSuccess).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatus()
       })
     );
   });

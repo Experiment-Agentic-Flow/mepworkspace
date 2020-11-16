@@ -29,4 +29,8 @@ export const LoadModelPropertiesSuccess = createAction(
   props<{ distributionProperties: any }>()
 );
 
+export const LoadFinshedWithoutIssues = createAction( //todo efenech
+  '[HangersPrepare] LoadFinshedWithoutIssues'
+);
+
 export const LoadModelPropertiesFailure = createAction('[HangersPrepare] LoadModelPropertiesFailure');
