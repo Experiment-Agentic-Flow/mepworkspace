@@ -19,7 +19,7 @@ export class HangersInitializeEffects {
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistribution),
       withLatestFrom(this.store$.select(store => store.hangers)),
-      concatMap(([action, storeState]) => {
+      concatMap(([_, storeState]) => {
         return this.configService.getDefaultUrl(this.configService.getParamsFromUrl('platform')).pipe(
           map(platformUrl => {
             if (storeState.accessToken === '' || storeState.sessionId === '' || storeState.calculationKey === '') {
@@ -72,7 +72,14 @@ export class HangersInitializeEffects {
   initDistributionSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistributionSuccess),
-      map(() => HangersPrepareActions.LoadUserPreferences())
+      withLatestFrom(this.store$.select(store => store.hangers)),
+      map(([_, storeState]) => {
+        if (storeState.hangersOptionsLoaded) {
+          return HangersPrepareActions.LoadUserPreferences();
+        } else {
+          return HangersPrepareActions.PollUploadModelStatus();
+        }
+      })
     )
   );
 }
