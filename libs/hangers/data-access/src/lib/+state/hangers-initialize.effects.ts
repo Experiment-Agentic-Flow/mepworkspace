@@ -72,7 +72,7 @@ export class HangersInitializeEffects {
   initDistributionSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistributionSuccess),
-      map(() => HangersPrepareActions.LoadModelProperties())
+      map(() => HangersPrepareActions.LoadUserPreferences())
     )
   );
 }
