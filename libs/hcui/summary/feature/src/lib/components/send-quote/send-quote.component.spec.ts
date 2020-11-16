@@ -10,6 +10,8 @@ import { StateService } from '../../application-services/state.service';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { MockDirective } from 'ng-mocks';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -71,7 +73,8 @@ describe('SendQuoteComponent', () => {
         FormsModule,
         TranslocoModule,
         TranslocoTestingModule,
-        TranslocoLocaleModule.init()
+        TranslocoLocaleModule.init(),
+        RouterTestingModule
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
@@ -252,7 +255,8 @@ describe('SendQuoteComponent', () => {
     expect(component.sender.email).toBeFalsy();
   });
 
-  it('contactsChanged should set vendors in send quote model', () => {
+
+  it('onSelectedContactsChange should set vendors in send quote model',() => {
     const contacts = [
       { id: '1', firstName: 'Alan', lastName: 'Harper', email: 'alan.harper@trimble.com', company: 'Trimble' },
       { id: '2', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@gmail.com', company: '' },
@@ -268,9 +272,18 @@ describe('SendQuoteComponent', () => {
       { vendorName: 'mike.ralph@gmail.com', vendorEmail: 'mike.ralph@gmail.com' }
     ]
 
-    component.contactsChanged(contacts);
+    component.onSelectedContactsChange(contacts);
 
     expect(component.sendQuoteModel.vendors).toEqual(vendors);
+  });
+
+  it('should navigate to contact popup auxiliary route when creating new contact on the fly', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router,'navigate');
+
+    component.onCreateNewContact({});
+
+    expect(router.navigate).toHaveBeenCalledWith([{ outlets: { 'create-contact-popup': ['contact'] } }]);
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {
