@@ -766,7 +766,7 @@
     "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "selectedSize": "Size",
+    "sizeString": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",

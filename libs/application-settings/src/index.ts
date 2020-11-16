@@ -1,6 +1,7 @@
 export * from './lib/application-settings.module';
 export * from './lib/+state/application-settings.actions';
 export * from './lib/+state/application-settings.facade';
+export * from './lib/+state/application-settings.reducer';
 export * from './lib/services/company-settings.service';
 export * from './lib/services/user-settings.service';
 export * from './lib/services/regional-settings.service';
