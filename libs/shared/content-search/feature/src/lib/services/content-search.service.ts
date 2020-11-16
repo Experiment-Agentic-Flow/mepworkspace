@@ -62,6 +62,7 @@ export class ContentSearchService {
       const provider = providers.find(provider => provider.name === providerConfig.providerName);
       if (provider) {
         this.contentProviderFacade.selectContentProvider(provider.id);
+        this.defaultSelected = true;
       } else {
         const providerId = this.contentProviderFacade.addContentProvider(
           providerConfig.providerName,

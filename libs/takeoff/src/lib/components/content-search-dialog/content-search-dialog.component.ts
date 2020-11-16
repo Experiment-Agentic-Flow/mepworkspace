@@ -48,8 +48,8 @@ export class ContentSearchDialogComponent implements OnInit {
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
     options.actions.createNewItem.isVisible = true;
 
-    this.stateService.contentProvider$.subscribe(provider => {
-      this.contentSearchService.addContentProvider(provider);
+    this.stateService.contentProviders$.subscribe(providers => {
+      providers.forEach( provider => this.contentSearchService.addContentProvider(provider));
     });
 
     this.contentSearchService.events.searchItemAdded$.subscribe(addedItem => {

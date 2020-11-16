@@ -1,4 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { of} from 'rxjs';
+import { EstimatesStateService } from '../../../../../../../../apps/hcui/src/app/module-services/estimates-state.service';
 import { SearchBarComponent } from './search-bar.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,6 +15,20 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
   let fixture: ComponentFixture<SearchBarComponent>;
+  let mockContentProviderFacade: ContentProviderFacade = <any>{
+    selectedContentProvider$: of({ id: '1000'}),
+    contentProviders$: of([{
+      id:'1000',
+      name: 'Content Provider 1'
+    },
+      {
+        id:'2000',
+        name: 'Content Provider 2'
+      }])
+  };
+  let mockEstimateStateService: EstimatesStateService = <any> {
+    featureFlagData$: of({ TRUEST_ITEMMANAGER: true })
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -22,13 +40,15 @@ describe('SearchBarComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         FormsModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
+        NgSelectModule
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: ContentProviderFacade, useFactory: () => mockContentProviderFacade },
+        { provide: EstimatesStateService, useFactory: () =>  mockEstimateStateService }
       ]
-    })
-      .compileComponents();
+    });
   }));
 
   beforeEach(() => {
@@ -123,8 +143,8 @@ describe('SearchBarComponent', () => {
     });
     it('should display a tooltip for the search icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'search' as any; 
-      
+      transloco.translate =() => 'search' as any;
+
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
       const tooltip = testfixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
@@ -199,7 +219,7 @@ describe('SearchBarComponent', () => {
     });
     it('should display a tooltip for the clear icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'clear' as any; 
+      transloco.translate =() => 'clear' as any;
 
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
@@ -209,4 +229,18 @@ describe('SearchBarComponent', () => {
       expect(tooltip.ngbTooltip).toEqual('clear')
     });
   });
+
+  describe('content search dropdown', () =>{
+    it('should show the content search dropdown', () => {
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+
+      fixture.detectChanges();
+      expect(contentSourcesDropdown).not.toBeNull();
+    });
+
+    fit('should get the selected content source', () => {
+      fixture.detectChanges();
+      expect(component.selectedContentSourceId).toEqual('1000');
+    })
+  })
 });

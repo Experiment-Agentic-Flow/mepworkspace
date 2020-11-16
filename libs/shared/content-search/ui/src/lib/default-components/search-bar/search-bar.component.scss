@@ -15,5 +15,26 @@
   max-width: 311px;
 }
 
-  
+//merge these styles with the above class once the item manager feature toggle is removed.
+.search-container-new {
+  max-width: 60%;
+}
 
+#content-sources {
+  font-size: 14px;
+  width: 42%;
+}
+
+
+//.t-input-icon {
+//  left: 178px;
+//}
+
+//uncomment the above and remove the below class from here and on the template once the item manager feature toggle is removed.
+.t-input-icon-new {
+  left: 178px;
+}
+
+#search-term-validation-message{
+  margin-left: 172px;
+}
