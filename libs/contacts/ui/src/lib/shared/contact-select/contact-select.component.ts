@@ -14,7 +14,6 @@ export class ContactSelectComponent implements OnInit {
   @Input() selectedContacts: Contact[];
   @Output() contactsChanged = new EventEmitter<Contact[]>();
 
-  displayValueMaxLength = 40;
 
   constructor(private router: Router) {}
 
@@ -24,12 +23,12 @@ export class ContactSelectComponent implements OnInit {
 
   getContactFormattedName(contact: Contact) {
     if (contact.firstName === '' && contact.lastName === '' && contact.company === '') {
-      return contact.email.slice(0,this.displayValueMaxLength);
+      return contact.email;
     }
     const fullName = [contact.firstName, contact.lastName].join(' ');
     const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
 
-    return formattedName.slice(0,this.displayValueMaxLength).trim();
+    return formattedName.trim();
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -83,7 +82,7 @@ export class ContactSelectComponent implements OnInit {
     } else {
       const fullName = [contact.firstName, contact.lastName].join(' ').trim();
       const tooltipValue = contact.company ? `${fullName} (${contact.company})` : fullName;
-      return tooltipValue.slice(0,this.displayValueMaxLength);
+      return tooltipValue;
     }
   }
 
