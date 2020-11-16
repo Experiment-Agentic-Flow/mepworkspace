@@ -36,4 +36,8 @@ export class ContentProviderFacade {
   selectContentProvider(providerId: string) {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }
+
+  public removeContentProvidersExcept(providers: string[]){
+    this.store.dispatch(ContentSearchActions.removeContentProvidersExcept(providers))
+  }
 }

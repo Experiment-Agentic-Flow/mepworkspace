@@ -3,10 +3,7 @@ import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   ContentSearchProvider,
-  SearchParams,
   ContentProviderFacade,
-  PagedSearchParams,
-  PagedSearchResults
 } from '@hcworkspace/shared/content-search/data-access';
 import { Observable, of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';

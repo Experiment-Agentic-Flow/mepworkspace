@@ -27,7 +27,7 @@ describe('SearchBarComponent', () => {
       }])
   };
   let mockEstimateStateService: EstimatesStateService = <any> {
-    featureFlagData$: of({ TRUEST_ITEMMANAGER: true })
+    featureFlagData$: of()
   };
 
   beforeEach(async(() => {
@@ -231,14 +231,30 @@ describe('SearchBarComponent', () => {
   });
 
   describe('content search dropdown', () =>{
+    beforeEach(() => {
+
+    });
+
+    it('should not show the content search dropdown if the feature is disabled', () => {
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+      let mockStateService = TestBed.inject(EstimatesStateService);
+      mockStateService.featureFlagData$ = <any> of({ TRUEST_ITEMMANAGER: false });
+
+      fixture.detectChanges();
+      expect(contentSourcesDropdown).toBeNull();
+    });
+
+
     it('should show the content search dropdown', () => {
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+      let mockStateService = TestBed.inject(EstimatesStateService);
+      mockStateService.featureFlagData$ = <any> of({ TRUEST_ITEMMANAGER: true });
 
       fixture.detectChanges();
       expect(contentSourcesDropdown).not.toBeNull();
     });
 
-    fit('should get the selected content source', () => {
+    it('should get the selected content source', () => {
       fixture.detectChanges();
       expect(component.selectedContentSourceId).toEqual('1000');
     })

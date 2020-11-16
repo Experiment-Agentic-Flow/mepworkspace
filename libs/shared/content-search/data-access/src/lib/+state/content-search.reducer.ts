@@ -44,9 +44,10 @@ export function contentSearchReducer(
 ): ContentSearchState {
   switch (action.type) {
     case ContentSearchActions.addContentProvider.type: {
+      const isExisting = state.contentProviders.find(x => x.name === action.payload.name);
       state = {
         ...state,
-        contentProviders: [...state.contentProviders, action.payload]
+        contentProviders: !isExisting ? [...state.contentProviders, action.payload] : [...state.contentProviders]
       };
       break;
     }
@@ -197,6 +198,17 @@ export function contentSearchReducer(
         pageNumber: 1,
         isSearching: true
       };
+      break;
+    }
+
+    case ContentSearchActions.removeContentProvidersExcept.type: {
+      const allExcept = state.contentProviders.filter(p => action.payload.includes(p.name));
+
+      state = {
+        ...state,
+        contentProviders:[...allExcept],
+      };
+      break;
     }
   }
   return state;
