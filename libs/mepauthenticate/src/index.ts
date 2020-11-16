@@ -1,5 +1,5 @@
 export * from './lib/config/MepAuthConfig';
-export * from './lib/publicapi/MepAuthApi';
+export * from './lib/publicapi/mep-auth-api';
 export * from './lib/services/credential.service';
 export * from './lib/login/login.component';
 export * from './lib/mepauthenticate.module';
