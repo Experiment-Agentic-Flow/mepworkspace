@@ -143,7 +143,7 @@ export const environment : IEnvironment = {
       //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
       return  "http://localhost:49792/takeoffs/v2";
     },
-    get estimateItemURI() {
+    get estimateLineItemURI() {
       //return "https://dev-services.trimbleplatform.ninja/estimateitem/";
       return  "http://localhost:50648/Takeoff";
     },

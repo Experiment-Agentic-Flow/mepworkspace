@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -22,8 +22,8 @@ describe('TakeoffAuditTrailComponent', () => {
     }
   };
 
-  const estimateTakeoffServiceStub = <any>{
-    getTakeoffServiceUrl() {}
+  const config: EstimateTakeoffConfig = <any>{
+    estimateItemURI: 'http://service/estimateLineItem'
   };
 
   beforeEach(async(() => {
@@ -32,8 +32,8 @@ describe('TakeoffAuditTrailComponent', () => {
       declarations: [TakeoffAuditTrailComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: EstimateTakeoffService, useFactory: () => estimateTakeoffServiceStub },
-        { provide: StateService, useValue: estimateTakeoffStateServiceStub }
+        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
+        { provide: EstimateTakeoffConfig, useFactory: () => config }
       ]
     }).compileComponents();
   }));
@@ -80,13 +80,9 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-
   it('should use selectedEstimateId to create the custom store for the audit trail datagrid', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('selectedEstimateId'));
-
-    const estimateTakeoffService: EstimateTakeoffService = TestBed.inject(EstimateTakeoffService);
-    spyOn(estimateTakeoffService, 'getTakeoffServiceUrl').and.returnValue('htts://test/takeoff/selectedEstimateId');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
