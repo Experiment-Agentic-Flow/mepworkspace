@@ -54,6 +54,6 @@ export class FullscreenTakeoff {
     }
 
     async getSearchInputText(): Promise<string> {
-        return await this.searchInputBox.getText();
+        return await this.searchInputBox.getAttribute('value');
     }
 }

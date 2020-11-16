@@ -7,10 +7,14 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { FullscreenTakeoff } from "../../pages/fullscreen-takeoff.page";
 import { fullscreenTakeoffData } from "../../test-data/fullscreen-takeoff-test-data";
 import { searchItem } from "../../utils/fullscreen-takeoff.util";
+import { CompanysettingsPage } from "../../../company-settings/pages/company-settings.page";
+import { HoneycombIndexPage } from "../../../../../src/app/pages/honeycomb-index.page";
 
 describe('Make search and retain keyword - ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName("RetainKeyword");
     const fullscreenTakeoff = new FullscreenTakeoff();
+    const honeycombIndexPage = new HoneycombIndexPage();
+    const companysettingsPage = new CompanysettingsPage();
 
     beforeAll(async (done) => {
         await login();
@@ -18,10 +22,13 @@ describe('Make search and retain keyword - ' + browser.params.login.region, () =
             case "UK":
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 break;
-            case "Swiss":
+            case "CH":
                 await createNewEstimate(estimateName, EstimateLaborUnits.NoLaborUnitRequired, EstimateMeasurementUnits.NoMeasurementUnitRequired);
                 break;
             case "US":
+                await honeycombIndexPage.clickSettingsCog();
+                await honeycombIndexPage.clickCompanySettingsMenuLink();
+                await companysettingsPage.selectIndusrty(browser.params.login.industry);
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
                 break;
         }
