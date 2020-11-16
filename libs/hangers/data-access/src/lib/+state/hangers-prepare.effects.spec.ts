@@ -18,7 +18,7 @@ import { TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { StoreModule } from '@ngrx/store';
 
-describe('HangersPrepareEffects', () => {
+describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
 
   const initialState = {
@@ -93,7 +93,7 @@ describe('HangersPrepareEffects', () => {
     jasmine.clock().uninstall();
   });
 
-  it('loadModelProperties should dispatch loadModelPropertiesSuccess', () => {
+  it('loadUserPreferences should dispatch loadUserPreferencesSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
@@ -101,26 +101,26 @@ describe('HangersPrepareEffects', () => {
     spyOn(propertyClientService, 'getProperties').and.returnValue(of(expectedValue));
 
     // Act
-    actions = hot('-a', { a: prepareActions.LoadModelProperties() });
+    actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
 
     // Assert
-    expect(effects.loadModelProperties).toBeObservable(
+    expect(effects.loadUserPreferences).toBeObservable(
       hot('-a', {
-        a: prepareActions.LoadModelPropertiesSuccess({ distributionProperties: expectedValue })
+        a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue })
       })
     );
   });
 
-  it('loadModelPropertiesFailure should log error and dispatch PrepareDistributionIgnore', () => {
+  it('loadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     spyOn(console, 'error'); //todo efenech
 
     // Act
-    actions = hot('-a', { a: prepareActions.LoadModelPropertiesFailure() });
+    actions = hot('-a', { a: prepareActions.LoadUserPreferencesFailure() });
 
     // Assert
-    expect(effects.loadModelPropertiesFailure).toBeObservable(
+    expect(effects.loadUserPreferencesFailure).toBeObservable(
       hot('-a', {
         a: prepareActions.PrepareDistributionIgnore()
       })
@@ -131,15 +131,15 @@ describe('HangersPrepareEffects', () => {
     );
   });
 
-  it('loadModelPropertiesSuccess should dispatch PollUploadModelStatus', () => {
+  it('loadUserPreferencesSuccess should dispatch PollUploadModelStatus', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
 
     // Act
-    actions = hot('-a', { a: prepareActions.LoadModelPropertiesSuccess({distributionProperties: 'test'}) });
+    actions = hot('-a', { a: prepareActions.LoadUserPreferencesSuccess({distributionProperties: 'test'}) });
 
     // Assert
-    expect(effects.loadModelPropertiesSuccess).toBeObservable(
+    expect(effects.loadUserPreferencesSuccess).toBeObservable(
       hot('-a', {
         a: prepareActions.PollUploadModelStatus()
       })

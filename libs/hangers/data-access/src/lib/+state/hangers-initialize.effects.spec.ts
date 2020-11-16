@@ -88,7 +88,7 @@ describe('Initialize Distribution Effects Test', () => {
     });
 
     // Assert
-    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadModelProperties() }));
+    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferences() }));
   });
 
   it('InitDistribution should dispatch InitDistributionSuccess', () => {

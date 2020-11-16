@@ -15,26 +15,26 @@ export class HangersPrepareEffects {
     protected propertiesClient: HangersPropertiesClientService
   ) {}
 
-  loadModelProperties = createEffect(() =>
+  loadUserPreferences = createEffect(() =>
     this.action$.pipe(
-      ofType(prepareActions.LoadModelProperties),
+      ofType(prepareActions.LoadUserPreferences),
       withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([action, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map(properties => {
-            return prepareActions.LoadModelPropertiesSuccess({
+            return prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties
             });
           })
         );
       }),
-      catchError(async () => prepareActions.LoadModelPropertiesFailure())
+      catchError(async () => prepareActions.LoadUserPreferencesFailure())
     )
   );
 
-  loadModelPropertiesFailure = createEffect(() =>
+  loadUserPreferencesFailure = createEffect(() =>
     this.action$.pipe(
-      ofType(prepareActions.LoadModelPropertiesFailure),
+      ofType(prepareActions.LoadUserPreferencesFailure),
       withLatestFrom(this.store$.select(store => store.hangers)),
       map(() => {
         console.error('Loading property model failed!'); //todo efenech
@@ -43,9 +43,9 @@ export class HangersPrepareEffects {
     )
   );
 
-  loadModelPropertiesSuccess = createEffect(() =>
+  loadUserPreferencesSuccess = createEffect(() =>
       this.action$.pipe(
-          ofType(prepareActions.LoadModelPropertiesSuccess),
+          ofType(prepareActions.LoadUserPreferencesSuccess),
           withLatestFrom(this.store$.select(store => store.hangers)),
           map(() => {
               return prepareActions.PollUploadModelStatus();

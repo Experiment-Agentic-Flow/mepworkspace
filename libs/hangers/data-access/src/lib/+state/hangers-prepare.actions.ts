@@ -22,10 +22,10 @@ export const PrepareDistributionFailure = createAction(
   props<{ issues: Issue[]; issueDefinitions: IssueDefinition[] }>()
 );
 
-export const LoadModelProperties = createAction('[HangersPrepare] LoadModelProperties');
+export const LoadUserPreferences = createAction('[HangersPrepare] LoadUserPreferences');
 
-export const LoadModelPropertiesSuccess = createAction(
-  '[HangersPrepare] LoadModelPropertiesSuccess',
+export const LoadUserPreferencesSuccess = createAction(
+  '[HangersPrepare] LoadUserPreferencesSuccess',
   props<{ distributionProperties: any }>()
 );
 
@@ -33,4 +33,4 @@ export const LoadFinshedWithoutIssues = createAction( //todo efenech
   '[HangersPrepare] LoadFinshedWithoutIssues'
 );
 
-export const LoadModelPropertiesFailure = createAction('[HangersPrepare] LoadModelPropertiesFailure');
+export const LoadUserPreferencesFailure = createAction('[HangersPrepare] LoadUserPreferencesFailure');
