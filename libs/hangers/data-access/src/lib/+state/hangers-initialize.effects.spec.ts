@@ -1,8 +1,8 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of } from 'rxjs';
-import { cold, hot } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, HttpHandler } from '@angular/common/http';
 
@@ -11,14 +11,11 @@ import * as prepareActions from './hangers-prepare.actions';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
 import { HangersConfigService } from '../services/hangers-config.service';
 import { HangersConfigServiceProvider } from '../services/hangers-config-service-provider';
-import { Store, StoreModule } from '@ngrx/store';
-import { hangersReducer } from './hangers.reducer';
-import { getHangersState } from './hangers.selectors';
 
 let actions: Observable<any>;
 
 const initialState = {
-  HangersState: {
+  hangers: {
     accessToken: '',
     sessionId: '',
     calculationKey: '',
@@ -50,20 +47,6 @@ describe('Initialize Distribution Effects Test', () => {
       providers: [
         provideMockActions(() => actions),
         HangersInitializeEffects,
-        provideMockStore({
-          selectors: [
-            {
-              selector: getHangersState,
-              value: {
-                accessToken: '',
-                sessionId: '',
-                calculationKey: '',
-                progressStatus: '',
-                prepareStatus: ''
-              }
-            }
-          ]
-        }),
         provideMockStore({ initialState }),
         HttpHandler,
         HttpClient,
@@ -113,12 +96,6 @@ describe('Initialize Distribution Effects Test', () => {
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
     const configService = TestBed.inject(HangersConfigService);
 
-    const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<any>;
-
-    store.setState({
-      ...initialState
-    });
-
     spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
     spyOn(configService, 'getParamsFromUrl')
       .withArgs('access_token')
@@ -128,10 +105,8 @@ describe('Initialize Distribution Effects Test', () => {
       .withArgs('platform')
       .and.returnValue('dummy-platform');
 
-    const action = initActions.InitDistribution();
-
     // Act
-    actions = hot('-a', { a: action });
+    actions = hot('-a', { a: initActions.InitDistribution() });
 
     // Assert
     const expected = hot('-a', {
