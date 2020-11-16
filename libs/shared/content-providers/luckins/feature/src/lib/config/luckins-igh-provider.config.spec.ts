@@ -28,27 +28,27 @@ describe('LuckinsIghProviderConfig', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(LuckinsIghProviderConfig);
+    const subject = TestBed.inject(LuckinsIghProviderConfig);
 
     expect(subject).toBeDefined();
   });
 
   it('should configure the content name', () => {
-    const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+    const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
     expect(subject.providerName).toBeDefined();
   });
 
   it('should configure the content search provider', () => {
-    const mockAdapter = TestBed.get(LuckinsIghSearchProvider);
-    const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+    const mockAdapter = TestBed.inject(LuckinsIghSearchProvider);
+    const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
     expect(subject.searchProvider).toBe(mockAdapter);
   });
 
   describe('Results Component Configuration', () => {
     it('should display the Catalogue Number column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -59,7 +59,7 @@ describe('LuckinsIghProviderConfig', () => {
     });
 
     it('should display the Description column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -70,7 +70,7 @@ describe('LuckinsIghProviderConfig', () => {
     });
 
     it('should display the Finish column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -81,7 +81,7 @@ describe('LuckinsIghProviderConfig', () => {
     });
 
     it('should display the Manufacturer column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -92,7 +92,7 @@ describe('LuckinsIghProviderConfig', () => {
     });
 
     it('should display the Price column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -104,7 +104,7 @@ describe('LuckinsIghProviderConfig', () => {
     });
 
     it('should display the Price Per column', () => {
-      const subject = TestBed.get(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+      const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{

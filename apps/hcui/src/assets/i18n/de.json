@@ -767,7 +767,7 @@
     "description": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Artikeltyp",
-    "selectedSize": "Abmessung",
+    "sizeString": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit",
