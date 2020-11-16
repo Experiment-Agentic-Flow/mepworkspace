@@ -28,8 +28,8 @@ describe('CustomerEffects', () => {
 
   beforeEach(() => {
     const restLicenseService: RestLicenseService = <any>{
-      addUser(): any {},
-      saveCustomer(): any {},
+      addUser(): any { },
+      saveCustomer(): any { },
       getCustomers(): any {
         return of();
       },
@@ -48,7 +48,7 @@ describe('CustomerEffects', () => {
       ]
     });
 
-    customerEffects = TestBed.get(CustomerEffects);
+    customerEffects = TestBed.inject(CustomerEffects);
   });
 
   it('should return CustomerLoaded with a customer list on LoadCustomer when the service returns values', () => {
@@ -58,7 +58,7 @@ describe('CustomerEffects', () => {
       sku: 'sku',
       uuid: 'uuid'
     };
-    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    const restLicenseServiceStub = TestBed.inject(RestLicenseService);
     spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(of([customer]));
 
     actions$ = hot('a', { a: new LoadCustomer() });
@@ -67,7 +67,7 @@ describe('CustomerEffects', () => {
   });
 
   it('should return CustomerLoadError when an error occurs', () => {
-    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    const restLicenseServiceStub = TestBed.inject(RestLicenseService);
     const error = 'error!';
     spyOn(restLicenseServiceStub, 'getCustomers').and.returnValue(cold('#', {}, error));
 
@@ -90,7 +90,7 @@ describe('CustomerEffects', () => {
   });
 
   it('should return CustomerLoadError on CustomerSelected when service throws an error', () => {
-    const restLicenseServiceStub = TestBed.get(RestLicenseService);
+    const restLicenseServiceStub = TestBed.inject(RestLicenseService);
     const error = 'error!';
     spyOn(restLicenseServiceStub, 'addCustomerClaim').and.returnValue(cold('#', {}, error));
 
