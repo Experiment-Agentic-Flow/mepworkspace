@@ -1,5 +1,5 @@
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
@@ -18,7 +18,7 @@ const initialState = {
   hangers: {
     accessToken: '',
     sessionId: '',
-    calculationKey: '',
+    distributionKey: '',
     progressStatus: '',
     prepareStatus: '',
     issues: [],
@@ -73,7 +73,32 @@ describe('Initialize Distribution Effects Test', () => {
     );
   });
 
-  it('InitDistributionSuccess should dispatch LoadModelProperties', () => {
+  it('InitDistributionSuccess should dispatch LoadUserPreferences', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
+
+    const store = TestBed.inject<MockStore>(MockStore);
+    store.setState({
+      hangers: {
+        hangersOptionsLoaded: true
+      }
+    });
+
+    // Act
+    actions = hot('-a', {
+      a: initActions.InitDistributionSuccess({
+        accessToken: 'a',
+        sessionId: 'b',
+        distributionKey: 'c',
+        platformURL: 'd'
+      })
+    });
+
+    // Assert
+    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferences() }));
+  });
+
+  it('InitDistributionSuccess should dispatch PollUploadModelStatus', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
 
@@ -88,7 +113,7 @@ describe('Initialize Distribution Effects Test', () => {
     });
 
     // Assert
-    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferences() }));
+    expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.PollUploadModelStatus() }));
   });
 
   it('InitDistribution should dispatch InitDistributionSuccess', () => {
@@ -116,6 +141,111 @@ describe('Initialize Distribution Effects Test', () => {
         distributionKey: 'CALC-HANGERS-EN12056',
         platformURL: 'dummy-url.com'
       })
+    });
+
+    expect(effects.initDistribution).toBeObservable(expected);
+  });
+
+  it('InitDistribution should dispatch InitDistributionFailure accessToken and sessionId are null', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
+    const configService = TestBed.inject(HangersConfigService);
+    const nullParams: string[] = ['accessToken', 'sessionId'];
+
+    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
+    spyOn(configService, 'getParamsFromUrl')
+      .withArgs('access_token')
+      .and.returnValue(null)
+      .withArgs('session_id')
+      .and.returnValue(null)
+      .withArgs('platform')
+      .and.returnValue(null)
+
+    // Act
+    actions = hot('-a', { a: initActions.InitDistribution() });
+
+    // Assert
+    const expected = hot('-a', {
+      a: initActions.InitDistributionFailure({nullParams})
+    });
+
+    expect(effects.initDistribution).toBeObservable(expected);
+  });
+
+  it('InitDistribution should dispatch InitDistributionFailure access_token is null', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
+    const configService = TestBed.inject(HangersConfigService);
+    const nullParams: string[] = ['accessToken'];
+
+    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
+    spyOn(configService, 'getParamsFromUrl')
+      .withArgs('access_token')
+      .and.returnValue(null)
+      .withArgs('session_id')
+      .and.returnValue('b')
+      .withArgs('platform')
+      .and.returnValue(null)
+
+    // Act
+    actions = hot('-a', { a: initActions.InitDistribution() });
+
+    // Assert
+    const expected = hot('-a', {
+      a: initActions.InitDistributionFailure({nullParams})
+    });
+
+    expect(effects.initDistribution).toBeObservable(expected);
+  });
+
+  it('InitDistribution should dispatch InitDistributionFailure sessionId is null', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
+    const configService = TestBed.inject(HangersConfigService);
+    const nullParams: string[] = ['sessionId'];
+
+    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
+    spyOn(configService, 'getParamsFromUrl')
+      .withArgs('access_token')
+      .and.returnValue('a')
+      .withArgs('session_id')
+      .and.returnValue(null)
+      .withArgs('platform')
+      .and.returnValue(null)
+
+    // Act
+    actions = hot('-a', { a: initActions.InitDistribution() });
+
+    // Assert
+    const expected = hot('-a', {
+      a: initActions.InitDistributionFailure({nullParams})
+    });
+
+    expect(effects.initDistribution).toBeObservable(expected);
+  });
+
+  it('InitDistribution should dispatch InitDistributionNoAction', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
+    const configService = TestBed.inject(HangersConfigService);
+
+    const store = TestBed.inject<MockStore>(MockStore);
+    store.setState({
+      hangers: {
+        accessToken: 'dummy-text-accessToken',
+        sessionId: 'dummy-text-sessionId',
+        distributionKey: 'dummy-text-distributionKey',
+      }
+    });
+
+    spyOn(configService, 'getDefaultUrl').and.callFake(() => of('dummy-url.com'));
+
+    // Act
+    actions = hot('-a', { a: initActions.InitDistribution() });
+
+    // Assert
+    const expected = hot('-a', {
+      a: initActions.InitDistributionNoAction()
     });
 
     expect(effects.initDistribution).toBeObservable(expected);
