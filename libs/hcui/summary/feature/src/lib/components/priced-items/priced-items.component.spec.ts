@@ -15,6 +15,9 @@ import { Currency } from "@hcworkspace/utils-common";
 import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
+import { PricedItem, SummaryFacade } from "@hcworkspace/hcui/summary/data-access";
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { FeatureToggleDirective } from "ngx-feature-toggle";
 
 @Directive({ selector: '[mepBusy]' })
 class BusyStubDirective {
@@ -64,11 +67,6 @@ class WarningBoxTestDoubleComponent { }
 
 @Component({ selector: 'mep-price-update-information-box', template: '' })
 class PriceUpdateTestDoubleComponent {
-}
-
-@Directive({ selector: '[featureToggle]' })
-class FeatureToggleStubDirective {
-  @Input() featureToggle;
 }
 
 describe('Priced items component', () => {
@@ -133,11 +131,10 @@ describe('Priced items component', () => {
         BusyStubDirective,
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
-        FeatureToggleStubDirective
+        MockDirective(FeatureToggleDirective)
       ],
       imports: [
         DevextremeTestDoublesModule,
-        UiCommonTestDoublesModule,
         FormsModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init()

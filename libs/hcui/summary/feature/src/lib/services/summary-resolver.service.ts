@@ -5,14 +5,13 @@ import { ofType, Actions } from "@ngrx/effects";
 import { Injectable } from "@angular/core";
 import { throwError, merge } from "rxjs";
 import { SummaryActionTypes, SummaryFacade } from "@hcworkspace/hcui/summary/data-access";
-import { StateService } from "../application-services/state.service";
 
 @Injectable({
   providedIn: 'root'
 })
 export class SummaryResolverService implements Resolve<boolean> {
 
-  constructor(private summaryFacade: SummaryFacade, private actions$: Actions, private stateService: StateService) { }
+  constructor(private summaryFacade: SummaryFacade, private actions$: Actions) { }
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     

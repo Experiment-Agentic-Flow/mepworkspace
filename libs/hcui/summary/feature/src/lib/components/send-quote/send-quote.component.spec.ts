@@ -6,8 +6,10 @@ import { FormsModule, NgForm, NG_ASYNC_VALIDATORS, AbstractControl, FormBuilder 
 import { Directive, forwardRef, Input, ElementRef, Component, Inject } from '@angular/core';
 import { TranslocoModule, TRANSLOCO_CONFIG } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { FeatureToggleDirective } from 'ngx-feature-toggle';
+import { MockDirective } from 'ng-mocks';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -24,11 +26,6 @@ class UniqueQuoteNameValidatorStubDirective {
   // tslint:disable-next-line: no-input-rename
   @Input('uniqueQuoteName') originalName;
   validate = (control: AbstractControl) => control.value === 'NON-UNIQUE-SUBJECT' ? of({ uniqueName: true }) : of(null);
-}
-
-@Directive({ selector: '[featureToggle]' })
-class FeatureToggleStubDirective {
-  @Input() featureToggle;
 }
 
 describe('SendQuoteComponent', () => {
@@ -68,7 +65,7 @@ describe('SendQuoteComponent', () => {
         SendQuoteComponent,
         UniqueQuoteNameValidatorStubDirective,
         ContactSelectStubComponent,
-        FeatureToggleStubDirective
+        MockDirective(FeatureToggleDirective),
       ],
       imports: [
         FormsModule,
@@ -277,41 +274,41 @@ describe('SendQuoteComponent', () => {
   });
 
   it('replaceAll should replace lowercase values with uppercase values', () => {
-    let source = "The quick brown fox jumped over the lazy dog";
-    let search = "fox"
-    let replace = "SHEEP";
-    let result = component.replaceAll(source, search, replace);
+    const source = "The quick brown fox jumped over the lazy dog";
+    const search = "fox"
+    const replace = "SHEEP";
+    const result = component.replaceAll(source, search, replace);
     expect(result).toContain("SHEEP");
   });
 
   it('replaceAll should replace uppercase values with lowercase values', () => {
-    let source = "The quick brown FOX jumped over the lazy dog";
-    let search = "fox"
-    let replace = "sheep";
-    let result = component.replaceAll(source, search, replace);
+    const source = "The quick brown FOX jumped over the lazy dog";
+    const search = "fox"
+    const replace = "sheep";
+    const result = component.replaceAll(source, search, replace);
     expect(result).toContain("sheep");
   });
 
   it('replaceAll should replace all instances of a search string', () => {
-    let source = "The quick brown fox jumped over the lazy dog";
-    let search = "the"
-    let replace = "split";
-    let result = component.replaceAll(source, search, replace);
+    const source = "The quick brown fox jumped over the lazy dog";
+    const search = "the"
+    const replace = "split";
+    const result = component.replaceAll(source, search, replace);
     expect(result.split("split").length).toBe(3);
   });
 
   it('replaceAll should replace all instances of a search string with regex operators', () => {
-    let source = "The! quick+ brown#/@\ ?*fox [jumped ]over, the! \tlazy \r\ndog";
-    let search = "the!"
-    let replace = "split";
-    let result = component.replaceAll(source, search, replace);
+    const source = "The! quick+ brown#/@\ ?*fox [jumped ]over, the! \tlazy \r\ndog";
+    const search = "the!"
+    const replace = "split";
+    const result = component.replaceAll(source, search, replace);
     expect(result.split("split").length).toBe(3);
   });
 
   describe('textAreaKeyUp', () => {
     it('textAreaKeyUp should focus the textArea on enter press', () => {
-      let keyEvent = new KeyboardEvent("keyup", { key: "Enter" });
-      let textArea = document.createElement('textarea');
+      const keyEvent = new KeyboardEvent("keyup", { key: "Enter" });
+      const textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
 
@@ -320,8 +317,8 @@ describe('SendQuoteComponent', () => {
     });
 
     it('textAreaKeyUp should not focus the textArea on backspace press', () => {
-      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
-      let textArea = document.createElement('textarea');
+      const keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
+      const textArea = document.createElement('textarea');
       document.getElementById = jasmine.createSpy().and.returnValue(textArea);
       const focusSpy = spyOn(document.getElementById("send-quote-message"), 'focus');
 
@@ -331,7 +328,7 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is true', () => {
       component.isQuoteMessageInvalid = true;
-      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
+      const keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
       const functionSpy = spyOn(component, "isTextAreaEmpty");
 
       component.textAreaKeyUp(keyEvent);
@@ -340,7 +337,7 @@ describe('SendQuoteComponent', () => {
 
     it('textAreaKeyUp should call isTextAreaEmpty if isQuoteMessageInvalid is false', () => {
       component.isQuoteMessageInvalid = false;
-      let keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
+      const keyEvent = new KeyboardEvent("keyup", { key: "Backspace" });
       const functionSpy = spyOn(component, "isTextAreaEmpty");
 
       component.textAreaKeyUp(keyEvent);
@@ -400,10 +397,10 @@ describe('SendQuoteComponent', () => {
   it('sendEditSubject should NOT change editingSubject to false if it is empty', () => {
     component.editingSubject = true;
 
-    let titleDiv = document.createElement("div");
-    let inputElement = document.createElement("input");
+    const titleDiv = document.createElement("div");
+    const inputElement = document.createElement("input");
     titleDiv.appendChild(inputElement);
-    let titleRef = new ElementRef(titleDiv);
+    const titleRef = new ElementRef(titleDiv);
 
     component.titleEdit = titleRef;
 
@@ -421,7 +418,7 @@ describe('SendQuoteComponent', () => {
 
     component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
 
-    let result = component.submitForm(testForm);
+    const result = component.submitForm(testForm);
     expect(result).toBeFalsy();
   });
 
@@ -434,7 +431,7 @@ describe('SendQuoteComponent', () => {
     component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
     component.totalFileSizeMB = 0;
 
-    let result = component.submitForm(testForm);
+    const result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   });
 
@@ -446,7 +443,7 @@ describe('SendQuoteComponent', () => {
 
     component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(true);
 
-    let result = component.submitForm(testForm);
+    const result = component.submitForm(testForm);
     expect(result).toBeFalsy();
   });
 
@@ -458,47 +455,47 @@ describe('SendQuoteComponent', () => {
 
     component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
 
-    let result = component.submitForm(testForm);
+    const result = component.submitForm(testForm);
     expect(result).toBeTruthy();
   });
   describe('isTextAreaEmpty', () => {
     it('isTextAreaEmpty should return true if the text area is empty', () => {
-      let textArea = document.createElement("textarea");
-      let textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
-      let result = component.isTextAreaEmpty();
+      const textArea = document.createElement("textarea");
+      const textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
+      const result = component.isTextAreaEmpty();
       expect(textAreaSpy).toHaveBeenCalledWith("send-quote-message");
       expect(result).toBe(true);
     });
 
     it('isTextAreaEmpty should return false if the text area is not empty', () => {
-      let textArea = document.createElement("textarea");
-      let textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
+      const textArea = document.createElement("textarea");
+      const textAreaSpy = spyOn(document, "getElementById").and.returnValue(textArea);
       textArea.value = "text";
-      let result = component.isTextAreaEmpty();
+      const result = component.isTextAreaEmpty();
       expect(textAreaSpy).toHaveBeenCalledWith("send-quote-message");
       expect(result).toBe(false);
     });
   });
 
   it('indexTracker should return the index (first argument)', () => {
-    var test1 = component.indexTracker(4, 'avnzvne');
+    const test1 = component.indexTracker(4, 'avnzvne');
     expect(test1).toEqual(4);
 
-    var test2 = component.indexTracker(0, {});
+    const test2 = component.indexTracker(0, {});
     expect(test2).toEqual(0);
 
-    var test3 = component.indexTracker(42, 'vmygcmcyk');
+    const test3 = component.indexTracker(42, 'vmygcmcyk');
     expect(test3).toEqual(42);
   });
 
   it('uploadedFilesChange should call processFileForModel for each file', () => {
-    let mockEvent = {
+    const mockEvent = {
       srcElement: {
         files: [{}, {}, {}]
       }
     };
 
-    let mockEl = {
+    const mockEl = {
       nativeElement: {
         value: null
       }
@@ -513,13 +510,13 @@ describe('SendQuoteComponent', () => {
   });
 
   it('uploadedFilesChange should null the additionalAttachmentUpload element\'s value so change event fires on reupload of same file', () => {
-    let mockEvent = {
+    const mockEvent = {
       srcElement: {
         files: [{}, {}, {}]
       }
     };
 
-    let mockEl = {
+    const mockEl = {
       nativeElement: {
         value: "RANDOM VALUEEEE"
       }
@@ -534,9 +531,9 @@ describe('SendQuoteComponent', () => {
   });
 
   it('processFileForModel should call convertToBase64 for each *new* file', async () => {
-    let mockFile1 = new File([], "mockFile1");
-    let mockFile2 = new File([], "mockFile2");
-    let mockFile3 = new File([], "mockFile3");
+    const mockFile1 = new File([], "mockFile1");
+    const mockFile2 = new File([], "mockFile2");
+    const mockFile3 = new File([], "mockFile3");
 
     spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve("TestStringData"));
 
@@ -556,9 +553,9 @@ describe('SendQuoteComponent', () => {
   });
 
   it('deleteAttachment should remove the attachment at the index', async () => {
-    let mockFile1 = new File([], "mockFile1");
-    let mockFile2 = new File([], "mockFile2");
-    let mockFile3 = new File([], "mockFile3");
+    const mockFile1 = new File([], "mockFile1");
+    const mockFile2 = new File([], "mockFile2");
+    const mockFile3 = new File([], "mockFile3");
 
     spyOn(component, 'convertToBase64String').and.returnValue(Promise.resolve("TestStringData"));
 
@@ -581,37 +578,37 @@ describe('SendQuoteComponent', () => {
   });
 
   it('checkFileSizeLimit should return value called', () => {
-    var testFile = new File([], 'test.txt');
+    const testFile = new File([], 'test.txt');
     spyOn(component, 'convertToMB').and.callThrough();
 
-    var toTest = component.checkFileSizeLimit(testFile);
+    const toTest = component.checkFileSizeLimit(testFile);
 
     expect(toTest).toEqual(0);
   });
 
   it('convertToMB should convert a number representing bytes to MB ((bytes/1024)/1024)', () => {
-    var oneMB = 1 * 1024 * 1024;
-    var testOneMB = component.convertToMB(oneMB);
+    const oneMB = 1 * 1024 * 1024;
+    const testOneMB = component.convertToMB(oneMB);
     expect(testOneMB).toEqual(1);
 
-    var testTwo = 42.4242 * 1024 * 1024;
-    var testTwoVal = component.convertToMB(testTwo);
+    const testTwo = 42.4242 * 1024 * 1024;
+    const testTwoVal = component.convertToMB(testTwo);
     expect(testTwoVal).toEqual(42.4242);
 
-    var testThree = .002 * 1024 * 1024;
-    var testThreeVal = component.convertToMB(testThree);
+    const testThree = .002 * 1024 * 1024;
+    const testThreeVal = component.convertToMB(testThree);
     expect(testThreeVal).toEqual(.002);
 
-    var testFour = 234.567 * 1024 * 1024;
-    var testFourVal = component.convertToMB(testFour);
+    const testFour = 234.567 * 1024 * 1024;
+    const testFourVal = component.convertToMB(testFour);
     expect(testFourVal).toEqual(234.567);
   });
 
   it('updateTotalFileSize should add up size of all attached files and call convertToMB with that number, update totalFileSizeMB', () => {
-    var testFile1 = new File([], 'test1.txt');
+    const testFile1 = new File([], 'test1.txt');
     Object.defineProperty(testFile1, 'size', { value: .42 * 1024 * 1024, writable: false }); // Manually set size to .42 MB ('read only' property) so we can know what to expect
 
-    var testFile2 = new File([], 'test2.txt');
+    const testFile2 = new File([], 'test2.txt');
     Object.defineProperty(testFile2, 'size', { value: 2 * 1024 * 1024, writable: false }); // Manually set size to 2 MB so we can know what to expect
 
     component.attachedFiles = [];
@@ -620,7 +617,7 @@ describe('SendQuoteComponent', () => {
 
 
     spyOn(component, 'convertToMB').and.callThrough();
-    var testVal = component.updateTotalFileSize();
+    const testVal = component.updateTotalFileSize();
 
     expect(component.convertToMB).toHaveBeenCalledWith(2.42 * 1024 * 1024);
     expect(testVal).toEqual(2.42 * 1024 * 1024);
@@ -633,19 +630,19 @@ describe('SendQuoteComponent', () => {
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
     // Size < 10MB, should still be true
-    var testFile1 = new File([], 'test1.txt');
+    const testFile1 = new File([], 'test1.txt');
     Object.defineProperty(testFile1, 'size', { value: 9.99 * 1024 * 1024, writable: false }); // Manually set size to 9.99 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile1);
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
     // Size == 10MB, should still be true
-    var testFile2 = new File([], 'test2.txt');
+    const testFile2 = new File([], 'test2.txt');
     Object.defineProperty(testFile2, 'size', { value: 10 * 1024 * 1024, writable: false }); // Manually set size to 10.01 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile2);
     expect(component.allFilesUnderLimit()).toBeTruthy();
 
     // Size > 10MB, should be false
-    var testFile3 = new File([], 'test3.txt');
+    const testFile3 = new File([], 'test3.txt');
     Object.defineProperty(testFile3, 'size', { value: 10.01 * 1024 * 1024, writable: false }); // Manually set size to 10.01 ('read only' property) so we can know what to expect
     component.attachedFiles.push(testFile3);
     expect(component.allFilesUnderLimit()).toBeFalsy();

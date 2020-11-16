@@ -27,18 +27,18 @@ describe('TheronGuard', () => {
   }));
 
   it('should prevent user without role from accessing route', () => {
-    ronguard = TestBed.get(TheronGuard);
+    ronguard = TestBed.inject(TheronGuard);
 
-    authServiceStub = TestBed.get(AuthFacade);
+    authServiceStub = TestBed.inject(AuthFacade);
     authServiceStub.isTrimbleAdmin$ = of(false);
 
     expect(ronguard.canActivate(null, null)).toBe(false);
   })
 
   it('should allow user access to the route if they have the role', () => {
-    ronguard = TestBed.get(TheronGuard);
+    ronguard = TestBed.inject(TheronGuard);
 
-    authServiceStub = TestBed.get(AuthFacade);
+    authServiceStub = TestBed.inject(AuthFacade);
     authServiceStub.isTrimbleAdmin$ = of(true);
 
     expect(ronguard.canActivate(null, null)).toBe(true);
