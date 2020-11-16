@@ -212,7 +212,7 @@ describe('McaaAuthenticationComponent', () => {
     const fixture = TestBed.createComponent(McaaAuthenticationComponent)
     const component = fixture.componentInstance;
 
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, "navigate");
 
     component.onNavigateToEstimates();

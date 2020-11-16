@@ -19,7 +19,8 @@ import {
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
   RequestTrial,
-  CustomerFacade
+  CustomerFacade,
+  InitialFeatureFlagSuccess
 } from '@hcworkspace/persist';
 import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
@@ -43,7 +44,7 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
@@ -116,10 +117,7 @@ export class OrchestrationEffects {
 
   @Effect()
   applicationSettingsError$ = this.actions$.pipe(
-    ofType(
-      LicenseActionTypes.FeatureFlagError,
-      AppSettingsActionTypes.ApplicationSettingsError
-    ),
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
   );
@@ -277,7 +275,11 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region), new UpdateCompanySettingsLoading(true)])
+    mergeMap(action => [
+      new SendGainsightInfo(),
+      new LoadFeatureFlagsByGroup(action.payload.region),
+      new UpdateCompanySettingsLoading(true)
+    ])
   );
 
   @Effect()

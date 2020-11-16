@@ -12,8 +12,8 @@ describe('EventPublisherService', () => {
   });
 
   it('should provide a single observable for all requests to the specified event', () => {
-    const subject = TestBed.get(EventPublisherService) as EventPublisherService;
-    
+    const subject = TestBed.inject(EventPublisherService) as EventPublisherService;
+
     // Act
     const eventStreamFirst$ = subject.getEventObservable('event-key')
     const eventStreamSecond$ = subject.getEventObservable('event-key')
@@ -23,7 +23,7 @@ describe('EventPublisherService', () => {
   });
 
   it('should provider an observable that ONLY emits when publications occur for the specified event', () => {
-    const subject = TestBed.get(EventPublisherService) as EventPublisherService;
+    const subject = TestBed.inject(EventPublisherService) as EventPublisherService;
     const eventStream$ = subject.getEventObservable('expected-event-key')
     const emits = [];
     eventStream$.subscribe(x => emits.push(x));
@@ -37,7 +37,7 @@ describe('EventPublisherService', () => {
   });
 
   it('should provide an observable that emits the event args', () => {
-    const subject = TestBed.get(EventPublisherService) as EventPublisherService;
+    const subject = TestBed.inject(EventPublisherService) as EventPublisherService;
     const eventStream$ = subject.getEventObservable('event-key')
     const emits = [];
     eventStream$.subscribe(x => emits.push(x));
@@ -50,17 +50,17 @@ describe('EventPublisherService', () => {
   });
 
   it('should complete all streams so that subscribers are unsubscribed and no longer receive updates', () => {
-    const subject = TestBed.get(EventPublisherService) as EventPublisherService;
+    const subject = TestBed.inject(EventPublisherService) as EventPublisherService;
     const eventStreamA$ = subject.getEventObservable('event-key-a')
     const eventStreamB$ = subject.getEventObservable('event-key-b')
-    
+
     const emits = []
     eventStreamA$.subscribe(data => emits.push(data));
     eventStreamB$.subscribe(data => emits.push(data));
-    
+
     subject.publishEvent('event-key-a', {});
     subject.publishEvent('event-key-b', {});
-    
+
     // Act
     subject.completeEventStreams();
     subject.publishEvent('event-key-a', {});
