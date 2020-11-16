@@ -687,30 +687,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('getSizes', () => {
-    it('should return the sizes array on the model if the model isnt null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedSizes = component.getSizes({
-        data:{
-          sizes: ["test1", "test2", "test3"]
-        }
-      })
-      expect(returnedSizes).toEqual({store:["test1", "test2", "test3"]})
-    });
-
-    it('should return an empty array if the model is null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedSizes = component.getSizes({
-
-      })
-      expect(returnedSizes).toEqual({store:[]})
-    });
-  });
-
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
 
@@ -733,34 +709,4 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('setSizecellValue', () => {
-    it('should return the first item in sizes array if the array has items', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-        sizes: ["1", "2", "3"]
-      });
-      expect(returnedString).toEqual('1');
-    });
-
-    it('should return null if the sizes array is an empty array', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-        sizes: []
-      });
-      expect(returnedString).toEqual(null);
-    });
-
-    it('should return null if the sizes array is null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-
-      });
-      expect(returnedString).toEqual(null);
-    });
-  });
 });
