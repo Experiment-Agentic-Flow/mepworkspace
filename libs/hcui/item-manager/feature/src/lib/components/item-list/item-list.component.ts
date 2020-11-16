@@ -98,10 +98,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
   }
 
-  getSizes(options) {
-    return options.data ? {store: options.data.sizes} : {store:[]};
-  }
-
   calculateQuantityIsValue = (rowData) :string => {
     const quantityIs: Array<QuantityType> = [
       { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
@@ -137,13 +133,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
     }
-  }
-
-  setSizeCellValue(rowData){
-    if (rowData && rowData.sizes && rowData.sizes.length > 0){
-      return rowData.sizes[0];
-    }
-    return null;
   }
 
   onCellPrepared(e) {
