@@ -23,6 +23,7 @@ export interface IEnvironment {
     readonly companySettingsURI: string,
     readonly consumerURI: string,
     readonly contactsURI: string,
+    readonly sitesURI: string,
     readonly contractManagementAppURI: string,
     readonly contractManagementURI: string,
     readonly drawingConvertURI: string,

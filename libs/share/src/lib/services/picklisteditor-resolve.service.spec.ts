@@ -44,7 +44,7 @@ describe('PicklistEditorService', () => {
         { provide: PicklistService, useFactory: () => picklistServiceStub }
       ]
     });
-    picklistEditorService = TestBed.get(SystemsResolverService);
+    picklistEditorService = TestBed.inject(SystemsResolverService);
   });
 
   it('should be created', inject([SystemsResolverService], (service: SystemsResolverService) => {
