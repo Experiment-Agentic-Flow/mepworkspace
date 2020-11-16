@@ -214,7 +214,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
 
-    this.selectedEstimates$.subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
+    this.selectedEstimates$.pipe(take(1)).subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
 
     this.ticksheetStateService.hideSystems$.pipe(take(1)).subscribe(result => {
       this.hideSystems = result;
