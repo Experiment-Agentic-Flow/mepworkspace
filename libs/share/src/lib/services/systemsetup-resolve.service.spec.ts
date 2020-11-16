@@ -48,7 +48,7 @@ describe('SystemsetupResolveService', () => {
   }));
 
   it('should call getEstimateSystemSetup', () => {
-    const service = TestBed.get(SystemsetupResolveService);
+    const service = TestBed.inject(SystemsetupResolveService);
     const setupSpy = spyOn(picklistServiceStub, 'getEstimateSystemSetup');
 
     service.resolve();

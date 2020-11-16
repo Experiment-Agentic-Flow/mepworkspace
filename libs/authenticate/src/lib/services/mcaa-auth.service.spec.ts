@@ -25,7 +25,7 @@ describe('McaaAuthService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(McaaAuthService);
+    const subject = TestBed.inject(McaaAuthService);
     expect(subject).toBeTruthy();
   });
 });
