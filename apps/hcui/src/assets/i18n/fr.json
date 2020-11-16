@@ -767,7 +767,7 @@
     "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "selectedSize": "Dimension",
+    "sizeString": "Dimension",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",

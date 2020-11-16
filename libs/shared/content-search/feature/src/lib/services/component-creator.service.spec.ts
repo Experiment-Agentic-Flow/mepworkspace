@@ -20,15 +20,15 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(ComponentCreatorService);
+    const subject = TestBed.inject(ComponentCreatorService);
     expect(subject).toBeTruthy();
   });
 
   it('should clear the view host before loading a new component instance', () => {
-    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = () => <any>MockComponent;
 
-    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = () => (<any>{});
 
     const contentHostStub = {
@@ -38,7 +38,7 @@ describe('ComponentCreatorService', () => {
       }
     };
 
-    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const subject = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
     subject.loadComponent(contentHostStub, '1', 'component-key');
 
@@ -47,7 +47,7 @@ describe('ComponentCreatorService', () => {
 
   it('should return the component instance that was created within the view host', () => {
     const mockComponentFactory = {};
-    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = jasmine.createSpy('resolveComponentFactory').withArgs(MockComponent).and.returnValue(mockComponentFactory);
 
     const mockComponentInstance = {};
@@ -58,10 +58,10 @@ describe('ComponentCreatorService', () => {
       }
     };
 
-    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.returnValue({ component: MockComponent });
 
-    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const subject = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
     const emits = [];
     subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
@@ -70,11 +70,11 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should set the components configuration', () => {
-    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
       returnValue({ component: MockComponent, componentConfig: {} });
 
-    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = () => <any>{};
 
     const mockComponentInstance = {};
@@ -85,7 +85,7 @@ describe('ComponentCreatorService', () => {
       }
     };
 
-    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const subject = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
     const emits = [];
     subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => emits.push(instance));
@@ -94,11 +94,11 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should mark the the component for change detection when an input property is changed', () => {
-    const registrationService = TestBed.get(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
     registrationService.getComponentRegistration = jasmine.createSpy('getComponentRegistration').withArgs('1', 'component-key').and.
       returnValue({ component: MockComponent, componentConfig: {} });
 
-    const componentFactoryResolver = TestBed.get(ComponentFactoryResolver) as ComponentFactoryResolver;
+    const componentFactoryResolver = TestBed.inject(ComponentFactoryResolver) as ComponentFactoryResolver;
     componentFactoryResolver.resolveComponentFactory = () => <any>{};
 
     const componentInstance = { property: undefined };
@@ -113,7 +113,7 @@ describe('ComponentCreatorService', () => {
       }
     };
 
-    const subject = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+    const subject = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
 
     let loadedComponent;
     subject.loadComponent(contentHostStub, '1', 'component-key').subscribe(instance => loadedComponent = instance);
