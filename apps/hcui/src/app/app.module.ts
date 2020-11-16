@@ -49,7 +49,7 @@ import { StateService as ContentDataStateServiceInterface, ContentDataModule } f
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
-import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { MepAuthApiService } from './module-services/mep-auth-api.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';

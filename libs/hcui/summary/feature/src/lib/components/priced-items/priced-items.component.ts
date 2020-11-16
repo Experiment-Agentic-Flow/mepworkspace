@@ -8,17 +8,17 @@ import { PricedItemsOrderService, ItemTypeOrder } from "../../services/priced-it
 import { PricedItemViewModel } from "./priced-item.view-model";
 import { DxDataGridComponent } from "devextreme-angular";
 import { StateService } from "../../application-services/state.service";
-import { PriceUpdateStatus } from "../../../../../data-access/src/lib/models/price-update-status.enum";
 import { watch } from "rxjs-watcher";
 import { SendQuoteComponent } from "../send-quote/send-quote.component";
 import SelectBox from "devextreme/ui/select_box";
+// Jquery import to call $ selector for DevExtreme hack
 import * as $ from 'jquery';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { MantaEmailRequestModel, PricedItem, SummaryFacade, TakeoffSummaryModel, Vendor } from "@hcworkspace/hcui/summary/data-access";
+import { PricedItem, MantaEmailRequestModel, SummaryFacade, PriceUpdateStatus, TakeoffSummaryModel, Vendor } from "@hcworkspace/hcui/summary/data-access";
 
 interface GroupRowInfo {
   key: string[],
@@ -63,7 +63,6 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
-
   currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
