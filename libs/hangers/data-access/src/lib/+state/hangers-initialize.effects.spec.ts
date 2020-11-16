@@ -13,6 +13,7 @@ import { HangersConfigService } from '../services/hangers-config.service';
 import { HangersConfigServiceProvider } from '../services/hangers-config-service-provider';
 import { Store, StoreModule } from '@ngrx/store';
 import { hangersReducer } from './hangers.reducer';
+import { getHangersState } from './hangers.selectors';
 
 let actions: Observable<any>;
 
@@ -42,23 +43,34 @@ class HangersConfigServiceMock extends HangersConfigServiceProvider {
   }
 }
 
-describe('EffectsTests', () => {
+describe('Initialize Distribution Effects Test', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
       providers: [
         provideMockActions(() => actions),
         HangersInitializeEffects,
+        provideMockStore({
+          selectors: [
+            {
+              selector: getHangersState,
+              value: {
+                accessToken: '',
+                sessionId: '',
+                calculationKey: '',
+                progressStatus: '',
+                prepareStatus: ''
+              }
+            }
+          ]
+        }),
         provideMockStore({ initialState }),
         HttpHandler,
         HttpClient,
         HangersConfigService,
-        { provide: HangersConfigServiceProvider, useClass: HangersConfigServiceMock },
-       StoreModule.forFeature('hangers', hangersReducer),
-
+        { provide: HangersConfigServiceProvider, useClass: HangersConfigServiceMock }
       ]
     }).compileComponents();
-
   });
 
   it('InitDistributionFailure should dispatch InitDistributionNoAction', () => {
@@ -95,7 +107,8 @@ describe('EffectsTests', () => {
     // Assert
     expect(effects.initDistributionSuccess).toBeObservable(hot('-a', { a: prepareActions.LoadModelProperties() }));
   });
-it('InitDistribution should dispatch InitDistributionSuccess', () => {
+
+  it('InitDistribution should dispatch InitDistributionSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersInitializeEffects>(HangersInitializeEffects);
     const configService = TestBed.inject(HangersConfigService);
