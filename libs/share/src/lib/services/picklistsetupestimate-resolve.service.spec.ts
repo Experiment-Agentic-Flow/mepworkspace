@@ -37,7 +37,7 @@ describe('PicklistsetupestimateResolveService', () => {
         provideMockActions(() => actions$)
       ]
     });
-    picklistSetupEstimateService = TestBed.get(PicklistsetupestimateResolveService);
+    picklistSetupEstimateService = TestBed.inject(PicklistsetupestimateResolveService);
   });
 
   it('should be created', inject(
@@ -49,7 +49,7 @@ describe('PicklistsetupestimateResolveService', () => {
 
   it('should provide true on action PicklistsLoadedForTenant', () => {
     // Arrange
-    const picklistFacadeStub = TestBed.get(PicklistsFacade);
+    const picklistFacadeStub = TestBed.inject(PicklistsFacade);
     let hasLoaded = false;
     picklistSetupEstimateService.resolve().subscribe(() => {
       hasLoaded = true;
@@ -57,7 +57,7 @@ describe('PicklistsetupestimateResolveService', () => {
 
     // Act
     actions$.next(new PicklistsLoadedForTenant(<any>{}));
-    picklistFacadeStub.loadedPicklistsForTenant$.next(true);
+    (picklistFacadeStub.loadedPicklistsForTenant$ as BehaviorSubject<boolean>).next(true);
 
     // Assert
     expect(hasLoaded).toEqual(true);
