@@ -20,7 +20,7 @@ export class HangersPropertiesClientService {
 
   public getProperties(sessionId: string): Observable<any> {
     const baseUrl = this.configservice.getURL();
-    const url = baseUrl + '/sessions/' + sessionId + '/properties/model';
+    const url = baseUrl + '/sessions/' + sessionId + '/properties/model'; //todo use tables microservice
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
@@ -32,7 +32,7 @@ export class HangersPropertiesClientService {
 
   public uploadProperties(sessionId: string, properties: any): Observable<any> {
     const baseUrl = this.configservice.getURL();
-    const url = baseUrl + '/sessions/' + sessionId + '/properties/model';
+    const url = baseUrl + '/sessions/' + sessionId + '/properties/model'; //todo use tables microservice
     const request: HttpRequest = {
       httpMethod: HttpMethod.POST,
       path: url,
