@@ -14,7 +14,6 @@ export class ContactSelectComponent implements OnInit {
   @Input() selectedContacts: Contact[];
   @Output() contactsChanged = new EventEmitter<Contact[]>();
 
-
   constructor(private router: Router) {}
 
   ngOnInit() {
