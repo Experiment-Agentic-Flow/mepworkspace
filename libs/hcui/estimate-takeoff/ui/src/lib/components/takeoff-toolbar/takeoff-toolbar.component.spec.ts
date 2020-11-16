@@ -9,7 +9,6 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { Location } from '@angular/common';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { of } from 'rxjs';
 
 @Component({ template: '' })
@@ -27,10 +26,6 @@ describe('TakeoffToolbarComponent', () => {
   let location: Location;
 
   beforeEach(async(() => {
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of(<any>{ region: 'US' || 'CA', industry: 'Mechanical' })
-    };
-
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent, StubComponent],
       imports: [
@@ -40,9 +35,6 @@ describe('TakeoffToolbarComponent', () => {
         AngularSvgIconModule,
         RouterTestingModule.withRoutes(routes),
         HttpClientTestingModule
-      ],
-      providers: [
-        {provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub}
       ]
     }).compileComponents();
   }));
