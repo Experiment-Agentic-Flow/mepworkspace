@@ -150,8 +150,8 @@ describe('EstimatesEffects', () => {
       spyOn(restEstimateServiceStub, 'createEstimate').and.callFake((estimate) => {
         if (estimate.id === 'estimate-id') return createdEstimateResponse;
       });
-
-      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }) });
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreated(<any>{ id: 'estimate-id' }) }));
     });
@@ -162,7 +162,8 @@ describe('EstimatesEffects', () => {
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
-      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }) });
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new CreateEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.createEstimate$).toBeObservable(hot('-a', { a: new EstimateCreateError('error') }));
     });
@@ -180,7 +181,8 @@ describe('EstimatesEffects', () => {
 
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(cold('-b|', { b: <any>{ id: 'estimate-id' } }));
 
-      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }) });
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
       expect(subject.editEstimate$).toBeObservable(hot('--(ab)', { a: new EstimateEdited(<any>{ id: 'estimate-id' }), b: new EstimateLaborUpdated() })
       );
       expect(toastSpy).toHaveBeenCalled();
@@ -193,7 +195,8 @@ describe('EstimatesEffects', () => {
       const createEstimateResponse = cold('#', null, 'error');
       spyOn(restEstimateServiceStub, 'createEstimate').and.returnValue(createEstimateResponse);
 
-      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }) });
+      const featureScheduleItems = false;
+      actions$ = hot('-a', { a: new EditEstimate(<any>{ id: 'estimate-id' }, featureScheduleItems) });
 
       expect(subject.editEstimate$).toBeObservable(hot('-a', { a: new EditEstimateError('error') }));
     });
@@ -248,9 +251,10 @@ describe('EstimatesEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const estimate = <any>{ id: 'id112', status: 'Won' };
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, 'Lost') });
+      const featureScheduleItems = false;
+      actions$ = hot('a', { a: new TransferWonEstimate(estimate, 'Lost', featureScheduleItems) });
 
-      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EditEstimateStatus(estimate) }));
+      expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EditEstimateStatus(estimate, featureScheduleItems) }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -269,7 +273,8 @@ describe('EstimatesEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus) });
+      const featureScheduleItems = false;
+      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus, featureScheduleItems) });
 
       const expected = <any>{ id: estimateId, status: previousStatus };
 
@@ -287,7 +292,8 @@ describe('EstimatesEffects', () => {
       const previousStatus = 'Lost';
       const estimate = <any>{ id: estimateId, status: 'Won' };
 
-      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus) });
+      const featureScheduleItems = false;
+      actions$ = hot('a', { a: new TransferWonEstimate(estimate, previousStatus, featureScheduleItems) });
 
       const expected = <any>{ id: estimateId, status: previousStatus, isFinalPricingLoaded: undefined };
       expect(subject.transferWonEstimate$).toBeObservable(hot('a', { a: new EstimateTransferError('error', expected) }));
@@ -327,7 +333,8 @@ describe('EstimatesEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translocoSpy = spyOn(translocoService, 'translate');
 
-      actions$ = hot('a', { a: new EditEstimateStatus(estimate) });
+      const featureScheduleItems = false;
+      actions$ = hot('a', { a: new EditEstimateStatus(estimate, featureScheduleItems) });
 
       expect(subject.editEstimateStatus$).toBeObservable(hot('a', { a: new EstimateEdited(estimate) }));
       expect(toastSpy).toHaveBeenCalled();
@@ -341,7 +348,8 @@ describe('EstimatesEffects', () => {
 
       const estimate = <any>{ id: 'id112', status: 'Won' };
 
-      actions$ = hot('a', { a: new EditEstimateStatus(estimate) });
+      const featureScheduleItems = false;
+      actions$ = hot('a', { a: new EditEstimateStatus(estimate, featureScheduleItems) });
 
       expect(subject.editEstimateStatus$).toBeObservable(hot('a', { a: new EditEstimateError('error') }));
     });

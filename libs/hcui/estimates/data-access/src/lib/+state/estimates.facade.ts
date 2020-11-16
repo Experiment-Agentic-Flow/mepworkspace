@@ -2,7 +2,22 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { EstimatesState } from './estimates.reducer';
 import { estimatesQuery } from './estimates.selectors';
-import { LoadEstimates, CreateEstimate, EstimateSelected, EstimateDelete, EditEstimate, DuplicateEstimate, LoadEstimate, ApiErrorEstimates, SelectPhysicalDrawing, FetchThumbNails, TransferWonEstimate, ReloadEstimate, EditEstimateStatus, LoadEstimateFinalPricing } from './estimates.actions';
+import {
+  LoadEstimates,
+  CreateEstimate,
+  EstimateSelected,
+  EstimateDelete,
+  EditEstimate,
+  DuplicateEstimate,
+  LoadEstimate,
+  ApiErrorEstimates,
+  SelectPhysicalDrawing,
+  FetchThumbNails,
+  TransferWonEstimate,
+  ReloadEstimate,
+  EditEstimateStatus,
+  LoadEstimateFinalPricing
+} from './estimates.actions';
 import { Estimate, DuplicateEstimateViewModel, estimateStatus } from '../models';
 import { BehaviorSubject, of } from 'rxjs';
 
@@ -67,13 +82,12 @@ export class EstimatesFacade {
     this.store.dispatch(new FetchThumbNails(estimateIds));
   }
 
-
-  createEstimate(estimate: Estimate) {
-    this.store.dispatch(new CreateEstimate(estimate));
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.store.dispatch(new CreateEstimate(estimate, featureScheduleItems));
   }
 
-  editEstimate(estimate: Estimate) {
-    this.store.dispatch(new EditEstimate(estimate));
+  editEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.store.dispatch(new EditEstimate(estimate, featureScheduleItems));
   }
 
   selectEstimate(id: string) {
@@ -92,20 +106,18 @@ export class EstimatesFacade {
     this.store.dispatch(new DuplicateEstimate(model));
   }
 
-   //used by all estimate effects when api call fails
-   raiseApiError(errorMessage: any) {
+  //used by all estimate effects when api call fails
+  raiseApiError(errorMessage: any) {
     this.store.dispatch(new ApiErrorEstimates(errorMessage));
   }
 
   setEstimateCreatePopupVisibleStatus(status: boolean) {
-    this.EstimateCreatePopupVisible.next(status)
+    this.EstimateCreatePopupVisible.next(status);
   }
-
 
   setEstimateEditPopupVisibleStatus(status: boolean) {
     this.EstimateEditPopupVisible.next(status);
   }
-
 
   setEstimateDuplicatePopupVisibleStatus(status: boolean) {
     this.EstimateDuplicatePopupVisible.next(status);
@@ -118,17 +130,16 @@ export class EstimatesFacade {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
 
-
-  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus) {
-    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus));
+  transferWonEstimate(estimate: Estimate, previousStatus: estimateStatus, featureScheduleItems: boolean) {
+    this.store.dispatch(new TransferWonEstimate(estimate, previousStatus, featureScheduleItems));
   }
 
   reloadEstimate(estimate: Estimate) {
     this.store.dispatch(new ReloadEstimate(estimate));
   }
 
-  editEstimateStatus(estimate: Estimate) {
-    this.store.dispatch(new EditEstimateStatus(estimate));
+  editEstimateStatus(estimate: Estimate, featureScheduleItems: boolean) {
+    this.store.dispatch(new EditEstimateStatus(estimate, featureScheduleItems));
   }
 
   loadEstimateFinalPricing(estimateId) {
@@ -136,11 +147,10 @@ export class EstimatesFacade {
     this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
 
-  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);  
+  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);
   finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
-  
+
   setFinalPricingCheckInProgress(status: boolean) {
     this.FinalPricingCheckInProgress.next(status);
   }
-
 }
