@@ -1,7 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HANGERS_FEATURE_KEY, HangersState } from './hangers.reducer';
 
-// Lookup the 'Hangers' feature state managed by NgRx
+// Lookup the 'hangers' feature state managed by NgRx
 export const getHangersState = createFeatureSelector<HangersState>(HANGERS_FEATURE_KEY);
 
 // Create selectors

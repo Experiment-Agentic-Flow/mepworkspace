@@ -18,7 +18,7 @@ export class HangersInitializeEffects {
   initDistribution = createEffect(() =>
     this.action$.pipe(
       ofType(HangersInitializeActions.InitDistribution),
-      withLatestFrom(this.store$.select(store => store.Hangers)),
+      withLatestFrom(this.store$.select(store => store.hangers)),
       concatMap(([action, storeState]) => {
         return this.configService.getDefaultUrl(this.configService.getParamsFromUrl('platform')).pipe(
           map(platformUrl => {
