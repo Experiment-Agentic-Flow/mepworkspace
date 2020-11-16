@@ -15,12 +15,12 @@ describe('MockContentService', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(MockContentService);
+    const subject = TestBed.inject(MockContentService);
     expect(subject).toBeDefined();
   });
 
   it('should return all results when no search keyword is specified', () => {
-    const subject = TestBed.get(MockContentService) as MockContentService;
+    const subject = TestBed.inject(MockContentService) as MockContentService;
     const emits = [];
     subject.searchProducts().subscribe(results => emits.push(results));
 
@@ -28,7 +28,7 @@ describe('MockContentService', () => {
   });
 
   it('should return filtered results set when a search keyword is specified', () => {
-    const subject = TestBed.get(MockContentService) as MockContentService;
+    const subject = TestBed.inject(MockContentService) as MockContentService;
     let searchResults: MockProductData[];
     subject.searchProducts('Pipe').subscribe(results => searchResults = results);
 
