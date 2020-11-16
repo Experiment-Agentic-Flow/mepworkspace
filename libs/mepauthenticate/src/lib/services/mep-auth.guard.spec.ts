@@ -1,7 +1,7 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { MepAuthGuard } from './mep-auth.guard';
 import { hot, readFirst } from '@nrwl/angular/testing';
-import { MepAuthApi } from '../publicapi/MepAuthApi';
+import { MepAuthApi } from '../publicapi/mep-auth-api';
 import { RouterTestingModule } from '@angular/router/testing';
 
 describe('MepAuthGuard', () => {
