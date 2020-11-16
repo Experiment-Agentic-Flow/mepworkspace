@@ -1,6 +1,7 @@
 <mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async"></mep-create-custom-item>
-<div class="item-grid-holder" *transloco="let il; read:'itemList'" >
+<div class="item-grid-holder" *transloco="let il; read:'itemList'">
   <dx-data-grid
+    *ngIf="(partListData$ | async).length > 0; else showNoItems"
     id="itemListGrid"
     #itemListGrid
     [dataSource]="partListData$ | async"
@@ -120,3 +121,7 @@
 
   </dx-data-grid>
 </div>
+<ng-template #showNoItems>
+  <mep-no-items [message]="'itemList.noItemsMessage' | transloco" ></mep-no-items>
+</ng-template>
+
