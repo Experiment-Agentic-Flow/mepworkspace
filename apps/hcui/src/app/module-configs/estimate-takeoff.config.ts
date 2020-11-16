@@ -2,5 +2,5 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { environment } from '../../environments/environment';
 
 export const estimateTakeoffConfig: EstimateTakeoffConfig = {
-  estimateItemURI: environment.estimateItemURI
+  estimateLineItemURI: environment.estimateLineItemURI
 };

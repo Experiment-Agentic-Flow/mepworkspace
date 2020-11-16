@@ -1,7 +1,7 @@
 import { getCurrencySymbol } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimateTakeoffService, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, of, scheduled } from 'rxjs';
+import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { combineLatest, Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -17,7 +17,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
 
-  constructor(private stateService: StateService, private estimateTakeoffService: EstimateTakeoffService) {}
+  constructor(@Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig, private stateService: StateService) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currency$.pipe(
@@ -32,19 +32,17 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   loadTakeoff() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
-      .pipe(
-        takeWhile(() => this.alive)
-      )
+      .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
         const options: AspNetData.Options = {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-          loadUrl: this.estimateTakeoffService.getTakeoffServiceUrl()
+          loadUrl: `${this.env.estimateLineItemURI}/takeoffs`
         };
 
         this.auditTrail = new DataSource({
           store: AspNetData.createStore(options),
-          filter: [["estimateId", "=", selectedEstimateId]]
+          filter: [['estimateId', '=', selectedEstimateId]]
         });
       });
   }

@@ -48,7 +48,7 @@ export interface IEnvironment {
     readonly summaryV2_URI: string,
     readonly systemURI: string,
     readonly takeoffV2_URI: string,
-    readonly estimateItemURI: string,
+    readonly estimateLineItemURI: string,
     readonly termsURI: string,
     readonly toolsURI: string,
     readonly topazURI: string,
