@@ -50,13 +50,9 @@
       *ngIf="isSizeVisible"
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell"
-      [calculateCellValue]="setSizeCellValue"
-      dataField="selectedSize"
-      caption="size">
-      <dxo-lookup
-        [dataSource]="getSizes" >
-      </dxo-lookup>
+      cellTemplate="defaultCell"
+      dataField="sizeString"
+      caption="Size">
     </dxi-column>
 
     <dxi-column

@@ -6,3 +6,4 @@ export * from './lib/+state/content-search.facade';
 export * from './lib/models/search-results';
 export * from './lib/models/paged-search-results';
 export * from './lib/models/search-filter-category';
+export * from './lib/+state/content-search.actions';
