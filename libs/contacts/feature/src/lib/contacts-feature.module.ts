@@ -5,12 +5,23 @@ import { ContactsComponent } from './contacts/contacts.component';
 import { ContactsFacade, ContactsResolverService, ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { ContactsFeatureCanDeactivateGuard } from './guards/contacts-feature-can-deactivate.guard';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContactsUiModule } from '@hcworkspace/contacts/ui';
+import { ContactPopupComponent } from './contact-popup/contact-popup.component';
+
+export const newContactPopupRoute: Route = {
+  path: 'contact',
+  outlet: 'create-contact-popup',
+  component: ContactPopupComponent,
+  resolve: [ContactsResolverService],
+  canActivate: [FeatureFlagGuard],
+  canDeactivate: [ContactsFeatureCanDeactivateGuard],
+  data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
+};
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -40,11 +51,13 @@ export const contactsFeatureRoutes: Route[] = [
     TranslocoModule,
     UiCommonModule,
     DxDataGridModule,
+    DxPopupModule,
     FormsModule,
     ReactiveFormsModule,
     UtilsCommonModule
   ],
-  declarations: [ContactsComponent, ContactDetailsComponent],
-  providers: [ContactsFacade, ContactsResolverService]
+  declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent],
+  providers: [ContactsFacade, ContactsResolverService],
+  exports: [ContactPopupComponent]
 })
 export class ContactsFeatureModule {}
