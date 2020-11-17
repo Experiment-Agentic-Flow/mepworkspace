@@ -45,8 +45,8 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         caption: this.translocoService.translate('itemLibraryProvider.catalogueNumber')
       },
       {
-        dataField: 'description',
-        caption: this.translocoService.translate('itemLibraryProvider.description')
+        dataField: 'itemDescription',
+        caption: this.translocoService.translate('itemLibraryProvider.itemDescription')
       },
       {
         dataField: 'material',

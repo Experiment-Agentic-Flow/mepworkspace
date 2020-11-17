@@ -887,5 +887,16 @@
     "productLine": "Product Line",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer"
+  },
+  "itemLibraryProvider": {
+    "catalogueNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "laborHours": "Labor (Hours)",
+    "priceLaborUnit": "Price / Labor Unit"
   }
 }
