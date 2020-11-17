@@ -5,6 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import {
   ActiveArea,
   AreaType,
+  CreateCustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -19,6 +20,7 @@ import { custom } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from "devextreme-angular";
 import { Observable } from 'rxjs';
 import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -48,8 +50,17 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
+  materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
+  activeArea$: Observable<ActiveArea>;
+  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  clearForm$ : Observable<boolean>;
   selectedPartId: string;
   selectedPartName: string;
+  createCustomItemViewModel: CreateCustomItemFormModel;
+  customItemForm: FormGroup;
+  selectedItemListId: string;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -81,7 +92,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
-
+    this.materialsList$ = this.itemManagerFacade.materialsList$;  
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;      
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;          
+    
+    this.activeArea$ = this.itemManagerFacade.activeArea$;
+    this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
+    this.clearForm$ = this.itemManagerFacade.clearForm$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
   }
@@ -226,8 +243,35 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     throw new Error("Method not implemented.");
   }
 
+  onLoadMaterialsList() {
+    this.itemManagerFacade.loadMaterialsList();
+  }
+
+  onLoadItemTypesList() {
+    this.itemManagerFacade.loadItemTypesList();
+  }
+
+  onLoadManufacturersList() {
+    this.itemManagerFacade.loadManufacturersList();
+  }
+
+  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+    this.itemManagerFacade.createCustomItem(customItem)
+  }
+
+  onCloseCreateCustomItemModal() {
+    this.itemManagerFacade.closeCreateCustomItemModal();
+  }
+
+  onUpdateCreateItemFormState(event) {
+    this.itemManagerFacade.updateCreateItemFormState(event.formState, event.itemList);
+  }
+
+  onSetClearForm(clearForm: boolean) {
+    this.itemManagerFacade.setClearForm(clearForm);
+  }
+
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

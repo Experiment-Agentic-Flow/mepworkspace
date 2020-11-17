@@ -131,7 +131,7 @@
           <label for="txtMaterial">{{ t('materialLabel') }}</label>
 
           <ng-select
-            [items]="materialsList$ | async"
+            [items]="materialsList"
             [placeholder]="t('materialPlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"
@@ -149,7 +149,7 @@
           <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
 
           <ng-select
-            [items]="itemTypesList$ | async"
+            [items]="itemTypesList"
             [placeholder]="t('itemTypePlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"
@@ -165,7 +165,7 @@
           <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
 
           <ng-select
-            [items]="manufacturersList$ | async"
+            [items]="manufacturersList"
             [placeholder]="t('manufacturerPlaceholder')"
             [addTag]="true"
             [selectOnTab]="true"

@@ -1,4 +1,19 @@
-<mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async"></mep-create-custom-item>
+<mep-create-custom-item 
+[canOpenModal]="createCustomItemModalState$ | async"
+[materialsList]="materialsList$ | async"
+[itemTypesList]="itemTypesList$ | async"
+[manufacturersList]="manufacturersList$ | async"
+[activeArea]="activeArea$ | async"
+[selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
+[shouldClearForm]="clearForm$ | async"
+(loadMaterialsList)='onLoadMaterialsList()'
+(loadItemTypesList)='onLoadItemTypesList()'
+(loadManufacturersList)='onLoadManufacturersList()'
+(closeCreateCustomItemModal)='onCloseCreateCustomItemModal()'
+(createCustomItem)='onCreateCustomItem($event)'
+(updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
+(setClearForm)='onSetClearForm($event)'
+></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
     id="itemListGrid"

@@ -20,8 +20,7 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
-import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
+import { CreateCustomItemComponent, SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 
