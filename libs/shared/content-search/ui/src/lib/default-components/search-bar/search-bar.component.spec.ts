@@ -1,8 +1,8 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
+import { StateService } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { of} from 'rxjs';
-import { EstimatesStateService } from '../../../../../../../../apps/hcui/src/app/module-services/estimates-state.service';
 import { SearchBarComponent } from './search-bar.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -26,8 +26,8 @@ describe('SearchBarComponent', () => {
         name: 'Content Provider 2'
       }])
   };
-  let mockEstimateStateService: EstimatesStateService = <any> {
-    featureFlagData$: of({ TRUEST_ITEMMANAGER: true })
+  let mockStateService: StateService = <any> {
+    featureFlagData$: of( { TRUEST_ITEMMANAGER: false })
   };
 
   beforeEach(async(() => {
@@ -46,7 +46,7 @@ describe('SearchBarComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ContentProviderFacade, useFactory: () => mockContentProviderFacade },
-        { provide: EstimatesStateService, useFactory: () =>  mockEstimateStateService }
+        { provide: StateService, useFactory: () =>  mockStateService }
       ]
     });
   }));
@@ -141,6 +141,7 @@ describe('SearchBarComponent', () => {
 
       expect(validationMessage).toBeFalsy();
     });
+
     it('should display a tooltip for the search icon', () => {
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate =() => 'search' as any;
@@ -153,7 +154,6 @@ describe('SearchBarComponent', () => {
       expect(tooltip.ngbTooltip).toEqual('search');
 
     });
-
 
   });
 
@@ -231,14 +231,32 @@ describe('SearchBarComponent', () => {
   });
 
   describe('content search dropdown', () =>{
-    it('should show the content search dropdown', () => {
-      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+    it('should not show the content search dropdown if the feature is disabled', () => {
+      let mockStateService = TestBed.inject(StateService);
+      mockStateService.featureFlagData$ = <any> of({ TRUEST_ITEMMANAGER: false });
 
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
       fixture.detectChanges();
+
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources'))?.nativeElement;
+      expect(contentSourcesDropdown).toBeUndefined();
+    });
+
+
+    it('should show the content search dropdown', () => {
+      let mockStateService = TestBed.inject(StateService);
+      mockStateService.featureFlagData$ =  of(<any>{ TRUEST_ITEMMANAGER: true });
+
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
       expect(contentSourcesDropdown).not.toBeNull();
     });
 
-    fit('should get the selected content source', () => {
+    it('should get the selected content source', () => {
       fixture.detectChanges();
       expect(component.selectedContentSourceId).toEqual('1000');
     })

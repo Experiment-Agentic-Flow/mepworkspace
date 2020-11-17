@@ -1,7 +1,7 @@
 <div [mepBusy]="isBusy$ | async" mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'contacts'">
   <div class="row">
     <div class="d-flex justify-content-left col">
-      <a id="backToContacts" class="btn btn-link" (click)="onCancel()">
+      <a id="backToContacts" class="btn btn-link" *ngIf="!onTheFlyContactCreate" (click)="onCancel()">
         <i class="fas fa-chevron-left"></i> {{ t('backToContacts') }}
       </a>
     </div>

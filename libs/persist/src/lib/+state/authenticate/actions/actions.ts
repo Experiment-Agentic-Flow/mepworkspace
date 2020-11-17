@@ -14,12 +14,16 @@ export enum AuthActionTypes {
   SaveMcaaDetails = '[Auth] SaveMcaaDetails',
   ExpireMcaaToken = '[Auth] ExpireMcaaToken',
   FailedMcaaAuthentication = '[Auth] FailedMcaaAuthentication',
-  SendGainsightInfo = '[Auth] SendGainsightInfo'
+  SendGainsightInfo = '[Auth] SendGainsightInfo',
+  NavigateToCustomer = '[Auth] Navigate To Customer',
+  NavigateToEstimate = '[Auth] Navigate To Estimate',
+  Login = '[Auth] Login',
+  LoginIsValid = '[Auth] Login Is Valid'
 }
 
 export class SetToken implements Action {
   readonly type = AuthActionTypes.SetToken;
-  constructor(public payload: SessionToken) { }
+  constructor(public payload: SessionToken) {}
 }
 
 export class ClearToken implements Action {
@@ -28,12 +32,12 @@ export class ClearToken implements Action {
 
 export class Logout implements Action {
   readonly type = AuthActionTypes.LOG_OUT;
-  constructor(public payload: string) { }
+  constructor(public payload: string) {}
 }
 
 export class LogoutSuccess implements Action {
   readonly type = AuthActionTypes.LOG_OUT_SUCCESS;
-  constructor() { }
+  constructor() {}
 }
 
 export class GetSession implements Action {
@@ -55,7 +59,11 @@ export class GetSessionError implements Action {
 
 export class AuthenticateMcaaToken implements Action {
   readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(public mcaaAuthDetails: McaaAuthDetails, public isAtLogonCheck: boolean, public existingMcaaAuthDetails: McaaAuthDetails) {}
+  constructor(
+    public mcaaAuthDetails: McaaAuthDetails,
+    public isAtLogonCheck: boolean,
+    public existingMcaaAuthDetails: McaaAuthDetails
+  ) {}
 }
 
 export class SaveMcaaDetails implements Action {
@@ -77,6 +85,22 @@ export class SendGainsightInfo implements Action {
   readonly type = AuthActionTypes.SendGainsightInfo;
 }
 
+export class NavigateToCustomer implements Action {
+  readonly type = AuthActionTypes.NavigateToCustomer;
+}
+
+export class Login implements Action {
+  readonly type = AuthActionTypes.Login;
+  constructor(public code: string, public productId: string) {}
+}
+
+export class LoginIsValid implements Action {
+  readonly type = AuthActionTypes.LoginIsValid;
+}
+
+export class NavigateToEstimate implements Action {
+  readonly type = AuthActionTypes.NavigateToEstimate;
+}
 export type AuthActionsUnion =
   | Logout
   | ClearToken
@@ -90,4 +114,7 @@ export type AuthActionsUnion =
   | ExpireMcaaToken
   | FailedMcaaAuthentication
   | SendGainsightInfo
-  ;
+  | NavigateToCustomer
+  | Login
+  | LoginIsValid
+  | NavigateToEstimate;
