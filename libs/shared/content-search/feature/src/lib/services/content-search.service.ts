@@ -60,7 +60,9 @@ export class ContentSearchService {
       take(1)
     ).subscribe(providers => {
       const provider = providers.find(provider => provider.name === providerConfig.providerName);
-      if (provider) {
+      const isItemLibrary = provider?.name === 'Item Library';
+
+      if (provider && !isItemLibrary) {
         this.contentProviderFacade.selectContentProvider(provider.id);
         this.defaultSelected = true;
       } else {
@@ -95,11 +97,15 @@ export class ContentSearchService {
         );
 
         // First content added is selected by default.
-        if (!this.defaultSelected) {
+        if (!this.defaultSelected && !isItemLibrary) {
           this.contentProviderFacade.selectContentProvider(providerId);
           this.defaultSelected = true;
         }
       }
     });
+  }
+
+  public removeContentProvidersExcept(providers: string[]){
+    this.contentProviderFacade.removeContentProvidersExcept(providers);
   }
 }
