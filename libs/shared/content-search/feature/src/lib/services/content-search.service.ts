@@ -50,6 +50,11 @@ export class ContentSearchService {
     private configurationService: ContentSearchConfigurationService
   ) {}
 
+  addContentProviders(providers: ContentProviderConfig[]) {
+    this.defaultSelected = false;
+    this.contentProviderFacade.removeContentProviders()
+    providers.forEach(provider => this.addContentProvider(provider));
+  }
   /**
    * Register search providers that should be available to content search to perform searches against.
    **/
@@ -60,11 +65,9 @@ export class ContentSearchService {
       take(1)
     ).subscribe(providers => {
       const provider = providers.find(provider => provider.name === providerConfig.providerName);
-      const isItemLibrary = provider?.name === 'Item Library';
 
-      if (provider && !isItemLibrary) {
+      if (provider) {
         this.contentProviderFacade.selectContentProvider(provider.id);
-        this.defaultSelected = true;
       } else {
         const providerId = this.contentProviderFacade.addContentProvider(
           providerConfig.providerName,
@@ -97,15 +100,11 @@ export class ContentSearchService {
         );
 
         // First content added is selected by default.
-        if (!this.defaultSelected && !isItemLibrary) {
+        if (!this.defaultSelected) {
           this.contentProviderFacade.selectContentProvider(providerId);
           this.defaultSelected = true;
         }
       }
     });
-  }
-
-  public removeContentProvidersExcept(providers: string[]){
-    this.contentProviderFacade.removeContentProvidersExcept(providers);
   }
 }

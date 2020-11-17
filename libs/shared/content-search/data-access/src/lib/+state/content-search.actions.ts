@@ -72,8 +72,7 @@ export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEA
   payload
 }));
 
-export const removeContentProvidersExcept = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS_EXCEPT',
-    (payload: string[]) => ({ payload })) ;
+export const removeContentProviders = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS');
 
 const contentSearchActions = union({
   updateSearchTerm,
@@ -101,7 +100,7 @@ const contentSearchActions = union({
   loadFilterSubCategoriesFailed,
   updateFilterLoading,
   loadFilterSearch,
-  removeContentProvidersExcept
+  removeContentProviders
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;
