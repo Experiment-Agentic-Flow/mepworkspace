@@ -10,7 +10,9 @@ import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } fro
   styleUrls: ['./subaddgroup.component.scss']
 })
 export class SubaddgroupComponent implements OnInit, OnDestroy {
-  contractPayLoadModelAsync = this.closeoutFacade.sub$;
+  loadingSub$ = this.closeoutFacade.loadingSub$;
+  loadingSub = false;
+  contractPayLoadModel$ = this.closeoutFacade.sub$;
 
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
     id: null,
@@ -37,27 +39,30 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
 
   constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
-
   ngOnInit() {
-    this.contractPayLoadModelAsync.pipe(takeWhile(() => this.alive)).subscribe(x => {
-      if (x) {
-        this.contractPayloadModel = x;
+    this.loadingSub$.pipe(takeWhile(() => this.alive)).subscribe(loadingSub => this.loadingSub = loadingSub);
+
+    this.contractPayLoadModel$.pipe(takeWhile(() => this.alive)).subscribe(sub => {
+      if (sub) {
+        this.contractPayloadModel = sub;
       }
     });
   }
 
   addSubContractorGroupClick() {
     this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
-    if (!this.contractPayloadModel.id) {
+    if (!this.loadingSub && !this.contractPayloadModel.id) {
       this.closeoutFacade.saveSub(this.contractPayloadModel);
     }
     else {
-      this.closeoutFacade.updateSub(this.subContractorGroupSingle);
+      // Only update if subcontract record has been created
+      if (this.contractPayloadModel.id) {
+        this.closeoutFacade.updateSub(this.subContractorGroupSingle);
+      }
     }
   }
 
   ngOnDestroy() {
     this.alive = false;
   }
-
 }

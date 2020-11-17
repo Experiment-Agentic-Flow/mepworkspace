@@ -42,6 +42,7 @@ export class CloseoutFacade {
   generalExpense$ = this.store.pipe(select(closeoutQuery.getGeneralExpense));
   generalExpenseList$ = this.store.pipe(select(closeoutQuery.getGeneralExpenseList));
 
+  loadingSub$ = this.store.pipe(select(closeoutQuery.getLoadingSub));
   loadedSub$ = this.store.pipe(select(closeoutQuery.getLoadedSub));
   sub$ = this.store.pipe(select(closeoutQuery.getSub));
   subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
