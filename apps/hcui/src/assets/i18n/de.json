@@ -888,5 +888,16 @@
     "productLine": "Produktlinie",
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller"
+  },
+  "itemLibraryProvider": {
+    "catalogueNumber": "Katalognummer",
+    "itemDescription": "Bezeichnung",
+    "material": "Material",
+    "itemType": "Elementtyp",
+    "size": "Abmessung",
+    "manufacturer": "Hersteller",
+    "price": "Preis",
+    "laborHours": "Arbeit (Std)",
+    "priceLaborUnit": "Preis / Arbeit pro"
   }
 }
