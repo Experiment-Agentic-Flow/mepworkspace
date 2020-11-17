@@ -25,10 +25,10 @@ describe('ContentSearchDialogComponent', () => {
 
     const topazSearchServiceStub = {
       fetchProductLines() {}
-    }
+    };
 
     const stateServiceStub = {
-      contentProvider$: EMPTY
+      contentProviders$: EMPTY
     };
 
     const createCustomItemServiceStub = {
@@ -43,6 +43,7 @@ describe('ContentSearchDialogComponent', () => {
     };
     const contentSearchServiceStub = {
       addContentProvider() {},
+      removeContentProvidersExcept() {},
       options: {
         actions: {
           addSearchItem: {},
@@ -215,7 +216,8 @@ describe('ContentSearchDialogComponent', () => {
 
   it('should configure content search with a provider', () => {
     const providerFactory = TestBed.inject(StateService) as StateService;
-    providerFactory.contentProviders$ = of(<any>{ providerName: 'content-provider' });
+    providerFactory.contentProviders$ = of(<any>[{ providerName: 'content-provider' }]);
+
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
 
