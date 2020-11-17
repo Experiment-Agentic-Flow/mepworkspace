@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { Issue } from '../models/issue';
-import { IssueDefinition } from '../models/issue-definition';
+import { Issue } from '../models/issue.model';
+import { IssueDefinition } from '../models/issue-definition.model';
 
 export const PollUploadModelStatus = createAction('[HangersPrepare] PollUploadModelStatus');
 
@@ -29,8 +29,15 @@ export const LoadUserPreferencesSuccess = createAction(
   props<{ distributionProperties: any }>()
 );
 
-export const LoadFinshedWithoutIssues = createAction( //todo efenech
-  '[HangersPrepare] LoadFinshedWithoutIssues'
-);
-
 export const LoadUserPreferencesFailure = createAction('[HangersPrepare] LoadUserPreferencesFailure');
+
+export const StartPreCheck = createAction('[HangersPrepare] StartPreCheck');
+
+export const PollCheckStatus = createAction('[HangersPrepare] PollCheckStatus');
+
+export const RunCheckFinshed = createAction('[HangersPrepare] RunCheckFinshed');
+
+export const PrepareFinshedWithIssues = createAction(
+  '[HangersPrepare] PrepareFinshedWithIssues',
+  props<{ issues: Issue[]; issueDefinitions: IssueDefinition[] }>()
+);

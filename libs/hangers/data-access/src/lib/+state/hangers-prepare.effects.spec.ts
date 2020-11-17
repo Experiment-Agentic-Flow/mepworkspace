@@ -13,9 +13,13 @@ import { URLProvider } from '../services/url.provider';
 import { Injectable } from '@angular/core';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
-import { StoreModule } from '@ngrx/store';
-import { Issue } from '../models/issue';
-import { IssueDefinition } from '../models/issue-definition';
+import { Store, StoreModule } from '@ngrx/store';
+import { HangersModelChecksService } from '../services/hangers-model-checks.service';
+import { Ticket } from '../models/ticket.model';
+import { HangersState } from './hangers.reducer';
+import { HangersUiClientService } from '../services/hangers-ui-client.service';
+import { Issue } from '../models/issue.model';
+import { IssueDefinition } from '../models/issue-definition.model';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -64,8 +68,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
   }
 
   beforeEach(() => {
-    // jasmine.clock().uninstall();
-    // jasmine.clock().install();
+    jasmine.clock().uninstall();
+    jasmine.clock().install();
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
@@ -81,7 +85,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         //     navigate = jasmine.createSpy('navigate');
         //   }
         // },
-        //HangersConfigServiceProvider,
+        HangersModelChecksService,
+        HangersUiClientService,
         URLProvider,
         HangersPropertiesClientService
       ]
@@ -92,7 +97,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     jasmine.clock().uninstall();
   });
 
-  it('loadUserPreferences should dispatch loadUserPreferencesSuccess', () => {
+  it('loadUserPreferences should dispatch LoadUserPreferencesSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
@@ -143,6 +148,107 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       hot('-a', {
         a: prepareActions.PollUploadModelStatus()
       })
+    );
+  });
+
+  it('startPreCheck should dispatch PollCheckStatus', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const modelCheckService = TestBed.inject<HangersModelChecksService>(HangersModelChecksService);
+    const ticket: Ticket = { id: '1', status: 'test', job: 'test-job', propertySet: null };
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    spyOn(store, 'dispatch');
+    spyOn(modelCheckService, 'runChecks').and.returnValue(of(ticket));
+
+    // Act
+    actions = hot('-a', { a: prepareActions.StartPreCheck() });
+
+    // Assert
+    expect(effects.startPreCheck).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+  });
+
+  it('pollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const spyDispatch = spyOn(store, 'dispatch');
+    spyOn(service, 'getCalculationStatus').and.returnValue(of(''));
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
+
+    // Assert
+    expect(effects.pollCheckStatus).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+
+    jasmine.clock().tick(550);
+    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
+    effects.pollCheckStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
+    );
+  });
+
+  it('pollCheckStatus completed should dispatch RunCheckFinished', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const spyDispatch = spyOn(store, 'dispatch');
+    spyOn(service, 'getCalculationStatus').and.returnValue(of('Succeess'));
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
+
+    // Assert
+    // Assert
+    expect(effects.pollCheckStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinshed()));
+  });
+
+  it('pollCheckStatus failed should dispatch PrepareFinshedWithIssues ', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const spyDispatch = spyOn(store, 'dispatch');
+    const issues: Issue[] = [
+      {
+        issueType: 'Error',
+        id: 'Error! PreCheck failed',
+        affectedEntities: []
+      }
+    ];
+    const issueDefinitions: IssueDefinition[] = [
+      {
+        definitions: [],
+        id: 'Error! Model uploading failed!',
+        name: '',
+        longName: '',
+        description: '',
+        tags: []
+      }
+    ];
+    spyOn(service, 'getCalculationStatus').and.returnValue(of('Failed'));
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
+
+    // Assert
+    expect(effects.pollCheckStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+    effects.pollCheckStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareFinshedWithIssues({ issues, issueDefinitions }))
     );
   });
 

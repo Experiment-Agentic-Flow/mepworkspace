@@ -1,12 +1,19 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
+import { TypedAction } from '@ngrx/store/src/models';
+import { createFeatureReducerFactory } from '@ngrx/store/src/utils';
+import { Observable } from 'rxjs';
 import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { IssueDefinition } from '../models/issue-definition.model';
+import { Issue } from '../models/issue.model';
+import { HangersModelChecksService } from '../services/hangers-model-checks.service';
 import { Issue } from '../models/issue';
 import { IssueDefinition } from '../models/issue-definition';
 import { ReturnCodes } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
+import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as prepareActions from './hangers-prepare.actions';
 
 @Injectable()
@@ -14,6 +21,9 @@ export class HangersPrepareEffects {
   constructor(
     protected readonly action$: Actions,
     protected readonly store$: Store<any>,
+    protected propertiesClient: HangersPropertiesClientService,
+    private modelChecksService: HangersModelChecksService,
+    private uiClient: HangersUiClientService
     protected propertiesClient: HangersPropertiesClientService,
     private controller: ClientController
   ) {}
@@ -105,5 +115,73 @@ export class HangersPrepareEffects {
         });
       })
     )
+  );
+
+  startPreCheck = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.StartPreCheck),
+      withLatestFrom(this.store$.select(store => store.hangers)),
+      map(([action, storeState]) => {
+        const sessionId = storeState.sessionId;
+        this.modelChecksService.runChecks(sessionId, ['CHECK-HG-PRECHECK']).subscribe(
+          e => {
+            this.store$.dispatch(prepareActions.PollCheckStatus());
+          },
+          error => {
+            console.log(error);
+          }
+        );
+
+        return prepareActions.PrepareDistributionIgnore();
+      })
+    )
+  );
+
+  pollCheckStatus = createEffect(() =>
+      this.action$.pipe(
+          ofType(prepareActions.PollCheckStatus),
+          withLatestFrom(this.store$.select(store => store.hangers)),
+          map(([action, storeState]) => {
+              this.uiClient
+                .getCalculationStatus(storeState.sessionId)
+                .subscribe(status => {
+                    if (status === 'Succeeded') {
+                      this.store$.dispatch(prepareActions.RunCheckFinshed());
+                      return;
+                    } else if (status === 'Failed') {
+                      const issues: Issue[] = [
+                        {
+                          issueType: 'Error',
+                          id: 'Error! PreCheck failed',
+                          affectedEntities: []
+                        }
+                      ];
+        
+                      const issueDefinitions: IssueDefinition[] = [
+                        {
+                          definitions: [],
+                          id: 'Error! PreCheck failed',
+                          name: '',
+                          longName: '',
+                          description: 'Model validation failed!',
+                          tags: []
+                        }
+                      ];
+                      this.store$.dispatch(
+                        prepareActions.PrepareFinshedWithIssues({ issues, issueDefinitions })
+                      );
+                      return;
+                    }
+        
+                    setTimeout(() => {
+                      this.store$.dispatch(prepareActions.PollCheckStatus());
+                    }, 500);
+        
+                    prepareActions.PollUploadModelStatusProgress({ status });
+                  });
+        
+                return prepareActions.PrepareDistributionIgnore();
+          })
+      )
   );
 }
