@@ -14,7 +14,7 @@ export class DrawingsService {
 
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
-    private httpClient: HttpClient, 
+    private httpClient: HttpClient,
     private azureSignalRService: AzureSignalRService) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
@@ -79,8 +79,9 @@ export class DrawingsService {
   }
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
-    return this.httpClient.post<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, null, {
 
+   // return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, {
       // todo: delete this
       headers: { 'Uuid': 'dummy' }
     });
@@ -101,11 +102,8 @@ export class DrawingsService {
       });
 
     var res = this.httpClient.request(req);
-    
+
     this.azureSignalRService.init();
-    this.azureSignalRService.messages.subscribe(msg => {
-      console.log(msg);
-    });
 
     return res;
   }

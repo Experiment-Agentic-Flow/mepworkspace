@@ -15,7 +15,7 @@ export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
   // todo: change this
-  private readonly _baseUrl: string = "http://localhost:7071/api";
+  private readonly _baseUrl: string = "https://conversionserverless.azurewebsites.net/api";
   private hubConnection: HubConnection;
   messages: Subject<string> = new Subject<string>();
 
@@ -88,10 +88,6 @@ export class AzureSignalRService {
 
   send(message: string): Observable<void> {
     let requestUrl = `${this._baseUrl}/message`;
-    try {
       return this._httpClient.post(requestUrl, message).pipe(map((result: any) => { }));
-    } catch (error) {
-      console.log("Error azure signalr: " + error);
-    }
   }
 }
