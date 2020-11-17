@@ -49,7 +49,7 @@ export class ContentProviderFactory {
         contentProviders.push(this.buildDataProviderConfig);
       }
 
-      if(itemManagerFlag) {
+      if (itemManagerFlag) {
         contentProviders.push(this.itemLibraryProviderConfig);
       }
       return contentProviders;

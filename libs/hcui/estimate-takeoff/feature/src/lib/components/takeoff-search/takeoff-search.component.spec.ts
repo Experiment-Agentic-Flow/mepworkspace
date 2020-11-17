@@ -11,7 +11,7 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(async(() => {
     const providerFactoryStub = {
-      contentProvider$: EMPTY
+      contentProviders$: EMPTY
     };
 
     const contentSearchServiceStub = {

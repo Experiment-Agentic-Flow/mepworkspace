@@ -49,6 +49,9 @@ export class ContentSearchDialogComponent implements OnInit {
     options.actions.createNewItem.isVisible = true;
 
     this.stateService.contentProviders$.subscribe(providers => {
+
+      this.contentSearchService.removeContentProvidersExcept(providers.map(x => x.providerName));
+
       providers.forEach( provider => this.contentSearchService.addContentProvider(provider));
     });
 
