@@ -1,5 +1,5 @@
 import { createReducer, on, Action } from '@ngrx/store';
-import { Issue } from '../models/issue';
+import { Issue } from '../models/issue.model';
 import * as HangersInitializeActions from './hangers-initialize.actions';
 
 
