@@ -110,6 +110,7 @@ import {
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
@@ -134,6 +135,7 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { SharedContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/shared/content-providers/item-library/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -199,6 +201,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    SharedContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     SummaryModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
