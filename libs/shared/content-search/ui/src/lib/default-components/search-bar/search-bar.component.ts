@@ -17,7 +17,9 @@ export class SearchBarComponent implements ISearchPanelComponent {
   featureFlagData$ = this.estimateStateService.featureFlagData$;
 
   constructor(private contentProviderFacade: ContentProviderFacade, private estimateStateService: StateService) {
-    contentProviderFacade.selectedContentProvider$.subscribe(scp => this.selectedContentSourceId = scp?.id);
+    contentProviderFacade.selectedContentProvider$.subscribe(scp => {
+      this.selectedContentSourceId = scp?.id
+    });
   }
 
   onSearch() {
@@ -41,6 +43,6 @@ export class SearchBarComponent implements ISearchPanelComponent {
 
   onContentSourceChange(contentProviderId) {
     // todo - uncomment when the item manager content provider is properly implemented.
-    // this.contentProviderFacade.selectContentProvider(contentProviderId);
+    this.contentProviderFacade.selectContentProvider(contentProviderId);
   }
 }

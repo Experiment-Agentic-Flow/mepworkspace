@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Store } from '@ngrx/store';
 import { contentSearchQuery } from '../+state/content-search.selectors';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
@@ -18,7 +18,8 @@ export class ContentProviderFacade {
 
   selectedContentProvider$ = this.store.select(contentSearchQuery.getSelectedProvider).pipe(
     withLatestFrom(this.contentProviders$),
-    map(([selectedId, providers]) => providers.find(p => p.id === selectedId))
+    filter(([selectedId, _]) => !!selectedId),
+    map(([selectedId, providers]) => providers.find(p => p.id === selectedId)),
   );
 
   constructor(private store: Store<ContentSearchPartialState>) { }
@@ -37,7 +38,8 @@ export class ContentProviderFacade {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }
 
-  public removeContentProvidersExcept(providers: string[]){
-    this.store.dispatch(ContentSearchActions.removeContentProvidersExcept(providers))
+  public removeContentProviders(){
+    this.searchProviderMap.clear();
+    this.store.dispatch(ContentSearchActions.removeContentProviders())
   }
 }
