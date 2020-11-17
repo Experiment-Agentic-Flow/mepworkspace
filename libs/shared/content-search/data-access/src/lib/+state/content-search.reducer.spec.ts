@@ -31,7 +31,7 @@ describe('Content Search Reducer', () => {
     it('remove all content providers except the ones in payload', () =>{
       const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
       const payload = ['Topaz'];
-      const action = ContentSearchActions.removeContentProvidersExcept(payload);
+      const action = ContentSearchActions.removeContentProviders(payload);
 
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 

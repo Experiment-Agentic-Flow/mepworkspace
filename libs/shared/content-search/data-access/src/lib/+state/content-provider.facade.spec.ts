@@ -103,7 +103,7 @@ describe('ContentProviderFacade', () => {
 
       subject.removeContentProvidersExcept(['provider-name']);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeContentProvidersExcept(<any>['provider-name']));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeContentProviders(<any>['provider-name']));
     });
   })
 });
