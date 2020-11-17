@@ -1,4 +1,4 @@
-import { browser, by, promise, protractor, element } from 'protractor';
+import { browser, by, promise, protractor, element, ElementFinder,ElementArrayFinder } from 'protractor';
 import { browserWaitUntilUrlIs, browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from '../../common/utils/browser-wait-helper.util';
 import { EstimatesPage } from '../../estimates/pages/estimates.page';
 import { EstimateSetupPage } from '../../estimate-setup/pages/estimate-setup.page';
@@ -26,6 +26,21 @@ export class TakeoffPage {
     takeoffLabour = browser.element.all(by.css('.total-title')).first();
     takeoffLabourHrs = browser.element.all(by.css('.total-value')).first();
     estimateSetupLink = browser.element(by.css('[data-test="estimate-setup-link"]'));
+
+    takeoffHeaderRow = browser.element(by.css('.row.add-takeoff-header'));
+    allColumnsInTakeoffHeader = this.takeoffHeaderRow.all(by.css('.grid-takeoff'));
+    detailedViewLink = browser.element(by.id('fullscreen-ticksheet-link'));
+
+    itemsTable = browser.element(by.id('ticksheetGridView')).element(by.css('[class^="dx-datagrid-rowsview dx-datagrid-nowrap "]')).element(by.tagName('table')).element(by.tagName('tbody'));
+    allRowsInTakeoffGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
+
+    getRowInTakeoffGrid(rowNumber: number): ElementFinder {
+        return this.allRowsInTakeoffGrid.get(rowNumber);
+    }
+
+    getAllColumnsInADataRow(rowNumber: number): ElementArrayFinder {
+        return this.getRowInTakeoffGrid(rowNumber).all(by.tagName("td"));
+    }
 
     async clickSearchAndCreateItemLink(): Promise<void> {
         const addTakeoffPage = new AddTakeoffPage();
@@ -163,6 +178,35 @@ export class TakeoffPage {
 
     async openContentSearchPopUp(): Promise<void> {
         await openContentSearchPopUp();
-      }
+    }
+
+    async getAllTakeoffColumnHeaderValues(): Promise<string[]> {
+        const allColumnHeaderValues: string[] = [];
+        const allColumnsCount = await this.allColumnsInTakeoffHeader.count();
+        for (let columnIndex = 0; columnIndex < allColumnsCount; columnIndex++) {
+            const columnValue = await this.allColumnsInTakeoffHeader.get(columnIndex).getText();
+            allColumnHeaderValues.push(columnValue);
+        }
+        return allColumnHeaderValues;
+    }
+
+    async clickDetailedViewLink() : Promise<string[]>{
+        let windowHandles: string[] = [];
+        await this.detailedViewLink.click();
+        windowHandles = await browser.getAllWindowHandles();
+        await browser.switchTo().window(windowHandles[1]);
+        await browserWaitUntilUrlIs(browser.baseUrl + '/ticksheet', 20000);
+        return windowHandles;
+    }
+
+    async getAllValuesForATakeoffItem(rowNumber: number = 0): Promise<string[]> {
+        const allColumnValues: string[] = [];
+        const allColumns = await this.getAllColumnsInADataRow(rowNumber);
+        for (let columnIndex = 0; columnIndex < allColumns.length ; columnIndex++) {
+          const columnValue = await allColumns[columnIndex].getText();
+          allColumnValues.push(columnValue);
+        }
+        return allColumnValues;
+    }
 }
 

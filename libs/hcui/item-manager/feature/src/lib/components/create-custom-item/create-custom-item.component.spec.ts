@@ -598,10 +598,57 @@ describe('CreateCustomItemComponent', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       spyOn(itemManagerFacade, "createCustomItem");
 
+      component.customItemForm.setValue(
+        {
+          description:"test", 
+          price: null,
+          pricePer: '1',
+          labor: null,
+          sizeOne: '',
+          sizeTwo: '',
+          sizeThree: '',
+          material: null,
+          itemType: null,
+          manufacturer: null,
+          quantityIs: QuantityIs.CountBased
+        });
+
+        fixture.detectChanges();
+
       component.onFormSubmit();
 
       expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
     });
+
+    it('should not call createCustomItem if the form isnt valid', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      spyOn(itemManagerFacade, "createCustomItem");
+
+      
+      component.customItemForm.setValue(
+        {
+          description:"", 
+          price: null,
+          pricePer: '1',
+          labor: null,
+          sizeOne: '',
+          sizeTwo: '',
+          sizeThree: '',
+          material: null,
+          itemType: null,
+          manufacturer: null,
+          quantityIs: QuantityIs.CountBased
+        });
+
+        fixture.detectChanges();
+
+      component.onFormSubmit();
+
+      expect(itemManagerFacade.createCustomItem).not.toHaveBeenCalled();
+    });
+
 
 
     it('should call createCustomItem, setting parentId to selectedItemListId', () => {

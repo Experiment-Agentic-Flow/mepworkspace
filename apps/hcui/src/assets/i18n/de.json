@@ -767,12 +767,13 @@
     "description": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Artikeltyp",
-    "selectedSize": "Abmessung",
+    "sizeString": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
-    "quantityIs": "Menge ist"
+    "quantityIs": "Menge ist",
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Liste einzutragen."
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
