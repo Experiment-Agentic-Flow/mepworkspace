@@ -2,6 +2,7 @@ import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
+import { ConversionRecord } from '../models/conversion-record';
 
 export interface DrawingsState {
   convertingList: Drawing[];
@@ -18,7 +19,7 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   //Conversion Serverless PoC
-  conversionResults: any;
+  conversionResults: ConversionRecord[];
   conversionId: any;
 }
 

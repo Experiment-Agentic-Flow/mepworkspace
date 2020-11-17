@@ -1,6 +1,9 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
-import { interval } from 'rxjs';
+import { interval, BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { AzureSignalRService } from 'libs/hcui/drawings/data-access/src/lib/services/azure-signalr.service';
+import { ConversionRecord, ConversionRecordPage } from 'libs/hcui/drawings/data-access/src/lib/models/conversion-record';
+
 
 @Component({
   selector: 'mep-file-upload-serverless',
@@ -17,25 +20,40 @@ export class FileUploadServerlessComponent {
 
   @Input() estimateId;
   @Input() conversionId;
-  @Input() conversionResults;
+  @Input() conversionResults: ConversionRecord[];
   @Output() requestUpload = new EventEmitter();
   @Output() queryUpload = new EventEmitter();
 
+  pages: BehaviorSubject<ConversionRecordPage[]> = new BehaviorSubject<ConversionRecordPage[]>([]);
 
-  
+
   fileArray = [];
   selectedCloud = 'AWS';
   selectedConvertType = 'PNG';
-  fileToUpload= null;
+  fileToUpload = null;
 
-  awsUrl='https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrlDeployed='https://conversionserverless.azurewebsites.net/api/';
-  azureUrl='http://localhost:7071/api/';
+  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+  azureUrlDeployed = 'https://conversionserverless.azurewebsites.net/api/';
+  azureUrl = 'http://localhost:7071/api/';
+
+
+  constructor(private azureSignalRService: AzureSignalRService) {
+    this.azureSignalRService.messages.subscribe(msg => {
+      console.log(msg);
+      var jsonString = JSON.stringify(msg);
+      var recordPage: ConversionRecordPage = JSON.parse(jsonString);
+      
+      var allPages = this.pages.getValue().concat([recordPage]);
+      this.pages.next(allPages);
+      
+      this.sortBy("PageNumber");
+    });
+  }
 
   requestNewUpload() {
-    
-    var newUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl+ 'upload' : this.azureUrl + 'UploadRequest',
+
+    var newUploadRequest = {
+      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
       file: this.fileToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
@@ -43,23 +61,23 @@ export class FileUploadServerlessComponent {
     this.requestUpload.emit(newUploadRequest);
   }
 
-  queryUploadedDrawing(conversionId: string){
-    var queryUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'conversionrecords',
+  queryUploadedDrawing(conversionId: string) {
+    var queryUploadRequest = {
+      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'conversionrecords' : this.azureUrl + 'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
     this.queryUpload.emit(queryUploadRequest);
   }
-  
+
   handleFileInput(files: FileList) {
     this.fileToUpload = files.item(0);
-}
+  }
 
-
-sortBy(prop: string) {
-  return this.conversionResults.Pages.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
-}
+  sortBy(prop: string) {
+    var sorted = this.pages.getValue().sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
+    this.pages.next(sorted);
+  }
 
 
 

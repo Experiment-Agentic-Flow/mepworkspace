@@ -10,13 +10,15 @@
       <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Cloud Provider</legend>
       <div class="col-sm-4">
         <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAws" [(ngModel)]="selectedCloud" [value]="'AWS'">
+          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAws" [(ngModel)]="selectedCloud"
+            [value]="'AWS'">
           <label class="form-check-label" for="cloudTypeAws">
             AWS
           </label>
         </div>
         <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAzure" [(ngModel)]="selectedCloud" [value]="'Azure'">
+          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAzure" [(ngModel)]="selectedCloud"
+            [value]="'Azure'">
           <label class="form-check-label" for="cloudTypeAzure">
             Azure
           </label>
@@ -29,13 +31,15 @@
       <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Convert To</legend>
       <div class="col-sm-4">
         <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="convertType" id="convertTypePng" [(ngModel)]="selectedConvertType" [value]="'PNG'">
+          <input type="radio" class="form-check-input" name="convertType" id="convertTypePng"
+            [(ngModel)]="selectedConvertType" [value]="'PNG'">
           <label class="form-check-label" for="convertTypePng">
             PNG
           </label>
         </div>
         <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="convertType" id="convertTypeSvg" [(ngModel)]="selectedConvertType" [value]="'SVG'">
+          <input type="radio" class="form-check-input" name="convertType" id="convertTypeSvg"
+            [(ngModel)]="selectedConvertType" [value]="'SVG'">
           <label class="form-check-label" for="convertTypeSvg">
             SVG
           </label>
@@ -54,21 +58,24 @@
 <h2>Conversion Results</h2>
 
 <div class="input-group mb-3">
-  <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
+  <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id"
+    aria-label="Transaction Id" aria-describedby="basic-addon2">
   <div class="input-group-append">
-    <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check Progress</button>
+    <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check
+      Progress</button>
   </div>
 </div>
 
 <br>
-<div *ngFor="let result of conversionResults;">
+<!-- <div *ngFor="let result of conversionResults;">
   <h3>File: {{result.FileName}}</h3>
 
   Job Started: {{result.Modified | date:'medium' }}<br/>
   Total Pages Converted: {{result.TotalPages}}<br/>
   Elapsed Time: {{result.TotalConversionSeconds}} seconds
-  <br/>
+  <br/> -->
 
+<div>
   <table class="table table-hover">
     <thead>
       <tr>
@@ -79,7 +86,7 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let page of result.Pages; let i = index; ">
+      <tr *ngFor="let page of pages | async">
         <td>{{page.PageNumber}}</td>
         <td>{{page.StorageName}}</td>
         <td>{{page.Converted}}</td>
@@ -88,14 +95,14 @@
     </tbody>
   </table>
 
-</div>
+  </div>
 
 
 
 
 
 
-<!-- <dx-file-uploader
+  <!-- <dx-file-uploader
   labelText="{{ 'drawings.dragAndDrop' | transloco }}"
   selectButtonText="{{ 'drawings.browseFiles' | transloco }}"
   [uploadUrl]="uploadUrl"
