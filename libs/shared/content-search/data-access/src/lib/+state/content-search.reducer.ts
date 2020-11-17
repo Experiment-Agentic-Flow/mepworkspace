@@ -201,12 +201,11 @@ export function contentSearchReducer(
       break;
     }
 
-    case ContentSearchActions.removeContentProvidersExcept.type: {
-      const allExcept = state.contentProviders.filter(p => action.payload.includes(p.name));
-
+    case ContentSearchActions.removeContentProviders.type: {
       state = {
         ...state,
-        contentProviders:[...allExcept],
+        selectedProviderId: '',
+        contentProviders: [],
       };
       break;
     }

@@ -1,6 +1,6 @@
 import { Component, EventEmitter } from '@angular/core';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { EstimatesStateService } from '../../../../../../../../apps/hcui/src/app/module-services/estimates-state.service';
+import { StateService } from '@hcworkspace/utils-common';
 import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
 
 @Component({
@@ -16,8 +16,10 @@ export class SearchBarComponent implements ISearchPanelComponent {
   selectedContentSourceId: string;
   featureFlagData$ = this.estimateStateService.featureFlagData$;
 
-  constructor(private contentProviderFacade: ContentProviderFacade, private estimateStateService: EstimatesStateService) {
-    contentProviderFacade.selectedContentProvider$.subscribe(scp => this.selectedContentSourceId = scp?.id);
+  constructor(private contentProviderFacade: ContentProviderFacade, private estimateStateService: StateService) {
+    contentProviderFacade.selectedContentProvider$.subscribe(scp => {
+      this.selectedContentSourceId = scp?.id
+    });
   }
 
   onSearch() {
