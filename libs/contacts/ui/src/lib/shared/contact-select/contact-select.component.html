@@ -1,8 +1,8 @@
 <div id="contact-select-container" *transloco="let t; read: 'contacts'">
   <ng-select
     class="contact-select"
-    [ngModel]="selectedContacts"
-    [items]="contacts$ | async"
+    [(ngModel)]="selectedContacts"
+    [items]="sortedContacts$ | async"
     [addTag]="addCustomEmailOnlyContactTag"
     [multiple]="true"
     [searchFn]="searchContactFn"
@@ -10,7 +10,6 @@
     placeholder="{{ t('typeToFilterOrEnter') }}"
     notFoundText="{{ t('noContactsFound') }}"
     clearAllText="Clear"
-    (change)="onSelectionChanged($event)"
   >
     <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
       <div class="contact-option" [ngOptionHighlight]="search">
@@ -18,7 +17,7 @@
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item" let-clear="clear">
-      <div class="contact-tag">
+      <div class="contact-tag" [ngClass]="(item.id === item.email)?'contact-tag-grey':'contact-tag-blue'">
         <div class="contact-tag-wrapper">
           <div class="ng-value-label contact-tooltip" id="contactDisplayValue">
             {{ getContactFormattedName(item) }}
@@ -33,7 +32,7 @@
     </ng-template>
 
     <ng-template ng-footer-tmp class="p-0">
-      <div class="ng-tag-label" (click)="redirectToCreateNewContactPage()">
+      <div class="ng-tag-label" (click)="onCreateNewContact()">
         {{ t('createNewContact') }}
       </div>
     </ng-template>
