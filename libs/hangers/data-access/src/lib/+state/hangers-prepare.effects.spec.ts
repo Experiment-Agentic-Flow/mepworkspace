@@ -8,15 +8,14 @@ import { HangersPrepareEffects } from './hangers-prepare.effects';
 import { HangersInitializeEffects } from './hangers-initialize.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import { Observable, of } from 'rxjs';
-import { HangersConfigServiceProvider } from '../services/hangers-config-service-provider';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { URLProvider } from '../services/url.provider';
-import { Router } from '@angular/router';
-import { DistributionRouter } from '../distribution-router';
 import { Injectable } from '@angular/core';
-import { TransferStatus } from '../models/transfer-status.model';
+import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
 import { StoreModule } from '@ngrx/store';
+import { Issue } from '../models/issue';
+import { IssueDefinition } from '../models/issue-definition';
 
 describe('Hangers Prepare Distribution Effects Tests', () => {
   let actions: Observable<any>;
@@ -39,7 +38,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     }
   };
 
-  const status: TransferStatus = {returnCode: '', status: ""};
+  const status: TransferStatus = { returnCode: '', status: '' };
 
   @Injectable()
   class ControllerMock extends ClientController {
@@ -126,7 +125,8 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       })
     );
 
-    expect(console.error).toHaveBeenCalledWith( //todo efenech
+    expect(console.error).toHaveBeenCalledWith(
+      //todo efenech
       'Loading property model failed!'
     );
   });
@@ -136,12 +136,106 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
 
     // Act
-    actions = hot('-a', { a: prepareActions.LoadUserPreferencesSuccess({distributionProperties: 'test'}) });
+    actions = hot('-a', { a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: 'test' }) });
 
     // Assert
     expect(effects.loadUserPreferencesSuccess).toBeObservable(
       hot('-a', {
         a: prepareActions.PollUploadModelStatus()
+      })
+    );
+  });
+
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+
+    spyOn(controller, 'isAvailable').and.callFake(() => false);
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusSuccess()
+      })
+    );
+  });
+
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Succeeded, status: 'dummy' });
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusSuccess()
+      })
+    );
+  });
+
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Canceled, status: 'dummy' });
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+  });
+
+  it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.Failed, status: 'dummy' });
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+
+    // Assert
+    const issues: Issue[] = [
+      {
+        id: 'Error! Model uploading failed!',
+        issueType: 'Error',
+        affectedEntities: []
+      }
+    ];
+
+    const issueDefinitions: IssueDefinition[] = [
+      {
+        definitions: [],
+        id: 'Error! Model uploading failed!',
+        name: '',
+        longName: '',
+        description: 'Model uploading failed!',
+        tags: []
+      }
+    ];
+
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions })
       })
     );
   });
