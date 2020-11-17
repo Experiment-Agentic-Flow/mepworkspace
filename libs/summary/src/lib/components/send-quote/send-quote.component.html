@@ -84,9 +84,10 @@ subject, enforcing unuiqueness w/directive-->
     <div *featureToggle="'TruEst_Contacts'" class="contacts-selector">
       <div class="field-label">{{ t('contacts') }}</div>
       <mep-contact-select
-        [selectedContacts]='selectedContacts'
+        [(selectedContacts)]='selectedContacts'
         [contacts$]="contacts$"
-        (contactsChanged)="contactsChanged($event)"
+        (selectedContactsChange)="onSelectedContactsChange($event)"
+        (createNewContact)="onCreateNewContact($event)"
       ></mep-contact-select>
     </div>
 

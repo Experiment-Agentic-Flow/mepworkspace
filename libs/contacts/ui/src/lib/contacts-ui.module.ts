@@ -14,7 +14,11 @@ import { TranslocoModule } from '@ngneat/transloco';
     NgSelectModule,
     NgOptionHighlightModule
   ],
-  declarations: [ContactSelectComponent],
-  exports: [ContactSelectComponent]
+  declarations: [
+    ContactSelectComponent
+  ],
+  exports: [
+    ContactSelectComponent
+  ]
 })
 export class ContactsUiModule {}
