@@ -2299,10 +2299,10 @@ describe('TakeoffTicksheetComponent', () => {
       { region: Discriminator.UK, industry: DiscriminatorIndustry.Mechanical, priceUnit: '2', expected: '2' },
       { region: Discriminator.US, industry: DiscriminatorIndustry.Electrical, priceUnit: '3', expected: '3' },
       { region: Discriminator.CA, industry: DiscriminatorIndustry.Electrical, priceUnit: '4', expected: '4' },
-      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '5', fittingType: 'count', expected: 'E' },
-      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '6', fittingType: 'count', expected: 'E' },
-      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '7', fittingType: 'length', expected: 'Ft' },
-      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '8', fittingType: 'length', expected: 'Ft' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '5', fittingType: 'count', expected: '5' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '6', fittingType: 'count', expected: '6' },
+      { region: Discriminator.US, industry: DiscriminatorIndustry.Mechanical, priceUnit: '7', fittingType: 'length', expected: '7' },
+      { region: Discriminator.CA, industry: DiscriminatorIndustry.Mechanical, priceUnit: '8', fittingType: 'length', expected: '8' },
     ];
     cases.forEach(testData => {
       it(`should return the expected item price unit value for the region ${testData.region}, industry ${testData.industry} and fitting type`, () => {
