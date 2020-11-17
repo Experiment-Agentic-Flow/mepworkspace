@@ -57,6 +57,7 @@ export interface PartViewModel {
   pricePer: string;
   labor: number;
   sizes: [];
+  sizeString: string;
   material: string;
   itemType: string;
   manufacturer: string;

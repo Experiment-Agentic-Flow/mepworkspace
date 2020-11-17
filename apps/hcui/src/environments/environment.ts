@@ -52,6 +52,10 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/contacts/contact";
       //return "http://localhost:49791/contacts/contact";
     },
+    get sitesURI() {
+      return "https://dev-services.trimbleplatform.ninja/sites/site";
+     // return http://localhost:49791/sites/site
+    },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
     },
@@ -77,8 +81,8 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
     },
     get ipServiceURI() {
-      return "https://api.ipify.org?format=json"; 
-    },    
+      return "https://api.ipify.org?format=json";
+    },
     get itemManagerFolderURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";

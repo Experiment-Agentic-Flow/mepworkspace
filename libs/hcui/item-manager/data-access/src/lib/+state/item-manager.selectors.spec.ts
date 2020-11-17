@@ -180,7 +180,7 @@ describe('ItemManager Selectors', () => {
         quantityPerUnit: 0,
         sizes: [],
         description: 'name',
-        selectedSize: 'size',
+        sizeString: 'size',
 
       },
       <PartViewModel>{
@@ -207,7 +207,7 @@ describe('ItemManager Selectors', () => {
         quantityPerUnit: 0,
         sizes: [],
         description: 'name',
-        selectedSize: 'size',
+        sizeString: 'size',
       }
     ]
 

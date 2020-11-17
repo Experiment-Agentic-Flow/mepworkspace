@@ -68,7 +68,6 @@ const emptySendQuoteModel: MantaEmailRequestModel = {
   styleUrls: ['priced-items.component.scss']
 })
 export class PricedItemsComponent implements OnInit, OnDestroy {
-
   currentSelectBox: SelectBox;
 
   get selectedPricedItems$() {
