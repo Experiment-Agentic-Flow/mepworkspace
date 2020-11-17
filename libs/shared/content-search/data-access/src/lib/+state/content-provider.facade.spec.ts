@@ -94,4 +94,16 @@ describe('ContentProviderFacade', () => {
       expect(emits[0].id).toEqual('provider-id-1');
     });
   });
+
+  describe('removeContentProvidersExcept', () =>{
+    it('should dispatch an action to remove all content providers except from the ones in the payload', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
+
+      subject.removeContentProvidersExcept(['provider-name']);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeContentProvidersExcept(<any>['provider-name']));
+    });
+  })
 });

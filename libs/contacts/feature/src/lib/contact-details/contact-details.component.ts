@@ -1,6 +1,6 @@
 import { combineLatest, Observable } from 'rxjs';
-import { map, filter } from 'rxjs/operators';
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { map, filter, tap } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, Input, Output, EventEmitter } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
 import { FormGroup, FormBuilder, AbstractControl, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -15,11 +15,17 @@ import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivat
   styleUrls: ['./contact-details.component.scss']
 })
 export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy, CanComponentDeactivate {
+  @Input() onTheFlyContactCreate: boolean;
+  @Output() onTheFlyContactCreated = new EventEmitter<any>();
+  @Output() onTheFlyContactCancelled = new EventEmitter<any>();
+  @Output() onContactDetailsChanged = new EventEmitter<any>();
+  
   contactForm: FormGroup;
   safeForDeactivate = true;
   alive = true;
   contactId = '';
   isBusy$: Observable<boolean>;
+  isSubmitted: boolean;
 
   @ViewChild('okContactButton', { static: false }) okContactButton: ElementRef;
   @ViewChild('contactsPageTitle', { static: false }) contactsPageTitle: ElementRef;
@@ -47,6 +53,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
 
     this.contactForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
       this.safeForDeactivate = false;
+      this.onContactDetailsChanged.emit(true);
     });
   }
 
@@ -76,10 +83,24 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       });
 
     this.isBusy$ = this.contactsFacade.isBusy$;
+
+    if(this.onTheFlyContactCreate){
+      this.contactsFacade.isBusy$.pipe(
+        takeWhile(() => this.alive),
+        filter(isBusy => !isBusy && this.isSubmitted)
+      ).subscribe(() => {
+        this.onContactDetailsChanged.emit(false);
+        this.onTheFlyContactCreated.emit();
+      });
+    }
   }
 
   onCancel() {
-    this.router.navigate(['contacts']);
+    if(this.onTheFlyContactCreate){
+      this.onTheFlyContactCancelled.emit();
+    }else{
+      this.router.navigate(['contacts']);
+    }
   }
 
   deleteContact() {
@@ -157,6 +178,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
       company: this.contactForm.controls['company'].value.trim()
     };
     this.safeForDeactivate = true;
+    this.isSubmitted = true;
     this.contactsFacade.saveContact(contact);
   }
 
