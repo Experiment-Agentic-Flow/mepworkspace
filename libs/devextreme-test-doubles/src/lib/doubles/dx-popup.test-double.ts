@@ -22,6 +22,7 @@ export class DxPopupTestDoubleComponent {
   @Input() deferRendering;
   @Input() contentTemplate = 'content';
   @Input() elementAttr;
+  @Input() fullScreen;
   @Output() onInitialized = new EventEmitter();
 
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
