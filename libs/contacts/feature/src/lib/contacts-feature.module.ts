@@ -29,7 +29,7 @@ export const contactsFeatureRoutes: Route[] = [
     component: ContactsComponent,
     resolve: [ContactsResolverService],
     canActivate: [FeatureFlagGuard],
-    data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
+    data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
   },
   {
     path: 'details',
@@ -38,8 +38,8 @@ export const contactsFeatureRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [FeatureFlagGuard],
     canDeactivate: [ContactsFeatureCanDeactivateGuard],
-    data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
-  }  
+    data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
+  }
 ];
 
 @NgModule({

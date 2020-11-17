@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 
 @Component({
@@ -8,6 +8,7 @@ import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 })
 export class NoItemsComponent implements OnInit {
 
+  @Input() message: string;
   browserLang: string;
   _getBrowserCultureLang = getBrowserCultureLang;
 
