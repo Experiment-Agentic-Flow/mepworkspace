@@ -16,7 +16,7 @@
         (onSelectionChanged)="onSelectionChanged($event)"
       >
       <div *dxTemplate="let data of 'deteleButtonTemplate'">
-        <dx-button   class="t-button --small action-item delete-button"  [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
+        <dx-button id='delete-selected-row'  class="t-button --small action-item delete-button" (click)="deleteSelectedRow()"  [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
       </div>
 
         <dxo-sorting mode="none"></dxo-sorting>

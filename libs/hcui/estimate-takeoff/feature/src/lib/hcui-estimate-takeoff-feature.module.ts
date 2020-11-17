@@ -1,7 +1,7 @@
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
@@ -15,6 +15,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { EstimateTakeoffConfig } from 'libs/hcui/estimate-takeoff/data-access/src/lib/config/estimate-takeoff.config';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -90,4 +91,11 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAddCustomItemComponent
   ]
 })
-export class HcuiEstimateTakeoffFeatureModule {}
+export class HcuiEstimateTakeoffFeatureModule {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
+    return {
+      ngModule: HcuiEstimateTakeoffFeatureModule,
+      providers: [{ provide: EstimateTakeoffConfig, useValue: config }]
+    };
+  }
+}
