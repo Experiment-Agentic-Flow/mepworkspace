@@ -43,7 +43,7 @@ describe('ContentSearchDialogComponent', () => {
     };
     const contentSearchServiceStub = {
       addContentProvider() {},
-      removeContentProvidersExcept() {},
+      removeContentProviders() {},
       options: {
         actions: {
           addSearchItem: {},
