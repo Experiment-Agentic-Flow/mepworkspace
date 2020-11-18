@@ -39,7 +39,6 @@ export class SendQuoteComponent implements OnInit {
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
 
-  selectedContacts: Contact[] = [];
   contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
