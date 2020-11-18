@@ -4,14 +4,13 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnChanges,
   OnDestroy,
   OnInit,
   Output,
-  SimpleChanges,
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   QuantityIs,
   CreateCustomItemFormModel,
@@ -19,8 +18,6 @@ import {
   ActiveArea
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
-import { ApplicationSettingsApiService } from '../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
 import { sizeValidator } from '../../../../../../hcui/item-manager/feature/src/lib/validators/size-validator';
 
 @Component({
@@ -29,7 +26,7 @@ import { sizeValidator } from '../../../../../../hcui/item-manager/feature/src/l
   styleUrls: ['./create-custom-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
+export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('txtItemDescription') txtItemDescription;
   @Input() canOpenModal: boolean;
   @Input() materialsList: string[];
@@ -38,6 +35,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
   @Input() activeArea: ActiveArea;
   @Input() selectCachedCreateCustomItemFormData: CreateCustomItemFormModel;
   @Input() shouldClearForm: boolean;
+  @Input() isSwiss: boolean;
+  @Input() isEU: boolean;  
+  @Input() industry: DiscriminatorIndustry;
 
   @Output() loadMaterialsList = new EventEmitter();
   @Output() loadItemTypesList = new EventEmitter();
@@ -50,13 +50,11 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
   createCustomItemViewModel: CreateCustomItemFormModel;
   selectedItemListId = '';
   alive = true;
-
   isElectricalIndustry = false;
   isEURegion = false;
   isSwissRegion = false;
   customItemForm: FormGroup;
   isFormSubmitted = false;
-
   isChanged = false;
   quantityIs: Array<QuantityType> = [
     { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
@@ -81,14 +79,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private translocoService: TranslocoService,
-    private applicationSettingsApiService: ApplicationSettingsApiService,
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe
   ) {
-    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
-    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
-    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
-
     this.loadMaterialsList.emit();
     this.loadItemTypesList.emit();
     this.loadManufacturersList.emit();
@@ -135,13 +128,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
     this.selectedItemListId = this.activeArea?.id;
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-   }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    console.log(changes);
-    // this.selectedItemListId = changes.activeArea?.currentValue.id;
-    // this.createCustomItemViewModel = changes.selectCachedCreateCustomItemFormData?.currentValue || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    // this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+   
+    this.isSwissRegion = this.isSwiss;    
+    this.isEURegion = this.isEU;
+    this.isElectricalIndustry = this.industry === 'Electrical';
   }
 
   closePanel() {
@@ -218,8 +208,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy, OnChanges {
       this.pricePer.setValue(1);
     }
   }
-
-
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
     if (!viewModel)

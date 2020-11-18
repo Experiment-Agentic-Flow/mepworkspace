@@ -21,6 +21,7 @@ import { DxDataGridComponent } from "devextreme-angular";
 import { Observable } from 'rxjs';
 import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
 import { FormGroup } from '@angular/forms';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -56,6 +57,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   activeArea$: Observable<ActiveArea>;
   selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
   clearForm$ : Observable<boolean>;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
   createCustomItemViewModel: CreateCustomItemFormModel;
@@ -66,9 +70,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private itemManagerStateService: ItemManagerStateService
   ) {
-
     appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
@@ -101,6 +105,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.clearForm$ = this.itemManagerFacade.clearForm$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
+  
+    this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
+    this.isEUContent$ = this.itemManagerStateService.isEUContent$;
+    this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
   }
 
   ngOnInit() {

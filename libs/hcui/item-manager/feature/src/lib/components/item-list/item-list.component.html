@@ -4,6 +4,9 @@
 [itemTypesList]="itemTypesList$ | async"
 [manufacturersList]="manufacturersList$ | async"
 [activeArea]="activeArea$ | async"
+[isSwiss]="isSwissRegion$ | async"
+[isEU]="isEUContent$ | async"
+[industry]="companyIndustry$ | async"
 [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
 [shouldClearForm]="clearForm$ | async"
 (loadMaterialsList)='onLoadMaterialsList()'
