@@ -364,7 +364,7 @@ describe('SystemUpdateComponent', () => {
       const event2: any = {
         stopPropagation() {}
       };
-      const aptrinsicService = TestBed.get(AptrinsicService) as AptrinsicService;
+      const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
       aptrinsicService.SI_MoveScheduleItems = 'SI_MoveScheduleItems';
       aptrinsicService.ListNum = 'ListNum';
       aptrinsicService.Action = 'Action';
