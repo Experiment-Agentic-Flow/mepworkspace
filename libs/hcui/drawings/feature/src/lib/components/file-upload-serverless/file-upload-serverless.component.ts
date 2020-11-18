@@ -33,8 +33,8 @@ export class FileUploadServerlessComponent {
   fileToUpload = null;
 
   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrlDeployed = 'https://conversionserverless.azurewebsites.net/api/';
-  azureUrl = 'http://localhost:7071/api/';
+  azureUrl= 'https://conversionserverless.azurewebsites.net/api/';
+  azureUrlLocal = 'http://localhost:7071/api/';
 
 
   constructor(private azureSignalRService: AzureSignalRService) {
@@ -42,10 +42,10 @@ export class FileUploadServerlessComponent {
       console.log(msg);
       var jsonString = JSON.stringify(msg);
       var recordPage: ConversionRecordPage = JSON.parse(jsonString);
-      
+
       var allPages = this.pages.getValue().concat([recordPage]);
       this.pages.next(allPages);
-      
+
       this.sortBy("PageNumber");
     });
   }

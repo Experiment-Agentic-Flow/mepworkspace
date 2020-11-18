@@ -88,7 +88,8 @@
     <tbody>
       <tr *ngFor="let page of pages | async">
         <td>{{page.PageNumber}}</td>
-        <td>{{page.StorageName}}</td>
+        <!-- <td>{{page.StorageName}}</td>-->
+        <td>{{page.ConversionId}}</td>
         <td>{{page.Converted}}</td>
         <td>{{page.Modified | date:'medium'}}</td>
       </tr>
