@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
 import { SummaryFacade } from '../../+state/summary.facade';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { ContactSelectComponent } from '@hcworkspace/contacts/ui';
 
 @Component({
   selector: 'mep-send-quote',
@@ -24,6 +25,8 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
+  @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
+
   editingSubject: boolean = false;
   isTranslationNeeded: boolean = true;
   isQuoteMessageInvalid: boolean = false;
@@ -34,7 +37,6 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
-  selectedContacts:Contact[];
   contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
@@ -79,7 +81,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
-    this.selectedContacts = [];
+    this.contactSelectComponent.clearSelectedContacts();
   }
 
   addVendor() {

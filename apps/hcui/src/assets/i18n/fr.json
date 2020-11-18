@@ -852,7 +852,8 @@
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
       "lastNameRequired": "Le nom de famille est requis",
-      "emailIsInvalid": "L'e-mail est invalide"
+      "emailIsInvalid": "L'e-mail est invalide",
+      "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide"
    },
   "luckinsProvider": {
     "catalogueNumber": "Référence Catalogue",
