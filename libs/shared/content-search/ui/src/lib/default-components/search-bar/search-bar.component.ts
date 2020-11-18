@@ -37,8 +37,6 @@ export class SearchBarComponent implements ISearchPanelComponent {
   }
 
   onContentSourceChange(contentProviderId) {
-    // todo - uncomment when the item manager content provider is properly implemented.
-    //this.contentProviderFacade.selectContentProvider(contentProviderId);
     this.contentSourceChanged.emit(contentProviderId);
   }
 }
