@@ -50,9 +50,9 @@ describe('TakeoffToolbarComponent', () => {
   });
 
   it('should navigate to "estimate-takeoff/search" when clicking on the Search button in the toolbar', fakeAsync(() => {
-    location = TestBed.get(Location);
-    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffSearch');
-    quickTakeoffButton.click();
+    location = TestBed.inject(Location);
+    const searchButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffSearch');
+    searchButton.click();
 
     tick();
 
@@ -60,9 +60,9 @@ describe('TakeoffToolbarComponent', () => {
   }));
 
   it('should navigate to "estimate-takeoff/custom-item" when clicking on the Custom Item button in the toolbar', fakeAsync(() => {
-    location = TestBed.get(Location);
-    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffCustomItem');
-    quickTakeoffButton.click();
+    location = TestBed.inject(Location);
+    const customItemButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffCustomItem');
+    customItemButton.click();
 
     tick();
 
@@ -70,9 +70,9 @@ describe('TakeoffToolbarComponent', () => {
   }));
 
   it('should navigate to "estimate-takeoff/audit-trail" when clicking on the Audit Trail button in the toolbar', fakeAsync(() => {
-    location = TestBed.get(Location);
-    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffAuditTrail');
-    quickTakeoffButton.click();
+    location = TestBed.inject(Location);
+    const auditTrailButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffAuditTrail');
+    auditTrailButton.click();
 
     tick();
 
@@ -80,7 +80,7 @@ describe('TakeoffToolbarComponent', () => {
   }));
 
   it('Quick takeoff (favourites) button should be hidden', fakeAsync(() => {
-    const quickTakeoff = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
-      expect(quickTakeoff).toBeNull();
+    const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
+      expect(quickTakeoffButton).toBeNull();
   }));
 });

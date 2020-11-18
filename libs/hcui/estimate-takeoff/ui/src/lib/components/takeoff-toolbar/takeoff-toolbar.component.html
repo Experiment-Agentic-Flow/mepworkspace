@@ -1,11 +1,11 @@
 <div class="takeoff-toolbar-container" *transloco="let t; read: 'ticksheet'">
   <dx-toolbar class="takeoff-dx-toolbar">
-    <dxi-item [template]="'historyTemplate'" location="before" *ngIf="false" id="quickTakeoffBtn"> </dxi-item>
+    <dxi-item [template]="'quickTakeoffTemplate'" location="before" *ngIf="false" id="quickTakeoffBtn"> </dxi-item>
     <dxi-item [template]="'searchTemplate'" location="before"> </dxi-item>
     <dxi-item [template]="'customItemTemplate'" location="before"> </dxi-item>
-    <dxi-item [template]="'auditTrialTemplate'" location="after"> </dxi-item>
+    <dxi-item [template]="'auditTrailTemplate'" location="after"> </dxi-item>
 
-      <div *dxTemplate="let data of 'historyTemplate'" >
+      <div *dxTemplate="let data of 'quickTakeoffTemplate'" >
         <a 
           routerLink="/estimate-takeoff/quick"
           routerLinkActive="active"
@@ -38,7 +38,7 @@
       </a>
     </div>
 
-    <div *dxTemplate="let data of 'auditTrialTemplate'">
+    <div *dxTemplate="let data of 'auditTrailTemplate'">
       <a
         routerLink="/estimate-takeoff/audit-trail"
         routerLinkActive="active"
@@ -46,7 +46,7 @@
         class="btn btn-light trimble-icon-anchor"
       >
         <i class="ticons ticons-history small-icon"></i>
-        <span class="audit-trial-icon-text"> {{ t('auditTrail') }}</span></a
+        <span class="audit-trail-icon-text"> {{ t('auditTrail') }}</span></a
       >
     </div>
   </dx-toolbar>
