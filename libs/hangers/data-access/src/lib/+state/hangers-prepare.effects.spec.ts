@@ -271,13 +271,13 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  it('startPreCheck should dispatch PollCheckStatus', () => {
+  it('startPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const modelCheckService = TestBed.inject<HangersModelChecksService>(HangersModelChecksService);
     const ticket: Ticket = { id: '1', status: 'test', job: 'test-job', propertySet: null };
     const store = TestBed.inject<Store<HangersState>>(Store);
-    spyOn(store, 'dispatch');
+    const spyDispatch = spyOn(store, 'dispatch');
     spyOn(modelCheckService, 'runChecks').and.returnValue(of(ticket));
 
     // Act
@@ -289,6 +289,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         a: prepareActions.PrepareDistributionIgnore()
       })
     );
+    effects.startPreCheck.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
   });
 
   it('pollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', () => {
@@ -309,27 +310,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
     );
     effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
-  });
-
-  it('pollCheckStatus completed should dispatch RunCheckFinished', () => {
-    // Arrange
-    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-    const store = TestBed.inject<Store<HangersState>>(Store);
-    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
-    const spyDispatch = spyOn(store, 'dispatch');
-    spyOn(service, 'getCalculationStatus').and.returnValue(of('Succeess'));
-
-    // Act
-    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
-
-    // Assert
-    // Assert
-    expect(effects.pollCheckStatus).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore()
-      })
-    );
-    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinshed()));
   });
 
   it('pollCheckStatus failed should dispatch PrepareFinshedWithIssues ', () => {
@@ -367,7 +347,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       })
     );
     effects.pollCheckStatus.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareFinshedWithIssues({ issues, issueDefinitions }))
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }))
     );
   });
 
@@ -384,6 +364,27 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         a: prepareActions.StartPreCheck()
       })
     );
+  });
+
+  it('pollCheckStatus completed should dispatch RunCheckFinished', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const spyDispatch = spyOn(store, 'dispatch');
+    spyOn(service, 'getCalculationStatus').and.returnValue(of('Succeess'));
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollCheckStatus() });
+
+    // Assert
+    // Assert
+    expect(effects.pollCheckStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
+    );
+    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinshed()));
   });
 
   it('PrepareDistributionFailure should dispatch PrepareDistributionIgnore', () => {
@@ -410,6 +411,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       }
     ];
     actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
+
     // Assert
     expect(effects.prepareDistributionFailure).toBeObservable(
       hot('-a', {
