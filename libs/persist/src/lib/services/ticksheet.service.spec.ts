@@ -34,12 +34,12 @@ describe('TicksheetService', () => {
   );
 
   it('should be created', () => {
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service = TestBed.inject(TicksheetService);
     expect(service).toBeTruthy();
   });
 
   it('should getColumns() that are specific for US content ', () => {
-    const service: TicksheetService = TestBed.get(TicksheetService);
+    const service = TestBed.inject(TicksheetService);
 
     const result = service.getColumns();
     expect(result).toBeTruthy();
