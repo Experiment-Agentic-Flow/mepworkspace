@@ -25,7 +25,7 @@ export interface CloseoutState {
   laborLoaded: boolean;
   equipmentLoaded: boolean;
   generalExpenseLoaded: boolean;
-  subLoading: boolean;
+  subSaving: boolean;
   subLoaded: boolean;
   finalPricingLoaded: boolean;
   breakdownLoaded: boolean;
@@ -62,7 +62,7 @@ export const initialCloseoutState: CloseoutState = {
   laborLoaded: false,
   equipmentLoaded: false,
   generalExpenseLoaded: false,
-  subLoading: false,
+  subSaving: false,
   subLoaded: false,
   finalPricingLoaded: false,
   breakdownLoaded: false,
@@ -252,7 +252,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         sub: action.payload,
-        subLoading: true,
+        subSaving: true,
         subLoaded: false
       };
       break;
@@ -261,7 +261,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       state = {
         ...state,
         sub: action.payload,
-        subLoading: false,
+        subSaving: false,
         subLoaded: true
       };
       break;
@@ -269,7 +269,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActionTypes.CreateSubPayloadModelSaveError: {
       state = {
         ...state,
-        subLoading: false,
+        subSaving: false,
         subLoaded: false
       };
       break;
