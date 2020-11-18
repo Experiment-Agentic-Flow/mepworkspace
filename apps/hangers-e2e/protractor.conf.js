@@ -7,14 +7,10 @@ exports.config = {
   specs: ['./src/**/*.e2e-spec.ts'],
   capabilities: {
     browserName: 'chrome',
-    'goog:chromeOptions': {
-      w3c: false
-    },
     args: ['--headless', '--disable-gpu']
   },
   directConnect: true,
-  baseUrl: 'https://dev-hangers-distribution.trimbleplatform.ninja/',
-  //baseUrl: 'http://localhost:4200/',
+  baseUrl: 'http://localhost:4200',
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
