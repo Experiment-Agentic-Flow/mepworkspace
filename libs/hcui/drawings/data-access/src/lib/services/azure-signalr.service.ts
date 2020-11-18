@@ -15,11 +15,13 @@ export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
   // todo: change this
-  private readonly _baseUrl: string = "https://conversionserverless.azurewebsites.net/api";
+  //private readonly _baseUrl: string = "https://conversionserverless.azurewebsites.net/api";
+  private readonly _baseUrl: string = "https://mepapimanagement.azure-api.net/conversionserverless";
   private readonly _baseUrlocal: string = "http://localhost:7071/api";
   public hubConnection: HubConnection;
   public connection: Subject<HubConnection> = new Subject<HubConnection>();
-  messages: Subject<string> = new Subject<string>();
+  pages: Subject<string> = new Subject<string>();
+  pagesDone: Subject<string> = new Subject<string>();
 
   constructor(httpClient: HttpClient) {
     this._httpClient = httpClient;
@@ -49,17 +51,19 @@ export class AzureSignalRService {
       this.hubConnection.start().catch(err => console.error(err.toString()));
 
       //this.connection.next(this.hubConnection);
-      this.hubConnection.on('notify', (data: any) => {
-        this.messages.next(data);
+      this.hubConnection.on('pages', (data: any) => {
+        this.pages.next(data);
+      });
+
+      this.hubConnection.on('pagesDone', (data: any) => {
+        this.pagesDone.next(data);
       });
     });
   }
 
   private getConnectionInfo(): Observable<SignalRConnectionInfo> {
     let requestUrl = `${this._baseUrl}/negotiate`;
-    return this._httpClient.get<SignalRConnectionInfo>(requestUrl, {
-      headers: { 'Uuid': 'dummy' }
-    });
+    return this._httpClient.get<SignalRConnectionInfo>(requestUrl);
   }
 
   private getSignalRHttpClient() {

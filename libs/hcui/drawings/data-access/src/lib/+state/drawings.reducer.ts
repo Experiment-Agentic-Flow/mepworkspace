@@ -19,7 +19,7 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   //Conversion Serverless PoC
-  conversionResults: ConversionRecord[];
+  conversionResults: ConversionRecord;
   conversionId: any;
 }
 
