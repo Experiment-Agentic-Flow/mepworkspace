@@ -87,9 +87,9 @@ export class DrawingsService {
     });
   }
 
-  uploadDrawing(response: UploadRequestResponse, file: File) {
-    var secureUrl = response.sharedUploadUrl;
-
+  uploadDrawing(response: UploadRequestResponse, file: File){
+    //var secureUrl = response.SharedUploadUrl ? response.SharedUploadUrl : response.sharedUploadUrl;
+    var secureUrl = response.sharedUploadUrl
     const headers = new HttpHeaders({
       'Skip-Intercept': 'true',
       'x-ms-blob-type': 'BlockBlob',
