@@ -17,7 +17,7 @@ import {
   RequestVendorQuoteError
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, take, mergeMap, flatMap, concatMap, switchMap } from 'rxjs/operators';
+import { map, take, mergeMap, flatMap, concatMap, switchMap, tap } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -42,12 +42,13 @@ export class SummaryEffects {
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: any) => {
-      combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
-        switchMap(([estimate, drawings]) => this.summaryService.getSummaryWithDrawings(drawings, estimate)),
+        switchMap(([estimate, drawings]) => {
+          return this.summaryService.getSummaryWithDrawings(drawings, estimate)
+        }),
         map(data => new SummaryLoaded(data)));
     },
-
     onError: (action: LoadSummary, error) => {
       this.logsFacade.saveLog(this.translocoService.translate('summary.loadSummary'), 'error');
       return new SummaryLoadError(error);
@@ -75,11 +76,11 @@ export class SummaryEffects {
   @Effect()
   applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
-      this.estimatesFacade.selectedEstimates$.pipe(
+      return this.estimatesFacade.selectedEstimates$.pipe(
         take(1),
         switchMap(estimate => {
-          return this.summaryService.applyPricingUpdate(estimate.estimateid).pipe(
-            mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.estimateid), new LoadSummary()])
+          return this.summaryService.applyPricingUpdate(estimate.id).pipe(
+            mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.id), new LoadSummary()])
           );
         }));
     },
@@ -92,28 +93,32 @@ export class SummaryEffects {
   @Effect()
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
-      const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
-      const drawingsList = state.drawings.drawingsList.filter(
-        item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
-      );
-      action.payload.id = state.estimates.selectedId;
-      action.payload.estimateName = selectedEstimate.name;
-      action.payload.tenantName = state.customer.customer.accountName;
-      action.payload.estimateId = selectedEstimate.estimateid;
-      action.payload.dueDate = selectedEstimate.dueDate;
-      action.payload.estimate = selectedEstimate;
-      action.payload.drawings = drawingsList;
-      return this.summaryService.postVendorQuote(action.payload).pipe(
-        map(data => {
-          if (data) {
-            this.toastService.success(
-              this.translocoService.translate('summary.requestVendorQuote'),
-              'summary-toast-success'
-            );
-            return new RequestVendorQuoteSent(data);
-          } else {
-            console.log('RequestVendorQuote failed for estimate name: ' + action.payload.estimateName);
-          }
+      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+        take(1),
+        concatMap(([selectedEstimate, drawings]) => {
+          const drawingsList = drawings.filter(
+            item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
+          );
+          action.payload.id = state.estimates.selectedId;
+          action.payload.estimateName = selectedEstimate.name;
+          action.payload.tenantName = state.customer.customer.accountName;
+          action.payload.estimateId = selectedEstimate.estimateid;
+          action.payload.dueDate = selectedEstimate.dueDate;
+          action.payload.estimate = selectedEstimate;
+          action.payload.drawings = drawingsList;
+          return this.summaryService.postVendorQuote(action.payload).pipe(
+            map(data => {
+              if (data) {
+                this.toastService.success(
+                  this.translocoService.translate('summary.requestVendorQuote'),
+                  'summary-toast-success'
+                );
+                return new RequestVendorQuoteSent(data);
+              } else {
+                console.log('RequestVendorQuote failed for estimate name: ' + action.payload.estimateName);
+              }
+            })
+          )
         })
       );
     },
@@ -124,24 +129,28 @@ export class SummaryEffects {
   });
 
   saveSummary(state: any) {
-    const selectedEstimate = state.estimates.estimateList.find(x => x.id === state.estimates.selectedId);
-    const takeoffSummary: TakeoffSummaryModel = new TakeoffSummaryModel();
-    takeoffSummary.id = state.summary.summary.id;
-    takeoffSummary.pricedItems = state.summary.summary.pricedItems;
-    const drawingsList = state.drawings.drawingsList.filter(
-      item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
-    );
-    if (state.auth.authenticated) {
-      return this.summaryService.putSummaryWithDrawings(takeoffSummary, drawingsList, selectedEstimate).pipe(
-        take(1),
-        map(data => {
-          if (data) {
-            return new SummarySaved(data);
-          } else {
-            console.log('update summary failed for estimate id: ' + takeoffSummary.id);
-          }
-        })
-      );
-    }
+    return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      take(1),
+      concatMap(([selectedEstimate, drawings]) => {
+        const takeoffSummary: TakeoffSummaryModel = new TakeoffSummaryModel();
+        takeoffSummary.id = state.summary.summary.id;
+        takeoffSummary.pricedItems = state.summary.summary.pricedItems;
+        const drawingsList = drawings.filter(
+          item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
+        );
+        if (state.auth.authenticated) {
+          return this.summaryService.putSummaryWithDrawings(takeoffSummary, drawingsList, selectedEstimate).pipe(
+            take(1),
+            map(data => {
+              if (data) {
+                return new SummarySaved(data);
+              } else {
+                console.log('update summary failed for estimate id: ' + takeoffSummary.id);
+              }
+            })
+          );
+        }
+      })
+    )
   }
 }
