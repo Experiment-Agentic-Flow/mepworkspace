@@ -19,6 +19,7 @@
 ></mep-create-custom-item>
 <div class="item-grid-holder" *transloco="let il; read:'itemList'" >
   <dx-data-grid
+    *ngIf="(partListData$ | async).length > 0; else showNoItems"
     id="itemListGrid"
     #itemListGrid
     [dataSource]="partListData$ | async"
@@ -42,77 +43,71 @@
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="description">
+      dataField="description"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isMaterialVisible"
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="material">
+      dataField="material"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isItemTypeVisible"
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="itemType">
+      dataField="itemType"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isSizeVisible"
-      [cssClass]="'editable-cell'"
-      headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell"
-      [calculateCellValue]="setSizeCellValue"
-      dataField="selectedSize"
-      caption="size">
-      <dxo-lookup
-        [dataSource]="getSizes" >
-      </dxo-lookup>
-    </dxi-column>
-
-    <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="manufacturer">
+      dataField="sizeString"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
+      headerCellTemplate="defaultHeaderCell"
+      cellTemplate="defaultCell"
+      dataField="manufacturer"
+      [allowEditing]="false">
+    </dxi-column>
+
+    <dxi-column
       headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionTwoCell"
-      dataField="price">
+      dataField="price"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionThreeCell"
-      dataField="labor">
+      dataField="labor"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
       dataField="pricePer"
-      alignment="left">
+      alignment="left"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell"
+      cellTemplate="defaultCell"
       dataField="quantityIs"
-      [calculateCellValue]="calculateQuantityIsValue">
-        <dxo-lookup [dataSource]="quantityIsSource" ></dxo-lookup>
+      [calculateCellValue]="calculateQuantityIsValue"
+      [allowEditing]="false">
     </dxi-column>
 
     <div *dxTemplate="let cell of 'defaultCell'">
@@ -139,6 +134,9 @@
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
     </div>
 
-
   </dx-data-grid>
 </div>
+<ng-template #showNoItems>
+  <mep-no-items [message]="'itemList.noItemsMessage' | transloco" ></mep-no-items>
+</ng-template>
+

@@ -574,6 +574,8 @@ describe('CreateCustomItemComponent', () => {
       });
       spyOn(component.createCustomItem, 'emit');
 
+      fixture.detectChanges();
+
       component.onFormSubmit();
 
       expect(component.createCustomItem.emit).not.toHaveBeenCalled();

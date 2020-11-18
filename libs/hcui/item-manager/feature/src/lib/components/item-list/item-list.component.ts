@@ -48,7 +48,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   locale: string;
   isGridRendered = false;
   partListData$: Observable<PartViewModel[]>;
-  quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
   materialsList$: Observable<string[]>;
@@ -123,26 +122,22 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
   }
 
-  getSizes(options) {
-    return options.data ? {store: options.data.sizes} : {store:[]};
-  }
-
   calculateQuantityIsValue = (rowData) :string => {
-    const quantityIs: Array<QuantityType> = [
-      { value: QuantityIs.CountBased, localizedLabelKey: 'count-based' },
-      { value: QuantityIs.LengthBased, localizedLabelKey: 'length-based' }];
-
-    const localizedKey = quantityIs.find(q => q.value == rowData.quantityIs)?.localizedLabelKey || '';
-    return this.translocoService.translate(`itemManager.createCustomItem.${localizedKey}`);
+    const i18nkeys = ['count-based','length-based'];
+    if ( rowData.quantityIs in i18nkeys ) {
+      return this.translocoService.translate(`itemManager.createCustomItem.${i18nkeys[rowData.quantityIs]}`);
+    }
+    return '';
   };
 
   updateRowSelection(e) {
-    if ( e.rowIndex === undefined)
-      return;
+    // Ignore clicking header cells etc
+    if ( e.rowIndex === undefined) { return; }
 
-    if ( e.columnIndex === 0) {
+    // Only select/deselect row when clicking designated selection column cells
+    if ( e.columnIndex === 0 ) {
       const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data)) {
+      if ( grid.isRowSelected(e.data) ) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
         setTimeout(() => {
@@ -156,19 +151,17 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
         this.itemManagerFacade.setSelectedItem(selectedId);
       }
     }
+
+    // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
+    // so we need to stop events propagating here
+    // https://supportcenter.devexpress.com/ticket/details/t511109/dxdatagrid-how-to-avoid-row-selection-on-clicking-a-readonly-column
+    e.event.stopImmediatePropagation();
   }
 
   onGridReady(e) {
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
     }
-  }
-
-  setSizeCellValue(rowData){
-    if (rowData && rowData.sizes && rowData.sizes.length > 0){
-      return rowData.sizes[0];
-    }
-    return null;
   }
 
   onCellPrepared(e) {

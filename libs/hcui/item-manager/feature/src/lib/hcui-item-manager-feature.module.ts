@@ -17,7 +17,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { TakeoffListsComponent } from './containers/takeoff-lists/takeoff-lists.component';
 import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.component';
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
-import { ItemFilterComponent } from './components/item-filter/item-filter.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { CreateCustomItemComponent, SharedUiModule } from '@hcworkspace/shared/ui';
@@ -35,13 +34,13 @@ export const itemManagerRoutes: Routes = [
         pathMatch: 'full',
         component: TakeoffListComponent,
         canActivate: [FeatureFlagGuard],
-        resolve: [TakeoffListsResolverService],        
-        data: { featureFlag: 'TruEst_TakeoffListMgmt' }
+        resolve: [TakeoffListsResolverService],
+        data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
       {
         path: 'takeofflists',
         component: TakeoffListsComponent,
-        data: { itemSelected: 'false', featureFlag: 'TruEst_TakeoffListMgmt' },
+        data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
         canActivate: [FeatureFlagGuard],
         resolve: [TakeoffListsResolverService]
       },
@@ -103,7 +102,6 @@ export const itemManagerRoutes: Routes = [
     ItemLibraryComponent,
     TakeoffListsComponent,
     TakeoffListComponent,
-    ItemFilterComponent,
     UniqueItemNameDirective,
     NoItemsComponent
   ]
