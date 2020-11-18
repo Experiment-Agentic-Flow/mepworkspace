@@ -29,7 +29,7 @@ export const estimateTakeoffRoutes: Route[] = [
             component: QuickTakeoffComponent
           }
         ],
-        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
+        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
       },
       {
         path: 'search',
@@ -39,7 +39,7 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffSearchComponent
           }
         ],
-        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
+        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
       },
       {
         path: 'audit-trail',
@@ -49,7 +49,7 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffAuditTrailComponent
           }
         ],
-        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
+        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
       },
       {
         path: 'custom-item',
@@ -59,12 +59,12 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffAddCustomItemComponent
           }
         ],
-        data: { featureFlag: 'TruEst_NewTakeoff', redirectTo: 'estimates'  }
+        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
       }
     ],
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
-    data: { featureFlag: 'TruEst_NewTakeoff' }
+    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' }}
   }
 ];
 

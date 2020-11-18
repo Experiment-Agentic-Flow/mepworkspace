@@ -37,7 +37,6 @@ export class LicenseFacade {
   featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
   showSwissRegion$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_ShowSwissRegion));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
-  featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
   featureSites$ = this.featureFlagData$.pipe(map(data => data.TruEst_Sites));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
