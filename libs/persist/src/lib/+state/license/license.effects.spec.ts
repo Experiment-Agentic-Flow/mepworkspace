@@ -62,17 +62,17 @@ describe('LicenseEffects', () => {
       ]
     });
 
-    subject = TestBed.get(LicenseEffects);
+    subject = TestBed.inject(LicenseEffects);
   });
 
   describe('requestFlagsWithoutGroup$', () => {
     it('should return a InitialFeatureFlagSuccess action with the featureData result from the flags service', () => {
-      const mepFeatureService = TestBed.get(MepFeatureService);
+      const mepFeatureService = TestBed.inject(MepFeatureService);
       const initialFlags = <any>['TruEst_Application_Settings', 'TruestEventLog'];
       const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
-      initialFlags.forEach(function(item) {
+      initialFlags.forEach(function (item) {
         expectedFlags[item] = true;
       });
 
@@ -88,7 +88,7 @@ describe('LicenseEffects', () => {
     it('should emit a FeatureFlagError when an error happens', () => {
       actions$ = hot('a', { a: new RequestInitialFeatureFlags() });
 
-      const mepFeatureService = TestBed.get(MepFeatureService);
+      const mepFeatureService = TestBed.inject(MepFeatureService);
       const error = 'error!';
       spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(cold('#', {}, error));
       expect(subject.requestFlagsWithoutGroup$).toBeObservable(hot('a', { a: new FeatureFlagError() }));
@@ -97,12 +97,12 @@ describe('LicenseEffects', () => {
 
   describe('loadFeatureFlagsByGroup$', () => {
     it('should return FeatureFlagSuccess with the feature flags on LoadFeatureFlagsByGroup when the service returns results', () => {
-      const mepFeatureService = TestBed.get(MepFeatureService);
+      const mepFeatureService = TestBed.inject(MepFeatureService);
       const flagsByGroup = <any>['TruEst_Application_Settings', 'TruEst_UKLicense'];
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
 
       const expectedFlags: FeatureToggleData = initialFeatureData;
-      flagsByGroup.forEach(function(item) {
+      flagsByGroup.forEach(function (item) {
         expectedFlags[item] = true;
       });
 
@@ -114,7 +114,7 @@ describe('LicenseEffects', () => {
     it('should emit a FeatureFlagError when an error occurs', () => {
       actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
 
-      const mepFeatureService = TestBed.get(MepFeatureService);
+      const mepFeatureService = TestBed.inject(MepFeatureService);
       const error = 'error!';
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(cold('#', {}, error));
 
@@ -124,7 +124,7 @@ describe('LicenseEffects', () => {
 
   describe('checkoutLicense$', () => {
     it('should return LicenseCheckedOut on CheckoutLicense when the service returns results', () => {
-      const restLicenseService = TestBed.get(RestLicenseService);
+      const restLicenseService = TestBed.inject(RestLicenseService);
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(of(<any>{}));
 
       actions$ = hot('a', { a: new CheckoutLicense('sku') });
@@ -135,7 +135,7 @@ describe('LicenseEffects', () => {
     it('should emit a LicenseLoadError when an error occurs', () => {
       actions$ = hot('a', { a: new CheckoutLicense('sku') });
 
-      const restLicenseService = TestBed.get(RestLicenseService);
+      const restLicenseService = TestBed.inject(RestLicenseService);
       const error = 'error!';
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(cold('#', {}, error));
 
