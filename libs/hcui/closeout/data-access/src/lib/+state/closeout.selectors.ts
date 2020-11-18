@@ -66,9 +66,9 @@ const getGeneralExpenseList = createSelector(
 //end general expense
 
 //begin subcontracctors
-const getLoadingSub = createSelector(
+const getSavingSub = createSelector(
   getCloseoutState,
-  (state: CloseoutState) => state.subLoading);
+  (state: CloseoutState) => state.subSaving);
 
 const getLoadedSub = createSelector(
   getCloseoutState,
@@ -185,7 +185,7 @@ export const closeoutQuery = {
   getLoadedGeneralExpense,
   getGeneralExpense,
   getGeneralExpenseList,
-  getLoadingSub,
+  getSavingSub,
   getLoadedSub,
   getSub,
   getSubGroup,

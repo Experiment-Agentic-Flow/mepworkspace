@@ -1,6 +1,17 @@
-import { LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved, CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded, GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError, CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel } from './closeout.actions';
+import {
+  LaborLoaded, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated,
+  FinalPricingTotalsUpdated, ResetFinalPricing, LaborStarted, LaborStartedError, TotalLaborLoaded, LaborLoadError, CreateLaborPayloadModelSaved,
+  CreateLaborPayloadModelSaveError, EquipmentLoaded, EquipmentLoadError, CreateEquipmentPayloadModelSaved, GeneralExpenseLoaded,
+  GeneralExpenseLoadError, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError, SubLoaded, SubLoadError,
+  CreateSubPayloadModelSaved, CreateSubPayloadModelSaveError, FinalPricingLoaded, FinalPricingLoadError, CreateFinalPricingPayloadModelSaved,
+  CreateFinalPricingPayloadModelSaveError, BreakdownLoaded, CreateBreakdownPayloadModelSaved, CreateBreakdownPayloadModelSaveError,
+  CreateEquipmentPayloadModelSaveError, UpdateRentalEquipmentPricingModel, CreateSubPayloadModel
+} from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer, LaborSection } from './closeout.reducer';
-import { LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel } from  '../models';
+import {
+  LaborPayloadModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, FinalPricingPayloadModel, BreakdownPayloadModel,
+  EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel
+} from '../models';
 
 describe('Closeout Reducer', () => {
   let createLabor;
@@ -77,11 +88,9 @@ describe('Closeout Reducer', () => {
       generalExpensePricing: null,
       subContractorsPricing: null,
     });
-
   });
 
   describe('valid Closeout actions ', () => {
-
     // Labor
     describe('LaborStarted', () => {
       it('should set directStarted to true', () => {
@@ -226,6 +235,13 @@ describe('Closeout Reducer', () => {
       expect(result.subLoaded).toEqual(false);
     });
 
+    it('CreateSubPayloadModel should set sub and subLoaded true', () => {
+      const sub = createSub('EEE');
+      const action = new CreateSubPayloadModel(sub);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.subSaving).toEqual(true);
+    });
+
     it('CreateSubPayloadModelSaved should set sub and subLoaded true', () => {
       const sub = createSub('EEE');
       const action = new CreateSubPayloadModelSaved(sub);
@@ -300,8 +316,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting rental equipment', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
@@ -311,8 +327,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting general expense', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
@@ -322,8 +338,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting subcontractor', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingAdjustmentResponse = { adjustment: 1, subtotal: 1, total: 10, projectTotal: 100 };
@@ -333,8 +349,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting final material', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
@@ -344,8 +360,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting final labor', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };
@@ -355,8 +371,8 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update state after adjusting final totals', () => {
-      const mockState = { 
-        ...initialCloseoutState, 
+      const mockState = {
+        ...initialCloseoutState,
         finalPricing: {} as FinalPricingPayloadModel
       };
       const payload: FinalPricingTOMmodel = { tax: 0, overhead: 0, markup: 0, total: 10, projectTotal: 100 };

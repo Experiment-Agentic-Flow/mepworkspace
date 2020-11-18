@@ -10,8 +10,8 @@ import { NewContractPayloadModel, SubContractorGroup, ContractPayloadModel } fro
   styleUrls: ['./subaddgroup.component.scss']
 })
 export class SubaddgroupComponent implements OnInit, OnDestroy {
-  loadingSub$ = this.closeoutFacade.loadingSub$;
-  loadingSub = false;
+  savingSub$ = this.closeoutFacade.savingSub$;
+  savingSub = false;
   contractPayLoadModel$ = this.closeoutFacade.sub$;
 
   contractPayloadModel: NewContractPayloadModel = new NewContractPayloadModel({
@@ -40,7 +40,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
   constructor(private closeoutFacade: CloseoutFacade, private translocoService: TranslocoService) { }
 
   ngOnInit() {
-    this.loadingSub$.pipe(takeWhile(() => this.alive)).subscribe(loadingSub => this.loadingSub = loadingSub);
+    this.savingSub$.pipe(takeWhile(() => this.alive)).subscribe(savingSub => this.savingSub = savingSub);
 
     this.contractPayLoadModel$.pipe(takeWhile(() => this.alive)).subscribe(sub => {
       if (sub) {
@@ -51,7 +51,7 @@ export class SubaddgroupComponent implements OnInit, OnDestroy {
 
   addSubContractorGroupClick() {
     this.contractPayloadModel.groups.push(this.subContractorGroupSingle);
-    if (!this.loadingSub && !this.contractPayloadModel.id) {
+    if (!this.savingSub && !this.contractPayloadModel.id) {
       this.closeoutFacade.saveSub(this.contractPayloadModel);
     }
     else {
