@@ -1359,7 +1359,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPricePerValue(fitting: TakeoffPartView) {
-    if ((this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Mechanical) {
+    if ((this.region === Discriminator.US || this.region === Discriminator.CA) && this.estimateIndustry === DiscriminatorIndustry.Mechanical) {
       return fitting.type === 'count' ? 'E' : 'Ft'
     }
     return fitting.pricePerUnit;
