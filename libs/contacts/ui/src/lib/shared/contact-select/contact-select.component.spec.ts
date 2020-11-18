@@ -8,7 +8,7 @@ import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { Router } from '@angular/router';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 describe('ContactSelectComponent', () => {
@@ -29,8 +29,7 @@ describe('ContactSelectComponent', () => {
         NgOptionHighlightModule,
         FormsModule,
         ReactiveFormsModule,
-        TranslocoTestingModule,
-        RouterTestingModule
+        TranslocoTestingModule
       ],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
@@ -138,13 +137,12 @@ describe('ContactSelectComponent', () => {
       }
     );
 
-  it('redirectToCreateNewContactPage should navigate to create new contact page', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+  it('should emit an event which indicates on the fly creation of new contact', () => {
+    spyOn(component.createNewContact,'emit');
 
-    component.redirectToCreateNewContactPage();
+    component.onCreateNewContact();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/contacts/details']);
+    expect(component.createNewContact.emit).toHaveBeenCalled();
   });
 
   using
@@ -171,7 +169,7 @@ describe('ContactSelectComponent', () => {
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
     ];
-    const spyContactsChanged = spyOn(component.contactsChanged, 'emit');
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
 
     component.onSelectionChanged(contacts);
 
@@ -283,4 +281,37 @@ describe('ContactSelectComponent', () => {
     tick();
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
   }));
+  it('should update the selected contacts when a new one is created on the fly',() => {
+    const contactCreatedOnTheFly: Contact = {
+      id:'4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts,contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:updatedContacts });
+    component.selectedContacts = [];
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.selectedContacts).toEqual([contactCreatedOnTheFly]);
+  });
+
+  it('should not update the selected contacts when there is not a new one created on the fly',() => {
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:mockedContacts });
+    component.selectedContacts = [];
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.selectedContacts).toEqual([]);
+  });
 });

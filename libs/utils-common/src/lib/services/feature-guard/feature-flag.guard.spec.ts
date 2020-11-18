@@ -4,6 +4,7 @@ import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { EMPTY, Observable, of } from 'rxjs';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
+import { using } from 'jasmine-test-cases';
 
 describe('FeatureFlagGuard', () => {
   let featureFlagGuard: FeatureFlagGuard;
@@ -42,7 +43,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'featureFlag'
+        featureFlagGuard: { name: 'featureFlag' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -60,7 +61,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: ''
+        featureFlagGuard: { name: '' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -75,8 +76,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'TruEst_flagName',
-        redirectTo: 'estimates'
+        featureFlagGuard: { name: 'TruEst_flagName', redirectTo: 'estimates' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -94,8 +94,7 @@ describe('FeatureFlagGuard', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: '',
-        redirectTo: 'estimates'
+        featureFlagGuard: { name: '', redirectTo: 'estimates' }
       }
     };
     stateService.featureFlagData$ = of(<any>{
@@ -106,4 +105,44 @@ describe('FeatureFlagGuard', () => {
     spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
     expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
+
+  using
+    .cases([
+      {
+        data: undefined
+      },
+      {
+        data: {
+          featureFlagGuard: undefined
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: undefined, redirectTo: 'estimates' }
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: 'TruEst_flagName', redirectTo: undefined }
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: undefined, redirectTo: undefined }
+        }
+      }
+    ])
+    .it(
+      'canActivateChild should NOT activate the route when next data is undefined',
+      (next: ActivatedRouteSnapshot) => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{
+          featureFlag: true
+        });
+        const expected$ = hot('d|', { d: undefined });
+
+        spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
+        expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
+      }
+    );
 });

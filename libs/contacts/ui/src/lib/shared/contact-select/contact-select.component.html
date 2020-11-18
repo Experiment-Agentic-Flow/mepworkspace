@@ -3,6 +3,7 @@
     <form [formGroup]="contactSelectForm">
       <ng-select
         class="contact-select"
+        [(ngModel)]="selectedContacts"
         [items]="contacts$ | async"
         [addTag]="addCustomEmailOnlyContactTag"
         [multiple]="true"
@@ -42,7 +43,7 @@
         </ng-template>
 
         <ng-template ng-footer-tmp class="p-0">
-          <div class="ng-tag-label" (click)="redirectToCreateNewContactPage()">
+          <div class="ng-tag-label" (click)="onCreateNewContact()">
             {{ t('createNewContact') }}
           </div>
         </ng-template>

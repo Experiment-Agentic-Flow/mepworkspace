@@ -1,28 +1,50 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
+import { differenceBy } from 'lodash';
 
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss']
 })
-export class ContactSelectComponent implements OnInit {
+export class ContactSelectComponent implements OnInit,OnDestroy {
+  alive = true;
+  sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
-  @Output() contactsChanged = new EventEmitter<Contact[]>();
+  @Input() selectedContacts: Contact[];
+  @Output() selectedContactsChange = new EventEmitter<Contact[]>();
+  @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
 
-  constructor(private router: Router, private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
-    this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
-    this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
-    });
+    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.sortedContacts$.pipe(
+      takeWhile(() => this.alive),
+      pairwise(), // Retrieves consecutive emitted lists in order to detect the new contact created on the fly
+      map(pair => {
+        const difference = differenceBy(pair[1],pair[0],'id');
+        const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
+        return createdContactOnTheFly;
+      }),
+      filter(createdContactOnTheFly => createdContactOnTheFly)
+      ).subscribe(createdContactOnTheFly => {
+        this.selectedContacts = [...this.selectedContacts, createdContactOnTheFly];
+        this.selectedContactsChange.emit(this.selectedContacts);
+      });
+      this.contactSelectForm = this.formBuilder.group({
+        selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   getContactFormattedName(contact: Contact) {
@@ -67,8 +89,8 @@ export class ContactSelectComponent implements OnInit {
     return 0;
   }
 
-  redirectToCreateNewContactPage() {
-    this.router.navigate(['/contacts/details']);
+  onCreateNewContact(){
+    this.createNewContact.emit();
   }
 
   searchContactFn(term: string, item: any) {
@@ -81,7 +103,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onSelectionChanged(event) {
-    this.contactsChanged.emit(event);
+    this.selectedContactsChange.emit(event);
   }
 
   getContactChipTooltipValue(contact: Contact) {

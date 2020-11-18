@@ -28,6 +28,7 @@ import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { NoItemsComponent } from '../no-items/no-items.component'
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -481,7 +482,7 @@ describe('ItemManagerListComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -502,7 +503,7 @@ describe('ItemManagerListComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -519,10 +520,28 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
     });
 
+    it('should stop event propagation', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const dataGridStub = {
+        instance: {
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
+    });
+
     it('should call selectRowsByIndexes()', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -544,7 +563,7 @@ describe('ItemManagerListComponent', () => {
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -563,7 +582,7 @@ describe('ItemManagerListComponent', () => {
     it('should call deselectRows()', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
@@ -578,6 +597,7 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
     }));
 
     it('should call itemManagerFacade.setSelectedItem with undefined to clear it', fakeAsync(() => {
@@ -585,7 +605,7 @@ describe('ItemManagerListComponent', () => {
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
