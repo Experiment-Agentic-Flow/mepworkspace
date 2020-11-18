@@ -79,12 +79,7 @@ export class DrawingsService {
   }
 
   requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
-
-   // return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`, {
-      // todo: delete this
-      headers: { 'Uuid': 'dummy' }
-    });
+    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
   }
 
   uploadDrawing(response: UploadRequestResponse, file: File){

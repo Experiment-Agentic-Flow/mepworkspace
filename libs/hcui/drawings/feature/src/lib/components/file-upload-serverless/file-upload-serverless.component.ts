@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 import { interval, BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AzureSignalRService } from 'libs/hcui/drawings/data-access/src/lib/services/azure-signalr.service';
@@ -20,11 +20,12 @@ export class FileUploadServerlessComponent {
 
   @Input() estimateId;
   @Input() conversionId;
-  @Input() conversionResults: ConversionRecord[];
+  @Input() conversionResults: ConversionRecord;
   @Output() requestUpload = new EventEmitter();
   @Output() queryUpload = new EventEmitter();
 
   pages: BehaviorSubject<ConversionRecordPage[]> = new BehaviorSubject<ConversionRecordPage[]>([]);
+  pagesDoneMessage: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
 
   fileArray = [];
@@ -33,13 +34,13 @@ export class FileUploadServerlessComponent {
   fileToUpload = null;
 
   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrl= 'https://conversionserverless.azurewebsites.net/api/';
+  azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
   azureUrlLocal = 'http://localhost:7071/api/';
 
 
-  constructor(private azureSignalRService: AzureSignalRService) {
-    this.azureSignalRService.messages.subscribe(msg => {
-      console.log(msg);
+  constructor(private azureSignalRService: AzureSignalRService, private changeDetectorRef: ChangeDetectorRef) {
+    this.azureSignalRService.pages.subscribe(msg => {
+      console.log("Page: " + msg);
       var jsonString = JSON.stringify(msg);
       var recordPage: ConversionRecordPage = JSON.parse(jsonString);
 
@@ -47,6 +48,12 @@ export class FileUploadServerlessComponent {
       this.pages.next(allPages);
 
       this.sortBy("PageNumber");
+    });
+
+    this.azureSignalRService.pagesDone.subscribe(msg => {
+      console.log("Pages done: " + msg);
+      this.pagesDoneMessage.next(msg);
+      this.changeDetectorRef.detectChanges();
     });
   }
 
@@ -58,12 +65,15 @@ export class FileUploadServerlessComponent {
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
     }
+
+    this.pagesDoneMessage.next("Wait for it...");
+    this.changeDetectorRef.detectChanges();
     this.requestUpload.emit(newUploadRequest);
   }
 
-  queryUploadedDrawing(conversionId: string){
-    var queryUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'GetConversionRecords',
+  queryUploadedDrawing(conversionId: string) {
+    var queryUploadRequest = {
+      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'conversionrecords' : this.azureUrl + 'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
