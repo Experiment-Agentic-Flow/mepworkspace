@@ -118,7 +118,7 @@ export class HangersPrepareEffects {
       map(([action, storeState]) => {
         const sessionId = storeState.sessionId;
         this.modelChecksService.runChecks(sessionId, ['CHECK-HG-PRECHECK']).subscribe(
-          e => {
+          () => {
             this.store$.dispatch(prepareActions.PollCheckStatus());
           },
           error => {
@@ -159,7 +159,7 @@ export class HangersPrepareEffects {
                 tags: []
               }
             ];
-            this.store$.dispatch(prepareActions.PrepareFinshedWithIssues({ issues, issueDefinitions }));
+            this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
             return;
           }
 

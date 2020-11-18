@@ -9,6 +9,7 @@ import { IssueDefinition } from '../models/issue-definition.model';
 import { Ticket } from '../models/ticket.model';
 import { URLProvider } from '../services/url.provider';
 import { Observable } from 'rxjs';
+import { Issue } from '../models/issue.model';
 
 @Injectable({
   providedIn: 'root'
@@ -43,7 +44,7 @@ export class HangersModelChecksService {
       path: url,
       body: {}
     };
-    //return this.httpService.executeRequest<IssuePage>(request);
+    return this.httpService.executeRequest<Issue>(request); //todo hangers
   }
 
     public getCheckIssueDefinitions(ticketId: string, page: number) {
