@@ -302,19 +302,19 @@
                 <dxi-column dataField="netPriceManuallyChanged" [visible]="false">
                 </dxi-column>
 
-                <dxi-column 
-                  *ngIf="isPriceLaborUnitColumn || isEUContent" 
-                  [caption]="t('grid.pricePerUnit')" 
-                  dataField="pricePerUnit" 
-                  [visible]="!enableOST" 
+                <dxi-column
+                  *ngIf="isPriceLaborUnitColumn || isEUContent"
+                  [caption]="t('grid.pricePerUnit')"
+                  dataField="pricePerUnit"
+                  [visible]="!enableOST"
                   [customizeText]="formatPricePerUnit"
                   [allowEditing]="false">
                 </dxi-column>
 
-                <dxi-column 
-                  *ngIf="!isPriceLaborUnitColumn && !isEUContent" 
-                  [caption]="t('grid.pricePer')" 
-                  dataField="pricePerUnit" 
+                <dxi-column
+                  *ngIf="!isPriceLaborUnitColumn && !isEUContent"
+                  [caption]="t('grid.pricePer')"
+                  dataField="pricePerUnit"
                   [visible]="!enableOST"
                   [allowEditing]="false">
                 </dxi-column>
@@ -473,26 +473,6 @@
       </div>
     </div>
   </div>
-
-  <dx-popup *featureToggleWhenDisabled="'TruEst_ContentSearch'"
-    id="contentSearchExistingModal"
-    [width]="1050"
-    [height]="538"
-    [showTitle]="true"
-    titleTemplate="searchTitle"
-    [resizeEnabled]="true"
-    [shading]="true"
-    [dragEnabled]="true"
-    [visible]="isSearchVisible$ | async"
-    (onInitialized)="onInitialized($event)"
-  >
-    <div *dxTemplate="let data of 'content'">
-        <mep-search-item data-test="old-item-search"></mep-search-item>
-    </div>
-    <div *dxTemplate="let data of 'searchTitle'">
-      <div class="popup-center-title">Let's see if this item already exists</div>
-    </div>
-  </dx-popup>
 
   <dx-popup
     [width]="400"

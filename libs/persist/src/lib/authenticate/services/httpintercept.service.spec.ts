@@ -41,15 +41,15 @@ describe('HttpinterceptService', () => {
   });
 
   it('should be created', inject([HttpinterceptService], () => {
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     expect(subject).toBeTruthy();
   }));
 
   it('should include authentication credentials for all http requests', () => {
-    const authFacade = TestBed.get(AuthFacade);
+    const authFacade = TestBed.inject(AuthFacade);
     authFacade.token$ = of('auth-token');
 
-    const licenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
     const nextHandlerStub = { handle: ()=>{} };
@@ -59,11 +59,11 @@ describe('HttpinterceptService', () => {
       clone(request) { return ({...request}); } 
     };
 
-    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let translation = TestBed.inject(TranslocoService);
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('fr-CH');
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
     
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -74,10 +74,10 @@ describe('HttpinterceptService', () => {
   });
 
   it('should include add Bearer in authentication credentials for all http requests that start with the current topaz uri in the PersistConfig', () => {
-    const authFacade = TestBed.get(AuthFacade);
+    const authFacade = TestBed.inject(AuthFacade);
     authFacade.token$ = of('test-token');   
 
-    const licenseFacade = TestBed.get(LicenseFacade);
+    const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
 
     const nextHandlerStub = { handle: ()=>{} };
@@ -89,11 +89,11 @@ describe('HttpinterceptService', () => {
 
     fakeRequest.url = "testTopaz"
 
-    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let translation = TestBed.inject(TranslocoService);
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('en-us');
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
     
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -104,11 +104,11 @@ describe('HttpinterceptService', () => {
   });
 
   it('should include license credentials for all http requests when present', () => {
-    const authFacade = TestBed.get(AuthFacade);
+    const authFacade = TestBed.inject(AuthFacade);
     authFacade.token$ = of('auth-token');
 
-    const licenseFacade = TestBed.get(LicenseFacade);
-    licenseFacade.license$ = of({ id: 'license-id' });
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.license$ = of(<any>{ id: 'license-id' });
 
     const nextHandlerStub = { handle: ()=>{} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
@@ -116,11 +116,11 @@ describe('HttpinterceptService', () => {
       clone(request) { return ({...request}); } 
     };
 
-    let translation: TranslocoService = TestBed.get(TranslocoService);
+    let translation = TestBed.inject(TranslocoService);
     let activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de-CH');
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
 
     expect(nextHandlerStub.handle).toHaveBeenCalledWith(jasmine.objectContaining({
@@ -135,7 +135,7 @@ describe('HttpinterceptService', () => {
 
   it('should NOT log authentication http request failures', () => {
 
-    const logsFacade = TestBed.get(LogsFacade);
+    const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog')
     
     const nextHandlerStub = { handle: ()=>{} };
@@ -145,7 +145,7 @@ describe('HttpinterceptService', () => {
       clone(request) { return ({...request}); } 
     };
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
 
     expect(logSpy).not.toHaveBeenCalled();
@@ -154,13 +154,13 @@ describe('HttpinterceptService', () => {
 
   it('should log all non authentication related http request failures', () => {
 
-    const logsFacade = TestBed.get(LogsFacade);
+    const logsFacade = TestBed.inject(LogsFacade);
     const logSpy = spyOn(logsFacade, 'saveLog')
     
     const nextHandlerStub = { handle: ()=>{} };
     nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(throwError(new HttpErrorResponse({ status: 500 })));
 
-    const subject = TestBed.get(HttpinterceptService);
+    const subject = TestBed.inject(HttpinterceptService);
     subject.intercept(<any>{ clone() {}}, <any>nextHandlerStub).subscribe(()=>{}, ()=> {});
 
     expect(logSpy).toHaveBeenCalled();
