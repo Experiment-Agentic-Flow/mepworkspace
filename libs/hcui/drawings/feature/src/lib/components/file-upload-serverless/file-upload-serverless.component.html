@@ -75,6 +75,13 @@
   Elapsed Time: {{result.TotalConversionSeconds}} seconds
   <br/> -->
 
+  <h3>File: {{conversionResults.fileName}}</h3>
+
+  Job Started: {{conversionResults.started | date:'medium' }}<br/>
+  Total Pages Converted / Expected: {{conversionResults.pageCount}} / {{conversionResults.expectedPageCount}}<br/>
+  Elapsed Time: {{conversionResults.totalConversionSeconds}} seconds
+  <br/>
+
 <div>
   <table class="table table-hover">
     <thead>
@@ -86,17 +93,29 @@
       </tr>
     </thead>
     <tbody>
+<<<<<<< HEAD
       <tr *ngFor="let page of pages | async">
         <td>{{page.PageNumber}}</td>
         <!-- <td>{{page.StorageName}}</td>-->
         <td>{{page.ConversionId}}</td>
         <td>{{page.Converted}}</td>
         <td>{{page.Modified | date:'medium'}}</td>
+=======
+      <tr *ngFor="let page of conversionResults.pages; let i = index; ">
+        <td>{{page.pageNumber}}</td>
+        <td>{{page.storageName}}</td>
+        <td>{{page.converted}}</td>
+        <td>{{page.modified | date:'medium'}}</td>
+>>>>>>> FEATURE/MANTA-2701
       </tr>
     </tbody>
   </table>
 
+<<<<<<< HEAD
   </div>
+=======
+
+>>>>>>> FEATURE/MANTA-2701
 
 
 

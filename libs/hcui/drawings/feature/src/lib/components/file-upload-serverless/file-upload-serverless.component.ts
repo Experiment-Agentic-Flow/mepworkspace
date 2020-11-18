@@ -61,9 +61,9 @@ export class FileUploadServerlessComponent {
     this.requestUpload.emit(newUploadRequest);
   }
 
-  queryUploadedDrawing(conversionId: string) {
-    var queryUploadRequest = {
-      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'conversionrecords' : this.azureUrl + 'GetConversionRecords',
+  queryUploadedDrawing(conversionId: string){
+    var queryUploadRequest={
+      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
