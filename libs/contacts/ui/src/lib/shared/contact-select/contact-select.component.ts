@@ -1,4 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
@@ -11,13 +13,16 @@ import { map } from 'rxjs/operators';
 })
 export class ContactSelectComponent implements OnInit {
   @Input() contacts$: Observable<Contact[]>;
-  @Input() selectedContacts: Contact[];
   @Output() contactsChanged = new EventEmitter<Contact[]>();
+  contactSelectForm: FormGroup;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.contactSelectForm = this.formBuilder.group({
+      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+    });
   }
 
   getContactFormattedName(contact: Contact) {
@@ -28,6 +33,10 @@ export class ContactSelectComponent implements OnInit {
     const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
 
     return formattedName.trim();
+  }
+
+  clearSelectedContacts() {
+    this.contactSelectForm.get('selectedContactsFormControl').reset();
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -95,4 +104,22 @@ export class ContactSelectComponent implements OnInit {
     };
     return contactWithCustomEmail;
   };
+
+  hasValidEmail(contact: Contact): boolean {
+    if (contact.email.trim().length === 0) {
+      return false;
+    }
+    const emailFormControl = new FormControl(contact.email, Validators.email);
+    if (emailFormControl.errors !== null) {
+      return false;
+    }
+    return true;
+  }
+
+  chipsValidator(control: AbstractControl) {
+    const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
+    const hasInvalidChips = contactsFromSelectedChips.some(contact => !this.hasValidEmail(contact));
+
+    return hasInvalidChips ? { invalidChips: true } : null;
+  }
 }
