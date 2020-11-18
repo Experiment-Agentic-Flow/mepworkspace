@@ -14,6 +14,7 @@ exports.config = {
   },
   directConnect: true,
   baseUrl: 'https://dev-hangers-distribution.trimbleplatform.ninja/',
+  //baseUrl: 'http://localhost:4200/',
   framework: 'jasmine',
   jasmineNodeOpts: {
     showColors: true,
