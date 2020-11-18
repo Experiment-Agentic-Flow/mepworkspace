@@ -9,7 +9,9 @@ import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { MantaEmailRequestModel } from "../models/send-quote.model";
 import { TakeoffSummary } from "../models/takeoff-summary.model";
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class SummaryService {
 
   constructor(

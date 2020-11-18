@@ -2,7 +2,9 @@ import { Injectable } from "@angular/core";
 
 export interface ItemTypeOrder { subProductName: string, itemType: string }
 
-@Injectable()
+@Injectable({
+  providedIn: 'root'
+})
 export class PricedItemsOrderService {
 
   private itemTypeOrder: ItemTypeOrder[] = [
