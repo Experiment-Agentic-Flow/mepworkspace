@@ -725,7 +725,7 @@
       "sizeTwoPlaceholder": "Saisir la taille",
       "sizeThreeLabel": "Troisième dimension",
       "sizeThreePlaceholder": "Saisir la taille",
-      "sizeInvalidFormatError": "Invalid format, previous size values required",
+      "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises",
       "materialLabel": "Matériel",
       "materialPlaceholder": "Saisir le matériel",
       "itemTypeLabel": "Type d'article",
@@ -767,12 +767,13 @@
     "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "selectedSize": "Dimension",
+    "sizeString": "Dimension",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
-    "quantityIs": "La quantité est"
+    "quantityIs": "La quantité est",
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
