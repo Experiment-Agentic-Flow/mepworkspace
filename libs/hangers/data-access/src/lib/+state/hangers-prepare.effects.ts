@@ -69,9 +69,6 @@ export class HangersPrepareEffects {
         }
 
         const transferStatus = this.controller.getTransferStatus();
-        if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-          return prepareActions.PollUploadModelStatusSuccess();
-        }
 
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
@@ -100,9 +97,13 @@ export class HangersPrepareEffects {
           return prepareActions.PrepareDistributionIgnore();
         }
 
+        if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+          return prepareActions.PollUploadModelStatusSuccess();
+        }
+
         setTimeout(() => {
-          return prepareActions.PollUploadModelStatus();
-        }, 1000);
+          this.store$.dispatch(prepareActions.PollUploadModelStatus());
+        }, 500);
 
         return prepareActions.PollUploadModelStatusProgress({
           status: transferStatus.status
@@ -171,6 +172,24 @@ export class HangersPrepareEffects {
         });
 
         return prepareActions.PrepareDistributionIgnore();
+      })
+    )
+  );
+
+  prepareDistributionFailure = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.PrepareDistributionFailure),
+      map(() => {
+        return prepareActions.PrepareDistributionIgnore(); //todo - navigate errors?
+      })
+    )
+  );
+
+  pollUploadModelStatusSuccess = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.PollUploadModelStatusSuccess),
+      map(() => {
+        return prepareActions.StartPreCheck(); 
       })
     )
   );
