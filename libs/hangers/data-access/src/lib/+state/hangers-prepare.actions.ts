@@ -36,8 +36,3 @@ export const StartPreCheck = createAction('[HangersPrepare] StartPreCheck');
 export const PollCheckStatus = createAction('[HangersPrepare] PollCheckStatus');
 
 export const RunCheckFinshed = createAction('[HangersPrepare] RunCheckFinshed');
-
-export const PrepareFinshedWithIssues = createAction(
-  '[HangersPrepare] PrepareFinshedWithIssues',
-  props<{ issues: Issue[]; issueDefinitions: IssueDefinition[] }>()
-);
