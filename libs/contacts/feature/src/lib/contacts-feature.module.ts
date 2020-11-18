@@ -20,7 +20,7 @@ export const newContactPopupRoute: Route = {
   resolve: [ContactsResolverService],
   canActivate: [FeatureFlagGuard],
   canDeactivate: [ContactsFeatureCanDeactivateGuard],
-  data: { featureFlag: 'TruEst_Contacts', redirectTo: 'estimates' }
+  data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
 };
 
 export const contactsFeatureRoutes: Route[] = [
