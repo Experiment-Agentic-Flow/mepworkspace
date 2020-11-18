@@ -5,7 +5,6 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -275,7 +274,7 @@ describe('ContactSelectComponent', () => {
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
   }));
 
-  fit('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', fakeAsync(() => {
+  it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
     const contactCreatedOnTheFly: Contact = {
       id: '4',
       firstName: 'Laur',
@@ -286,24 +285,35 @@ describe('ContactSelectComponent', () => {
     const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
     fixture = TestBed.createComponent(ContactSelectComponent);
     component = fixture.componentInstance;
-    component.contacts$ = hot('-a-|', { a: mockedContacts });
-    fixture.detectChanges();
-    tick();
-
-    component.contactSelectForm.patchValue({
-      selectedContactsFormControl: mockedContacts
-    });
-    tick();
-
     component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
     fixture.detectChanges();
-    tick();
 
     getTestScheduler().flush();
     fixture.detectChanges();
 
-    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual(updatedContacts);
-  }));
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
+  });
+
+  it('should emit the selectedContactsChange when a new contact is created on the fly', () => {
+    const contactCreatedOnTheFly: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    spyOn(component.selectedContactsChange, 'emit');
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
+  });
 
   it('should not update the selected contacts into the selectedContactsFormControl when there is not a new one created on the fly', fakeAsync(() => {
     fixture = TestBed.createComponent(ContactSelectComponent);
@@ -311,13 +321,13 @@ describe('ContactSelectComponent', () => {
     component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
     fixture.detectChanges();
     component.contactSelectForm.patchValue({
-      selectedContactsFormControl: mockedContacts
+      selectedContactsFormControl: [mockedContacts[0]]
     });
     tick();
 
     getTestScheduler().flush();
     fixture.detectChanges();
 
-    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual(mockedContacts);
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
   }));
 });

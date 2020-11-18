@@ -41,6 +41,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
         this.selectedContactsChange.emit(selectedContacts);
       });
   }
+
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
     this.contactSelectForm = this.formBuilder.group({
