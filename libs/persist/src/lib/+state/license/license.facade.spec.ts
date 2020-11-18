@@ -30,7 +30,6 @@ describe('LicenseFacade', () => {
         'TruEst_TakeoffListMgmt',
         'TruEst_Application_Settings',
         'TruEst_Dev_ShowSwissRegion',
-        'TruEst_ContentSearch',
         'TruEst_IndustrySetting',
         'TruEst_Contacts',
         'TruEst_CompanySetting',
@@ -180,24 +179,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureContacts$.subscribe(data => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureFlagContentSearch$ should return whether the current user has the TruEst_ContentSearch feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
-      if (selector === licenseQuery.featureFlagsAcquired) {
-        return of(true);
-      }
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>(<unknown>{ TruEst_ContentSearch: true }));
-      }
-    });
-    const facade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureFlagContentSearch$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

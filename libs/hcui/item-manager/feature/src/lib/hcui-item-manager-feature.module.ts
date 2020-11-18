@@ -35,13 +35,13 @@ export const itemManagerRoutes: Routes = [
         pathMatch: 'full',
         component: TakeoffListComponent,
         canActivate: [FeatureFlagGuard],
-        resolve: [TakeoffListsResolverService],        
-        data: { featureFlag: 'TruEst_TakeoffListMgmt' }
+        resolve: [TakeoffListsResolverService],
+        data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
       {
         path: 'takeofflists',
         component: TakeoffListsComponent,
-        data: { itemSelected: 'false', featureFlag: 'TruEst_TakeoffListMgmt' },
+        data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
         canActivate: [FeatureFlagGuard],
         resolve: [TakeoffListsResolverService]
       },
