@@ -8,8 +8,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { McaaAuthService } from './services/mcaa-auth.service';
 import { McaaAuthenticationComponent } from './mcaa-authentication/mcaa-authentication.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { AuthConfig } from 'libs/authenticate/src/lib/config/auth.config';
-import { LoginComponent } from './login/login.component';
+import { AuthConfig } from './config/auth.config';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { HttpinterceptService, authreducer, AuthEffects } from '@hcworkspace/persist';
@@ -32,9 +31,7 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
     TranslocoModule,
     EstimateModelsModule
   ],
-  declarations: [McaaAuthenticationComponent, LoginComponent],
-  exports: [LoginComponent]
-  ,
+  declarations: [McaaAuthenticationComponent],  
   providers: [
     McaaAuthService
   ]
