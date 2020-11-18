@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { CreateCustomItemService, StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { filter, take, takeWhile } from 'rxjs/operators';
+import { filter, take} from 'rxjs/operators';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
@@ -52,7 +52,7 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
       take(1)
     ).subscribe(providers => {
       this.contentSearchService.addContentProviders(providers);
-    })
+    });
 
     this.contentSearchService.events.searchItemAdded$.subscribe(addedItem => {
       this.customItemService.createCustomItemFromCatalog(addedItem.id);
