@@ -12,12 +12,37 @@ import { DataPersistence } from '@nrwl/angular';
 import { hot, cold } from '@nrwl/angular/testing';
 
 import { EstimatesEffects } from './estimates.effects';
-import { LoadEstimates, EstimatesLoaded, EstimateCreated, CreateEstimate, EditEstimate, EstimateEdited, EstimatesLoadError, EstimateCreateError, LoadEstimate, LoadEstimateError, LoadEstimateSuccess, EstimateLaborUpdated, FetchThumbNails, ThumbNailsLoaded, ApiErrorEstimates, TransferWonEstimate, ReloadEstimate, EstimateTransferError, EditEstimateStatus, EditEstimateError, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, EstimateDeleted, DuplicateEstimate, DuplicateEstimateError, EstimateDelete, EstimateDeleteError, EstimateDuplicated } from './estimates.actions';
+import {
+  LoadEstimates,
+  EstimatesLoaded,
+  EstimateCreated,
+  CreateEstimate,
+  EditEstimate,
+  EstimateEdited,
+  EstimatesLoadError,
+  EstimateCreateError,
+  LoadEstimate,
+  LoadEstimateError,
+  LoadEstimateSuccess,
+  EstimateLaborUpdated,
+  FetchThumbNails,
+  ThumbNailsLoaded,
+  TransferWonEstimate,
+  ReloadEstimate,
+  EstimateTransferError,
+  EditEstimateStatus,
+  EditEstimateError,
+  DuplicateEstimate,
+  DuplicateEstimateError,
+  EstimateDelete,
+  EstimateDeleteError,
+  EstimateDuplicated,
+  LoadFinalPricingError
+} from './estimates.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DuplicateEstimateViewModel, Estimate } from '../models'
 import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
-import { StateService } from '@hcworkspace/persist';
 import { TranslocoService } from '@ngneat/transloco';
 import { EstimatesFacade } from './estimates.facade';
 
@@ -38,13 +63,8 @@ describe('EstimatesEffects', () => {
       deleteEstimate(estimateId: string) {}
     };
 
-    const stateServiceStub: StateService = <any>{
-      getFinalPricing: () => {},
-      createLuckinsCustomer: () => {},
-      createContractManagementDb: () => {}
-    }
 
-    const estimatesFacade: StateService = <any>{
+    const estimatesFacade: EstimatesFacade = <any>{
       setFinalPricingCheckInProgress: () => {},
       raiseApiError : () => {}
     }
@@ -80,7 +100,6 @@ describe('EstimatesEffects', () => {
       providers: [
         { provide: RestEstimateService, useFactory: () => restEstimateServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         EstimatesEffects,
@@ -355,55 +374,6 @@ describe('EstimatesEffects', () => {
     });
   });
 
-  describe('loadFinalPricing', () => {
-    it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
-      const data = { footerProjectTotal: 100 };
-      const stateServiceStub = TestBed.inject(StateService);
-      spyOn(stateServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
-    });
-
-    it('should return EstimateFinalPricingLoaded action action with false when the footerProjectTotal is 0', () => {
-      const data = { footerProjectTotal: 0 };
-      const stateServiceStub = TestBed.inject(StateService);
-      spyOn(stateServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( false, estimateId)}));
-    });
-
-    it('should emit an error action when there has been error on loading final pricing', () => {
-      const stateServiceStub = TestBed.inject(StateService);
-      spyOn(stateServiceStub, 'getFinalPricing').and.returnValue(cold('#', {}, 'error!'));
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new ApiErrorEstimates('error!') }));
-    });
-
-    it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
-      const data = { footerProjectTotal: 100 };
-      const stateServiceStub = TestBed.inject(StateService);
-      spyOn(stateServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
-
-      const estimateFacade = TestBed.inject(EstimatesFacade);
-      const setFinalPricingCheckInProgressSpy = spyOn(estimateFacade, 'setFinalPricingCheckInProgress');
-
-      const estimateId = 'estimateId';
-      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
-
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
-      expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('deleteEstimate$', () => {
     it('should emit an error action when there has been error deleting an estimate', () => {
       const restEstimateServiceStub = TestBed.inject(RestEstimateService);
@@ -439,6 +409,20 @@ describe('EstimatesEffects', () => {
       actions$ = hot('-a', { a: new DuplicateEstimate(new DuplicateEstimateViewModel('id1', 'username','en'))});
 
       expect(subject.duplicateEstimate$).toBeObservable(hot('-a', { a: new DuplicateEstimateError('error') }));
+    });
+  });
+
+  describe('loadFinalPricingError$', () => {
+    it('should raise api error on loadFinalPricingError', () => {
+      const subject = TestBed.inject(EstimatesEffects);
+
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const apiSpy = spyOn(estimatesFacade, 'raiseApiError');
+
+      actions$ = hot('-a', { a: new LoadFinalPricingError('error', 'estimateid') });
+
+      expect(subject.loadFinalPricingError$).toBeObservable(actions$);
+      expect(apiSpy).toHaveBeenCalled();
     });
   });
 });
