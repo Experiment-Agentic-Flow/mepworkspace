@@ -288,7 +288,7 @@ describe('PicklistComponent', () => {
   });
 
   it('publish should show error', () => {
-    const toast = TestBed.get(ToastService);
+    const toast = TestBed.inject(ToastService);
     const spy = spyOn(toast, 'error').and.callFake(() => {});
     component.allpicklists = [];
     component.onPublishNUD();
@@ -308,7 +308,7 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to US based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(false);
 
@@ -327,7 +327,7 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to UK based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(true);
     stateService.isCHLicense$ = of(false);
 
@@ -346,7 +346,7 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to CH based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(true);
 
