@@ -447,9 +447,9 @@ describe('AdminpicklistComponent', () => {
       industry: null
     };
 
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
 
     spyOn(adminPicklistService, 'setPartsIsReordered').and.callFake(a => {});
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
@@ -480,9 +480,9 @@ describe('AdminpicklistComponent', () => {
       discriminator: null,
       industry: null
     };
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
 
     spyOn(adminPicklistService, 'setPicklistsIsReordered').and.callFake(a => {});
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
@@ -513,9 +513,9 @@ describe('AdminpicklistComponent', () => {
       industry: null
     };
 
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
     const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
     spyOn(adminPicklistService, 'setPicklistIsDeleted').and.callFake(a => {});
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
