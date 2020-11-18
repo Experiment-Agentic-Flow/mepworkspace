@@ -8,14 +8,7 @@ import { browser, logging } from 'protractor';
 describe('Basic Hanger test: ', async () => {
   const page= new AppPage();
   const sleepTime = 1000;
-  const localhost = 'https://dev-hangers-distribution.trimbleplatform.ninja/';
-  //const localhost = 'http://localhost:4200/';
-
-
-  // beforeAll(async () => {
-  //  page = new AppPage();
-
-  // });
+  const localhost = 'http://localhost:4200/';
 
   beforeEach(async () => {
     await page.navigateTo();
