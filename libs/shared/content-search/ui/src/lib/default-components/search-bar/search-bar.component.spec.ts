@@ -1,8 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { StateService } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { of} from 'rxjs';
 import { SearchBarComponent } from './search-bar.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -15,20 +12,6 @@ import { NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 describe('SearchBarComponent', () => {
   let component: SearchBarComponent;
   let fixture: ComponentFixture<SearchBarComponent>;
-  let mockContentProviderFacade: ContentProviderFacade = <any>{
-    selectedContentProvider$: of({ id: '1000'}),
-    contentProviders$: of([{
-      id:'1000',
-      name: 'Content Provider 1'
-    },
-      {
-        id:'2000',
-        name: 'Content Provider 2'
-      }])
-  };
-  let mockStateService: StateService = <any> {
-    featureFlagData$: of( { TRUEST_ITEMMANAGER: false })
-  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -44,9 +27,7 @@ describe('SearchBarComponent', () => {
         NgSelectModule
       ],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: ContentProviderFacade, useFactory: () => mockContentProviderFacade },
-        { provide: StateService, useFactory: () =>  mockStateService }
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
     });
   }));
@@ -231,12 +212,11 @@ describe('SearchBarComponent', () => {
   });
 
   describe('content search dropdown', () =>{
-    it('should not show the content search dropdown if the feature is disabled', () => {
-      let mockStateService = TestBed.inject(StateService);
-      mockStateService.featureFlagData$ = <any> of({ TRUEST_ITEMMANAGER: false });
+    it('should not show the content search dropdown if single provider in the list', () => {
 
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
+      component.contentProviders = [{ id:'1', name:'Provider 1' }];
       fixture.detectChanges();
 
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources'))?.nativeElement;
@@ -244,21 +224,15 @@ describe('SearchBarComponent', () => {
     });
 
 
-    it('should show the content search dropdown', () => {
-      let mockStateService = TestBed.inject(StateService);
-      mockStateService.featureFlagData$ =  of(<any>{ TRUEST_ITEMMANAGER: true });
-
+    it('should show the content search dropdown if the multiple content providers exist', () => {
       fixture = TestBed.createComponent(SearchBarComponent);
       component = fixture.componentInstance;
+
+      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
       fixture.detectChanges();
 
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
       expect(contentSourcesDropdown).not.toBeNull();
     });
-
-    it('should get the selected content source', () => {
-      fixture.detectChanges();
-      expect(component.selectedContentSourceId).toEqual('1000');
-    })
-  })
+  });
 });

@@ -1,6 +1,4 @@
 import { Component, EventEmitter } from '@angular/core';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { StateService } from '@hcworkspace/utils-common';
 import { ISearchPanelComponent } from '../../interfaces/search-panel-component';
 
 @Component({
@@ -12,15 +10,12 @@ export class SearchBarComponent implements ISearchPanelComponent {
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
+  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  contentProviders = new Array<{id:string, name: string}>() ;
   isValidOrPristine = true;
-  selectedContentSourceId: string;
-  featureFlagData$ = this.estimateStateService.featureFlagData$;
+  selectedContentProviderId = '';
 
-  constructor(private contentProviderFacade: ContentProviderFacade, private estimateStateService: StateService) {
-    contentProviderFacade.selectedContentProvider$.subscribe(scp => {
-      this.selectedContentSourceId = scp?.id
-    });
-  }
+  constructor() {}
 
   onSearch() {
     if(!this.searchText.trim()) {
@@ -43,6 +38,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
 
   onContentSourceChange(contentProviderId) {
     // todo - uncomment when the item manager content provider is properly implemented.
-    this.contentProviderFacade.selectContentProvider(contentProviderId);
+    //this.contentProviderFacade.selectContentProvider(contentProviderId);
+    this.contentSourceChanged.emit(contentProviderId);
   }
 }
