@@ -153,6 +153,32 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
+  it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+
+    const spyDispatch = spyOn(store, 'dispatch');
+
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue({ returnCode: ReturnCodes.InProgress, status: 'Progress' });
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+
+    // Assert
+    expect(effects.pollUploadModelStatus).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' })
+      })
+    );
+    jasmine.clock().tick(500);
+    effects.pollUploadModelStatus.subscribe(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
+    );
+  });
+
   it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
@@ -278,12 +304,11 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
 
     // Assert
     expect(effects.pollCheckStatus).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
-
     jasmine.clock().tick(550);
-    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
     effects.pollCheckStatus.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
     );
+    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
   });
 
   it('pollCheckStatus completed should dispatch RunCheckFinished', () => {
@@ -343,6 +368,53 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
     effects.pollCheckStatus.subscribe(() =>
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareFinshedWithIssues({ issues, issueDefinitions }))
+    );
+  });
+
+  it('PollUploadModelStatusSuccess should dispatch StartPreCheck', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
+
+    // Assert
+    expect(effects.pollUploadModelStatusSuccess).toBeObservable(
+      hot('-a', {
+        a: prepareActions.StartPreCheck()
+      })
+    );
+  });
+
+  it('PrepareDistributionFailure should dispatch PrepareDistributionIgnore', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+
+    // Act
+    const issues: Issue[] = [
+      {
+        id: 'Error! Model uploading failed!',
+        issueType: 'Error',
+        affectedEntities: []
+      }
+    ];
+
+    const issueDefinitions: IssueDefinition[] = [
+      {
+        definitions: [],
+        id: 'Error! Model uploading failed!',
+        name: '',
+        longName: '',
+        description: 'Model uploading failed!',
+        tags: []
+      }
+    ];
+    actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
+    // Assert
+    expect(effects.prepareDistributionFailure).toBeObservable(
+      hot('-a', {
+        a: prepareActions.PrepareDistributionIgnore()
+      })
     );
   });
 });
