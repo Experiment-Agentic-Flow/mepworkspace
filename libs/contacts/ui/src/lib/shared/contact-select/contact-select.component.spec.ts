@@ -24,13 +24,7 @@ describe('ContactSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
-      imports: [
-        NgSelectModule,
-        NgOptionHighlightModule,
-        FormsModule,
-        ReactiveFormsModule,
-        TranslocoTestingModule
-      ],
+      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
@@ -48,10 +42,10 @@ describe('ContactSelectComponent', () => {
     });
 
     it('should sort the input contacts', fakeAsync(() => {
-      let contacts: Contact[] = []
-      component.contacts$.subscribe(data => contacts = data);
+      let contacts: Contact[] = [];
+      component.contacts$.subscribe(data => (contacts = data));
       tick();
-      expect([contacts[0].id, contacts[1].id,contacts[2].id]).toEqual(['1', '3', '2']);
+      expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
     }));
 
     it('should have a chipsValidator on selectedContactsFormControl', fakeAsync(() => {
@@ -69,7 +63,6 @@ describe('ContactSelectComponent', () => {
       expect(chipsValidator).toEqual({ invalidChips: true });
     }));
   });
-
 
   using
     .cases(
@@ -138,7 +131,7 @@ describe('ContactSelectComponent', () => {
     );
 
   it('should emit an event which indicates on the fly creation of new contact', () => {
-    spyOn(component.createNewContact,'emit');
+    spyOn(component.createNewContact, 'emit');
 
     component.onCreateNewContact();
 
@@ -281,37 +274,50 @@ describe('ContactSelectComponent', () => {
     tick();
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
   }));
-  it('should update the selected contacts when a new one is created on the fly',() => {
+
+  fit('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', fakeAsync(() => {
     const contactCreatedOnTheFly: Contact = {
-      id:'4',
+      id: '4',
       firstName: 'Laur',
       lastName: 'Almond',
       email: 'laur.almond@ymail.com',
       company: 'Trimble'
     };
-    const updatedContacts = [...mockedContacts,contactCreatedOnTheFly];
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
     fixture = TestBed.createComponent(ContactSelectComponent);
     component = fixture.componentInstance;
-    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:updatedContacts });
-    component.selectedContacts = [];
+    component.contacts$ = hot('-a-|', { a: mockedContacts });
     fixture.detectChanges();
+    tick();
+
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: mockedContacts
+    });
+    tick();
+
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+    tick();
 
     getTestScheduler().flush();
     fixture.detectChanges();
 
-    expect(component.selectedContacts).toEqual([contactCreatedOnTheFly]);
-  });
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual(updatedContacts);
+  }));
 
-  it('should not update the selected contacts when there is not a new one created on the fly',() => {
+  it('should not update the selected contacts into the selectedContactsFormControl when there is not a new one created on the fly', fakeAsync(() => {
     fixture = TestBed.createComponent(ContactSelectComponent);
     component = fixture.componentInstance;
-    component.contacts$ = hot('-a-b-|',{ a:mockedContacts,b:mockedContacts });
-    component.selectedContacts = [];
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
     fixture.detectChanges();
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: mockedContacts
+    });
+    tick();
 
     getTestScheduler().flush();
     fixture.detectChanges();
 
-    expect(component.selectedContacts).toEqual([]);
-  });
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual(mockedContacts);
+  }));
 });
