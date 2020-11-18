@@ -12,11 +12,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class HangersPropertiesClientService {
-
-  constructor(
-    private httpService: HttpService,
-    private configservice: URLProvider
-  ) { }
+  constructor(private httpService: HttpService, private configservice: URLProvider) {}
 
   public getProperties(sessionId: string): Observable<any> {
     const baseUrl = this.configservice.getURL();
@@ -26,8 +22,7 @@ export class HangersPropertiesClientService {
       path: url,
       body: null
     };
-    return this.httpService
-      .executeRequest<any>(request);
+    return this.httpService.executeRequest<any>(request);
   }
 
   public uploadProperties(sessionId: string, properties: any): Observable<any> {
@@ -39,7 +34,6 @@ export class HangersPropertiesClientService {
       body: properties
     };
 
-    return this.httpService
-      .executeRequest<any>(request);
+    return this.httpService.executeRequest<any>(request);
   }
 }

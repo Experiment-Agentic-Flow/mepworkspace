@@ -28,7 +28,20 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         debounceTime(500)  // Wait half a second before showing spinner
       );
 
-    contentSearchFacade.loadFilterCategories();
+      this.contentSearchFacade.filterCategories$
+      .pipe(
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(
+            (data) => {
+                if (data && data.length === 0) {
+                  contentSearchFacade.loadFilterCategories();
+                }
+            }
+      );
+
+
+
   }
 
   get contentComponentKey(): ContentPanelComponentKey {

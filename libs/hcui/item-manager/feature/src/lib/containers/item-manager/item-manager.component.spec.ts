@@ -26,7 +26,6 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
 
@@ -68,7 +67,6 @@ describe('ItemManagerComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [ItemManagerComponent,
-        ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent,
@@ -397,6 +395,23 @@ describe('ItemManagerComponent', () => {
       createButton.triggerEventHandler('click', null);
       fixture.detectChanges();
       expect(openPanelSpy).toHaveBeenCalled();
+    });
+
+    it('should call closeCreateCustomItemModal method on the item manager facade when createCustomItem is called and sidePanelOpen is false', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const element = fixture.debugElement;
+      component.sidePanelOpen = true;
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+
+      const closePanelSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
+
+      component.header$ = of('');
+      spyOn(component, 'isItemListUrl').and.returnValue(true);
+      component.createCustomItem();
+      fixture.detectChanges();
+
+      expect(closePanelSpy).toHaveBeenCalled();
     });
 
   })

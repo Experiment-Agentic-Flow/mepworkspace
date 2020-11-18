@@ -74,6 +74,19 @@ describe('FilterPanelComponent', () => {
     );
   });
 
+
+  it('should not  be call loadFilterCategories when  the filter categories exists in state', () => {
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+    contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
+    contentSearchFacade.loadFilterCategories = jasmine.createSpy('loadFilterCategories');
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
+    expect(contentSearchFacade.loadFilterCategories).not.toHaveBeenCalled();
+
+  });
+
   it('should display a busy spinner whilst loading filters', () => {
     const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isLoadingfilters$ = of(true);
