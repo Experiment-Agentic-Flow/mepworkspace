@@ -12,7 +12,7 @@ describe('AdminPickListService', () => {
 
   describe('updateSystems', () => {
     it('should update appropriate systems', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = [<SystemViewModel>{ id: '1' }, <SystemViewModel>{ id: '2' }];
       adminPicklistService.updateSystems(expected);
@@ -25,7 +25,7 @@ describe('AdminPickListService', () => {
 
   describe('updateAllPicklists', () => {
     it('should update appropriate picklists', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = [<PickListViewModel>{ id: '1' }, <PickListViewModel>{ id: '2' }];
       adminPicklistService.updateAllPicklists(expected);
@@ -38,7 +38,7 @@ describe('AdminPickListService', () => {
 
   describe('updatePicklist', () => {
     it('should update appropriate picklist', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = <PickListViewModel>{ id: '1' };
       adminPicklistService.updatePicklist(expected);
@@ -51,7 +51,7 @@ describe('AdminPickListService', () => {
 
   describe('deletePicklist', () => {
     it('should delete appropriate picklist', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = <PickListViewModel>{ id: '1' };
       adminPicklistService.deletePicklist(expected);
@@ -64,7 +64,7 @@ describe('AdminPickListService', () => {
 
   describe('setPicklistNameIsUnique', () => {
     it('should set picklist name is unique or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPicklistNameIsUnique(expected);
@@ -77,7 +77,7 @@ describe('AdminPickListService', () => {
 
   describe('setPartsIsReordered', () => {
     it('should set parts are reordered or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPartsIsReordered(expected);
@@ -90,7 +90,7 @@ describe('AdminPickListService', () => {
 
   describe('setPartCurdProgress', () => {
     it("should set part's curd operation in progress or not", () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPartCurdProgress(expected);
@@ -103,7 +103,7 @@ describe('AdminPickListService', () => {
 
   describe('setPicklistsIsReordered', () => {
     it('should set picklists are reordered or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPicklistsIsReordered(expected);
@@ -116,7 +116,7 @@ describe('AdminPickListService', () => {
 
   describe('setSystemsIsReordered', () => {
     it('should set systems are reordered or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setSystemsIsReordered(expected);
@@ -129,7 +129,7 @@ describe('AdminPickListService', () => {
 
   describe('setPicklistsIsPublished', () => {
     it('should set picklists are published or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPicklistsIsPublished(expected);
@@ -142,7 +142,7 @@ describe('AdminPickListService', () => {
 
   describe('setPicklistIsDeleted', () => {
     it('should set picklist are deleted or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPicklistIsDeleted(expected);
@@ -155,7 +155,7 @@ describe('AdminPickListService', () => {
 
   describe('setPicklistsIsRevertChanges', () => {
     it('should set picklists are revert changes or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPicklistsIsRevertChanges(expected);
@@ -168,7 +168,7 @@ describe('AdminPickListService', () => {
 
   describe('setPartIsUnique', () => {
     it('should set part is unique or not', () => {
-      const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
+      const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
       const expected = true;
       adminPicklistService.setPartIsUnique(expected);
