@@ -16,7 +16,9 @@ export class AzureSignalRService {
   private readonly _httpClient: HttpClient;
   // todo: change this
   private readonly _baseUrl: string = "https://conversionserverless.azurewebsites.net/api";
-  private hubConnection: HubConnection;
+  private readonly _baseUrlocal: string = "http://localhost:7071/api";
+  public hubConnection: HubConnection;
+  public connection: Subject<HubConnection> = new Subject<HubConnection>();
   messages: Subject<string> = new Subject<string>();
 
   constructor(httpClient: HttpClient) {
@@ -29,6 +31,11 @@ export class AzureSignalRService {
     }
 
     this.getConnectionInfo().subscribe(info => {
+      // const hub = {
+      //   hubName: 'hub name',
+      //   url: info.url
+      // };
+      // this.store.dispatch(createSignalRHub(hub));
       let options = {
         accessTokenFactory: () => info.accessToken,
         httpClient: this.getSignalRHttpClient()
@@ -41,6 +48,7 @@ export class AzureSignalRService {
 
       this.hubConnection.start().catch(err => console.error(err.toString()));
 
+      //this.connection.next(this.hubConnection);
       this.hubConnection.on('notify', (data: any) => {
         this.messages.next(data);
       });
@@ -49,10 +57,12 @@ export class AzureSignalRService {
 
   private getConnectionInfo(): Observable<SignalRConnectionInfo> {
     let requestUrl = `${this._baseUrl}/negotiate`;
-    return this._httpClient.get<SignalRConnectionInfo>(requestUrl);
+    return this._httpClient.get<SignalRConnectionInfo>(requestUrl, {
+      headers: { 'Uuid': 'dummy' }
+    });
   }
 
-  getSignalRHttpClient() {
+  private getSignalRHttpClient() {
     return <HttpClientSignalR>{
       getCookieString: (url) => {
         return '';
@@ -88,6 +98,6 @@ export class AzureSignalRService {
 
   send(message: string): Observable<void> {
     let requestUrl = `${this._baseUrl}/message`;
-      return this._httpClient.post(requestUrl, message).pipe(map((result: any) => { }));
+    return this._httpClient.post(requestUrl, message).pipe(map((result: any) => { }));
   }
 }
