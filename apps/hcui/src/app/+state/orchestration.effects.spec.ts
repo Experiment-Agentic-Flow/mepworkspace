@@ -671,7 +671,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
 
       const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new LoadFinalPricingError('error!','estimateid') }));
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new LoadFinalPricingError('error!','estimateId') }));
     });
 
     it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
