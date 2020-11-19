@@ -1,47 +1,72 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { Injectable, OnDestroy } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { map, take } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-
+import { getCurrencySymbol } from '@angular/common';
 @Injectable({ providedIn: 'root' })
-export class EstimateTakeoffStateService extends StateService {
-  isNAMechanicalGrid$: Observable<boolean>;
-  isNAElectricalGrid$: Observable<boolean>;
-  isUkGrid$: Observable<boolean>;
-  isCHGrid$: Observable<boolean>;
+export class EstimateTakeoffStateService extends StateService implements OnDestroy {
+  alive = true;
+
   contentProvider$: Observable<ContentProviderConfig>;
+  currencySymbol$: Observable<string>;
+  region$: Observable<DataGridRegion>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private estimatesFacade: EstimatesFacade
   ) {
     super();
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
-    this.isUkGrid$ = this.licenseFacade.isUkLicenseFlag$;
-    this.isCHGrid$ = this.licenseFacade.isCHLicenseFlag$;
 
-    this.isNAMechanicalGrid$ = this.appSettingsFacade.companySettings$.pipe(
-      take(1),
-      map(
-        companySettings =>
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
+      takeWhile(() => this.alive),
+      map(data => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
+
+    this.region$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+      this.appSettingsFacade.companySettings$
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
+        if (isUkLicenseFlag) {
+          return DataGridRegion.UK;
+        }
+
+        if (isCHLicenseFlag) {
+          return DataGridRegion.Swiss;
+        }
+
+        if (
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
           companySettings.industry === DiscriminatorIndustry.Mechanical
-      )
-    );
+        ) {
+          return DataGridRegion.NAMechanical;
+        }
 
-    this.isNAElectricalGrid$ = this.appSettingsFacade.companySettings$.pipe(
-      take(1),
-      map(
-        companySettings =>
+        if (
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
           companySettings.industry === DiscriminatorIndustry.Electrical
-      )
+        ) {
+          return DataGridRegion.NAElectrical;
+        }
+      })
     );
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

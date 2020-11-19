@@ -1,4 +1,6 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { using } from 'jasmine-test-cases';
+import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { of } from 'rxjs';
@@ -9,10 +11,7 @@ describe('TakeoffAuditTrailComponent', () => {
   let estimateTakeoffStateService: StateService;
 
   estimateTakeoffStateService = <any>{
-    isNAMechanicalGrid$: of(),
-    isNAElectricalGrid$: of(),
-    isUkGrid$: of(),
-    isCHGrid$: of()
+    region$: of()
   };
 
   beforeEach(async(() => {
@@ -32,61 +31,18 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should use the NaMechanical grid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isNAMechanicalGrid$ = of(true);
-    stateService.isNAElectricalGrid$ = of(false);
-    stateService.isUkGrid$ = of(false);
-    stateService.isCHGrid$ = of(false);
+  using
+    .cases(DataGridRegion.NAMechanical, DataGridRegion.NAElectrical, DataGridRegion.Swiss, DataGridRegion.UK)
+    .it('should use the grid columns based on region', userRegion => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.region$ = of(userRegion);
 
-    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.isNaMechanicalGrid).toEqual(true);
-  });
-
-  it('should use the NaElectrical grid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isNAMechanicalGrid$ = of(false);
-    stateService.isNAElectricalGrid$ = of(true);
-    stateService.isUkGrid$ = of(false);
-    stateService.isCHGrid$ = of(false);
-
-    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isNAElectricalGrid).toEqual(true);
-  });
-
-  it('should use the Uk grid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isNAMechanicalGrid$ = of(false);
-    stateService.isNAElectricalGrid$ = of(false);
-    stateService.isUkGrid$ = of(true);
-    stateService.isCHGrid$ = of(false);
-
-    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isUKGrid).toEqual(true);
-  });
-
-  it('should use the Swiss grid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isNAMechanicalGrid$ = of(false);
-    stateService.isNAElectricalGrid$ = of(false);
-    stateService.isUkGrid$ = of(false);
-    stateService.isCHGrid$ = of(true);
-
-    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.isCHGrid).toEqual(true);
-  });
+      expect(component.region).toEqual(userRegion);
+    });
 
   it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);

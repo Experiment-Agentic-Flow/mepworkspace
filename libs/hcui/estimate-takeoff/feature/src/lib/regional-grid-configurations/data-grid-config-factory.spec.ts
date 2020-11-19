@@ -1,15 +1,17 @@
 import { TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DataGridConfigFactory } from './data-grid-config-factory';
-import { DataGridType } from './data-grid-type';
+import { DataGridRegion } from './data-grid-region';
 
 describe('DataGridConfigFactory', () => {
-  const translationStub = <any>{
-    translate() {}
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [DataGridConfigFactory]
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      providers: [
+        DataGridConfigFactory,
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     });
   });
 
@@ -21,7 +23,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Na Mechanical column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridType.NAMechanical, translationStub);
+    const config = factory.getGridConfig(DataGridRegion.NAMechanical);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -29,7 +31,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Na Electrical column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridType.NAElectrical, translationStub);
+    const config = factory.getGridConfig(DataGridRegion.NAElectrical);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -37,7 +39,7 @@ describe('DataGridConfigFactory', () => {
   it('should get UK column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridType.UK, translationStub);
+    const config = factory.getGridConfig(DataGridRegion.UK);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -45,7 +47,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Swiss column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridType.CH, translationStub);
+    const config = factory.getGridConfig(DataGridRegion.Swiss);
 
     expect(config.columnDefinitions.length).toEqual(10);
   });
@@ -53,7 +55,7 @@ describe('DataGridConfigFactory', () => {
   it('should not provide configuration if region does not exist', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(undefined, translationStub);
+    const config = factory.getGridConfig(undefined);
 
     expect(config).toBeFalsy();
   });

@@ -1,10 +1,9 @@
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
 
 export abstract class StateService {
   abstract contentProvider$: Observable<ContentProviderConfig>;
-  abstract isNAMechanicalGrid$: Observable<boolean>;
-  abstract isNAElectricalGrid$: Observable<boolean>;
-  abstract isUkGrid$: Observable<boolean>;
-  abstract isCHGrid$: Observable<boolean>;
+  abstract currencySymbol$: Observable<string>;
+  abstract region$: Observable<DataGridRegion>;
 }

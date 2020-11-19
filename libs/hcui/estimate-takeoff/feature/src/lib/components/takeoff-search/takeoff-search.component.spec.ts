@@ -3,7 +3,7 @@ import { TakeoffSearchComponent } from './takeoff-search.component';
 import { of } from 'rxjs';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService, SharedContentSearchTestDoublesModule } from '@hcworkspace/shared/content-search/feature';
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
