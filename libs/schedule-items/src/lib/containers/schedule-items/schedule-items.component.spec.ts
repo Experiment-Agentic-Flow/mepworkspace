@@ -102,7 +102,8 @@ describe('ScheduleItemsComponent', () => {
 
   it('should ONLY display the export button when schedule items exist', async () => {
     const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-    scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([]); // Start with 0 schedule items
+    const exportItemsComponent = new BehaviorSubject<any>([]);;
+    scheduleItemsFacade.scheduleItems$ = exportItemsComponent.asObservable(); // Start with 0 schedule items
 
     const fixture = TestBed.createComponent(ScheduleItemsComponent);
     fixture.detectChanges();
@@ -113,7 +114,7 @@ describe('ScheduleItemsComponent', () => {
     expect(exportButton).toBe(null);
 
     // Act (schedule item exists)
-    scheduleItemsFacade.scheduleItems$.pipe(<any>[{}]);
+    exportItemsComponent.next(<any>[{}]);
     fixture.detectChanges();
 
     // Assert
