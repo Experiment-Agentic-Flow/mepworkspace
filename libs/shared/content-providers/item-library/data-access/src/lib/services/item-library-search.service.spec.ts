@@ -1,0 +1,72 @@
+import { TestBed } from '@angular/core/testing';
+import { take } from 'rxjs/operators';
+import { of, BehaviorSubject } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { ItemLibrarySearchService } from './item-library-search.service';
+import { ItemLibraryDataAccessConfig } from '../config/item-library-access.config';
+import { ItemLibrarySearchResultsViewModel } from '../models/item-library-search-results-view.model';
+
+const config: ItemLibraryDataAccessConfig = <any>{};
+
+
+describe('ItemLibrarySearchService', () => {
+  beforeEach(() => {
+
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        ItemLibrarySearchService,
+        { provide: ItemLibraryDataAccessConfig, useFactory: () => config },
+
+      ]
+    })
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(ItemLibrarySearchService);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('search', () => {
+    it('should return items from the item library API matching the provided search term', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+
+
+      let searchData: any;
+      const searchWords = "search words to use";
+      subject.search("search words to use").subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            desciption: "test"
+          },
+          {
+            description: "test2"
+          }
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/${searchWords}`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          desciption: "test"
+        },
+        {
+          description: "test2"
+        }
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search words to use');
+
+    });
+  });
+
+  
+});
+
