@@ -233,7 +233,7 @@ describe('SearchItemComponent', () => {
     const list: Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();
     list.push(foo);
 
-    const tickStub = TestBed.get(ContentDataService);
+    const tickStub = TestBed.inject(ContentDataService);
     spyOn(tickStub, 'getContentData').and.returnValue(of(list));
     subject.onSearch();
     fixture.detectChanges();
