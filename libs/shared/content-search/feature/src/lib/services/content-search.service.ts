@@ -52,7 +52,7 @@ export class ContentSearchService {
 
   addContentProviders(providers: ContentProviderConfig[]) {
     this.defaultSelected = false;
-    this.contentProviderFacade.removeContentProviders()
+    this.contentProviderFacade.removeContentProviders();
     providers.forEach(provider => this.addContentProvider(provider));
   }
   /**

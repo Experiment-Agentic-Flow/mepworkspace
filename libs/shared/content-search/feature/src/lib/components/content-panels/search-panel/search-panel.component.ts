@@ -41,6 +41,14 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     this.contentSearchFacade.searchTerm$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(searchTerm => (component.searchText = searchTerm));
+
+    this.contentProviderFacade.contentProviders$
+        .pipe(takeWhile(() => this.isAlive))
+        .subscribe(providers => component.contentProviders = providers);
+
+    this.contentProviderFacade.selectedContentProvider$
+        .pipe(takeWhile(() => this.isAlive))
+        .subscribe(selectedProvider => component.selectedContentProviderId = selectedProvider.id)
   }
 
   bindComponentOutputs(component: ISearchPanelComponent) {
@@ -59,6 +67,13 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       .subscribe(() => {
         this.contentSearchFacade.cancelSearch()
       });
+
+    component.contentSourceChanged.pipe(
+      takeWhile(_ => this.isAlive)
+    )
+      .subscribe(selectedContentProviderId =>
+          this.contentProviderFacade.selectContentProvider(selectedContentProviderId));
+
   }
 
   ngOnDestroy() {
