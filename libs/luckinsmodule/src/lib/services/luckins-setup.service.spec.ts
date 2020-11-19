@@ -78,12 +78,12 @@ describe('LuckinsSetupService', () => {
       config.contractManagementURI = 'https://dev-contractManagementTest';
 
       const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
-      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', null).and.returnValue(of(true))
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', JSON.stringify({ name: 'customer-name', format: 'UK' })).and.returnValue(of(true))
 
       const subject: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
 
       let isContractEnabled: boolean;
-      subject.createContractManagementDb().subscribe(isEnabled => (isContractEnabled = isEnabled));
+      subject.createContractManagementDb('customer-name','UK').subscribe(isEnabled => (isContractEnabled = isEnabled));
 
       expect(isContractEnabled).toBeTruthy();
     });

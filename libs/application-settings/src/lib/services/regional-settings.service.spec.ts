@@ -144,6 +144,8 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of(identifierDE);
       else if (region === 'FRCH') return of(identifierFR);
     });
+    const contractManagementEnabled = undefined;
+    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe(value => {
@@ -153,6 +155,7 @@ describe('RegionalSettingsService', () => {
     expect(chSettings).not.toBeNull();
     expect(chSettings[0].DECH.luckinsIdentifier).toEqual(identifierDE);
     expect(chSettings[0].FRCH.luckinsIdentifier).toEqual(identifierFR);
+    expect(chSettings[0].contractManagementEnabled).toEqual(contractManagementEnabled);
   });
 
   it('should throw an error if Luckins identifier is undefined for "CH" region for german language', () => {
@@ -162,6 +165,8 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of(undefined);
       else if (region === 'FRCH') return of('identifierFR');
     });
+    const contractManagementEnabled = undefined;
+    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe({
@@ -181,6 +186,8 @@ describe('RegionalSettingsService', () => {
       if (region === 'DECH') return of('identifierDE');
       else if (region === 'FRCH') return of(undefined);
     });
+    const contractManagementEnabled = undefined;
+    spyOn(appSettingsStateService, 'createContractManagementDb').and.returnValue(of(contractManagementEnabled));
 
     const chSettings = [];
     service.buildSettings('CH').subscribe({

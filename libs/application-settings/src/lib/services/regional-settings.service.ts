@@ -90,8 +90,8 @@ export class RegionalSettingsService {
       filter(customer => customer != null),
       switchMap(customer => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'UK'),
-          this.appSettingsStateService.createContractManagementDb()
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'UK'),          
+          this.appSettingsStateService.createContractManagementDb(customer.accountName,'UK')
         ]);
       })
     );
@@ -103,7 +103,8 @@ export class RegionalSettingsService {
       switchMap(customer => {
         return combineLatest([
           this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'DECH'),
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'FRCH')
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'FRCH'),
+          this.appSettingsStateService.createContractManagementDb(customer.accountName,'CH')
         ]);
       })
     );
