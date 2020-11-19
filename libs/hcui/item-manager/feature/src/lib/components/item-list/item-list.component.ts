@@ -1,18 +1,15 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ActiveArea, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
-  ActiveArea,
   AreaType,
   CreateCustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
-  PartViewModel,
-  QuantityIs,
-  QuantityType
+  PartViewModel
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
