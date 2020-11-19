@@ -816,13 +816,7 @@
         "searchTextPlaceHolder": "Tapez ici pour rechercher",
         "search": "Rechercher",
         "clear": "Supprimer",
-        "searchTermRequired": "Le terme recherché est requis",
-        "contentProviders": {
-          "itemLibrary": "Bibliothèque d'articles",
-          "luckins": "Luckins",
-          "tradeService": "Trade Service",
-          "igh": "IGH"
-        }
+        "searchTermRequired": "Le terme recherché est requis"
       },
       "searchResults": {
         "noResultsText": "Aucun résultat trouvé"

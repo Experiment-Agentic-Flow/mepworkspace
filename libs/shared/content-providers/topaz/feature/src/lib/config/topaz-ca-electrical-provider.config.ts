@@ -12,7 +12,6 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
     private translocoService: TranslocoService) {
     super();
     this.providerName = 'Topaz Electrical (CA)';
-    this.providerNameTranslationKey = 'tradeService';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$

@@ -9,7 +9,6 @@ import { ContentSearchProvider } from '@hcworkspace/shared/content-search/data-a
 export abstract class ContentProviderConfig {
   providerName: string;
   searchProvider: ContentSearchProvider;
-  providerNameTranslationKey: string;
 
   components: {
     searchComponent: {

@@ -11,7 +11,6 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: BuildingDataSearchProvider, private translocoService: TranslocoService) {
     super();
     this.providerName = 'Building Data';
-    this.providerNameTranslationKey = "tradeService";
     this.searchProvider = searchProvider;
 
     this.translocoService.events$

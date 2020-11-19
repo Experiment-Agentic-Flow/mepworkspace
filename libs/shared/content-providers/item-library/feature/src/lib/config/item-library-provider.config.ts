@@ -12,7 +12,6 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
     private translocoService: TranslocoService) {
     super();
     this.providerName = 'Item Library';
-    this.providerNameTranslationKey = 'itemLibrary';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
