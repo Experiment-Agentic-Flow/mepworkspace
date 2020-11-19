@@ -11,7 +11,6 @@ export class LuckinsIghProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
     super();
     this.providerName = 'Luckins IGH';
-    this.providerNameTranslationKey = 'igh';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$

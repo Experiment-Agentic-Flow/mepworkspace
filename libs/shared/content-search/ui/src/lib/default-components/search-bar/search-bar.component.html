@@ -9,10 +9,9 @@
               [searchable]="false"
               [(ngModel)]="selectedContentProviderId"
               (change)="onContentSourceChange($event)"
-              *transloco="let t; read: 'contentSearch.defaultComponents.searchBar.contentProviders'"
       >
         <ng-option  [value]="item.id" *ngFor="let item of contentProviders" >
-          <span id="{{item.id}}">{{ t(item.translationKey) }}</span>
+          <span id="{{item.id}}">{{item.name}}</span>
         </ng-option>
       </ng-select>
       <div>

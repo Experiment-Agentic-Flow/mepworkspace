@@ -10,7 +10,6 @@ export class MockContentProviderConfig extends ContentProviderConfig {
     super();
     this.providerName = 'Mock Provider';
     this.searchProvider = mockContentSearchAdapter;
-    this.providerNameTranslationKey = 'mockProvider';
 
     this.components = {
       searchComponent: {},
