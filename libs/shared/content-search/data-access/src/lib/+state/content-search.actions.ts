@@ -23,7 +23,7 @@ export const loadPagedSearchResultsFailed = createAction('[Content Search] SEARC
 
 export const addContentProvider = createAction(
   '[Content Search] CONTENT_PROVIDER_ADD',
-  (payload: { id: string; name: string }) => ({ payload })
+  (payload: { id: string; name: string; translationKey }) => ({ payload })
 );
 export const selectContentProvider = createAction('[Content Search] CONTENT_PROVIDER_SELECT', (payload: string) => ({
   payload

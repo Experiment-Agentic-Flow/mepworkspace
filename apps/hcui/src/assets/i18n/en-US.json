@@ -815,7 +815,13 @@
         "searchTextPlaceHolder": "Type here to search",
         "search": "Search",
         "clear": "Clear",
-        "searchTermRequired": "Search term is required"
+        "searchTermRequired": "Search term is required",
+        "contentProviders": {
+          "itemLibrary": "Item Library",
+          "luckins": "Luckins",
+          "tradeService": "Trade Service",
+          "igh": "IGH"
+        }
       },
       "searchResults": {
         "noResultsText": "No results found"

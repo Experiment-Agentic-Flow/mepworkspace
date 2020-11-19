@@ -24,16 +24,16 @@ export class ContentProviderFacade {
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
-  addContentProvider(providerName: string, searchProvider: ContentSearchProvider): string {
+  addContentProvider(providerName: string, searchProvider: ContentSearchProvider, translationKey: string): string {
     const providerId = Guid.create().toString();
-    
+
     this.searchProviderMap.set(providerId, searchProvider);
 
-    this.store.dispatch(ContentSearchActions.addContentProvider({ id: providerId, name: providerName }));
+    this.store.dispatch(ContentSearchActions.addContentProvider({ id: providerId, name: providerName, translationKey }));
 
     return providerId;
   }
-  
+
   selectContentProvider(providerId: string) {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }

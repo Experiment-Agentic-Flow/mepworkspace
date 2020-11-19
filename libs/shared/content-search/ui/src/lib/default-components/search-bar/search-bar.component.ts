@@ -11,7 +11,7 @@ export class SearchBarComponent implements ISearchPanelComponent {
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
   contentSourceChanged: EventEmitter<string> = new EventEmitter();
-  contentProviders = new Array<{id:string, name: string}>() ;
+  contentProviders = new Array<{id:string, name: string, translationKey: string}>() ;
   isValidOrPristine = true;
   selectedContentProviderId = '';
 
