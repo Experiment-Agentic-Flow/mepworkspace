@@ -19,7 +19,7 @@ import { TakeoffAuditTrailBaseComponent } from './components/regional-grids/take
 import { TakeoffAuditTrailNorthAmericaElectricalComponent } from './components/regional-grids/takeoff-audit-trail-north-america-electrical/takeoff-audit-trail-north-america-electrical.component';
 import { TakeoffAuditTrailNorthAmericaMechanicalComponent } from './components/regional-grids/takeoff-audit-trail-north-america-mechanical/takeoff-audit-trail-north-america-mechanical.component';
 import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeoff-audit-trail-uk/takeoff-audit-trail-uk.component';
-import { TakeoffAuditTrailChComponent } from './components/regional-grids/takeoff-audit-trail-ch/takeoff-audit-trail-ch.component';
+import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
 
@@ -98,7 +98,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailNorthAmericaElectricalComponent,
     TakeoffAuditTrailNorthAmericaMechanicalComponent,
     TakeoffAuditTrailUkComponent,
-    TakeoffAuditTrailChComponent,
+    TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent
   ],
   providers: [DataGridConfigFactory]

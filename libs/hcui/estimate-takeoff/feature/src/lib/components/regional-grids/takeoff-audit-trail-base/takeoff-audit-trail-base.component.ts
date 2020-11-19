@@ -1,8 +1,4 @@
-import { getCurrencySymbol } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { GridConfig } from '../../../models/grid-config';
 @Component({
   selector: 'mep-takeoff-audit-trail-base',
@@ -11,20 +7,14 @@ import { GridConfig } from '../../../models/grid-config';
 })
 export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
   alive = true;
-  currencySymbol$: Observable<string>;
+  @Input() currencySymbol: string;
+
   gridConfig: GridConfig;
   dataSource;
 
-  constructor(protected estimatesFacade: EstimatesFacade) {}
+  constructor() {}
 
-  ngOnInit() {
-    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
-      takeWhile(() => this.alive),
-      map(data => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
-  }
+  ngOnInit() {}
 
   ngOnDestroy() {
     this.alive = false;

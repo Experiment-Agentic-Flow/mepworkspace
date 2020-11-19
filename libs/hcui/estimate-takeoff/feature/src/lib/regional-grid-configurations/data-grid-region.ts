@@ -1,6 +1,6 @@
-export enum DataGridType {
+export enum DataGridRegion {
   NAElectrical = 'NAElectrical',
   NAMechanical = 'NAMechanical',
-  CH = 'CH',
+  Swiss = 'Swiss',
   UK = 'UK'
 }
