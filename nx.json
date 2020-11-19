@@ -291,10 +291,10 @@
       "tags": []
     },
     "shared-content-providers-item-library-data-access": {
-      "tags": []
+      "tags": ["scope:shared", "type:data-access"]
     },
     "shared-content-providers-item-library-feature": {
-      "tags": []
+      "tags": ["scope:shared", "type:feature"]
     }
   }
 }
