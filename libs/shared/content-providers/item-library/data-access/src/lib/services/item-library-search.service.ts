@@ -15,6 +15,9 @@ export class ItemLibrarySearchService {
   ) { }
 
   search(searchFilter: string): Observable<ItemLibrarySearchResultsViewModel[]> {
+    //escape characters to pass in url
+    searchFilter = encodeURIComponent(searchFilter);
+
     const url = `${this.config.itemLibraryURI}/parts/${searchFilter}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel[]>(url);
   }
