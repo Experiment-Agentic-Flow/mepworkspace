@@ -25,10 +25,10 @@ import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
-import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
+import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { NoItemsComponent } from '../no-items/no-items.component'
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -98,6 +98,12 @@ describe('ItemManagerListComponent', () => {
     companySettings$: of()
   };
 
+  const itemManagerStateServiceStub = <any>{
+    isSwissRegion$: of(),
+    isEUContent$: of(),
+    companyIndustry$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule,
@@ -124,6 +130,7 @@ describe('ItemManagerListComponent', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ItemManagerStateService, useValue: itemManagerStateServiceStub }
       ]
     })
       .compileComponents();

@@ -286,9 +286,12 @@
     },
     "hangers-e2e": {
       "tags": []
-    },   
+    },
     "hangers-data-access": {
       "tags": []
+    },
+    "hcui-shared-ui": {
+      "tags": ["scope:hcui", "type:ui"]
     }
   }
 }
