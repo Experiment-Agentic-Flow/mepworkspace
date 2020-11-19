@@ -1,15 +1,16 @@
-import { Component, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { interval, BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AzureSignalRService } from 'libs/hcui/drawings/data-access/src/lib/services/azure-signalr.service';
 import { ConversionRecord, ConversionRecordPage } from 'libs/hcui/drawings/data-access/src/lib/models/conversion-record';
+import { HubConnection } from '@aspnet/signalr';
 
 
 @Component({
   selector: 'mep-file-upload-serverless',
   templateUrl: './file-upload-serverless.component.html'
 })
-export class FileUploadServerlessComponent {
+export class FileUploadServerlessComponent implements OnInit, OnChanges {
   @Input() uploadUrl;
   @Input() httpHeaders: { [name: string]: string };
   @Output() uploaded = new EventEmitter<FileUploadedEvent<any>>();
@@ -20,7 +21,7 @@ export class FileUploadServerlessComponent {
 
   @Input() estimateId;
   @Input() conversionId;
-  @Input() conversionResults: ConversionRecord;
+  @Input() conversionResults: any;
   @Output() requestUpload = new EventEmitter();
   @Output() queryUpload = new EventEmitter();
 
@@ -36,25 +37,44 @@ export class FileUploadServerlessComponent {
   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
   azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
   azureUrlLocal = 'http://localhost:7071/api/';
+  hubConnection: HubConnection;
 
 
-  constructor(private azureSignalRService: AzureSignalRService, private changeDetectorRef: ChangeDetectorRef) {
-    this.azureSignalRService.pages.subscribe(msg => {
-      console.log("Page: " + msg);
-      var jsonString = JSON.stringify(msg);
-      var recordPage: ConversionRecordPage = JSON.parse(jsonString);
+  constructor(
+    private azureSignalRService: AzureSignalRService,
+    private changeDetectorRef: ChangeDetectorRef) { }
 
-      var allPages = this.pages.getValue().concat([recordPage]);
-      this.pages.next(allPages);
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['conversionId'] && this.conversionId !== null && this.conversionId !== "") {
+      if (!this.hubConnection) {
+        return;
+      }
 
-      this.sortBy("PageNumber");
-    });
+      this.hubConnection.on(this.conversionId, (data) => {
+        var jsonString = JSON.stringify(data);
+        console.log(`Received page for conversion id ${this.conversionId}: ${jsonString}`);
+        
+        var recordPage: ConversionRecordPage = JSON.parse(jsonString);
 
-    this.azureSignalRService.pagesDone.subscribe(msg => {
-      console.log("Pages done: " + msg);
-      this.pagesDoneMessage.next(msg);
-      this.changeDetectorRef.detectChanges();
-    });
+        var allPages = this.pages.getValue().concat([recordPage]);
+        this.pages.next(allPages);
+
+        this.sortBy("PageNumber");
+      });
+
+      this.hubConnection.on(`${this.conversionId}-done`, (data) => {
+        console.log(`Received all converted pages for conversion id ${this.conversionId}: ${data}`);
+        this.pagesDoneMessage.next(data);
+        this.changeDetectorRef.detectChanges();
+
+        this.hubConnection.off(`${this.conversionId}-done`);
+        this.hubConnection.off(`${this.conversionId}`);
+      })
+    }
+  }
+
+  async ngOnInit() {
+    this.hubConnection = await this.azureSignalRService.getHubConnection();
   }
 
   requestNewUpload() {
@@ -67,6 +87,7 @@ export class FileUploadServerlessComponent {
     }
 
     this.pagesDoneMessage.next("Wait for it...");
+
     this.changeDetectorRef.detectChanges();
     this.requestUpload.emit(newUploadRequest);
   }

@@ -96,11 +96,7 @@ export class DrawingsService {
         headers: headers
       });
 
-    var res = this.httpClient.request(req);
-
-    this.azureSignalRService.init();
-
-    return res;
+    return this.httpClient.request(req);
   }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
