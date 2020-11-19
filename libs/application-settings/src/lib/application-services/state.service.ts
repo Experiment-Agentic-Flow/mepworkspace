@@ -10,5 +10,5 @@ export abstract class AppSettingsStateService {
   abstract license$: Observable<TrimbleLicense>;
 
   abstract createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string>;
-  abstract createContractManagementDb(): Observable<boolean>;
+  abstract createContractManagementDb(name: string, region: Region): Observable<boolean>;
 }
