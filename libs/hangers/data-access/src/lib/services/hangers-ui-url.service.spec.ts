@@ -1,5 +1,8 @@
-import { TestBed } from '@angular/core/testing';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
+import { TestBed } from '@angular/core/testing';
 import { HangersUiUrlService } from './hangers-ui-url.service';
 
 describe('HangersUiUrlService', () => {

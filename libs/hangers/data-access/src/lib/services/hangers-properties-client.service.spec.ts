@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { HttpClient, HttpHandler } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 
@@ -12,14 +16,11 @@ class UrlProviderMock implements URLProvider {
 }
 
 describe('HangersPropertiesService', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [
-      {provide: URLProvider, useClass: UrlProviderMock},
-      HttpHandler,
-      HttpClient,
-      HttpService,
-    ]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [{ provide: URLProvider, useClass: UrlProviderMock }, HttpHandler, HttpClient, HttpService]
+    })
+  );
 
   it('should be created', () => {
     const service: HangersPropertiesClientService = TestBed.inject(HangersPropertiesClientService);
