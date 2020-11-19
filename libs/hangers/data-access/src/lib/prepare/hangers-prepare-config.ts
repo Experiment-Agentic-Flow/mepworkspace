@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { PollUploadModelStatusCanceled, PollUploadModelStatus } from '../+state/hangers-prepare.actions';
 import { Store, select } from '@ngrx/store';
 

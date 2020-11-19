@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
