@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Observable } from 'rxjs';
 
 export abstract class HangersConfigServiceProvider {
