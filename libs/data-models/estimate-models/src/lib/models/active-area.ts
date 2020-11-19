@@ -1,4 +1,4 @@
-import { AreaType } from "../../../../../hcui/item-manager/data-access/src/lib/models/area-type";
+import { AreaType } from "./area-type";
 
 export interface ActiveArea {
   id: string;

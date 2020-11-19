@@ -5,8 +5,8 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 
 import { TakeoffListComponent } from './takeoff-list.component';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
+import { AreaType } from '@hcworkspace/data-models/estimate-models';
 
 describe('TakeoffListComponent', () => {
 

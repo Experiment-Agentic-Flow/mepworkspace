@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
