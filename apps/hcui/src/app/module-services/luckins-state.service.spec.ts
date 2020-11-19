@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { SummaryFacade } from '@hcworkspace/summary';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsStateService } from './luckins-state.service';
 import { of } from 'rxjs';
 
