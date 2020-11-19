@@ -11,5 +11,4 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProviderConfig[]>;
   abstract customItem$: Observable<TakeoffPartView>;
   abstract hideSystems$: Observable<boolean>;
-  abstract customItem$: Observable<TakeoffPartView>;
 }
