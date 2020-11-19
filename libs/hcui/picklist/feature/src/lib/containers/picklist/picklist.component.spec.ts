@@ -5,20 +5,22 @@ import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
-import { clickButton } from 'libs/test-helpers';
-import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
+
+import { PicklistNavigationService } from '../../services/picklist-navigation.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+
 import { DiscriminatorIndustry, LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import {
   ApplicationSettingsFacade,
   ApplicationSettingsConfig,
   ApplicationSettingsConfigService
 } from '@hcworkspace/application-settings';
-import { ColorSelectorService } from '@hcworkspace/share';
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { ColorSelectorService } from '@hcworkspace/share';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { clickButton } from 'libs/test-helpers';
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
