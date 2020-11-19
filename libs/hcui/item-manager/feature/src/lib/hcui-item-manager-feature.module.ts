@@ -1,14 +1,26 @@
 import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import {NgSelectModule} from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxTreeListModule,
+  DxTextBoxModule,
+  DxFormModule,
+  DxButtonModule,
+  DxValidationSummaryModule,
+  DxListModule,
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxValidationGroupModule,
+  DxValidatorModule
+} from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
@@ -61,7 +73,7 @@ export const itemManagerRoutes: Routes = [
         path: '',
         component: ItemLibraryComponent,
         data: { itemSelected: 'false' }
-      },
+      }
     ]
   }
 ];
@@ -107,4 +119,4 @@ export const itemManagerRoutes: Routes = [
     NoItemsComponent
   ]
 })
-export class HcuiItemManagerFeatureModule { }
+export class HcuiItemManagerFeatureModule {}

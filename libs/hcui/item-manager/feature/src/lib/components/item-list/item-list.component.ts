@@ -120,7 +120,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   calculateQuantityIsValue = (rowData) :string => {
     const i18nkeys = ['count-based','length-based'];
     if ( rowData.quantityIs in i18nkeys ) {
-      return this.translocoService.translate(`itemManager.createCustomItem.${i18nkeys[rowData.quantityIs]}`);
+      return this.translocoService.translate(`createCustomItem.${i18nkeys[rowData.quantityIs]}`);
     }
     return '';
   };
@@ -209,7 +209,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   showDeleteConfirmationDialog(itemDescription: string) {
     let title, message, confirmButtonLabel, cancelButtonLabel;
-      const translationRootKey = 'itemManager.createCustomItem.deleteDialog';
+      const translationRootKey = 'createCustomItem.deleteDialog';
       title = this.translocoService.translate(`${translationRootKey}.title`);
       message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
       cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);

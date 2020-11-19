@@ -7,10 +7,10 @@
   (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'itemManager.createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
+    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <div id="create-item-form" *transloco="let t; read: 'itemManager.createCustomItem'">
+    <div id="create-item-form" *transloco="let t; read: 'createCustomItem'">
       <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off"
         [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
 
