@@ -205,7 +205,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
 
     //Conversion Serverless PoC
     case DrawingsActionTypes.UploadDrawing: {
-      const conversionId = JSON.parse(action.response.metadata).ConversionId;
+      const conversionId = JSON.parse(action.response.metadata).conversionId;
 
       state = {
         ...state,
