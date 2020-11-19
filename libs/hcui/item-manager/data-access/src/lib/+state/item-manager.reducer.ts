@@ -1,3 +1,4 @@
+import { ActiveArea } from '@hcworkspace/data-models/estimate-models';
 import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
@@ -24,7 +25,6 @@ import {
   getItemListPartsSuccess,  
   deleteCustomItemSuccess
 } from './item-manager.actions';
-import { ActiveArea } from '../models/active-area';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 

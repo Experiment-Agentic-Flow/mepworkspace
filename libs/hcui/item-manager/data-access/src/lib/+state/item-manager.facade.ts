@@ -3,7 +3,8 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ActiveArea, CreateCustomItemFormModel, ItemManagerObject, BreadCrumb } from '../models';
+import { CreateCustomItemFormModel, ItemManagerObject, BreadCrumb } from '../models';
+import { ActiveArea } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class ItemManagerFacade {

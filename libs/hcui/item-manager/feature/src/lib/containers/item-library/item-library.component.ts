@@ -12,7 +12,7 @@ import { DxPopupComponent } from 'devextreme-angular';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-item-library',
