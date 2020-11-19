@@ -166,7 +166,7 @@ describe('SendQuoteComponent', () => {
       expect(component.isTranslationNeeded).toBe(true);
     });
 
-    it('should call clearSelectedContacts method from contactSelectComponent ViewChild', () => {
+    it('should call clearSelectedContacts method from contactSelectComponent ViewChild once the quote has been sent', () => {
       const contactSelectViewChielSpy = spyOn(component.contactSelectComponent, 'clearSelectedContacts');
       component.sendQuote();
       expect(contactSelectViewChielSpy).toHaveBeenCalledTimes(1);
