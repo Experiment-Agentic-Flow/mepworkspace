@@ -22,6 +22,13 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
 
   constructor(private formBuilder: FormBuilder) {}
 
+  ngOnInit() {
+    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.contactSelectForm = this.formBuilder.group({
+      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+    });
+  }
+
   ngAfterViewInit(): void {
     this.sortedContacts$
       .pipe(
@@ -40,13 +47,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
         this.contactSelectForm.setValue( {selectedContactsFormControl: selectedContacts});
         this.selectedContactsChange.emit(selectedContacts);
       });
-  }
-
-  ngOnInit() {
-    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
-    this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
-    });
   }
 
   ngOnDestroy(): void {
