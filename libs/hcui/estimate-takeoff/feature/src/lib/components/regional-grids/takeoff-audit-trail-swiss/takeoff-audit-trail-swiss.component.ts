@@ -6,7 +6,7 @@ import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/take
 @Component({
   selector: 'mep-takeoff-audit-trail-swiss',
   templateUrl: '../takeoff-audit-trail-base/takeoff-audit-trail-base.component.html',
-  styleUrls: ['./takeoff-audit-trail-swiss.component.scss']
+  styleUrls: ['../takeoff-audit-trail-base/takeoff-audit-trail-base.component.scss']
 })
 export class TakeoffAuditTrailSwissComponent extends TakeoffAuditTrailBaseComponent implements OnInit {
   constructor(private dataGridConfigFactory: DataGridConfigFactory) {
