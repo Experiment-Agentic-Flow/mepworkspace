@@ -1,10 +1,9 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { ActiveArea, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ActiveArea, CreateCustomItemFormModel, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   AreaType,
-  CreateCustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,

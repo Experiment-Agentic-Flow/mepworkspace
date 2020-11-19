@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';

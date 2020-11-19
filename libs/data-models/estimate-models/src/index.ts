@@ -28,3 +28,4 @@ export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/active-area';
+export * from './lib/models/create-custom-item-form.model';

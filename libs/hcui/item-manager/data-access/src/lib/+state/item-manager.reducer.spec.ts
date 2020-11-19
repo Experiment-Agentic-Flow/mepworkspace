@@ -3,9 +3,8 @@ import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
-import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
-import { QuantityIs } from '../models/create-custom-item-form.model';
+import { ActiveArea, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 
 
 describe('Item Manager Reducer', () => {
