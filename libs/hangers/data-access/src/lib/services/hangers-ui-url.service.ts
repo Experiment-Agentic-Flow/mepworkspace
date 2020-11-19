@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -6,14 +10,8 @@ import { Injectable } from '@angular/core';
 export class HangersUiUrlService {
   constructor() {}
 
-  public createElementsUrl(
-    sessionId: string,
-    offset: number,
-    limit: number
-  ): string {
-    return (
-      this.createBaseUrl(sessionId) + '?offset=' + offset + '&limit=' + limit
-    );
+  public createElementsUrl(sessionId: string, offset: number, limit: number): string {
+    return this.createBaseUrl(sessionId) + '?offset=' + offset + '&limit=' + limit;
   }
 
   public createElementUrl(sessionId: string, elementId: number): string {
