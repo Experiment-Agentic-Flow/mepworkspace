@@ -71,9 +71,10 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
     component.contentSourceChanged.pipe(
       takeWhile(_ => this.isAlive)
     )
-      .subscribe(selectedContentProviderId =>
-          this.contentProviderFacade.selectContentProvider(selectedContentProviderId));
-
+      .subscribe(selectedContentProviderId => {
+        this.contentProviderFacade.selectContentProvider(selectedContentProviderId);
+        this.contentSearchFacade.cancelSearch();
+      });
   }
 
   ngOnDestroy() {
