@@ -1,5 +1,4 @@
-import { ActiveArea } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
+import { ActiveArea, CreateCustomItemFormModel } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,

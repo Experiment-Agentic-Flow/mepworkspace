@@ -10,8 +10,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActiveArea, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, QuantityIs, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea, CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs, QuantityType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { sizeValidator } from '../../validators/size-validator';
 
