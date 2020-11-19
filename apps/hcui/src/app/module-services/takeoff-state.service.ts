@@ -17,7 +17,6 @@ export class TakeoffStateService extends StateService {
   contentProviders$: Observable<ContentProviderConfig[]>;
   customItem$: Observable<TakeoffPartView>;
   hideSystems$: Observable<boolean>;
-  customItem$: Observable<TakeoffPartView>;
 
   constructor(
     private licenseFacade: LicenseFacade,
