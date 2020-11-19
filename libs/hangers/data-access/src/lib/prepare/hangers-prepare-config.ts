@@ -12,7 +12,7 @@ export class HangersPrepareConfigurator {
   constructor(private readonly hangersStore: Store<HangersState>) {}
 
   public onInit(): void {
-    this.hangersStore.dispatch(InitDistribution({ successAction: PollUploadModelStatus() }));
+    this.hangersStore.dispatch(InitDistribution());
     this.hangersStore.pipe(
       // select(getHangersState), map(() => getProgressStatus)).subscribe(result => {
       //     // todo result = ProgressStatus do we need it?
