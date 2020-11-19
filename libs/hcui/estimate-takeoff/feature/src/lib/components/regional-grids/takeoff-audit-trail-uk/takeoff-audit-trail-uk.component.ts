@@ -7,7 +7,7 @@ import { GridConfig } from '../../../models/grid-config';
 @Component({
   selector: 'mep-takeoff-audit-trail-uk',
   templateUrl: '../takeoff-audit-trail-base/takeoff-audit-trail-base.component.html',
-  styleUrls: ['./takeoff-audit-trail-uk.component.scss']
+  styleUrls: ['../takeoff-audit-trail-base/takeoff-audit-trail-base.component.scss']
 })
 export class TakeoffAuditTrailUkComponent extends TakeoffAuditTrailBaseComponent implements OnInit {
   gridConfig: GridConfig;
