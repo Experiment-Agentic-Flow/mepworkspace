@@ -126,50 +126,50 @@ describe('AuthFacade', () => {
   it('should dispatch a ClearSession action', () => {
     const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+        const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new AuthFacade(storeStub);
-    facade.clearSession();
+        const facade = new AuthFacade(storeStub);
+        facade.clearSession();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(ClearSession));
-  });
+        const action = dispatchSpy.calls.first().args[0];
+        expect(action).toEqual(jasmine.any(ClearSession));
+    });
 
   it('should dispatch a GetSession action', () => {
     const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+        const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new AuthFacade(storeStub);
-    facade.getSession();
+        const facade = new AuthFacade(storeStub);
+        facade.getSession();
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(GetSession));
-  });
+        const action = dispatchSpy.calls.first().args[0];
+        expect(action).toEqual(jasmine.any(GetSession));
+    });
 
   it('should dispatch a SetToken action with the current session token', () => {
     const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+        const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new AuthFacade(storeStub);
-    facade.setToken(<any>{});
+        const facade = new AuthFacade(storeStub);
+        facade.setToken(<any>{});
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(SetToken));
-  });
+        const action = dispatchSpy.calls.first().args[0];
+        expect(action).toEqual(jasmine.any(SetToken));
+    });
 
   it('should dispatch an AuthenticateMcaaToken action with the current authentication details', () => {
     const storeStub = TestBed.inject(Store);
 
-    const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+        const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
 
-    const facade = new AuthFacade(storeStub);
-    facade.authenticateMcaaToken(<any>{}, <any>{});
+        const facade = new AuthFacade(storeStub);
+        facade.authenticateMcaaToken(<any>{}, <any>{});
 
-    const action = dispatchSpy.calls.first().args[0];
-    expect(action).toEqual(jasmine.any(AuthenticateMcaaToken));
-  });
+        const action = dispatchSpy.calls.first().args[0];
+        expect(action).toEqual(jasmine.any(AuthenticateMcaaToken));
+    });
 
   it('should set alive to false when facade gets destroyed', () => {
     const facade = <AuthFacade>TestBed.inject(AuthFacade);
