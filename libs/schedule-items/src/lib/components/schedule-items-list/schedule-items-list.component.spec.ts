@@ -79,8 +79,8 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'bottom' }));
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ autoAddNewRow: true }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>). calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'bottom' }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({ autoAddNewRow: true }));
   });
 
   it('should provide the grid service with the schedule items grid instance', () => {
@@ -97,7 +97,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.scheduleItemsGrid);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(subject.scheduleItemsGrid);
   });
 
   it('should provide the grid service with the schedule items to populate the grid', async () => {
@@ -117,7 +117,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]);
+    expect((gridServiceStub.setDataSource as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]);
   });
 
   it('should provide the grid service with the schedule items to populate the grid, with no quantity type specified', async () => {
@@ -137,7 +137,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: '', quantityTypeName: '' }]);
+    expect((gridServiceStub.setDataSource as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: '', quantityTypeName: '' }]);
   });
 
   it('should add new rows with default data including display name lookups', () => {
@@ -158,7 +158,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         symbol: null,
         description: null,

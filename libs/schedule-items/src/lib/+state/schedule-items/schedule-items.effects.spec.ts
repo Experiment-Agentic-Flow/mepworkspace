@@ -176,10 +176,13 @@ describe('Schedule Item Effects', () => {
         expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
       });
 
+  
       it('should ONLY dispatch an action to create the optimistically added schedule item once the assigned item type has been created', () => {
 
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = new BehaviorSubject(<any>[{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
+        const dispatchScheduleItems = new BehaviorSubject<any>([]);
+
+        scheduleItemsFacade.scheduleItems$ = dispatchScheduleItems.asObservable(((<any>[{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]));
         scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject = TestBed.inject(ScheduleItemsEffects);
@@ -191,7 +194,7 @@ describe('Schedule Item Effects', () => {
         expect(emits.length).toEqual(0);
 
         // Act / Assert (assigned item type no longer has pending operation)
-        scheduleItemsFacade.optimisticUpdates$.pipe(<any>{ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        dispatchScheduleItems.next(<any>{ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
       });
 
@@ -247,6 +250,8 @@ describe('Schedule Item Effects', () => {
       it('should dispatch an action to report the schedule item could not be created when the assigned item type failed to be created', () => {
 
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
+        
+
         scheduleItemsFacade.scheduleItems$ = new BehaviorSubject(<any>[{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
         scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
 

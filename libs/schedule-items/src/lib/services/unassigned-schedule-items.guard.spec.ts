@@ -36,11 +36,13 @@ describe('UnassignedScheduleItemsGuard', () => {
   it('should activate when items are already loaded and there are no unassigned schedule items', () => {
     const testFacade = TestBed.inject(ScheduleItemsFacade);
 
-    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>true);
+    const itemsLoadedSubject = new ReplaySubject<any>(1);;
+    testFacade.unassignedScheduleItemsLoaded$ = itemsLoadedSubject.asObservable();
+    itemsLoadedSubject.next(<any>true);
 
-    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItems$.pipe(<any>[]);
+    const itemsLoadedSubject1 = new ReplaySubject<any>(1);
+    testFacade.unassignedScheduleItems$ = itemsLoadedSubject1.asObservable();
+    itemsLoadedSubject1.next(<any>[]);
 
     const emits = [];
     gguard.canActivate().subscribe(s => emits.push(s));
@@ -50,12 +52,14 @@ describe('UnassignedScheduleItemsGuard', () => {
   it('should activate when items are loaded on demand, and then there are no unassigned schedule items', () => {
     const testFacade = TestBed.inject(ScheduleItemsFacade);
 
-    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(2);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>false);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>true);
+    const itemsLoadedSubject = new ReplaySubject<boolean>(2);
+    testFacade.unassignedScheduleItemsLoaded$ = itemsLoadedSubject.asObservable();
+    itemsLoadedSubject.next(<any>false);
+    itemsLoadedSubject.next(<any>true);
 
-    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItems$.pipe(<any>[]);
+    const itemsLoadedSubject1 = new ReplaySubject<any>(1);
+    testFacade.unassignedScheduleItems$ = itemsLoadedSubject1.asObservable();
+    itemsLoadedSubject1.next(<any>[]);
 
     const emits = [];
     gguard.canActivate().subscribe(s => emits.push(s));
@@ -65,11 +69,11 @@ describe('UnassignedScheduleItemsGuard', () => {
   it('should fail to activate when items are already loaded and there are unassigned schedule items', () => {
     const testFacade = TestBed.inject(ScheduleItemsFacade);
 
-    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>true);
 
-    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItems$.pipe(<any>[{}]);
+    testFacade.unassignedScheduleItemsLoaded$ = of(<any>true);
+
+
+    testFacade.unassignedScheduleItems$ = of(<any>[{}]);
 
     const emits = [];
     gguard.canActivate().subscribe(s => emits.push(s));
@@ -78,13 +82,14 @@ describe('UnassignedScheduleItemsGuard', () => {
 
   it('should fail to activate when items are loaded on demand, and there are unassigned schedule items', () => {
     const testFacade = TestBed.inject(ScheduleItemsFacade);
+    const itemsLoadedSubject = new ReplaySubject<boolean>(2);
+    testFacade.unassignedScheduleItemsLoaded$ = itemsLoadedSubject.asObservable();
+    itemsLoadedSubject.next(<any>false);
+    itemsLoadedSubject.next(<any>true);
 
-    testFacade.unassignedScheduleItemsLoaded$ = new ReplaySubject(2);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>false);
-    testFacade.unassignedScheduleItemsLoaded$.pipe(<any>true);
-
-    testFacade.unassignedScheduleItems$ = new ReplaySubject(1);
-    testFacade.unassignedScheduleItems$.pipe(<any>[{}]);
+    const itemsLoadedSubject1 = new ReplaySubject<any>(1);
+    testFacade.unassignedScheduleItems$ = itemsLoadedSubject1.asObservable();
+    itemsLoadedSubject1.next(<any>[{}]);
 
     const emits = [];
     gguard.canActivate().subscribe(s => emits.push(s));
