@@ -1,7 +1,6 @@
-import { QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
 import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
-import { ActiveArea } from '../models/active-area';
+import { ActiveArea, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { AreaType } from '../models/area-type';
 
 describe('ItemManager Selectors', () => {
