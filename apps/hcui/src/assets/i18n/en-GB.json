@@ -855,6 +855,7 @@
     "emailIsInvalid": "Email is invalid"
   },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "size": "Size",
@@ -863,6 +864,7 @@
     "pricePer": "Price / Labour Unit"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "finish": "Finish",
@@ -871,6 +873,7 @@
     "pricePer": "Price / Labour Unit"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Catalogue Number",
     "description": "Item Description",
     "size": "Size",
@@ -881,11 +884,24 @@
     "laborHours": "Labour (Hours)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Item Description",
     "material": "Material",
     "installMethod": "Install Method",
     "productLine": "Product Line",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer"
+  },
+  "itemLibraryProvider": {
+    "providerName": "Item Library",
+    "catalogueNumber": "Catalogue Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labour (Hours)",
+    "priceLaborUnit": "Price / Labour Unit"
   }
 }

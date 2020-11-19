@@ -10,7 +10,6 @@ import { filter, take, tap } from 'rxjs/operators';
 export class LuckinsIghProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: LuckinsIghSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Luckins IGH';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -19,6 +18,7 @@ export class LuckinsIghProviderConfig extends ContentProviderConfig {
         take(1)
       )
       .subscribe(() => {
+        this.providerName = this.translocoService.translate('luckinsIghProvider.providerName');
         this.components = {
           searchComponent: {},
 
