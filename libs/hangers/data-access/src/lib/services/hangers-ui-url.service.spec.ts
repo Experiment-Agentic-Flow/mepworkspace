@@ -6,7 +6,7 @@ describe('HangersUiUrlService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
   it('should be created', () => {
-    const service: HangersUiUrlService = TestBed.get(HangersUiUrlService);
+    const service: HangersUiUrlService = TestBed.inject(HangersUiUrlService);
     expect(service).toBeTruthy();
   });
 });

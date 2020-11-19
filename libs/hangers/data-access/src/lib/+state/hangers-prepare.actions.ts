@@ -35,4 +35,6 @@ export const StartPreCheck = createAction('[HangersPrepare] StartPreCheck');
 
 export const PollCheckStatus = createAction('[HangersPrepare] PollCheckStatus');
 
-export const RunCheckFinshed = createAction('[HangersPrepare] RunCheckFinshed');
+export const RunCheckFinished = createAction('[HangersPrepare] RunCheckFinished');
+
+export const CheckFinished = createAction('[HangersPrepare] CheckFinished');
