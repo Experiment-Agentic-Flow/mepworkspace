@@ -44,7 +44,7 @@ export class HangersModelChecksService {
       path: url,
       body: {}
     };
-    return this.httpService.executeRequest<Issue>(request); //todo hangers
+    return this.httpService.executeRequest<Issue[]>(request); //todo hangers
   }
 
     public getCheckIssueDefinitions(ticketId: string, page: number) {
