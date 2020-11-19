@@ -11,14 +11,9 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  QuantityIs,
-  CreateCustomItemFormModel,
-  QuantityType,
-  ActiveArea
-} from '@hcworkspace/hcui/item-manager/data-access';
+import { ActiveArea, CreateCustomItemFormModel, QuantityIs, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { sizeValidator } from '../../../../../../hcui/item-manager/feature/src/lib/validators/size-validator';
+import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
   selector: 'mep-create-custom-item',

@@ -19,9 +19,10 @@ import { TakeoffListComponent } from './components/takeoff-list/takeoff-list.com
 import { ItemManagerListComponent } from './components/item-list/item-list.component';
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
-import { CreateCustomItemComponent, SharedUiModule } from '@hcworkspace/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 export const itemManagerRoutes: Routes = [
   {
