@@ -1,12 +1,11 @@
-import { createAction, props, Action } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export const InitDistribution = createAction(
-  '[HangersInitialize] InitDistribution',
-  props<{ successAction: Action }>()
+  '[HangersInitialize] InitDistribution'
 );
 
-export const InitDistributionFailed = createAction(
-  '[HangersInitialize] InitDistributionFailed',
+export const InitDistributionFailure = createAction(
+  '[HangersInitialize] InitDistributionFailure',
   props<{ nullParams: Array<string> }>()
 );
 
@@ -15,9 +14,8 @@ export const InitDistributionSuccess = createAction(
   props<{
     accessToken: string;
     sessionId: string;
-    calcKey: string;
+    distributionKey: string;
     platformURL: string;
-    successAction: Action;
   }>()
 );
 
