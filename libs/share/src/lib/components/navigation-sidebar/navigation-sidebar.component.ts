@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType } from '@hcworkspace/data-models/estimate-models';
 import { NavigationElement } from '../../models/navigation-list.model';
 
 @Component({

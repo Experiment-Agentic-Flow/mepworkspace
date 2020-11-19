@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { AreaType } from '../models/area-type';
 import { ItemManagerFacade } from './item-manager.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as ItemManagerActions from './item-manager.actions';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
+import { AreaType } from '@hcworkspace/data-models/estimate-models';
 
 
 let actions$: ReplaySubject<any>;
