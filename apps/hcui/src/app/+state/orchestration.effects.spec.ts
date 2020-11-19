@@ -39,7 +39,6 @@ import {
   EstimateDuplicated, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, EstimatesFacade, LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction, LoadSummary, SummaryActionTypes } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
@@ -47,7 +46,6 @@ import {
   ClearCompanySettings,
   LoadCompanySettings,
   SelectRegionForCompanySettings,
-  CompanySettingsLoaded,
   CompanySettingsSaved,
   ApplicationSettingsError,
   UpdateCompanySettingsLoading
@@ -60,6 +58,7 @@ import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/route
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/hcui/summary/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};

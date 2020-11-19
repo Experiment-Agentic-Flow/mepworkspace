@@ -771,7 +771,8 @@
     "price": "Price",
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
-    "quantityIs": "Quantity Is"
+    "quantityIs": "Quantity Is",
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",

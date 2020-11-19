@@ -96,7 +96,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   sizes$ = this.picklistFacade.allItemSizes$;
   private alive = true;
   addCustomSizeVisible = false;
-  isSearchVisible$: Observable<boolean>;
   createJobItemVisible$: Observable<boolean>;
   createJobItem: CreateJobItemMultiSizeViewModel;
   customSizeItem: CustomMultiSizeDataViewModel;
@@ -121,6 +120,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   laborUnit: LaborUnits;
   region: Region;
   industry: DiscriminatorIndustry;
+  estimateIndustry: DiscriminatorIndustry;
   isContentSearchVisible = false;
   hideSystems: boolean;
   isPriceLaborUnitColumn = false;
@@ -182,7 +182,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   estimateId: string;
   isEUContent = false;
   isCHLicense = false;
-  private showNewContentSearchDialog = false;
   isContentSearchFeatureEnabled = false;
   trimbleRedColor = '#A51D25';
 
@@ -201,7 +200,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     private contentSearchService: ContentSearchService,
     private createCustomItemService: CreateCustomItemService,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
@@ -212,6 +211,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.spySearchPopupVisible();
     this.spyEstimateLaborUnits();
     this.onloadPriceAndLabor();
+
+    this.selectedEstimates$.pipe(take(1)).subscribe(selectedEstimate => this.estimateIndustry = selectedEstimate.industry);
 
     this.ticksheetStateService.hideSystems$.pipe(take(1)).subscribe(result => {
       this.hideSystems = result;
@@ -259,7 +260,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
 
     this.bindHotkeys();
 
-    this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
     this.createJobItemVisible$ = this.contentDataService.jobItemStatus$;
 
     this.ticksheetStateService.isUkLicense$
@@ -301,7 +301,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
 
     this.picklistFacade.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-        this.selectedPicklistId = result;
+      this.selectedPicklistId = result;
     });
 
     this.picklistFacade.loadedPicklistParts$
@@ -326,8 +326,8 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.estimateId = result;
     });
 
-     // load the takeoff list per estimate only for EU (UK/CH) users
-     if (this.isEUContent && this.estimateId) {
+    // load the takeoff list per estimate only for EU (UK/CH) users
+    if (this.isEUContent && this.estimateId) {
       this.takeoffFacade.loadUniqueLuckinsTakeoffItems(this.estimateId);
     }
 
@@ -341,24 +341,13 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.region = companySettings.region;
       this.industry = companySettings.industry;
       // HON-5341 show a slightly different column if NA + Electrical
-      this.isPriceLaborUnitColumn = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Electrical;
+      this.isPriceLaborUnitColumn = (this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Electrical;
     });
 
-    this.featureFlagData$
-      .pipe(
-        takeWhile(() => this.alive),
-        map(flags => flags && flags.TruEst_ContentSearch)
-      )
-      .subscribe(showNewSearch => {
-        this.showNewContentSearchDialog = showNewSearch;
-      });
-
-    this.isSearchVisible$ = this.contentDataService.searchItemStatus$;
-
     this.showCountLengthColumn$ = this.drawingsFacade.allDrawings$
-    .pipe(
-      map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
-    );
+      .pipe(
+        map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
+      );
 
 
   }
@@ -455,37 +444,9 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     this.createJobItem.itemName = itemName;
     this.createJobItem.picklistId = picklistId;
 
-    if (this.showNewContentSearchDialog) {
-      this.contentSearchService.options.searchTerm = itemName;
-      this.contentSearchService.options.searchResultComponent.pageSize = 60;
-      this.isContentSearchVisible = true;
-    } else {
-      this.estimatesFacade.selectedEstimates$.pipe(take(1))
-        .subscribe((selectedEstimate) => {
-          this.contentDataService.searchItemProvided(itemName);
-          this.contentDataService.setSearchItemStatus(true);
-
-          if (itemName && itemName.length > 0) {
-            this.contentDataService.setIsSearchingStatus(true);
-            this.contentDataService.showGridSpinner(true);
-            // Set off search
-            const catalogBody: DataFilter = {
-              searchWords: itemName,
-              unitsOriginID: null,
-              manufacturerID: null,
-              industry: selectedEstimate.industry
-            };
-            this.contentDataFacade.loadAll(catalogBody);
-          } else {
-            this.contentDataService.setIsSearchingStatus(false);
-            if (this.isEUContent) {
-              this.contentDataService.setNoDataGridText('Use keywords to search the LUCKINSlive database');
-            } else {
-              this.contentDataService.setNoDataGridText("Use keywords to search TruEst's item database");
-            }
-          }
-        });
-    }
+    this.contentSearchService.options.searchTerm = itemName;
+    this.contentSearchService.options.searchResultComponent.pageSize = 60;
+    this.isContentSearchVisible = true;
   }
 
   /**
@@ -1051,7 +1012,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   //devnote: without this, spinner was eternally spinning with no way to stop it
   //when escape key used in new size or job item popup
   onInitialized(e) {
-    e.component.registerKeyHandler('escape', function(arg) {
+    e.component.registerKeyHandler('escape', function (arg) {
       arg.stopPropagation();
     });
   }
@@ -1219,7 +1180,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       laborUnits: this.laborUnit
     };
 
-    if(this.hideSystems) {
+    if (this.hideSystems) {
       options.systemId = this.estimateId;
       options.systemName = 'DefaultSystem';
       options.systemColor = this.trimbleRedColor;
@@ -1398,7 +1359,7 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   }
 
   getPricePerValue(fitting: TakeoffPartView) {
-    if((this.region === Discriminator.US || this.region === Discriminator.CA) && this.industry === DiscriminatorIndustry.Mechanical) {
+    if ((this.region === Discriminator.US || this.region === Discriminator.CA) && this.estimateIndustry === DiscriminatorIndustry.Mechanical) {
       return fitting.type === 'count' ? 'E' : 'Ft'
     }
     return fitting.pricePerUnit;

@@ -1039,6 +1039,23 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
+  describe('modalHide', () => {
+    it('should call modal.instance.hide', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{
+        instance: {
+          hide() { }
+        }
+      };
+      const hideSpy = spyOn(component.modal.instance, "hide");
+
+      component.modalHide(null);
+
+      expect(hideSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('upsert', () => {
     it('isEdit false with type "folder" should create a new object and call facade saveFolder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -1278,6 +1295,16 @@ describe('ItemLibraryComponent', () => {
       expect(component.modalParameters.cancel).toEqual("cancel");
       expect(component.modalParameters.submit).toEqual("itemManager.addItemList");
       expect(component.modalParameters.sender).toEqual(component);
+    });
+
+    it('should set not the modal parameters if itemType passed in is not recognized', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.isBenignClick = false;
+
+      component.addItem('test');
+
+      expect(component.modalParameters).toBeNull();
     });
   });
 
