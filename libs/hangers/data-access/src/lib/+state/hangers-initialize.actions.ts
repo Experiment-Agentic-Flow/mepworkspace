@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 
 export const InitDistribution = createAction(

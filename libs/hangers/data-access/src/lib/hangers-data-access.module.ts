@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { NgModule, ModuleWithProviders, Type } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
@@ -30,7 +34,7 @@ import { HangersConfigServiceProvider } from './services/hangers-config-service-
     EffectsModule.forFeature([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersPrepareEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
-    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider )
+    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider)
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
     // EffectsModule.forRoot([HangersPrepareEffects])
   ],
@@ -47,12 +51,10 @@ import { HangersConfigServiceProvider } from './services/hangers-config-service-
   bootstrap: [HangersDataAccessModule]
 })
 export class HangersDataAccessModule {
-  static forRoot(
-    config: Type<HangersConfigServiceProvider>
-  ): ModuleWithProviders<DistributionServiceClientModule> {
+  static forRoot(config: Type<HangersConfigServiceProvider>): ModuleWithProviders<DistributionServiceClientModule> {
     return {
       ngModule: HangersDataAccessModule,
-      providers: [{provide: HangersConfigServiceProvider, useClass: config}]
+      providers: [{ provide: HangersConfigServiceProvider, useClass: config }]
     };
   }
 }
