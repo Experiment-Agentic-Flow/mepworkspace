@@ -39,7 +39,7 @@ describe('ItemLibrarySearchService', () => {
 
       let searchData: any;
       const searchWords = "search words to use";
-      subject.search("search words to use").subscribe(result => (searchData = result));
+      subject.search(searchWords).subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
             desciption: "test"
@@ -49,7 +49,7 @@ describe('ItemLibrarySearchService', () => {
           }
         ];
 
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/${searchWords}`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%20words%20to%20use`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
@@ -62,7 +62,44 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search words to use');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%20words%20to%20use');
+
+    });
+
+    it('should encode the url string to allow for forward and backslashes in the search term', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+      
+      let searchData: any;
+      const searchWords = "search\\ words\\ \/to use";
+      subject.search(searchWords).subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            desciption: "test"
+          },
+          {
+            description: "test2"
+          }
+        ];
+
+      
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          desciption: "test"
+        },
+        {
+          description: "test2"
+        }
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');     
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use');
 
     });
   });
