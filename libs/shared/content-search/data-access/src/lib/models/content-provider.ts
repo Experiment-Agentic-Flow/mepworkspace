@@ -6,5 +6,6 @@ import { ContentSearchProvider } from "./content-search-provider";
 export interface ContentProvider {
   id: string;
   name: string;
+  translationKey: string;
   searchProvider: ContentSearchProvider;
 }

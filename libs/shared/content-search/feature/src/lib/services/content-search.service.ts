@@ -71,7 +71,8 @@ export class ContentSearchService {
       } else {
         const providerId = this.contentProviderFacade.addContentProvider(
           providerConfig.providerName,
-          providerConfig.searchProvider
+          providerConfig.searchProvider,
+          providerConfig.providerNameTranslationKey
         );
 
         this.componentRegistrationService.registerComponent(
