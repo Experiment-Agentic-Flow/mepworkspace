@@ -2691,277 +2691,9 @@ describe('TakeoffTicksheetComponent', () => {
   });
 
   describe('Content Search', () => {
-    describe('Exsting Search', () => {
-      it('should customize the text displayed when there are no search results for UK/CH users', () => {
-        const ticksheetStateService: StateService = TestBed.inject(StateService);
-        ticksheetStateService.isEUContent$ = of(true);
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-        fixture.detectChanges();
-
-        const contentDataService: ContentDataService = TestBed.inject(ContentDataService);
-        const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
-
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffTicksheet'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        expect(setNoDataTextSpy).toHaveBeenCalledWith('Use keywords to search the LUCKINSlive database');
-      });
-
-      it('should customize the text displayed when there are no search results for US users', () => {
-        const ticksheetStateService: StateService = TestBed.inject(StateService);
-        ticksheetStateService.isEUContent$ = of(false);
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        component.tickSheetDataGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => { } } };
-        fixture.detectChanges();
-
-        const contentDataService: ContentDataService = TestBed.inject(ContentDataService);
-        const setNoDataTextSpy = spyOn(contentDataService, 'setNoDataGridText');
-
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffTicksheet'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        expect(setNoDataTextSpy).toHaveBeenCalledWith("Use keywords to search TruEst's item database");
-      });
-
-      it('should display the existing dialog when the feature flag is disabled for ticksheet', () => {
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
-        contentDataService.fittingId$ = EMPTY;
-        const showSearchSource = new BehaviorSubject(false);
-        contentDataService.searchItemStatus$ = showSearchSource.asObservable();
-        contentDataService.setSearchItemStatus = showSearch => {
-          showSearchSource.next(showSearch);
-        };
-
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffTicksheet'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const newSearchPopup = fixture.debugElement
-          .query(By.css('#contentSearchExistingModal'))
-          .injector.get(DxPopupTestDoubleComponent);
-        expect(newSearchPopup.visible).toBeTruthy();
-      });
-
-      it('should display the existing dialog when the feature flag is disabled for graphical takeoff', () => {
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
-        contentDataService.fittingId$ = EMPTY;
-        const showSearchSource = new BehaviorSubject(false);
-        contentDataService.searchItemStatus$ = showSearchSource.asObservable();
-        contentDataService.setSearchItemStatus = showSearch => {
-          showSearchSource.next(showSearch);
-        };
-
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const newSearchPopup = fixture.debugElement
-          .query(By.css('#contentSearchExistingModal'))
-          .injector.get(DxPopupTestDoubleComponent);
-        expect(newSearchPopup.visible).toBeTruthy();
-      });
-
-      it('should add the item to the picklist when the user adds a building data item from content search', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        const itemAddedSource = new Subject<string>();
-        contentDataService.fittingId$ = itemAddedSource.asObservable();
-
-        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
-        createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
-
-        // Act
-        itemAddedSource.next('building-data-fitting-id');
-
-        // Assert
-        expect(createItemService.createCustomItemFromCatalog).toHaveBeenCalledWith('building-data-fitting-id');
-      });
-
-      it('should add the item to the picklist when the user adds a Luckins item from content search', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        const itemAddedSource = new Subject<string>();
-        contentDataService.tsiItemCode$ = itemAddedSource.asObservable();
-
-        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
-        createItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
-
-        // Act
-        itemAddedSource.next('luckings-fitting-id');
-
-        // Assert
-        expect(createItemService.createCustomItemFromCatalog).toHaveBeenCalledWith('luckings-fitting-id');
-      });
-
-      it('should close the search dialog when the user adds an item from content search', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        const fittingIdSource = new Subject<string>();
-        contentDataService.fittingId$ = fittingIdSource.asObservable();
-        contentDataService.setSearchItemStatus = jasmine.createSpy('setSearchItemStatus');
-
-        const createItemService = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
-        createItemService.createCustomItemFromCatalog = () => { };
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
-
-        // Act
-        fittingIdSource.next('fitting-id');
-
-        // Assert
-        expect(contentDataService.setSearchItemStatus).toHaveBeenCalledWith(false);
-      });
-
-      it('should display catalogueNumber column when isEUContent is true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isCHLicense$ = of(true);
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        component.ngAfterViewInit();
-
-        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith(
-          'catalogueNumber',
-          'visible',
-          true
-        );
-      });
-
-      it('should not display Takeoff List column when hideSystems is true', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.hideSystems$ = of(true);
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        component.ngAfterViewInit();
-
-        expect(component.tickSheetDataGrid.instance.columnOption).toHaveBeenCalledWith(
-          'flatId',
-          'visible',
-          false
-        );
-      });
-
-      it('should display Takeoff List column when hideSystems is false', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.hideSystems$ = of(false);
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.tickSheetDataGrid.instance.columnOption = jasmine.createSpy('columnOption');
-        component.ngAfterViewInit();
-
-        expect(component.tickSheetDataGrid.instance.columnOption).not.toHaveBeenCalledWith(
-          'flatId',
-          'visible',
-          false
-        );
-      });
-
-      it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
-        contentDataService.searchItemProvided = jasmine.createSpy('searchItemProvided');
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoff = fixture.debugElement
-          .query(By.directive(AddTakeoffComponent))
-          .injector.get(AddTakeoffComponent);
-        addTakeoff.onCreateCustomItem.emit({ itemName: 'custom-item-name' });
-
-        // Assert
-        expect(contentDataService.searchItemProvided).toHaveBeenCalledWith('custom-item-name');
-      });
-
-      it('should pass the industry to the ContentDataFacade when searching straight from takeoff grid', () => {
-        const contentDataFacade = TestBed.inject(ContentDataFacade);
-        spyOn(contentDataFacade, 'loadAll');
-
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(<Estimate>{
-          industry: DiscriminatorIndustry.Electrical
-        });
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.searchAndCreateCustomItem({ itemName: 'test', picklistId: 'testId' });
-
-        expect(contentDataFacade.loadAll).toHaveBeenCalledWith(<DataFilter>{
-          searchWords: 'test',
-          unitsOriginID: null,
-          manufacturerID: null,
-          industry: DiscriminatorIndustry.Electrical
-        });
-      });
-    });
 
     describe('New Search', () => {
       it('should display the search dialog when the content search feature flag is enabled for ticksheet', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
@@ -2983,10 +2715,7 @@ describe('TakeoffTicksheetComponent', () => {
         expect(searchDialog.visible).toBeTruthy();
       });
 
-      it('should display the search dialog when the content search feature flag is enabled for graphical takeoff', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
+      it('should display the new content search for graphical takeoff', () => {
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
           instance: { height: 0, scrolling: undefined, columnOption: () => { } }
@@ -3008,35 +2737,7 @@ describe('TakeoffTicksheetComponent', () => {
         expect(searchDialog.visible).toBeTruthy();
       });
 
-      it('should NOT display the search dialog when the content search feature flag is disabled', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: false });
-
-        const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
-        fixture.componentInstance.tickSheetDataGrid = <any>{
-          instance: { height: 0, scrolling: undefined, columnOption: () => { } }
-        };
-        fixture.componentInstance.enableOST = true;
-        fixture.detectChanges();
-
-        // Act
-        const addTakeoffComponent = fixture.debugElement
-          .query(By.css('#addTakeoffGraphical'))
-          .injector.get(AddTakeoffComponent);
-        addTakeoffComponent.onCreateCustomItem.emit({});
-        fixture.detectChanges();
-
-        // Assert
-        const searchDialog = fixture.debugElement
-          .query(By.directive(ContentSearchDialogComponent))
-          .injector.get(ContentSearchDialogComponent);
-        expect(searchDialog.visible).toBeFalsy();
-      });
-
       it('should NOT display the search dialog until the user has requested to search for an item', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
         const fixture = TestBed.createComponent(TakeoffTicksheetComponent);
         fixture.componentInstance.tickSheetDataGrid = <any>{
           instance: { height: 0, scrolling: undefined, columnOption: () => { } }
@@ -3066,9 +2767,6 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should be pre-configured to search for the specified item', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
-
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
 
@@ -3089,8 +2787,6 @@ describe('TakeoffTicksheetComponent', () => {
       });
 
       it('should display the create new item dialog when the create new action is emitted from content search', () => {
-        const ticksheetStateService = TestBed.inject(StateService) as StateService;
-        ticksheetStateService.featureFlagData$ = of(<any>{ TruEst_ContentSearch: true });
 
         const contentDataService = TestBed.inject(ContentDataService) as ContentDataService;
         contentDataService.setJobItemStatus = jasmine.createSpy('setJobItemStatus');
