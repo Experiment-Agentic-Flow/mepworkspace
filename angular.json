@@ -4161,6 +4161,93 @@
                   "maximumError": "10kb"
                 }
               ]
+            },
+            "production-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "dev-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.dev.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            },
+            "stg-e2e": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/hangers/src/environments/environment.ts",
+                  "with": "apps/hangers/src/environments/environment.stg.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
             }
           }
         },
@@ -4172,6 +4259,21 @@
           "configurations": {
             "production": {
               "browserTarget": "hangers:build:production"
+            },
+            "dev": {
+              "browserTarget": "hangers:build:dev"
+            },
+            "stg": {
+              "browserTarget": "hangers:build:stg"
+            },
+            "production-e2e": {
+              "browserTarget": "hangers:build:production-e2e"
+            },
+            "dev-e2e": {
+              "browserTarget": "hangers:build:dev-e2e"
+            },
+            "stg-e2e": {
+              "browserTarget": "hangers:build:stg-e2e"
             }
           }
         },
@@ -4204,6 +4306,7 @@
     },
     "hangers-e2e": {
       "root": "apps/hangers-e2e",
+      "sourceRoot": "apps/hangers-e2e/src",
       "projectType": "application",
       "architect": {
         "e2e": {
@@ -4214,15 +4317,23 @@
           },
           "configurations": {
             "production": {
-              "devServerTarget": "hangers:serve:production"
+              "protractorConfig": "apps/hangers-e2e/protractor-prod.conf.js",
+              "devServerTarget": "hangers:serve:production-e2e"
+            },
+            "dev": {
+              "protractorConfig": "apps/hangers-e2e/protractor-dev.conf.js",
+              "devServerTarget": "hangers:serve:dev-e2e"
+            },
+            "stg": {
+              "protractorConfig": "apps/hangers-e2e/protractor-stg.conf.js",
+              "devServerTarget": "hangers:serve:stg-e2e"
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": "apps/hangers-e2e/tsconfig.e2e.json",
-            "exclude": ["**/node_modules/**", "!apps/hangers-e2e/**"]
+            "tsConfig": "apps/hangers-e2e/tsconfig.e2e.json"
           }
         }
       }
