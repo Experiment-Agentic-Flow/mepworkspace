@@ -3,7 +3,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade, Origin, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
@@ -27,7 +27,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 
 describe('ItemManagerListComponent', () => {

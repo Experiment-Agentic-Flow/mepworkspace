@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { CreateCustomItemFormModel, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
+import { CreateCustomItemFormModel, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
