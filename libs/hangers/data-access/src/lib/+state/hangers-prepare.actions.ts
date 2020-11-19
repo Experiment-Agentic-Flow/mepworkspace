@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
-import { Issue } from '../models/issue';
-import { IssueDefinition } from '../models/issue-definition';
+import { Issue } from '../models/issue.model';
+import { IssueDefinition } from '../models/issue-definition.model';
 
 export const PollUploadModelStatus = createAction('[HangersPrepare] PollUploadModelStatus');
 
@@ -22,11 +22,17 @@ export const PrepareDistributionFailure = createAction(
   props<{ issues: Issue[]; issueDefinitions: IssueDefinition[] }>()
 );
 
-export const LoadModelProperties = createAction('[HangersPrepare] LoadModelProperties');
+export const LoadUserPreferences = createAction('[HangersPrepare] LoadUserPreferences');
 
-export const LoadModelPropertiesSuccess = createAction(
-  '[HangersPrepare] LoadModelPropertiesSuccess',
-  props<{ calculationProperties: any }>()
+export const LoadUserPreferencesSuccess = createAction(
+  '[HangersPrepare] LoadUserPreferencesSuccess',
+  props<{ distributionProperties: any }>()
 );
 
-export const LoadModelPropertiesFailure = createAction('[HangersPrepare] LoadModelPropertiesFailure');
+export const LoadUserPreferencesFailure = createAction('[HangersPrepare] LoadUserPreferencesFailure');
+
+export const StartPreCheck = createAction('[HangersPrepare] StartPreCheck');
+
+export const PollCheckStatus = createAction('[HangersPrepare] PollCheckStatus');
+
+export const RunCheckFinshed = createAction('[HangersPrepare] RunCheckFinshed');
