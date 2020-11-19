@@ -21,6 +21,7 @@ describe('SearchPanelComponent', () => {
     const contentproviderFacadeStub = <any>{
       selectedContentProvider$: EMPTY,
       contentProviders$: EMPTY,
+      selectContentProvider() {}
     };
 
     const contentSearchFacadeStub = <any>{

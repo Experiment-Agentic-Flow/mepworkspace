@@ -234,5 +234,22 @@ describe('SearchBarComponent', () => {
       const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
       expect(contentSourcesDropdown).not.toBeNull();
     });
+
+    it('should dispatch the contentSourceChanged when the content provider is changed in the dropdown', () => {
+
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
+
+      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
+      fixture.detectChanges();
+
+      const contentSourceChangeSpy = spyOn(component.contentSourceChanged, 'emit');
+      const contentSourcesDropdown = fixture.debugElement.query(By.css('#content-sources'));
+
+      contentSourcesDropdown.triggerEventHandler('change', '2');
+      fixture.detectChanges();
+
+      expect(contentSourceChangeSpy).toHaveBeenCalledWith('2');
+    });
   });
 });
