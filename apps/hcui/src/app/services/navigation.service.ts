@@ -48,7 +48,7 @@ export class NavigationService {
       })
     );
     const summaryLink$ = menuText$.pipe(
-      map((menuText) => [{ text: menuText.summary, link: '/summary', dataTest: 'summary-link' }])
+      map((menuText) => [{ text: menuText.summary, link: '/summary-new', dataTest: 'summary-link' }])
     );
     const closeOutLink$ = menuText$.pipe(
       map((menuText) => [{ text: menuText.closeout, link: '/closeout', dataTest: 'closeout-link' }])
