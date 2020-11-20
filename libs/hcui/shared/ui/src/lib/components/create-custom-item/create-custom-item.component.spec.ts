@@ -495,33 +495,18 @@ describe('CreateCustomItemComponent', () => {
   });
 
   describe('onFormSubmit', () => {
-    it('should call clearForm if the item was created successfully ', () => {
+    it('should call clearForm', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
       component.customItemForm = component.createFormObject(viewModel);
 
-      component.shouldClearForm = true;
       spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
       expect(component.clearForm).toHaveBeenCalled();
-    });
-
-    it('should not call clearForm if the item was not created successfully ', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      component.customItemForm = component.createFormObject(viewModel);
-      component.shouldClearForm = false;
-      spyOn(component, 'clearForm');
-
-      component.onFormSubmit();
-
-      expect(component.clearForm).not.toHaveBeenCalled();
     });
 
     it('should emit createCustomItem', () => {
@@ -531,6 +516,7 @@ describe('CreateCustomItemComponent', () => {
 
       component.customItemForm = component.createFormObject(viewModel);
       spyOn(component.createCustomItem, 'emit');
+      spyOn(component, 'clearForm');
 
       component.customItemForm.setValue({
         description: 'test',
@@ -551,6 +537,7 @@ describe('CreateCustomItemComponent', () => {
       expect(component.createCustomItem.emit).toHaveBeenCalledWith(
         jasmine.objectContaining(component.customItemForm.value)
       );
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should not call createCustomItem if the form is not valid', () => {
@@ -573,12 +560,14 @@ describe('CreateCustomItemComponent', () => {
         quantityIs: QuantityIs.CountBased
       });
       spyOn(component.createCustomItem, 'emit');
+      spyOn(component, 'clearForm');
 
       fixture.detectChanges();
 
       component.onFormSubmit();
 
       expect(component.createCustomItem.emit).not.toHaveBeenCalled();
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should call createCustomItem, setting parentId to selectedItemListId', () => {
@@ -591,10 +580,12 @@ describe('CreateCustomItemComponent', () => {
 
       component.customItemForm.value.parentId = null;
       component.selectedItemListId = 'test123';
+      spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
       expect(component.customItemForm.value.parentId).toEqual('test123');
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should trim white space from material, itemTpe and manufacturer', () => {
@@ -610,12 +601,14 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.value.manufacturer = '          manufacturer test         ';
       component.customItemForm.value.itemType = '          item type test         ';
       component.selectedItemListId = 'test123';
+      spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
       expect(component.customItemForm.value.material).toEqual('material test');
       expect(component.customItemForm.value.itemType).toEqual('item type test');
       expect(component.customItemForm.value.manufacturer).toEqual('manufacturer test');
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
@@ -629,10 +622,12 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.value.sizeOne = '1 metre';
       component.customItemForm.value.sizeTwo = '10 foot';
       component.customItemForm.value.sizeThree = '5 yards';
+      spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
+      expect(component.clearForm).toHaveBeenCalled();
     });
   });
 });

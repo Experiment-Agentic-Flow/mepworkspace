@@ -33,9 +33,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() isEU: boolean;  
   @Input() industry: DiscriminatorIndustry;
 
-  @Output() loadMaterialsList = new EventEmitter();
-  @Output() loadItemTypesList = new EventEmitter();
-  @Output() loadManufacturersList = new EventEmitter();
   @Output() closeCreateCustomItemModal = new EventEmitter();
   @Output() createCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
@@ -76,9 +73,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe
   ) {
-    this.loadMaterialsList.emit();
-    this.loadItemTypesList.emit();
-    this.loadManufacturersList.emit();
   }
 
   public get price() {
@@ -113,9 +107,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       this.createCustomItem.emit(this.customItemForm.value);
     }
           
-    if (this.shouldClearForm) {
+    // if (this.shouldClearForm) {
       this.clearForm();
-    }
+    // }
   }
 
   ngOnInit() {

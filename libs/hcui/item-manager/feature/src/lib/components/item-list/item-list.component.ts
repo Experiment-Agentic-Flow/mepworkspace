@@ -90,9 +90,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
-    this.materialsList$ = this.itemManagerFacade.materialsList$;  
-    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;      
-    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;          
     
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
@@ -103,6 +100,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
     this.isEUContent$ = this.itemManagerStateService.isEUContent$;
     this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
+
+    this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+  
+    this.materialsList$ = this.itemManagerFacade.materialsList$;  
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;      
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;         
   }
 
   ngOnInit() {
@@ -239,17 +244,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     throw new Error("Method not implemented.");
   }
 
-  onLoadMaterialsList() {
-    this.itemManagerFacade.loadMaterialsList();
-  }
 
-  onLoadItemTypesList() {
-    this.itemManagerFacade.loadItemTypesList();
-  }
 
-  onLoadManufacturersList() {
-    this.itemManagerFacade.loadManufacturersList();
-  }
 
   onCreateCustomItem(customItem: CreateCustomItemFormModel) {
     this.itemManagerFacade.createCustomItem(customItem)
