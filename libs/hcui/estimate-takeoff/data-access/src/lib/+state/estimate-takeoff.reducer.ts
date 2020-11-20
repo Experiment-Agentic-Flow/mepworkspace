@@ -30,23 +30,6 @@ export function estimatesTakeoffReducer(
       break;
     };
 
-    // case EstimateTakeoffActions.deleteTakeoff.type: {
-    //   state = {
-    //     ...state,
-    //     takeoffDeleting: true
-    //   };
-    //   break;
-    // };
-
-    // case EstimateTakeoffActions.takeoffDeleted.type: {
-    //   state = {
-    //     ...state,
-    //     takeoffDeleting: false
-    //   };
-    //   break;
-    // };
-
-
   }
   return state;
 }

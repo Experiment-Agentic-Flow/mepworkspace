@@ -3,8 +3,9 @@ import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-
 import { Currency } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import DataSource from 'devextreme/data/data_source';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -97,10 +98,89 @@ describe('TakeoffAuditTrailComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let options = {};
-    options = component.onBeforeSend('', options, 'testToken');
+    const options = { headers: {} };
+    const result = component.onBeforeSend('', options, 'testToken');
 
-    expect(options['Authorization']).toEqual('testToken');
-    expect(options['Content-type']).toEqual('application/json');
+    expect(result.headers['Authorization']).toEqual('testToken');
+    expect(result.headers['Content-type']).toEqual('application/json');
+  });
+
+  it('should set  in  the url the parameter from data when the method is "DELETE "on the onBeforeSend method', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const url = 'deleterow/';
+    const options = { url: url, method: 'DELETE', data: { key: '1' }, headers: {} };
+
+    const result = component.onBeforeSend('', options, 'testToken');
+
+    expect(result.headers['Authorization']).toEqual('testToken');
+    expect(result.headers['Content-type']).toEqual('application/json');
+    expect(result.url).toEqual('deleterow/1');
+  });
+
+  it('deleteSelectedRow () should  set  hidden delete button and reset selectedItemKeys', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const options: any = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `loadUrl`,
+      deleteUrl: `delete`
+    };
+
+    component.auditTrail = new DataSource({
+      store: AspNetData.createStore(options)
+    });
+    component.showDeleteButton = true;
+    component.selectedItemKeys = ['1'];
+    component.deleteSelectedRow();
+
+    expect(component.selectedItemKeys.length).toEqual(0);
+    expect(component.showDeleteButton).toBeFalsy();
+  });
+
+  it('onSelectionChanged() should  be show the delete button', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemKeys: any[] = [];
+    selectedItemKeys.push({ key: '1' });
+
+    const options: any = { selectedRowKeys: selectedItemKeys };
+    component.onSelectionChanged(options);
+
+    expect(component.showDeleteButton).toBeTruthy();
+  });
+
+  it('onRowRemoved() should call refresh()', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.takeoffAuditTrailGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
+    component.takeoffAuditTrailGrid = {
+      instance: {
+        refresh() {}
+      }
+    };
+    const refreshSpy = spyOn(component.takeoffAuditTrailGrid.instance, 'refresh').and.callFake(() => {});
+
+    // Act
+    component.onRowRemoved();
+
+    // Assert
+    expect(refreshSpy).toHaveBeenCalled();
+  });
+
+  it('should add the delete button to the beginning of the toolbar', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+
+    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
+    component.onToolbarPreparing(args);
+    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deteleButtonTemplate' });
   });
 });
