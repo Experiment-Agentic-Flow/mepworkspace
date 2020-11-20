@@ -3,9 +3,9 @@ import { MepLicenseApi } from '../publicapi/mep-license-api.service';
 import { MepLicenseConfigService } from '../config/MepLicenseConfigService';
 import { MepLicenseConfig } from '../config/MepLicenseConfig';
 @Component({
-  selector: 'mep-license.expired',
-  templateUrl: './license.expired.component.html',
-  styleUrls: ['./license.expired.component.scss']
+  selector: 'mep-license-expired',
+  templateUrl: './license-expired.component.html',
+  styleUrls: ['./license-expired.component.scss']
 })
 export class LicenseExpiredComponent implements OnInit {
   //headerIcon: string;
@@ -19,9 +19,7 @@ export class LicenseExpiredComponent implements OnInit {
   trialProductSku: string;
   eComLink: string;
 
-  constructor(
-    @Inject(MepLicenseConfigService) private env: MepLicenseConfig,
-    private appApi: MepLicenseApi) {
+  constructor(@Inject(MepLicenseConfigService) private env: MepLicenseConfig, private appApi: MepLicenseApi) {
     this.trialProductSku = this.env.trialproductSKUs[0].sku;
     this.eComLink = this.env.trimbleEcom;
   }
@@ -52,6 +50,8 @@ export class LicenseExpiredComponent implements OnInit {
   // }
 
   onSubscribeSubmit(e) {
-    window.open(this.eComLink, '_blank')
+    e.stopPropagation();
+    e.preventDefault();
+    window.open(this.eComLink, '_blank');
   }
 }

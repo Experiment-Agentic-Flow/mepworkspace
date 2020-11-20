@@ -9,4 +9,4 @@ export * from './lib/models/trimbleLicense-model';
 export * from './lib/services/rest-license.service';
 export * from './lib/services/access.guard';
 export * from './lib/services/customer-resolver.service';
-export * from './lib/license.expired/license.expired.component';
+export * from './lib/license-expired/license-expired.component';
