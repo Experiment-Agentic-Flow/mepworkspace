@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HANGERS_FEATURE_KEY, HangersState } from './hangers.reducer';
 
