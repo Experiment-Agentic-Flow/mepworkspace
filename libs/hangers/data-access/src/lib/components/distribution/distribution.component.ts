@@ -1,5 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, OnInit } from '@angular/core';
-import { TableData } from '../../models/tableData';
+import { TableData } from '../../models/tableData.model';
 
 @Component({
   selector: 'mep-hangers-distribution',
