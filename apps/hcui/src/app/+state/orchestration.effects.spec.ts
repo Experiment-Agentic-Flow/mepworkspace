@@ -662,7 +662,7 @@ describe('Orchestration effects', () => {
       expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( false, estimateId)}));
     });
 
-    it('should emit an error action when there has been error on loading final pricing', () => {
+    it('should emit a LoadFinalPricingError action when there was an error on loading final pricing', () => {
       const closeoutServiceStub = TestBed.inject(CloseoutService);
       spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('#', {}, 'error!'));
 
