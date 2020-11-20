@@ -37,7 +37,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         const options: AspNetData.Options = {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-          loadUrl: `${this.env.estimateLineItemURI}/takeoffs`
+          loadUrl: `${this.env.estimateLineItemURI}/records`
         };
 
         this.auditTrail = new DataSource({
