@@ -192,7 +192,7 @@ export class DetachedTicksheetComponent implements OnInit, OnDestroy {
   }
 
   navigateSummary() {
-    this.router.navigate(['summary-new']);
+    this.router.navigate(['summary']);
   }
 
   ngOnDestroy() {

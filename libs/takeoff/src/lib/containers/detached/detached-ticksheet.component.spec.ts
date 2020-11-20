@@ -424,7 +424,7 @@ describe('DetachedTicksheetComponent', () => {
     });
   });
 
-  it('navigateSummary() should route to /summary-new', () => {
+  it('navigateSummary() should route to /summary ', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;
@@ -436,7 +436,7 @@ describe('DetachedTicksheetComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith(['summary-new']);
+    expect(routerSpy).toHaveBeenCalledWith(['summary']);
   });
 
   it('onTicksheetCanvasEvent() should call processCommandRequest()', () => {
