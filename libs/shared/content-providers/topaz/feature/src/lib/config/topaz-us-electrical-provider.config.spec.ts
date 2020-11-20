@@ -36,7 +36,7 @@ describe('Topaz US Electrical Provider Config', () => {
   it('should configure the content name', () => {
     const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
-    expect(subject.providerName).toEqual('Topaz Electrical (US)');
+    expect(subject.providerName).toEqual('topazProvider.providerName');
   });
 
   it('should configure the content search provider', () => {
