@@ -4,7 +4,7 @@ import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
-import { take, filter, tap } from 'rxjs/operators';
+import { take, filter } from 'rxjs/operators';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsProviderConfig extends ContentProviderConfig {
