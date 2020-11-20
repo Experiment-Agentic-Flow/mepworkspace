@@ -15,7 +15,7 @@
         formControlName="selectedContactsFormControl"
       >
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-          <div class="contact-option" [ngOptionHighlight]="search">
+          <div class="contact-option text-truncate" [ngOptionHighlight]="search">
             {{ getContactFormattedName(item) }}
           </div>
         </ng-template>
@@ -29,11 +29,11 @@
             }"
           >
             <div class="contact-tag-wrapper">
-              <div class="ng-value-label contact-tooltip" id="contactDisplayValue">
+              <div class="ng-value-label text-truncate contact-tooltip" id="contactDisplayValue">
                 {{ getContactFormattedName(item) }}
                 <div class="tooltip-content">
-                  <p class="mb-0 tooltip-content-contact-chip">{{ getContactChipTooltipValue(item) }}</p>
-                  <p class="mb-0">{{ item.email }}</p>
+                  <p class="mb-0 tooltip-content-contact-chip text-truncate">{{ getContactChipTooltipValue(item) }}</p>
+                  <p class="mb-0 text-truncate">{{ item.email }}</p>
                 </div>
               </div>
               <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
