@@ -23,4 +23,5 @@ export class EstimateTakeoffFacade {
     };
     this.store.dispatch(EstimateTakeoffActions.deleteTakeoff({payload:data}));
   }
+
 }

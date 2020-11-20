@@ -4,7 +4,6 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
 export interface EstimateTakeoffState{
   activated: boolean; // has the EstimateTakeoff  been activated
-  takeoffDeleting:boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -14,8 +13,7 @@ export interface EstimateTakeoffPartialState {
 
 export const initialState: EstimateTakeoffState = {
   // set initial required properties
-  activated: false,
-  takeoffDeleting:false
+  activated: false
 };
 
 export function estimatesTakeoffReducer(
@@ -32,21 +30,21 @@ export function estimatesTakeoffReducer(
       break;
     };
 
-    case EstimateTakeoffActions.deleteTakeoff.type: {
-      state = {
-        ...state,
-        takeoffDeleting: true
-      };
-      break;
-    };
+    // case EstimateTakeoffActions.deleteTakeoff.type: {
+    //   state = {
+    //     ...state,
+    //     takeoffDeleting: true
+    //   };
+    //   break;
+    // };
 
-    case EstimateTakeoffActions.takeoffDeleted.type: {
-      state = {
-        ...state,
-        takeoffDeleting: false
-      };
-      break;
-    };
+    // case EstimateTakeoffActions.takeoffDeleted.type: {
+    //   state = {
+    //     ...state,
+    //     takeoffDeleting: false
+    //   };
+    //   break;
+    // };
 
 
   }

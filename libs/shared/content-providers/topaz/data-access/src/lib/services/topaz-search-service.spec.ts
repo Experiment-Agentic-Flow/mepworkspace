@@ -26,13 +26,13 @@ describe('TopazSearchService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(TopazSearchService);
+    const subject = TestBed.inject(TopazSearchService);
     expect(subject).toBeTruthy();
   });
   describe('productLines$', () => {
 
     it('should call getAllEntitiesByType and return a list of productlines if productLinesLoded is false', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject = TestBed.inject(TopazSearchService);
       const resultToReturn = <any>[
         {
           id: 'TEST_12345',
@@ -42,17 +42,17 @@ describe('TopazSearchService', () => {
         }
       ];
 
-      const getAllEntitiesByTypeSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of([]));
+      const getAllEntitiesByTypeSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([]));
 
       subject.productLines$.subscribe(() => expect(getAllEntitiesByTypeSpy).toHaveBeenCalledTimes(1));
     });
 
     it('should not call getAllEntitiesByType and return a list of productlines in memory if productLinesLoded is true', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject = TestBed.inject(TopazSearchService);
 
       subject.productLines = ['test data']
 
-      const getAllEntitiesByTypeSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of(['notcalled']));
+      const getAllEntitiesByTypeSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of(['notcalled']));
       const emits = [];
 
       subject.productLinesLoaded.next(true);
@@ -70,8 +70,8 @@ describe('TopazSearchService', () => {
 
   describe('search', () => {
     it('should return items matching the provided search term', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
       const resultToReturn = <any>[
         {
           id: 'TEST_12345',
@@ -81,8 +81,8 @@ describe('TopazSearchService', () => {
         }
       ];
 
-      spyOn(subject, 'getAllEntitiesByType').and.returnValue(of([]));
-      spyOn(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
+      spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([]));
+      spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
 
       let searchData: TopazSearchResultsViewModel[];
       subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
@@ -94,8 +94,8 @@ describe('TopazSearchService', () => {
     });
 
     it('should set the value productLine if the productLineId on the item matches the productLine Id in the productLineList', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
       const resultToReturn = <any>[
         {
           id: 'TEST_12345',
@@ -109,7 +109,7 @@ describe('TopazSearchService', () => {
       ];
 
 
-      const manaufacturerSpy = spyOn(subject, 'getAllEntitiesByType').and.returnValue(of([
+      const manaufacturerSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
         {
           id: "PROD_123456",
           attributeSets: [{
@@ -119,7 +119,7 @@ describe('TopazSearchService', () => {
       ]
       ));
 
-      const topazSearchHttpSpy = spyOn(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
+      const topazSearchHttpSpy = spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturn));
 
       let searchData: TopazSearchResultsViewModel[];
       subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
@@ -129,8 +129,8 @@ describe('TopazSearchService', () => {
     });
 
     it('should not set the productLine value if the productLineId on the item doesnt match a prodcutLineId in the productLineList', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
       const resultToReturnFromTopaz = <any>[
         {
           id: 'TEST_12345',
@@ -144,7 +144,7 @@ describe('TopazSearchService', () => {
       ];
 
 
-      spyOn(subject, 'getAllEntitiesByType').and.returnValue(of([
+      spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
         {
           id: "PROD_123456",
           attributeSets: [{
@@ -154,7 +154,7 @@ describe('TopazSearchService', () => {
       ]
       ));
 
-      const topazSearchHttpSpy = spyOn(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturnFromTopaz));
+      const topazSearchHttpSpy = spyOn<any>(subject, 'getAllItemsBySearchTerm').and.returnValue(of(resultToReturnFromTopaz));
 
       let searchData: TopazSearchResultsViewModel[];
       subject.search(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
@@ -166,9 +166,9 @@ describe('TopazSearchService', () => {
 
   describe('getAllItemsBySearchTerm', () => {
     it('should return items from the Topaz API matching the provided search term', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const httpTestingController = TestBed.get(HttpTestingController);
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(TopazSearchService);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -208,9 +208,9 @@ describe('TopazSearchService', () => {
     });
 
     it('should recursively call the Topaz API in batches until there are no more results', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const httpTestingController = TestBed.get(HttpTestingController) as HttpTestingController;
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController) as HttpTestingController;
+      const subject: any = TestBed.inject(TopazSearchService);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -275,9 +275,9 @@ describe('TopazSearchService', () => {
 
   describe('getAllEntitiesByType', () => {
     it('should return all entities of a certain type from the Topaz API ', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const httpTestingController = TestBed.get(HttpTestingController);
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(TopazSearchService);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -316,9 +316,9 @@ describe('TopazSearchService', () => {
     });
 
     it('should recursively call the Topaz API in batches until there are no more results', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const httpTestingController = TestBed.get(HttpTestingController) as HttpTestingController;
-      const subject = TestBed.get(TopazSearchService);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController) as HttpTestingController;
+      const subject: any = TestBed.inject(TopazSearchService);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -384,9 +384,9 @@ describe('TopazSearchService', () => {
   describe('getItemSetBySearchTerm', () => {
     it('should call the Topaz service passing in parameters and returning a set of items', () => {
 
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
-      const httpTestingController = TestBed.get(HttpTestingController);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject: any = TestBed.inject(TopazSearchService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -447,9 +447,9 @@ describe('TopazSearchService', () => {
   describe('getEntitySetByType', () => {
     it('should call the Topaz service with the passed in parameters and returning a set of entity types', () => {
 
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
-      const httpTestingController = TestBed.get(HttpTestingController);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -471,9 +471,9 @@ describe('TopazSearchService', () => {
 
   describe('getEntityDetails', () => {
     it('should call the Topaz service with the passed in parameters and returning a set of entity types', () => {
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
-      const httpTestingController = TestBed.get(HttpTestingController);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -515,9 +515,9 @@ describe('TopazSearchService', () => {
   describe('getItemDetails', () => {
     it('should return a specific item from the Topaz API by its id and call getEntityDetails with the productLineId to set the ProductLine value', () => {
 
-      const config = TestBed.get(TopazDataAccessConfig);
-      const subject = TestBed.get(TopazSearchService);
-      const httpTestingController = TestBed.get(HttpTestingController);
+      const config = TestBed.inject(TopazDataAccessConfig);
+      const subject = TestBed.inject(TopazSearchService);
+      const httpTestingController = TestBed.inject(HttpTestingController);
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
@@ -574,7 +574,7 @@ describe('TopazSearchService', () => {
 
   describe('mapTopazToSearchResultViewModel', () => {
     it('should return an empty TopazSearchResultsViewModel object if topazItem is null, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(null)
 
       expect(mappedData).toEqual(<any>{});
@@ -582,7 +582,7 @@ describe('TopazSearchService', () => {
 
     it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is null, ', () => {
 
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567' })
 
       expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
@@ -590,7 +590,7 @@ describe('TopazSearchService', () => {
 
     it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSets is a blank array, ', () => {
 
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [] })
 
       expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
@@ -598,7 +598,7 @@ describe('TopazSearchService', () => {
 
     it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data is null, ', () => {
 
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: null }] })
 
       expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
@@ -606,14 +606,14 @@ describe('TopazSearchService', () => {
 
     it('should return a TopazSearchResultsViewModel object setting just the fittingEntryId to the id of the topazItem if attrributeSet.data.typeName is null, ', () => {
 
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel({ id: '12344567', attributeSets: [{ data: { typeName: null } }] })
 
       expect(mappedData).toEqual(<any>{ fittingEntryID: '12344567' });
     });
 
     it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is Common.Product', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -651,7 +651,7 @@ describe('TopazSearchService', () => {
 
 
     it('should set size to "No Size" if name is falsy', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -669,7 +669,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should remove extra speech marks that represent the inch notation from size', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -688,7 +688,7 @@ describe('TopazSearchService', () => {
 
 
     it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Labor.Accubid, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -711,7 +711,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return a TopazSearchResultsViewModel object without a repeated manufacturerName', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -747,7 +747,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return a TopazSearchResultsViewModel object with a repeated manufacturerName if it is not exact', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -783,7 +783,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return a TopazSearchResultsViewModel object setting, multiple values if the typeName is MEP.Pricing.TradeService, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -811,7 +811,7 @@ describe('TopazSearchService', () => {
         });
 
     it('should return a TopazSearchResultsViewModel object with all values set if a topazitem with multiple attribute sets is passed in, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const mappedData = subject.mapTopazToSearchResultViewModel(
         {
           id: '12344567',
@@ -870,7 +870,7 @@ describe('TopazSearchService', () => {
         }));
         });
     });
-  
+
   describe('formatPricePerUnit()', () => {
     it('should return a stringified whole number if numeric input', () => {
       const subject = TestBed.inject(TopazSearchService);
@@ -888,7 +888,7 @@ describe('TopazSearchService', () => {
   describe('getValueAsTranslatedString', () => {
 
     it('should return undefined if value is undefined  , ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString(undefined);
 
       expect(returnedValue).toEqual(undefined);
@@ -896,7 +896,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return "" if a blank string ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString("");
 
       expect(returnedValue).toEqual("");
@@ -904,7 +904,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return a the string passed in if value is a string ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString("TEST");
 
       expect(returnedValue).toEqual("TEST");
@@ -913,7 +913,7 @@ describe('TopazSearchService', () => {
 
 
     it('should return the master value if value passed in is an object, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString(
 
         {
@@ -926,7 +926,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return the en value if value passed in is an object and master is blank, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString(
         {
           master: "",
@@ -938,7 +938,7 @@ describe('TopazSearchService', () => {
     });
 
     it('should return an empty string if the value passed in is an object and master and en is blank, ', () => {
-      const subject = TestBed.get(TopazSearchService);
+      const subject: any = TestBed.inject(TopazSearchService);
       const returnedValue = subject.getValueAsTranslatedString(
         {
           master: "",
