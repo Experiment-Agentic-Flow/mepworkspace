@@ -53,7 +53,7 @@ describe('SendQuoteComponent', () => {
 
   @Component({ selector: 'mep-contact-select', template: '' })
   class ContactSelectStubComponent {
-    @Input() contacts$
+    @Input() contacts$;
   }
 
   const stateServiceStub = <any>{
@@ -115,6 +115,8 @@ describe('SendQuoteComponent', () => {
 
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
+    const contactSelectViewChild = jasmine.createSpyObj('ContactSelectComponent', ['clearSelectedContacts']);
+    component.contactSelectComponent = contactSelectViewChild;
     component.sendQuoteModel = sendQuoteModel;
     component.isTranslationNeeded = true;
 
@@ -149,18 +151,26 @@ describe('SendQuoteComponent', () => {
     expect(component.isTranslationNeeded).toBe(true);
   });
 
-  it('sendQuote should emit the send quote model', () => {
-    spyOn(component.sendQuotePanel, "emit");
-    component.sendQuote();
-    expect(component.sendQuotePanel.emit).toHaveBeenCalledWith(component.sendQuoteModel);
-  });
+  describe('sendQuote', () => {
+    it('should emit the send quote model', () => {
+      spyOn(component.sendQuotePanel, "emit");
+      component.sendQuote();
+      expect(component.sendQuotePanel.emit).toHaveBeenCalledWith(component.sendQuoteModel);
+    });
 
-  it('sendQuote should set isTranslationNeeded to true', () => {
-    // to stop any actual email from being sent
-    spyOn(component.sendQuotePanel, "emit");
-    component.isTranslationNeeded = false;
-    component.sendQuote();
-    expect(component.isTranslationNeeded).toBe(true);
+    it('should set isTranslationNeeded to true', () => {
+      // to stop any actual email from being sent
+      spyOn(component.sendQuotePanel, "emit");
+      component.isTranslationNeeded = false;
+      component.sendQuote();
+      expect(component.isTranslationNeeded).toBe(true);
+    });
+
+    it('should call clearSelectedContacts method from contactSelectComponent ViewChild once the quote has been sent', () => {
+      const contactSelectViewChielSpy = spyOn(component.contactSelectComponent, 'clearSelectedContacts');
+      component.sendQuote();
+      expect(contactSelectViewChielSpy).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('nameChanged should set isTranslationNeeded to false', () => {

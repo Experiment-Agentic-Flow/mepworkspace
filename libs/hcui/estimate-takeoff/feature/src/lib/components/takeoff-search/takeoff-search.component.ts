@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'hcworkspace-takeoff-search',
