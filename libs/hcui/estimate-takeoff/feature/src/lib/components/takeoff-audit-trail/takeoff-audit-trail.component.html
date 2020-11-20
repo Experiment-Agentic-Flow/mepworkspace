@@ -27,9 +27,6 @@
         <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
       </dxo-editing>
 
-      <dxi-column dataField="id" [visible]="false"></dxi-column>
-      <dxi-column dataField="sortOrder" [visible]="false" sortOrder="desc" dataType="datetime"> </dxi-column>
-
       <dxi-column dataField="catalogueNumber" cellTemplate="catalogueNumberTemplate"
         [caption]="t('grid.catalogueNumber')" [allowEditing]="false">
         <div class="catalogue-number-template" *dxTemplate="let catalog of 'catalogueNumberTemplate'">
