@@ -14,7 +14,7 @@ import { getCurrencySymbol } from '@angular/common';
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
   alive = true;
 
-  contentProvider$: Observable<ContentProviderConfig>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
 
@@ -25,7 +25,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private estimatesFacade: EstimatesFacade
   ) {
     super();
-    this.contentProvider$ = this.contentProviderFactory.contentProvider$;
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
