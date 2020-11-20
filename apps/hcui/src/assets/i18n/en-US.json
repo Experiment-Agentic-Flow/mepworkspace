@@ -852,7 +852,8 @@
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "emailIsInvalid": "Email is invalid",
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
   },
   "luckinsProvider": {
     "catalogueNumber": "Catalog Number",
