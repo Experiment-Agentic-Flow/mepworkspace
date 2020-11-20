@@ -514,7 +514,7 @@
   },
   "estimateTakeoff": {
     "grid": {
-      "catalogueNumber": "Numéro d'article",
+      "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
       "quantity": "Quantité",
