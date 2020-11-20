@@ -90,7 +90,10 @@ describe('ItemManagerListComponent', () => {
     loadItemList() {},
     loadItemListParts() {},
     setHeader(header: string) {},
-    setBreadcrumbs(breadcrumbs: string) { }
+    setBreadcrumbs(breadcrumbs: string) { },
+    loadMaterialsList(){},
+    loadItemTypesList(){},
+    loadManufacturersList(){}
   };
 
   const appSettingsFacadeStub = <any>{
@@ -721,7 +724,7 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.LengthBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.length-based');
+      expect(returnedString).toEqual('en.createCustomItem.length-based');
     });
 
     it('should return Count based if quantity is less than 1', () => {
@@ -731,7 +734,7 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.CountBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.count-based');
+      expect(returnedString).toEqual('en.createCustomItem.count-based');
     });
   });
 
