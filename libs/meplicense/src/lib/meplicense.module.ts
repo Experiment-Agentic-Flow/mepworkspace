@@ -8,7 +8,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { LicenseExpiredComponent } from './license.expired/license.expired.component';
+import { LicenseExpiredComponent } from './license-expired/license-expired.component';
 import { MepLicenseConfig } from './config/MepLicenseConfig';
 
 @NgModule({
