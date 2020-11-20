@@ -739,7 +739,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   navigateSummary() {
-    this.router.navigate(['summary']);
+    this.router.navigate(['summary-new']);
   }
 
   collapsePanel() {
