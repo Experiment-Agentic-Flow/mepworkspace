@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -10,6 +14,7 @@ import { ClientController } from '../services/client-controller';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as prepareActions from './hangers-prepare.actions';
+import { IssueTypes } from '../models/issue-types.model';
 
 @Injectable()
 export class HangersPrepareEffects {
@@ -26,7 +31,7 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.LoadUserPreferences),
       withLatestFrom(this.store$.select(store => store.hangers)),
-      concatMap(([action, storeState]) => {
+      concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map(properties => {
             return prepareActions.LoadUserPreferencesSuccess({
@@ -69,9 +74,6 @@ export class HangersPrepareEffects {
         }
 
         const transferStatus = this.controller.getTransferStatus();
-        if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-          return prepareActions.PollUploadModelStatusSuccess();
-        }
 
         if (transferStatus.returnCode === ReturnCodes.Failed) {
           const issues: Issue[] = [
@@ -100,9 +102,13 @@ export class HangersPrepareEffects {
           return prepareActions.PrepareDistributionIgnore();
         }
 
+        if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+          return prepareActions.PollUploadModelStatusSuccess();
+        }
+
         setTimeout(() => {
-          return prepareActions.PollUploadModelStatus();
-        }, 1000);
+          this.store$.dispatch(prepareActions.PollUploadModelStatus());
+        }, 500);
 
         return prepareActions.PollUploadModelStatusProgress({
           status: transferStatus.status
@@ -111,11 +117,29 @@ export class HangersPrepareEffects {
     )
   );
 
+  pollUploadModelStatusSuccess = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.PollUploadModelStatusSuccess),
+      map(() => {
+        return prepareActions.StartPreCheck();
+      })
+    )
+  );
+
+  prepareDistributionFailure = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.PrepareDistributionFailure),
+      map(() => {
+        return prepareActions.PrepareDistributionIgnore(); //todo - navigate errors?
+      })
+    )
+  );
+
   startPreCheck = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.StartPreCheck),
       withLatestFrom(this.store$.select(store => store.hangers)),
-      map(([action, storeState]) => {
+      map(([_, storeState]) => {
         const sessionId = storeState.sessionId;
         this.modelChecksService.runChecks(sessionId, ['CHECK-HG-PRECHECK']).subscribe(
           () => {
@@ -135,10 +159,10 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PollCheckStatus),
       withLatestFrom(this.store$.select(store => store.hangers)),
-      map(([action, storeState]) => {
+      map(([_, storeState]) => {
         this.uiClient.getCalculationStatus(storeState.sessionId).subscribe(status => {
           if (status === 'Succeeded') {
-            this.store$.dispatch(prepareActions.RunCheckFinshed());
+            this.store$.dispatch(prepareActions.RunCheckFinished());
             return;
           } else if (status === 'Failed') {
             const issues: Issue[] = [
@@ -168,6 +192,38 @@ export class HangersPrepareEffects {
           }, 500);
 
           prepareActions.PollUploadModelStatusProgress({ status });
+        });
+
+        return prepareActions.PrepareDistributionIgnore();
+      })
+    )
+  );
+
+  runCheckFinished = createEffect(() =>
+    this.action$.pipe(
+      ofType(prepareActions.RunCheckFinished),
+      withLatestFrom(this.store$.select(store => store.hangers)),
+      map(([_, storeState]) => {
+        this.uiClient.getTicketFromSession(storeState.sessionId).subscribe(ticket => {
+          this.modelChecksService.getCheckIssues(ticket.id, 0).subscribe(issues => {
+            this.modelChecksService.getCheckIssueDefinitions(ticket.id, 0).subscribe(issueDefinition => {
+              const issueDefinitionsResponse: IssueDefinition[] = issueDefinition.definitions;
+              const issueDefinitions: IssueDefinition[] = issueDefinitionsResponse;
+
+              if (issues == null) {
+                this.store$.dispatch(prepareActions.CheckFinished());
+              } else {
+                const resultedIssues = issues.filter(
+                  e => e.issueType === IssueTypes.Error || e.issueType === IssueTypes.Warning
+                );
+                if (resultedIssues.length > 0) {
+                  this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
+                } else {
+                  this.store$.dispatch(prepareActions.CheckFinished());
+                }
+              }
+            });
+          });
         });
 
         return prepareActions.PrepareDistributionIgnore();

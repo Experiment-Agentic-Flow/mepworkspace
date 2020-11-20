@@ -20,45 +20,29 @@ export class HangersUiClientService {
     private httpService: HttpService,
     private uiUrlService: HangersUiUrlService,
     private configservice: URLProvider
-  ) { }
+  ) {}
 
-  public getUIElements(
-    sessionId: string,
-    ids: number[],
-    offset: number,
-    limit: number
-  ): Observable<Element[]> {
+  public getUIElements(sessionId: string, ids: number[], offset: number, limit: number): Observable<Element[]> {
     const baseUrl = this.configservice.getURL();
-    const url =
-      baseUrl +
-      '/' +
-      this.uiUrlService.createElementsUrl(sessionId, offset, limit);
+    const url = baseUrl + '/' + this.uiUrlService.createElementsUrl(sessionId, offset, limit);
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
       body: ids
     };
-    return this.httpService.executeRequest<any[]>(request).pipe(
-      map(res => this.createElements(res))
-    );
+    return this.httpService.executeRequest<any[]>(request).pipe(map(res => this.createElements(res)));
   }
 
-  public getUIElement(
-    sessionId: string,
-    elementId: number
-  ): Observable<Element> {
+  public getUIElement(sessionId: string, elementId: number): Observable<Element> {
     const baseUrl = this.configservice.getURL();
-    const url =
-      baseUrl + '/' + this.uiUrlService.createElementUrl(sessionId, elementId);
+    const url = baseUrl + '/' + this.uiUrlService.createElementUrl(sessionId, elementId);
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,
       body: null
     };
 
-    return this.httpService.executeRequest<any[]>(request).pipe(
-      map(res => this.createElement(res))
-    );
+    return this.httpService.executeRequest<any[]>(request).pipe(map(res => this.createElement(res)));
   }
 
   public getCalculationStatus(sessionId: string): Observable<string> {
@@ -102,5 +86,4 @@ export class HangersUiClientService {
     }
     return newElem;
   }
-
 }

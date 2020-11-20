@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { URLProvider } from './url.provider';
 import { HangersState } from '../+state/hangers.reducer';
 import { Store } from '@ngrx/store';
