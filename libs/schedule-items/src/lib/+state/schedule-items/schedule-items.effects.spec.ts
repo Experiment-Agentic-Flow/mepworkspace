@@ -176,8 +176,8 @@ describe('Schedule Item Effects', () => {
 
       it('should ONLY dispatch an action to create the optimistically added schedule item once the assigned item type has been created', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
@@ -188,14 +188,14 @@ describe('Schedule Item Effects', () => {
         expect(emits.length).toEqual(0);
 
         // Act / Assert (assigned item type no longer has pending operation)
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
-        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id'}));
       });
 
       it('should ONLY dispatch a single action to create the optimistically added schedule item', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
@@ -206,26 +206,24 @@ describe('Schedule Item Effects', () => {
         expect(emits.length).toEqual(0);
 
         // Multiple emits on the inner observable for item types should not trigger multiple actions to be dispatched.
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
-
-        expect(emits.length).toEqual(1);
-        expect(emits[0]).toEqual(ScheduleItemActions.addScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
       });
 
       it('should dispatch an action to report the schedule item could not be created when the assigned item type failed to be created', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({  'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
         subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
 
         // Act
-        actions$.next(ScheduleItemActions.addScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Failed] });
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id' }));
+        expect(emits.length).toEqual(0);
 
+    
         // Assert
         (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
@@ -327,8 +325,8 @@ describe('Schedule Item Effects', () => {
 
       it('should ONLY dispatch an action to store the optimistically saved schedule item once the assigned item type has been created', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id'}]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
@@ -339,14 +337,14 @@ describe('Schedule Item Effects', () => {
         expect(emits.length).toEqual(0);
 
         // Act / Assert (assigned item type no longer has pending operation)
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
-        expect(emits[0]).toEqual(ScheduleItemActions.saveScheduleItem(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
+        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
       });
 
       it('should ONLY dispatch a single action to store the optimistically saved schedule item', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({});
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate]});
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
@@ -357,25 +355,24 @@ describe('Schedule Item Effects', () => {
 
 
         // Multiple emits on the inner observable for item types should not trigger multiple actions to be dispatched.
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
+        expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
 
       });
 
       it('should dispatch an action to report the schedule item could not be saved when the assigned item type failed to be created', () => {
         const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
-        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }]);
-        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate] });
+        scheduleItemsFacade.scheduleItems$ = <any>new BehaviorSubject([{ id: 'scheduleitem-id' }]);
+        scheduleItemsFacade.optimisticUpdates$ = new BehaviorSubject({ 'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate] });
 
         const subject: ScheduleItemsEffects = TestBed.inject(ScheduleItemsEffects);
         const emits = [];
         subject.deleteScheduleItemOptimistic$.subscribe(action => emits.push(action));
 
         // Act
-        actions$.next(ScheduleItemActions.saveScheduleItemOptimistic(<any>{ id: 'scheduleitem-id', itemTypeId: 'item-type-id' }));
-        (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({ 'item-type-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Failed] });
+        actions$.next(ScheduleItemActions.deleteScheduleItemOptimistic(<any>{ id: 'scheduleitem-id'}));
+        expect(emits.length).toEqual(0);
 
-        
         // Assert
         (scheduleItemsFacade.optimisticUpdates$ as BehaviorSubject<any>).next({'scheduleitem-id': [OptimisticUpdateStatus.PendingCreate, OptimisticUpdateStatus.Complete] });
         expect(emits[0]).toEqual(ScheduleItemActions.deleteScheduleItem(<any>{ id: 'scheduleitem-id' }));
