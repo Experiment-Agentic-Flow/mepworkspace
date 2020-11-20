@@ -11,12 +11,13 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(async(() => {
     const providerFactoryStub = {
-      get contentProvider$() {
+      get contentProviders$() {
         return of();
       }
     };
 
     const contentSearchServiceStub = {
+      addContentProviders() {},
       addContentProvider() {}
     };
 
@@ -42,7 +43,7 @@ describe('TakeoffSearchComponent', () => {
 
   it('should add the content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProvider$').and.returnValue(of(<any>{}));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{}]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => {});

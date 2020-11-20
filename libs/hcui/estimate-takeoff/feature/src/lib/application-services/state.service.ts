@@ -3,7 +3,7 @@ import { ContentProviderConfig } from '@hcworkspace/shared/content-search/featur
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
 
 export abstract class StateService {
-  abstract contentProvider$: Observable<ContentProviderConfig>;
+  abstract contentProviders$: Observable<ContentProviderConfig[]>;
   abstract currencySymbol$: Observable<string>;
   abstract region$: Observable<DataGridRegion>;
 }
