@@ -11,7 +11,6 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
     searchProvider: TopazSearchProvider,
     private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Topaz Electrical (CA)';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -20,6 +19,8 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
         take(1)
       )
       .subscribe(() => {
+        this.providerName = this.translocoService.translate('topazProvider.providerName');
+
         this.components = {
           searchComponent: {},
 
@@ -41,42 +42,50 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
       {
         dataField: 'canCatalogueNumber',
         caption: this.translocoService.translate('topazProvider.catalogueNumber'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'longDescription',
-        caption: this.translocoService.translate('topazProvider.description')
+        caption: this.translocoService.translate('topazProvider.description'),
+        allowSorting: true
       },
       {
         dataField: 'size',
         caption: this.translocoService.translate('topazProvider.size'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'itemType',
         caption: this.translocoService.translate('topazProvider.itemType'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'manufacturerName',
         caption: this.translocoService.translate('topazProvider.manufacturer'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'pricePerUnit',
         caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        allowSorting: true
       },
       {
         dataField: 'canPrice',
         caption: this.translocoService.translate('topazProvider.price'),
         cellTextAlign: 'right',
-        precision: 2
+        precision: 2,
+        allowSorting: true
       },
       {
         dataField: 'trimbleLabor',
         caption: this.translocoService.translate('topazProvider.laborHours'),
-        precision: 3
+        precision: 3,
+        allowSorting: true
       }
     ];
   }

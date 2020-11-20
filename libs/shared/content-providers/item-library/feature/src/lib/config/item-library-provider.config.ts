@@ -11,7 +11,6 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
     searchProvider: ItemLibrarySearchProvider,
     private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Item Library';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -20,6 +19,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         take(1)
       )
       .subscribe(() => {
+        this.providerName = this.translocoService.translate('itemLibraryProvider.providerName');
         this.components = {
           searchComponent: {},
 

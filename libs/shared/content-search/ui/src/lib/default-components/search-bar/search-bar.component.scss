@@ -2,44 +2,31 @@
 
 #search-bar-view {
   display: flex;
-  flex-direction: column;
   flex: 1 1 100%;
 }
 .search-container {
+  display: flex;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-width: 311px;
+  flex-wrap: wrap;
+}
+
+.search-box {
   display: flex;
   justify-content: space-between;
   align-items: center;
   position: relative;
   width: 100%;
   height: 100%;
-  max-width: 311px;
 }
 
-//merge these styles with the above class once the item manager feature toggle is removed.
-.search-container-new {
-  max-width: 60%;
+.content-provider-container {
+  padding-right:10px;
+  width: 190px;
 }
 
 #content-sources {
   font-size: 14px;
-  width: 42%;
 }
-
-
-//.t-input-icon {
-//  left: 178px;
-//}
-
-//uncomment the above and remove the below class from here and on the template once the item manager feature toggle is removed.
-.t-input-icon-new {
-  left: 178px;
-}
-
-//remove the below class from here and on the template once the item manager feature toggle is removed.
-.validation-message-left-margin {
-  margin-left: 172px;
-}
-//uncomment the below class once the item manager feature toggle is removed.
-//#search-term-validation-message-new{
-//  margin-left: 172px;
-//}

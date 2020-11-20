@@ -856,6 +856,7 @@
       "emailIsInvalid": "E-Mail ist ungültig"
    },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Katalognummer",
     "description": "Bezeichnung",
     "size": "Abmessung",
@@ -864,6 +865,7 @@
     "pricePer": "Preis / Arbeitseinheit"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Katalognummer",
     "description": "Bezeichnung",
     "finish": "Ausführung",
@@ -872,6 +874,7 @@
     "pricePer": "Preis / Arbeitseinheit"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Katalognummer",
     "description": "Bezeichnung",
     "size": "Abmessung",
@@ -882,6 +885,7 @@
     "laborHours": "Arbeit (Std)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Bezeichnung",
     "material": "Material",
     "installMethod": "Installationstyp",
@@ -890,6 +894,7 @@
     "manufacturer": "Hersteller"
   },
   "itemLibraryProvider": {
+    "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
     "itemDescription": "Bezeichnung",
     "material": "Material",
@@ -897,7 +902,7 @@
     "size": "Abmessung",
     "manufacturer": "Hersteller",
     "price": "Preis",
-    "laborHours": "Arbeit (Std)",
+    "labor": "Arbeit (Std)",
     "priceLaborUnit": "Preis / Arbeit pro"
   }
 }
