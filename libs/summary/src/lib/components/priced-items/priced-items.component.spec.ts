@@ -15,8 +15,7 @@ import { PriceUpdateStatus } from "../../models/price-update-status.enum";
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Currency } from "@hcworkspace/utils-common";
-import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl } from '@angular/forms';
-import { SendQuoteComponent } from "../send-quote/send-quote.component";
+import { FormsModule, NG_ASYNC_VALIDATORS, AbstractControl, NgForm } from '@angular/forms';
 import { ApplicationSettingsFacade } from "@hcworkspace/application-settings";
 
 @Directive({ selector: '[mepBusy]' })
@@ -55,6 +54,15 @@ class UniqueQuoteNameValidatorStubDirective {
 class MepGroupingTestDoubleComponent {
   @Input() availableColumns;
   @Input() selectedColumns;
+}
+
+const testForm = <NgForm>{
+  resetForm() {}
+}
+@Component({ selector: 'mep-send-quote', template: '' })
+class MepSendQuoteTestDoubleComponent {
+  submitQuoteForm = testForm;
+  startEditSubject() { };
 }
 
 @Pipe({ name: 'localeAwareFormatter' })
@@ -134,7 +142,7 @@ describe('Priced items component', () => {
         MepGroupingTestDoubleComponent,
         PriceUpdateTestDoubleComponent,
         BusyStubDirective,
-        SendQuoteComponent,
+        MepSendQuoteTestDoubleComponent,
         UniqueQuoteNameValidatorStubDirective,
         FeatureToggleStubDirective
       ],

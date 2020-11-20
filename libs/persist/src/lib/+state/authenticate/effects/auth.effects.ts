@@ -1,8 +1,25 @@
-import { AuthActionTypes, Logout, ClearToken, LogoutSuccess, GetSession, GetSessionError, SessionAcquired,
-  AuthenticateMcaaToken, SaveMcaaDetails, FailedMcaaAuthentication, ExpireMcaaToken, SendGainsightInfo } from '../actions/actions';
-import { Injectable } from "@angular/core";
-import { Effect, Actions, ofType } from "@ngrx/effects";
-import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo } from "rxjs/operators";
+import {
+  AuthActionTypes,
+  Logout,
+  ClearToken,
+  LogoutSuccess,
+  GetSession,
+  GetSessionError,
+  SessionAcquired,
+  AuthenticateMcaaToken,
+  SaveMcaaDetails,
+  FailedMcaaAuthentication,
+  ExpireMcaaToken,
+  SendGainsightInfo,
+  Login,
+  NavigateToCustomer,
+  NavigateToEstimate,
+  LoginIsValid,
+  SetToken
+} from '../actions/actions';
+import { Injectable } from '@angular/core';
+import { Effect, Actions, ofType } from '@ngrx/effects';
+import { switchMap, mergeMap, filter, map, catchError, take, switchMapTo, tap, withLatestFrom } from 'rxjs/operators';
 import { DataPersistence } from '@nrwl/angular';
 import { LICENSE_FEATURE_KEY, LicenseState } from '../../license/license.reducer';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
@@ -11,32 +28,40 @@ import { CookieService } from 'ngx-cookie-service';
 import { LicenseActionTypes } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { GainsightUser, GainsightAccount, AptrinsicService } from '@hcworkspace/gainsight';
-import { CUSTOMER_FEATURE_KEY, AUTH_FEATURE_KEY, AuthState, McaaAuthDetails, CustomerState } from '@hcworkspace/data-models/estimate-models';
+import {
+  CUSTOMER_FEATURE_KEY,
+  AUTH_FEATURE_KEY,
+  AuthState,
+  McaaAuthDetails,
+  CustomerState
+} from '@hcworkspace/data-models/estimate-models';
 import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
-import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from 'libs/application-settings/src/lib/+state/application-settings.reducer';
+import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from '@hcworkspace/application-settings';
 import { getBrowserCultureLang } from '@ngneat/transloco';
-
+import { AuthFacade } from '../auth.facade';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthEffects {
   @Effect()
-  authLogout$ = this.actions$
-    .pipe(
-      ofType(AuthActionTypes.LOG_OUT),
-      switchMap((action: Logout) => this.credentialSerivce.logout(action.payload)),
-      filter(success => success === true),
-      mergeMap(() => [new ClearToken(), new LogoutSuccess()]),
-    );
+  authLogout$ = this.actions$.pipe(
+    ofType(AuthActionTypes.LOG_OUT),
+    switchMap((action: Logout) => this.credentialService.logout(action.payload)),
+    filter(success => success === true),
+    mergeMap(() => [new ClearToken(), new LogoutSuccess()])
+  );
 
   @Effect()
   getSession$ = this.dataPersistence.pessimisticUpdate(AuthActionTypes.GetSession, {
     run: (action: GetSession, state: any) => {
       const authState = { ...state[AUTH_FEATURE_KEY] };
-      return this.credentialSerivce.isSessionValid().pipe(map(data => {
-        return new SessionAcquired();
-      }));
+      return this.credentialService.isSessionValid().pipe(
+        map(data => {
+          return new SessionAcquired();
+        })
+      );
     },
     onError: (action: GetSession, error) => {
       console.error('Error', error);
@@ -76,36 +101,75 @@ export class AuthEffects {
   });
 
   @Effect()
-  featureFlagsSet$ = this.actions$
-    .pipe(
-      ofType(LicenseActionTypes.FeatureFlagSuccess),
-      switchMapTo(this.licenseFacade.featureMCAALabor$),
-      filter(flag => flag === true),
-      take(1),
-      switchMap(() => {
-        const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
+  featureFlagsSet$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    switchMapTo(this.licenseFacade.featureMCAALabor$),
+    filter(flag => flag === true),
+    take(1),
+    switchMap(() => {
+      const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
 
-        if (mcaaAuthDetailsAsCookieString) {
-          const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+      if (mcaaAuthDetailsAsCookieString) {
+        const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
 
-          if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
-            //Existing Auth details will be undefined otherwise would be passing the same value twice
-            return this.isTokenValid$(mcaaAuthDetails, undefined, true);
-          }
+        if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
+          //Existing Auth details will be undefined otherwise would be passing the same value twice
+          return this.isTokenValid$(mcaaAuthDetails, undefined, true);
         }
+      }
 
-        return of();
-
-      }));
+      return of();
+    })
+  );
 
   @Effect()
-  authenticateMcaaToken$ = this.actions$
-    .pipe(
-      ofType(AuthActionTypes.AuthenticateMcaaToken),
-      switchMap((action: AuthenticateMcaaToken) => {
-        return this.isTokenValid$(action.mcaaAuthDetails, action.existingMcaaAuthDetails, action.isAtLogonCheck);
-      }));
+  authenticateMcaaToken$ = this.actions$.pipe(
+    ofType(AuthActionTypes.AuthenticateMcaaToken),
+    switchMap((action: AuthenticateMcaaToken) => {
+      return this.isTokenValid$(action.mcaaAuthDetails, action.existingMcaaAuthDetails, action.isAtLogonCheck);
+    })
+  );
 
+  @Effect({ dispatch: false })
+  navigateToCustomer$ = this.actions$.pipe(
+    ofType(AuthActionTypes.NavigateToCustomer),
+    tap(() => this.router.navigate(['customers']))
+  );
+
+  @Effect()
+  login$ = this.actions$.pipe(
+    ofType(AuthActionTypes.Login),
+    map((action: Login) => [action.code, action.productId]),
+    withLatestFrom(this.authFacade.validAuthentication$),
+    switchMap(([[code, productId], isValid]) => {
+      if (isValid) {
+        return of(new LoginIsValid());
+      }
+      return this.credentialService.loginAuthViaTpass(code, productId).pipe(
+        map(sessionToken => {
+          return new SetToken(sessionToken);
+        })
+      );
+    })
+  );
+
+  @Effect()
+  setToken$ = this.actions$.pipe(
+    ofType(AuthActionTypes.SetToken),
+    map(() => new NavigateToCustomer())
+  );
+
+  @Effect({ dispatch: false })
+  navigateToEstimate$ = this.actions$.pipe(
+    ofType(AuthActionTypes.NavigateToEstimate),
+    tap(() => this.router.navigate(['estimates']))
+  );
+
+  @Effect()
+  loginIsValid$ = this.actions$.pipe(
+    ofType(AuthActionTypes.LoginIsValid),
+    map(() => new NavigateToEstimate())
+  );
 
   isTokenValid$ = (mcaaAuthDetails, existingMcaaAuthDetails, isAtLogonCheck) => {
     return this.mcaaAuthService.isTokenValid(mcaaAuthDetails.mcaaToken).pipe(
@@ -113,7 +177,7 @@ export class AuthEffects {
         const mcaaAuthDetailsToSave = {
           mcaaToken: mcaaAuthDetails.mcaaToken,
           mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
-          mcaaTokenExpired: false,
+          mcaaTokenExpired: false
         };
 
         if (tokenValid === true) {
@@ -145,14 +209,14 @@ export class AuthEffects {
         const mcaaAuthDetailsToSave = {
           mcaaToken: mcaaAuthDetails.mcaaToken,
           mcaaLinkDate: mcaaAuthDetails.mcaaLinkDate ? mcaaAuthDetails.mcaaLinkDate : new Date(),
-          mcaaTokenExpired: false,
+          mcaaTokenExpired: false
         };
 
         this.setMcaaAuthCookie(mcaaAuthDetailsToSave);
         return of(new SaveMcaaDetails(mcaaAuthDetailsToSave));
       })
     );
-  }
+  };
 
   _getBrowserCultureLang = getBrowserCultureLang; // this assignment helpful in unit test
 
@@ -161,7 +225,6 @@ export class AuthEffects {
   }
 
   private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
-
     const mcaa = cookie as McaaAuthDetails;
     return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
@@ -169,9 +232,12 @@ export class AuthEffects {
   constructor(
     private actions$: Actions,
     private dataPersistence: DataPersistence<AuthState>,
-    private credentialSerivce: MepCredentialService,
+    private credentialService: MepCredentialService,
     private mcaaAuthService: McaaAuthService,
     private cookieService: CookieService,
     private licenseFacade: LicenseFacade,
-    private aptrinsicService: AptrinsicService  ) { }
+    private aptrinsicService: AptrinsicService,
+    private router: Router,
+    private authFacade: AuthFacade
+  ) {}
 }

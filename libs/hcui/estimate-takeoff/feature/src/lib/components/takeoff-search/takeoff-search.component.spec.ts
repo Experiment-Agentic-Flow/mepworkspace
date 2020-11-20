@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
-import { EMPTY } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { ContentSearchService, SharedContentSearchTestDoublesModule } from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -11,7 +11,9 @@ describe('TakeoffSearchComponent', () => {
 
   beforeEach(async(() => {
     const providerFactoryStub = {
-      contentProvider$: EMPTY
+      get contentProvider$() {
+        return of();
+      }
     };
 
     const contentSearchServiceStub = {
@@ -36,5 +38,19 @@ describe('TakeoffSearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should add the content provider', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'contentProvider$').and.returnValue(of(<any>{}));
+
+    const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
+    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => {});
+
+    fixture = TestBed.createComponent(TakeoffSearchComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(addContentProviderSpy).toHaveBeenCalled();
   });
 });

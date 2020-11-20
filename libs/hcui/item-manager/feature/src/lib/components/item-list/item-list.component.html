@@ -1,6 +1,7 @@
 <mep-create-custom-item [canOpenModal]="createCustomItemModalState$ | async"></mep-create-custom-item>
-<div class="item-grid-holder" *transloco="let il; read:'itemList'" >
+<div class="item-grid-holder" *transloco="let il; read:'itemList'">
   <dx-data-grid
+    *ngIf="(partListData$ | async).length > 0; else showNoItems"
     id="itemListGrid"
     #itemListGrid
     [dataSource]="partListData$ | async"
@@ -50,13 +51,9 @@
       *ngIf="isSizeVisible"
       [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell"
-      [calculateCellValue]="setSizeCellValue"
-      dataField="selectedSize"
-      caption="size">
-      <dxo-lookup
-        [dataSource]="getSizes" >
-      </dxo-lookup>
+      cellTemplate="defaultCell"
+      dataField="sizeString"
+      caption="Size">
     </dxi-column>
 
     <dxi-column
@@ -124,3 +121,7 @@
 
   </dx-data-grid>
 </div>
+<ng-template #showNoItems>
+  <mep-no-items [message]="'itemList.noItemsMessage' | transloco" ></mep-no-items>
+</ng-template>
+

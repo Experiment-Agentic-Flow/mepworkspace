@@ -51,7 +51,7 @@ import { StateService as ContentDataStateServiceInterface, ContentDataModule } f
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
-import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { MepAuthApiService } from './module-services/mep-auth-api.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
@@ -134,6 +134,7 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -242,7 +243,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
-    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule

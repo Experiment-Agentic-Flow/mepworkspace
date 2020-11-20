@@ -42,7 +42,7 @@ import { ApiErrorCloseout, CloseoutActionTypes, LoadSub } from '@hcworkspace/hcu
 import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction, LoadSummary, SummaryActionTypes } from '@hcworkspace/summary';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import {
   ClearCompanySettings,
   LoadCompanySettings,
@@ -54,7 +54,7 @@ import {
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
-import * as TermsActions  from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
@@ -71,13 +71,14 @@ describe('Orchestration effects', () => {
     const credentialsService = {
       get logoutUrl() {
         return '';
-      }
+      },
+      loginAuthViaTpass() {}
     };
     const customerFacadeStub = <any>{
       get sku$() {
         return EMPTY;
       }
-    }
+    };
 
     const estimateTakeoffFacadeStub = <any>{
       get activated$() {
@@ -286,7 +287,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: featureFlagError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -298,7 +301,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: applicationSettingsError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -564,7 +569,11 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload), c: new UpdateCompanySettingsLoading(true) })
+      hot('(abc)', {
+        a: new SendGainsightInfo(),
+        b: new LoadFeatureFlagsByGroup(payload),
+        c: new UpdateCompanySettingsLoading(true)
+      })
     );
   });
 
@@ -579,12 +588,12 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action',() =>{
+  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
-    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
+    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
   it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {

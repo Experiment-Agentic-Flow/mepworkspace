@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Currency } from '@hcworkspace/utils-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
@@ -9,16 +10,31 @@ describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
 
-  const estimatesFacadeStub = <any>{
+  const estimateTakeoffStateServiceStub = <any>{
     get currency$() {
       return of();
+    },
+    get selectedEstimateId$() {
+      return of();
+    },
+    get accessToken$() {
+      return of('testToken');
     }
-  }
+  };
+
+  const config: EstimateTakeoffConfig = <any>{
+    estimateItemURI: 'http://service/estimateLineItem'
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffAuditTrailComponent],
-      providers: [ { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
+        { provide: EstimateTakeoffConfig, useFactory: () => config }
+      ]
     }).compileComponents();
   }));
 
@@ -33,10 +49,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should get the currency$ from EstimatesFacade and set the currencySymbol$', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const stateService: StateService = TestBed.inject(StateService);
     const expectedCurrency = Currency.GBP;
     const expectedCurrencySymbol = '£';
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
+    spyOnProperty(stateService, 'currency$').and.returnValue(of(expectedCurrency));
     jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -54,7 +70,7 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(expectedCurrencySymbol).toEqual(emits[0]);
   });
 
-  it('should set alive to false when ngOnDestroy() is called', ()=>{
+  it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
 
@@ -62,5 +78,29 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(component.alive).toBeFalsy();
+  });
+
+  it('should use selectedEstimateId to create the custom store for the audit trail datagrid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('selectedEstimateId'));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.auditTrail).toBeDefined();
+    expect(component.auditTrail.key()).toEqual('id');
+  });
+
+  it('should set the accessToken and content type on the onBeforeSend method', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    let options = {};
+    options = component.onBeforeSend('', options, 'testToken');
+
+    expect(options['Authorization']).toEqual('testToken');
+    expect(options['Content-type']).toEqual('application/json');
   });
 });

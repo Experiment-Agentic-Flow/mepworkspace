@@ -17,11 +17,16 @@ export const takeoffDeleted = createAction(
   props<{ payload :any }>()
 );
 
+export const takeoffDeleteError = createAction(
+  '[EstimateTakeoff]  Takeoff deleted',
+  props<{ payload :any }>()
+);
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   deleteTakeoff,
-  takeoffDeleted
+  takeoffDeleted,
+  takeoffDeleteError
 
 });
 

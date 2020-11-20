@@ -528,7 +528,21 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
-      "noData": "No data"
+      "noData": "No data",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
     }
   },
   "takeoff": {
@@ -767,12 +781,13 @@
     "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "selectedSize": "Size",
+    "sizeString": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor",
     "pricePer": "Price / Labor Unit",
-    "quantityIs": "Quantity Is"
+    "quantityIs": "Quantity Is",
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
