@@ -326,7 +326,7 @@ describe('Orchestration effects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.createTrialError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['licenseError']);
+      expect(routerSpy).toHaveBeenCalledWith(['licenseExpired']);
     });
 
     it('should disptach an action to load the specified estimate after a price update has successfully been applied', () => {
