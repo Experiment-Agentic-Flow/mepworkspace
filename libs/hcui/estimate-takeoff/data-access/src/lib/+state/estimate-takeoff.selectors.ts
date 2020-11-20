@@ -1,6 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import {
-  ESTIMATETAKEOFF_FEATURE_KEY,
   EstimateTakeoffState,
 } from './estimate-takeoff.reducer';
 
