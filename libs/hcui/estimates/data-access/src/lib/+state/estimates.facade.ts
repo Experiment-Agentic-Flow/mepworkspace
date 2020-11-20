@@ -68,6 +68,12 @@ export class EstimatesFacade {
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
 
+  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
+
+  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
+
   constructor(private store: Store<{ estimates: EstimatesState }>) {}
 
   loadAll() {
@@ -123,9 +129,6 @@ export class EstimatesFacade {
     this.EstimateDuplicatePopupVisible.next(status);
   }
 
-  private EstimateDuplicateSpinnerVisible: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  estimateDuplicateSpinnerVisibleStatus$ = this.EstimateDuplicateSpinnerVisible.asObservable();
-
   setEstimateDuplicateSpinnerVisibleStatus(status: boolean) {
     this.EstimateDuplicateSpinnerVisible.next(status);
   }
@@ -146,9 +149,6 @@ export class EstimatesFacade {
     this.setFinalPricingCheckInProgress(true);
     this.store.dispatch(new LoadEstimateFinalPricing(estimateId));
   }
-
-  private FinalPricingCheckInProgress: BehaviorSubject<boolean> = new BehaviorSubject(false);
-  finalPricingCheckInProgress$ = this.FinalPricingCheckInProgress.asObservable();
 
   setFinalPricingCheckInProgress(status: boolean) {
     this.FinalPricingCheckInProgress.next(status);
