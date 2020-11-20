@@ -5,6 +5,7 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
+import { UploadRequest } from '../models/upload-request';
 
 @Injectable({
   providedIn: 'root'
@@ -16,7 +17,7 @@ export class DrawingsService {
     private httpClient: HttpClient) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
-    return this.httpClient.get< Drawing[] >(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
+    return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);
   };
 
   convertDrawing(convertId: string, fileName: string, estimateId: string, userId: string) {
@@ -76,27 +77,40 @@ export class DrawingsService {
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
 
-  requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string){
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}/?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+  requestUploadDrawings(request: UploadRequest) {
+
+    var body = [];
+    for (let index = 0; index < request.files.length; index++) {
+      const filename = request.files[index].name;
+      body.push(filename);
+    }
+
+
+
+
+    return this.httpClient.post<UploadRequestResponse>(`${request.cloudUrl}/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`, body);
   }
 
-  uploadDrawing(response: UploadRequestResponse, file: File){
-    //var secureUrl = response.SharedUploadUrl ? response.SharedUploadUrl : response.sharedUploadUrl;
-    var secureUrl = response.sharedUploadUrl
+  uploadDrawings(response: UploadRequestResponse[], files: File[]) {
+
+    // CHANGE TO LOOP OVER THE COLLECTION OF RESPONSES AND execute an optimistic put for each url.
+
+
+    var secureUrl = response[0].sharedUploadUrl
     const headers = new HttpHeaders({
       'Skip-Intercept': 'true',
       'x-ms-blob-type': 'BlockBlob',
-      'x-ms-meta-drawingdata': response.metadata
+      'x-ms-meta-drawingdata': response[0].metadata
     });
 
-    const req = new HttpRequest('PUT', secureUrl, file,
-    {
-       headers: headers
-    });
+    const req = new HttpRequest('PUT', secureUrl, files[0],
+      {
+        headers: headers
+      });
     return this.httpClient.request(req);
   }
 
-  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string){
+  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
     return this.httpClient.get(`${cloudUrl}/?conversion-id=${conversionId}`);
   }
 }
