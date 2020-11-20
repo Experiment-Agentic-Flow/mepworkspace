@@ -1,6 +1,7 @@
 import { Component, Output, EventEmitter, Input } from '@angular/core';
 import { interval } from 'rxjs';
 import { take } from 'rxjs/operators';
+import { UploadRequest } from 'libs/hcui/drawings/data-access/src/lib/models/upload-request';
 
 @Component({
   selector: 'mep-file-upload-serverless',
@@ -18,48 +19,47 @@ export class FileUploadServerlessComponent {
   @Input() estimateId;
   @Input() conversionId;
   @Input() conversionResults;
-  @Output() requestUpload = new EventEmitter();
+  @Output() requestUpload = new EventEmitter<UploadRequest>();
   @Output() queryUpload = new EventEmitter();
 
 
-  
+
   fileArray = [];
   selectedCloud = 'AWS';
   selectedConvertType = 'PNG';
-  fileToUpload= null;
+  filesToUpload = null;
 
-  awsUrl='https://dev-conversionserverless.trimbleplatform.ninja/';
-  //azureUrl='https://mepapimanagement.azure-api.net/ConversionServerless/';
+  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+ // azureUrl = 'https://conversionserverless.azurewebsites.net/api/';
   azureUrl='http://localhost:7071/api/';
 
   requestNewUpload() {
-    
-    var newUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl+ 'upload' : this.azureUrl + 'UploadRequest',
-      file: this.fileToUpload,
-      estimateId: this.estimateId,
-      convertTo: this.selectedConvertType
-    }
-    this.requestUpload.emit(newUploadRequest);
+      var uploadRequest: UploadRequest = {
+        cloudUrl: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
+        files: this.filesToUpload,
+        estimateId: this.estimateId,
+        convertTo: this.selectedConvertType
+      }
+    this.requestUpload.emit(uploadRequest);
   }
 
-  queryUploadedDrawing(conversionId: string){
-    var queryUploadRequest={
-      url: this.selectedCloud ==='AWS' ? this.awsUrl +'conversionrecords' : this.azureUrl+'GetConversionRecords',
+  queryUploadedDrawing(conversionId: string) {
+    var queryUploadRequest = {
+      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'conversionrecords' : this.azureUrl + 'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
     this.queryUpload.emit(queryUploadRequest);
   }
-  
+
   handleFileInput(files: FileList) {
-    this.fileToUpload = files.item(0);
-}
+    this.filesToUpload = files;
+  }
 
 
-sortBy(prop: string) {
-  return this.conversionResults.Pages.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
-}
+  sortBy(prop: string) {
+    return this.conversionResults.Pages.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
+  }
 
 
 

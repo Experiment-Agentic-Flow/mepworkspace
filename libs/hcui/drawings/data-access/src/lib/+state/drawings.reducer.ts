@@ -2,6 +2,8 @@ import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
+import { ConversionResult } from '../models/conversion-result';
+import { UploadRequest } from '../models/upload-request';
 
 export interface DrawingsState {
   convertingList: Drawing[];
@@ -18,8 +20,9 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   //Conversion Serverless PoC
-  conversionResults: any;
-  conversionId: any;
+  pendingConversions: UploadRequest,
+  conversionResults: ConversionResult[];
+  conversionIds: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -32,7 +35,8 @@ export const initialState: DrawingsState = {
   uomsLoaded: false,
 
   //Conversion Serverless PoC
-  conversionId: null,
+  pendingConversions: null,
+  conversionIds: null,
   conversionResults: null
 };
 
@@ -203,12 +207,21 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     //Conversion Serverless PoC
-    case DrawingsActionTypes.UploadDrawing: {
-      const conversionId = JSON.parse(action.response.metadata).conversionId;
+    case DrawingsActionTypes.RequestUploadDrawingBatch: {
 
       state = {
         ...state,
-        conversionId: conversionId
+        pendingConversions: action.requests
+      };
+      break;
+    }
+
+    case DrawingsActionTypes.UploadDrawing: {
+      const conversionId = JSON.parse(action.response.metadata).conversionId;
+      const newConversionIds = [...state.conversionIds, conversionId];
+      state = {
+        ...state,
+        conversionIds: newConversionIds
       };
       break;
     }

@@ -101,7 +101,7 @@ const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id)
 
 //Conversion Serverless PoC
 const getConversionId = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.conversionId;
+  return state.conversionIds;
 });
 const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.conversionResults;

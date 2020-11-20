@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { identifierModuleUrl } from '@angular/compiler';
+import { UploadRequest } from 'libs/hcui/drawings/data-access/src/lib/models/upload-request';
 
 
 @Component({
@@ -66,8 +67,9 @@ export class DrawingComponent implements OnInit {
   }
 
   //Conversion Serverless PoC
-  requestUpload(event){
-    this.drawingsFacade.uploadDrawing(event.url, event.convertTo, event.file, event.estimateId);
+  requestUpload(event: UploadRequest){
+    this.drawingsFacade.uploadDrawingBatch(event);
+   // this.drawingsFacade.uploadDrawing(event.url, event.convertTo, event.files, event.estimateId);
   }
 
   queryUpload(event){
