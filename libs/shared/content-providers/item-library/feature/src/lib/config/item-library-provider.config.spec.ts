@@ -37,7 +37,7 @@ describe('Item Library Provider Config', () => {
 
     const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
-    expect(subject.providerName).toEqual('Item Library');
+    expect(subject.providerName).toEqual('itemLibraryProvider.providerName');
   });
 
   it('should configure the content search provider', () => {

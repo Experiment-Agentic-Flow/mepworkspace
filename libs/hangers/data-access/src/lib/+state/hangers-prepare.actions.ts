@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createAction, props } from '@ngrx/store';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
@@ -35,4 +39,6 @@ export const StartPreCheck = createAction('[HangersPrepare] StartPreCheck');
 
 export const PollCheckStatus = createAction('[HangersPrepare] PollCheckStatus');
 
-export const RunCheckFinshed = createAction('[HangersPrepare] RunCheckFinshed');
+export const RunCheckFinished = createAction('[HangersPrepare] RunCheckFinished');
+
+export const CheckFinished = createAction('[HangersPrepare] CheckFinished');
