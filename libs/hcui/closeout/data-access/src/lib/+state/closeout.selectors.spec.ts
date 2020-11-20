@@ -73,6 +73,7 @@ describe('Closeout Selectors', () => {
         selectedLaborTotalId: null,
         equipmentLoaded: true,
         generalExpenseLoaded: true,
+        subSaving: true,
         subLoaded: true,
         finalPricingLoaded: true,
         breakdownLoaded: true,
@@ -189,7 +190,12 @@ describe('Closeout Selectors', () => {
   });
 
   // Subcontractors
-  it("getLoadedSub() should return the current 'loaded' status", () => {
+  it("getSavingSub() should return the current 'subSaving' status", () => {
+    const result = closeoutQuery.getSavingSub(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it("getLoadedSub() should return the current 'subLoaded' status", () => {
     const result = closeoutQuery.getLoadedSub(storeState);
     expect(result).toEqual(true);
   });
