@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { HangersPrepareResolver } from './hangers-prepare.resolver';
 import { HangersPrepareConfigurator } from './hangers-prepare-config';
 
