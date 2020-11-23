@@ -4,7 +4,7 @@ import { ContactSelectComponent } from './contact-select.component';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -263,16 +263,178 @@ describe('ContactSelectComponent', () => {
     });
   });
 
-  it('clearSelectedContacts should remove all selected contacts from the chip selector', fakeAsync(() => {
-    component.contactSelectForm.patchValue({
-      selectedContactsFormControl: mockedContacts
+  describe('resetSelector', () => {
+    it('should remove all selected contacts from the chip selector', fakeAsync(() => {
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: mockedContacts
+      });
+      fixture.detectChanges();
+      tick();
+
+      const selectedContactsFormControl = component.contactSelectForm.get('selectedContactsFormControl');
+      const selectedContactsFormControlSpy = spyOn(selectedContactsFormControl, 'reset').and.callThrough();
+      component.resetSelector();
+      tick();
+
+      expect(selectedContactsFormControl.value).toBeNull();
+      expect(selectedContactsFormControlSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should call just 1 time setValidators on selectedContactsFormControl', () => {
+      const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+      const setValidatorsSpy = spyOn(selectedContactsFormControl, 'setValidators').and.callThrough();
+
+      component.resetSelector();
+
+      expect(setValidatorsSpy).toHaveBeenCalledTimes(1);
     });
-    fixture.detectChanges();
-    tick();
-    component.clearSelectedContacts();
-    tick();
-    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
-  }));
+
+    it('should set chipsValidator on selectedContactsFormControl', fakeAsync(() => {
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+      });
+      fixture.detectChanges();
+      tick();
+
+      component.resetSelector();
+      tick();
+
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+      });
+      fixture.detectChanges();
+      tick();
+
+      const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+      expect(selectedContactsFormControl.validator(selectedContactsFormControl)).toEqual({ invalidChips: true });
+    }));
+
+    it('should remove required validator from selectedContactsFormControl', fakeAsync(() => {
+      const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+      selectedContactsFormControl.setValidators(Validators.required);
+      tick();
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: null
+      });
+      fixture.detectChanges();
+      tick();
+
+      component.resetSelector();
+      tick();
+
+      expect(selectedContactsFormControl.validator(selectedContactsFormControl)).toEqual(null);
+    }));
+  });
+
+  describe('checkValidity', () => {
+    it('should return false if invalidChips error is encountered inside selectedContactsFormControl', fakeAsync(() => {
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+      });
+      fixture.detectChanges();
+      tick();
+      expect(component.checkValidity()).toBe(false);
+    }));
+
+    using.cases([null], [[]]).it(
+      'should set invalidChips validator on null or zero length selectedContactsFormControl value',
+      fakeAsync(selectedContacts => {
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        component.checkValidity();
+        tick();
+
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: [
+            { id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }
+          ]
+        });
+        tick();
+
+        const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+        expect(selectedContactsFormControl.validator(selectedContactsFormControl)).toEqual({ invalidChips: true });
+      })
+    );
+
+    using.cases([null],  [[]]).it(
+      'should set required validator on null or zero length selectedContactsFormControl value',
+      fakeAsync(selectedContacts => {
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        component.checkValidity();
+        tick();
+
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+        expect(selectedContactsFormControl.validator(selectedContactsFormControl)).toEqual({ required: true });
+      })
+    );
+
+    using.cases([null], [[]]).it(
+      'should set required error on selectedContactsFormControl on null or zero length selectedContactsFormControl value',
+      fakeAsync(selectedContacts => {
+        const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+        const setErrorsSpy = spyOn(selectedContactsFormControl, 'setErrors').and.callThrough();
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        component.checkValidity();
+        tick();
+
+        expect(setErrorsSpy).toHaveBeenCalledWith({ required: true });
+      })
+    );
+
+    using.cases([null], [[]]).it(
+      'should set mark as touched selectedContactsFormControl on null or zero length selectedContactsFormControl value',
+      fakeAsync(selectedContacts => {
+        const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+        const markAsTouchedSpy = spyOn(selectedContactsFormControl, 'markAsTouched').and.callThrough();
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        component.checkValidity();
+        tick();
+
+        expect(markAsTouchedSpy).toHaveBeenCalledTimes(1);
+      })
+    );
+
+    using.cases([null], [[]]).it(
+      'should return false on null or zero length selectedContactsFormControl value',
+      fakeAsync(selectedContacts => {
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        tick();
+
+        expect(component.checkValidity()).toBe(false);
+      })
+    );
+
+    it('should return true contacts assigned into selectedContactsFormControl', fakeAsync(() => {
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: mockedContacts
+      });
+      tick();
+
+      expect(component.checkValidity()).toBe(true);
+    }));
+  });
 
   it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
     const contactCreatedOnTheFly: Contact = {
