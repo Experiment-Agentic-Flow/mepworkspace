@@ -12,13 +12,6 @@ export class SummaryComponent implements OnInit {
 
   constructor(stateService: StateService) {
     this.isFeatureNewSummary$ = stateService.isFeatureNewSummary$;
-
-    //!!!
-    console.log('SummaryComponent constructor'); //!!!
-    console.dir(stateService); //!!!
-    // stateService.isFeatureNewSummary$.pipe(
-    //   take(1)
-    // ).subscribe(isFeatureNewSummary => console.dir(isFeatureNewSummary));
   }
 
   ngOnInit() {
