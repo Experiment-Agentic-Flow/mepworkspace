@@ -1,5 +1,5 @@
 @@@OwnersGroup              adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
-@@@DaVinci                  adela_duna@trimble roxana_ailoaie@trimble andrei_dos@trimble.com dragos_dumitriu@trimble.com catalinmihai_ezaru@trimble.com mariamagdalena_marin@trimble.com sorinaandreea_ocheana@trimble.com
+@@@DaVinci                  adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com dragos_dumitriu@trimble.com catalinmihai_ezaru@trimble.com mariamagdalena_marin@trimble.com sorinaandreea_ocheana@trimble.com
 CODEOWNERS                  @@OwnersGroup
 *                           @@OwnersGroup
 angular.json                @@DaVinci @@OwnersGroup
