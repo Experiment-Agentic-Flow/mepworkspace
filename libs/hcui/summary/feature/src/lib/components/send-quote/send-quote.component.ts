@@ -5,6 +5,7 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
+import { ContactSelectComponent } from '@hcworkspace/contacts/ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { Router } from '@angular/router';
 
@@ -24,9 +25,11 @@ export class SendQuoteComponent implements OnInit {
   @ViewChild('sendQuoteTitle') titleEdit: ElementRef;
   @ViewChild('additionalAttachmentUpload') additionalAttachmentUpload: ElementRef;
   @ViewChild(NgForm, {static:true}) submitQuoteForm: NgForm;
+  @ViewChild(ContactSelectComponent) contactSelectComponent: ContactSelectComponent;
   editingSubject = false;
   isTranslationNeeded = true;
   isQuoteMessageInvalid = false;
+
   sender: {name: string, email: string};
 
   vendorList;
@@ -34,7 +37,7 @@ export class SendQuoteComponent implements OnInit {
   totalFileSizeMB = 0;
 
   maxNumAttachments = 50; // Currently 50 but made this a variable so we don't have to ctrl+f 50 everywhere if we change this
-  selectedContacts: Contact[] = [];
+
   contacts$:Observable<Contact[]> = this.stateService.contacts$;
 
   constructor(
@@ -80,7 +83,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
-    this.selectedContacts = [];
+    this.contactSelectComponent.clearSelectedContacts();
   }
 
   addVendor() {

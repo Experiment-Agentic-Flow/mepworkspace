@@ -1,10 +1,10 @@
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
-import { Currency } from '@hcworkspace/utils-common';
-
+import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
 export abstract class StateService {
   abstract contentProvider$: Observable<ContentProviderConfig>;
-  abstract currency$: Observable<Currency>;
+  abstract currencySymbol$: Observable<string>;
+  abstract region$: Observable<DataGridRegion>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
 }

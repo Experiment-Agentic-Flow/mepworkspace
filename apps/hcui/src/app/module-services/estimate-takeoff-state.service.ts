@@ -1,31 +1,77 @@
-import { StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { Injectable, OnDestroy } from '@angular/core';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { Currency } from '@hcworkspace/utils-common';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { AuthFacade } from '@hcworkspace/persist';
-
+import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { map } from 'rxjs/operators';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { getCurrencySymbol } from '@angular/common';
 @Injectable({ providedIn: 'root' })
-export class EstimateTakeoffStateService extends StateService {
+export class EstimateTakeoffStateService extends StateService implements OnDestroy {
+  alive = true;
+
   accessToken$: Observable<string>;
   contentProvider$: Observable<ContentProviderConfig>;
-  currency$: Observable<Currency>;
+  currencySymbol$: Observable<string>;
+  region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  selectedDrawingId$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
+    private licenseFacade: LicenseFacade,
+    private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private authFacade: AuthFacade,
+    private authFacade: AuthFacade
   ) {
     super();
     this.contentProvider$ = this.contentProviderFactory.contentProvider$;
-    this.currency$ = this.estimatesFacade.currency$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.authFacade.token$;
+
+    this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
+      takeWhile(() => this.alive),
+      map(data => {
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
+
+    this.region$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+      this.appSettingsFacade.companySettings$
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
+        if (isUkLicenseFlag) {
+          return DataGridRegion.UK;
+        }
+
+        if (isCHLicenseFlag) {
+          return DataGridRegion.Swiss;
+        }
+
+        if (
+          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
+          companySettings.industry === DiscriminatorIndustry.Mechanical
+        ) {
+          return DataGridRegion.NAMechanical;
+        }
+
+        if (
+          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
+          companySettings.industry === DiscriminatorIndustry.Electrical
+        ) {
+          return DataGridRegion.NAElectrical;
+        }
+      })
+    );
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

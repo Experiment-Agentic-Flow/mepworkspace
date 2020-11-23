@@ -1,10 +1,11 @@
-import { getCurrencySymbol } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
+import { DataGridRegion } from './../../regional-grid-configurations/data-grid-region';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -14,18 +15,18 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
+  region: DataGridRegion;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
 
   constructor(@Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig, private stateService: StateService) {}
 
   ngOnInit() {
-    this.currencySymbol$ = this.stateService.currency$.pipe(
-      takeWhile(() => this.alive),
-      map(data => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
+    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
+      this.region = region;
+    });
+
+    this.currencySymbol$ = this.stateService.currencySymbol$;
 
     this.loadTakeoff();
   }
@@ -56,5 +57,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  get dataGridRegion(): typeof DataGridRegion {
+    return DataGridRegion;
   }
 }
