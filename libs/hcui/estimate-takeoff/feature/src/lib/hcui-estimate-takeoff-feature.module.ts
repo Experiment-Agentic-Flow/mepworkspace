@@ -15,6 +15,13 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { TakeoffAuditTrailBaseComponent } from './components/regional-grids/takeoff-audit-trail-base/takeoff-audit-trail-base.component';
+import { TakeoffAuditTrailNorthAmericaElectricalComponent } from './components/regional-grids/takeoff-audit-trail-north-america-electrical/takeoff-audit-trail-north-america-electrical.component';
+import { TakeoffAuditTrailNorthAmericaMechanicalComponent } from './components/regional-grids/takeoff-audit-trail-north-america-mechanical/takeoff-audit-trail-north-america-mechanical.component';
+import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeoff-audit-trail-uk/takeoff-audit-trail-uk.component';
+import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
+import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
+import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -86,7 +93,14 @@ export const estimateTakeoffRoutes: Route[] = [
     QuickTakeoffComponent,
     TakeoffSearchComponent,
     TakeoffAuditTrailComponent,
-    TakeoffAddCustomItemComponent
-  ]
+    TakeoffAddCustomItemComponent,
+    TakeoffAuditTrailBaseComponent,
+    TakeoffAuditTrailNorthAmericaElectricalComponent,
+    TakeoffAuditTrailNorthAmericaMechanicalComponent,
+    TakeoffAuditTrailUkComponent,
+    TakeoffAuditTrailSwissComponent,
+    CommonGridTemplatesComponent
+  ],
+  providers: [DataGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {}
