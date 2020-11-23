@@ -10,7 +10,7 @@ describe('Topaz US Electrical Provider Config', () => {
     const topazSearchProviderStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess'  }),
+      events$: of({ type: 'translationLoadSuccess' }),
       translate(item) { return item; }
     };
 
@@ -36,7 +36,7 @@ describe('Topaz US Electrical Provider Config', () => {
   it('should configure the content name', () => {
     const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
-    expect(subject.providerName).toEqual('Topaz Electrical (US)');
+    expect(subject.providerName).toEqual('topazProvider.providerName');
   });
 
   it('should configure the content search provider', () => {
@@ -55,7 +55,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'usCatalogueNumber',
           caption: 'topazProvider.catalogueNumber',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
@@ -66,7 +67,8 @@ describe('Topaz US Electrical Provider Config', () => {
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'longDescription',
-          caption: 'topazProvider.description'
+          caption: 'topazProvider.description',
+          allowSorting: true
         }]
       ));
     });
@@ -78,7 +80,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'size',
           caption: 'topazProvider.size',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
@@ -90,7 +93,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'itemType',
           caption: 'topazProvider.itemType',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
@@ -102,7 +106,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'manufacturerName',
           caption: 'topazProvider.manufacturer',
-          allowFiltering: true
+          allowFiltering: true,
+          allowSorting: true
         }]
       ));
     });
@@ -114,7 +119,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right'
+          cellTextAlign: 'right',
+          allowSorting: true
         }]
       ));
     });
@@ -127,7 +133,8 @@ describe('Topaz US Electrical Provider Config', () => {
           dataField: 'usPrice',
           caption: 'topazProvider.price',
           cellTextAlign: 'right',
-          precision: 2
+          precision: 2,
+          allowSorting: true
         }]
       ));
     });
@@ -139,7 +146,8 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'trimbleLabor',
           caption: 'topazProvider.laborHours',
-          precision: 3
+          precision: 3,
+          allowSorting: true
         }]
       ));
     });
