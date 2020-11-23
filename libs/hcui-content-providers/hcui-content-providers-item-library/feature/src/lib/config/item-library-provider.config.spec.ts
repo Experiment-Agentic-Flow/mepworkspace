@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ItemLibraryProviderConfig } from './item-library-provider.config';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, of} from 'rxjs';
+import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
-import { of } from 'rxjs';
+import { ItemLibraryProviderConfig } from './item-library-provider.config';
 
 describe('Item Library Provider Config', () => {
 
@@ -14,6 +16,12 @@ describe('Item Library Provider Config', () => {
       translate(item) { return item; }
     };
 
+    const contentDataStateServiceStub = {
+      isUkLicense$: EMPTY,
+      isCHLicense$: EMPTY,
+      selectedEstimates$: EMPTY
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule
@@ -22,7 +30,8 @@ describe('Item Library Provider Config', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ItemLibraryProviderConfig,
-        { provide: ItemLibrarySearchProvider, useFactory: () => itemLibrarySearchProviderStub }
+        { provide: ItemLibrarySearchProvider, useFactory: () => itemLibrarySearchProviderStub },
+        { provide: ContentDataStateService, useFactory: () => contentDataStateServiceStub }
       ]
     });
   });
@@ -47,4 +56,47 @@ describe('Item Library Provider Config', () => {
     expect(subject.searchProvider).toBe(mockSearchProvider);
   });
 
+  describe('getGridColumns()', () => {
+    let mockContentDataStateService;
+    beforeEach(() => {
+      mockContentDataStateService = TestBed.inject(ContentDataStateService);
+    });
+
+    it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
+
+      mockContentDataStateService.isCHLicense$ = of(true);
+
+      const subject = TestBed.inject(ItemLibraryProviderConfig);
+      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
+
+      const columns = columnDefs.filter(col => ['material', 'itemType', 'size'].includes(col.dataField));
+      expect(columns.length).toEqual(0);
+    });
+
+    it('should not return \'material\' and \'itemType\' if licence is UK', () => {
+      mockContentDataStateService.isUkLicense$ = of(true);
+
+      const subject = TestBed.inject(ItemLibraryProviderConfig);
+      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
+
+      const columns = columnDefs.filter(col => ['material', 'itemType'].includes(col.dataField));
+      expect(columns.length).toEqual(0);
+    });
+
+    it('should not return \'material\' column if the estimate industry is Electrical', () => {
+      mockContentDataStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
+
+      const subject = TestBed.inject(ItemLibraryProviderConfig);
+      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
+
+      const columns = columnDefs.filter(col => ['material'].includes(col.dataField));
+      expect(columns.length).toEqual(0);
+    });
+
+    it('should return all the columns', () => {
+      const subject = TestBed.inject(ItemLibraryProviderConfig);
+      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
+      expect(columnDefs.length).toEqual(9);
+    })
+  });
 });

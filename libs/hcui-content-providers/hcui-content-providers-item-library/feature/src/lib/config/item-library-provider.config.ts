@@ -18,8 +18,11 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
     private contentDataStateService: ContentDataStateService
   ) {
     super();
-    this.searchProvider = searchProvider;
+    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUKLicence => this.isUKLicence = isUKLicence);
+    this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicence => this.isCHLicence = isCHLicence);
+    this.contentDataStateService.selectedEstimates$.pipe(take(1)).subscribe(estimate => this.selectedEstimateIndustry = estimate?.industry);
 
+    this.searchProvider = searchProvider;
     this.translocoService.events$
       .pipe(
         filter(event => event.type === 'translationLoadSuccess'),
@@ -42,9 +45,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         };
       });
 
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUKLicence => this.isUKLicence = isUKLicence);
-    this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicence => this.isCHLicence = isCHLicence);
-    this.contentDataStateService.selectedEstimates$.pipe(take(1)).subscribe(estimate => this.selectedEstimateIndustry = estimate?.industry);
+
   }
 
   //Todo
