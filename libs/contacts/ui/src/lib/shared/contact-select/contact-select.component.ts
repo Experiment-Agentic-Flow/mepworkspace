@@ -72,6 +72,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   checkValidity(): boolean {
     const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
     if (selectedContactsFormControl.getError('invalidChips') !== null) {
+      selectedContactsFormControl.setValidators([Validators.required, this.chipsValidator.bind(this)]);
       return false;
     }
     const controlValue = selectedContactsFormControl.value as Contact[];

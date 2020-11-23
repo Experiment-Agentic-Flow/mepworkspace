@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { By } from '@angular/platform-browser';
 
 describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
@@ -336,6 +337,24 @@ describe('ContactSelectComponent', () => {
       expect(component.checkValidity()).toBe(false);
     }));
 
+    it('should set required validator on selectedContactsFormControl if invalidChips error is encountered inside this control', fakeAsync(() => {
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+      });
+      tick();
+
+      component.checkValidity();
+      tick();
+
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: []
+      });
+      tick();
+
+      const selectedContactsFormControl = component.contactSelectForm.controls['selectedContactsFormControl'];
+      expect(selectedContactsFormControl.validator(selectedContactsFormControl)).toEqual({ required: true });
+    }));
+
     using.cases([null], [[]]).it(
       'should set invalidChips validator on null or zero length selectedContactsFormControl value',
       fakeAsync(selectedContacts => {
@@ -359,7 +378,7 @@ describe('ContactSelectComponent', () => {
       })
     );
 
-    using.cases([null],  [[]]).it(
+    using.cases([null], [[]]).it(
       'should set required validator on null or zero length selectedContactsFormControl value',
       fakeAsync(selectedContacts => {
         component.contactSelectForm.patchValue({
@@ -434,6 +453,28 @@ describe('ContactSelectComponent', () => {
 
       expect(component.checkValidity()).toBe(true);
     }));
+
+    using.cases([null], [[]]).it(
+      'should appear info about required selected contact where the selectedContactsFormControl has a null or empty value assigned',
+      fakeAsync(selectedContacts => {
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        fixture.detectChanges();
+        tick();
+
+        component.checkValidity();
+
+        component.contactSelectForm.patchValue({
+          selectedContactsFormControl: selectedContacts
+        });
+        fixture.detectChanges();
+        tick();
+
+        const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
+        expect(inputError.nativeElement.outerText).toContain('.contacts.pleaseAddContact');
+      })
+    );
   });
 
   it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
@@ -491,5 +532,16 @@ describe('ContactSelectComponent', () => {
     fixture.detectChanges();
 
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
+  }));
+
+  it('should appear info about invalidChips when invalid contacts are selected', fakeAsync(() => {
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
+    });
+    fixture.detectChanges();
+    tick();
+
+    const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
+    expect(inputError.nativeElement.outerText).toContain('.contacts.oneOrMoreContactsHasInvalidEmail');
   }));
 });
