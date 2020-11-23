@@ -140,7 +140,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private takeoffStateService: StateService
-  ) {}
+  ) { }
 
   ngOnInit() {
     // active user settings is still mocked
@@ -379,7 +379,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     return rawShapes;
   }
   //placeholder for future input needed events
-  onInputRequired(event: any) {}
+  onInputRequired(event: any) { }
 
   onNotifyUser(event: any) {
     if (!event) return;
@@ -635,7 +635,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
     this.notificationMessage = null;
   }
 
-  handleToolChanged(event) {}
+  handleToolChanged(event) { }
 
   handleContinueRun(event) {
     if (event.data && event.data.runInfo) {
@@ -739,7 +739,7 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   navigateSummary() {
-    this.router.navigate(['summary-new']);
+    this.router.navigate(['summary']);
   }
 
   collapsePanel() {

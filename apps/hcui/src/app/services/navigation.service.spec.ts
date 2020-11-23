@@ -66,7 +66,7 @@ describe('Navigation service', () => {
       const emissions = [];
       subject.menuItems$.subscribe(v => emissions.push(v));
       const systemLink = emissions[0].find(link => link.text === 'Summary');
-      expect(systemLink).toEqual({ text: 'Summary', link: '/summary-new', dataTest: 'summary-link' });
+      expect(systemLink).toEqual({ text: 'Summary', link: '/summary', dataTest: 'summary-link' });
     });
 
     it('should ALWAYS display the closeout link', () => {

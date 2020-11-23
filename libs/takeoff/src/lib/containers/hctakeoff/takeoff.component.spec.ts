@@ -877,7 +877,7 @@ describe('TakeoffComponent', () => {
     // NOTE: there should be another it() test here to check for null return, but setPrimaryPayload is currently not returning null properly
   });
 
-  it('navigateSummary() should route to /summary-new', () => {
+  it('navigateSummary() should route to /summary', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffComponent);
     const component = fixture.componentInstance;
@@ -889,7 +889,7 @@ describe('TakeoffComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith(['summary-new']);
+    expect(routerSpy).toHaveBeenCalledWith(['summary']);
   });
 
   describe('processCommandRequest()', () => {

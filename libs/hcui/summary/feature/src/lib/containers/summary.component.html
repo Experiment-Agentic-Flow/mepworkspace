@@ -1,1 +1,6 @@
-<router-outlet></router-outlet>
+<div *ngIf="(featureToggleData$ | async).TruEst_Summary">
+  <mep-summary-new></mep-summary-new>
+</div>
+<div *ngIf="!(featureToggleData$ | async).TruEst_Summary">
+  <router-outlet></router-outlet>
+</div>

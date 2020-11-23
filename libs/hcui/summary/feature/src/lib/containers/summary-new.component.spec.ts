@@ -1,5 +1,4 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { SummaryNewComponent } from './summary-new.component';
 
 describe('SummaryNewComponent', () => {

@@ -48,7 +48,7 @@ export class NavigationService {
       })
     );
     const summaryLink$ = menuText$.pipe(
-      map((menuText) => [{ text: menuText.summary, link: '/summary-new', dataTest: 'summary-link' }])
+      map((menuText) => [{ text: menuText.summary, link: '/summary', dataTest: 'summary-link' }])
     );
     const closeOutLink$ = menuText$.pipe(
       map((menuText) => [{ text: menuText.closeout, link: '/closeout', dataTest: 'closeout-link' }])
@@ -72,7 +72,7 @@ export class NavigationService {
           estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
         }
         estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-        if (!hideSystems){
+        if (!hideSystems) {
           estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         }
         return estimateSetupMenu;
