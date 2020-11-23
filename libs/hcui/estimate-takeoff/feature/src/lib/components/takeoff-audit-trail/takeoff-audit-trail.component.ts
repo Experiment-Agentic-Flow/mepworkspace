@@ -53,7 +53,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
           loadUrl: `${this.env.estimateLineItemURI}/records`,
-          deleteUrl: `${this.env.estimateLineItemURI}/records/${selectedEstimateId}/`,
+          deleteUrl: `${this.env.estimateLineItemURI}/records/`,
           onRemoved: () => this.onRowRemoved()
         };
 
