@@ -16,7 +16,7 @@ export class ColumnDefinition {
   };
 
   itemName: GridColumn = {
-    dataField: 'itemName',
+    dataField: 'itemId',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowFiltering: true,
     allowEditing: false,
