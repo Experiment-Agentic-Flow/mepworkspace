@@ -41,7 +41,8 @@ export enum EstimatesActionTypes {
   ReloadEstimate = "[Estimates] ReloadEstimate",
   EditEstimateStatus = "[Estimates] EditEstimateStatus",
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
-  EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded'
+  EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
+  LoadFinalPricingError = '[Estimates] Load Final Pricing Error'
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -84,7 +85,7 @@ export class EstimatesLoadError implements Action {
 
 export class CreateEstimate implements Action {
   readonly type = EstimatesActionTypes.CreateEstimate;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class EstimateCreateError implements Action {
@@ -133,7 +134,7 @@ export class EstimatesSavedError implements Action {
 
 export class EditEstimate implements Action {
   readonly type = EstimatesActionTypes.EditEstimate;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class EditEstimateError implements Action {
@@ -188,7 +189,7 @@ export class SelectPhysicalDrawing implements Action {
 
 export class TransferWonEstimate implements Action {
   readonly type = EstimatesActionTypes.TransferWonEstimate;
-  constructor(public estimate: Estimate, public previousStatus: estimateStatus) {}
+  constructor(public estimate: Estimate, public previousStatus: estimateStatus, public featureScheduleItems: boolean) {}
 }
 
 export class EstimateTransferError implements Action {
@@ -203,7 +204,7 @@ export class ReloadEstimate implements Action {
 
 export class EditEstimateStatus implements Action {
   readonly type = EstimatesActionTypes.EditEstimateStatus;
-  constructor(public payload: Estimate) { }
+  constructor(public payload: Estimate, public featureScheduleItems: boolean) { }
 }
 
 export class LoadEstimateFinalPricing implements Action {
@@ -215,6 +216,12 @@ export class EstimateFinalPricingLoaded implements Action {
   readonly type = EstimatesActionTypes.EstimateFinalPricingLoaded;
   constructor(public payload: boolean, public estimateId: any) { }
 }
+
+export class LoadFinalPricingError implements Action {
+  readonly type = EstimatesActionTypes.LoadFinalPricingError;
+  constructor(public error: any, public estimateId: any) { }
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -248,7 +255,8 @@ export type EstimatesAction =
   | ReloadEstimate
   | EditEstimateStatus
   | LoadEstimateFinalPricing
-  | EstimateFinalPricingLoaded;
+  | EstimateFinalPricingLoaded
+  | LoadFinalPricingError;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -282,5 +290,6 @@ export const fromEstimatesActions = {
   ReloadEstimate,
   EditEstimateStatus,
   LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded
+  EstimateFinalPricingLoaded,
+  LoadFinalPricingError
 };

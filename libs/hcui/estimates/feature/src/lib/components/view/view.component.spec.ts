@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -22,7 +22,7 @@ import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-
+import {StateService} from '../../application-services/state.service'
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
   @Input() estimateViewModel;
@@ -146,7 +146,7 @@ describe('ViewComponent', () => {
   describe('onInit', () => {
     it('should assign estimate observables.', () => {
 
-      const estimateFacadeStub = TestBed.get(EstimatesFacade);
+      const estimateFacadeStub = TestBed.inject(EstimatesFacade);
       spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(false));
       spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
@@ -372,12 +372,17 @@ describe('ViewComponent', () => {
   });
 
   it('should edit estimate with correct status when the transfer pop-up is not shown on onStatusChanged event', () => {
+
     const estimateId = 'e123g6';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
+
+    const stateService : StateService = TestBed.inject(StateService);
+    const featureScheduledItem = false
+    spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduledItem));
 
     const testFixture = TestBed.createComponent(ViewComponent);
     const component = testFixture.componentInstance;
@@ -388,7 +393,7 @@ describe('ViewComponent', () => {
     component.onStatusChanged(status, estimateId);
 
     expect(estimate.status).toEqual(status);
-    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimate);
+    expect(spyOnEditEstimate).toHaveBeenCalledWith(estimate, featureScheduledItem);
   });
 
   it('should not set status or call estimateFacade.editEstimateStatus when the status is the same as current one', () => {
@@ -492,13 +497,17 @@ describe('ViewComponent', () => {
   });
 
   it('should call estimateFacade.transferWonEstimate and set status to Won on transferAndSetWonStatus', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
+
+    const featureScheduledItem = false
+    spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduledItem));
 
     const previousStatus = 'Draft'
     const estimateId = 'e123g5'
     const estimate: Estimate = <any>{ status: previousStatus, id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate, <any>{ id: '112' }]));
     const spyOnTransferWonEstimate = spyOn(estimateFacade, 'transferWonEstimate');
@@ -511,7 +520,7 @@ describe('ViewComponent', () => {
     component.transferWonEstimate();
 
     expect(estimate.status).toEqual('Won');
-    expect(spyOnTransferWonEstimate).toHaveBeenCalledWith(estimate, previousStatus);
+    expect(spyOnTransferWonEstimate).toHaveBeenCalledWith(estimate, previousStatus, featureScheduledItem);
   });
 
   it('should set isPopupTransferVisible false and isFinalPricing undefined on doNotTransfer', () => {
