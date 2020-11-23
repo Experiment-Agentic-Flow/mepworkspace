@@ -1,4 +1,12 @@
-import { CustomerLoaded, LoadCustomer, ShowCustomerSelection, CustomerSelected, RemoveCustomerClaim, CustomerLoadError } from './customer.actions';
+import {
+  CustomerLoaded,
+  LoadCustomer,
+  ShowCustomerSelection,
+  CustomerSelected,
+  RemoveCustomerClaim,
+  CustomerLoadError,
+  ClearCustomerState
+} from './customer.actions';
 import { initialStateCust, customerReducer } from './customer.reducer';
 import { Customer, CustomerState } from '@hcworkspace/data-models/estimate-models';
 
@@ -96,5 +104,19 @@ describe('Customer Reducer', () => {
     const result: CustomerState = customerReducer(currentState, action);
 
     expect(result.showCustomerSelection).toEqual(true);
+  });
+
+  it('should set state values to initial values on ClearCustomerState action', () => {
+    const action = new ClearCustomerState();
+    const selectedCustomerId = '1234';
+    const currentState = <any>{
+      list: [createCustomer(selectedCustomerId, 'Company X'), createCustomer('4321', 'Company Y')],
+      loaded: true,
+      selectedId: selectedCustomerId,
+      showCustomerSelection: true
+    };
+    const result: CustomerState = customerReducer(currentState, action);
+
+    expect(result).toEqual(initialStateCust);
   });
 });
