@@ -27,6 +27,17 @@ describe('Content Search Reducer', () => {
     });
   });
 
+  describe('removeContentProviders', () => {
+    it('removes all content providers', () =>{
+      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
+      const action = ContentSearchActions.removeContentProviders();
+
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.contentProviders).toEqual([]);
+    })
+  });
+
   describe('selectContentProvider', () => {
     it('should update the selectedProviderId', () => {
       const initialState: ContentSearchState = <any>{ selectedProviderId: '' };
