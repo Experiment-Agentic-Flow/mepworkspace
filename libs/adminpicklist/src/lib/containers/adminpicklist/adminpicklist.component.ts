@@ -48,7 +48,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     private picklistService: PicklistService,
     private adminPicklistService: AdminPicklistService,
     private logsFacade: LogsFacade
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.systems = this.route.snapshot.data['systems'];
@@ -60,20 +60,6 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     //this.picklistsForSystem = this.allpicklists.sort((a, b) => this.compare(a, b));
   }
 
-  compare(a: PickList, b: PickList) {
-    this.systems.forEach(x => {
-      const targetA = a.systemOrder.find(y => y.systemId === x.id);
-      const targetB = b.systemOrder.find(y => y.systemId === x.id);
-      if (targetA.order < targetB.order) {
-        return -1;
-      }
-      if (targetA.order > targetB.order) {
-        return 1;
-      }
-      return 0;
-    });
-    return 0;
-  }
   onpicklistPartShown(e) {
     this.picklistPartVisible = true;
   }
