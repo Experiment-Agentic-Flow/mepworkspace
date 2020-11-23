@@ -1,14 +1,24 @@
 import { Component, OnInit } from "@angular/core";
-import { LicenseFacade } from "@hcworkspace/persist";
+import { Observable } from "rxjs";
+import { take } from "rxjs/operators";
+import { StateService } from "../application-services/state.service";
 
 @Component({
   selector: 'mep-summary',
   templateUrl: './summary.component.html'
 })
 export class SummaryComponent implements OnInit {
-  featureToggleData$ = this.licenseFacade.featureFlagData$;
+  isFeatureNewSummary$: Observable<boolean>;
 
-  constructor(private licenseFacade: LicenseFacade) {
+  constructor(stateService: StateService) {
+    this.isFeatureNewSummary$ = stateService.isFeatureNewSummary$;
+
+    //!!!
+    console.log('SummaryComponent constructor'); //!!!
+    console.dir(stateService); //!!!
+    // stateService.isFeatureNewSummary$.pipe(
+    //   take(1)
+    // ).subscribe(isFeatureNewSummary => console.dir(isFeatureNewSummary));
   }
 
   ngOnInit() {

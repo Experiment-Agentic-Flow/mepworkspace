@@ -6,7 +6,7 @@ import { Contact } from '@hcworkspace/contacts/data-access';
 export abstract class StateService {
   userId$: Observable<string>;
   sessionToken$: Observable<SessionToken>;
-  
+
   isPriceUpdateAvailable$: Observable<Boolean>;
   datePriceUpdateAvailable$: Observable<Date>;
   currency$: Observable<Currency>;
@@ -20,7 +20,8 @@ export abstract class StateService {
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
-  isFeatureContacts$: Observable<boolean>;  
+  isFeatureContacts$: Observable<boolean>;
+  isFeatureNewSummary$: Observable<boolean>;
   contacts$: Observable<Contact[]>;
 
   abstract luckinsCheckForPriceUpdate();
