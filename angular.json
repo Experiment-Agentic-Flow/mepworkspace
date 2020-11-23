@@ -4396,6 +4396,68 @@
           "style": "scss"
         }
       }
+    },
+    "shared-content-providers-item-library-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/item-library/data-access",
+      "sourceRoot": "libs/shared/content-providers/item-library/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/item-library/data-access/tsconfig.lib.json",
+              "libs/shared/content-providers/item-library/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/item-library/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/item-library/data-access/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/item-library/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/item-library/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-content-providers-item-library-feature": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/item-library/feature",
+      "sourceRoot": "libs/shared/content-providers/item-library/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/item-library/feature/tsconfig.lib.json",
+              "libs/shared/content-providers/item-library/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/item-library/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/item-library/feature/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/item-library/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/item-library/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {

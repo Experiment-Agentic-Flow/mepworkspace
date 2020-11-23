@@ -17,11 +17,11 @@ describe('ScheduleItemsSavingGuard', () => {
       ],
     });
 
-    guard = TestBed.get(ScheduleItemsSavingGuard);
+    guard = TestBed.inject(ScheduleItemsSavingGuard);
   });
 
   it('should activate if there are no optimistic edits pending', async () => {
-    const testFacade = TestBed.get(ScheduleItemsFacade);
+    const testFacade = TestBed.inject(ScheduleItemsFacade);
     spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(false));
 
     const emissions = [];
@@ -30,7 +30,7 @@ describe('ScheduleItemsSavingGuard', () => {
   });
 
   it('should not activate if there are any optimistic edits pending', async () => {
-    const testFacade = TestBed.get(ScheduleItemsFacade);
+    const testFacade = TestBed.inject(ScheduleItemsFacade);
     spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(true));
 
     const emissions = [];
