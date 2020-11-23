@@ -15,7 +15,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   alive = true;
 
   accessToken$: Observable<string>;
-  contentProvider$: Observable<ContentProviderConfig>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
@@ -28,7 +28,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private authFacade: AuthFacade
   ) {
     super();
-    this.contentProvider$ = this.contentProviderFactory.contentProvider$;
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.authFacade.token$;
 
