@@ -1,23 +1,24 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 //import { DotNetRequestMessageService } from '@calculationworkspace/web-browser-bridge';
 import { Router } from '@angular/router';
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
 export class DistributionRouter {
-    constructor(
-        private router: Router,
-        //private messageHandler: DotNetRequestMessageService
-        ) { }
+  constructor(private router: Router) //private messageHandler: DotNetRequestMessageService
+  {}
 
-    public navigate(page: string) {
-        this.onSwitchingPage(page.toUpperCase());
-        this.router.navigate([page]);
-    }
+  public navigate(page: string) {
+    this.onSwitchingPage(page.toUpperCase());
+    this.router.navigate([page]);
+  }
 
-    private onSwitchingPage(page: string): void {
-        //this.messageHandler.sendRequest('OnSwitchingPage', [page]);
-    }
+  private onSwitchingPage(page: string): void {
+    //this.messageHandler.sendRequest('OnSwitchingPage', [page]);
+  }
 }
-

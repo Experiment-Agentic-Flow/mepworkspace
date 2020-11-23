@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createReducer, on, Action } from '@ngrx/store';
 import { Issue } from '../models/issue.model';
 import * as HangersInitializeActions from './hangers-initialize.actions';
