@@ -1,7 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, AfterViewInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
@@ -42,9 +41,10 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
         filter(createdContactOnTheFly => createdContactOnTheFly)
       )
       .subscribe(createdContactOnTheFly => {
-        const contactsFromControl =  (this.contactSelectForm.get('selectedContactsFormControl').value || []) as Contact[];
+        const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
+          []) as Contact[];
         const selectedContacts = [...contactsFromControl, createdContactOnTheFly];
-        this.contactSelectForm.setValue( {selectedContactsFormControl: selectedContacts});
+        this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
         this.selectedContactsChange.emit(selectedContacts);
       });
   }
@@ -63,8 +63,25 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     return formattedName.trim();
   }
 
-  clearSelectedContacts() {
-    this.contactSelectForm.get('selectedContactsFormControl').reset();
+  resetSelector() {
+    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
+    selectedContactsFormControl.setValidators([this.chipsValidator.bind(this)]);
+    selectedContactsFormControl.reset();
+  }
+
+  checkValidity(): boolean {
+    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
+    if (selectedContactsFormControl.getError('invalidChips') !== null) {
+      return false;
+    }
+    const controlValue = selectedContactsFormControl.value as Contact[];
+    if (controlValue === null || controlValue.length === 0) {
+      selectedContactsFormControl.setValidators([Validators.required, this.chipsValidator.bind(this)]);
+      selectedContactsFormControl.setErrors({ required: true });
+      selectedContactsFormControl.markAsTouched();
+      return false;
+    }
+    return true;
   }
 
   compareContacts(first: Contact, second: Contact) {

@@ -64,7 +64,12 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
   }
 
-  submitForm(form: NgForm){
+  submitForm(form: NgForm) {
+    const contactsSelectionValidity = this.contactSelectComponent.checkValidity();
+    if(!contactsSelectionValidity) {
+      return false;
+    }
+
     this.isQuoteMessageInvalid = this.isTextAreaEmpty();
 
     if(this.isQuoteMessageInvalid) {
@@ -83,7 +88,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
-    this.contactSelectComponent.clearSelectedContacts();
+    this.contactSelectComponent.resetSelector();
   }
 
   addVendor() {
