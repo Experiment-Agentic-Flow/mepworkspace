@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {ItemLibraryProviderConfig} from '../../../../../../libs/shared/content-providers/item-library/feature/src/lib/config/item-library-provider.config';
+import { ItemLibraryProviderConfig } from '@hcworkspace/hcui-content-providers/hcui-content-providers-item-library/feature';
 import { ContentProviderFactory } from './content-provider.factory';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { of } from 'rxjs';
