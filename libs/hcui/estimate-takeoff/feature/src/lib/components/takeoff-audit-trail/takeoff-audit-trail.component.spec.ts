@@ -1,24 +1,23 @@
+import { using } from 'jasmine-test-cases';
+import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Currency } from '@hcworkspace/utils-common';
-import { of } from 'rxjs';
-
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { of } from 'rxjs';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
+  let estimateTakeoffStateService: StateService;
 
-  const estimatesFacadeStub = <any>{
-    get currency$() {
-      return of();
-    }
-  }
+  estimateTakeoffStateService = <any>{
+    region$: of()
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAuditTrailComponent],
-      providers: [ { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },]
+      providers: [{ provide: StateService, useValue: estimateTakeoffStateService }]
     }).compileComponents();
   }));
 
@@ -32,29 +31,20 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get the currency$ from EstimatesFacade and set the currencySymbol$', () => {
-    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const expectedCurrency = Currency.GBP;
-    const expectedCurrencySymbol = '£';
-    spyOnProperty(estimateFacade, 'currency$').and.returnValue(of(expectedCurrency));
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+  using
+    .cases(DataGridRegion.NAMechanical, DataGridRegion.NAElectrical, DataGridRegion.Swiss, DataGridRegion.UK)
+    .it('should use the grid columns based on region', userRegion => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.region$ = of(userRegion);
 
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.currencySymbol$).toBeDefined();
-    const emits = [];
-    component.currencySymbol$.subscribe(data => {
-      emits.push(data);
-      console.log(data);
+      expect(component.region).toEqual(userRegion);
     });
 
-    expect(emits.length).toBe(1);
-    expect(expectedCurrencySymbol).toEqual(emits[0]);
-  });
-
-  it('should set alive to false when ngOnDestroy() is called', ()=>{
+  it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
 

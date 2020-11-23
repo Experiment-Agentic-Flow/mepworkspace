@@ -10,14 +10,17 @@ export class SearchBarComponent implements ISearchPanelComponent {
   searchText = '';
   searchTermChange: EventEmitter<string> = new EventEmitter();
   clearSearch: EventEmitter<void> = new EventEmitter();
+  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  contentProviders = new Array<{id:string, name: string}>() ;
   isValidOrPristine = true;
+  selectedContentProviderId = '';
 
   constructor() {}
 
   onSearch() {
-    if(!this.searchText.trim()) { 
+    if(!this.searchText.trim()) {
       this.isValidOrPristine = false;
-      return; 
+      return;
     }
     this.searchTermChange.emit(this.searchText);
   }
@@ -31,5 +34,9 @@ export class SearchBarComponent implements ISearchPanelComponent {
     this.isValidOrPristine = true;
     this.searchText = '';
     this.clearSearch.emit();
+  }
+
+  onContentSourceChange(contentProviderId) {
+    this.contentSourceChanged.emit(contentProviderId);
   }
 }
