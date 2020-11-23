@@ -4840,22 +4840,22 @@
         }
       }
     },
-    "shared-content-providers-item-library-feature": {
+    "hcui-content-providers-item-library-feature": {
       "projectType": "library",
-      "root": "libs/shared/content-providers/item-library/feature",
-      "sourceRoot": "libs/shared/content-providers/item-library/feature/src",
+      "root": "libs/hcui-content-providers/hcui-content-providers-item-library/feature",
+      "sourceRoot": "libs/hcui-content-providers/hcui-content-providers-item-library/feature/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/shared/content-providers/item-library/feature/tsconfig.lib.json",
-              "libs/shared/content-providers/item-library/feature/tsconfig.spec.json"
+              "libs/hcui-content-providers/hcui-content-providers-item-library/feature/tsconfig.lib.json",
+              "libs/hcui-content-providers/hcui-content-providers-item-library/feature/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**",
-              "!libs/shared/content-providers/item-library/feature/**"
+              "!libs/hcui-content-providers/hcui-content-providers-item-library/feature/**"
             ]
           }
         },
@@ -4874,7 +4874,7 @@
         }
       }
     },
-    "hcui-content-providers-hcui-content-providers-item-library-data-access": {
+    "hcui-content-providers-item-library-data-access": {
       "projectType": "library",
       "root": "libs/hcui-content-providers/hcui-content-providers-item-library/data-access",
       "sourceRoot": "libs/hcui-content-providers/hcui-content-providers-item-library/data-access/src",

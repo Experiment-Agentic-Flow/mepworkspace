@@ -412,11 +412,17 @@
     "hangers-data-access": {
       "tags": []
     },
-    "shared-content-providers-item-library-feature": {
-      "tags": []
+    "hcui-content-providers-item-library-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
-    "hcui-content-providers-hcui-content-providers-item-library-data-access": {
-      "tags": []
+    "hcui-content-providers-item-library-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     }
   }
 }
