@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import { of, EMPTY, merge } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { map, catchError, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
 import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
-import { SearchFilterCategory } from '../models/search-filter-category';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
@@ -14,7 +13,7 @@ export class ContentSearchEffects {
     private actions$: Actions<ContentSearchActions.ContentSearchActionsUnion>,
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade
-  ) {}
+  ) { }
 
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
@@ -23,7 +22,7 @@ export class ContentSearchEffects {
         ContentSearchActions.loadFilterSearch,
         ContentSearchActions.cancelSearch
       ),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$ ),
+      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$),
       switchMap(([action, selectedContent, pageSize]) => {
         if (action.type === ContentSearchActions.cancelSearch.type) {
           return EMPTY;
@@ -175,8 +174,29 @@ export class ContentSearchEffects {
               catchError(() => {
                 return of(ContentSearchActions.loadFilterSubCategoriesFailed());
               })
-            );
+            )
+        };
+      })
+    )
+  );
+
+  loadFilterSubCategoriesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentSearchActions.loadFilterSubCategoriesSuccess),
+      withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([_, selectedFilters]) => {
+        if (selectedFilters.length === 0) {
+          return EMPTY;
         }
+
+        // Auto-select single child
+        const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
+        if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length === 1) {
+          const selectedIds = selectedFilters.map(sfc => sfc.id);
+          selectedIds.push(lastSelectedFilter.children[0].id);
+          return [ContentSearchActions.updatedSelectedFilters(selectedIds)];
+        }
+        return EMPTY;
       })
     )
   );

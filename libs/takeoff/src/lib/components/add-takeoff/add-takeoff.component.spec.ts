@@ -523,7 +523,7 @@ describe('AddTakeoffComponent', () => {
 
   describe('ngOnInit()', () => {
     it('should call takeoffFacade.updateNewRunSize and  resetCustomSize  when custom size is set ', () => {
-      const takeoffFacade = TestBed.get(TakeoffFacade);
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
       const spyOnUpdateNewRunSize = spyOn(takeoffFacade, 'updateNewRunSize');
       spyOnProperty(takeoffFacade, 'customSizeCreated$', 'get').and.returnValue(of({ customSize: '10' }));
 
@@ -557,7 +557,7 @@ describe('AddTakeoffComponent', () => {
   describe('showCountLengthColumn', () => {
     it('should emit true when there are digital drawings', () => {
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: true}]);
 
       const fixture = TestBed.createComponent(AddTakeoffComponent);
@@ -571,7 +571,7 @@ describe('AddTakeoffComponent', () => {
 
     it('should emit false there are no digital drawings', () => {
 
-      const drawingsFacade: DrawingsFacade = TestBed.get(DrawingsFacade);
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of(<any>[{ isDigitalDrawing: false}]);
 
       const fixture = TestBed.createComponent(AddTakeoffComponent);

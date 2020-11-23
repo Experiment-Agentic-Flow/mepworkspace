@@ -42,8 +42,8 @@ form.submitted .t-input.ng-invalid {
 .t-input-icon {
   position: absolute;
   left: 5px;
-  top: 50%;
-  transform: translateY(-50%);
+  //top: 50%;
+  //transform: translateY(-50%);
   font-size: 24px;
   color: $col_gray_8;
   text-align: center;
@@ -63,13 +63,13 @@ button.t-input-icon {
   &.clear {
     left: unset;
     right: 5px;
-  }  
+  }
 }
 
 .t-input-label {
   color: $col_gray_8;
   font-size: 10px;
-  font-weight: 600;  
+  font-weight: 600;
 }
 
 .t-input-required-asterisk:after {

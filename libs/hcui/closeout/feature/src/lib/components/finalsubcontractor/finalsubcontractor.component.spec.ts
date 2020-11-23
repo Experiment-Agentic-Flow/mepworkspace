@@ -52,7 +52,7 @@ describe('FinalsubcontractorComponent', () => {
   });
 
   it('should navigate correctly with onViewSubcontractor', () => {
-    const facadeStub = TestBed.get(CloseoutFacade);
+    const facadeStub = TestBed.inject(CloseoutFacade);
     const setSpy = spyOn(facadeStub, 'setCloseoutNavModel');
     component.onViewSubcontractor();
     expect(setSpy).toHaveBeenCalled();

@@ -1,14 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { ContactSelectComponent } from './contact-select.component';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { Router } from '@angular/router';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 
 describe('ContactSelectComponent', () => {
@@ -24,7 +23,7 @@ describe('ContactSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
-      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, TranslocoTestingModule, RouterTestingModule],
+      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
@@ -36,8 +35,32 @@ describe('ContactSelectComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('createComponent', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+    });
+
+    it('should sort the input contacts', fakeAsync(() => {
+      let contacts: Contact[] = [];
+      component.contacts$.subscribe(data => (contacts = data));
+      tick();
+      expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
+    }));
+
+    it('should have a chipsValidator on selectedContactsFormControl', fakeAsync(() => {
+      const selectedContacts = [
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+      ];
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: selectedContacts
+      });
+      tick();
+
+      const control = component.contactSelectForm.controls['selectedContactsFormControl'];
+      const chipsValidator = control.validator(control);
+      expect(chipsValidator).toEqual({ invalidChips: true });
+    }));
   });
 
   using
@@ -46,13 +69,18 @@ describe('ContactSelectComponent', () => {
         { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
         'Mike Ralph (Trimble)'
       ],
-      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph']
+      [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, '(Trimble)'],
+      [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'mike.ralph@trimble.com']
     )
-    .it('should retrieve formatted name of a contact with company', (contact, formattedName) => {
-      const result = component.getContactFormattedName(contact);
+    .it(
+      'getContactFormattedName should retrieve formatted name of a contact',
+      (contact: Contact, formattedName: string) => {
+        const result = component.getContactFormattedName(contact);
 
-      expect(result).toEqual(formattedName);
-    });
+        expect(result).toEqual(formattedName);
+      }
+    );
 
   using
     .cases(
@@ -92,19 +120,21 @@ describe('ContactSelectComponent', () => {
         0
       ]
     )
-    .it('should compare two contacts by first name,last name and company', (one, two, expectedValue) => {
-      const result = component.compareContacts(one, two);
+    .it(
+      'compareContacts should compare two contacts by first name,last name and company',
+      (one, two, expectedValue) => {
+        const result = component.compareContacts(one, two);
 
-      expect(result).toEqual(expectedValue);
-    });
+        expect(result).toEqual(expectedValue);
+      }
+    );
 
-  it('should navigate to create new contact page', () => {
-    const router = TestBed.get(Router);
-    spyOn(router, 'navigate');
+  it('should emit an event which indicates on the fly creation of new contact', () => {
+    spyOn(component.createNewContact, 'emit');
 
-    component.redirectToCreateNewContactPage();
+    component.onCreateNewContact();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/contacts/details']);
+    expect(component.createNewContact.emit).toHaveBeenCalled();
   });
 
   using
@@ -120,18 +150,18 @@ describe('ContactSelectComponent', () => {
         false
       ]
     )
-    .it('should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
+    .it('searchContactFn should match searched name within the existing contacts', (searchTerm, contact, isMatched) => {
       const result = component.searchContactFn(searchTerm, contact);
 
       expect(result).toEqual(isMatched);
     });
 
-  it('should emit selected contacts', () => {
+  it('onSelectionChanged should emit selected contacts', () => {
     const contacts = [
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
     ];
-    const spyContactsChanged = spyOn(component.contactsChanged, 'emit');
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
 
     component.onSelectionChanged(contacts);
 
@@ -145,16 +175,159 @@ describe('ContactSelectComponent', () => {
         'Mike Ralph (Trimble)'
       ],
       [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Mike Ralph'],
-      [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Ralph (Trimble)'],
+      [
+        { id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+        'Ralph (Trimble)'
+      ],
       [{ id: '', firstName: '', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: '' }, 'Ralph'],
-      [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Mike (Trimble)'],
+      [
+        { id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' },
+        'Mike (Trimble)'
+      ],
       [{ id: '', firstName: 'Mike', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, 'Mike'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: 'Trimble' }, 'Trimble'],
       [{ id: '', firstName: '', lastName: '', email: 'mike.ralph@trimble.com', company: '' }, '']
     )
-    .it('should retrieve correct name and company value for tooltip', (contact, formattedName) => {
-      const result = component.getContactNameCompanyValue(contact);
+    .it('getContactChipTooltipValue should retrieve correct tooltip value for tooltip', (contact, formattedName) => {
+      const result = component.getContactChipTooltipValue(contact);
 
       expect(result).toEqual(formattedName);
     });
+
+  it('addCustomEmailOnlyContactTag should return a contact object which contains just an id and an email with identical values', () => {
+    const expectedContact: Contact = {
+      id: 'mike.ralph@trimble.com',
+      email: 'mike.ralph@trimble.com',
+      firstName: '',
+      lastName: '',
+      company: ''
+    };
+    const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
+    expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  describe('hasValidEmail', () => {
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
+        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
+      )
+      .it('should return false on  or whitespace email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(false);
+      });
+
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email', company: 'Trimble' }],
+        [{ id: '', firstName: '', lastName: '', email: '.email', company: '' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email.', company: '' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email@', company: '' }]
+      )
+      .it('should return false on invalid email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(false);
+      });
+
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email@email.email', company: '' }]
+      )
+      .it('should return true on correct email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(true);
+      });
+  });
+
+  describe('chipsValidator', () => {
+    it('should return invalidChips error on control containing a contact with invalidEmail as chip', () => {
+      const selectedContacts = [
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+      ];
+      const control = new FormControl(selectedContacts);
+      const result = component.chipsValidator(control);
+      expect(result).toEqual({ invalidChips: true });
+    });
+
+    using.cases([null], [[]], ['']).it('should return null on control having no value', controlValue => {
+      const control = new FormControl(controlValue);
+      const result = component.chipsValidator(control);
+      expect(result).toEqual(null);
+    });
+
+    it('should return null on null input', () => {
+      const result = component.chipsValidator(null);
+      expect(result).toEqual(null);
+    });
+  });
+
+  it('clearSelectedContacts should remove all selected contacts from the chip selector', fakeAsync(() => {
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: mockedContacts
+    });
+    fixture.detectChanges();
+    tick();
+    component.clearSelectedContacts();
+    tick();
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
+  }));
+
+  it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
+    const contactCreatedOnTheFly: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
+  });
+
+  it('should emit the selectedContactsChange when a new contact is created on the fly', () => {
+    const contactCreatedOnTheFly: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    spyOn(component.selectedContactsChange, 'emit');
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not update the selected contacts into the selectedContactsFormControl when there is not a new one created on the fly', fakeAsync(() => {
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
+    fixture.detectChanges();
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: [mockedContacts[0]]
+    });
+    tick();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
+  }));
 });

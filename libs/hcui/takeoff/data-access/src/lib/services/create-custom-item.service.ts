@@ -21,11 +21,11 @@ export class CreateCustomItemService {
   ) {}
 
   createCustomItemFromCatalog(itemId: string) {
-    combineLatest([this.takeoffStateService.isEUContent$, this.estimatesFacade.selectedEstimates$])
+    combineLatest([this.takeoffStateService.isUkLicense$, this.takeoffStateService.isCHLicense$, this.estimatesFacade.selectedEstimates$])
       .pipe(take(1))
-      .subscribe(([isEUContent, selectedEstimate]) => {
-        if (isEUContent) {
-          this.createLuckinsCustomItem(itemId);
+      .subscribe(([isUkLicense, isCHLicense, selectedEstimate]) => {
+        if (isUkLicense || isCHLicense) {
+          this.createLuckinsCustomItem(itemId, isUkLicense);
         }
         else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
           this.createTopazCustomItem(itemId);
@@ -45,7 +45,7 @@ export class CreateCustomItemService {
     this.picklistFacade.createNewBDItem(id);
   }
 
-  private createLuckinsCustomItem(id: string) {
+  private createLuckinsCustomItem(id: string, isUkLicense: boolean) {
     this.luckinsSearchService
       .getItemDetails(id)
       .pipe(
@@ -61,6 +61,9 @@ export class CreateCustomItemService {
             luckinsManufacturerName: luckinsFitting.manufacturerName,
             catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
           };
+          if(isUkLicense) {
+            item.product = luckinsFitting.basicDetails.product;
+          }
           return item;
         })
       )
@@ -73,10 +76,10 @@ export class CreateCustomItemService {
     this.topazSearchService.getItemDetails(id).pipe(
       filter(details => !!details),
       map(topazFitting => {
-        
-        const { 
-          longDescription: itemName, 
-          size, 
+
+        const {
+          longDescription: itemName,
+          size,
           measureType: shortDescription,
           trimbleLabor: laborHours,
           usPrice: unitPrice,

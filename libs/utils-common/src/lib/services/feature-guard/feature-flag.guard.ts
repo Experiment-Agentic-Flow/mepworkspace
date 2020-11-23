@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, CanActivate, Router, UrlTree } from '@angular/router';
+import { ActivatedRouteSnapshot, CanActivate, CanActivateChild, Router, UrlTree } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
@@ -7,7 +7,7 @@ import { StateService } from '../../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
-export class FeatureFlagGuard implements CanActivate {
+export class FeatureFlagGuard implements CanActivate, CanActivateChild {
   constructor(private stateService: StateService, private router: Router) {}
 
   buildTree(url: string): Observable<UrlTree> {
@@ -16,19 +16,18 @@ export class FeatureFlagGuard implements CanActivate {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    const featureFlag = next.data.featureFlag;
-    if (featureFlag === 'TruEst_Hide_Systems') {
-      return this.stateService.checkHideSystems().pipe(
-        switchMap(hideSystems => {
-          return hideSystems ? this.buildTree('estimates') : of(true);
-        })
-      );
-    } else {
-      return this.stateService.getFeatureFlag(featureFlag).pipe(
-        switchMap(hasFeature => {
-          return hasFeature ? of(true) : this.buildTree('estimates');
-        })
-      );
-    }
+    return this.activateRoute(next);
+  }
+
+  canActivateChild(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
+    return this.activateRoute(next);
+  }
+
+  activateRoute(next: ActivatedRouteSnapshot) {
+    return this.stateService.featureFlagData$.pipe(
+      switchMap(featureFlagData => {
+        return featureFlagData[next.data?.featureFlagGuard?.name] ? of(true) : this.buildTree(next.data?.featureFlagGuard?.redirectTo);
+      })
+    );
   }
 }

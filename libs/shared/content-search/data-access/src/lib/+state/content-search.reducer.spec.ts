@@ -6,7 +6,7 @@ import {
 import * as ContentSearchActions from './content-search.actions';
 
 describe('Content Search Reducer', () => {
-  beforeEach(() => {});
+  beforeEach(() => { });
 
   it('should return initial state', () => {
     const action = {} as any;
@@ -25,6 +25,17 @@ describe('Content Search Reducer', () => {
       expect(newState.contentProviders).not.toBe(initialState.contentProviders);
       expect(newState.contentProviders).toEqual([{ id: '1', name: 'provider 1' }, { id: '2', name: 'provider 2' }]);
     });
+  });
+
+  describe('removeContentProviders', () => {
+    it('removes all content providers', () =>{
+      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
+      const action = ContentSearchActions.removeContentProviders();
+
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.contentProviders).toEqual([]);
+    })
   });
 
   describe('selectContentProvider', () => {
@@ -282,11 +293,13 @@ describe('Content Search Reducer', () => {
 
   describe('updatedSelectedFilters', () => {
     it('should update the selected filter keys', () => {
-      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [] };
+      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [], searchResults: [{id: 1}], totalResultsCount: 2 };
       const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.selectedFilterKeys).toEqual(<any>['filter-a', 'filter-b']);
+      expect(newState.searchResults).toEqual([]);
+      expect(newState.totalResultsCount).toEqual(0);
     });
   });
 
@@ -371,14 +384,6 @@ describe('Content Search Reducer', () => {
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
-    });
-
-    it('should clear the current search term', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [], searchTerm: 'search-term' };
-      const action = ContentSearchActions.loadFilterSearch('');
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.searchTerm).toEqual('');
     });
 
     it('should clear existing search results', () => {

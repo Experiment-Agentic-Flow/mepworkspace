@@ -33,7 +33,7 @@ export class ContentSearchPage {
   get grid(): ContentSearchResultsGrid {
     let contentSearchResultsGrid;
     switch(browser.params.login.region){
-      case 'Swiss':
+      case 'CH':
         contentSearchResultsGrid = new ContentSearchResultsGrid('contentSearchResultsGrid', SwissGridColumns, '', '');
         break;
       case 'UK':

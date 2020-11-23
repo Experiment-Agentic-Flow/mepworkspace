@@ -18,6 +18,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Scale } from '../models/scale-model';
 import { ToastService } from '@hcworkspace/utils-common';
+import { StateService } from '../application-services/state.service';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -28,6 +29,10 @@ describe('DrawingsEffects', () => {
     const scalesServiceStub = <any>{
       getScalesForTenant() { },
       saveScale() {}
+    };
+
+    const mockStateService: StateService = {
+      selectedEstimateId$: of('estimate-id')
     };
 
     const drawingsServiceStub = <any>{
@@ -68,6 +73,7 @@ describe('DrawingsEffects', () => {
         { provide: ScalesService, useFactory: () => scalesServiceStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: StateService, useFactory: () => mockStateService },
         provideMockStore(),
         provideMockActions(() => actions$)
       ]

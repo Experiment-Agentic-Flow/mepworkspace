@@ -14,11 +14,11 @@ export abstract class StateService {
     abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
     abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
     abstract selectedPhysicalDrawingId$: Observable<string>;
+    
     abstract clearSession();
     abstract clearToken();
     abstract canDeleteDrawing(id: string): Observable<boolean>;
-    abstract saveEstimate(estimate);
+    abstract saveEstimate(estimate, featureScheduleItems);
     abstract loadEstimate(id: string);
     abstract selectPhysicalDrawing(drawingId: string);
-    
 }

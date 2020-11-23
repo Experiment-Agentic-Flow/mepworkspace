@@ -10,7 +10,6 @@ import { BuildingDataSearchProvider } from '../adapters/building-data-search-pro
 export class BuildingDataProviderConfig extends ContentProviderConfig {
   constructor(searchProvider: BuildingDataSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Buiding Data';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -19,6 +18,7 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
         take(1)
       )
       .subscribe(() => {
+        this.providerName = this.translocoService.translate('buildingDataProvider.providerName');
         this.components = {
           searchComponent: {},
 
@@ -39,32 +39,38 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
     return [
       {
         dataField: 'longDescription',
-        caption: this.translocoService.translate('buildingDataProvider.itemDescription')
+        caption: this.translocoService.translate('buildingDataProvider.itemDescription'),
+        allowSorting: true
       },
       {
         dataField: 'materialName',
         caption: this.translocoService.translate('buildingDataProvider.material'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'installType',
         caption: this.translocoService.translate('buildingDataProvider.installMethod'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'productLine',
         caption: this.translocoService.translate('buildingDataProvider.productLine'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'product',
         caption: this.translocoService.translate('buildingDataProvider.itemType'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       },
       {
         dataField: 'manufacturerName',
         caption: this.translocoService.translate('buildingDataProvider.manufacturer'),
-        allowFiltering: true
+        allowFiltering: true,
+        allowSorting: true
       }
     ];
   }

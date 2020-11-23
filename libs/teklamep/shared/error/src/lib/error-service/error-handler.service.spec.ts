@@ -29,7 +29,7 @@ describe('ErrorHandlerService', () => {
       providers: [ErrorHandlerService, { provide: ErrorHandler, useClass: ErrorHandlerService }]
     }).compileComponents();
 
-    service = TestBed.get(ErrorHandlerService);
+    service = TestBed.inject(ErrorHandlerService);
   });
 
   afterEach(() => {
@@ -37,7 +37,7 @@ describe('ErrorHandlerService', () => {
   });
 
   it('should be created', () => {
-    service = TestBed.get(ErrorHandlerService);
+    service = TestBed.inject(ErrorHandlerService);
     expect(service).toBeTruthy();
   });
 

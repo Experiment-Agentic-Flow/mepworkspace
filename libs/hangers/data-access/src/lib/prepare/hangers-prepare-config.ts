@@ -1,0 +1,34 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { PollUploadModelStatusCanceled, PollUploadModelStatus } from '../+state/hangers-prepare.actions';
+import { Store, select } from '@ngrx/store';
+
+import { getHangersState } from '../+state/hangers.selectors';
+import { getPrepareStatus } from '../+state/hangers.selectors';
+import { map } from 'rxjs/operators';
+import { InitDistribution } from '../+state/hangers-initialize.actions';
+import { Injectable } from '@angular/core';
+import { HangersState } from '../+state/hangers.reducer';
+
+@Injectable()
+export class HangersPrepareConfigurator {
+  constructor(private readonly hangersStore: Store<HangersState>) {}
+
+  public onInit(): void {
+    this.hangersStore.dispatch(InitDistribution());
+    // this.hangersStore
+    //   .pipe(
+    //     select(getHangersState),
+    //     map(() => getPrepareStatus)
+    //   )
+    //   .subscribe(result => {
+
+    //   });
+  }
+
+  public cancel(): void {
+    this.hangersStore.dispatch(PollUploadModelStatusCanceled());
+  }
+}

@@ -6,7 +6,7 @@ describe('MepauthenticateService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));
 
   it('should be created', () => {
-    const service: MepauthenticateService = TestBed.get(MepauthenticateService);
+    const service: MepauthenticateService = TestBed.inject(MepauthenticateService);
     expect(service).toBeTruthy();
   });
 });

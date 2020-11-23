@@ -15,8 +15,10 @@ import {
   QuantityType
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile} from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { take, takeWhile} from 'rxjs/operators';
 import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
+import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
   selector: 'mep-create-custom-item',
@@ -43,10 +45,62 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   customItemForm: FormGroup;
   isFormSubmitted = false;
 
+  materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
+
+  constructor(private itemManagerFacade: ItemManagerFacade,
+    private translocoService: TranslocoService,
+    private applicationSettingsApiService: ApplicationSettingsApiService,
+    private formBuilder: FormBuilder,
+    private decimalPipe: DecimalPipe
+  ) {
+
+    itemManagerFacade.activeArea$.pipe(takeWhile(() => this.alive))
+      .subscribe(activeArea => this.selectedItemListId = activeArea?.id || '');
+
+    //Subscribe to the cached form. if no cache is found then return the empty form
+    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
+      .subscribe(formData => {
+        this.createCustomItemViewModel = formData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+        this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+      });
+
+    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_ => this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
+    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_ => this.alive)).subscribe(isEU => this.isEURegion = isEU);
+    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_ => this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$.pipe(takeWhile(_ => this.alive));  
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$.pipe(takeWhile(_ => this.alive));      
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$.pipe(takeWhile(_ => this.alive));          
+
+    this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+
+  }
+
   onFormSubmit() {
     this.isFormSubmitted = true;
-    console.log(this.customItemForm);
-    //Todo: Implement the Create functionality here
+    this.customItemForm.value.parentId = this.selectedItemListId;
+    const { sizeOne, sizeTwo, sizeThree} = this.customItemForm.value;
+    this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
+
+    //trim white space from the back and front of strings that make up list items
+    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
+    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
+    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
+
+    this.itemManagerFacade.clearForm$.pipe(takeWhile(() => this.alive))
+      .subscribe((clearForm) => {
+        if (clearForm){
+          this.clearForm();
+        }
+      });
+    
+    if (this.customItemForm.valid){
+      this.itemManagerFacade.createCustomItem(this.customItemForm.value);
+    }
   }
 
   ngOnInit() { }
@@ -66,7 +120,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         pricePer: this.createCustomItemViewModel.pricePer,
         quantityIs: this.createCustomItemViewModel.quantityIs
     });
+    this.setSizeFieldsDisabled();
     this.txtItemDescription.nativeElement.focus();
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+    this.itemManagerFacade.setClearForm(false);
   }
 
   onOpen() {
@@ -81,20 +138,20 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       price: null,
       pricePer: '1',
       labor: null,
-      quantityPerUnit: null,
       sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
-      material: '',
-      itemType: '',
-      manufacturer: '',
+      sizes: [],
+      material: null,
+      itemType: null,
+      manufacturer: null,
       quantityIs: QuantityIs.CountBased
     };
   }
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.value, this.selectedItemListId);
+    this.itemManagerFacade.updateCreateItemFormState(this.customItemForm.getRawValue(), this.selectedItemListId); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
   }
 
   numericOnly(event: KeyboardEvent) {
@@ -152,27 +209,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return this.customItemForm.get('labor') || null;
   }
 
-  constructor(private itemManagerFacade: ItemManagerFacade,
-              private translocoService: TranslocoService,
-              private applicationSettingsApiService: ApplicationSettingsApiService,
-              private formBuilder: FormBuilder,
-              private decimalPipe: DecimalPipe
-  ) {
-
-    itemManagerFacade.selectedId$.pipe(takeWhile(() => this.alive))
-        .subscribe(itemListId => this.selectedItemListId = itemListId);
-
-    //Subscribe to the cached form. if no cache is found then return the empty form
-    itemManagerFacade.selectCachedCreateCustomItemFormData$.pipe(takeWhile(_ => this.alive))
-        .subscribe(formData => {
-          this.createCustomItemViewModel = formData ||  CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-          this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-        });
-
-    applicationSettingsApiService.isSwissRegion$.pipe(takeWhile(_=> this.alive)).subscribe(isSwiss => this.isSwissRegion = isSwiss);
-    applicationSettingsApiService.isEUContent$.pipe(takeWhile(_=> this.alive)).subscribe(isEU => this.isEURegion = isEU);
-    applicationSettingsApiService.companyIndustry$.pipe(takeWhile(_=> this.alive)).subscribe(industry => this.isElectricalIndustry = industry === 'Electrical');
-  }
+  
 
   public createFormObject(viewModel: CreateCustomItemFormModel){
     if(!viewModel)
@@ -183,19 +220,52 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
-      quantityPerUnit: viewModel.quantityPerUnit,
       sizeOne: viewModel.sizeOne,
-      sizeTwo: viewModel.sizeTwo,
-      sizeThree: viewModel.sizeThree,
+      sizeTwo: {value: viewModel.sizeTwo, disabled: !viewModel.sizeOne},
+      sizeThree: {value: viewModel.sizeThree, disabled: (!viewModel.sizeTwo || !viewModel.sizeOne) },
       material: viewModel.material,
       itemType: viewModel.itemType,
       manufacturer: viewModel.manufacturer,
       quantityIs: viewModel.quantityIs
-    });
+    }, {validators: sizeValidator});
   }
 
   public get description() {
     return this.customItemForm.get('description') || null;
+  }
+
+  resetSizeOne() {
+    this.customItemForm.controls['sizeOne'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  resetSizeTwo() {
+    this.customItemForm.controls['sizeTwo'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  resetSizeThree() {
+    this.customItemForm.controls['sizeThree'].reset();
+    this.setSizeFieldsDisabled();
+  }
+
+  setSizeFieldsDisabled() {
+    const sizeOneControl = this.customItemForm.controls['sizeOne'];
+    const sizeTwoControl = this.customItemForm.controls['sizeTwo'];
+    const sizeThreeControl = this.customItemForm.controls['sizeThree'];
+
+    if(!sizeOneControl?.value) {
+      sizeTwoControl?.disable();
+    }
+    else {
+      sizeTwoControl?.enable();
+    }
+    if(!sizeTwoControl?.value || !sizeOneControl?.value) {
+      sizeThreeControl?.disable();
+    }
+    else {
+      sizeThreeControl?.enable();
+    }
   }
 
 }

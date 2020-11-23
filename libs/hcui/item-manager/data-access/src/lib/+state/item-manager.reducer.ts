@@ -15,7 +15,14 @@ import {
   openCreateCustomItemModal,
   closeCreateCustomItemModal,
   updateCreateItemFormState,
-  deleteFolderSuccess
+  deleteFolderSuccess,
+  createCustomItemSuccess,
+  setClearForm,
+  loadMaterialsListSuccess,
+  loadItemTypesListSuccess,
+  loadManufacturersListSuccess,
+  getItemListPartsSuccess,  
+  deleteCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 
@@ -38,6 +45,10 @@ export interface ItemManagerState  //get response object
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
+  clearForm: boolean;
+  materialsList: string[];
+  itemTypesList: string[];
+  manufacturersList: string[];
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
@@ -63,7 +74,11 @@ export const initialState: ItemManagerState = {
   header: null,
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
-  createCustomItemFormState: []
+  createCustomItemFormState: [],
+  clearForm: false,
+  materialsList: [],
+  itemTypesList: [],
+  manufacturersList: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -115,7 +130,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
           name: action.payload.name,
           childFolders: [...action.payload.childFolders],
           parentFolders: [...action.payload.parentFolders],
-          partList: [...action.payload.partList],
           isItemList: action.payload.isItemList
       };
       break;
@@ -193,6 +207,72 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         ...state,
         createCustomItemFormState: [...excluded, { itemListId: action.payload.itemList, formState: action.payload.form } ]
       }
+      break;
+    }
+
+    case createCustomItemSuccess.type: {
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
+
+      state = {
+        ...state,
+        partList: [action.payload, ...state.partList],
+        materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
+        itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
+        manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]
+      };
+      break;
+    }
+
+    case setClearForm.type: {
+      state = {
+        ...state,
+        clearForm: action.payload
+      };
+      break;
+    }
+
+    case loadMaterialsListSuccess.type: {
+      state = {
+          ...state,
+          materialsList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadItemTypesListSuccess.type: {
+      state = {
+          ...state,
+          itemTypesList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadManufacturersListSuccess.type: {
+      state = {
+          ...state,
+          manufacturersList: [...action.payload]
+      };
+      break;
+    }
+
+    case getItemListPartsSuccess.type: {
+      state = {
+        ...state,
+        partList: [...action.payload]
+      };
+      break;
+    }
+
+    case deleteCustomItemSuccess.type: {
+      const excluded = state.partList.filter(item => item.id !== action.payload);
+      state = {
+        ...state,
+        partList: [...excluded],
+        selectedItemId: null
+      };
+      break;
     }
   }
   return state;

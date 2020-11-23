@@ -64,7 +64,7 @@ describe('MepCustomerComponent', () => {
     const customer2 = newCustomer('2');
     customer2.accountName = 'cTest';
     const customerArray = new Array<Customer>(customer0, customer1, customer2);
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     mepLicenseApi.allCustomer$ = of(customerArray);
 
     fixture = TestBed.createComponent(MepCustomerComponent);
@@ -103,7 +103,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should call sameCustomerSelection when the same customer was selected', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     const customer = <any>{ accountId: '1234' };
     mepLicenseApi.selectedCustomer$ = of(customer);
     const sameCustomerSelectionSpy = spyOn(mepLicenseApi, 'sameCustomerSelection');
@@ -119,7 +119,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should call newCustomerSelection when the customer selected is different from the current one', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     const currentCustomer = <any>{ accountId: '1234' };
     mepLicenseApi.selectedCustomer$ = of(currentCustomer);
     const newCustomerSelectionSpy = spyOn(mepLicenseApi, 'newCustomerSelection');
@@ -135,7 +135,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should call newCustomerSelection and start busy indicator when there is no current selected customer', () => {
-    const mepLicenseApi: MepLicenseApi = TestBed.get(MepLicenseApi);
+    const mepLicenseApi: MepLicenseApi = TestBed.inject(MepLicenseApi);
     mepLicenseApi.selectedCustomer$ = of(null);
     const newCustomerSelectionSpy = spyOn(mepLicenseApi, 'newCustomerSelection');
 
@@ -152,7 +152,7 @@ describe('MepCustomerComponent', () => {
   });
 
   it('should stop subscriptions after the component is destroyed', () => {
-    const mepLicenseApiMock = TestBed.get(MepLicenseApi) as MepLicenseApi;
+    const mepLicenseApiMock = TestBed.inject(MepLicenseApi) as MepLicenseApi;
     const customersSource = new BehaviorSubject([]);
     mepLicenseApiMock.allCustomer$ = customersSource.asObservable();
 

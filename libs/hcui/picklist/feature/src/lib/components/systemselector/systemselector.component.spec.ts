@@ -154,7 +154,7 @@ describe('SystemselectorComponent', () => {
     });
 
     it('should set the discriminator to US based on the feature flag for a new system created', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isUkLicense$ = of(false);
       stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
@@ -169,7 +169,7 @@ describe('SystemselectorComponent', () => {
     });
 
     it('should set the discriminator to UK based on the feature flag for a new system created', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isUkLicense$ = of(true);
       stateService.isCHLicense$ = of(false);
       component.newSystem = { name: 'system discriminator' };
@@ -184,7 +184,7 @@ describe('SystemselectorComponent', () => {
     });
 
     it('should set the discriminator to CH based on the feature flag for a new system created', () => {
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isUkLicense$ = of(false);
       stateService.isCHLicense$ = of(true);
       component.newSystem = { name: 'system discriminator' };

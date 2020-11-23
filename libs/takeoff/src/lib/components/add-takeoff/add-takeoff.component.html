@@ -257,11 +257,19 @@
 
           </div>
 
-          <div *ngIf="(newTakeoff.catalog == 'Custom')" style="width: 120px">
+          <div *ngIf="(newTakeoff.catalog == 'Custom')">
             <ng-select
               id="newTakeoffSizeId"
               class="ticksheetItemSelect grid-takeoff grid-takeoff-size"
-              [ngClass]="sizeWarningVisible ? 'show-tooltip' : ''"
+              [ngClass]="{
+                'show-tooltip': sizeWarningVisible,
+                'grid-takeoff-size-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+                'grid-takeoff-size-uk-with-draw': (showCountLengthColumn$ | async) && (isUKLicense$ | async)  && hideSystems,
+                'grid-takeoff-size-hide-systems': (isUKLicense$ | async) && !hideSystems,
+                'grid-takeoff-size-uk-without-draw': !(showCountLengthColumn$ | async) && (isUKLicense$ | async) && hideSystems,
+                'grid-takeoff-size-electrical': !(isEUContent$ | async) && hideSystems && !(showCountLengthColumn$ | async),
+                'grid-takeoff-size-hide': !(isEUContent$ | async) && !hideSystems && !(showCountLengthColumn$ | async)
+              }"
               #sizesSelectBoxNgNewTakeoff
               ngDefaultControl
               [items]="sizes"

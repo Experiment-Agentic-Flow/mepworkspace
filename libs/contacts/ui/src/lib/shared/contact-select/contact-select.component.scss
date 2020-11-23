@@ -11,9 +11,7 @@
 
     & .ng-dropdown-footer {
       border: 0px;
-      padding-left: 0px;
-      padding-right: 0px;
-      padding-bottom: 0px;
+      padding: 0px;
 
       & .ng-tag-label {
         padding-left: 8px;
@@ -70,6 +68,11 @@
   }
 }
 
+:host ::ng-deep ng-select.ng-invalid.ng-touched .ng-select-container {
+  border-bottom-color: $col_red;
+  border-bottom-width: 2px;
+}
+
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
@@ -81,8 +84,7 @@
 }
 
 .contact-tag {
-  background-color: $col_blue;
-  color: $col_white;
+  max-width: 288px;
   height: 24px;
   border-radius: 12px;
   font-size: $font-size-small;
@@ -99,19 +101,57 @@
     &:before {
       vertical-align: middle;
     }
+  }
+}
 
+.contact-tag-blue {
+  background-color: $col_blue;
+  color: $col_white;
+
+  & i.ticons-clear {
     &:hover {
       color: $col_gray_1;
     }
   }
 }
 
-.contact-tag:hover {
+.contact-tag-grey {
+  background-color: $col_gray_1;
+  color: $col_black;
+
+  & i.ticons-clear {
+    &:hover {
+      color: $col_blue;
+    }
+  }
+}
+
+.contact-tag-red {
+  background-color: $col_red;
+  color: $col_white;
+
+  & i.ticons-clear {
+    &:hover {
+      color: $col_gray_1;
+    }
+  }
+}
+
+.contact-tag-blue:hover {
   background-color: $col_blue_dark;
+}
+
+.contact-tag-grey:hover {
+  background-color: $col_gray_4;
+}
+
+.contact-tag-red:hover {
+  background-color: $col_red_dark;
 }
 
 .contact-tag-wrapper {
   padding-top: 2px;
+  display: flex;
 }
 
 .contact-tooltip  {
@@ -127,6 +167,7 @@
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
   padding:8px;
   text-align: left;
+  max-width: 344px;
 
   /* Position the tooltip */
   position: fixed;
@@ -137,6 +178,12 @@
   visibility: visible;
 }
 
-.tooltip-content-name-company {
+.tooltip-content-contact-chip {
   font-weight: bold;
+}
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -7,7 +7,6 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import {
   DevextremeTestDoublesModule,
   DxiItemTestDoubleComponent,
-  DxFormTestDoubleComponent
 } from '@hcworkspace/devextreme-test-doubles';
 import { hot, cold } from 'jasmine-marbles';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -21,14 +20,13 @@ import {
   LaborUnits,
   MeasurementSystem,
   ContentLanguages,
-  StateService
 } from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 import { By } from '@angular/platform-browser';
-
+import {StateService} from '../../application-services/state.service'
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
@@ -36,8 +34,8 @@ describe('NewestimateComponent', () => {
     const estimateFacadeStub = {
       allEstimates$: of([]),
       loaded$: of(),
-      createEstimate: () => {},
-      editEstimate: () => {},
+      createEstimate: () => { },
+      editEstimate: () => { },
       get estimateCreatePopupVisibleStatus$() {
         return of(false);
       },
@@ -53,11 +51,12 @@ describe('NewestimateComponent', () => {
     const stateServiceStub = {
       featureMCAALabor$: EMPTY,
       isUkLicense$: EMPTY,
-      isCHLicense$: EMPTY
+      isCHLicense$: EMPTY,
+      get featureScheduleItems$() { return EMPTY }
     };
 
     const logsFacade: LogsFacade = <any>{
-      saveLog() {}
+      saveLog() { }
     };
 
     const dateUtilsServiceStub = {
@@ -179,7 +178,7 @@ describe('NewestimateComponent', () => {
 
     const allEstimates = [estimate];
 
-    component.estimateViewModel = {...estimate};
+    component.estimateViewModel = { ...estimate };
     component.estimateViewModel.id = 'abcd';
     component.estimates = allEstimates;
     component.alive = true;
@@ -261,7 +260,7 @@ describe('NewestimateComponent', () => {
 
     const allEstimates = [estimate];
 
-    component.estimateViewModel = {...estimate};
+    component.estimateViewModel = { ...estimate };
     component.estimateViewModel.id = 'abcd';
     component.estimates = allEstimates;
     component.alive = true;
@@ -368,7 +367,7 @@ describe('NewestimateComponent', () => {
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
     const dateUiltsStub: any = TestBed.inject(DateutilsService);
-    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
 
     const callbackResult = component.validateCallBackDateRangeValid({ isValid: true, value: component.estimateViewModel.dueDate });
     fixture.detectChanges();
@@ -422,13 +421,56 @@ describe('NewestimateComponent', () => {
     spyOn(facadeStub, 'allEstimates$').and.returnValue(estimatesHot);
 
     const dateUiltsStub: any = TestBed.inject(DateutilsService);
-    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => {});
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
     let args = { isValid: true, value: maxdate };
     const callbackResult = component.validateCallBackDateRangeValid(args);
 
     fixture.detectChanges();
     expect(dateUtilsSpy).toHaveBeenCalled();
     expect(callbackResult).toBeTruthy();
+  }));
+
+  it('should pass content language validation when French is selected', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const est = {
+      id: 'estimate-id',
+      contentLanguage: 'fr-CH'
+    };
+    component.estimateViewModel = <any>est;
+
+    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
+    fixture.detectChanges();
+
+    expect(callbackResult).toBeTruthy();
+  }));
+
+  it('should pass content language validation when German is selected', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const est = {
+      id: 'estimate-id',
+      contentLanguage: 'de-CH'
+    };
+    component.estimateViewModel = <any>est;
+    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
+    fixture.detectChanges();
+
+    expect(callbackResult).toBeTruthy();
+  }));
+
+  it('should fail content language validation when English is selected ', async(() => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const est = {
+      id: 'estimate-id',
+      contentLanguage: 'en'
+    };
+    component.estimateViewModel = <any>est;
+    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
+    fixture.detectChanges();
+
+    expect(callbackResult).toBeFalsy();
   }));
 
   it('should Create and Edit estimate on Form Submit', () => {
@@ -441,7 +483,7 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel.estimateid = ' extraSpacesEstimateid   ';
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -452,12 +494,12 @@ describe('NewestimateComponent', () => {
     const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
     const logsFacadeStub = TestBed.inject(LogsFacade);
-    logsFacadeStub.saveLog = () => {};
+    logsFacadeStub.saveLog = () => { };
 
     const translocoService = TestBed.inject(TranslocoService);
     const translocoSpy = spyOn(translocoService, 'translate');
 
-    component.onFormSubmit({ preventDefault: function() {} });
+    component.onFormSubmit({ preventDefault: function () { } });
 
     expect(newEstimateSpy).toHaveBeenCalled();
     component.estimateViewModel = new EstimateViewModel('smokey');
@@ -467,7 +509,7 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel.id = '124';
 
     const createEditEstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-    component.onFormSubmit({ preventDefault: function() {} });
+    component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.name).toEqual('extraSpacesName');
     expect(component.estimateViewModel.estimateid).toEqual('extraSpacesEstimateid');
@@ -486,18 +528,18 @@ describe('NewestimateComponent', () => {
 
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
     component.estimateViewModel = new EstimateViewModel('smokey');
     component.estimateViewModel.name = 'testName';
     component.estimateViewModel.estimateid = 'testId';
-    component.onFormSubmit({ preventDefault: function() {} });
+    component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
     expect(component.estimateViewModel.laborUnits).toEqual(LaborUnits.UKLabour);
@@ -516,14 +558,14 @@ describe('NewestimateComponent', () => {
     component.estimateViewModel.estimateid = 'testEstimateId';
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
       }
     };
 
-    component.onFormSubmit({ preventDefault: function() {} });
+    component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
     expect(component.estimateViewModel.laborUnits).not.toEqual(LaborUnits.UKLabour);
@@ -549,11 +591,11 @@ describe('NewestimateComponent', () => {
 
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
@@ -572,16 +614,16 @@ describe('NewestimateComponent', () => {
 
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
     component.estimateViewModel = new EstimateViewModel('smokey');
-    component.onFormSubmit({ preventDefault: function() {} });
+    component.onFormSubmit({ preventDefault: function () { } });
 
     expect(component.estimateViewModel.region).toEqual('US');
   });
@@ -594,11 +636,11 @@ describe('NewestimateComponent', () => {
 
       component.estimateForm = <any>{
         instance: {
-          resetValues() {},
+          resetValues() { },
           validate() {
             return { isValid: true };
           },
-          itemOption() {}
+          itemOption() { }
         }
       };
       component.region = 'US';
@@ -617,11 +659,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
@@ -638,11 +680,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
@@ -659,11 +701,11 @@ describe('NewestimateComponent', () => {
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         },
-        itemOption() {}
+        itemOption() { }
       }
     };
 
@@ -1212,7 +1254,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateForm = <any>{
           instance: {
-            resetValues() {},
+            resetValues() { },
             validate() {
               return { isValid: true };
             }
@@ -1223,9 +1265,13 @@ describe('NewestimateComponent', () => {
         const newEstimateSpy = spyOn(estimateFacadeStub, 'createEstimate').and.callThrough();
 
         const logsFacadeStub = TestBed.inject(LogsFacade);
-        logsFacadeStub.saveLog = () => {};
+        logsFacadeStub.saveLog = () => { };
 
-        component.onFormSubmit({ preventDefault: function() {} });
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        const featureScheduleItems = false;
+        spyOnProperty(stateServiceStub, 'featureScheduleItems$').and.returnValue(of(featureScheduleItems));
+
+        component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.status).toEqual('Draft');
         expect(newEstimateSpy).toHaveBeenCalled();
@@ -1236,9 +1282,9 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.id = '124';
 
         const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
-        component.onFormSubmit({ preventDefault: function() {} });
+        component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(editstimateSpy).toHaveBeenCalled();
+        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, featureScheduleItems);
       });
 
       it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
@@ -1251,11 +1297,11 @@ describe('NewestimateComponent', () => {
 
         component.estimateForm = <any>{
           instance: {
-            resetValues() {},
+            resetValues() { },
             validate() {
               return { isValid: true };
             },
-            itemOption() {}
+            itemOption() { }
           }
         };
 
@@ -1265,7 +1311,7 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.measurementSystem = MeasurementSystem.MetricScale;
 
         component.region = 'UK';
-        component.onFormSubmit({ preventDefault: function() {} });
+        component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.GBP.toString());
         expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale.toString());
@@ -1284,14 +1330,14 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.estimateid = 'testEstimateId';
         component.estimateForm = <any>{
           instance: {
-            resetValues() {},
+            resetValues() { },
             validate() {
               return { isValid: true };
             }
           }
         };
 
-        component.onFormSubmit({ preventDefault: function() {} });
+        component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.currency).toEqual(Currency.USD.toString());
       });
@@ -1303,11 +1349,11 @@ describe('NewestimateComponent', () => {
 
         component.estimateForm = <any>{
           instance: {
-            resetValues() {},
+            resetValues() { },
             validate() {
               return { isValid: true };
             },
-            itemOption() {}
+            itemOption() { }
           }
         };
         const estimateFacadeStub = TestBed.inject(EstimatesFacade);
@@ -1317,7 +1363,7 @@ describe('NewestimateComponent', () => {
         const logSpy = spyOn(logsFacadeStub, 'saveLog').and.callThrough();
 
         component.estimateViewModel = new EstimateViewModel('smokey');
-        component.onFormSubmit({ preventDefault: function() {} });
+        component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.status).toEqual('Draft');
         expect(newEstimateSpy).toHaveBeenCalled();
@@ -1338,14 +1384,14 @@ describe('NewestimateComponent', () => {
         component.estimateViewModel.laborUnits = LaborUnits.MCAALabor;
         component.estimateForm = <any>{
           instance: {
-            resetValues() {},
+            resetValues() { },
             validate() {
               return { isValid: true };
             }
           }
         };
 
-        component.onFormSubmit({ preventDefault: function() {} });
+        component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.mcaaLaborChosen).toEqual(true);
       });
@@ -1495,15 +1541,15 @@ describe('NewestimateComponent', () => {
 
       component.estimateForm = <any>{
         instance: {
-          itemOption() {},
-          resetValues() {},
+          itemOption() { },
+          resetValues() { },
           validate() {
             return { isValid: true };
           }
         }
       };
 
-      component.onFormSubmit({ preventDefault: function() {} });
+      component.onFormSubmit({ preventDefault: function () { } });
 
       expect(component.estimateViewModel.currency).toEqual(Currency.CHF);
       expect(component.estimateViewModel.measurementSystem).toEqual(MeasurementSystem.MetricScale);
@@ -1744,7 +1790,7 @@ describe('NewestimateComponent', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     const expectedDate = '09/24/2020, 03:10 PM'
-    const date = new Date(2020,8,24,15,10,10); // Thu Sep 24 2020 15:10:10 GMT+0300 (Eastern European Summer Time)
+    const date = new Date(2020, 8, 24, 15, 10, 10); // Thu Sep 24 2020 15:10:10 GMT+0300 (Eastern European Summer Time)
 
     const result = component.dateFormatter.formatter(date);
 
@@ -1754,7 +1800,7 @@ describe('NewestimateComponent', () => {
   it('should return date if date is valid while parsing it', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const date = new Date(2020,8,24,15,10,10); // Thu Sep 24 2020 15:10:10 GMT+0300 (Eastern European Summer Time)
+    const date = new Date(2020, 8, 24, 15, 10, 10); // Thu Sep 24 2020 15:10:10 GMT+0300 (Eastern European Summer Time)
 
     const result = component.dateFormatter.parser(date);
 
@@ -1775,10 +1821,10 @@ describe('NewestimateComponent', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
     component.estimateForm = <any>{
-          instance: {
-            resetValues() {}
-          }
-        };
+      instance: {
+        resetValues() { }
+      }
+    };
     spyOn(component.canceled, 'emit');
     spyOn(component.estimateForm.instance, 'resetValues')
 

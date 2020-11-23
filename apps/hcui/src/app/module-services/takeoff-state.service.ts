@@ -6,7 +6,7 @@ import { LicenseFacade } from '@hcworkspace/persist';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { TakeoffPartView, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
+import { PicklistsFacade, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
@@ -14,7 +14,7 @@ export class TakeoffStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  contentProvider$: Observable<ContentProviderConfig>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
   customItem$: Observable<TakeoffPartView>;
   hideSystems$: Observable<boolean>;
 
@@ -29,8 +29,9 @@ export class TakeoffStateService extends StateService {
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isCHLicense$ = this.licenseFacade.isCHLicenseFlag$;
-    this.contentProvider$ = this.contentProviderFactory.contentProvider$;
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.customItem$ = this.picklistFacade.customItem$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
+    this.customItem$ = this.picklistFacade.customItem$;
   }
 }

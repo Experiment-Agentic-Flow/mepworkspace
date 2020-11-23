@@ -1,0 +1,16 @@
+.preset {
+  height: 32px;
+  border-radius: 0%;
+  border: 1px solid grey;
+  text-align: center;
+  text-decoration: none;
+  text-align: center;
+  font-size: 12px;
+  line-height: 10px;
+  margin-bottom: 10px;
+}
+
+.preset:focus {
+  outline: none;
+  box-shadow: none;
+}

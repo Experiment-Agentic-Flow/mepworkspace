@@ -366,10 +366,20 @@ describe('ResultsGridComponent', () => {
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
+
+    it('should not set component busy status while setting empty paged search results and datasource already empty', () => {
+      component.pageSize = 2;
+      component.paginationMode = 'server';
+      spyOn(component.componentBusy, 'emit');
+
+      component.setPagedSearchResults([], 2, 0);
+
+      expect(component.componentBusy.emit).not.toHaveBeenCalled();
+    });
   });
 
   describe('Sorting', () => {
-    it('should enable the sorting opiton', () => {
+    it('should enable the sorting option', () => {
       component.paginationMode = 'client';
 
       fixture.detectChanges();
@@ -380,7 +390,7 @@ describe('ResultsGridComponent', () => {
       expect(sorting.mode).toEqual('single');
     });
 
-    it('should disable the sorting opiton', () => {
+    it('should disable the sorting option', () => {
       component.paginationMode = 'server';
 
       fixture.detectChanges();
@@ -389,6 +399,23 @@ describe('ResultsGridComponent', () => {
         .query(By.directive(DxoSortingTestDoubleComponent))
         .injector.get(DxoSortingTestDoubleComponent);
       expect(sorting.mode).toEqual('none');
+    });
+
+    it('should configure the grid columns sort setting to match the sorting column option', () => {
+      component.searchResults = [{ id: 1 }];
+      component.config = <any>{
+        columnDefinitions: [{ caption: 'cell-header-a' }, { caption: 'cell-header-b', allowSorting: true }]
+      };
+      fixture.detectChanges();
+
+      const columns = fixture.debugElement
+        .queryAll(By.directive(DxiColumnTestDoubleComponent))
+        .map(e => e.injector.get(DxiColumnTestDoubleComponent));
+
+      expect(columns[0].caption).toEqual('cell-header-a');
+      expect(columns[0].allowSorting).toBeFalsy();
+      expect(columns[1].caption).toEqual('cell-header-b');
+      expect(columns[1].allowSorting).toBeTruthy();
     });
   });
 

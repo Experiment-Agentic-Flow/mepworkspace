@@ -3,12 +3,9 @@ import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
   ContentSearchProvider,
-  SearchParams,
   ContentProviderFacade,
-  PagedSearchParams,
-  PagedSearchResults
 } from '@hcworkspace/shared/content-search/data-access';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';
 import { EventEmitter } from '@angular/core';
 import {
@@ -36,6 +33,9 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter<string>();
   clearSearch = new EventEmitter<void>();
   searchText = '';
+  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  contentProviders = null ;
+  selectedContentProviderId = '';
 }
 
 class MockSearchResultsComponent implements ISearchResultsPanelComponent {
@@ -60,6 +60,8 @@ describe('ContentSearchService', () => {
       contentProviders$: of([]),
       selectedContentProvider$: of(),
       addContentProvider() { },
+      addContentProviders() { },
+      removeContentProviders() {},
       selectContentProvider() { }
     };
 
@@ -89,6 +91,26 @@ describe('ContentSearchService', () => {
   it('should be created', () => {
     const subject = TestBed.inject(ContentSearchService);
     expect(subject).toBeTruthy();
+  });
+
+  describe('AddContentProviders', () => {
+    it('should call addContentProvider for every provider in the list', () => {
+      const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
+      const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+
+      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      contentProviderStub.addContentProvider  = jasmine.createSpy('addContentProvider');
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'mock-provider';
+      providerConfig.searchProvider = mockContentSearchProvider;
+
+      const providerConfigs = [providerConfig];
+
+      subject.addContentProviders(providerConfigs);
+
+      expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', mockContentSearchProvider);
+    });
   });
 
   describe('AddContentProvider', () => {

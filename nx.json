@@ -29,9 +29,6 @@
     "sockets": {
       "tags": []
     },
-    "summary": {
-      "tags": []
-    },
     "adminpicklist": {
       "tags": []
     },
@@ -99,9 +96,6 @@
       "tags": []
     },
     "teklamep-shared-loading-screen": {
-      "tags": []
-    },
-    "teklamep-shared-web-browser-bridge": {
       "tags": []
     },
     "teklamep-elementselector-gainsight": {
@@ -283,6 +277,27 @@
     },
     "hcui-drawings-feature": {
       "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-summary-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-summary-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hangers": {
+      "tags": []
+    },
+    "hangers-e2e": {
+      "tags": []
+    },
+    "hangers-data-access": {
+      "tags": []
+    },
+    "shared-content-providers-item-library-data-access": {
+      "tags": []
+    },
+    "shared-content-providers-item-library-feature": {
+      "tags": []
     }
   }
 }
