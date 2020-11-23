@@ -12,7 +12,6 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
     searchProvider: TopazSearchProvider,
     private translocoService: TranslocoService) {
     super();
-    this.providerName = 'Topaz Electrical (US)';
     this.searchProvider = searchProvider;
 
     this.translocoService.events$
@@ -21,6 +20,8 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
         take(1)
       )
       .subscribe(() => {
+        this.providerName = this.translocoService.translate('topazProvider.providerName');
+
         this.components = {
           searchComponent: {},
 
