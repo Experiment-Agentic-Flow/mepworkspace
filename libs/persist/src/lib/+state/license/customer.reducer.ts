@@ -74,6 +74,13 @@ export function customerReducer(
       };
       break;
     }
+
+    case CustomerActionTypes.ClearCustomerState: {
+      state = {
+        ...initialStateCust
+      };
+      break;
+    }
   }
   return state;
 }
