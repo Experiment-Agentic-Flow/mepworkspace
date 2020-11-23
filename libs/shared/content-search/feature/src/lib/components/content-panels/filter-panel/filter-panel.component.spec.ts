@@ -32,10 +32,11 @@ describe('FilterPanelComponent', () => {
     };
 
     const contentSearchFacadeStub = <any>{
-      loadFilterCategories() {},
-      updateSelectedFilters() {},
+      loadFilterCategories() { },
+      updateSelectedFilters() { },
       filterCategories$: EMPTY,
-      selectedFilterCategories$: EMPTY
+      selectedFilterCategories$: EMPTY,
+      isLoadingfilters$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -55,12 +56,12 @@ describe('FilterPanelComponent', () => {
   });
 
   it('should load the filter panel component for the currently selected provider', () => {
-    const contentProviderService = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+    const contentProviderService = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
     contentProviderService.selectedContentProvider$ = of(<any>{ id: '1' });
-    
-    const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+    const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
     componentCreatorService.loadComponent = jasmine.createSpy('loadComponent').and.returnValue(of(filterComponentMock));
-    
+
     // Act
     const fixture = TestBed.createComponent(FilterPanelComponent);
     fixture.detectChanges();
@@ -73,8 +74,21 @@ describe('FilterPanelComponent', () => {
     );
   });
 
+
+  it('should not  be call loadFilterCategories when  the filter categories exists in state', () => {
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+    contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
+    contentSearchFacade.loadFilterCategories = jasmine.createSpy('loadFilterCategories');
+
+    const fixture = TestBed.createComponent(FilterPanelComponent);
+    fixture.detectChanges();
+    expect(contentSearchFacade.loadFilterCategories).not.toHaveBeenCalled();
+
+  });
+
   it('should display a busy spinner whilst loading filters', () => {
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isLoadingfilters$ = of(true);
 
     const fixture = TestBed.createComponent(FilterPanelComponent);
@@ -86,7 +100,7 @@ describe('FilterPanelComponent', () => {
   });
 
   it('should not display a busy spinner when loading filters is complete', () => {
-    const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
     contentSearchFacade.isLoadingfilters$ = of(false);
 
     const fixture = TestBed.createComponent(FilterPanelComponent);
@@ -99,13 +113,13 @@ describe('FilterPanelComponent', () => {
 
   describe('Filter Panel Component Inputs', () => {
     it('should set the filters datasource', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
-      
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
       contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
 
@@ -118,13 +132,13 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should set the currently selected filter ids', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1' });
-      
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[{ id: '1' }]);
       contentSearchFacade.selectedFilterCategories$ = of(<any>[{ id: '1' }]);
 
@@ -135,17 +149,17 @@ describe('FilterPanelComponent', () => {
       // Assert
       expect(filterComponentMock.selectedFilterIds).toEqual(<any>['1']);
     });
-    
-    it('should stop subscriptions after the panel is destroyed', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client'} });
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+    it('should stop subscriptions after the panel is destroyed', () => {
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client' } });
+
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       const filterSource = new BehaviorSubject([]);
       contentSearchFacade.filterCategories$ = filterSource.asObservable();
       contentSearchFacade.selectedFilterCategories$ = of(<any>[]);
 
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
       const fixture = TestBed.createComponent(FilterPanelComponent);
@@ -161,16 +175,16 @@ describe('FilterPanelComponent', () => {
 
   describe('Filter Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
-      
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[]);
       contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
-     
+
       const fixture = TestBed.createComponent(FilterPanelComponent);
       fixture.detectChanges();
 
@@ -182,18 +196,18 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should update the selected filters to be the parents of the collapsed filter', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
-      
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[]);
       contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
-     
+
       const fixture = TestBed.createComponent(FilterPanelComponent);
-      filterComponentMock.selectedFilterIds = ['filter-id-a','filter-id-b', 'filter-id-c']
+      filterComponentMock.selectedFilterIds = ['filter-id-a', 'filter-id-b', 'filter-id-c']
       fixture.detectChanges();
 
       // Act
@@ -204,16 +218,16 @@ describe('FilterPanelComponent', () => {
     });
 
     it('should update the selected filters when a filter selection is changed', () => {
-      const contentProviderFacade = TestBed.get(ContentProviderFacade) as ContentProviderFacade;
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
-      
-      const componentCreatorService = TestBed.get(ComponentCreatorService) as ComponentCreatorService;
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
 
-      const contentSearchFacade = TestBed.get(ContentSearchFacade) as ContentSearchFacade;
+      const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.filterCategories$ = of(<any>[]);
       contentSearchFacade.updateSelectedFilters = jasmine.createSpy('updateSelectedFilters');
-     
+
       const fixture = TestBed.createComponent(FilterPanelComponent);
       fixture.detectChanges();
 

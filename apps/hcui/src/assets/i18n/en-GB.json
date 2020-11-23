@@ -28,6 +28,7 @@
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
     "contentLanguage": "Content language",
+    "contentLanguageRequired":"Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -56,7 +57,7 @@
     "mcaaExpiredWarningPart3": "to update token.",
     "createFirstEstimate": "Create your first estimate",
     "txtGuide": "We'll guide you through the process of creating your first estimate, from takeoff to tender.",
-    "txtDefine": "First, we'll upload your drawings and walk you through defining the systems and materials you'll be using. Then we'll begin takeoff.",
+    "txtDefine": "First, we'll upload your drawings and then we'll begin takeoff.",
     "loggingOut": "Logging Out...",
     "estimateIdRequired": "Estimate ID is required",
     "noTransferButton": "Don't transfer",
@@ -144,9 +145,9 @@
       "loading": "Loading...",
       "noData": "No data",
       "catalogueNumber": "Catalogue Number",
-      "pricePer": "Price / Labour unit",
+      "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labour unit"
+      "pricePer2": "Labour Unit"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -474,7 +475,7 @@
       "netPrice": "Net Price",
       "sizeRequired": "Please enter a size",
       "pricePer": "Price per",
-      "pricePerUnit": "Price / Labour unit",
+      "pricePerUnit": "Price / Labour Unit",
       "hrs": "Hrs",
       "draw": "Draw",
       "count":"Count",
@@ -513,12 +514,12 @@
   },
   "estimateTakeoff": {
     "grid": {
-      "catalogueNumber": "Catalog Number",
+      "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
-      "discountMultiplier": "Multiplier",
+      "discountMultiplier": "Discount Multiplier",
       "labor": "Labour",
       "hrs": "Hrs",
       "pricePerUnit": "Price / Labour unit",
@@ -659,6 +660,9 @@
   },
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
+    "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "getPartListError": "An error occured while fetching the list. Please try again.",
+    "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Managed items could not be loaded",
     "saveError": "Managed item could not be saved",
     "editError": "Managed item could not be edited",
@@ -705,13 +709,12 @@
       "itemDescription": "Item Description",
       "itemDescriptionPlaceholder": "Enter Description",
       "itemNameRequired": "Description is required",
-      "pricingSectionHeader": "Pricing And Labor",
+      "pricingSectionHeader": "Pricing And Labour",
       "priceLabel": "Price",
       "pricePlaceholder": "0.00",
-      "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-      "pricePerLabel": "Price / Labour unit",
+      "pricePerLabel": "Price / Labour Unit",
       "pricePerPlaceholder": " ",
-      "laborLabel": "Labor",
+      "laborLabel": "Labour",
       "laborPlaceholder": "0.000",
       "laborValidationMessage": "Labour must be a value of 0.000 or greater",
       "detailsSectionHeader": "Details",
@@ -721,6 +724,7 @@
       "sizeTwoPlaceholder": "Enter size",
       "sizeThreeLabel": "Size Three",
       "sizeThreePlaceholder": "Enter size",
+      "sizeInvalidFormatError": "Invalid format, previous size values required",
       "materialLabel": "Material",
       "materialPlaceholder": "Enter material",
       "itemTypeLabel": "Item Type",
@@ -733,7 +737,14 @@
       "count-based": "Count Based",
       "length-based": "Length Based",
       "clearButtonText": "Clear",
-      "submitButtonText": "Create"
+      "submitButtonText": "Create",
+      "deleteDialog": {
+        "title": "Delete Item",
+        "message": "Are you sure you want to delete {{itemDescription}}?",
+        "confirmButton": "Delete",
+        "cancelButton": "Cancel",
+        "deleteItemListErrorMessage": "Error with item deletion"
+      }
     },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
@@ -752,15 +763,16 @@
     "noItemsMessage": "There are no folders or item lists here! Click \"Add New\" to add your first folder or item list."
   },
   "itemList": {
-    "itemDescription": "Item Description",
+    "description": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
-    "size": "Size",
+    "sizeString": "Size",
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labour",
-    "priceLaborUnit": "Price / Labour unit",
-    "quantityIs": "Quantity Is"
+    "pricePer": "Price / Labour Unit",
+    "quantityIs": "Quantity Is",
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -834,31 +846,35 @@
     "delete": "Delete",
     "deleteContact": "Delete Contact",
     "warningDelete": "Are you sure you want to delete this contact?",
-    "typeToFilter": "Type to filter",
+    "typeToFilterOrEnter": "Type to filter or enter an email address",
     "noContactsFound": "No contacts found",
     "failedDeleteContact": "Failed to delete the contact",
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "emailIsInvalid": "Email is invalid",
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
   },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "size": "Size",
     "finish": "Finish",
-    "price": "Price",
-    "pricePer": "Price / Labour unit"
+    "price": "Price (£)",
+    "pricePer": "Price / Labour Unit"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "finish": "Finish",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
-    "pricePer": "Price / Labour unit"
+    "pricePer": "Price / Labour Unit"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Catalogue Number",
     "description": "Item Description",
     "size": "Size",
@@ -869,11 +885,24 @@
     "laborHours": "Labour (Hours)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Item Description",
     "material": "Material",
     "installMethod": "Install Method",
     "productLine": "Product Line",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer"
+  },
+  "itemLibraryProvider": {
+    "providerName": "Item Library",
+    "catalogueNumber": "Catalogue Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labour (Hours)",
+    "priceLaborUnit": "Price / Labour Unit"
   }
 }

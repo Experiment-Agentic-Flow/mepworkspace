@@ -161,7 +161,7 @@ describe('ItemLibraryComponent', () => {
     })
       .compileComponents();
 
-    itemManagerFacade = TestBed.get(ItemManagerFacade);
+    itemManagerFacade = TestBed.inject(ItemManagerFacade);
   }));
 
   describe('constructor', () => {
@@ -173,7 +173,7 @@ describe('ItemLibraryComponent', () => {
     });
 
     it('should set the current active area to Item Library', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
       itemManagerFacadeStub.setSelectedArea = jasmine.createSpy('setSelectedArea');
       TestBed.createComponent(ItemLibraryComponent);
@@ -187,21 +187,21 @@ describe('ItemLibraryComponent', () => {
   describe('ngOnInit', () => {
 
     it('should NOT subscribe if the incoming folder info is initial/empty', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = of(<any>initFolderInfo);
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       const popSpy = spyOn(component, 'populateChildFolders');
 
       fixture.detectChanges();
-  
+
       expect(popSpy).not.toHaveBeenCalled();
       expect(component.childFolders).toBeUndefined();
       expect(component.currentFolderId).toBeUndefined();
     });
 
     it('should set the current folder id to the value from the itemManagerFacade.currentFolderInfo$', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       mockFolderInfo.id = "current folder test";
       mockFolderInfo.name = "Mock Folder";
 
@@ -222,7 +222,7 @@ describe('ItemLibraryComponent', () => {
     }));
 
     it('should call populateChildFolders with childfolders', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
       itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
 
@@ -240,8 +240,8 @@ describe('ItemLibraryComponent', () => {
     }));
 
     it('should set the folderidfromroute to the value of folderId in the paramMap', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -268,8 +268,8 @@ describe('ItemLibraryComponent', () => {
 
 
     it('should set the listIdFromRoute to the value of listId in the paramMap', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -293,8 +293,8 @@ describe('ItemLibraryComponent', () => {
     });
 
     it('should call itemManagerFacade.loadFolder with the folderid if the folderId is not null and not empty ', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -319,8 +319,8 @@ describe('ItemLibraryComponent', () => {
     });
 
     it('should call itemManagerFacade.loadFolder with the listId if the folderId is null and listid is not null or empty', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -345,8 +345,8 @@ describe('ItemLibraryComponent', () => {
     });
 
     it('should call itemManagerFacade.loadFolder with "" if the folderId and listid are empty', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.get(ActivatedRoute);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
@@ -461,7 +461,7 @@ describe('ItemLibraryComponent', () => {
 
   describe('no-items component', () => {
     it('should be visible if the incoming folder data has no child folders', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       mockFolderInfo.childFolders = [];
       itemManagerFacadeStub.currentFolderInfo$ = of(<any>mockFolderInfo);
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -471,11 +471,11 @@ describe('ItemLibraryComponent', () => {
     });
 
     it('should NOT be visible if the incoming folder data has child folders', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = of(<any>mockFolderInfo);
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       fixture.detectChanges();
-      
+
       expect(fixture.debugElement.query(By.directive(NoItemsComponent))).toBeFalsy();
     });
   });
@@ -664,7 +664,7 @@ describe('ItemLibraryComponent', () => {
         it('should call resetActiveElement with true and navigate to "/mycontent/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.get(Router);
+          const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
 
           component.activeElement = 'id1'
@@ -684,7 +684,7 @@ describe('ItemLibraryComponent', () => {
         it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.get(Router);
+          const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
           component.itemSelected.emit = jasmine.createSpy('emit');
           component.activeElement = 'id1'
@@ -703,7 +703,7 @@ describe('ItemLibraryComponent', () => {
         it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.get(Router);
+          const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
 
           component.activeElement = 'id1'
@@ -725,7 +725,7 @@ describe('ItemLibraryComponent', () => {
         it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.get(Router);
+          const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
           component.itemSelected.emit = jasmine.createSpy('emit');
           component.activeElement = 'id1'
@@ -744,7 +744,7 @@ describe('ItemLibraryComponent', () => {
         it('should not call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "null"', () => {
           const fixture = TestBed.createComponent(ItemLibraryComponent);
           const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.get(Router);
+          const routerSub = <Router>TestBed.inject(Router);
           routerSub.navigate = jasmine.createSpy('navigate');
           component.activeElement = 'id1'
           spyOn(component, 'getActiveElementType').and.returnValue(null)
@@ -1039,6 +1039,23 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
+  describe('modalHide', () => {
+    it('should call modal.instance.hide', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.modal = <any>{
+        instance: {
+          hide() { }
+        }
+      };
+      const hideSpy = spyOn(component.modal.instance, "hide");
+
+      component.modalHide(null);
+
+      expect(hideSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('upsert', () => {
     it('isEdit false with type "folder" should create a new object and call facade saveFolder', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -1279,6 +1296,16 @@ describe('ItemLibraryComponent', () => {
       expect(component.modalParameters.submit).toEqual("itemManager.addItemList");
       expect(component.modalParameters.sender).toEqual(component);
     });
+
+    it('should set not the modal parameters if itemType passed in is not recognized', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.isBenignClick = false;
+
+      component.addItem('test');
+
+      expect(component.modalParameters).toBeNull();
+    });
   });
 
   describe('editItem', () => {
@@ -1396,7 +1423,7 @@ describe('ItemLibraryComponent', () => {
   describe('populateNavItems', () => {
 
     it('should call itemManagerFacade.setHeader passing an empty string ', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
       itemManagerFacadeStub.setHeader = jasmine.createSpy('setHeader');
 
@@ -1412,7 +1439,7 @@ describe('ItemLibraryComponent', () => {
     }));
 
     it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.get(ItemManagerFacade);
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
       itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 

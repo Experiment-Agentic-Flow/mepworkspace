@@ -67,6 +67,7 @@ describe('Graphical Takeoff', () => {
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
       await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
       await new SystemsPage().ClickNextBeginTakeoffButton();
+      await browser.sleep(3000);
       const xArray = [
         CoordinatesResources.XCoord687,
         CoordinatesResources.XCoord687,
@@ -83,7 +84,7 @@ describe('Graphical Takeoff', () => {
         BranchWiringResources.OneEighthScale,
         BranchWiringResources.EmtConduitWSteelSetScrewFittings,
         BranchWiringResources.SteelSquareBox,
-        BranchWiringResources.PageTwo,
+        BranchWiringResources.NoPage,
         BranchWiringResources.FourInchSquareBoxThreeFourthsKo,
         xArray,
         yArray
@@ -99,6 +100,7 @@ describe('Graphical Takeoff', () => {
       await new EstimatesHelper().CreateFirstEstimate(_estimate);
       await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
       await new SystemsPage().ClickNextBeginTakeoffButton();
+      await browser.sleep(3000);
       const xArray = [
         CoordinatesResources.XCoord687,
         CoordinatesResources.XCoord687,
@@ -119,7 +121,7 @@ describe('Graphical Takeoff', () => {
         BranchWiringResources.OneEighthScale,
         BranchWiringResources.EmtConduitWSteelSetScrewFittings,
         BranchWiringResources.TrimbleGenericConduit,
-        BranchWiringResources.PageFourteen,
+        BranchWiringResources.PageTwo,
         BranchWiringResources.ConduitRMCAluminum10FootLengths,
         xArray,
         yArray

@@ -1,7 +1,9 @@
+import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -17,13 +19,13 @@ import {
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
   RequestTrial,
-  CustomerFacade, InitialFeatureFlagSuccess
+  CustomerFacade,
 } from '@hcworkspace/persist';
-import { EstimatesActionTypes, LoadEstimate } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
-import { SummaryActionTypes, ApplyPricingUpdateSuccess } from '@hcworkspace/summary';
+import { EstimatesActionTypes, LoadEstimate, EstimatesFacade, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, LoadFinalPricingError } from '@hcworkspace/hcui/estimates/data-access';
+import { CloseoutActionTypes, CloseoutService} from '@hcworkspace/hcui/closeout/data-access';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
+
 import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
@@ -40,7 +42,10 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
-import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -50,7 +55,10 @@ export class OrchestrationEffects {
     private authFacade: AuthFacade,
     private credentialsService: MepCredentialService,
     private licenseFacade: LicenseFacade,
-    private customerFacade: CustomerFacade
+    private customerFacade: CustomerFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private closeoutService: CloseoutService,
+    private estimatesFacade: EstimatesFacade
   ) {}
 
   @Effect()
@@ -110,10 +118,7 @@ export class OrchestrationEffects {
 
   @Effect()
   applicationSettingsError$ = this.actions$.pipe(
-    ofType(
-      LicenseActionTypes.FeatureFlagError,
-      AppSettingsActionTypes.ApplicationSettingsError
-    ),
+    ofType(LicenseActionTypes.FeatureFlagError, AppSettingsActionTypes.ApplicationSettingsError),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['apiError']))
   );
@@ -171,9 +176,16 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  checkoutLicense$ = this.actions$.pipe(
+  getAcceptanceTermsStatus$ = this.actions$.pipe(
     ofType(LicenseActionTypes.CustomerClaimAdded),
-    map((action: CustomerClaimAdded) => new CheckoutLicense(action.payload))
+    map((action: CustomerClaimAdded) => TermsActions.getAcceptanceTermsStatus(action.payload))
+  );
+
+  @Effect()
+  checkoutLicense$ = this.actions$.pipe(
+    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+    withLatestFrom(this.customerFacade.sku$),
+    map(([_, sku]) => new CheckoutLicense(sku))
   );
 
   @Effect()
@@ -182,11 +194,57 @@ export class OrchestrationEffects {
     map(() => new ClearCompanySettings())
   );
 
+
   @Effect()
   checkSessionAcquired$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.ClearCompanySettings),
     map(() => new GetSession())
   );
+
+  @Effect()
+  activateEstimateTakeoff$ = this.actions$.pipe(
+    ofType(
+      ROUTER_NAVIGATION
+    ),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    filter(({ url}) =>{
+      return url.startsWith('/estimate-takeoff')}),
+      map(() => EstimateTakeoffActions.setActivateTakeoff({activated:true}))
+  );
+
+  @Effect()
+  deactivateEstimateTakeoff$ = this.actions$.pipe(
+    ofType(
+      ROUTER_REQUEST
+    ),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    filter(({ url}) =>{
+      return !url.startsWith('/estimate-takeoff')}
+      ),
+    map(() => EstimateTakeoffActions.setActivateTakeoff({activated:false}))
+  );
+
+  @Effect()
+  clearSearchContent$ = this.actions$.pipe(
+    ofType(
+      ROUTER_NAVIGATED
+    ),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url
+    })),
+    withLatestFrom(this.estimateTakeoffFacade.activated$),
+    filter(([{ url}, activated]) =>{
+     return !url.startsWith('/estimate-takeoff') && activated === true}
+    ),
+    map(() => {
+      return ContentSearchActions.cancelSearch();
+    })
+  );
+
 
   @Effect()
   fetchFlags$ = this.actions$.pipe(
@@ -195,20 +253,8 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAppSettingsOrTerms$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map((action: InitialFeatureFlagSuccess) => action.payload),
-    withLatestFrom(this.customerFacade.sku$),
-    map(([featureData, sku]) => {
-      if (featureData.TruEst_Terms) {
-        return TermsActions.getAcceptanceTermsStatus(sku);
-      }
-      return new LoadCompanySettings()})
-  );
-
-  @Effect()
   loadAppSettings$ = this.actions$.pipe(
-    ofType(TermsActions.userHasAcceptedTerms, TermsActions.acceptedTermsSuccess),
+    ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
     map(() => new LoadCompanySettings())
   );
 
@@ -230,7 +276,11 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [new SendGainsightInfo(), new LoadFeatureFlagsByGroup(action.payload.region), new UpdateCompanySettingsLoading(true)])
+    mergeMap(action => [
+      new SendGainsightInfo(),
+      new LoadFeatureFlagsByGroup(action.payload.region),
+      new UpdateCompanySettingsLoading(true)
+    ])
   );
 
   @Effect()
@@ -245,6 +295,26 @@ export class OrchestrationEffects {
       ofType(SummaryActionTypes.LoadContacts),
       map(() => ContactsLoadContactsAction())
     )
+  );
+
+  @Effect()
+  loadEstimateFinalPricing$ = this.actions$.pipe(
+    ofType(EstimatesActionTypes.LoadEstimateFinalPricing),
+    switchMap((action: LoadEstimateFinalPricing) => {
+      return this.closeoutService.getFinalPricing(action.payload).pipe(
+        map(data => {
+          this.estimatesFacade.setFinalPricingCheckInProgress(false);
+          if (data && data.footerProjectTotal > 0) {
+            return new EstimateFinalPricingLoaded(true, action.payload);
+          } else {
+            return new EstimateFinalPricingLoaded(false, action.payload);
+          }
+        }),
+        catchError((error) => {
+          return of(new LoadFinalPricingError(error, action.payload));
+        })
+      );
+    })
   );
 
   navigateApiError(errorString: any) {

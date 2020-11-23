@@ -75,7 +75,7 @@ describe('DataManagerService', () => {
     TestBed.configureTestingModule({
       providers: [ErrorHandlerService]
     });
-    service = TestBed.get(DataManagerService);
+    service = TestBed.inject(DataManagerService);
   });
 
   afterEach(() => {

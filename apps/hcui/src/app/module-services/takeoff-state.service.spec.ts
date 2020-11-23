@@ -110,20 +110,20 @@ describe('TakeoffStateService', () => {
 
   it('should provide "contentProvider$"', () => {
     const providerFactory = TestBed.inject(ContentProviderFactory);
-    providerFactory.contentProvider$ = of(<any>{});
+    providerFactory.contentProviders$ = of(<any>{});
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService) as TakeoffStateService;
-    subject.contentProvider$.subscribe(e => emits.push(e));
+    subject.contentProviders$.subscribe(e => emits.push(e));
     expect(emits[0]).toEqual({});
   });
 
   it('should set "customItem$" to value of "customItem$" observable from the picklists facade', () => {
-    const picklistsFacadeFacade = TestBed.get(PicklistsFacade);
-    picklistsFacadeFacade.customItem$ = of({});
+    const picklistsFacade = TestBed.inject(PicklistsFacade);
+    picklistsFacade.customItem$ = of(<any>{});
 
     const emits = [];
-    const subject = TestBed.get(TakeoffStateService);
+    const subject = TestBed.inject(TakeoffStateService);
     subject.customItem$.subscribe(e => emits.push(e));
 
     expect(emits[0]).toEqual({});

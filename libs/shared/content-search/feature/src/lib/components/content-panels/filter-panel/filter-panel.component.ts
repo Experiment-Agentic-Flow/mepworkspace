@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map } from 'rxjs/operators';
+import { takeWhile, map, debounceTime } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
@@ -23,9 +23,25 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
   ) {
     super(componentCreatorService);
 
-    this.isLoadingFilters$ = this.contentSearchFacade.isLoadingfilters$;
+    this.isLoadingFilters$ = this.contentSearchFacade.isLoadingfilters$
+      .pipe(
+        debounceTime(500)  // Wait half a second before showing spinner
+      );
 
-    contentSearchFacade.loadFilterCategories();
+      this.contentSearchFacade.filterCategories$
+      .pipe(
+        takeWhile(() => this.isAlive)
+      )
+      .subscribe(
+            (data) => {
+                if (data && data.length === 0) {
+                  contentSearchFacade.loadFilterCategories();
+                }
+            }
+      );
+
+
+
   }
 
   get contentComponentKey(): ContentPanelComponentKey {

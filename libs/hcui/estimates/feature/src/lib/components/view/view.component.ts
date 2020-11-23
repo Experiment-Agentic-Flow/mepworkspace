@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -13,6 +13,7 @@ import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, Est
 import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
+import { StateService } from '../../application-services/state.service';
 
 type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
 
@@ -22,7 +23,7 @@ type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Functi
   styleUrls: ['./view.component.scss']
 })
 export class ViewComponent implements OnInit, OnDestroy {
-  dateFns : dateFnsType = { isValid, parseJSON, compareDesc };
+  dateFns: dateFnsType = { isValid, parseJSON, compareDesc };
 
   searchTerm = '';
   estimatesFilter: { name: string };
@@ -46,7 +47,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   alive = true;
   scheduledItemsFlag = false;
 
-  @ViewChild(DxPopupComponent, {static: true}) estimatePopup: DxPopupComponent;
+  @ViewChild(DxPopupComponent, { static: true }) estimatePopup: DxPopupComponent;
   isPopupCreated: boolean;
 
   statusList: Array<{ statusKey: estimateStatus; localisedStatus: string }> = [
@@ -67,10 +68,10 @@ export class ViewComponent implements OnInit, OnDestroy {
   showBusySpinner$ = this.showBusySpinner.asObservable();
 
   constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
-    private translocoService: TranslocoService, private stateService: StateService, private router: Router ) {
+    private translocoService: TranslocoService, private stateService: StateService, private router: Router) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
-      takeWhile( () => this.alive) ).subscribe( flagSet => {
+      takeWhile(() => this.alive)).subscribe(flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
 
@@ -86,17 +87,17 @@ export class ViewComponent implements OnInit, OnDestroy {
     this.stateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
     this.estimatesFacade.allEstimates$
-    .pipe(
-      takeWhile(() => this.alive),
-      withLatestFrom(this.estimatesFacade.loaded$)
-    )
-    .subscribe(([allEstimates, loaded]) => {
-      if (loaded) {
-        this.allEstimatesCopy = allEstimates;
-        this.setupEstimateCardList();
-        this.showBusySpinner.next(false);
-      }
-    });
+      .pipe(
+        takeWhile(() => this.alive),
+        withLatestFrom(this.estimatesFacade.loaded$)
+      )
+      .subscribe(([allEstimates, loaded]) => {
+        if (loaded) {
+          this.allEstimatesCopy = allEstimates;
+          this.setupEstimateCardList();
+          this.showBusySpinner.next(false);
+        }
+      });
   }
 
   setupEstimateCardList() {
@@ -139,9 +140,10 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   deleteEstimate(estimate: EstimateCard) {
+
     const result = custom({
       title: this.translationEstimates.deleteEstimate,
-      message:  this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
+      message: this.translationEstimates.warningDelete + '<strong>' + estimate.name + '</strong>?' + this.translationEstimates.cannotBeUndone,
       buttons: [{
         text: this.translocoService.translate('cancel'),
         onClick: (e) => {
@@ -240,7 +242,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     //if status is different from the current one and transfer popup is not visible, edit estimate
     if (estimate.status !== statusKey && this.isPopupTransferVisible === false) {
       estimate.status = statusKey;
-      this.estimatesFacade.editEstimateStatus(estimate);
+      this.estimatesFacade.editEstimateStatus(estimate, this.scheduledItemsFlag);
     }
   }
 
@@ -250,7 +252,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     const estimate = this.allEstimatesCopy.find(item => item.id === this.editedEstimateId);
     const previousStatus = estimate.status;
     estimate.status = this.wonStatus;
-    this.estimatesFacade.transferWonEstimate(estimate, previousStatus);
+    this.estimatesFacade.transferWonEstimate(estimate, previousStatus, this.scheduledItemsFlag);
   }
 
   doNotTransfer() {
@@ -261,7 +263,7 @@ export class ViewComponent implements OnInit, OnDestroy {
     estimate.isFinalPricingLoaded = undefined;
   }
 
-  onFinalPricingClick(id: string){
+  onFinalPricingClick(id: string) {
     this.isPopupTransferVisible = false;
     this.estimatesFacade.selectEstimate(id);
     this.router.navigateByUrl('/closeout');
@@ -283,7 +285,7 @@ export class ViewComponent implements OnInit, OnDestroy {
   }
 
   sortDates(data: any[], dateFns: dateFnsType) {
-    const sortFn=(a, b)=> {
+    const sortFn = (a, b) => {
       const date1 = dateFns.parseJSON(a.createdDate);
       const date2 = dateFns.parseJSON(b.createdDate);
 

@@ -7,6 +7,9 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   searchTermChange = new EventEmitter<string>();
   clearSearch = new EventEmitter<void>();
   searchText = '';
+  contentSourceChanged: EventEmitter<string> = new EventEmitter();
+  contentProviders = new Array<{id:string, name: string}>() ;
+  selectedContentProviderId = '';
 }
 
 describe('ComponentRegistrationService', () => {
@@ -19,12 +22,12 @@ describe('ComponentRegistrationService', () => {
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(ComponentRegistrationService);
+    const subject = TestBed.inject(ComponentRegistrationService);
     expect(subject).toBeTruthy();
   });
 
   it('should provide the correct component for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
+    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 
@@ -41,7 +44,7 @@ describe('ComponentRegistrationService', () => {
   });
 
   it('should provide the component configuration for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
+    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
     subject.registerComponent('1', 'search-component-key', <any>{}, { config: 'search' });
     subject.registerComponent('1', 'results-component-key', <any>{}, { config: 'results'});
 
@@ -53,7 +56,7 @@ describe('ComponentRegistrationService', () => {
   });
 
   it('should error if no component has been registered for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.get(ComponentRegistrationService);
+    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { SummaryFacade } from '@hcworkspace/summary';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { LuckinsStateService } from './luckins-state.service';
 import { of } from 'rxjs';
 
@@ -24,7 +24,7 @@ describe('LuckinsStateService', () => {
   });
 
   it('should emit a LuckinsItemPriceUpdate list with distinct objects from summaryFacade.pricedItems$ and Luckins catalog', () => {
-    const summaryFacade: SummaryFacade = TestBed.get(SummaryFacade);
+    const summaryFacade: SummaryFacade = TestBed.inject(SummaryFacade);
 
     spyOnProperty(summaryFacade, 'pricedItems$').and.returnValue(
       of([
@@ -36,7 +36,7 @@ describe('LuckinsStateService', () => {
       ])
     );
 
-    const subject = TestBed.get(LuckinsStateService);
+    const subject = TestBed.inject(LuckinsStateService);
 
     const emit = [];
     subject.summaryLuckinsPricedItems$.subscribe(result => emit.push(result));

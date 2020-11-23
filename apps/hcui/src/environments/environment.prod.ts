@@ -13,22 +13,24 @@ export const environment: IEnvironment = {
     topazDB: "mep",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
-      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
+      <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
+      <Product>{ sku: 'SUB-TRUEST-EDU', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] }
     ],
     trialproductSKUs: [
       <Product>{ sku: 'SOF-TRUEST-TRIAL', product: 'TRUEST', type: 'TRIAL', regions: ['US', 'CA'] },
       <Product>{ sku: 'SOF-TRIMMET-BR-TRIAL', product: 'TRIMMET', type: 'TRIAL', regions: ['UK', 'CH'] }
     ],
-    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },    
+    regionLocales: <LocalesRecord>{ US: 'en-US' , CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
     ampURI: "https://ecom-prd.trimblepaas.com/account",
-    applicationSettingsURI: "https://services.trimbleplatform.ninja/applicationsettings",
+    applicationSettingsURI: "https://services.trimbleplatform.com/applicationsettings",
     authenticationURI : "https://services.trimbleplatform.com/authentications",
     authenticationURIv2 : "https://services.trimbleplatform.com/authentications/v2",
     closeoutURI : "https://services.trimbleplatform.com/closeouts",
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
-    contactsURI: "https://services.trimbleplatform.com/contacts/contacts",
+    contactsURI: "https://services.trimbleplatform.com/contacts/contact",
+    sitesURI: "https://services.trimbleplatform.com/sites/site",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
@@ -37,7 +39,8 @@ export const environment: IEnvironment = {
     estimateURI : "https://services.trimbleplatform.com/estimates/estimate",
     featureFlagURI : "https://services.trimbleplatform.com/featureflags",
     ipServiceURI: "https://api.ipify.org?format=json",
-    itemManagerURI: "https://services.trimbleplatform.com/inventories/folder",
+    itemManagerFolderURI: "https://services.trimbleplatform.com/inventories/folder",
+    itemManagerPartURI: "https://services.trimbleplatform.com/inventories/part",
     licenseURI : "https://services.trimbleplatform.com/licenses",
     licenseURIv2 : "https://services.trimbleplatform.com/licenses/v2",
     loggerURI: "",
@@ -55,6 +58,6 @@ export const environment: IEnvironment = {
     termsURI: "https://services.trimbleplatform.com/termsofservices",
     toolsURI: "",
     topazURI: "https://prod.mepwarehouse.trimble.com/v2.0",
-    trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",    
+    trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
 };
 

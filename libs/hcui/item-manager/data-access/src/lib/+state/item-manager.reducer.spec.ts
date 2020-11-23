@@ -2,16 +2,18 @@ import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
+import { QuantityIs } from '../models/create-custom-item-form.model';
+
 
 describe('Item Manager Reducer', () => {
   let testFolder: ItemManagerObject;
   let testFolderWithParts: ItemManagerObject;
 
   beforeEach(() => {
-  testFolder = {
+    testFolder = {
       id: 'abc123',
       name: 'name',
       parentId: null,
@@ -20,24 +22,18 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          parentId: "parentId",
+          labor: 0,
+          price: 0,
+          pricePer: "0",
+          quantityIs: QuantityIs.CountBased,
+          sizes: [],
+          sizeString: "42xABC",
+          description: 'name',
           material: 'material',
           itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
           manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
-          }
+        }
       ],
       parentFolders: [],
       childFolders: [],
@@ -56,24 +52,18 @@ describe('Item Manager Reducer', () => {
       partList: [
         {
           id: 'id',
-          name: 'name',
+          parentId: "parentId",
+          labor: 0,
+          price: 0,
+          pricePer: "0",
+          quantityIs: QuantityIs.CountBased,
+          sizes: [],
+          sizeString: "42xABC",
+          description: 'name',
           material: 'material',
           itemType: 'itemType',
-          jointType: 'jointType',
-          size: 'size',
           manufacturer: 'manufacturer',
-          costs: null,
-          //price: number;
-          //netPrice: number;
-          //multiplier: number;
-          trimbleLabor: 1,
-          mcaaLabor: 1,
-          quantityType: 'quantityType',
-          context: 'context',
-          catalog: 'catalog',
-          estimateId: 'estimateId',
-          version: 'version'
-          }
+        }
       ],
       parentFolders: [],
       childFolders: [],
@@ -84,286 +74,737 @@ describe('Item Manager Reducer', () => {
     };
   });
 
-  describe('Item Manager Reducer', () => {
 
-    describe('Load Folder', () => {
-      it('should load the contents for a given folder id', () => {
-        const folderId = "temp-folder-id";
-        const action = ItemManagerActions.loadFolder(folderId, Origin.ItemManager, Discriminator.US);
 
-        // let testFolder = {id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false};
-        let testFolder2 = {...testFolder, id: 'def456'};
-        const initialState : ItemManagerState = <any>{
-          id: folderId,
-          childFolders: [testFolder, testFolder2]
-        };
-        const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.childFolders.length).toBe(2);
-        expect(newState.childFolders).toEqual([testFolder, testFolder2]);
-      });
+  describe('Load Folder', () => {
+    it('should load the contents for a given folder id', () => {
+      const folderId = "temp-folder-id";
+      const action = ItemManagerActions.loadFolder(folderId, Origin.ItemManager, Discriminator.US);
 
-      it('should update state with loadFolderSuccess', () => {
-        let initialState: ItemManagerState = <any>{
-          childFolders: [<ItemManagerObject>{
-            id: "initial child",
-            name: "childinit1",
-            childFolders:[],
-            parentFolders: [],
-            isItemList: false
-          }],
-          parentFolders: [<ItemManagerObject>{
-            id: "initial parent",
-            name: "parentinit1",
-            childFolders:[],
-            parentFolders: [],
-            isItemList: false
-          }],
-          id: "initial id",
-          name: "initial name",
-          isItemList: true
-        };
-
-        let mockPayload = {
-          id: "newId",
-          name: "newName",
-          childFolders: [],
-          parentFolders: [],
-          isItemList: false,
-          parentId: "parentId",
-          sortOrder: 0,
-          partList: [],
-          version: "0",
-          origin: Origin.ItemManager,
-          discriminator: Discriminator.UK
-        }
-        const action = ItemManagerActions.loadFolderSuccess(mockPayload);
-
-        let newState = itemManagerReducer(initialState, action);
-
-        // Assert
-        expect(newState.id).toBe("newId");
-        expect(newState.name).toBe("newName");
-        expect(newState.childFolders.length).toBe(0);
-        expect(newState.parentFolders.length).toBe(0);
-        expect(newState.isItemList).toEqual(false);
-      });
+      // let testFolder = {id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false};
+      let testFolder2 = { ...testFolder, id: 'def456' };
+      const initialState: ItemManagerState = <any>{
+        id: folderId,
+        childFolders: [testFolder, testFolder2]
+      };
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.childFolders.length).toBe(2);
+      expect(newState.childFolders).toEqual([testFolder, testFolder2]);
     });
 
-    describe('Save Folder', () => {
-      it('should add a folder to the list of child folders', () => {
+    it('should update state with loadFolderSuccess', () => {
+      let initialState: ItemManagerState = <any>{
+        childFolders: [<ItemManagerObject>{
+          id: "initial child",
+          name: "childinit1",
+          childFolders: [],
+          parentFolders: [],
+          isItemList: false
+        }],
+        parentFolders: [<ItemManagerObject>{
+          id: "initial parent",
+          name: "parentinit1",
+          childFolders: [],
+          parentFolders: [],
+          isItemList: false
+        }],
+        id: "initial id",
+        name: "initial name",
+        isItemList: true
+      };
+
+      let mockPayload = {
+        id: "newId",
+        name: "newName",
+        childFolders: [],
+        parentFolders: [],
+        isItemList: false,
+        parentId: "parentId",
+        sortOrder: 0,
+        partList: [],
+        version: "0",
+        origin: Origin.ItemManager,
+        discriminator: Discriminator.UK
+      };
+      const action = ItemManagerActions.loadFolderSuccess(mockPayload);
+
+      let newState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.id).toBe("newId");
+      expect(newState.name).toBe("newName");
+      expect(newState.childFolders.length).toBe(0);
+      expect(newState.parentFolders.length).toBe(0);
+      expect(newState.isItemList).toEqual(false);
+    });
+  });
+
+  describe('Save Folder', () => {
+    it('should add a folder to the list of child folders', () => {
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+      };
+      const action = ItemManagerActions.saveFolderSuccess(testFolder);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.childFolders.length).toBe(1);
+      expect(newState.childFolders[0]).toEqual(testFolder);
+    });
+  });
+
+  describe('Edit Folder', () => {
+    it('should rename a folder in the list of child folders', () => {
+      let initialState: ItemManagerState = <any>{
+        childFolders: [],
+      };
+      const initialAction = ItemManagerActions.saveFolderSuccess(testFolder);
+      initialState = itemManagerReducer(initialState, initialAction);
+
+      testFolder.name = "new name";
+      const secondAction = ItemManagerActions.editFolderSuccess(testFolder);
+      const newState: ItemManagerState = itemManagerReducer(initialState, secondAction);
+
+      // Assert
+      expect(newState.childFolders.length).toBe(1);
+      expect(newState.childFolders[0]).toEqual(testFolder);
+      expect(newState.childFolders[0].name === "new name");
+    });
+  });
+
+  describe('Delete Folder', () => {
+    it('should remove a folder in the list of child folders', () => {
+      let initialState: ItemManagerState = <any>{
+        childFolders: [{ name: 'Folder1', id: '1111' }, { name: 'Folder1', id: '2222' }],
+      };
+      const initialAction = ItemManagerActions.deleteFolderSuccess('1111');
+      const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+
+      // Assert
+      expect(newState.childFolders.length).toBe(1);
+      expect(newState.childFolders[0].name === "def");
+    });
+  });
+
+  describe('Item List', () => {
+    let testItemList;
+
+    beforeEach(() => {
+      testItemList = {
+        id: 'abc123',
+        name: 'name',
+        parentId: null,
+        sortOrder: 1,
+        isItemList: true,
+        partList: [
+          {
+            id: 'id',
+            parentId: "parentId",
+            labor: 0,
+            price: 0,
+            pricePer: "0",
+            quantityIs: QuantityIs.CountBased,
+            sizes: [],
+            description: 'name',
+            material: 'material',
+            itemType: 'itemType',
+            manufacturer: 'manufacturer',
+          }
+        ],
+        parentFolders: [],
+        childFolders: [],
+        version: null,
+        origin: null,
+        discriminator: null
+
+      };
+    });
+
+    it('should load item list', () => {
+      let initialState: ItemManagerState = <any>{
+        partList: []
+      };
+
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
+      const newState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
+    });
+
+    it('should load item list with child folders', () => {
+      let initialState: ItemManagerState = <any>{
+        partList: []
+      };
+
+
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
+      const newState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.isItemList).toBe(true);
+      expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
+    })
+  });
+
+  describe('Takeoff Lists', () => {
+    it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
+      let mockTakeoffLists: TakeoffList[] = [
+        {
+          id: '1001',
+          name: 'List1'
+        },
+        {
+          id: '1002',
+          name: 'List2'
+        },
+        {
+          id: '1003',
+          name: 'List3'
+        }
+      ];
+      let initialState: ItemManagerState = <any>{
+        takeoffLists: [],
+        takeOffListsLoaded: false
+      };
+
+      const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
+      const newState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
+      expect(newState.takeoffListsLoaded).toEqual(true);
+    });
+
+    it('should add new takeoff list', () => {
+      let initialState: ItemManagerState = <any>{
+        takeoffLists: []
+      };
+
+      let mockTakeoffList: TakeoffList = {
+        id: '1001',
+        name: 'List1'
+      };
+
+      const initialAction = ItemManagerActions.addTakeoffListSuccess(<any>mockTakeoffList);
+      const newState = itemManagerReducer(initialState, initialAction);
+      expect(newState.takeoffLists.length).toBe(1);
+    });
+
+  });
+
+  describe('Set Selected Area', () => {
+    it('should set the active area into store', () => {
+      const selectedArea: ActiveArea = { id: '', isItemList: false, type: AreaType.TakeoffLists };
+      const initialState: ItemManagerState = <any>{
+        activeArea: null
+      };
+
+      const action = ItemManagerActions.setActiveArea(selectedArea);
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.activeArea).toBe(selectedArea);
+    });
+  });
+
+  describe('setBreadCrumbs', () => {
+    it('should set the breadcrumbs into store', () => {
+      const breadcrumbs: Breadcrumb[] = [
+        { name: "breadcrumb1", path: "/mockpath" }
+      ];
+      const initialState: ItemManagerState = <any>{
+        activeArea: null
+      };
+
+      const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.breadCrumbs).toBe(breadcrumbs);
+    });
+  });
+
+  describe('setHeader', () => {
+    it('should set the header into store', () => {
+      const header = "mock header"
+      const initialState: ItemManagerState = <any>{
+        activeArea: null
+      };
+
+      const action = ItemManagerActions.setHeader(header);
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.header).toBe(header);
+    });
+  });
+
+  describe('Set Selected Item', () => {
+    it('should set the selected item into store', () => {
+      const selectedId: string = '10001';
+      const initialState: ItemManagerState = <any>{
+        selectedItemId: undefined
+      };
+
+      const action = ItemManagerActions.setSelectedItem(selectedId);
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.selectedItemId).toBe(selectedId);
+    });
+  });
+
+  describe('Create Item Side Panel', () => {
+    it('should set createCustomItemModalOpen to true on openCreateCustomItemModal', () => {
+      const initialState: ItemManagerState = <any>{
+        createCustomItemModalOpen: false
+      };
+      const action = ItemManagerActions.openCreateCustomItemModal();
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.createCustomItemModalOpen).toBe(true);
+    });
+    it('should set createCustomItemModalOpen to false on closeCreateCustomItemModal action', () => {
+      const initialState: ItemManagerState = <any>{
+        createCustomItemModalOpen: true
+      };
+      const action = ItemManagerActions.closeCreateCustomItemModal();
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.createCustomItemModalOpen).toBe(false);
+    });
+  });
+
+  describe('Save Custom Item Success', () => {
+    it('should add a part to the list of parts', () => {
+      const mockCustomItem = <any>{
+        description: "created",
+        id: "123456"
+      }
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [],
+        materialsList: [],
+        itemTypesList: [],
+        manufacturersList: []
+      };
+      const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.partList.length).toBe(1);
+      expect(newState.partList[0]).toEqual(mockCustomItem);
+    });
+
+    describe('Add Material', () => {
+
+      it('should add the parts material to the materials list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "new material"
+        }
         const initialState: ItemManagerState = <any>{
           childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
         };
-        const action = ItemManagerActions.saveFolderSuccess(testFolder);
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
         // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
         // Assert
-        expect(newState.childFolders.length).toBe(1);
-        expect(newState.childFolders[0]).toEqual(testFolder);
+        expect(newState.materialsList.length).toBe(2);
+        expect(newState.materialsList).toEqual(["existing material","new material"]);
       });
-    });
 
-    describe('Edit Folder', () => {
-      it('should rename a folder in the list of child folders', () => {
-        let initialState: ItemManagerState = <any>{
+      it('should not add the parts material to the materials list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "existing material"
+        }
+        const initialState: ItemManagerState = <any>{
           childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
         };
-        const initialAction = ItemManagerActions.saveFolderSuccess(testFolder);
-        initialState = itemManagerReducer(initialState, initialAction);
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
-        testFolder.name = "new name";
-        const secondAction = ItemManagerActions.editFolderSuccess(testFolder);
-        const newState: ItemManagerState = itemManagerReducer(initialState, secondAction);
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
         // Assert
-        expect(newState.childFolders.length).toBe(1);
-        expect(newState.childFolders[0]).toEqual(testFolder);
-        expect(newState.childFolders[0].name === "new name");
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
       });
-    });
 
-    describe('Delete Folder', () => {
-      it('should remove a folder in the list of child folders', () => {
-        let initialState: ItemManagerState = <any>{
-          childFolders: [{ name:'Folder1', id:'1111'},{ name:'Folder1', id:'2222'}],
+      it('should not add the parts material to the materials list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
         };
-        const initialAction = ItemManagerActions.deleteFolderSuccess('1111');
-        const newState: ItemManagerState = itemManagerReducer(initialState, initialAction);
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
         // Assert
-        expect(newState.childFolders.length).toBe(1);
-        expect(newState.childFolders[0].name === "def");
-      });
-    });
-    describe ('Item List', () =>{
-      it('should load item list', () => {
-        let initialState: ItemManagerState = <any> {
-              partList: []
-          };
-
-          const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
-          const newState = itemManagerReducer(initialState, initialAction);
-
-          expect(newState.partList.length).toBe(1);
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
       });
 
-      it('should load item list with child folders', () => {
-        let initialState: ItemManagerState = <any> {
-              partList: []
-          };
-
-          let newTestFolder = testFolderWithParts;
-          newTestFolder.childFolders = [
-            <ItemManagerObject>{
-              id: 'childFolder',
-              name: 'childName',
-              parentId: null,
-              sortOrder: 0,
-              isItemList: false,
-              partList: [],
-              parentFolders: [],
-              childFolders: [],
-              version: null,
-              origin: null,
-              discriminator: null
-            }
-          ]
-
-          const initialAction = ItemManagerActions.loadItemListSuccess(testFolderWithParts);
-          const newState = itemManagerReducer(initialState, initialAction);
-
-          expect(newState.partList.length).toBe(1);
-      })
-    });
-
-    describe ('Takeoff Lists', () =>{
-      it('should load Takeoff lists and set takeOffListsLoaded to true', () => {
-        let mockTakeoffLists: TakeoffList[] = [
-          {
-            id: '1001',
-            name: 'List1'
-          },
-          {
-            id: '1002',
-            name: 'List2'
-          },
-          {
-            id: '1003',
-            name: 'List3'
-          }
-        ];
-        let initialState: ItemManagerState = <any> {
-              takeoffLists: [],
-              takeOffListsLoaded: false
-          };
-
-          const initialAction = ItemManagerActions.loadTakeoffListsSuccess(mockTakeoffLists);
-          const newState = itemManagerReducer(initialState, initialAction);
-
-          expect(newState.takeoffLists.length).toBe(mockTakeoffLists.length);
-          expect(newState.takeoffListsLoaded).toEqual(true);
-      });
-
-      it('should add new takeoff list', () => {
-        let initialState: ItemManagerState = <any> {
-          takeoffLists: []
+      it('should not add the parts material to the materials list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
         };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
-        let mockTakeoffList: TakeoffList = {
-            id: '1001',
-            name: 'List1'
-          };
-
-        const initialAction = ItemManagerActions.addTakeoffListSuccess(<any> mockTakeoffList);
-        const newState = itemManagerReducer(initialState, initialAction);
-        expect(newState.takeoffLists.length).toBe(1);
-      });
-
-    });
-
-    describe('Set Selected Area', () => {
-      it('should set the active area into store', () => {
-        const selectedArea: ActiveArea = {id: '', isItemList: false, type:  AreaType.TakeoffLists};
-        const initialState : ItemManagerState = <any>{
-          activeArea : null
-        };
-
-        const action = ItemManagerActions.setActiveArea(selectedArea);
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.activeArea).toBe(selectedArea);
+
+        // Assert
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
       });
     });
 
-    describe('setBreadCrumbs', () => {
-      it('should set the breadcrumbs into store', () => {
-        const breadcrumbs: Breadcrumb[] = [
-          {name: "breadcrumb1", path: "/mockpath"}
-        ];
-        const initialState : ItemManagerState = <any>{
-          activeArea : null
-        };
+    describe('Add ItemType', () => {
 
-        const action = ItemManagerActions.setBreadCrumbs(breadcrumbs);
+      it('should add the parts item type to the item Types list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          itemType: "new ItemType"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.breadCrumbs).toBe(breadcrumbs);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(2);
+        expect(newState.itemTypesList).toEqual(["existing ItemType","new ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          itemType: "existing ItemType"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          ItemType: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          ItemType: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
       });
     });
 
-    describe('setHeader', () => {
-      it('should set the header into store', () => {
-        const header = "mock header"
-        const initialState : ItemManagerState = <any>{
-          activeArea : null
+    describe('Add manufacturer', () => {
+
+      it('should add the parts item type to the item Types list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "new manufacturer"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
         };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
-        const action = ItemManagerActions.setHeader(header);
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.header).toBe(header);
-      });
-    });
 
-    describe('Set Selected Item', () => {
-      it('should set the selected item into store', () => {
-        const selectedId: string = '10001';
-        const initialState : ItemManagerState = <any>{
-          selectedItemId: undefined
+        // Assert
+        expect(newState.manufacturersList.length).toBe(2);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer","new manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "existing manufacturer"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
         };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
-        const action = ItemManagerActions.setSelectedItem(selectedId);
+        // Act
         const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.selectedItemId).toBe(selectedId);
-      });
-    });
 
-    describe('Create Item Side Panel', () => {
-      it('should set createCustomItemModalOpen to true on openCreateCustomItemModal', () =>{
-        const initialState : ItemManagerState = <any>{
-          createCustomItemModalOpen: false
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
         };
-        const action = ItemManagerActions.openCreateCustomItemModal();
-        const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.createCustomItemModalOpen).toBe(true);
-      });
-      it('should set createCustomItemModalOpen to false on closeCreateCustomItemModal action', () =>{
-        const initialState : ItemManagerState = <any>{
-          createCustomItemModalOpen: true
-        };
-        const action = ItemManagerActions.closeCreateCustomItemModal();
-        const newState: ItemManagerState = itemManagerReducer(initialState, action);
-        expect(newState.createCustomItemModalOpen).toBe(false);
-      });
-    });
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
 
-    describe('Unknown Action', () => {
-      it('should return the initial state', () => {
-        const initialState: ItemManagerState = <any>{};
-        const action = {} as any;
-        const newState = itemManagerReducer(initialState, action);
-        expect(newState).toBe(initialState);
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
+        };
+        const action = ItemManagerActions.createCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
       });
     });
 
   });
+
+
+
+  describe('Set Clear Form', () => {
+    it('should set the value of clearForm', () => {
+
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [],
+        clearForm: false
+      };
+      const action = ItemManagerActions.setClearForm(true);
+
+      // Act
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+      // Assert
+      expect(newState.clearForm).toEqual(true);
+    });
+  });
+
+  describe('Part List', () => {
+    it('should set the part list', () =>{
+      const initialState: ItemManagerState = <any> {
+        partList: []
+      };
+      const mockData: PartViewModel[] = [
+        {
+          id: '111',
+          parentId: 'List1',
+          description: 'Part 1',
+          price: 10,
+          pricePer: '1',
+          labor: 1,
+          sizes: [],
+          sizeString: "42xABC",
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+        },
+        {
+          id: '222',
+          parentId: 'List1',
+          description: 'Part 2',
+          price: 100,
+          pricePer: '100',
+          labor: 1,
+          sizes: [],
+          sizeString: "42xABC",
+          material: '',
+          itemType: '',
+          manufacturer: '',
+          quantityIs: QuantityIs.CountBased
+        }];
+      const action = ItemManagerActions.getItemListPartsSuccess(mockData);
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.partList).toEqual(mockData);
+    })
+  });
+
+  describe('loadMaterialsListSuccess', () => {
+    it('should set the materialsList in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        materialsList: []
+      };
+      const mockMaterialsList = ["copper", "steel", "plastic","iron"];
+
+      const action = ItemManagerActions.loadMaterialsListSuccess(mockMaterialsList);
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.materialsList).toEqual(mockMaterialsList);
+    })
+  });
+
+  describe('loadItemTypessListSuccess', () => {
+    it('should set the ItemTypessList in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        itemTypesList: []
+      };
+      const mockItemTypesList = ["Pipe", "sheet", "conduit","switches"];
+
+      const action = ItemManagerActions.loadItemTypesListSuccess(mockItemTypesList);
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.itemTypesList).toEqual(mockItemTypesList);
+    })
+  });
+
+  describe('loadManufacturersListSuccess', () => {
+    it('should set the ManufacturersList in state', () =>{
+      const initialState: ItemManagerState = <any> {
+        manufacturersList: []
+      };
+      const mockManufacturersList = ["Wickes", "BandQ", "Bosch","Trimble"];
+      const action = ItemManagerActions.loadManufacturersListSuccess(mockManufacturersList);
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState.manufacturersList).toEqual(mockManufacturersList);
+    })
+  });
+
+
+
+  describe('Delete Custom Item', () => {
+    it('should remove the deleted item from the list', () => {
+      const part1 = <any>{
+        description: "Part1",
+        id: "123456"
+      };
+      const initialState: ItemManagerState = <any>{
+        childFolders: [],
+        partList: [part1]
+      };
+
+      const action = ItemManagerActions.deleteCustomItemSuccess('123456');
+
+      const newState: ItemManagerState = itemManagerReducer(initialState, action);
+      expect(newState.partList.length).toBe(0);
+    });
+  });
+
+  describe('Unknown Action', () => {
+    it('should return the initial state', () => {
+      const initialState: ItemManagerState = <any>{};
+      const action = {} as any;
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState).toBe(initialState);
+    });
+  });
+
 });
+

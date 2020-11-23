@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -16,6 +16,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
+  @Input() public  keepAlive=false;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -42,9 +43,11 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.configurationService.resetContentSearchOptions();
-    this.eventPublisherService.completeEventStreams();
-    this.contentSearchFacade.cancelSearch();
+    if( this.keepAlive === false ){
+      this.contentSearchFacade.cancelSearch();
+      this.configurationService.resetContentSearchOptions();
+      this.eventPublisherService.completeEventStreams();
+    }
   }
 
   onActionClicked = (e: { actionKey: string; data: any }) => {

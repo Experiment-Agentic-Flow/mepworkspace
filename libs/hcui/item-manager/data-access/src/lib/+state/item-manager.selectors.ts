@@ -38,12 +38,14 @@ const getCurrentFolderInfo = createSelector(
 );
 
 export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
+
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
-//For some reason id is set to the value i am interested in.
 export const getId = createSelector(getItemManagerState, (state) => state.id);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
+
+export const getSelectedPartName = createSelector( getPartList, getSelectedItemId, (state, id) => state.find(part => part.id === id)?.description || '');
 
 export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
     (state, selectedItemId) => {
@@ -80,11 +82,20 @@ export const getCreateCustomItemModalState = createSelector(getItemManagerState,
 export const getPartListForSelectedItemList = createSelector(getItemManagerState, getId, (state, itemId) =>
     [...state.childFolders, ...state.parentFolders].find(x => x.id == itemId)?.partList);
 
+export const getClearForm = createSelector(getItemManagerState, (state) => state.clearForm);
+
+export const getMaterialsList = createSelector(getItemManagerState, (state) => state.materialsList);
+
+export const getItemTypesList = createSelector(getItemManagerState, (state) => state.itemTypesList);
+
+export const getManufacturersList = createSelector(getItemManagerState, (state) => state.manufacturersList);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
   getCurrentFolderInfo,
   getPartList,
+  getSelectedPartName,
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,
@@ -97,5 +108,10 @@ export const itemManagerQuery = {
   getHeader,
   getTakeoffListsLoaded,
   getCreateCustomItemModalState,
-  getPartListForSelectedItemList
+  getPartListForSelectedItemList,
+  getClearForm,
+  getMaterialsList,
+  getItemTypesList,
+  getManufacturersList
+
 };

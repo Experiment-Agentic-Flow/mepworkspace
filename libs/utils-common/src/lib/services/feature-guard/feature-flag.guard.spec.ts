@@ -1,9 +1,10 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { readFirst, hot } from '@nrwl/angular/testing';
 import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { FeatureFlagGuard } from './feature-flag.guard';
 import { StateService } from '../../application-services/state.service';
+import { using } from 'jasmine-test-cases';
 
 describe('FeatureFlagGuard', () => {
   let featureFlagGuard: FeatureFlagGuard;
@@ -14,9 +15,8 @@ describe('FeatureFlagGuard', () => {
     }
   }
 
-  const stateService = <any>{
-    getFeatureFlag() {},
-    checkHideSystems() {}
+  const stateService: StateService = <any>{
+    featureFlagData$: EMPTY
   };
 
   beforeEach(() => {
@@ -39,57 +39,110 @@ describe('FeatureFlagGuard', () => {
     expect(tree).toBeTruthy();
   });
 
-  it('should activate for TruEst_Hide_Systems feature flag set on false', () => {
+  it('canActivate should activate if featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'TruEst_Hide_Systems'
+        featureFlagGuard: { name: 'featureFlag' }
       }
     };
-    spyOn(stateService, 'checkHideSystems').and.returnValue(hot('a|', { a: false }));
+    stateService.featureFlagData$ = of(<any>{
+      featureFlag: true
+    });
 
-    const expected$ = hot('d|', { d: true });
-    expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
+    const emits = [];
+    const subject = TestBed.inject(FeatureFlagGuard);
+    subject.canActivate(next).subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 
-  it('should not activate for TruEst_Hide_Systems feature flag set on true', () => {
+  it('canActivate should not activate if featureFlag is false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'TruEst_Hide_Systems'
+        featureFlagGuard: { name: '' }
       }
     };
-    spyOn(stateService, 'checkHideSystems').and.returnValue(hot('a|', { a: true }));
-
+    stateService.featureFlagData$ = of(<any>{
+      featureFlag: false
+    });
     const expected$ = hot('d|', { d: 'TEST' });
     spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
     expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
   });
 
-  it('should activate if the feature flag is set to true', () => {
+  it('canActivateChild should activate the route when featureFlag is true', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: 'featureFlag'
+        featureFlagGuard: { name: 'TruEst_flagName', redirectTo: 'estimates' }
       }
     };
-    spyOn(stateService, 'getFeatureFlag').and.returnValue(hot('a|', { a: true }));
+    stateService.featureFlagData$ = of(<any>{
+      TruEst_flagName: true
+    });
 
-    const expected$ = hot('d|', { d: true });
-    expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
+    const emits = [];
+    const subject = TestBed.inject(FeatureFlagGuard);
+    subject.canActivateChild(next).subscribe(e => emits.push(e));
+
+    expect(emits[0]).toEqual(true);
   });
 
-  it('should activate if the feature flag is set to false', () => {
+  it('canActivateChild should NOT activate the route when featureFlag is false', () => {
     const stateService = TestBed.inject(StateService);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        featureFlag: ''
+        featureFlagGuard: { name: '', redirectTo: 'estimates' }
       }
     };
-    spyOn(stateService, 'getFeatureFlag').and.returnValue(hot('a|', { a: false }));
+    stateService.featureFlagData$ = of(<any>{
+      featureFlag: false
+    });
+    const expected$ = hot('d|', { d: 'testData' });
 
-    const expected$ = hot('d|', { d: 'TEST' });
     spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
-    expect(featureFlagGuard.canActivate(next)).toBeObservable(expected$);
+    expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
   });
+
+  using
+    .cases([
+      {
+        data: undefined
+      },
+      {
+        data: {
+          featureFlagGuard: undefined
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: undefined, redirectTo: 'estimates' }
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: 'TruEst_flagName', redirectTo: undefined }
+        }
+      },
+      {
+        data: {
+          featureFlagGuard: { name: undefined, redirectTo: undefined }
+        }
+      }
+    ])
+    .it(
+      'canActivateChild should NOT activate the route when next data is undefined',
+      (next: ActivatedRouteSnapshot) => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureFlagData$ = of(<any>{
+          featureFlag: true
+        });
+        const expected$ = hot('d|', { d: undefined });
+
+        spyOn(featureFlagGuard, 'buildTree').and.callFake(() => expected$);
+        expect(featureFlagGuard.canActivateChild(next)).toBeObservable(expected$);
+      }
+    );
 });

@@ -3,7 +3,7 @@ import { TestBed, inject } from '@angular/core/testing';
 import { OrchestrationEffects } from './orchestration.effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
-import { hot, getTestScheduler } from 'jasmine-marbles';
+import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import {
   LogoutSuccess,
   AuthFacade,
@@ -36,42 +36,61 @@ import {
   EstimateCreated,
   LoadEstimate,
   ApiErrorEstimates,
-  EstimateDuplicated
+  EstimateDuplicated, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, EstimatesFacade, LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/summary';
+import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { ApiErrorTakeoff, TakeoffSetCustomSize } from "@hcworkspace/hcui/takeoff/data-access";
+import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import {
   ClearCompanySettings,
   LoadCompanySettings,
   SelectRegionForCompanySettings,
-  CompanySettingsLoaded,
   CompanySettingsSaved,
   ApplicationSettingsError,
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
-import { TermsActions } from '@hcworkspace/shared/terms-of-service/data-access';
+import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+
+import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
+import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/hcui/summary/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {}
+      navigate() {},
     };
     const credentialsService = {
       get logoutUrl() {
         return '';
-      }
+      },
+      loginAuthViaTpass() {}
     };
     const customerFacadeStub = <any>{
       get sku$() {
         return EMPTY;
       }
+    };
+
+    const estimateTakeoffFacadeStub = <any>{
+      get activated$() {
+        return EMPTY;
+      }
+    }
+
+    const closeoutServiceStub: CloseoutService = <any>{
+      getFinalPricing: () => {}
+    }
+
+    const estimateFacadeStub: EstimatesFacade = <any>{
+      setFinalPricingCheckInProgress: () => {}
     }
 
     TestBed.configureTestingModule({
@@ -82,6 +101,9 @@ describe('Orchestration effects', () => {
         { provide: AuthFacade, useValue: <any>{} },
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: CloseoutService, useFactory: () => closeoutServiceStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -274,7 +296,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: featureFlagError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -286,7 +310,9 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: applicationSettingsError });
 
       const subject = TestBed.inject(OrchestrationEffects);
-      expect(subject.applicationSettingsError$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+      expect(subject.applicationSettingsError$).toBeObservable(
+        hot('a', { a: new UpdateCompanySettingsLoading(false) })
+      );
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
     });
 
@@ -440,10 +466,24 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['customers']);
   });
 
-  it('should dispatch CheckoutLicense on CustomerClaimAdded action', () => {
+  it('should dispatch CheckoutLicense on TermsActions.userHasAcceptedTerms action', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
+     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+
+    expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
+  });
+
+  it('should dispatch CheckoutLicense on TermsActions.acceptedTermsSuccess action', () => {
+    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
+    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
@@ -455,6 +495,54 @@ describe('Orchestration effects', () => {
 
     expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
   });
+
+
+  it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATION,
+      payload: {
+        routerState: {
+          url: '/estimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.activateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:true})}));
+  });
+
+  it('should  not be starts with /estimate-takeoff to dispatch  setActivateTakeoff  false on ROUTER_REQUEST action', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_REQUEST,
+      payload: {
+        routerState: {
+          url: '/not/estimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.deactivateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:false})}));
+  });
+
+  it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
+    const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    spyOnProperty(estimateTakeoffFacade, 'activated$').and.returnValue(of(true));
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATED,
+      payload: {
+        routerState: {
+          url: '/not/estimate-takeoff'
+        }
+      }
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+  });
+
+
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -470,17 +558,6 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new SessionAcquired() });
 
     expect(subject.fetchFlags$).toBeObservable(hot('a', { a: new RequestInitialFeatureFlags() }));
-  });
-
-  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action when TruEst_Terms flag is false', () => {
-    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{ TruEst_Terms: false }) });
-
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    expect(subject.loadAppSettingsOrTerms$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
 
   it('should redirect to region page on SelectRegionForCompanySettings action', () => {
@@ -501,7 +578,11 @@ describe('Orchestration effects', () => {
     actions$ = hot('a', { a: new CompanySettingsSaved(<any>{ region: payload }) });
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
-      hot('(abc)', { a: new SendGainsightInfo(), b: new LoadFeatureFlagsByGroup(payload), c: new UpdateCompanySettingsLoading(true) })
+      hot('(abc)', {
+        a: new SendGainsightInfo(),
+        b: new LoadFeatureFlagsByGroup(payload),
+        c: new UpdateCompanySettingsLoading(true)
+      })
     );
   });
 
@@ -516,45 +597,31 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action',() =>{
+  it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new SummaryLoadContactsAction() });
 
-    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction()  }));
+    expect(subject.loadContacts$).toBeObservable(hot('a', { a: ContactsLoadContactsAction() }));
   });
 
-  it('should dispatch TermsActions.getAcceptanceTermsStatus on InitialFeatureFlagSuccess action when TruEst_Terms flag is true', () => {
-    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{ TruEst_Terms: true }) });
-
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
+  it('should dispatch TermsActions.getAcceptanceTermsStatus on CustomerClaimAdded action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.loadAppSettingsOrTerms$).toBeObservable(
+    actions$ = hot('a', { a: new CustomerClaimAdded('sku') });
+
+    expect(subject.getAcceptanceTermsStatus$).toBeObservable(
       hot('a', { a: TermsActions.getAcceptanceTermsStatus('sku') })
     );
   });
 
-  it('should dispatch LoadCompanySettings on TermsActions.userHasAcceptedTerms action', () => {
+  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
-
-    expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
-  });
-
-  it('should dispatch LoadCompanySettings on TermsActions.acceptedTermsSuccess action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
     expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
@@ -568,5 +635,58 @@ describe('Orchestration effects', () => {
 
     expect(subject.navigateEulaPage$).toBeObservable(actions$);
     expect(routerSpy).toHaveBeenCalledWith(['eula']);
+  });
+
+  describe('loadFinalPricing', () => {
+    it('should return EstimateFinalPricingLoaded action with true when the footerProjectTotal is > 0', () => {
+      const data = { footerProjectTotal: 100 };
+      const closeoutServiceStub = TestBed.inject(CloseoutService);
+      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
+
+      const estimateId = 'estimateId';
+      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
+
+      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
+    });
+
+    it('should return EstimateFinalPricingLoaded action action with false when the footerProjectTotal is 0', () => {
+      const data = { footerProjectTotal: 0 };
+      const closeoutServiceStub = TestBed.inject(CloseoutService);
+      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
+
+      const estimateId = 'estimateId';
+      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
+
+      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( false, estimateId)}));
+    });
+
+    it('should emit a LoadFinalPricingError action when there was an error on loading final pricing', () => {
+      const closeoutServiceStub = TestBed.inject(CloseoutService);
+      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('#', {}, 'error!'));
+
+      const estimateId = 'estimateId';
+      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
+
+      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new LoadFinalPricingError('error!','estimateId') }));
+    });
+
+    it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
+      const data = { footerProjectTotal: 100 };
+      const closeoutServiceStub = TestBed.inject(CloseoutService);
+      spyOn(closeoutServiceStub, 'getFinalPricing').and.returnValue(cold('a', { a: data }));
+
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      const setFinalPricingCheckInProgressSpy = spyOn(estimateFacade, 'setFinalPricingCheckInProgress');
+
+      const estimateId = 'estimateId';
+      actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
+
+      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
+      expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
+    });
   });
 });
