@@ -266,31 +266,5 @@ describe('Drawings Selectors', () => {
         expect(results.length).toEqual(0);
       });
     });
-
-    it("getSelectedUoMId() should return the selected UoM ID", () => {
-      const result = drawingsQuery.getSelectedUoMId(storeState);
-
-      expect(result).toEqual('r2d2');
-    });
-
-    describe('getSelectedUoM()', ()=>{
-      /// NOTE: this is ready to test getSelectedUoM() but there's a bug in it, it's calling getAllScales not getAllUoMs
-      /// When that's resolved this should be ready to go
-      // it('should return the selected UoM', ()=> {
-      //   const result = drawingsQuery.getSelectedUoM(storeState);
-
-      //   expect(result.id).toEqual('r2d2');
-      // });
-
-      it('should return undefined', ()=> {
-        storeState.drawings.selectedUoMId = undefined;
-        storeState.drawings.uomsLoaded = false;
-
-        const result = drawingsQuery.getSelectedUoM(storeState);
-
-        expect(result).toBeUndefined();
-      });
-    });
-
   });
 });
