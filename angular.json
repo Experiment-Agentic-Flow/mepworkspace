@@ -4862,9 +4862,9 @@
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/shared/content-providers/item-library/feature/src/test.ts",
-            "tsConfig": "libs/shared/content-providers/item-library/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/content-providers/item-library/feature/karma.conf.js"
+            "main": "libs/hcui-content-providers/hcui-content-providers-item-library/feature/src/test.ts",
+            "tsConfig": "libs/hcui-content-providers/hcui-content-providers-item-library/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui-content-providers/hcui-content-providers-item-library/feature/karma.conf.js"
           }
         }
       },
