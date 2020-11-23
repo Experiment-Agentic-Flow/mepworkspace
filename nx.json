@@ -292,6 +292,12 @@
     },
     "hangers-data-access": {
       "tags": []
+    },
+    "shared-content-providers-item-library-data-access": {
+      "tags": []
+    },
+    "shared-content-providers-item-library-feature": {
+      "tags": []
     }
   }
 }

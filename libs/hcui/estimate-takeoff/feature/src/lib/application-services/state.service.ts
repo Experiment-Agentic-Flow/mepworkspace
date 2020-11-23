@@ -1,0 +1,9 @@
+import { Observable } from 'rxjs';
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
+
+export abstract class StateService {
+  abstract contentProviders$: Observable<ContentProviderConfig[]>;
+  abstract currencySymbol$: Observable<string>;
+  abstract region$: Observable<DataGridRegion>;
+}

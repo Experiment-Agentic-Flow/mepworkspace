@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { SearchBarComponent } from './search-bar.component';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -22,13 +23,13 @@ describe('SearchBarComponent', () => {
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
         FormsModule,
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
+        NgSelectModule
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
       ]
-    })
-      .compileComponents();
+    });
   }));
 
   beforeEach(() => {
@@ -121,10 +122,11 @@ describe('SearchBarComponent', () => {
 
       expect(validationMessage).toBeFalsy();
     });
+
     it('should display a tooltip for the search icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'search' as any; 
-      
+      transloco.translate =() => 'search' as any;
+
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
       const tooltip = testfixture.debugElement.query(By.directive(NgbTooltip)).injector.get(NgbTooltip);
@@ -133,7 +135,6 @@ describe('SearchBarComponent', () => {
       expect(tooltip.ngbTooltip).toEqual('search');
 
     });
-
 
   });
 
@@ -199,7 +200,7 @@ describe('SearchBarComponent', () => {
     });
     it('should display a tooltip for the clear icon', () => {
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate =() => 'clear' as any; 
+      transloco.translate =() => 'clear' as any;
 
       const testfixture = TestBed.createComponent(SearchBarComponent);
       testfixture.detectChanges();
@@ -207,6 +208,48 @@ describe('SearchBarComponent', () => {
 
       expect(tooltip.placement).toEqual('top');
       expect(tooltip.ngbTooltip).toEqual('clear')
+    });
+  });
+
+  describe('content search dropdown', () =>{
+    it('should not show the content search dropdown if single provider in the list', () => {
+
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
+      component.contentProviders = [{ id:'1', name:'Provider 1' }];
+      fixture.detectChanges();
+
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources'))?.nativeElement;
+      expect(contentSourcesDropdown).toBeUndefined();
+    });
+
+
+    it('should show the content search dropdown if the multiple content providers exist', () => {
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
+
+      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
+      fixture.detectChanges();
+
+      const contentSourcesDropdown: HTMLInputElement = fixture.debugElement.query(By.css('#content-sources')).nativeElement;
+      expect(contentSourcesDropdown).not.toBeNull();
+    });
+
+    it('should dispatch the contentSourceChanged when the content provider is changed in the dropdown', () => {
+
+      fixture = TestBed.createComponent(SearchBarComponent);
+      component = fixture.componentInstance;
+
+      component.contentProviders = [{ id:'1', name:'Provider 1' }, { id:'2', name:'Provider 2' }];
+      fixture.detectChanges();
+
+      const contentSourceChangeSpy = spyOn(component.contentSourceChanged, 'emit');
+      const contentSourcesDropdown = fixture.debugElement.query(By.css('#content-sources'));
+
+      contentSourcesDropdown.triggerEventHandler('change', '2');
+      fixture.detectChanges();
+
+      expect(contentSourceChangeSpy).toHaveBeenCalledWith('2');
     });
   });
 });
