@@ -7,8 +7,7 @@ import {
 import { Observable} from "rxjs";
 import { mergeMap } from "rxjs/internal/operators/mergeMap";
 import { map, toArray } from "rxjs/operators";
-import {ItemLibrarySearchService } from '@hcworkspace/shared/content-providers/item-library/data-access'
-
+import {ItemLibrarySearchService } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'client';
