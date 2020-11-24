@@ -19,8 +19,18 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
+  isMouseOnContactSelectorFooter = false;
 
   constructor(private formBuilder: FormBuilder) {}
+
+
+  onContactSelectorFooterOut(){
+    return this.isMouseOnContactSelectorFooter = false;
+  }
+
+  onContactSelectorFooterHover(){
+    return this.isMouseOnContactSelectorFooter = true;
+  }
 
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));

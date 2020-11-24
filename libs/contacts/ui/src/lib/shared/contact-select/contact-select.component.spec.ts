@@ -9,6 +9,7 @@ import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { By } from '@angular/platform-browser';
 
 describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
@@ -38,6 +39,10 @@ describe('ContactSelectComponent', () => {
   describe('createComponent', () => {
     it('should create', () => {
       expect(component).toBeTruthy();
+    });
+
+    it('should after creating component the isMouseOnContactSelectorFooter variable to be false', () => {
+      expect(component.isMouseOnContactSelectorFooter).toBe(false);
     });
 
     it('should sort the input contacts', fakeAsync(() => {
@@ -330,4 +335,28 @@ describe('ContactSelectComponent', () => {
 
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
   }));
+
+  it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false', () => {
+    const result = component.onContactSelectorFooterOut();
+    expect(result).toEqual(false);
+  });
+
+  it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true', () => {
+    const result = component.onContactSelectorFooterHover();
+    expect(result).toEqual(true);
+  });
+
+  it('should stylize select contact according to the style in ng-select-option-marked-white', () => {
+    component.isMouseOnContactSelectorFooter = true;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeTruthy();
+  });
+
+  it('should not style the selected contact according to the style in ng-select-option-marked-white', () => {
+    component.isMouseOnContactSelectorFooter = false;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
+  });
 });
