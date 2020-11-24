@@ -32,11 +32,12 @@ export class SummaryFeatureStateService extends StateService {
   isCHLicense$: Observable<boolean>;
   hideSystems$: Observable<boolean>;
   isFeatureContacts$: Observable<boolean>;
-  
-  contacts$:Observable<Contact[]>;
+  isFeatureNewSummary$: Observable<boolean>;
+
+  contacts$: Observable<Contact[]>;
   selectedEstimate$: Observable<Estimate>;
   drawings$: Observable<Drawing>;
-  
+
   constructor(
     estimatesFacade: EstimatesFacade,
     authFacade: AuthFacade,
@@ -54,6 +55,7 @@ export class SummaryFeatureStateService extends StateService {
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.isFeatureContacts$ = licenseFacade.featureContacts$;
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
+    this.isFeatureNewSummary$ = licenseFacade.featureNewSummary$;
 
     this.luckinsDatePriceUpdateAvailable$ = luckinsFacade.datePriceUpdateAvailable$;
     this.isLuckinsPriceUpdateAvailable$ = luckinsFacade.isPriceUpdatesAvailable$;
