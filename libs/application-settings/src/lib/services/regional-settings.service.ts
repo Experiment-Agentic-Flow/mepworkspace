@@ -41,15 +41,16 @@ export class RegionalSettingsService {
       case 'CH': {
         const commonSettings$ = this.buildCHCommonSettings();
         return commonSettings$.pipe(
-          map(([identifierDE, identifierFR]) => {
-            this.validateCHSettings(identifierDE, identifierFR);
+          map(([identifierDE, identifierFR, isLinked]) => {
+            this.validateCHSettings(identifierDE, identifierFR, isLinked);
             const settings: CHSettings = {
               DECH: {
-                luckinsIdentifier: identifierDE
-              },
+                luckinsIdentifier: identifierDE               
+              },              
               FRCH: {
                 luckinsIdentifier: identifierFR
-              }
+              },  
+              contractManagementEnabled: isLinked            
             };
             return settings;
           })
@@ -76,12 +77,15 @@ export class RegionalSettingsService {
     }
   }
 
-  private validateCHSettings(identifierDE: string, identifierFR: string) {
+  private validateCHSettings(identifierDE: string, identifierFR: string, isLinked: boolean) {
     if (identifierDE == null) {
       throw new Error('Luckins identifier is invalid for swiss german language!');
     }
     if (identifierFR == null) {
       throw new Error('Luckins identifier is invalid for swiss french language!');
+    }
+    if (isLinked == null) {
+      throw new Error('Contract management database creation failed!');
     }
   }
 

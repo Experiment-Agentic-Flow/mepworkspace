@@ -22,6 +22,7 @@ export class EUSettings extends RegionalSettings {
 export class CHSettings extends RegionalSettings {
   FRCH: { luckinsIdentifier: string };
   DECH: { luckinsIdentifier: string };
+  contractManagementEnabled: boolean;
 }
 
 export class USSettings extends RegionalSettings {}
