@@ -8,8 +8,10 @@ import { createNewEstimate, deleteEstimate } from "../../../estimates/utils/crea
 import { FullscreenTakeoff } from "../../pages/fullscreen-takeoff.page";
 import { fullscreenTakeoffData } from "../../test-data/fullscreen-takeoff-test-data";
 import { CompanysettingsPage } from "../../../company-settings/pages/company-settings.page";
+const browserLocale = browser.params.login.browserLocale;
+const locale = fullscreenTakeoffData[browserLocale];
 
-describe('Make search and retain keyword - ' + browser.params.login.region, () => {
+describe('Check grid header columns in audit trail for ' +browserLocale+' browser language - ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName("CheckGrigHeaderColumns");
     const fullscreenTakeoff = new FullscreenTakeoff();
     const honeycombIndexPage = new HoneycombIndexPage();
@@ -64,31 +66,31 @@ describe('Make search and retain keyword - ' + browser.params.login.region, () =
 
             case "UK":
                 expect(await fullscreenTakeoff.getAllValuesForATakeoffItem(0)).toEqual([
-                    fullscreenTakeoffData.AuditTrailGridUK.catalogNumber,
-                    fullscreenTakeoffData.AuditTrailGridUK.itemDescription,
-                    fullscreenTakeoffData.AuditTrailGridUK.size,
-                    fullscreenTakeoffData.AuditTrailGridUK.quantity,
-                    fullscreenTakeoffData.AuditTrailGridUK.price,
-                    fullscreenTakeoffData.AuditTrailGridUK.discountMultiplier,
-                    fullscreenTakeoffData.AuditTrailGridUK.netPrice,
-                    fullscreenTakeoffData.AuditTrailGridUK.labor,
-                    fullscreenTakeoffData.AuditTrailGridUK.priceLaborUnit,
-                    fullscreenTakeoffData.AuditTrailGridUK.totalPrice,
-                    fullscreenTakeoffData.AuditTrailGridUK.totalLabor]);
+                    locale.AuditTrailGridUK.catalogNumber,
+                    locale.AuditTrailGridUK.itemDescription,
+                    locale.AuditTrailGridUK.size,
+                    locale.AuditTrailGridUK.quantity,
+                    locale.AuditTrailGridUK.price,
+                    locale.AuditTrailGridUK.discountMultiplier,
+                    locale.AuditTrailGridUK.netPrice,
+                    locale.AuditTrailGridUK.labor,
+                    locale.AuditTrailGridUK.priceLaborUnit,
+                    locale.AuditTrailGridUK.totalPrice,
+                    locale.AuditTrailGridUK.totalLabor]);
                 break;
 
             case "CH":
                 expect(await fullscreenTakeoff.getAllValuesForATakeoffItem(0)).toEqual([
-                    fullscreenTakeoffData.AuditTrailGridCH.catalogNumber,
-                    fullscreenTakeoffData.AuditTrailGridCH.itemDescription,
-                    fullscreenTakeoffData.AuditTrailGridCH.quantity,
-                    fullscreenTakeoffData.AuditTrailGridCH.price,
-                    fullscreenTakeoffData.AuditTrailGridCH.discountMultiplier,
-                    fullscreenTakeoffData.AuditTrailGridCH.netPrice,
-                    fullscreenTakeoffData.AuditTrailGridCH.labor,
-                    fullscreenTakeoffData.AuditTrailGridCH.priceLaborUnit,
-                    fullscreenTakeoffData.AuditTrailGridCH.totalPrice,
-                    fullscreenTakeoffData.AuditTrailGridCH.totalLabor]);
+                    locale.AuditTrailGridCH.catalogNumber,
+                    locale.AuditTrailGridCH.itemDescription,
+                    locale.AuditTrailGridCH.quantity,
+                    locale.AuditTrailGridCH.price,
+                    locale.AuditTrailGridCH.discountMultiplier,
+                    locale.AuditTrailGridCH.netPrice,
+                    locale.AuditTrailGridCH.labor,
+                    locale.AuditTrailGridCH.priceLaborUnit,
+                    locale.AuditTrailGridCH.totalPrice,
+                    locale.AuditTrailGridCH.totalLabor]);
                 break;
         }
     });

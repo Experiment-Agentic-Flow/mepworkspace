@@ -9,35 +9,37 @@ export const fullscreenTakeoffData = {
         quantity: 'Quantity',
         price: 'Price ($)',
         discountMultiplier: 'Discount Multiplier',
-        labor: 'Labor (Hrs)',
         netPrice: 'Net Price ($)',
+        labor: 'Labor (Hrs)',
         priceLaborUnit: 'Price / Labor unit',
         totalPrice: 'Total Price ($)',
         totalLabor: 'Total Labor (Hrs)'
     },
+    en_GB: {
     "AuditTrailGridUK": {
-        catalogNumber: 'Catalog Number',
+        catalogNumber: 'Catalogue Number',
         itemDescription: 'Item Description',
         size: 'Size',
         quantity: 'Quantity',
         price: 'Price (£)',
         discountMultiplier: 'Discount Multiplier',
-        labor: 'Labor (Hrs)',
         netPrice: 'Net Price (£)',
-        priceLaborUnit: 'Price / Labor unit',
+        labor: 'Labour (Hrs)',
+        priceLaborUnit: 'Price / Labour unit',
         totalPrice: 'Total Price (£)',
-        totalLabor: 'Total Labor (Hrs)'
+        totalLabor: 'Total Labour (Hrs)'
     },
     "AuditTrailGridCH": {
-        catalogNumber: 'Catalog Number',
+        catalogNumber: 'Catalogue Number',
         itemDescription: 'Item Description',
         quantity: 'Quantity',
         price: 'Price (CHF)',
         discountMultiplier: 'Discount Multiplier',
-        labor: 'Labor (Hrs)',
         netPrice: 'Net Price (CHF)',
-        priceLaborUnit: 'Price / Labor unit',
+        labor: 'Labour (Hrs)',
+        priceLaborUnit: 'Price / Labour unit',
         totalPrice: 'Total Price (CHF)',
-        totalLabor: 'Total Labor (Hrs)'
+        totalLabor: 'Total Labour (Hrs)'
     }
+}
 }
