@@ -248,7 +248,7 @@ export class RequestUploadDrawingError implements Action {
 
 export class UploadDrawing implements Action {
   readonly type = DrawingsActionTypes.UploadDrawing;
-  constructor(public response: UploadRequestResponse, public files: File[] ) {}
+  constructor(public response: UploadRequestResponse[], public files: File[] ) {}
 }
 
 export class UploadDrawingError implements Action {
