@@ -1,7 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { ItemLibrarySearchProvider } from "./item-library-search-provider.adapter";
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { ItemLibraryDataAccessConfig, ItemLibrarySearchService } from "@hcworkspace/shared/content-providers/item-library/data-access";
+import { ItemLibraryDataAccessConfig, ItemLibrarySearchService } from "@hcworkspace/hcui-content-providers/item-library/data-access";
 import { of } from "rxjs";
 
 describe('ItemLibrarySearchProvider', () => {
