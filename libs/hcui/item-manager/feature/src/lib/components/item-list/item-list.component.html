@@ -7,10 +7,12 @@
   (close)="closePanel()"
   (open)="onOpen()"
 >
+<ng-template #headerTitleTemplate>
+  <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
+</ng-template>
   <ng-template #panelContent>
     <mep-create-custom-item
       #createCustomItem
-      [formTitle]="formTitle"
       [materialsList]="materialsList$ | async"
       [itemTypesList]="itemTypesList$ | async"
       [manufacturersList]="manufacturersList$ | async"
@@ -24,7 +26,7 @@
       (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
       (setClearForm)='onSetClearForm($event)'
     ></mep-create-custom-item>
-  </ng-template>  
+  </ng-template>
 </mep-ui-slider-panel>
 <div class="item-grid-holder" *transloco="let il; read: 'itemList'">
   <dx-data-grid
@@ -44,10 +46,10 @@
     <dxo-selection mode="single"></dxo-selection>
 
     <!-- isGridRendered: strange issue where this selection cell was causing skeletal .dx-freespace-row to appear while grid content was rendering -->
-    <dxi-column 
-    *ngIf="isGridRendered" 
-    [cssClass]="'item-list-selection-cell'" 
-    [allowEditing]="false" 
+    <dxi-column
+    *ngIf="isGridRendered"
+    [cssClass]="'item-list-selection-cell'"
+    [allowEditing]="false"
     width="16">
     </dxi-column>
 

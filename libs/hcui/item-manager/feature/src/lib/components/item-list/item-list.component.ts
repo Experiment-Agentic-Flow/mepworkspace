@@ -53,7 +53,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
-  formTitle = 'Create An Item';
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -85,13 +84,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
-    
+
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
     this.clearForm$ = this.itemManagerFacade.clearForm$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
-  
+
     this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
     this.isEUContent$ = this.itemManagerStateService.isEUContent$;
     this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
@@ -99,10 +98,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.loadMaterialsList();
     this.itemManagerFacade.loadItemTypesList();
     this.itemManagerFacade.loadManufacturersList();
-  
-    this.materialsList$ = this.itemManagerFacade.materialsList$;  
-    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;      
-    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;         
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$;
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
   }
 
   ngOnInit() {
