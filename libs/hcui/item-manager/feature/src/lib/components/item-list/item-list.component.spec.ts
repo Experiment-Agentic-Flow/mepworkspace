@@ -17,7 +17,7 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
@@ -26,8 +26,10 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
-import { AreaType, DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { AreaType, CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { FormBuilder } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -93,7 +95,12 @@ describe('ItemManagerListComponent', () => {
     setBreadcrumbs(breadcrumbs: string) { },
     loadMaterialsList(){},
     loadItemTypesList(){},
-    loadManufacturersList(){}
+    loadManufacturersList(){},
+    createCustomItem(customItem: CreateCustomItemFormModel) {},
+    updateCreateItemFormState(event) {},
+    setClearForm(clearForm: boolean) {},
+    closeCreateCustomItemModal() {},
+    onOpen() {}
   };
 
   const appSettingsFacadeStub = <any>{
@@ -125,9 +132,12 @@ describe('ItemManagerListComponent', () => {
         RouterModule.forRoot([])],
       declarations: [
         ItemManagerListComponent,
-        MockComponent(CreateCustomItemComponent)
+        MockComponent(CreateCustomItemComponent),
+        MockComponent(SliderPanelComponent)
       ],
       providers: [
+        FormBuilder,
+        DecimalPipe,
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
@@ -135,7 +145,7 @@ describe('ItemManagerListComponent', () => {
         { provide: ItemManagerStateService, useValue: itemManagerStateServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   beforeEach(() => {
@@ -256,10 +266,10 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
-
+      
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.snapshot.paramMap.get =
+      activatedRouteSub.snapshot.paramMap.get = 
       (param) => {
         if (param === 'listId') {
           return 'LIS_123456';
@@ -277,7 +287,7 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should set the activeArea in state setting the id to the id  passed from the activeRoute', () => {
-
+      
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get =
@@ -442,7 +452,7 @@ describe('ItemManagerListComponent', () => {
 
   describe('NgAfterViewInit', () => {
     it('should call loaditemlist in the itemManagerFacade with the activeAreaId', () => {
-
+      
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get =
@@ -486,7 +496,7 @@ describe('ItemManagerListComponent', () => {
   });
 
   describe('updateRowSelection()', () => {
-
+    
     it('should return immediately if rowIndex is undefined', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
@@ -649,29 +659,29 @@ describe('ItemManagerListComponent', () => {
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
 
-      }));
+    }));
 
-      it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+    it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
-        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+      itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
 
-        mockFolderInfo.isItemList = true;
-        component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
-        fixture.detectChanges();
-        flush();
-        component.populateNavItems(mockFolderInfo);
+      mockFolderInfo.isItemList = true;
+      component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
+      fixture.detectChanges();
+      flush();
+      component.populateNavItems(mockFolderInfo);
 
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/mycontent/' },
-          { name: 'Mock Parent', path: '/mycontent/mock parent' },
-          { name: 'Mock Folder', path: '/mycontent/mock' },
-          { name: 'Mock Item List 1', path: '' }
-        ]);
-      }));
+      expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+        { name: 'Mock Root', path: '/mycontent/' },
+        { name: 'Mock Parent', path: '/mycontent/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/mock' },
+        { name: 'Mock Item List 1', path: '' }
+      ]);
+    }));
   });
 
   describe('editItem', () => {
@@ -702,7 +712,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component.clearSelectedItem).toThrowError("Method not implemented.")
-
+    
     });
   });
 
@@ -718,7 +728,7 @@ describe('ItemManagerListComponent', () => {
 
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
-
+      
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
@@ -728,7 +738,7 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should return Count based if quantity is less than 1', () => {
-
+      
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
@@ -738,4 +748,78 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
+  describe('onCreateCustomItem', () => {
+    it('should call itemManagerFacade.createCustomItem passing in the custom item ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
+
+      const expected = <CreateCustomItemFormModel>{
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      component.onCreateCustomItem(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onUpdateCreateItemFormState', () => {
+    it('should call itemManagerFacade.updateCreateItemFormState passing in the formState', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      component.activeArea.id = "selectedItemListId";
+
+      const spy = spyOn(itemManagerFacadeStub, 'updateCreateItemFormState');
+
+      const expected = 'customItemFormValue';
+
+      component.onUpdateCreateItemFormState(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected, component.activeArea.id);
+    });
+  });
+
+  describe('onSetClearForm', () => {
+    it('should call itemManagerFacade.setClearForm', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'setClearForm');
+
+      const expected = true;
+
+      component.onSetClearForm(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onOpen', () => {
+    it('should call onOpen() from createCustomItem component', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.createCustomItem = TestBed.createComponent(CreateCustomItemComponent).componentInstance;
+      spyOn(component.createCustomItem, "onOpen");
+
+      component.onOpen();
+
+      expect(component.createCustomItem.onOpen).toHaveBeenCalled();
+    });
+  });
 });

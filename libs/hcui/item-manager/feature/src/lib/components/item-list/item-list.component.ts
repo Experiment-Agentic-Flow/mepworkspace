@@ -17,6 +17,7 @@ import { Observable } from 'rxjs';
 import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
 import { FormGroup } from '@angular/forms';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -26,6 +27,8 @@ import { ItemManagerStateService } from '../../application-services/item-manager
 
 export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
+  @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
+
   itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
@@ -43,7 +46,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   locale: string;
   isGridRendered = false;
   partListData$: Observable<PartViewModel[]>;
-
   createCustomItemModalState$: Observable<boolean>;
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
@@ -114,7 +116,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.currentFolderInfo$.subscribe((folderInfo) => {
       this.populateNavItems(folderInfo);
     });
-
   }
 
   ngAfterViewInit(): void {
@@ -237,17 +238,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       ],
       showTitle: true
     });
-
   }
 
   clearSelectedItem() {
     throw new Error("Method not implemented.");
   }
 
-
-
-
   onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+    customItem.parentId = this.activeArea.id;
     this.itemManagerFacade.createCustomItem(customItem)
   }
 
@@ -255,12 +253,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.closeCreateCustomItemModal();
   }
 
-  onUpdateCreateItemFormState(event) {
-    this.itemManagerFacade.updateCreateItemFormState(event.formState, event.itemList);
+  onUpdateCreateItemFormState(formState) {
+    this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
   }
 
   onSetClearForm(clearForm: boolean) {
     this.itemManagerFacade.setClearForm(clearForm);
+  }
+
+  onOpen() {
+    this.createCustomItem?.onOpen();
   }
 
   ngOnDestroy() {

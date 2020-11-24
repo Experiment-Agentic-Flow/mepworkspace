@@ -3,9 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { CreateCustomItemFormModel, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
-import { SliderPanelComponent } from '@hcworkspace/ui-common';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
@@ -24,7 +22,7 @@ describe('CreateCustomItemComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CreateCustomItemComponent, MockComponent(SliderPanelComponent)],
+      declarations: [CreateCustomItemComponent],
       providers: [
         DecimalPipe,
         FormBuilder,
@@ -46,16 +44,6 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       component.customItemForm = component.createFormObject(undefined);
       expect(component.customItemForm).toBeNull();
-    });
-
-    it('closePanel() should emit closeCreateCustomItemModal()', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      spyOn(component.closeCreateCustomItemModal, 'emit');
-      component.closePanel();
-      fixture.detectChanges();
-      expect(component.closeCreateCustomItemModal.emit).toHaveBeenCalled();
     });
 
     it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () => {
@@ -481,16 +469,13 @@ describe('CreateCustomItemComponent', () => {
           focus: function() {}
         }
       };
-      component.selectedItemListId = 'testItemListId';
 
       spyOn(component.updateCreateItemFormState, 'emit');
 
       component.clearForm();
 
-      expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith({
-        formState: component.customItemForm.value,
-        itemList: 'testItemListId'
-      });
+      expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith(
+        component.customItemForm.value);
     });
   });
 
@@ -570,24 +555,6 @@ describe('CreateCustomItemComponent', () => {
       expect(component.clearForm).toHaveBeenCalled();
     });
 
-    it('should call createCustomItem, setting parentId to selectedItemListId', () => {
-      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-
-      component.customItemForm = component.createFormObject(viewModel);
-      component.shouldClearForm = false;
-
-      component.customItemForm.value.parentId = null;
-      component.selectedItemListId = 'test123';
-      spyOn(component, 'clearForm');
-
-      component.onFormSubmit();
-
-      expect(component.customItemForm.value.parentId).toEqual('test123');
-      expect(component.clearForm).toHaveBeenCalled();
-    });
-
     it('should trim white space from material, itemTpe and manufacturer', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -600,7 +567,6 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.value.material = '          material test         ';
       component.customItemForm.value.manufacturer = '          manufacturer test         ';
       component.customItemForm.value.itemType = '          item type test         ';
-      component.selectedItemListId = 'test123';
       spyOn(component, 'clearForm');
 
       component.onFormSubmit();
