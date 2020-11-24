@@ -50,6 +50,11 @@ export class ContentSearchService {
     private configurationService: ContentSearchConfigurationService
   ) {}
 
+  addContentProviders(providers: ContentProviderConfig[]) {
+    this.defaultSelected = false;
+    this.contentProviderFacade.removeContentProviders();
+    providers.forEach(provider => this.addContentProvider(provider));
+  }
   /**
    * Register search providers that should be available to content search to perform searches against.
    **/
@@ -60,13 +65,13 @@ export class ContentSearchService {
       take(1)
     ).subscribe(providers => {
       const provider = providers.find(provider => provider.name === providerConfig.providerName);
+
       if (provider) {
         this.contentProviderFacade.selectContentProvider(provider.id);
       } else {
         const providerId = this.contentProviderFacade.addContentProvider(
           providerConfig.providerName,
-          providerConfig.searchProvider
-        );
+          providerConfig.searchProvider);
 
         this.componentRegistrationService.registerComponent(
           providerId,

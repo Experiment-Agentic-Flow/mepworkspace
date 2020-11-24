@@ -514,7 +514,7 @@
   },
   "estimateTakeoff": {
     "grid": {
-      "catalogueNumber": "Numéro d'article",
+      "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
       "quantity": "Quantité",
@@ -810,9 +810,11 @@
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
       "lastNameRequired": "Le nom de famille est requis",
-      "emailIsInvalid": "L'e-mail est invalide"
+      "emailIsInvalid": "L'e-mail est invalide",
+      "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide"
    },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "size": "Dimension",
@@ -821,6 +823,7 @@
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "finish": "Finition",
@@ -829,6 +832,7 @@
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Référence catalogue",
     "description": "Description",
     "size": "Taille",
@@ -839,6 +843,7 @@
     "laborHours": "Main d'oeuvre (Heures)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Description",
     "material": "Matériel",
     "installMethod": "Type d'installation",
@@ -888,5 +893,17 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "itemLibraryProvider": {
+    "providerName": "Bibliothèque d'articles",
+    "catalogueNumber": "Référence catalogue",
+    "itemDescription": "Description",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Taille",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'oeuvre (Heures)",
+    "priceLaborUnit": "Prix / Main d'œuvre par"
   }
 }

@@ -8,13 +8,14 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import * as moment from 'moment';
-import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage, StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage} from '@hcworkspace/hcui/estimates/data-access';
 import { Region, AuthState, McaaAuthDetails, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-newestimate',
@@ -67,6 +68,8 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     'CH': MeasurementSystem.MetricScale
   };
 
+  featureScheduleItems = false;
+
   @Input() estimateViewModel: EstimateViewModel;
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
@@ -84,7 +87,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private authFacade: AuthFacade, estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
+    private authFacade: AuthFacade,private estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
     private appSettingsFacade: ApplicationSettingsFacade, @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
@@ -168,6 +171,12 @@ export class NewestimateComponent implements OnInit, OnDestroy {
       takeWhile(() => this.alive)
     ).subscribe(data => {
       this.estimates = data;
+    });
+
+    this.estimateStateService.featureScheduleItems$.pipe(
+      takeWhile(() => this.alive)
+    ).subscribe(data => {
+      this.featureScheduleItems = data;
     });
 
     if (this.estimateViewModel && !this.isExistingEstimate) {
@@ -292,7 +301,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         this.estimateViewModel.name = this.estimateViewModel.name.trim();
       }
       if (this.estimateViewModel.id) {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
+        this.estimateFacade.editEstimate(this.estimateViewModel, this.featureScheduleItems);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateUpdated'), 'success');
       }
       // INSERT
@@ -301,7 +310,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
         //multiple estimates can sometimes get created on a single create estimate
         console.log('Form Submit New Estimate created temp log:' + this.estimateViewModel.name);
         this.estimateViewModel.status = draft;
-        this.estimateFacade.createEstimate(this.estimateViewModel);
+        this.estimateFacade.createEstimate(this.estimateViewModel, this.featureScheduleItems);
         this.logsFacade.saveLog(this.translocoService.translate('estimates.estimateCreated'), 'success');
       }
       this.saved.emit(true);

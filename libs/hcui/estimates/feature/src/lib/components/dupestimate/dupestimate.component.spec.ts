@@ -11,8 +11,7 @@ import {
   DuplicateEstimateViewModel,
   Estimate,
   draft,
-  LaborUnits,
-  StateService
+  LaborUnits
 } from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -20,7 +19,7 @@ import { Currency } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-
+import {StateService} from '../../application-services/state.service'
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
