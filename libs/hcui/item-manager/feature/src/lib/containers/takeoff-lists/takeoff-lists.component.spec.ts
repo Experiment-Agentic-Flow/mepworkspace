@@ -84,9 +84,9 @@ describe('TakeoffListsComponent', () => {
     it('should be disabled if there is no input or only empty/whitespace', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      var test1 = component.submitButtonIsEnabled(null);
-      var test2 = component.submitButtonIsEnabled('');
-      var test3 = component.submitButtonIsEnabled('  ');
+      const test1 = component.submitButtonIsEnabled(null);
+      const test2 = component.submitButtonIsEnabled('');
+      const test3 = component.submitButtonIsEnabled('  ');
 
       expect(test1).toEqual(false);
       expect(test2).toEqual(false);
@@ -96,9 +96,9 @@ describe('TakeoffListsComponent', () => {
     it('should be enabled when there is input and not only empty/whitespace', () => {
       const fixture = TestBed.createComponent(TakeoffListsComponent);
       const component = fixture.componentInstance;
-      var test1 = component.submitButtonIsEnabled('____');
-      var test2 = component.submitButtonIsEnabled(' name trim front');
-      var test3 = component.submitButtonIsEnabled('name trim end     ');
+      const test1 = component.submitButtonIsEnabled('____');
+      const test2 = component.submitButtonIsEnabled(' name trim front');
+      const test3 = component.submitButtonIsEnabled('name trim end     ');
 
       expect(test1).toEqual(true);
       expect(test2).toEqual(true);

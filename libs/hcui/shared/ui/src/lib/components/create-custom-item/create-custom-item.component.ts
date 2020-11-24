@@ -22,15 +22,14 @@ import { sizeValidator } from '../../validators/size-validator';
 })
 export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('txtItemDescription') txtItemDescription;
-  @Input() canOpenModal: boolean;
+
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
-  @Input() activeArea: ActiveArea;
   @Input() selectCachedCreateCustomItemFormData: CreateCustomItemFormModel;
   @Input() shouldClearForm: boolean;
-  @Input() isSwiss: boolean;
-  @Input() isEU: boolean;  
+  @Input() isSwissRegion: boolean;
+  @Input() isEUContent: boolean;  
   @Input() industry: DiscriminatorIndustry;
 
   @Output() closeCreateCustomItemModal = new EventEmitter();
@@ -39,11 +38,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Output() setClearForm = new EventEmitter();
 
   createCustomItemViewModel: CreateCustomItemFormModel;
-  selectedItemListId = '';
   alive = true;
   isElectricalIndustry = false;
-  isEURegion = false;
-  isSwissRegion = false;
   customItemForm: FormGroup;
   isFormSubmitted = false;
   isChanged = false;
@@ -93,7 +89,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    this.customItemForm.value.parentId = this.selectedItemListId;
     const { sizeOne, sizeTwo, sizeThree } = this.customItemForm.value;
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
     this.customItemForm.value.selectedSize = sizeOne;
@@ -107,25 +102,20 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       this.createCustomItem.emit(this.customItemForm.value);
     }
           
-    // if (this.shouldClearForm) {
       this.clearForm();
-    // }
   }
 
   ngOnInit() {
-    this.selectedItemListId = this.activeArea?.id;
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
    
-    this.isSwissRegion = this.isSwiss;    
-    this.isEURegion = this.isEU;
     this.isElectricalIndustry = this.industry === 'Electrical';
   }
 
   closePanel() {
     this.closeCreateCustomItemModal.emit();
   }
-
+  
   public ngOnDestroy(): void {
     this.alive = false;
   }
@@ -139,7 +129,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     });
     this.setSizeFieldsDisabled();
     this.txtItemDescription.nativeElement.focus();
-    this.updateCreateItemFormState.emit({ formState: this.customItemForm.value, itemList: this.selectedItemListId });
+    this.updateCreateItemFormState.emit(this.customItemForm.value);
     this.setClearForm.emit(false);
   }
 
@@ -151,7 +141,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.updateCreateItemFormState.emit({formState: this.customItemForm.getRawValue(), itemList:this.selectedItemListId}); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
   }
 
   numericOnly(event: KeyboardEvent) {
@@ -249,6 +239,4 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       sizeThreeControl?.enable();
     }
   }
-
 }
-

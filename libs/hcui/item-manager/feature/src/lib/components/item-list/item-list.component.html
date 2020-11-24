@@ -1,20 +1,30 @@
-<mep-create-custom-item 
-[canOpenModal]="createCustomItemModalState$ | async"
-[materialsList]="materialsList$ | async"
-[itemTypesList]="itemTypesList$ | async"
-[manufacturersList]="manufacturersList$ | async"
-[activeArea]="activeArea$ | async"
-[isSwiss]="isSwissRegion$ | async"
-[isEU]="isEUContent$ | async"
-[industry]="companyIndustry$ | async"
-[selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
-[shouldClearForm]="clearForm$ | async"
-(closeCreateCustomItemModal)='onCloseCreateCustomItemModal()'
-(createCustomItem)='onCreateCustomItem($event)'
-(updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
-(setClearForm)='onSetClearForm($event)'
-></mep-create-custom-item>
-<div class="item-grid-holder" *transloco="let il; read:'itemList'" >
+<mep-ui-slider-panel
+  id="create-item-side-panel"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="createCustomItemModalState$ | async"
+  (close)="closePanel()"
+  (open)="onOpen()"
+>
+  <ng-template #panelContent>
+    <mep-create-custom-item
+      #createCustomItem
+      [materialsList]="materialsList$ | async"
+      [itemTypesList]="itemTypesList$ | async"
+      [manufacturersList]="manufacturersList$ | async"
+      [isSwissRegion]="isSwissRegion$ | async"
+      [isEUContent]="isEUContent$ | async"
+      [industry]="companyIndustry$ | async"
+      [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
+      [shouldClearForm]="clearForm$ | async"
+      (closeCreateCustomItemModal)='onCloseCreateCustomItemModal()'
+      (createCustomItem)='onCreateCustomItem($event)'
+      (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
+      (setClearForm)='onSetClearForm($event)'
+          ></mep-create-custom-item>
+  </ng-template>  
+</mep-ui-slider-panel>
+<div class="item-grid-holder" *transloco="let il; read: 'itemList'">
   <dx-data-grid
     *ngIf="(partListData$ | async).length > 0; else showNoItems"
     id="itemListGrid"
@@ -32,11 +42,11 @@
     <dxo-selection mode="single"></dxo-selection>
 
     <!-- isGridRendered: strange issue where this selection cell was causing skeletal .dx-freespace-row to appear while grid content was rendering -->
-    <dxi-column
-      *ngIf="isGridRendered"
-      [cssClass]="'item-list-selection-cell'"
-      [allowEditing]="false"
-      width="16">
+    <dxi-column 
+    *ngIf="isGridRendered" 
+    [cssClass]="'item-list-selection-cell'" 
+    [allowEditing]="false" 
+    width="16">
     </dxi-column>
 
     <dxi-column
