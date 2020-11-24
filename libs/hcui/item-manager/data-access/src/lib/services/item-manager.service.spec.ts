@@ -111,7 +111,7 @@ describe('ItemManagerService', () => {
 
       subject.getPartList(listId).subscribe();
 
-      const req = httpTestingController.expectOne('http://itemmanager.service/'+ listId);
+      const req = httpTestingController.expectOne('http://itemmanager.service/itemlist/'+ listId);
       expect(req.request.method).toEqual('GET');
     })
   });
