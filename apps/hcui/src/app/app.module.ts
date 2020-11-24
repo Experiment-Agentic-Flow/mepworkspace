@@ -17,7 +17,7 @@ import {
   customerReducer,
   licenseReducer,
   initialStateLicense,
-  initialStateCust,
+  initialState,
   LicenseEffects,
   CustomerEffects
 } from '@hcworkspace/persist';
@@ -220,7 +220,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
       }
     }),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialState }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),

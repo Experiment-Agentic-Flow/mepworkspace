@@ -709,13 +709,13 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch an action to clear customer state after the token has been set', () => {
+  it('should dispatch a ClearCustomerState action after the token has been set', () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     expect(subject.setToken$).toBeObservable(hot('a', { a: new ClearCustomerState() }));
   });
 
-  it('should dispatch an action to redirect to customer after the customer state has been cleared', () => {
+  it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
     actions$ = hot('a', { a: new ClearCustomerState() });
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
