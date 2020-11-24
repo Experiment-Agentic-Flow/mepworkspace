@@ -24,6 +24,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
   showManageDrawings$ = new BehaviorSubject(false);
   featureFlags$: Observable<any>;
   showUploadDrawing$: Observable<boolean>;
+  featureScheduleItems = false;
 
   @Input() manageDrawings: boolean;
   @Input() isDisabled: boolean;
@@ -141,6 +142,10 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
       .pipe(
         takeWhile(() => this.alive))
       .subscribe((estimate) => this.selectedEstimate = estimate);
+
+      this.stateService.featureScheduleItems$
+        .pipe(takeWhile(() => this.alive))
+        .subscribe(result => (this.featureScheduleItems = result));
   }
 
   onUploadNewDrawing() {
@@ -153,7 +158,7 @@ export class DrawingSelectComponent implements OnInit, OnDestroy {
 
   savePhysicalDrawings(physicalDrawings) {
     const updatedEstimate = { ...this.selectedEstimate, physicalDrawings: physicalDrawings };
-    this.stateService.saveEstimate(updatedEstimate);
+    this.stateService.saveEstimate(updatedEstimate, this.featureScheduleItems);
   }
 
   closePhysicalDrawings() {

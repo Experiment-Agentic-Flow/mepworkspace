@@ -25,10 +25,10 @@ describe('ContentSearchDialogComponent', () => {
 
     const topazSearchServiceStub = {
       fetchProductLines() {}
-    }
+    };
 
     const stateServiceStub = {
-      contentProvider$: EMPTY
+      contentProviders$: EMPTY
     };
 
     const createCustomItemServiceStub = {
@@ -43,6 +43,7 @@ describe('ContentSearchDialogComponent', () => {
     };
     const contentSearchServiceStub = {
       addContentProvider() {},
+      removeContentProviders() {},
       options: {
         actions: {
           addSearchItem: {},
@@ -215,9 +216,10 @@ describe('ContentSearchDialogComponent', () => {
 
   it('should configure content search with a provider', () => {
     const providerFactory = TestBed.inject(StateService) as StateService;
-    providerFactory.contentProvider$ = of(<any>{ providerName: 'content-provider' });
+    providerFactory.contentProviders$ = of(<any>[{ providerName: 'content-provider' }]);
+
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.addContentProvider = jasmine.createSpy('addContentProvider');
+    contentSearchService.addContentProviders = jasmine.createSpy('addContentProviders');
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
@@ -231,7 +233,7 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Assert
-    expect(contentSearchService.addContentProvider).toHaveBeenCalledWith({ providerName: 'content-provider' });
+    expect(contentSearchService.addContentProviders).toHaveBeenCalledWith([{ providerName: 'content-provider' }]);
   });
 
   it('should close the dialog when an item is added', () => {

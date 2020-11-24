@@ -24,12 +24,12 @@
       "tags": []
     },
     "devextreme-test-doubles": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "sockets": {
-      "tags": []
-    },
-    "summary": {
       "tags": []
     },
     "adminpicklist": {
@@ -42,10 +42,14 @@
       "tags": []
     },
     "utils-common": {
-      "tags": ["scope:shared"]
+      "tags": [
+        "scope:shared"
+      ]
     },
     "logger": {
-      "tags": ["scope:shared"]
+      "tags": [
+        "scope:shared"
+      ]
     },
     "luckinsmodule": {
       "tags": []
@@ -66,7 +70,10 @@
       "tags": []
     },
     "ipaddress": {
-      "tags": ["scope:shared", "type:util"]
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
     },
     "gainsight": {
       "tags": []
@@ -75,13 +82,18 @@
       "tags": []
     },
     "estimate-models": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "symbol-points": {
       "tags": []
     },
     "livecountcustomelements": {
-      "tags": ["custom-elements"]
+      "tags": [
+        "custom-elements"
+      ]
     },
     "teklamep-shared-utils-nameof": {
       "tags": []
@@ -135,13 +147,22 @@
       "tags": []
     },
     "shared-content-search-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-content-search-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-content-search-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "productselector": {
       "tags": []
@@ -162,37 +183,66 @@
       "tags": []
     },
     "application-settings": {
-      "tags": ["scope:shared"]
+      "tags": [
+        "scope:shared"
+      ]
     },
     "teklamep-shared-devextreme-imports": {
       "tags": []
     },
     "hcui-closeout-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "shared-content-providers-luckins-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-content-providers-luckins-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-content-providers-mock-content-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-content-providers-mock-content-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "contacts-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "contacts-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-estimates-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-estimates-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "systemmanager": {
       "tags": []
@@ -219,76 +269,160 @@
       "tags": []
     },
     "hcui-estimate-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-estimate-takeoff-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-estimate-takeoff-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "shared-content-providers-topaz-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "teklamep-systemmanager-util": {
       "tags": []
     },
     "hcui-picklist-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-picklist-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-takeoff-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-item-manager-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-item-manager-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "shared-terms-of-service-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "shared-terms-of-service-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-terms-of-service-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "contacts-ui": {
-      "tags": ["scope:hcui", "type:ui"]
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     },
     "shared-content-providers-topaz-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-ui": {
-      "tags": ["scope:shared", "type:ui"]
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     },
     "shared-content-providers-building-data-feature": {
-      "tags": ["scope:shared", "type:feature"]
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
     },
     "shared-content-providers-building-data-data-access": {
-      "tags": ["scope:shared", "type:data-access"]
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
     },
     "hcui-closeout-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     },
     "hcui-drawings-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hcui-drawings-feature": {
-      "tags": ["scope:hcui", "type:feature"]
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-summary-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-summary-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     },
     "hangers": {
       "tags": []
     },
     "hangers-e2e": {
       "tags": []
-    },   
+    },
     "hangers-data-access": {
       "tags": []
+    },
+    "hcui-content-providers-item-library-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-content-providers-item-library-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     }
   }
 }
