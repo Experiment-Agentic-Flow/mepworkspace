@@ -68,7 +68,7 @@ export class GraphicalTakeoffHelper {
     await this.GraphicalTakeoffPage.WaitForBusySpinnerInSearchToDisappear(90000);
   }
 
-  private async SelectScaleAndClickStartTakeoff(scale) {
+  public async SelectScaleAndClickStartTakeoff(scale) {
     await this.GraphicalTakeoffPage.ClickChooseAScaleDropdown();
     await this.GraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
     await this.GraphicalTakeoffPage.ClickSetScaleButton();

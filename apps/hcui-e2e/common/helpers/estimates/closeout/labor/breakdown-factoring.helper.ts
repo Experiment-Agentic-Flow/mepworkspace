@@ -165,7 +165,7 @@ export class BreakdownFactoringHelper {
   }
 
   public async DrawingBreakdownForTopaz(estimate) {
-    await await new EstimatesHelper().CreateFirstEstimate(estimate);
+    await new EstimatesHelper().CreateFirstEstimate(estimate);
     await browser.sleep(1000);
     await new SystemsPage().ClickNextBeginTakeoffButton();
     await this.TicksheetPage.ClickStartTakeoffButton();
