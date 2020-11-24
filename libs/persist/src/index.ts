@@ -1,5 +1,4 @@
 export * from './lib/persist.module';
-export * from './lib/application-services/state.service';
 
 export * from './lib/config/services/persist-config.service';
 

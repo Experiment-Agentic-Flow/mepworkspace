@@ -27,6 +27,8 @@ export class EstimatesPage {
     estimateTransferPopUpTitle = browser.element(by.css(".title-popup"));
     finalPricingNotification = browser.element(by.id('final-pricing-notification'));
     linkFinalPricing = browser.element(by.id('closeout-link'));
+    mcaaTokenExpired = browser.element(by.id('mcaaTokenExpired'));
+    mcaaErrorMessageLink = browser.element(by.id('mcaa-link'));
 
     getAllEstimateNameElements() { return browser.element.all(by.css('[data-test="estimate-name"]')) };
     getEstimateCardElement(estimateName): ElementFinder { return browser.element(by.css('[data-test="estimate-name:' + estimateName + '"]')); }
@@ -50,7 +52,7 @@ export class EstimatesPage {
     async navigate(): Promise<void> {
         await browser.get(EstimatesPage.pageUrl);
         await this.hasPageLoaded();
-    }    
+    }
 
     async isSelectedEstimateNameDisplayed(): Promise<boolean> {
         return this.selectedEstimateName.isDisplayed().then(() => {
@@ -91,19 +93,19 @@ export class EstimatesPage {
     }
 
     async setEstimateStatusOptions(estimateStatus): Promise<void> {
-        switch(estimateStatus){
+        switch (estimateStatus) {
             case 'Submitted':
                 await this.estimateStatusPending.click();
-            break;
+                break;
             case 'Pending':
                 await this.estimateStatusPending.click();
-            break;
+                break;
             case 'Lost':
                 await this.estimateStatusLost.click();
-            break;
+                break;
             case 'Won':
                 await this.estimateStatusWon.click();
-            break;
+                break;
             default:
                 await this.estimateStatusDraft.click();
         }
@@ -120,9 +122,9 @@ export class EstimatesPage {
     }
 
     private async isEstimateCardDisplayed(estimateCard: ElementFinder): Promise<boolean> {
-        return await estimateCard.isDisplayed().then(()=>{
+        return await estimateCard.isDisplayed().then(() => {
             return true;
-        },()=>{
+        }, () => {
             return false;
         });
     }
@@ -241,9 +243,19 @@ export class EstimatesPage {
     async openDuplicateEstimatePopUp(estimateName) {
         const estimatesPage = new EstimatesPage();
         const createEstimatePage = new CreateEstimatePopUpPage();
-    
+
         await estimatesPage.clickEstimateMenuLink(estimateName);
         await estimatesPage.getDuplicateEstimateButtonElement(estimateName).click();
         await browserWaitUntilVisibilityOf(createEstimatePage.createEstimatePopup, 120000);
+    }
+
+    async tokenExpiredErrorMessage(): Promise<string> {
+        return await this.mcaaTokenExpired.getText();
+    }
+
+    async clickMcaaErrorMessageLink(): Promise<void> {
+        await browser.wait(
+            ExpectedConditions.elementToBeClickable(this.mcaaErrorMessageLink));
+        await this.mcaaErrorMessageLink.click();
     }
 }

@@ -11,4 +11,5 @@ describe('SharedContentProvidersItemLibraryFeatureModule', () => {
   it('should create', () => {
     expect(SharedContentProvidersItemLibraryFeatureModule).toBeDefined();
   });
+
 });

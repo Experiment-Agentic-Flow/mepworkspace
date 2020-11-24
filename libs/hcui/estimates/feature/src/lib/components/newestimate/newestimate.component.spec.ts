@@ -20,14 +20,13 @@ import {
   LaborUnits,
   MeasurementSystem,
   ContentLanguages,
-  StateService
 } from '@hcworkspace/hcui/estimates/data-access';
 import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
 import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 import { By } from '@angular/platform-browser';
-
+import {StateService} from '../../application-services/state.service'
 describe('NewestimateComponent', () => {
   let component: NewestimateComponent;
   let fixture: ComponentFixture<NewestimateComponent>;
@@ -52,7 +51,8 @@ describe('NewestimateComponent', () => {
     const stateServiceStub = {
       featureMCAALabor$: EMPTY,
       isUkLicense$: EMPTY,
-      isCHLicense$: EMPTY
+      isCHLicense$: EMPTY,
+      get featureScheduleItems$() { return EMPTY }
     };
 
     const logsFacade: LogsFacade = <any>{
@@ -444,7 +444,7 @@ describe('NewestimateComponent', () => {
 
     expect(callbackResult).toBeTruthy();
   }));
-  
+
   it('should pass content language validation when German is selected', async(() => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
@@ -1267,6 +1267,10 @@ describe('NewestimateComponent', () => {
         const logsFacadeStub = TestBed.inject(LogsFacade);
         logsFacadeStub.saveLog = () => { };
 
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        const featureScheduleItems = false;
+        spyOnProperty(stateServiceStub, 'featureScheduleItems$').and.returnValue(of(featureScheduleItems));
+
         component.onFormSubmit({ preventDefault: function () { } });
 
         expect(component.estimateViewModel.status).toEqual('Draft');
@@ -1280,7 +1284,7 @@ describe('NewestimateComponent', () => {
         const editstimateSpy = spyOn(estimateFacadeStub, 'editEstimate').and.callThrough();
         component.onFormSubmit({ preventDefault: function () { } });
 
-        expect(editstimateSpy).toHaveBeenCalled();
+        expect(editstimateSpy).toHaveBeenCalledWith(component.estimateViewModel, featureScheduleItems);
       });
 
       it('should set GBP Currency and Metric Scale when UK Feature Flag is set on Form Submit', () => {
