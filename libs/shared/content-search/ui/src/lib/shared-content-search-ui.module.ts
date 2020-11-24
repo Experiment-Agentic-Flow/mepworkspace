@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -21,7 +22,8 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     TranslocoLocaleModule.init(),
     FormsModule,
     SharedUiModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    NgSelectModule,
   ],
   exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
   declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]

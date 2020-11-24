@@ -6,7 +6,7 @@ describe('EstimateTakeoff Reducer', () => {
   describe('valid EstimateTakeoff actions ', () => {
     it('should set activated on true in state if setActivateTakeoff action is executed with activated = true', () => {
       const action = EstimateTakeoffActions.setActivateTakeoff({ activated: true });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.activated).toBe(true);
     });

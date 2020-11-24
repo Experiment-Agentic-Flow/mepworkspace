@@ -25,73 +25,71 @@
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="description">
+      dataField="description"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isMaterialVisible"
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="material">
+      dataField="material"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isItemTypeVisible"
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="itemType">
+      dataField="itemType"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
       *ngIf="isSizeVisible"
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
       dataField="sizeString"
-      caption="Size">
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
-      dataField="manufacturer">
+      dataField="manufacturer"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionTwoCell"
-      dataField="price">
+      dataField="price"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="rightAlignHeaderCell"
       cellTemplate="precisionThreeCell"
-      dataField="labor">
+      dataField="labor"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
       cellTemplate="defaultCell"
       dataField="pricePer"
-      alignment="left">
+      alignment="left"
+      [allowEditing]="false">
     </dxi-column>
 
     <dxi-column
-      [cssClass]="'editable-cell'"
       headerCellTemplate="defaultHeaderCell"
-      cellTemplate="dropdownCell"
+      cellTemplate="defaultCell"
       dataField="quantityIs"
-      [calculateCellValue]="calculateQuantityIsValue">
-        <dxo-lookup [dataSource]="quantityIsSource" ></dxo-lookup>
+      [calculateCellValue]="calculateQuantityIsValue"
+      [allowEditing]="false">
     </dxi-column>
 
     <div *dxTemplate="let cell of 'defaultCell'">
@@ -117,7 +115,6 @@
     <div *dxTemplate="let cell of 'dropdownCell'" class="item-list-dropdown-cell">
       {{cell.text}} <i class="ticons ticons-arrow_drop_down"></i>
     </div>
-
 
   </dx-data-grid>
 </div>

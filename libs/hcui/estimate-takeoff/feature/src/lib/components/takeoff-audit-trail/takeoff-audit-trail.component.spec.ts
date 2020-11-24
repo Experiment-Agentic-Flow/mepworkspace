@@ -1,17 +1,17 @@
+import { using } from 'jasmine-test-cases';
+import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { Currency } from '@hcworkspace/utils-common';
+import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
-import DataSource from 'devextreme/data/data_source';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
 
-  const estimateTakeoffStateServiceStub = <any>{
+  const estimateTakeoffStateServiceStub: StateService = <any>{
     get currency$() {
       return of();
     },
@@ -20,7 +20,8 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get accessToken$() {
       return of('testToken');
-    }
+    },
+    region$: of()
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -49,27 +50,18 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get the currency$ from EstimatesFacade and set the currencySymbol$', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const expectedCurrency = Currency.GBP;
-    const expectedCurrencySymbol = '£';
-    spyOnProperty(stateService, 'currency$').and.returnValue(of(expectedCurrency));
-    jasmine.createSpy('getCurrencySymbol').and.returnValue(expectedCurrencySymbol);
+  using
+    .cases(DataGridRegion.NAMechanical, DataGridRegion.NAElectrical, DataGridRegion.Swiss, DataGridRegion.UK)
+    .it('should use the grid columns based on region', userRegion => {
+      const stateService: StateService = TestBed.inject(StateService);
+      stateService.region$ = of(userRegion);
 
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    expect(component.currencySymbol$).toBeDefined();
-    const emits = [];
-    component.currencySymbol$.subscribe(data => {
-      emits.push(data);
-      console.log(data);
+      expect(component.region).toEqual(userRegion);
     });
-
-    expect(emits.length).toBe(1);
-    expect(expectedCurrencySymbol).toEqual(emits[0]);
-  });
 
   it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -119,68 +111,18 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(result.url).toEqual('deleterow/1');
   });
 
-  it('deleteSelectedRow () should  set  hidden delete button and reset selectedItemKeys', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const options: any = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `loadUrl`,
-      deleteUrl: `delete`
-    };
-
-    component.auditTrail = new DataSource({
-      store: AspNetData.createStore(options)
-    });
-    component.showDeleteButton = true;
-    component.selectedItemKeys = ['1'];
-    component.deleteSelectedRow();
-
-    expect(component.selectedItemKeys.length).toEqual(0);
-    expect(component.showDeleteButton).toBeFalsy();
-  });
-
-  it('onSelectionChanged() should  be show the delete button', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const selectedItemKeys: any[] = [];
-    selectedItemKeys.push({ key: '1' });
-
-    const options: any = { selectedRowKeys: selectedItemKeys };
-    component.onSelectionChanged(options);
-
-    expect(component.showDeleteButton).toBeTruthy();
-  });
-
   it('onRowRemoved() should call refresh()', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.takeoffAuditTrailGrid = <any>{ instance: { height: 0, scrolling: undefined, columnOption: () => {} } };
-    component.takeoffAuditTrailGrid = {
-      instance: {
-        refresh() {}
-      }
-    };
-    const refreshSpy = spyOn(component.takeoffAuditTrailGrid.instance, 'refresh').and.callFake(() => {});
+    component.auditTrail = <any>{ reload() {} };
+    const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => Promise.resolve());
 
     // Act
     component.onRowRemoved();
 
     // Assert
     expect(refreshSpy).toHaveBeenCalled();
-  });
-
-  it('should add the delete button to the beginning of the toolbar', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-
-    const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
-    component.onToolbarPreparing(args);
-    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deteleButtonTemplate' });
   });
 });
