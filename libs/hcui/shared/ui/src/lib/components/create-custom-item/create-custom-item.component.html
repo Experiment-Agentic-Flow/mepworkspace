@@ -1,10 +1,5 @@
 <div class="header">
-  <h2 *transloco="let t; read: 'createCustomItem'" class="title">{{ t('createNewItemPanelTitle') }}</h2>
-  <div>
-    <button id="closePanel" class="btn close-icon-holder" (click)="this.closePanel()">
-      <i class="ticons ticons-content_close"></i>
-    </button>
-  </div>
+  <h2 *transloco="let t; read: 'createCustomItem'" class="title">{{ formTitle }}</h2>
 </div>
 <div id="create-item-form" *transloco="let t; read: 'createCustomItem'">
     <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off" 

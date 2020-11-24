@@ -32,18 +32,13 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
-  _partList = [];
-  collectionView: null;
   industry: string;
   region: string;
-  _filter: string;
-  listId: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
   isMaterialVisible = true;
   isItemTypeVisible = true;
   isSizeVisible = true;
-  locale: string;
   isGridRendered = false;
   partListData$: Observable<PartViewModel[]>;
   createCustomItemModalState$: Observable<boolean>;
@@ -58,9 +53,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
-  createCustomItemViewModel: CreateCustomItemFormModel;
-  customItemForm: FormGroup;
-  selectedItemListId: string;
+  formTitle = 'Create An Item';
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -249,7 +242,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     this.itemManagerFacade.createCustomItem(customItem)
   }
 
-  onCloseCreateCustomItemModal() {
+  closePanel() {
     this.itemManagerFacade.closeCreateCustomItemModal();
   }
 

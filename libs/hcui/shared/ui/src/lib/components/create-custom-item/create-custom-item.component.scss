@@ -162,18 +162,6 @@ input::-webkit-inner-spin-button {
   justify-content: flex-start;
   max-height: 50px;
 }
-
-.close-icon-holder {
-  height: 34px;
-  font-size: 20px;
-  display: flex;
-  align-items: center;
-  padding: 0 10px;
-  color: $col_gray_7;
-  background-color: $col_white;
-  margin: 5px 5px 0 0;
-}
-
 .panel-footer{
   display: flex;
   justify-content: flex-end;
