@@ -217,11 +217,17 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.UploadDrawing: {
-      const conversionId = JSON.parse(action.response.metadata).conversionId;
-      const newConversionIds = [...state.conversionIds, conversionId];
+      const conversionIds: string[] = [];
+
+      for (var prop in action.response) {
+        if (Object.prototype.hasOwnProperty.call(action.response, prop)) {
+          conversionIds.push(action.response[prop].conversionId)
+        }
+      }
+
       state = {
         ...state,
-        conversionIds: newConversionIds
+        conversionIds: conversionIds
       };
       break;
     }
