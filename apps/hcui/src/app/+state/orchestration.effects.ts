@@ -127,7 +127,7 @@ export class OrchestrationEffects {
   createTrialError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
-      this.router.navigate(['licenseError']), window.open(environment.trimbleEcom, '_blank');
+      this.router.navigate(['licenseExpired']);
     })
   );
 
