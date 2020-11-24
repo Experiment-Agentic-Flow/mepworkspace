@@ -117,7 +117,8 @@ describe('ItemManagerListComponent', () => {
         RouterModule.forRoot([])],
       declarations: [
         ItemManagerListComponent,
-        MockComponent(CreateCustomItemComponent)
+        MockComponent(CreateCustomItemComponent),
+        NoItemsComponent
       ],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
