@@ -16,11 +16,11 @@ export class ColumnDefinition {
   };
 
   itemName: GridColumn = {
-    dataField: 'itemId',
+    dataField: 'itemName',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowFiltering: true,
     allowEditing: false,
-    width: 300
+    width: 270
   };
 
   sizeId: GridColumn = {

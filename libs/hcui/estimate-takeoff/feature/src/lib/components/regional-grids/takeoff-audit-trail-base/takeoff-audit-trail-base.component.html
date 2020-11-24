@@ -17,7 +17,7 @@
     [allowColumnResizing]="true"
   >
     <dxo-scrolling mode="virtual" rowRenderingMode="virtual" [useNative]="true"></dxo-scrolling>
-    <dxo-paging [enabled]="false"></dxo-paging>
+    <dxo-paging [pageSize]="100"></dxo-paging>
     <dxo-filter-row [visible]="true" [resetOperationText]="t('grid.options.reset')">
       <dxo-operation-descriptions
         [contains]="t('grid.options.contains')"
@@ -48,6 +48,7 @@
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         minWidth="{{ column.minWidth ? column.minWidth : '150' }}"
+        [width]="column.width ? column.width : ''"
       >
       </dxi-column>
     </ng-container>
