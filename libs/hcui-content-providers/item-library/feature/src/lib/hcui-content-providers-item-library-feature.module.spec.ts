@@ -1,15 +1,15 @@
 import { async, TestBed } from '@angular/core/testing';
-import { SharedContentProvidersItemLibraryFeatureModule } from './shared-content-providers-item-library-feature.module';
+import { HcuiContentProvidersItemLibraryFeatureModule } from './hcui-content-providers-item-library-feature.module';
 
 describe('SharedContentProvidersItemLibraryFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [SharedContentProvidersItemLibraryFeatureModule]
+      imports: [HcuiContentProvidersItemLibraryFeatureModule]
     }).compileComponents();
   }));
 
   it('should create', () => {
-    expect(SharedContentProvidersItemLibraryFeatureModule).toBeDefined();
+    expect(HcuiContentProvidersItemLibraryFeatureModule).toBeDefined();
   });
 
 });
