@@ -41,5 +41,5 @@ export const fullscreenTakeoffData = {
         totalPrice: 'Total Price (CHF)',
         totalLabor: 'Total Labour (Hrs)'
     }
-}
+  }
 }
