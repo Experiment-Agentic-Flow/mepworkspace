@@ -33,7 +33,8 @@ describe('ContentSearchComponent', () => {
     };
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
+      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } }),
+      contentProviders$: of()
     };
 
     const contentSearchFacadeStub = <any>{
