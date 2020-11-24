@@ -66,16 +66,16 @@ describe('CreateCustomItemService', () => {
 
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
       itemLibrarySearchService.getItemDetails = jasmine.createSpy('injectItemDetails').and.returnValue(of(<any>{
-        fittingEntryID: '12344567',
-        manufacturerName: "test manufacturer",
-        longDescription: "Test description",
-        size: "No Size",
-        usCatalogueNumber: "123446556",
-        usPrice: "123.89",
-        trimbleLabor: "test labor",
-        measureType: "Length",
-        product: "Test Type",
-        pricePerUnit: "100"
+        id: '12344567',
+        manufacturer: "test manufacturer",
+        description: "Test description",
+        sizeString: "No Size",
+        quantityIs: 1,
+        pricePer: "100",
+        price: "123.89",
+        labor: "test labor",
+        itemType: "Test Type",
+        material: "copper"
       }));
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
@@ -90,11 +90,11 @@ describe('CreateCustomItemService', () => {
         laborHours:"test labor",
         unitPrice:"123.89",
         fittingEntryId: '12344567',
-        luckinsManufacturerName: 'test manufacturer',
-        catalogueNumber: "123446556",
+        luckinsManufacturerName: 'test manufacturer',        
         catalog: Catalog.Custom,
         product: "Test Type",
-        pricePerUnit: "100"
+        pricePerUnit: "100",
+        materialName: "copper"
       });
     });
 

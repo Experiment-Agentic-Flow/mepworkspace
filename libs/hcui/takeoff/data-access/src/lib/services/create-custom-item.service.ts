@@ -132,7 +132,7 @@ export class CreateCustomItemService {
         const item: CreateJobItemModel = <any>{
           itemName: itemLibraryItem.description,
           size: itemLibraryItem.sizeString,         
-          shortDescription: itemLibraryItem.quantityIs.toString()  === "0" ? "Count" : "Length",
+          shortDescription: itemLibraryItem.quantityIs?.toString()  === "0" ? "Count" : "Length",
           pricePerUnit: itemLibraryItem.pricePer,
           fittingEntryId: itemLibraryItem.id,
           luckinsManufacturerName: itemLibraryItem.manufacturer,
