@@ -5,10 +5,10 @@ import { ItemLibraryProviderConfig } from './config/item-library-provider.config
 @NgModule({
   imports: [CommonModule]
 })
-export class SharedContentProvidersItemLibraryFeatureModule {
-  static forRoot(config: ItemLibraryProviderConfig): ModuleWithProviders<SharedContentProvidersItemLibraryFeatureModule>{
+export class HcuiContentProvidersItemLibraryFeatureModule {
+  static forRoot(config: ItemLibraryProviderConfig): ModuleWithProviders<HcuiContentProvidersItemLibraryFeatureModule>{
     return {
-      ngModule: SharedContentProvidersItemLibraryFeatureModule,
+      ngModule: HcuiContentProvidersItemLibraryFeatureModule,
       providers:[{provide: ItemLibraryProviderConfig, useValue: config}]
     }
   }
