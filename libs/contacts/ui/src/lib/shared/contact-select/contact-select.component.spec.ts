@@ -337,6 +337,7 @@ describe('ContactSelectComponent', () => {
   }));
 
   it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false', () => {
+    component.isMouseOnContactSelectorFooter = true;
     const result = component.onContactSelectorFooterOut();
     expect(result).toEqual(false);
   });
