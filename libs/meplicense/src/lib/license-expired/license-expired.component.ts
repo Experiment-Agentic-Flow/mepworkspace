@@ -52,6 +52,6 @@ export class LicenseExpiredComponent implements OnInit {
   onSubscribeSubmit(e) {
     e.stopPropagation();
     e.preventDefault();
-    window.open(this.eComLink, '_blank');
+    window.open(this.eComLink, '_self');
   }
 }
