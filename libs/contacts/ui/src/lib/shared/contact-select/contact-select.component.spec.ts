@@ -347,7 +347,7 @@ describe('ContactSelectComponent', () => {
     expect(result).toEqual(true);
   });
 
-  it('should stylize select contact according to the style in ng-select-option-marked-white', () => {
+  it('should stylize select contact according to the style in ng-select-option-marked-white when mouse is over the footer', () => {
     component.isMouseOnContactSelectorFooter = true;
     fixture.detectChanges();
     const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
