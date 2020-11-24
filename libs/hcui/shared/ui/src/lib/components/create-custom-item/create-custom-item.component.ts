@@ -31,8 +31,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;  
   @Input() industry: DiscriminatorIndustry;
+  @Input() formTitle : string;
 
-  @Output() closeCreateCustomItemModal = new EventEmitter();
   @Output() createCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() setClearForm = new EventEmitter();
@@ -111,11 +111,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
    
     this.isElectricalIndustry = this.industry === 'Electrical';
   }
-
-  closePanel() {
-    this.closeCreateCustomItemModal.emit();
-  }
-  
+ 
   public ngOnDestroy(): void {
     this.alive = false;
   }

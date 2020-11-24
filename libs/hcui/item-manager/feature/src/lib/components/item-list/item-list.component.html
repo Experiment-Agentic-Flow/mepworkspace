@@ -3,12 +3,14 @@
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="createCustomItemModalState$ | async"
+  [showCloseBtn]="true"
   (close)="closePanel()"
   (open)="onOpen()"
 >
   <ng-template #panelContent>
     <mep-create-custom-item
       #createCustomItem
+      [formTitle]="formTitle"
       [materialsList]="materialsList$ | async"
       [itemTypesList]="itemTypesList$ | async"
       [manufacturersList]="manufacturersList$ | async"
@@ -21,7 +23,7 @@
       (createCustomItem)='onCreateCustomItem($event)'
       (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
       (setClearForm)='onSetClearForm($event)'
-          ></mep-create-custom-item>
+    ></mep-create-custom-item>
   </ng-template>  
 </mep-ui-slider-panel>
 <div class="item-grid-holder" *transloco="let il; read: 'itemList'">
