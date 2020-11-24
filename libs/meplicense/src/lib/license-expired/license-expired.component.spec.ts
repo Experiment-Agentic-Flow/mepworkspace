@@ -78,6 +78,6 @@ describe('LicenseExpiredComponent', () => {
     btnSubmit.click();
     fixture.detectChanges();
 
-    expect(window.open).toHaveBeenCalledWith('trimbleEcom', '_blank');
+    expect(window.open).toHaveBeenCalledWith('trimbleEcom', '_self');
   })
 });
