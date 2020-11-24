@@ -3,7 +3,7 @@
     <form [formGroup]="contactSelectForm">
       <ng-select
         class="contact-select"
-        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter == true }"
+        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
         [items]="contacts$ | async"
         [addTag]="addCustomEmailOnlyContactTag"
         [multiple]="true"
