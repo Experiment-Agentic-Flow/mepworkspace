@@ -15,14 +15,14 @@ describe('MepAuthGuard', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule   
+        RouterTestingModule
       ],
       providers: [MepAuthGuard,
         { provide: MepAuthApi, useFactory: () => appApi}
       ]
     });
 
-    gguard = TestBed.get(MepAuthGuard);
+    gguard = TestBed.inject(MepAuthGuard);
   });
 
   it('should ...', inject([MepAuthGuard], (guard: MepAuthGuard) => {
@@ -35,7 +35,7 @@ describe('MepAuthGuard', () => {
   });
 
   it('should activate', async() => {
-    const testFacade = TestBed.get(MepAuthApi);
+    const testFacade = TestBed.inject(MepAuthApi);
     const validAuthMarbles = hot('a', {a: true});
     const expected$ = hot('d', { d: true });
 
@@ -44,7 +44,7 @@ describe('MepAuthGuard', () => {
   })
 
   it('should not activate', async() => {
-    const testFacade = TestBed.get(MepAuthApi);
+    const testFacade = TestBed.inject(MepAuthApi);
     const validAuthMarbles = hot('a', {a: false});
 
     spyOnProperty(testFacade, 'validAuthentication$').and.returnValue(validAuthMarbles);
