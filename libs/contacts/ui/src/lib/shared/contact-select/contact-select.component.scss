@@ -68,6 +68,11 @@
   }
 }
 
+:host ::ng-deep ng-select.ng-invalid.ng-touched .ng-select-container {
+  border-bottom-color: $col_red;
+  border-bottom-width: 2px;
+}
+
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
@@ -80,8 +85,6 @@
 
 .contact-tag {
   max-width: 288px;
-  background-color: $col_blue;
-  color: $col_white;
   height: 24px;
   border-radius: 12px;
   font-size: $font-size-small;
@@ -103,6 +106,7 @@
 
 .contact-tag-blue {
   background-color: $col_blue;
+  color: $col_white;
 
   & i.ticons-clear {
     &:hover {
@@ -122,12 +126,27 @@
   }
 }
 
+.contact-tag-red {
+  background-color: $col_red;
+  color: $col_white;
+
+  & i.ticons-clear {
+    &:hover {
+      color: $col_gray_1;
+    }
+  }
+}
+
 .contact-tag-blue:hover {
   background-color: $col_blue_dark;
 }
 
 .contact-tag-grey:hover {
   background-color: $col_gray_4;
+}
+
+.contact-tag-red:hover {
+  background-color: $col_red_dark;
 }
 
 .contact-tag-wrapper {

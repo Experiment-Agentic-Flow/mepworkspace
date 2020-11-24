@@ -1,6 +1,6 @@
 import { EstimatesFacade } from './estimates.facade';
 import { Injectable } from '@angular/core';
-import { Effect } from '@ngrx/effects';
+import { Actions, Effect, ofType } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { combineLatest } from 'rxjs'
 import { map, mergeMap, mapTo, tap } from 'rxjs/operators'
@@ -30,18 +30,14 @@ import {
   EstimateLaborUpdated,
   FetchThumbNails,
   ThumbNailsLoaded,
-  ApiErrorEstimates,
   TransferWonEstimate,
   ReloadEstimate,
   EstimateTransferError,
   EditEstimateStatus,
-  LoadEstimateFinalPricing,
-  EstimateFinalPricingLoaded
+  LoadFinalPricingError
 } from './estimates.actions';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ToastService } from '@hcworkspace/utils-common';
-// Avoid circular dep from persist StateService
-import { StateService } from '../../../../../../persist/src/lib/application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
@@ -112,7 +108,7 @@ export class EstimatesEffects {
   createEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.CreateEstimate,
     {
       run: (action: CreateEstimate) => {
-        return this.restestimateService.createEstimate(action.payload).pipe(
+        return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
           map(data => {
             if (data) {
               return new EstimateCreated(data)
@@ -136,7 +132,7 @@ export class EstimatesEffects {
   editEstimate$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimate, {
     run: (action: EditEstimate) => {
       // devnote: createEstimate handles save and update
-      return this.restestimateService.createEstimate(action.payload).pipe(
+      return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
         tap(data => {
           if (data) {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
@@ -202,7 +198,7 @@ export class EstimatesEffects {
         map(result => {
           if (result === true) {
             this.toastService.success(this.translocoService.translate('estimates.transferWonEstimate'));
-            return new EditEstimateStatus(action.estimate);
+            return new EditEstimateStatus(action.estimate, action.featureScheduleItems);
           } else {
             this.toastService.error(this.translocoService.translate('estimates.estimateTransferError'));
             const estimate = action.estimate;
@@ -234,7 +230,7 @@ export class EstimatesEffects {
   editEstimateStatus$ = this.dataPersistence.pessimisticUpdate(EstimatesActionTypes.EditEstimateStatus, {
     run: (action: EditEstimateStatus) => {
       // devnote: createEstimate handles save and update
-      return this.restestimateService.createEstimate(action.payload).pipe(
+      return this.restestimateService.createEstimate(action.payload, action.featureScheduleItems).pipe(
         map(data => {
             this.toastService.success(this.translocoService.translate('estimates.editEstimateStatus'));
             return new EstimateEdited(data);
@@ -248,35 +244,19 @@ export class EstimatesEffects {
     }
   });
 
-  @Effect()
-  loadEstimateFinalPricing$ = this.dataPersistence.fetch(EstimatesActionTypes.LoadEstimateFinalPricing, {
-    run: (action: LoadEstimateFinalPricing) => {
-      return this.persistStateService.getFinalPricing(action.payload).pipe(
-        map(data => {
-          this.estimatseFacade.setFinalPricingCheckInProgress(false);
-          if(data && data.footerProjectTotal > 0) {
-            return new EstimateFinalPricingLoaded(true, action.payload);
-          }
-          else {            
-            return new EstimateFinalPricingLoaded(false, action.payload);
-          }
-        })
-      )
-    },
-    onError: (action: LoadEstimateFinalPricing, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'LoadEstimateFinalPricing failed for estimate id ' + action.payload);
-      return new ApiErrorEstimates(error);
-    }
-  });
+  @Effect({dispatch: false})
+  loadFinalPricingError$ =  this.actions$.pipe(
+    ofType(EstimatesActionTypes.LoadFinalPricingError),
+    tap((action: LoadFinalPricingError) => this.apiErrorRaise(action.error,'LoadEstimateFinalPricing failed for estimate id ' + action.estimateId))
+  )
 
   constructor(
     private dataPersistence: DataPersistence<EstimatesState>,
     private restestimateService: RestEstimateService,
     private estimatseFacade: EstimatesFacade,
     private toastService: ToastService,
-    private persistStateService: StateService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private actions$: Actions,
     ) { }
 
   errorMessage = { customText: '', error: '' }

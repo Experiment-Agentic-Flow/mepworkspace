@@ -30,6 +30,7 @@ import { AreaType, CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs 
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
+import { NoItemsComponent } from '../no-items/no-items.component';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -133,7 +134,8 @@ describe('ItemManagerListComponent', () => {
       declarations: [
         ItemManagerListComponent,
         MockComponent(CreateCustomItemComponent),
-        MockComponent(SliderPanelComponent)
+        MockComponent(SliderPanelComponent),
+        NoItemsComponent
       ],
       providers: [
         FormBuilder,

@@ -514,12 +514,12 @@
   },
   "estimateTakeoff": {
     "grid": {
-      "catalogueNumber": "Catalog Number",
+      "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
-      "discountMultiplier": "Multiplier",
+      "discountMultiplier": "Discount Multiplier",
       "labor": "Labour",
       "hrs": "Hrs",
       "pricePerUnit": "Price / Labour unit",
@@ -810,9 +810,11 @@
     "failedSaveContact": "Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "emailIsInvalid": "Email is invalid",
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
   },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "size": "Size",
@@ -821,6 +823,7 @@
     "pricePer": "Price / Labour Unit"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "finish": "Finish",
@@ -829,6 +832,7 @@
     "pricePer": "Price / Labour Unit"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Catalogue Number",
     "description": "Item Description",
     "size": "Size",
@@ -839,6 +843,7 @@
     "laborHours": "Labour (Hours)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Item Description",
     "material": "Material",
     "installMethod": "Install Method",
@@ -887,5 +892,17 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
+  },
+  "itemLibraryProvider": {
+    "providerName": "Item Library",
+    "catalogueNumber": "Catalogue Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labour (Hours)",
+    "priceLaborUnit": "Price / Labour Unit"
   }
 }

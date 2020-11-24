@@ -73,7 +73,7 @@ describe('EstimatesFacade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = TestBed.inject(Store) as MockStore<EstimatePartialState>;
     facade = TestBed.inject(EstimatesFacade);
   });
 
@@ -252,7 +252,8 @@ describe('EstimatesFacade', () => {
     it('transferWonEstimate should dispatch a TransferWonEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending');
+      const featureScheduleItems = false;
+      facade.transferWonEstimate(<any>{ id: 'estimateId', status: 'Won' }, 'Pending', featureScheduleItems);
 
       const action = dispatchSpy.calls.first().args[0];
 
@@ -290,7 +291,8 @@ describe('EstimatesFacade', () => {
     it('editEstimateStatus should dispatch a EditEstimateStatus action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.editEstimateStatus(<any>{ id: 'estimateId' });
+      const featureScheduleItems = false;
+      facade.editEstimateStatus(<any>{ id: 'estimateId' }, featureScheduleItems);
 
       const action = dispatchSpy.calls.first().args[0];
 
@@ -374,21 +376,23 @@ describe('EstimatesFacade', () => {
     it('createEstimate should dispatch a CreateEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.createEstimate(<Estimate>{ id: '1' });
+      const featureScheduleItems = false;
+      facade.createEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }));
+      expect(action).toEqual(new CreateEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
     });
 
     it('editEstimate should dispatch a EditEstimate action', () => {
       const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      facade.editEstimate(<Estimate>{ id: '1' });
+      const featureScheduleItems = false;
+      facade.editEstimate(<Estimate>{ id: '1' }, featureScheduleItems);
 
       const action = dispatchSpy.calls.first().args[0];
 
-      expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }));
+      expect(action).toEqual(new EditEstimate(<Estimate>{ id: '1' }, featureScheduleItems));
     });
 
     it('selectEstimate should dispatch a EstimateSelected action', () => {
