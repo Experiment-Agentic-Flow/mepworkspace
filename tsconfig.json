@@ -278,11 +278,11 @@
       "@hcworkspace/hangers/data-access": [
         "libs/hangers/data-access/src/index.ts"
       ],
-      "@hcworkspace/hcui-content-providers/hcui-content-providers-item-library/feature": [
-        "libs/hcui-content-providers/hcui-content-providers-item-library/feature/src/index.ts"
+      "@hcworkspace/hcui-content-providers/item-library/feature": [
+        "libs/hcui-content-providers/item-library/feature/src/index.ts"
       ],
-      "@hcworkspace/hcui-content-providers/hcui-content-providers-item-library/data-access": [
-        "libs/hcui-content-providers/hcui-content-providers-item-library/data-access/src/index.ts"
+      "@hcworkspace/hcui-content-providers/item-library/data-access": [
+        "libs/hcui-content-providers/item-library/data-access/src/index.ts"
       ]
     }
   },
