@@ -20,7 +20,8 @@ export class ItemManagerPage {
   DeleteButton = element(by.id('deleteButton'));
   DeleteButtonPopup = element(by.css('[aria-label="Delete"]'));
   EditNameButton = element(by.id('editNameButton'));
-  FirstItemListDisplayed = element(by.css('[class="item-list-icon"]'));
+  FirstFolderDisplayed = element(by.css('[class="ticons ticons-folder"]'));
+  FirstItemListDisplayed = element(by.css('[class="item-list-icon"]'));  
 
   // TODO: Remove method once element id for addNewButton is resolved
   public async ClickAddNewButtonOldId() {
@@ -49,6 +50,10 @@ export class ItemManagerPage {
 
   public async ClickDeleteButtonPopup() {
     await this.EventHandler.Click(this.DeleteButtonPopup);
+  }
+
+  public async ClickFirstFolderDisplayed() {
+    await this.EventHandler.Click(this.FirstFolderDisplayed);
   }
 
   public async ClickFirstItemListDisplayed() {
