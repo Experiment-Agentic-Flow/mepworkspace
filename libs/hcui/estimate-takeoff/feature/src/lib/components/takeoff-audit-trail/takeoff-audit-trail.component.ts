@@ -1,18 +1,11 @@
-import { getCurrencySymbol } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Inject,
-  OnDestroy,
-  OnInit,
-  ViewChild
-} from '@angular/core';
-import { EstimateTakeoffConfig, StateService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable } from 'rxjs';
-import { map, takeWhile } from 'rxjs/operators';
+import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { combineLatest, Observable, Subject } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
+import { DataGridRegion } from './../../regional-grid-configurations/data-grid-region';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -22,26 +15,21 @@ import DataSource from 'devextreme/data/data_source';
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
+  region: DataGridRegion;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
-  selectedItemKeys: any[] = [];
-  showDeleteButton = false;
-  @ViewChild('takeoffAuditTrailGrid') takeoffAuditTrailGrid;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
-    private stateService: StateService,
-    private ref: ChangeDetectorRef
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
-    this.currencySymbol$ = this.stateService.currency$.pipe(
-      takeWhile(() => this.alive),
-      map(data => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
+    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
+      this.region = region;
+    });
 
+    this.currencySymbol$ = this.stateService.currencySymbol$;
     this.loadTakeoff();
   }
 
@@ -49,6 +37,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
+
         const options: AspNetData.Options = {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
@@ -76,34 +65,16 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     return options;
   }
 
-  onToolbarPreparing(e) {
-    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
-
-    items.unshift({
-      location: 'before',
-      template: 'deteleButtonTemplate'
-    });
-  }
 
   onRowRemoved() {
-    this.takeoffAuditTrailGrid.instance.refresh();
-  }
-
-  onSelectionChanged(e) {
-    if (e.selectedRowKeys.length > 0) {
-      this.showDeleteButton = true;
-      this.selectedItemKeys = e.selectedRowKeys;
-      this.ref.detectChanges();
-    }
-  }
-
-  deleteSelectedRow() {
-    this.auditTrail.store().remove(this.selectedItemKeys[0]);
-    this.selectedItemKeys = [];
-    this.showDeleteButton = false;
+    this.auditTrail.reload();
   }
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  get dataGridRegion(): typeof DataGridRegion {
+    return DataGridRegion;
   }
 }

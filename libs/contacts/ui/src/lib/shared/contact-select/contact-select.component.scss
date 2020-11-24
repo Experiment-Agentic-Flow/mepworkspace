@@ -68,6 +68,11 @@
   }
 }
 
+:host ::ng-deep ng-select.ng-invalid.ng-touched .ng-select-container {
+  border-bottom-color: $col_red;
+  border-bottom-width: 2px;
+}
+
 :host ::ng-deep .ng-select-focused:not(.ng-select-opened) > .ng-select-container {
   border: 1px solid $col_gray_1;
   border-radius: 0px;
@@ -79,7 +84,7 @@
 }
 
 .contact-tag {
-  color: $col_white;
+  max-width: 288px;
   height: 24px;
   border-radius: 12px;
   font-size: $font-size-small;
@@ -101,6 +106,7 @@
 
 .contact-tag-blue {
   background-color: $col_blue;
+  color: $col_white;
 
   & i.ticons-clear {
     &:hover {
@@ -120,6 +126,17 @@
   }
 }
 
+.contact-tag-red {
+  background-color: $col_red;
+  color: $col_white;
+
+  & i.ticons-clear {
+    &:hover {
+      color: $col_gray_1;
+    }
+  }
+}
+
 .contact-tag-blue:hover {
   background-color: $col_blue_dark;
 }
@@ -128,8 +145,13 @@
   background-color: $col_gray_4;
 }
 
+.contact-tag-red:hover {
+  background-color: $col_red_dark;
+}
+
 .contact-tag-wrapper {
   padding-top: 2px;
+  display: flex;
 }
 
 .contact-tooltip  {
@@ -145,6 +167,7 @@
   box-shadow: 2px 2px 8px rgba(54, 53, 69, 0.3);
   padding:8px;
   text-align: left;
+  max-width: 344px;
 
   /* Position the tooltip */
   position: fixed;
@@ -157,4 +180,10 @@
 
 .tooltip-content-contact-chip {
   font-weight: bold;
+}
+
+.text-truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

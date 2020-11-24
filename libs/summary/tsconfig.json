@@ -1,7 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "types": ["jasmine"]
-  },
-  "include": ["**/*.ts", "../share/src/lib/components/send-quote/unique-quote-name.directive.ts"]
-}
