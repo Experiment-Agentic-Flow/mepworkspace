@@ -118,7 +118,7 @@
     </div>
 
       <!-- Material: Show only when industry is not electrical and region is not EU -->
-      <div class="form-group"  *ngIf="!isElectricalIndustry && !isEURegion">
+      <div class="form-group"  *ngIf="!isElectricalIndustry && !isEUContent">
         <label for="txtMaterial">{{ t('materialLabel') }}</label>
 
         <ng-select
