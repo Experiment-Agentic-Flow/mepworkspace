@@ -11,7 +11,8 @@ export enum CustomerActionTypes {
   RemoveCustomerClaim = '[Customer] Remove Customer Claim',
   NoCustomerAvailable = '[Customer] No Customer Available',
   AutoSelectCustomer = '[Customer] Auto Select Customer',
-  ShowCustomerSelection = '[Customer] Show Customer Selection'
+  ShowCustomerSelection = '[Customer] Show Customer Selection',
+  ClearCustomerState = '[Customer] Clear Customer State'
 }
 
 export class LoadCustomer implements Action {
@@ -58,6 +59,10 @@ export class ShowCustomerSelection implements Action {
   readonly type = CustomerActionTypes.ShowCustomerSelection;
 }
 
+export class ClearCustomerState implements Action {
+  readonly type = CustomerActionTypes.ClearCustomerState;
+}
+
 export type CustomerAction =
   | LoadCustomer
   | CustomerLoaded
@@ -68,7 +73,8 @@ export type CustomerAction =
   | RemoveCustomerClaim
   | NoCustomerAvailable
   | AutoSelectCustomer
-  | ShowCustomerSelection;
+  | ShowCustomerSelection
+  | ClearCustomerState;
 
 export const fromCustomerActions = {
   LoadCustomer,
@@ -80,5 +86,6 @@ export const fromCustomerActions = {
   RemoveCustomerClaim,
   NoCustomerAvailable,
   AutoSelectCustomer,
-  ShowCustomerSelection
+  ShowCustomerSelection,
+  ClearCustomerState
 };

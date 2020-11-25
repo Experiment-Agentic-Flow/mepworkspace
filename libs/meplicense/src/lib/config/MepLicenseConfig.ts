@@ -7,4 +7,5 @@ export interface MepLicenseConfig {
   licenseURIv2: string;
   authenticationURIv2: string;
   estimateURI: string;
+  trimbleEcom: string;
 }

@@ -41,6 +41,10 @@ describe('ContactSelectComponent', () => {
       expect(component).toBeTruthy();
     });
 
+    it('should after creating component the isMouseOnContactSelectorFooter variable to be false', () => {
+      expect(component.isMouseOnContactSelectorFooter).toBe(false);
+    });
+
     it('should sort the input contacts', fakeAsync(() => {
       let contacts: Contact[] = [];
       component.contacts$.subscribe(data => (contacts = data));
@@ -496,14 +500,28 @@ describe('ContactSelectComponent', () => {
     expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
   }));
 
-  it('should appear info about invalidChips when invalid contacts are selected', fakeAsync(() => {
-    component.contactSelectForm.patchValue({
-      selectedContactsFormControl: [{ id: '1', firstName: 'Alin', lastName: 'Mihai', email: '', company: 'dev-rot' }]
-    });
-    fixture.detectChanges();
-    tick();
+  it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
+    component.isMouseOnContactSelectorFooter = true;
+    const result = component.onContactSelectorFooterOut();
+    expect(result).toEqual(false);
+  });
 
-    const inputError = fixture.debugElement.query(By.css('.t-input-error-message'));
-    expect(inputError.nativeElement.outerText).toContain('.contacts.oneOrMoreContactsHasInvalidEmail');
-  }));
+  it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
+    const result = component.onContactSelectorFooterHover();
+    expect(result).toEqual(true);
+  });
+
+  it('should set the footer so that it is not highlighted when the mouse is over the footer', () => {
+    component.isMouseOnContactSelectorFooter = true;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeTruthy();
+  });
+
+  it('should highlight items which are not the footer when the mouse is over them', () => {
+    component.isMouseOnContactSelectorFooter = false;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
+  });
 });
