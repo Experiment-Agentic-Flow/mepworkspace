@@ -72,7 +72,7 @@ export class NavigationService {
           estimateSetupMenu.push({ text: menuText.drawings, link: 'estimate-setup/drawings', dataTest: 'drawings-link' })
         }
         estimateSetupMenu.push({ text: menuText.scheduleItems, link: 'estimate-setup/scheduleitems', dataTest: 'scheduleitems-link' });
-        if (!hideSystems){
+        if (!hideSystems) {
           estimateSetupMenu.push({ id: "estimateSetupSystems", text: menuText.systems, link: 'estimate-setup/systems', dataTest: 'systems-link' });
         }
         return estimateSetupMenu;

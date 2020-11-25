@@ -3,7 +3,7 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
-import { LicenseErrorsComponent, MepCustomerComponent, AccessGuard, CustomerResolverService } from '@hcworkspace/meplicense';
+import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
 import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolverService } from '@hcworkspace/hcui/drawings/feature';
@@ -157,7 +157,7 @@ const appRoutes: Routes = [
         },
         data: { context: 'SEED' }
     },
-    { path: 'licenseError', component: LicenseErrorsComponent },
+    { path: 'licenseExpired', component: LicenseExpiredComponent },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
     canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard] ,
     data: { estimatesGuard: { redirectTo: 'estimates' }} },
