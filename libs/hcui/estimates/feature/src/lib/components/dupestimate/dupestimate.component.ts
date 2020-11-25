@@ -1,12 +1,13 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
-import { EstimatesFacade, StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Estimate, LaborUnits, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-dupestimate',
