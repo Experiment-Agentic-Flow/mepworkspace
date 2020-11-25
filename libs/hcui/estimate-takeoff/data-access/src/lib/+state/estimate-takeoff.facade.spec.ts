@@ -1,6 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { readFirst } from '@nrwl/angular/testing';
+
+import { EffectsModule } from '@ngrx/effects';
+import { StoreModule, Store } from '@ngrx/store';
+
+import { NxModule } from '@nrwl/angular';
+
+import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import {  EstimateTakeoffState, } from './estimate-takeoff.reducer';
+import { estimatesTakeoffReducer, EstimateTakeoffState, ESTIMATETAKEOFF_FEATURE_KEY} from './estimate-takeoff.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
 
 interface TestSchema {
