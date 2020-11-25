@@ -1,7 +1,7 @@
 import { async, TestBed } from '@angular/core/testing';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { TakeoffListsComponent } from './takeoff-lists.component';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG, TRANSLOCO_LOADER } from '@ngneat/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +10,6 @@ import { By } from '@angular/platform-browser';
 import { GridViewComponent } from '@hcworkspace/share';
 import { MockComponent } from 'ng-mocks';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { AreaType } from '@hcworkspace/data-models/estimate-models';
 
 class MockItemManagerFacade {
   addTakeoffList = undefined;

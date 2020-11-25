@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
-import { CreateCustomItemFormModel } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable( )
 export class ItemManagerService {
@@ -84,7 +84,7 @@ export class ItemManagerService {
     const url = `${this.config.itemManagerPartURI}/${itemListId}`;
     return this.httpClient.get<PartViewModel[]>(url);
   }
-  
+
   deleteCustomItem(partId: string): Observable<any> {
     return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }

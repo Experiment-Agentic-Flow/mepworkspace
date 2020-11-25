@@ -1,9 +1,8 @@
 import { Component, OnInit, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 

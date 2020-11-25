@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/
 import { Observable, of } from 'rxjs';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { ItemManagerObject, Origin, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject, Origin, initFolderInfo, ActiveArea, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -11,7 +11,6 @@ import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { ActiveArea, AreaType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-item-library',

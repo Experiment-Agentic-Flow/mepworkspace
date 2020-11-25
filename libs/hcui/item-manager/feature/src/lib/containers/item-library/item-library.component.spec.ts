@@ -2,7 +2,7 @@ import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { ItemManagerFacade, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -20,7 +20,6 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
-import { AreaType } from '@hcworkspace/data-models/estimate-models';
 
 describe('ItemLibraryComponent', () => {
 
