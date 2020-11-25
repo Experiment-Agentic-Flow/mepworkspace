@@ -29,14 +29,21 @@ import {
   FeatureFlagSuccess,
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
-  CustomerFacade
+  CustomerFacade,
+  SetToken,
+  ClearCustomerState,
+  NavigateToCustomer
 } from '@hcworkspace/persist';
 import {
   EstimateSelected,
   EstimateCreated,
   LoadEstimate,
   ApiErrorEstimates,
-  EstimateDuplicated, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, EstimatesFacade, LoadFinalPricingError
+  EstimateDuplicated,
+  LoadEstimateFinalPricing,
+  EstimateFinalPricingLoaded,
+  EstimatesFacade,
+  LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
@@ -58,14 +65,17 @@ import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/route
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { ApplyPricingUpdateSuccess, LoadContacts as SummaryLoadContactsAction } from '@hcworkspace/hcui/summary/data-access';
+import {
+  ApplyPricingUpdateSuccess,
+  LoadContacts as SummaryLoadContactsAction
+} from '@hcworkspace/hcui/summary/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {},
+      navigate() {}
     };
     const credentialsService = {
       get logoutUrl() {
@@ -83,15 +93,15 @@ describe('Orchestration effects', () => {
       get activated$() {
         return EMPTY;
       }
-    }
+    };
 
     const closeoutServiceStub: CloseoutService = <any>{
       getFinalPricing: () => {}
-    }
+    };
 
     const estimateFacadeStub: EstimatesFacade = <any>{
       setFinalPricingCheckInProgress: () => {}
-    }
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -472,7 +482,7 @@ describe('Orchestration effects', () => {
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-     actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
+    actions$ = hot('a', { a: TermsActions.userHasAcceptedTerms() });
 
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
@@ -483,7 +493,7 @@ describe('Orchestration effects', () => {
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-     actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
+    actions$ = hot('a', { a: TermsActions.acceptedTermsSuccess() });
 
     expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new CheckoutLicense('sku') }));
   });
@@ -496,7 +506,6 @@ describe('Orchestration effects', () => {
     expect(subject.clearCompanySettings$).toBeObservable(hot('a', { a: new ClearCompanySettings() }));
   });
 
-
   it('should be starts with /estimate-takeoff to  dispatch setActivateTakeoff true on ROUTER_NAVIGATION action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     const routerNavigatedAction = {
@@ -508,7 +517,9 @@ describe('Orchestration effects', () => {
       }
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.activateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:true})}));
+    expect(subject.activateEstimateTakeoff$).toBeObservable(
+      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: true }) })
+    );
   });
 
   it('should  not be starts with /estimate-takeoff to dispatch  setActivateTakeoff  false on ROUTER_REQUEST action', () => {
@@ -522,7 +533,9 @@ describe('Orchestration effects', () => {
       }
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.deactivateEstimateTakeoff$).toBeObservable(hot('a', { a:EstimateTakeoffActions.setActivateTakeoff({activated:false})}));
+    expect(subject.deactivateEstimateTakeoff$).toBeObservable(
+      hot('a', { a: EstimateTakeoffActions.setActivateTakeoff({ activated: false }) })
+    );
   });
 
   it('should  not be starts with /estimate-takeoff to dispatch  ContentSearchActions.cancelSearch  on ROUTER_NAVIGATED action', () => {
@@ -539,10 +552,8 @@ describe('Orchestration effects', () => {
       }
     };
     actions$ = hot('a', { a: routerNavigatedAction });
-    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a:ContentSearchActions.cancelSearch()}));
+    expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
   });
-
-
 
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -646,8 +657,10 @@ describe('Orchestration effects', () => {
       const estimateId = 'estimateId';
       actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
 
-      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(
+        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
+      );
     });
 
     it('should return EstimateFinalPricingLoaded action action with false when the footerProjectTotal is 0', () => {
@@ -658,8 +671,10 @@ describe('Orchestration effects', () => {
       const estimateId = 'estimateId';
       actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
 
-      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( false, estimateId)}));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(
+        hot('a', { a: new EstimateFinalPricingLoaded(false, estimateId) })
+      );
     });
 
     it('should emit a LoadFinalPricingError action when there was an error on loading final pricing', () => {
@@ -669,8 +684,10 @@ describe('Orchestration effects', () => {
       const estimateId = 'estimateId';
       actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
 
-      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new LoadFinalPricingError('error!','estimateId') }));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(
+        hot('a', { a: new LoadFinalPricingError('error!', 'estimateId') })
+      );
     });
 
     it('should invoke setFinalPricingCheckInProgress when final price loaded', () => {
@@ -684,9 +701,23 @@ describe('Orchestration effects', () => {
       const estimateId = 'estimateId';
       actions$ = hot('a', { a: new LoadEstimateFinalPricing(estimateId) });
 
-      const subject : OrchestrationEffects = TestBed.inject(OrchestrationEffects)
-      expect(subject.loadEstimateFinalPricing$).toBeObservable(hot('a', { a: new EstimateFinalPricingLoaded( true, estimateId)}));
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+      expect(subject.loadEstimateFinalPricing$).toBeObservable(
+        hot('a', { a: new EstimateFinalPricingLoaded(true, estimateId) })
+      );
       expect(setFinalPricingCheckInProgressSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should dispatch a ClearCustomerState action after the token has been set', () => {
+    actions$ = hot('a', { a: new SetToken(<any>{}) });
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    expect(subject.setToken$).toBeObservable(hot('a', { a: new ClearCustomerState() }));
+  });
+
+  it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
+    actions$ = hot('a', { a: new ClearCustomerState() });
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
   });
 });
