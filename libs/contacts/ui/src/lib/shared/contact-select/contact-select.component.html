@@ -1,40 +1,63 @@
-<div id="contact-select-container" *transloco="let t; read: 'contacts'">
-  <ng-select
-    class="contact-select"
-    [(ngModel)]="selectedContacts"
-    [items]="sortedContacts$ | async"
-    [addTag]="addCustomEmailOnlyContactTag"
-    [multiple]="true"
-    [searchFn]="searchContactFn"
-    [hideSelected]="true"
-    placeholder="{{ t('typeToFilterOrEnter') }}"
-    notFoundText="{{ t('noContactsFound') }}"
-    clearAllText="Clear"
-  >
-    <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-      <div class="contact-option text-truncate" [ngOptionHighlight]="search">
-        {{ getContactFormattedName(item) }}
-      </div>
-    </ng-template>
-    <ng-template ng-label-tmp let-item="item" let-clear="clear">
-      <div class="contact-tag" [ngClass]="(item.id === item.email)?'contact-tag-grey':'contact-tag-blue'">
-        <div class="contact-tag-wrapper">
-          <div class="ng-value-label text-truncate contact-tooltip" id="contactDisplayValue">
+<div *transloco="let t; read: 'contacts'">
+  <div id="contact-select-container">
+    <form [formGroup]="contactSelectForm">
+      <ng-select
+        class="contact-select"
+        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
+        [items]="contacts$ | async"
+        [addTag]="addCustomEmailOnlyContactTag"
+        [multiple]="true"
+        [searchFn]="searchContactFn"
+        [hideSelected]="true"
+        placeholder="{{ t('typeToFilterOrEnter') }}"
+        notFoundText="{{ t('noContactsFound') }}"
+        clearAllText=""
+        (change)="onSelectionChanged($event)"
+        formControlName="selectedContactsFormControl"
+      >
+        <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+          <div class="contact-option text-truncate" [ngOptionHighlight]="search">
             {{ getContactFormattedName(item) }}
-              <div class="tooltip-content">
-                <p class="mb-0 tooltip-content-contact-chip text-truncate">{{getContactChipTooltipValue(item)}}</p>
-                <p class="mb-0 text-truncate">{{ item.email }}</p>
-              </div>
           </div>
-          <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
-        </div>
-      </div>
-    </ng-template>
+        </ng-template>
+        <ng-template ng-label-tmp let-item="item" let-clear="clear">
+          <div
+            class="contact-tag"
+            [ngClass]="{
+              'contact-tag-blue': item.id !== item.email && hasValidEmail(item),
+              'contact-tag-grey': item.id === item.email && hasValidEmail(item),
+              'contact-tag-red': !hasValidEmail(item)
+            }"
+          >
+            <div class="contact-tag-wrapper">
+              <div class="ng-value-label text-truncate contact-tooltip" id="contactDisplayValue">
+                {{ getContactFormattedName(item) }}
+                <div class="tooltip-content">
+                  <p class="mb-0 tooltip-content-contact-chip text-truncate">{{ getContactChipTooltipValue(item) }}</p>
+                  <p class="mb-0 text-truncate">{{ item.email }}</p>
+                </div>
+              </div>
+              <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            </div>
+          </div>
+        </ng-template>
 
-    <ng-template ng-footer-tmp class="p-0">
-      <div class="ng-tag-label" (click)="onCreateNewContact()">
-        {{ t('createNewContact') }}
-      </div>
-    </ng-template>
-  </ng-select>
+        <ng-template ng-footer-tmp class="p-0">
+          <div
+            class="ng-tag-label"
+            (mouseenter)="onContactSelectorFooterHover()"
+            (mouseleave)="onContactSelectorFooterOut()"
+            (click)="onCreateNewContact()"
+          >
+            {{ t('createNewContact') }}
+          </div>
+        </ng-template>
+      </ng-select>
+    </form>
+  </div>
+  <div>
+    <label *ngIf="contactSelectForm.invalid" class="t-input-error-message">
+      {{ t('oneOrMoreContactsHasInvalidEmail') }}
+    </label>
+  </div>
 </div>

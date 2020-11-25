@@ -519,7 +519,7 @@
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
-      "discountMultiplier": "Multiplier",
+      "discountMultiplier": "Discount Multiplier",
       "labor": "Labor",
       "hrs": "Hrs",
       "pricePerUnit": "Price / Labor unit",
@@ -785,7 +785,12 @@
     "termsTitle": "Terms of Service",
     "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
+    "trialExpiredHeaderMessage":"We would hate to see you go!",
+    "trialExpiredTruEstMessage":"Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredMetricsMessage":"Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
+    "subscribeTruEstMessage":"Subscribe to TruEst",
+    "subscribeMetricsMessage":"Subscribe to Metrics MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -852,9 +857,11 @@
     "failedSaveContact":"Failed to save the contact",
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
-    "emailIsInvalid": "Email is invalid"
+    "emailIsInvalid": "Email is invalid",
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
   },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Catalog Number",
     "description": "Description",
     "size": "Size",
@@ -863,6 +870,7 @@
     "pricePer": "Price / Labor Unit"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Catalogue Number",
     "description": "Description",
     "finish": "Finish",
@@ -871,6 +879,7 @@
     "pricePer": "Price / Labor Unit"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",
@@ -881,11 +890,24 @@
     "laborHours": "Labor (Hours)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Description",
     "material": "Material",
     "installMethod": "Install Method",
     "productLine": "Product Line",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer"
+  },
+  "itemLibraryProvider": {
+    "providerName": "Item Library",
+    "catalogueNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labor (Hours)",
+    "pricePerUnit": "Price / Labor Unit"
   }
 }
