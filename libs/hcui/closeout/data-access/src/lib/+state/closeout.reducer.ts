@@ -199,7 +199,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActionTypes.CreateEquipmentPayloadModelSaveError: {
       state = {
         ...state,
-        laborLoaded: false
+        equipmentLoaded: false
       };
       break;
     }

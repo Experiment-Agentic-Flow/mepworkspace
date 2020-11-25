@@ -17,7 +17,7 @@ describe('Drawings Selectors', () => {
   const createScales = (id: string, length: number = 0): Scale => (<any>{
     id: id,
     drawingLength: length,
-    drawingUoM: { isMetric: true } 
+    drawingUoM: { isMetric: true }
   });
 
   const createUoMs = (id: string): UnitOfMeasure => (<any>{
@@ -75,11 +75,11 @@ describe('Drawings Selectors', () => {
 
   describe('Drawings Selectors', () => {
 
-    describe('getAllDrawings()', ()=>{
+    describe('getAllDrawings()', () => {
       it('should return the list of drawings', () => {
         const results = drawingsQuery.getAllDrawings(storeState);
         const selId = results[1].id;
-  
+
         expect(results.length).toBe(3);
         expect(selId).toBe('DRAWING-BBB');
       });
@@ -87,7 +87,7 @@ describe('Drawings Selectors', () => {
       it('should return an empty list', () => {
         storeState.drawings.loaded = false;
         const results = drawingsQuery.getAllDrawings(storeState);
-  
+
         expect(results.length).toEqual(0);
       });
     });
@@ -120,17 +120,17 @@ describe('Drawings Selectors', () => {
     it("getConvertingDrawings() should return the converting list", () => {
       const results = drawingsQuery.getConvertingDrawings(storeState);
       const selId = results[1].id;
-    
+
       expect(results.length).toBe(2);
       expect(selId).toBe('DRAWING-EEE');
     });
 
-    describe('getAllDrawingScales()', ()=>{
+    describe('getAllDrawingScales()', () => {
       it('should return the list of drawing scales', () => {
         const newDrawing = createDrawings('foo', 'bar', 'baz');
         storeState.drawings.drawingsList.push(newDrawing);
         const results = drawingsQuery.getAllDrawingScales(storeState);
-  
+
         expect(results.length).toEqual(1);
         expect(results[0].drawingName).toEqual('bar');
         expect(results[0].scale).toEqual('baz');
@@ -139,33 +139,33 @@ describe('Drawings Selectors', () => {
       it('should return an empty list', () => {
         storeState.drawings.loaded = false;
         const results = drawingsQuery.getAllDrawingScales(storeState);
-  
+
         expect(results.length).toEqual(0);
       });
     });
 
-    describe('getIsDigitalDrawing()', ()=>{
+    describe('getIsDigitalDrawing()', () => {
       it("should return true", () => {
-        let selDrawing = storeState.drawings.drawingsList.find( d=>d.id === storeState.drawings.selectedId );
+        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = true;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
-  
+
         expect(result).toEqual(true);
       });
 
       it("should return false", () => {
-        let selDrawing = storeState.drawings.drawingsList.find( d=>d.id === storeState.drawings.selectedId );
+        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
         selDrawing.isDigitalDrawing = false;
         const result = drawingsQuery.getIsDigitalDrawing(storeState);
-  
+
         expect(result).toEqual(false);
       });
     });
 
-    describe('getAllScales()', ()=>{
+    describe('getAllScales()', () => {
       it('should return the list of scales', () => {
         const results = drawingsQuery.getAllScales(storeState);
-  
+
         expect(results.length).toEqual(3);
         expect(results[0].id).toEqual('veni');
       });
@@ -173,7 +173,7 @@ describe('Drawings Selectors', () => {
       it('should return an empty list', () => {
         storeState.drawings.scalesLoaded = false;
         const results = drawingsQuery.getAllScales(storeState);
-  
+
         expect(results.length).toEqual(0);
       });
     });
@@ -196,9 +196,9 @@ describe('Drawings Selectors', () => {
       expect(result.id).toEqual('vici');
     });
 
-    describe('getActiveDrawingScale()', ()=>{
-      it('should return the active drawing scale', ()=> {
-        let selDrawing = storeState.drawings.drawingsList.find( d=>d.id === storeState.drawings.selectedId );
+    describe('getActiveDrawingScale()', () => {
+      it('should return the active drawing scale', () => {
+        let selDrawing = storeState.drawings.drawingsList.find(d => d.id === storeState.drawings.selectedId);
         selDrawing.scaleId = 'vici';
 
         const result = drawingsQuery.getActiveDrawingScale(storeState);
@@ -206,7 +206,7 @@ describe('Drawings Selectors', () => {
         expect(result.id).toEqual('vici');
       });
 
-      it('should return undefined', ()=> {
+      it('should return undefined', () => {
         storeState.drawings.selectedId = undefined;
         storeState.drawings.scalesLoaded = false;
 
@@ -216,14 +216,14 @@ describe('Drawings Selectors', () => {
       });
     });
 
-    describe('getSelectedDrawingScale()', ()=>{
-      it('should return the selected drawing scale', ()=> {
+    describe('getSelectedDrawingScale()', () => {
+      it('should return the selected drawing scale', () => {
         const result = drawingsQuery.getSelectedDrawingScale(storeState);
 
         expect(result.id).toEqual('vidi');
       });
 
-      it('should return undefined', ()=> {
+      it('should return undefined', () => {
         storeState.drawings.selectedDrawingScaleId = undefined;
         storeState.drawings.scalesLoaded = false;
 
@@ -233,8 +233,8 @@ describe('Drawings Selectors', () => {
       });
     });
 
-    describe('getSuggestedScale()', ()=>{
-      it('should return the suggested drawing scale', ()=> {
+    describe('getSuggestedScale()', () => {
+      it('should return the suggested drawing scale', () => {
         storeState.drawings.calibratedDrawingScale.drawingLength = 42;
 
         const result = drawingsQuery.getSuggestedScale(storeState);
@@ -243,7 +243,7 @@ describe('Drawings Selectors', () => {
         expect(result.drawingLength).toEqual(50);
       });
 
-      it('should return null', ()=> {
+      it('should return null', () => {
         storeState.drawings.calibratedDrawingScale = null;
 
         const result = drawingsQuery.getSuggestedScale(storeState);
@@ -252,45 +252,19 @@ describe('Drawings Selectors', () => {
       });
     });
 
-    describe('getAllUoMs()', ()=>{
+    describe('getAllUoMs()', () => {
       it('should return the list of UoMs', () => {
         const results = drawingsQuery.getAllUoMs(storeState);
-  
+
         expect(results.length).toBe(2);
       });
 
       it('should return an empty list', () => {
         storeState.drawings.uomsLoaded = false;
         const results = drawingsQuery.getAllUoMs(storeState);
-  
+
         expect(results.length).toEqual(0);
       });
     });
-
-    it("getSelectedUoMId() should return the selected UoM ID", () => {
-      const result = drawingsQuery.getSelectedUoMId(storeState);
-
-      expect(result).toEqual('r2d2');
-    });
-
-    describe('getSelectedUoM()', ()=>{
-      /// NOTE: this is ready to test getSelectedUoM() but there's a bug in it, it's calling getAllScales not getAllUoMs
-      /// When that's resolved this should be ready to go
-      // it('should return the selected UoM', ()=> {
-      //   const result = drawingsQuery.getSelectedUoM(storeState);
-
-      //   expect(result.id).toEqual('r2d2');
-      // });
-
-      it('should return undefined', ()=> {
-        storeState.drawings.selectedUoMId = undefined;
-        storeState.drawings.uomsLoaded = false;
-
-        const result = drawingsQuery.getSelectedUoM(storeState);
-
-        expect(result).toBeUndefined();
-      });
-    });
-
   });
 });

@@ -1,8 +1,9 @@
-import { NgModule, ModuleWithProviders } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Route } from '@angular/router';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SummaryComponent } from './containers/summary.component';
+import { SummaryNewComponent } from './containers/summary-new.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import {
@@ -67,7 +68,7 @@ export const summaryRoutes: Route[] =
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
-    SendQuoteComponent, UniqueQuoteNameValidatorDirective
+    SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent
@@ -75,5 +76,4 @@ export const summaryRoutes: Route[] =
   providers: [SummaryResolverService, PricedItemsOrderService]
 })
 export class HcuiSummaryFeatureModule {
-  
 }
