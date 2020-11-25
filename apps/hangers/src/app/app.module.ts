@@ -31,7 +31,7 @@ import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/tran
     {
       provide: TRANSLOCO_CONFIG,
       useValue: {
-        availableLangs: ['en, fr, nl'],
+        availableLangs: ['en'],
         reRenderOnLangChange: true,
         fallbackLang: 'en',
         defaultLang: 'en',
