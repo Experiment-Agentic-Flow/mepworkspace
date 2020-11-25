@@ -1,10 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-
 import { Store } from '@ngrx/store';
-
 import { LicenseFacade } from './license.facade';
-
 import {
   RequestInitialFeatureFlags,
   CheckoutLicense,
@@ -34,7 +31,8 @@ describe('LicenseFacade', () => {
         'TruEst_Contacts',
         'TruEst_CompanySetting',
         'TruEst_NewTakeoff',
-        'TruEst_Dev_SetCountLength'
+        'TruEst_Dev_SetCountLength',
+        'TruEst_Summary'
       ])
     };
 
@@ -295,6 +293,21 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureNewTakeoff$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
+  it('featureNewSummary$ should return whether the current user has the TruEst_Summary feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Summary: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureNewSummary$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

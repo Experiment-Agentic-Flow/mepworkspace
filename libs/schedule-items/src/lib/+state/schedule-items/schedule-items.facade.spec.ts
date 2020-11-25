@@ -18,7 +18,7 @@ describe('ScheduleItemsFacade', () => {
   });
 
   it('should issue selected items when set', () => {
-    const subject = TestBed.get(ScheduleItemsFacade);
+    const subject = TestBed.inject(ScheduleItemsFacade);
     const emits = [];
     subject.SelectedScheduleItems$.subscribe(s => emits.push(s));
 
@@ -28,9 +28,9 @@ describe('ScheduleItemsFacade', () => {
   });
 
   it('loadAll() should dispatch an action for both load schedule items and schedule item types', () => {
-    const mockStore = TestBed.get(Store);
+    const mockStore = TestBed.inject(Store);
     mockStore.dispatch = jasmine.createSpy('dispatch');
-    const subject = TestBed.get(ScheduleItemsFacade);
+    const subject = TestBed.inject(ScheduleItemsFacade);
 
     subject.loadAll();
 
@@ -40,9 +40,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('loadUnassignedScheduleItems', () => {
     it('should dispatch an action to load unassigned schedule items', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.loadUnassignedScheduleItems();
 
@@ -52,9 +52,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('resetUnassignedScheduleItems', () => {
     it('should dispatch an action to load unassigned schedule items', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.resetUnassignedScheduleItems();
 
@@ -64,9 +64,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('addScheduleItem', () => {
     it('should dispatch an action to add the schedule item optimistically', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.addScheduleItem(<any>{ id: 'scheduleitem-id' });
 
@@ -76,9 +76,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('saveScheduleItem', () => {
     it('should dispatch an action to save the schedule item optimistically', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.saveScheduleItem(<any>{ id: 'scheduleitem-id' });
 
@@ -88,9 +88,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('deleteScheduleItem', () => {
     it('should dispatch an action to delete the schedule item', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.deleteScheduleItem(<any>{ id: 'scheduleitem-id' });
 
@@ -100,9 +100,9 @@ describe('ScheduleItemsFacade', () => {
 
   describe('saveScheduleItemType', () => {
     it('should dispatch an action to add the schedule item type optimistically', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       subject.saveScheduleItemType(<any>{ id: 'itemtype-id' });
 
@@ -112,14 +112,14 @@ describe('ScheduleItemsFacade', () => {
 
   describe('anyPendingOptimisticEdits$', () => {
     it('should return true when there are any pending optimistic edits', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.returnValue(of({
         'id-1': [OptimisticUpdateStatus.Complete],
         'id-2': [OptimisticUpdateStatus.Complete, OptimisticUpdateStatus.PendingUpdate]
       })
       );
 
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       const emits = [];
       subject.anyPendingOptimisticEdits$.subscribe(result => emits.push(result));
@@ -127,14 +127,14 @@ describe('ScheduleItemsFacade', () => {
     });
 
     it('should return false when there are no pending optimistic edits', () => {
-      const mockStore = TestBed.get(Store);
+      const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.returnValue(of({
         'id-1': [OptimisticUpdateStatus.Complete],
         'id-2': [OptimisticUpdateStatus.Complete, OptimisticUpdateStatus.PendingCreate]
       })
       );
 
-      const subject = TestBed.get(ScheduleItemsFacade);
+      const subject = TestBed.inject(ScheduleItemsFacade);
 
       const emits = [];
       subject.anyPendingOptimisticEdits$.subscribe(result => emits.push(result));

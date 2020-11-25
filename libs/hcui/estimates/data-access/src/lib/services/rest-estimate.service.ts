@@ -2,7 +2,6 @@ import { Injectable, Inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { HttpClient } from '@angular/common/http';
 import { map, take, switchMap } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { Estimate, DuplicateEstimateViewModel } from '../models/index';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesConfig } from '../config/estimatesConfig';
@@ -13,8 +12,7 @@ import { EstimatesConfig } from '../config/estimatesConfig';
 export class RestEstimateService {
   constructor(
     @Inject(EstimatesConfig) private env: EstimatesConfig,
-    private httpClient: HttpClient,
-    private stateService: StateService
+    private httpClient: HttpClient
   ) {}
 
   getEstimates(): Observable<Estimate[]> {
@@ -37,14 +35,9 @@ export class RestEstimateService {
     return this.httpClient.post<DrawingView[]>(this.env.drawingsURI + '/drawing/list', payload);
   }
 
-  createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.stateService.featureScheduleItems$.pipe(
-      take(1),
-      switchMap(featureScheduleItems => {
+  createEstimate(estimate: Estimate, featureScheduleItems: boolean): Observable<Estimate> {
         const url = this.env.estimateURI + '?copyJobItems=' + !featureScheduleItems;
         return this.httpClient.post<Estimate>(url, estimate);
-      })
-    );
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {

@@ -40,7 +40,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
         expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/ticksheet');
     });
 
-    it('Test03 ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from drawings page', async () => {
+    it('**BUG** Test03 ensure that full page takeoff sheet is displayed when no drawings are uploaded when clicked on takeoff link in horizontal navigation from drawings page', async () => {
         await browserWaitUntilElementIsClickable(takeoffPage.navigateSummaryButton, 120000);
         await navigateToDrawingsPage();
         await secondaryNavigationPage.clickTakeoffLink();
@@ -57,7 +57,7 @@ describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
         expect(await browser.getCurrentUrl()).toEqual(browser.baseUrl + '/takeoff');
     });
 
-    it('Test05 ensure that takeoff canvas is displayed when a drawing is uploaded and when clicked on takeoff link in horizontal navigation from drawings page', async () => {
+    it('**BUG** Test05 ensure that takeoff canvas is displayed when a drawing is uploaded and when clicked on takeoff link in horizontal navigation from drawings page', async () => {
         await navigateToDrawingsPage();
         await secondaryNavigationPage.clickTakeoffLink();
 

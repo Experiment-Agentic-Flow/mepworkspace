@@ -110,11 +110,11 @@ describe('TakeoffStateService', () => {
 
   it('should provide "contentProvider$"', () => {
     const providerFactory = TestBed.inject(ContentProviderFactory);
-    providerFactory.contentProvider$ = of(<any>{});
+    providerFactory.contentProviders$ = of(<any>{});
 
     const emits = [];
     const subject = TestBed.inject(TakeoffStateService) as TakeoffStateService;
-    subject.contentProvider$.subscribe(e => emits.push(e));
+    subject.contentProviders$.subscribe(e => emits.push(e));
     expect(emits[0]).toEqual({});
   });
 
