@@ -3,6 +3,30 @@
 .takeoff-audit-trail-container {
   display: flex;
   height: 89vh;
+
+  ::ng-deep.dx-toolbar-before{
+    right: 0!important;
+    left:auto;
+    padding-right: 0px;
+  }
+  ::ng-deep.dx-toolbar-after{
+    left: 0!important;
+    padding-left: 0px;
+  }
+  ::ng-deep.dx-datagrid-search-panel{
+    margin: 0;
+  }
+  ::ng-deep.dx-datagrid {
+    ::ng-deep.dx-column-indicators{
+      margin-top: 10px;
+      padding: 5px;
+    }
+  }
+  ::ng-deep.dx-datagrid-header-panel {
+    ::ng-deep.dx-toolbar{
+      margin-bottom: 0px;
+    }
+  }
 }
 
 :host ::ng-deep #takeoffAuditTrailGrid {

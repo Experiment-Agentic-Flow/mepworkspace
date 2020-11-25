@@ -424,7 +424,7 @@ describe('DetachedTicksheetComponent', () => {
     });
   });
 
-  it('navigateSummary() should route to /summary ', () => {
+  it('navigateSummary() should route to /summary', () => {
     // Arrange
     const fixture = TestBed.createComponent(DetachedTicksheetComponent);
     const component = fixture.componentInstance;

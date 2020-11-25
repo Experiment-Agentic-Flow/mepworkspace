@@ -5,7 +5,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -14,18 +14,23 @@ import { getCurrencySymbol } from '@angular/common';
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
   alive = true;
 
+  accessToken$: Observable<string>;
   contentProviders$: Observable<ContentProviderConfig[]>;
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
+  selectedEstimateId$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private authFacade: AuthFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.accessToken$ = this.authFacade.token$;
 
     this.currencySymbol$ = this.estimatesFacade.currency$.pipe(
       takeWhile(() => this.alive),
