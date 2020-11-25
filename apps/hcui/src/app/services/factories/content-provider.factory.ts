@@ -9,7 +9,8 @@ import { TopazCaElectricalProviderConfig, TopazUsElectricalProviderConfig } from
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
-import { ItemLibraryProviderConfig } from '@hcworkspace/shared/content-providers/item-library/feature';
+import { ItemLibraryProviderConfig } from '@hcworkspace/hcui-content-providers/item-library/feature';
+
 @Injectable({
   providedIn: 'root'
 })
