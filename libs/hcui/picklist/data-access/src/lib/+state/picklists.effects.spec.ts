@@ -457,7 +457,8 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Topaz,
         product: "test",
-        pricePerUnit: "100.0000"
+        pricePerUnit: "100.0000",
+        materialName: "Copper"
       };
 
       store.setState({
@@ -510,7 +511,8 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Custom,
         product: "test product",
-        pricePerUnit: "100.0000"
+        pricePerUnit: "100.0000",
+        materialName: "Copper"
       };
 
       store.setState({

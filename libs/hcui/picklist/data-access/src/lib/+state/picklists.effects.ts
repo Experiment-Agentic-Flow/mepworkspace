@@ -135,7 +135,8 @@ export class PicklistsEffects {
         catalogueNumber,
         catalog, 
         product,
-        pricePerUnit
+        pricePerUnit,
+        materialName
       } = action.payload;
 
       const payload: CreateJobItemModel = {
@@ -151,7 +152,8 @@ export class PicklistsEffects {
         catalogueNumber,
         catalog,
         product,
-        pricePerUnit
+        pricePerUnit,
+        materialName
       };
 
       return this.picklistService.addCustomItem(payload).pipe(
