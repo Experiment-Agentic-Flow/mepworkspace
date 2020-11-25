@@ -118,7 +118,7 @@ describe('SendQuoteComponent', () => {
     fixture = TestBed.createComponent(SendQuoteComponent);
     component = fixture.componentInstance;
     const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', [
-      'resetSelector',
+      'clearSelectedContacts',
       'validateSelectedContacts'
     ]);
     component.contactSelectComponent = contactSelectViewChildSpyObj;
@@ -171,8 +171,8 @@ describe('SendQuoteComponent', () => {
       expect(component.isTranslationNeeded).toBe(true);
     });
 
-    it('should call resetSelector method from contactSelectComponent ViewChild once the quote has been sent', () => {
-      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'resetSelector');
+    it('should call clearSelectedContacts method from contactSelectComponent ViewChild once the quote has been sent', () => {
+      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'clearSelectedContacts');
       component.sendQuote();
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);
     });

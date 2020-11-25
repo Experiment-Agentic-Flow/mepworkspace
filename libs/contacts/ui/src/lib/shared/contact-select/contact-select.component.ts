@@ -25,7 +25,10 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
     this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this), Validators.required])
+      selectedContactsFormControl: new FormControl(null, [
+        this.chipsValidator.bind(this),
+        this.customRequiredValidator.bind(this)
+      ])
     });
   }
 
@@ -112,14 +115,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     this.createNewContact.emit();
   }
 
-  onClose() {
-    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
-    const requiredError = selectedContactsFormControl.getError('required');
-    if (this.showRequiredValidatorError === false && requiredError) {
-      selectedContactsFormControl.setErrors(null);
-    }
-  }
-
   searchContactFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
     const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
@@ -130,11 +125,6 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   onSelectionChanged(event) {
-    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
-    const requiredError = selectedContactsFormControl.getError('required');
-    if(this.showRequiredValidatorError === false && requiredError) {
-      selectedContactsFormControl.setErrors(null);
-    }
     this.selectedContactsChange.emit(event);
   }
 
@@ -175,5 +165,13 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     const hasInvalidChips = contactsFromSelectedChips.some(contact => !this.hasValidEmail(contact));
 
     return hasInvalidChips ? { invalidChips: true } : null;
+  }
+
+  customRequiredValidator(control: AbstractControl) {
+    const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
+    if (this.showRequiredValidatorError && contactsFromSelectedChips.length === 0) {
+      return { required: true };
+    }
+    return null;
   }
 }

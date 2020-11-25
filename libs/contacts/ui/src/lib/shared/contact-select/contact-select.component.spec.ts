@@ -264,6 +264,50 @@ describe('ContactSelectComponent', () => {
     });
   });
 
+  describe('customRequiredValidator', () => {
+    using
+      .cases([null], [[]], [''])
+      .it(
+        'should return required error on control having no value if showRequiredValidatorError is set on true',
+        controlValue => {
+          component.showRequiredValidatorError = true;
+          const control = new FormControl(controlValue);
+
+          const result = component.customRequiredValidator(control);
+
+          expect(result).toEqual({ required: true });
+        }
+      );
+
+    using
+      .cases([null], [[]], [''])
+      .it(
+        'should return null on control having no value if showRequiredValidatorError is set on false',
+        controlValue => {
+          component.showRequiredValidatorError = false;
+          const control = new FormControl(controlValue);
+
+          const result = component.customRequiredValidator(control);
+
+          expect(result).toEqual(null);
+        }
+      );
+
+    it('should return null if the control has contacts assigned', () => {
+      const control = new FormControl(mockedContacts);
+
+      const result = component.customRequiredValidator(control);
+
+      expect(result).toEqual(null);
+    });
+
+    it('should return null on null input', () => {
+      const result = component.customRequiredValidator(null);
+
+      expect(result).toEqual(null);
+    });
+  });
+
   describe('clearSelectedContacts', () => {
     it('should set the showRequiredValidatorError flag on false', () => {
       component.showRequiredValidatorError = true;
