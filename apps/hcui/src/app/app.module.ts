@@ -17,7 +17,7 @@ import {
   customerReducer,
   licenseReducer,
   initialStateLicense,
-  initialStateCust,
+  initialState,
   LicenseEffects,
   CustomerEffects
 } from '@hcworkspace/persist';
@@ -106,6 +106,7 @@ import {
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
@@ -131,6 +132,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
+import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 
 @NgModule({
@@ -197,6 +199,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
@@ -222,7 +225,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
       }
     }),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialState }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),

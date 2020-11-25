@@ -12,7 +12,6 @@ import {
   ExpireMcaaToken,
   SendGainsightInfo,
   Login,
-  NavigateToCustomer,
   NavigateToEstimate,
   LoginIsValid,
   SetToken
@@ -151,12 +150,6 @@ export class AuthEffects {
         })
       );
     })
-  );
-
-  @Effect()
-  setToken$ = this.actions$.pipe(
-    ofType(AuthActionTypes.SetToken),
-    map(() => new NavigateToCustomer())
   );
 
   @Effect({ dispatch: false })

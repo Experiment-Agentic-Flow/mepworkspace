@@ -1,15 +1,19 @@
 import { Component, OnInit } from "@angular/core";
+import { Observable } from "rxjs";
+import { take } from "rxjs/operators";
+import { StateService } from "../application-services/state.service";
 
 @Component({
   selector: 'mep-summary',
   templateUrl: './summary.component.html'
 })
 export class SummaryComponent implements OnInit {
-  constructor() {
+  isFeatureNewSummary$: Observable<boolean>;
 
+  constructor(stateService: StateService) {
+    this.isFeatureNewSummary$ = stateService.isFeatureNewSummary$;
   }
 
   ngOnInit() {
-
   }
 }

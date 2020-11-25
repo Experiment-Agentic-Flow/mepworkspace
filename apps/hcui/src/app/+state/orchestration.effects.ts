@@ -20,9 +20,18 @@ import {
   LoadFeatureFlagsByGroup,
   RequestTrial,
   CustomerFacade,
+  ClearCustomerState,
+  NavigateToCustomer
 } from '@hcworkspace/persist';
-import { EstimatesActionTypes, LoadEstimate, EstimatesFacade, LoadEstimateFinalPricing, EstimateFinalPricingLoaded, LoadFinalPricingError } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService} from '@hcworkspace/hcui/closeout/data-access';
+import {
+  EstimatesActionTypes,
+  LoadEstimate,
+  EstimatesFacade,
+  LoadEstimateFinalPricing,
+  EstimateFinalPricingLoaded,
+  LoadFinalPricingError
+} from '@hcworkspace/hcui/estimates/data-access';
+import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
@@ -127,7 +136,7 @@ export class OrchestrationEffects {
   createTrialError$ = this.actions$.pipe(
     ofType(LicenseActionTypes.TrialRequestError),
     tap(() => {
-      this.router.navigate(['licenseError']), window.open(environment.trimbleEcom, '_blank');
+      this.router.navigate(['licenseExpired']);
     })
   );
 
@@ -194,7 +203,6 @@ export class OrchestrationEffects {
     map(() => new ClearCompanySettings())
   );
 
-
   @Effect()
   checkSessionAcquired$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.ClearCompanySettings),
@@ -203,48 +211,42 @@ export class OrchestrationEffects {
 
   @Effect()
   activateEstimateTakeoff$ = this.actions$.pipe(
-    ofType(
-      ROUTER_NAVIGATION
-    ),
+    ofType(ROUTER_NAVIGATION),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url
     })),
-    filter(({ url}) =>{
-      return url.startsWith('/estimate-takeoff')}),
-      map(() => EstimateTakeoffActions.setActivateTakeoff({activated:true}))
+    filter(({ url }) => {
+      return url.startsWith('/estimate-takeoff');
+    }),
+    map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
   );
 
   @Effect()
   deactivateEstimateTakeoff$ = this.actions$.pipe(
-    ofType(
-      ROUTER_REQUEST
-    ),
+    ofType(ROUTER_REQUEST),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url
     })),
-    filter(({ url}) =>{
-      return !url.startsWith('/estimate-takeoff')}
-      ),
-    map(() => EstimateTakeoffActions.setActivateTakeoff({activated:false}))
+    filter(({ url }) => {
+      return !url.startsWith('/estimate-takeoff');
+    }),
+    map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: false }))
   );
 
   @Effect()
   clearSearchContent$ = this.actions$.pipe(
-    ofType(
-      ROUTER_NAVIGATED
-    ),
+    ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
       url: r.payload.routerState.url
     })),
     withLatestFrom(this.estimateTakeoffFacade.activated$),
-    filter(([{ url}, activated]) =>{
-     return !url.startsWith('/estimate-takeoff') && activated === true}
-    ),
+    filter(([{ url }, activated]) => {
+      return !url.startsWith('/estimate-takeoff') && activated === true;
+    }),
     map(() => {
       return ContentSearchActions.cancelSearch();
     })
   );
-
 
   @Effect()
   fetchFlags$ = this.actions$.pipe(
@@ -310,11 +312,23 @@ export class OrchestrationEffects {
             return new EstimateFinalPricingLoaded(false, action.payload);
           }
         }),
-        catchError((error) => {
+        catchError(error => {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
     })
+  );
+
+  @Effect()
+  setToken$ = this.actions$.pipe(
+    ofType(AuthActionTypes.SetToken),
+    map(() => new ClearCustomerState())
+  );
+
+  @Effect()
+  clearCustomerState$ = this.actions$.pipe(
+    ofType(CustomerActionTypes.ClearCustomerState),
+    map(() => new NavigateToCustomer())
   );
 
   navigateApiError(errorString: any) {
