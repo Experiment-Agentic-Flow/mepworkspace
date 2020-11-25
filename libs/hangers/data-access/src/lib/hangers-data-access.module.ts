@@ -25,6 +25,8 @@ import { DistributionServiceClientModule } from './distribution-service-client.m
 import { HangersTokenProvider } from './services/hangers-token-provider';
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { HangersConfigServiceProvider } from './services/hangers-config-service-provider';
+import { BrowserModule } from '@angular/platform-browser';
+import { DxSelectBoxModule, DxTemplateModule, DxTextBoxModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -34,7 +36,11 @@ import { HangersConfigServiceProvider } from './services/hangers-config-service-
     EffectsModule.forFeature([HangersInitializeEffects]),
     EffectsModule.forFeature([HangersPrepareEffects]),
     StoreModule.forFeature(fromHangers.HANGERS_FEATURE_KEY, fromHangers.hangersReducer),
-    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider)
+    DistributionServiceClientModule.forRoot(HangersTokenProvider, HangerURLProvider),
+    BrowserModule,
+    DxSelectBoxModule,
+    DxTextBoxModule,
+    DxTemplateModule
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
     // EffectsModule.forRoot([HangersPrepareEffects])
   ],
@@ -48,7 +54,6 @@ import { HangersConfigServiceProvider } from './services/hangers-config-service-
   ],
   exports: [HangersShellComponent],
   providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
-  bootstrap: [HangersDataAccessModule]
 })
 export class HangersDataAccessModule {
   static forRoot(config: Type<HangersConfigServiceProvider>): ModuleWithProviders<DistributionServiceClientModule> {
