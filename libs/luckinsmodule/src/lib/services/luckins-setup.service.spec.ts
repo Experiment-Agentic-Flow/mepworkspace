@@ -89,21 +89,19 @@ describe('LuckinsSetupService', () => {
 
       expect(isContractEnabled).toBeTruthy();
     });
-
-    using
-    .cases('CH', 'US', 'CA')
-    .it('should create of a contract management database with exact region and returning the success status of creation', (region:Region) => {
+    
+    it('should create of a contract management database with exact region for CH and returning the success status of creation', () => {
 
       const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
       config.contractManagementURI = 'https://dev-contractManagementTest';
 
       const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
-      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', JSON.stringify({ name: 'customer-name', format: region })).and.returnValue(of(true))
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', JSON.stringify({ name: 'customer-name', format: 'CH' })).and.returnValue(of(true))
 
       const subject: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
 
       let isContractEnabled: boolean;
-      subject.createContractManagementDb('customer-name', region).subscribe(isEnabled => (isContractEnabled = isEnabled));
+      subject.createContractManagementDb('customer-name', 'CH').subscribe(isEnabled => (isContractEnabled = isEnabled));
 
       expect(isContractEnabled).toBeTruthy();
     });
