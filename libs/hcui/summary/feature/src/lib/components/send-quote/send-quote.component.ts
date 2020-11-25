@@ -65,7 +65,7 @@ export class SendQuoteComponent implements OnInit {
   }
 
   submitForm(form: NgForm) {
-    const contactsSelectionValidity = this.contactSelectComponent.checkValidity();
+    const contactsSelectionValidity = this.contactSelectComponent.validateSelectedContacts();
     if(!contactsSelectionValidity) {
       return false;
     }
@@ -88,7 +88,7 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
     this.attachedFiles = []; // Clear out our copy of the attached files if they want to send again
     this.updateTotalFileSize(); // Update total file size (should be 0)
-    this.contactSelectComponent.resetSelector();
+    this.contactSelectComponent.clearSelectedContacts();
   }
 
   addVendor() {

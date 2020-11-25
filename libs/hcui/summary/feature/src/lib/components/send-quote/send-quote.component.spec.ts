@@ -119,7 +119,7 @@ describe('SendQuoteComponent', () => {
     component = fixture.componentInstance;
     const contactSelectViewChildSpyObj = jasmine.createSpyObj('ContactSelectComponent', [
       'resetSelector',
-      'checkValidity'
+      'validateSelectedContacts'
     ]);
     component.contactSelectComponent = contactSelectViewChildSpyObj;
     component.sendQuoteModel = sendQuoteModel;
@@ -438,38 +438,38 @@ describe('SendQuoteComponent', () => {
   });
 
   describe('submitForm', () => {
-    it('should block submission with false if contactSelectComponent ViewChild returns false on checkValidity', () => {
+    it('it should block submission if the contact selection is invalid', () => {
       const testForm = <NgForm>{
         valid: true,
         value: {}
       };
 
-      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'checkValidity').and.returnValue(false);
+      const contactSelectViewChildSpy = spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(false);
 
       expect(component.submitForm(testForm)).toBe(false);
       expect(contactSelectViewChildSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should block submission with false if form is not valid', () => {
+    it('should block submission if form is not valid', () => {
       const testForm = <NgForm>{
         valid: false,
         value: {}
       };
 
-      spyOn(component.contactSelectComponent, 'checkValidity').and.returnValue(true);
+      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
       component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
 
       const result = component.submitForm(testForm);
       expect(result).toBeFalsy();
     });
 
-    it('should allow submission with true if form is valid', () => {
+    it('should allow submission if form is valid', () => {
       const testForm = <NgForm>{
         valid: true,
         value: {}
       };
 
-      spyOn(component.contactSelectComponent, 'checkValidity').and.returnValue(true);
+      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
       component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
       component.totalFileSizeMB = 0;
 
@@ -477,26 +477,26 @@ describe('SendQuoteComponent', () => {
       expect(result).toBeTruthy();
     });
 
-    it('should block submission with false if isTextAreaEmpty returns true', () => {
+    it('should block submission with if text has not been entered', () => {
       const testForm = <NgForm>{
         valid: false,
         value: {}
       };
 
-      spyOn(component.contactSelectComponent, 'checkValidity').and.returnValue(true);
+      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
       component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(true);
 
       const result = component.submitForm(testForm);
       expect(result).toBeFalsy();
     });
 
-    it('should allow submission with false if isTextAreaEmpty returns false', () => {
+    it('should allow submission if text has been entered', () => {
       const testForm = <NgForm>{
         valid: true,
         value: {}
       };
 
-      spyOn(component.contactSelectComponent, 'checkValidity').and.returnValue(true);
+      spyOn(component.contactSelectComponent, 'validateSelectedContacts').and.returnValue(true);
       component.isTextAreaEmpty = jasmine.createSpy().and.returnValue(false);
 
       const result = component.submitForm(testForm);

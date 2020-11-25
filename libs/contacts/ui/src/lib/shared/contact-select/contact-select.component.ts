@@ -18,13 +18,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
+  showRequiredValidatorError = false;
 
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
     this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this), Validators.required])
     });
   }
 
@@ -63,23 +64,17 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     return formattedName.trim();
   }
 
-  resetSelector() {
-    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
-    selectedContactsFormControl.setValidators([this.chipsValidator.bind(this)]);
-    selectedContactsFormControl.reset();
+  clearSelectedContacts() {
+    this.showRequiredValidatorError = false;
+    this.contactSelectForm.get('selectedContactsFormControl').reset();
   }
 
-  checkValidity(): boolean {
+  validateSelectedContacts(): boolean {
     const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
-    if (selectedContactsFormControl.getError('invalidChips') !== null) {
-      selectedContactsFormControl.setValidators([Validators.required, this.chipsValidator.bind(this)]);
-      return false;
-    }
     const controlValue = selectedContactsFormControl.value as Contact[];
-    if (controlValue === null || controlValue.length === 0) {
-      selectedContactsFormControl.setValidators([Validators.required, this.chipsValidator.bind(this)]);
-      selectedContactsFormControl.setErrors({ required: true });
-      selectedContactsFormControl.markAsTouched();
+    if (selectedContactsFormControl.getError('invalidChips') || controlValue === null || controlValue.length === 0) {
+      this.showRequiredValidatorError = true;
+      selectedContactsFormControl.updateValueAndValidity();
       return false;
     }
     return true;
@@ -117,6 +112,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     this.createNewContact.emit();
   }
 
+  onClose() {
+    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
+    const requiredError = selectedContactsFormControl.getError('required');
+    if (this.showRequiredValidatorError === false && requiredError) {
+      selectedContactsFormControl.setErrors(null);
+    }
+  }
+
   searchContactFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
     const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
@@ -127,6 +130,11 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   onSelectionChanged(event) {
+    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
+    const requiredError = selectedContactsFormControl.getError('required');
+    if(this.showRequiredValidatorError === false && requiredError) {
+      selectedContactsFormControl.setErrors(null);
+    }
     this.selectedContactsChange.emit(event);
   }
 

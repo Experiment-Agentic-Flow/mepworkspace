@@ -13,6 +13,7 @@
         clearAllText="Clear"
         (change)="onSelectionChanged($event)"
         formControlName="selectedContactsFormControl"
+        (close)="onClose()"
       >
         <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
           <div class="contact-option text-truncate" [ngOptionHighlight]="search">
@@ -56,7 +57,7 @@
     >
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
     </label>
-    <label *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required" class="t-input-error-message">
+    <label *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError" class="t-input-error-message">
       {{ t('pleaseAddContact') }}
     </label>
   </div>
