@@ -51,17 +51,36 @@
 </form>
 
 <hr />
-<h2>Conversion Results</h2>
+<h2>Pending Conversions</h2>
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">File Name</th>
+      <th scope="col">Uploaded</th>
+      <th scope="col">Converted</th>
+      <th scope="col"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let job of pendingConversions; let i = index; ">
+      <td>{{job?.metadata?.fileName}}</td>
+      <td>{{job.uploaded}}</td>
+      <td>{{job.converted}}</td>
+      <td><button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(job.conversionId)" type="button">View Results</button></td>
+    </tr>
+  </tbody>
+</table>
 
-<div class="input-group mb-3">
+
+<!-- <div class="input-group mb-3">
   <input type="text" id="conversionId" [(ngModel)]="pendingConversions" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
   <div class="input-group-append">
     <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check Progress</button>
   </div>
-</div>
+</div> -->
 
 <br>
-
+<div *ngIf="conversionResults">
   <h3>File: {{conversionResults.fileName}}</h3>
 
   Job Started: {{conversionResults.started | date:'medium' }}<br/>
@@ -87,7 +106,7 @@
       </tr>
     </tbody>
   </table>
-
+</div>
 
 
 

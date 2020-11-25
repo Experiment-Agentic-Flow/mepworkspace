@@ -206,15 +206,15 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     //Conversion Serverless PoC
-    // case DrawingsActionTypes.RequestUploadDrawingBatch: {
+    case DrawingsActionTypes.RequestUploadDrawingBatch: {
 
-    //   state = {
-    //     ...state,
-    //     pendingConversions: action.requests,
-    //     conversionResults: null
-    //   };
-    //   break;
-    // }
+      state = {
+        ...state,
+        pendingConversions: null,
+        conversionResults: null
+      };
+      break;
+    }
 
     case DrawingsActionTypes.UploadDrawing: {
       state = {
