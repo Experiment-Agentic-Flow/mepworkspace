@@ -4043,7 +4043,12 @@
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
             "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
-            "styles": ["apps/hangers/src/styles.scss", "node_modules/bootstrap/dist/css/bootstrap.min.css"],
+            "styles": [
+              "apps/hangers/src/styles.scss",
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css",
+              "node_modules/bootstrap/dist/css/bootstrap.min.css"
+            ],
             "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"]
           },
           "configurations": {
