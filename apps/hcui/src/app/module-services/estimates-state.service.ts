@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
-import { StateService } from '@hcworkspace/hcui/estimates/data-access';
+import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { DiscriminatorIndustry, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 

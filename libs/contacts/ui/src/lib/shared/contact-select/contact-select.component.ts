@@ -19,6 +19,7 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
   showRequiredValidatorError = false;
+  isMouseOnContactSelectorFooter = false;
 
   constructor(private formBuilder: FormBuilder) {}
 
@@ -55,6 +56,14 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  onContactSelectorFooterOut() {
+    return (this.isMouseOnContactSelectorFooter = false);
+  }
+
+  onContactSelectorFooterHover() {
+    return (this.isMouseOnContactSelectorFooter = true);
   }
 
   getContactFormattedName(contact: Contact) {
