@@ -21,7 +21,6 @@
       [industry]="companyIndustry$ | async"
       [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
       [shouldClearForm]="clearForm$ | async"
-      (closeCreateCustomItemModal)='onCloseCreateCustomItemModal()'
       (createCustomItem)='onCreateCustomItem($event)'
       (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
       (setClearForm)='onSetClearForm($event)'

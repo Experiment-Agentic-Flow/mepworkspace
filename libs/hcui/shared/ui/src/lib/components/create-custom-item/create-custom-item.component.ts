@@ -10,7 +10,7 @@ import {
   ViewChild
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActiveArea, CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs, QuantityType } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs, QuantityType } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { sizeValidator } from '../../validators/size-validator';
 
@@ -29,7 +29,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() selectCachedCreateCustomItemFormData: CreateCustomItemFormModel;
   @Input() shouldClearForm: boolean;
   @Input() isSwissRegion: boolean;
-  @Input() isEUContent: boolean;  
+  @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle : string;
 
@@ -97,21 +97,21 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
     this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
     this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
-    
+
     if (this.customItemForm.valid) {
       this.createCustomItem.emit(this.customItemForm.value);
     }
-          
+
       this.clearForm();
   }
 
   ngOnInit() {
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-   
+
     this.isElectricalIndustry = this.industry === 'Electrical';
   }
- 
+
   public ngOnDestroy(): void {
     this.alive = false;
   }
