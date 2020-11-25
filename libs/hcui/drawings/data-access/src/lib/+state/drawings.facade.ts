@@ -71,7 +71,7 @@ export class DrawingsFacade {
   );
 
   //Conversion Serverless PoC
-  conversionId$ = this.store.select(drawingsQuery.getConversionId);
+  pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
 
 

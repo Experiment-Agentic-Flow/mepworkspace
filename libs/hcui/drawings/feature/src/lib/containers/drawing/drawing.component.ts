@@ -52,7 +52,7 @@ export class DrawingComponent implements OnInit {
   selectedEstimateId$ = this.stateService.selectedEstimateId$;
   userId = ""; 
 
-  conversionId$ = this.drawingsFacade.conversionId$;
+  pendingConversions$ = this.drawingsFacade.pendingConversions$;
   conversionResults$ = this.drawingsFacade.conversionResults$;
 
   constructor(private config: DrawingsDataAccessConfig, private store: Store<{ auth: AuthState }>,
@@ -69,7 +69,6 @@ export class DrawingComponent implements OnInit {
   //Conversion Serverless PoC
   requestUpload(event: UploadRequest){
     this.drawingsFacade.uploadDrawingBatch(event);
-   // this.drawingsFacade.uploadDrawing(event.url, event.convertTo, event.files, event.estimateId);
   }
 
   queryUpload(event){
