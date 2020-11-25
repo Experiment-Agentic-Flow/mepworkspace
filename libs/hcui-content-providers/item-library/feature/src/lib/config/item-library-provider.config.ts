@@ -57,7 +57,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         caption: this.translocoService.translate('itemLibraryProvider.catalogueNumber')
       },
       {
-        dataField: 'itemDescription',
+        dataField: 'description',
         caption: this.translocoService.translate('itemLibraryProvider.itemDescription')
       },
       {
@@ -71,7 +71,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         allowFiltering: true
       },
       {
-        dataField: 'size',
+        dataField: 'sizeString',
         caption: this.translocoService.translate('itemLibraryProvider.size')
       },
       {
@@ -90,8 +90,8 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         cellTextAlign: 'right'
       },
       {
-        dataField: 'pricePerUnit',
-        caption: this.translocoService.translate('itemLibraryProvider.pricePerUnit')
+        dataField: 'pricePer',
+        caption: this.translocoService.translate('itemLibraryProvider.priceLaborUnit')
       },
     ];
 
