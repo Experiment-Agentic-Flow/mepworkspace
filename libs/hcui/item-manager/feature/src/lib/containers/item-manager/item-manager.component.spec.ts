@@ -5,7 +5,7 @@ import { ContentPaneComponent } from '../.././components/content-pane/content-pa
 import { ShareModule } from '@hcworkspace/share';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -27,7 +27,6 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
-import { AreaType } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('ItemManagerComponent', () => {

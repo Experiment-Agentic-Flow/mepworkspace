@@ -1,8 +1,10 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { ActiveArea, AreaType, CreateCustomItemFormModel, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
+  ActiveArea,
+  AreaType,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -15,9 +17,8 @@ import { custom } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from "devextreme-angular";
 import { Observable } from 'rxjs';
 import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
-import { FormGroup } from '@angular/forms';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
-import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-item-manager-item-list',

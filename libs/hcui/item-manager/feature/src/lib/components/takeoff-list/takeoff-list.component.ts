@@ -1,10 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/data-models/estimate-models';
+import { AreaType, ItemManagerFacade, PartViewModel, TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, combineLatest } from 'rxjs';
-import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 import {  take, map } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -18,12 +15,12 @@ export class TakeoffListComponent implements OnInit {
   items: PartViewModel[] = [];
   breadCrumbData$: Observable<any>;
   selectedItemId$: Observable<string>;
-  
+
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private translocoService: TranslocoService) {
-    
+
     this.onReorder = this.onReorder.bind(this);
     this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffList });
 
@@ -44,22 +41,22 @@ export class TakeoffListComponent implements OnInit {
     let crumbs = [];
 
     this.itemManagerFacade.setHeader("");
-    
+
     crumbs.push({
       name: this.translocoService.translate("itemManager.takeoffLists"),
-      path: '/mycontent/takeofflists'            
+      path: '/mycontent/takeofflists'
     });
 
     let selectedItem = takeOffLists.find(x => x.id === selectedId);
-  
+
     if (selectedItem) {
       crumbs.push({ name: selectedItem.name, path: '' });
     }
-  
+
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
-  
+
 
   onDragChange(e) {
     let visibleRows = e.component.getVisibleRows();

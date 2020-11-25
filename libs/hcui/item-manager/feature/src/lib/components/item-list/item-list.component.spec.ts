@@ -3,7 +3,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade, Origin } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
@@ -24,9 +24,9 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
-import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
-import { AreaType, CreateCustomItemFormModel, DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
@@ -268,10 +268,10 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should set the activeArea object setting the id to the id  passed from the activeRoute', () => {
-      
+
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.snapshot.paramMap.get = 
+      activatedRouteSub.snapshot.paramMap.get =
       (param) => {
         if (param === 'listId') {
           return 'LIS_123456';
@@ -289,7 +289,7 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should set the activeArea in state setting the id to the id  passed from the activeRoute', () => {
-      
+
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get =
@@ -454,7 +454,7 @@ describe('ItemManagerListComponent', () => {
 
   describe('NgAfterViewInit', () => {
     it('should call loaditemlist in the itemManagerFacade with the activeAreaId', () => {
-      
+
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.snapshot.paramMap.get =
@@ -498,7 +498,7 @@ describe('ItemManagerListComponent', () => {
   });
 
   describe('updateRowSelection()', () => {
-    
+
     it('should return immediately if rowIndex is undefined', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
@@ -714,7 +714,7 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component.clearSelectedItem).toThrowError("Method not implemented.")
-    
+
     });
   });
 
@@ -730,7 +730,7 @@ describe('ItemManagerListComponent', () => {
 
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
-      
+
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({
@@ -740,7 +740,7 @@ describe('ItemManagerListComponent', () => {
     });
 
     it('should return Count based if quantity is less than 1', () => {
-      
+
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const returnedString = component.calculateQuantityIsValue({

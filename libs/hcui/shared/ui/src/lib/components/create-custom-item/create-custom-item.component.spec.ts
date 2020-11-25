@@ -1,9 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { CreateCustomItemFormModel, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { CreateCustomItemFormModel } from '../../..';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {

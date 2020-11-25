@@ -3,8 +3,8 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, BreadCrumb } from '../models';
-import { ActiveArea, CreateCustomItemFormModel } from '@hcworkspace/data-models/estimate-models';
+import { ActiveArea, ItemManagerObject, BreadCrumb } from '../models';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -116,7 +116,7 @@ export class ItemManagerFacade {
   loadManufacturersList(){
     this.store.dispatch(ItemManagerActions.loadManufacturersList());
   }
-  
+
   deletePart(partId: string) {
     this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
   }

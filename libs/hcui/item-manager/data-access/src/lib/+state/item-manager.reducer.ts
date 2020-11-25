@@ -1,4 +1,4 @@
-import { ActiveArea, CreateCustomItemFormModel } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -21,9 +21,10 @@ import {
   loadMaterialsListSuccess,
   loadItemTypesListSuccess,
   loadManufacturersListSuccess,
-  getItemListPartsSuccess,  
+  getItemListPartsSuccess,
   deleteCustomItemSuccess
 } from './item-manager.actions';
+import { ActiveArea } from '../models/active-area';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
