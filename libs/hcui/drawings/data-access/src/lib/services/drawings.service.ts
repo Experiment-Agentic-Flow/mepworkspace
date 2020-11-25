@@ -93,16 +93,15 @@ export class DrawingsService {
 
   uploadDrawings(response: UploadRequestResponse[], files: File[]) {
 
-    //var requests = new Array<HttpRequest<File>>();
-    var requests = new Array<Observable<HttpEvent<File>>>();
-    // CHANGE TO LOOP OVER THE COLLECTION OF RESPONSES AND execute an optimistic put for each url.
+    var requests = new Array<Observable<HttpEvent<any>>>();
+
     for (var prop in response) {
       if (Object.prototype.hasOwnProperty.call(response, prop)) {
         var secureUrl = response[prop].sharedUploadUrl
         const headers = new HttpHeaders({
           'Skip-Intercept': 'true',
           'x-ms-blob-type': 'BlockBlob',
-          'x-ms-meta-drawingdata': response[prop].metadata
+          'x-ms-meta-drawingdata': JSON.stringify(response[prop].metadata)
         });
     
         const req = new HttpRequest('PUT', secureUrl, files[prop],
@@ -115,9 +114,10 @@ export class DrawingsService {
 
       }
     }
-
+    
     return forkJoin(requests);
 
+    
     // var secureUrl = response[0].sharedUploadUrl
     // const headers = new HttpHeaders({
     //   'Skip-Intercept': 'true',

@@ -21,7 +21,7 @@
           <mep-file-upload-serverless
             [uploadUrl]="uploadUrl"
             [estimateId]="selectedEstimateId$ | async"
-            [conversionId]="conversionId$ | async"
+            [pendingConversions]="pendingConversions$ | async"
             [conversionResults]="conversionResults$ | async"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"

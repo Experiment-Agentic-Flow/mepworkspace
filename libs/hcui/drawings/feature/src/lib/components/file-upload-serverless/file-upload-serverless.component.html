@@ -54,7 +54,7 @@
 <h2>Conversion Results</h2>
 
 <div class="input-group mb-3">
-  <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
+  <input type="text" id="conversionId" [(ngModel)]="pendingConversions" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
   <div class="input-group-append">
     <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check Progress</button>
   </div>

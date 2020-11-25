@@ -4,6 +4,7 @@ import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 import { ConversionResult } from '../models/conversion-result';
 import { UploadRequest } from '../models/upload-request';
+import { UploadRequestResponse } from '../models/upload-request-response';
 
 export interface DrawingsState {
   convertingList: Drawing[];
@@ -20,9 +21,8 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   //Conversion Serverless PoC
-  pendingConversions: UploadRequest,
+  pendingConversions: UploadRequestResponse[],
   conversionResults: ConversionResult[];
-  conversionIds: string[];
 }
 
 export const initialState: DrawingsState = {
@@ -36,7 +36,6 @@ export const initialState: DrawingsState = {
 
   //Conversion Serverless PoC
   pendingConversions: null,
-  conversionIds: null,
   conversionResults: null
 };
 
@@ -207,29 +206,54 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     //Conversion Serverless PoC
-    case DrawingsActionTypes.RequestUploadDrawingBatch: {
+    // case DrawingsActionTypes.RequestUploadDrawingBatch: {
 
+    //   state = {
+    //     ...state,
+    //     pendingConversions: action.requests,
+    //     conversionResults: null
+    //   };
+    //   break;
+    // }
+
+    case DrawingsActionTypes.UploadDrawing: {
       state = {
         ...state,
-        pendingConversions: action.requests
+        pendingConversions: action.response
       };
       break;
     }
 
-    case DrawingsActionTypes.UploadDrawing: {
-      const conversionIds: string[] = [];
+    case DrawingsActionTypes.UploadDrawingSuccess: {
 
-      for (var prop in action.response) {
-        if (Object.prototype.hasOwnProperty.call(action.response, prop)) {
-          conversionIds.push(action.response[prop].conversionId)
+      
+
+     var results = action.uploadedList;
+     var updatedConversions: UploadRequestResponse[]=[];
+
+     results.forEach(file => {
+      for (var prop in state.pendingConversions) {
+        if (Object.prototype.hasOwnProperty.call(state.pendingConversions, prop)) {      
+          if(state.pendingConversions[prop].sharedUploadUrl === file.url)  {
+             var updated = state.pendingConversions[prop];
+             if(file.ok){
+               updated.uploaded = true;
+               updatedConversions.push(updated);
+             }
+          }  
+
         }
       }
 
-      state = {
-        ...state,
-        conversionIds: conversionIds
-      };
-      break;
+     });
+     
+
+     state = {
+       ...state,
+       pendingConversions: updatedConversions
+     };
+     break;
+    
     }
 
     case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {

@@ -17,7 +17,7 @@ export class FileUploadServerlessComponent {
   @Output() uploadInvalidType = new EventEmitter<FileUploadInvalidEvent>();
 
   @Input() estimateId;
-  @Input() conversionId;
+  @Input() pendingConversions;
   @Input() conversionResults;
   @Output() requestUpload = new EventEmitter<UploadRequest>();
   @Output() queryUpload = new EventEmitter();

@@ -100,8 +100,8 @@ const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id)
 
 
 //Conversion Serverless PoC
-const getConversionId = createSelector(getDrawingsState, (state: DrawingsState) => {
-  return state.conversionIds;
+const getPendingConversions = createSelector(getDrawingsState, (state: DrawingsState) => {
+  return state.pendingConversions;
 });
 const getConversionResults = createSelector(getDrawingsState, (state: DrawingsState) => {
   return state.conversionResults;
@@ -130,7 +130,7 @@ export const drawingsQuery = {
   getLoadedUoMs,
 
   //Conversion Serverless PoC
-  getConversionId,
+  getPendingConversions,
   getConversionResults
 
 };
