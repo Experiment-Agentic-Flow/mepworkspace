@@ -74,8 +74,6 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
-
-      mockContentDataStateService.selectedEstimates$ = of(true);
       mockLicenseFacade.featureFlagData$ = of({
         TruEst_UKLicense: false,
         TruEst_SwissLicense: true
@@ -89,7 +87,6 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should not return \'material\' and \'itemType\' if licence is UK', () => {
-      //mockContentDataStateService.isUkLicense$ = of(true);
       mockLicenseFacade.featureFlagData$ = of({
         TruEst_UKLicense: true,
         TruEst_SwissLicense: false
