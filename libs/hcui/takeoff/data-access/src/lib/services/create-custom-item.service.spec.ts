@@ -21,8 +21,6 @@ describe('CreateCustomItemService', () => {
     const estimatesFacadeStub = {};
     const contentProviderFacadeStub = {};
     const itemLibrarySearchServiceStub = {};
-    const translocoServiceStub = {};
-
     TestBed.configureTestingModule({
       providers: [
         CreateCustomItemService,
@@ -32,8 +30,8 @@ describe('CreateCustomItemService', () => {
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
-        { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
+        { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }
+        
       ]
     });
   });
@@ -55,9 +53,7 @@ describe('CreateCustomItemService', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade);
       contentProviderFacade.selectedContentProvider$ = of(<any>{ 
         searchProvider: {     
-          constructor: {
-            name: "ItemLibrarySearchProvider"
-          }
+            providerType: "ItemLibrarySearchProvider"
         } });
 
 
@@ -109,9 +105,7 @@ describe('CreateCustomItemService', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade);
       contentProviderFacade.selectedContentProvider$ = of(<any>{ 
         searchProvider: {     
-          constructor: {
-            name: "SearchProvider"
-          }
+          providerType: "SearchProvider"
         } });
 
 
@@ -171,9 +165,7 @@ describe('CreateCustomItemService', () => {
         const contentProviderFacade = TestBed.inject(ContentProviderFacade);
         contentProviderFacade.selectedContentProvider$ = of(<any>{ 
           searchProvider: {     
-            constructor: {
-              name: "SearchProvider"
-            }
+            providerType: "SearchProvider"
           } });
   
   
@@ -201,9 +193,7 @@ describe('CreateCustomItemService', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade);
       contentProviderFacade.selectedContentProvider$ = of(<any>{ 
         searchProvider: {     
-          constructor: {
-            name: "SearchProvider"
-          }
+          providerType: "SearchProvider"
         } });
 
 
@@ -251,9 +241,7 @@ describe('CreateCustomItemService', () => {
     const contentProviderFacade = TestBed.inject(ContentProviderFacade);
     contentProviderFacade.selectedContentProvider$ = of(<any>{ 
       searchProvider: {     
-        constructor: {
-          name: "SearchProvider"
-        }
+        providerType: "SearchProvider"
       } });
 
 

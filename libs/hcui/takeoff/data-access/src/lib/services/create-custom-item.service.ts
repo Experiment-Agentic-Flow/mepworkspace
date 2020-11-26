@@ -9,7 +9,6 @@ import { combineLatest } from 'rxjs';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui-content-providers/item-library/data-access';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root'
@@ -22,8 +21,7 @@ export class CreateCustomItemService {
     private estimatesFacade: EstimatesFacade,
     private topazSearchService: TopazSearchService,
     private contentProviderFacade: ContentProviderFacade,
-    private itemLibrarySearchService: ItemLibrarySearchService,
-    private translocoService: TranslocoService
+    private itemLibrarySearchService: ItemLibrarySearchService   
   ) {}
 
   createCustomItemFromCatalog(itemId: string) {
@@ -31,8 +29,8 @@ export class CreateCustomItemService {
       this.estimatesFacade.selectedEstimates$, this.contentProviderFacade.selectedContentProvider$])
       .pipe(take(1))
       .subscribe(([isUkLicense, isCHLicense, selectedEstimate, selectedContentProvider]) => {
-
-        if (selectedContentProvider.searchProvider.providerType = "ItemLibrarySearchProvider"){
+        
+        if (selectedContentProvider && selectedContentProvider?.searchProvider?.providerType === "ItemLibrarySearchProvider"){
           this.createItemLibraryCustomItem(itemId);
         }
         else{
