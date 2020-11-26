@@ -94,22 +94,8 @@ describe('TakeoffAuditTrailComponent', () => {
     const result = component.onBeforeSend('', options, 'testToken');
 
     expect(result.headers['Authorization']).toEqual('testToken');
-    expect(result.headers['Content-type']).toEqual('application/json');
   });
 
-  it('should set  in  the url the parameter from data when the method is "DELETE "on the onBeforeSend method', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-    const url = 'deleterow/';
-    const options = { url: url, method: 'DELETE', data: { key: '1' }, headers: {} };
-
-    const result = component.onBeforeSend('', options, 'testToken');
-
-    expect(result.headers['Authorization']).toEqual('testToken');
-    expect(result.headers['Content-type']).toEqual('application/json');
-    expect(result.url).toEqual('deleterow/1');
-  });
 
   it('onRowRemoved() should call refresh()', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
