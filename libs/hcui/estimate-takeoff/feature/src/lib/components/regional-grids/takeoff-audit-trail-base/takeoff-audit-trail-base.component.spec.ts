@@ -47,7 +47,7 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     const component = fixture.componentInstance;
     const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
     component.onToolbarPreparing(args);
-    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deteleButtonTemplate' });
+    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
   });
 
   it('deleteSelectedRow () should  hide the delete button and reset selectedItemKeys', () => {
