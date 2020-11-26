@@ -45,6 +45,10 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['conversionId'] && this.conversionId !== null && this.conversionId !== "") {
+      if (this.selectedCloud === 'AWS') {
+        return;
+      }
+
       if (!this.hubConnection) {
         return;
       }
@@ -73,6 +77,9 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
   }
 
   async ngOnInit() {
+    if (this.selectedCloud === 'AWS') {
+      return;
+    }
     this.hubConnection = await this.azureSignalRService.getHubConnection();
   }
 
