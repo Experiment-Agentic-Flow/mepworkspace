@@ -10,7 +10,7 @@ import { Directive, Input } from '@angular/core';
 import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { PickList, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
+import { PickList, ContextSetting, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 describe('PicklistPartsComponent', () => {
@@ -28,8 +28,8 @@ describe('PicklistPartsComponent', () => {
       select() {
         return of();
       },
-      dispatch() {},
-      pipe() {}
+      dispatch() { },
+      pipe() { }
     };
     adminPicklistServiceStub = <AdminPicklistService>{
       partsReordered$: of(false),
@@ -64,6 +64,32 @@ describe('PicklistPartsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit reorderPicklists from onReorderPicklists', () => {
+    spyOn(component.reorderPicklists, 'emit');
+
+    component.onReorderPicklists(null);
+    fixture.detectChanges();
+
+    expect(component.reorderPicklists.emit).toHaveBeenCalled();
+  });
+
+  it('should emit editSingleSystem from onEditSingleSystem', () => {
+    spyOn(component.editSingleSystem, 'emit');
+
+    component.onEditSingleSystem(null);
+    fixture.detectChanges();
+
+    expect(component.editSingleSystem.emit).toHaveBeenCalled();
+  });
+
+  it('should call isSystemNameValid from isValid', () => {
+    spyOn(component, 'isSystemNameValid');
+
+    component.isValid('', '');
+
+    expect(component.isSystemNameValid).toHaveBeenCalled();
+  });
+
   it('should show managed parts on picklist emit', () => {
     spyOn(component.selectedPicklistEmit, 'emit');
     component.onSelectedPicklistEmit(null);
@@ -85,6 +111,7 @@ describe('PicklistPartsComponent', () => {
 
   it('should emit on save system with list', () => {
     const spy = spyOn(component.saveSystemWithPicklist, 'emit');
+
     component.onSaveSystemWithPicklist({});
 
     expect(spy).toHaveBeenCalled();
@@ -192,5 +219,26 @@ describe('PicklistPartsComponent', () => {
     const spy = spyOn(component.reorderParts, 'emit');
     component.onReorderParts(b);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should verify system name', () => {
+    const res = component.isSystemNameValid('bob', 'slob');
+    expect(res).toBeTruthy();
+  });
+
+  it('should verify system name 2', () => {
+    const foo: SystemViewModel = <any>{ id: 'abc', name: 'bob' };
+    component.systems = [foo];
+
+    const res = component.isSystemNameValid('bob', 'slob');
+    expect(res).toBeFalsy();
+  });
+
+  it('should verify system name 3', () => {
+    component.systems = [];
+
+    const res = component.isSystemNameValid('bob', 'slob');
+
+    expect(res).toBeTruthy();
   });
 });

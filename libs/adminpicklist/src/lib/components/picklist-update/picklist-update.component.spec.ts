@@ -6,15 +6,9 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-double
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
-import {
-  SystemOrder,
-  PickList,
-  ContextSetting,
-  Hardware
-} from '@hcworkspace/hcui/picklist/data-access';
+import { SystemOrder, PickList } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
 
 describe('PicklistUpdateComponent', () => {
@@ -22,35 +16,38 @@ describe('PicklistUpdateComponent', () => {
   let fixture: ComponentFixture<PicklistUpdateComponent>;
   let storeStub: Store<any>;
 
+  const adminPicklistServiceStub = <AdminPicklistService>{
+    allPicklistsToUpdate$: of(undefined)
+  };
+
   beforeEach(async(() => {
+    adminPicklistServiceStub.allPicklistsToUpdate$ = of(undefined);
+
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;
       },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     };
 
     storeStub = <any>{
       select() {
         return of();
       },
-      dispatch() {},
-      pipe() {}
-    };
-    const adminPiclistServiceStub = <AdminPicklistService>{
-      allPicklistsToUpdate$: of(undefined)
+      dispatch() { },
+      pipe() { }
     };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, DevextremeTestDoublesModule],
       declarations: [PicklistUpdateComponent],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
-        { provide: AdminPicklistService, useFactory: () => adminPiclistServiceStub }
+        { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();
   }));
@@ -128,60 +125,59 @@ describe('PicklistUpdateComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('it should compare', () => {
-    class PIckListStub implements PickList {
-      id: string;
-      context: ContextSetting;
-      name: string;
-      used: boolean;
-      imageBase64: string;
-      estimateId: string;
-      tid: string;
-      parts: Hardware[];
-      systemOrder: SystemOrder[];
-      createdDate: string | Date;
-      modifiedDate: string | Date;
-      jobItem: boolean;
-      discriminator: Discriminator;
-      industry: DiscriminatorIndustry;
-    }
+  it('should set allpicklists in monitorAllPicklistsSentToUpdate()', () => {
+    adminPicklistServiceStub.allPicklistsToUpdate$ = of(<any>[{ id: 'id-1' }]);
 
-    const abc: PIckListStub = {
+    subject.monitorAllPicklistsSentToUpdate();
+
+    expect(subject.allpicklists).toEqual(<any>[{ id: 'id-1' }]);
+  });
+
+  it('it should compare 1', () => {
+    const abc: PickList = <any>{
       id: 'abc',
-      context: ContextSetting.Estimate,
-      name: 'abc',
-      used: true,
-      imageBase64: '',
-      estimateId: '',
-      tid: '',
-      parts: null,
-      systemOrder: [{ systemId: 'abc', order: 1 }],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
+      systemOrder: [{ systemId: 'abc', order: 1 }]
     };
 
-    const ekp: PIckListStub = {
+    const ekp: PickList = <any>{
       id: 'abc',
-      context: ContextSetting.Estimate,
-      name: 'abc',
-      used: true,
-      imageBase64: '',
-      estimateId: '',
-      tid: '',
-      parts: null,
-      systemOrder: [{ systemId: 'abc', order: 1 }],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
+      systemOrder: [{ systemId: 'abc', order: 1 }]
     };
 
     subject.system = <any>{ id: 'abc' };
     const result = subject.compare(abc, ekp);
     expect(result).toBe(0);
+  });
+
+  it('it should compare 2', () => {
+    const abc: PickList = <any>{
+      id: 'abc',
+      systemOrder: [{ systemId: 'abc', order: 1 }]
+    };
+
+    const ekp: PickList = <any>{
+      id: 'abc',
+      systemOrder: [{ systemId: 'abc', order: 2 }]
+    };
+
+    subject.system = <any>{ id: 'abc' };
+    const result = subject.compare(abc, ekp);
+    expect(result).toBe(-1);
+  });
+
+  it('it should compare 3', () => {
+    const abc: PickList = <any>{
+      id: 'abc',
+      systemOrder: [{ systemId: 'abc', order: 2 }]
+    };
+
+    const ekp: PickList = <any>{
+      id: 'abc',
+      systemOrder: [{ systemId: 'abc', order: 1 }]
+    };
+
+    subject.system = <any>{ id: 'abc' };
+    const result = subject.compare(abc, ekp);
+    expect(result).toBe(1);
   });
 });
