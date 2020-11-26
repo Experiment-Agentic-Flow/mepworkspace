@@ -75,11 +75,9 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe(
         succ => {
-          if (succ !== null) {
-            this.systems = succ;
-            this.adminPicklistService.setSystemsIsReordered(false);
-            this.adminPicklistService.updateSystems(this.systems);
-          }
+          this.systems = succ;
+          this.adminPicklistService.setSystemsIsReordered(false);
+          this.adminPicklistService.updateSystems(this.systems);
         },
         err => {
           console.log(err);
@@ -211,7 +209,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   }
 
   //devnote: turns out we can likely get rid of this all the way
-  //from it's origin, keeping for now in case we want a toast message
+  //from its origin, keeping for now in case we want a toast message
   //like: Picklist [picklist name] selected
   onSelectedPicklistEmit(e: PickList) {
     //devnote: have to tell manange parts what picklist was selected so
@@ -300,7 +298,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
   //so here we find the picklist that was acted upon (system id removed)
   //from allpicklists
   //and set the allpicklists[targetindex] = our input picklist
-  //that has the system removed from it's picklist>system string array
+  //that has the system removed from its picklist>system string array
   //then save the picklists to back end
   onDeleteSelectedPicklist(e: PickList) {
     const result = custom({
@@ -398,7 +396,7 @@ export class AdminpicklistComponent implements OnInit, OnDestroy {
     if (this.allpicklists.length > 0) {
       const picklistToAddPart = this.allpicklists.find(x => x.id === e.selectedPicklistId);
       //if the part is already in our list then it's not unique!
-      const dupIndex = picklistToAddPart.parts.findIndex(
+      const dupIndex = picklistToAddPart?.parts.findIndex(
         x => x.fittingMetaData.fittingEntryId === e.fittingEntryIdVal.toString()
       );
       if (dupIndex !== -1) {
