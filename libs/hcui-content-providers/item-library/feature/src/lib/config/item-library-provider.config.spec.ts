@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of} from 'rxjs';
 import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
@@ -17,9 +18,15 @@ describe('Item Library Provider Config', () => {
     };
 
     const contentDataStateServiceStub = {
-      isUkLicense$: EMPTY,
-      isCHLicense$: EMPTY,
-      selectedEstimates$: EMPTY
+      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical})
+    };
+
+    const licenseFacadeStub = {
+      loaded$: of(true),
+      featureFlagData$: of({
+        TruEst_UKLicense: false,
+        TruEst_SwissLicense: false
+      })
     };
 
     TestBed.configureTestingModule({
@@ -31,7 +38,8 @@ describe('Item Library Provider Config', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ItemLibraryProviderConfig,
         { provide: ItemLibrarySearchProvider, useFactory: () => itemLibrarySearchProviderStub },
-        { provide: ContentDataStateService, useFactory: () => contentDataStateServiceStub }
+        { provide: ContentDataStateService, useFactory: () => contentDataStateServiceStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
   });
@@ -58,13 +66,18 @@ describe('Item Library Provider Config', () => {
 
   describe('getGridColumns()', () => {
     let mockContentDataStateService;
+    let mockLicenseFacade;
+
     beforeEach(() => {
       mockContentDataStateService = TestBed.inject(ContentDataStateService);
+      mockLicenseFacade = TestBed.inject(LicenseFacade);
     });
 
     it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
-
-      mockContentDataStateService.isCHLicense$ = of(true);
+      mockLicenseFacade.featureFlagData$ = of({
+        TruEst_UKLicense: false,
+        TruEst_SwissLicense: true
+      });
 
       const subject = TestBed.inject(ItemLibraryProviderConfig);
       const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
@@ -74,7 +87,10 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should not return \'material\' and \'itemType\' if licence is UK', () => {
-      mockContentDataStateService.isUkLicense$ = of(true);
+      mockLicenseFacade.featureFlagData$ = of({
+        TruEst_UKLicense: true,
+        TruEst_SwissLicense: false
+      });
 
       const subject = TestBed.inject(ItemLibraryProviderConfig);
       const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;

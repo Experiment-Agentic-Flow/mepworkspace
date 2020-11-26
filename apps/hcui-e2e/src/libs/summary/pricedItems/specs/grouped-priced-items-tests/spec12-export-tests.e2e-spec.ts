@@ -34,7 +34,7 @@ describe('Spec12 - Grouped Priced Items - Export Tests', () => {
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
-        "Price / Labor unit",
+        "Price / Labor Unit",
         "Total Price ($)",
         " Total Labor (hrs)"
     ]
