@@ -48,16 +48,13 @@
     text-align: right;
   }
 
-  // $tb_row_color: $col_trimble_gray;
-  // $tb_row_background_color: $col_gray_light;
-
   tr.dx-row.dx-header-row td{
     height: 24px;
     border-bottom: 0;
 
-    // &.dx-editor-cell{
-    //   background-color: $col_white;
-    // }
+    &.dx-editor-cell{
+      background-color: $col_white;
+    }
 
     & div.dx-datagrid-text-content{
       height: 24px;
@@ -73,40 +70,17 @@
       border-bottom: 0;
     }
   }
-  // .dx-datagrid-headers .dx-datagrid-table .dx-row.dx-datagrid-filter-row > td{
-  //   border-bottom: 0;
-  // }
+
   .dx-datagrid-content tr.dx-data-row{
     & td{
       height: 32px;
       padding: 0 8px;
-      // background-color: $col_gray_light;
 
       & div.dx-template-wrapper{
         height: 32px;
         line-height: 32px;
-        // background-color: $col_gray_light;
       }
-      // &.editable-cell{
-      //   background-color: $col_white;
-      //   &  > div{
-      //     background-color: $col_white;
-      //   }
-      // }
     }
-    // &.dx-state-hover td{
-    //   background-color: $col_blue_dark_2;;
-
-    //   & div.dx-template-wrapper{
-    //     background-color: $col_blue_dark_2;;
-    //   }
-    //   &.editable-cell{
-    //     background-color: $col_blue_light_2;
-    //     &  > div{
-    //       background-color: $col_blue_light_2;
-    //     }
-    //   }
-    // }
   }
   .dx-datagrid-content tr.dx-data-row:not(.dx-state-hover):not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
     &> td.editable-cell:not(.dx-focused) {
