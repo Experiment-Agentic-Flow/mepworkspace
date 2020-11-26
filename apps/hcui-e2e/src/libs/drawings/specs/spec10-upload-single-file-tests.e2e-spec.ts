@@ -9,12 +9,11 @@ const dateFormat = require('dateformat');
 
 describe('Spec10 - Upload single file tests', () => {
     const drawingsPage = new DrawingsPage();
-    const estimateName = generateUniqueName('Upload Single File');
+    const estimateName = generateUniqueName('UploadSingleFile');
     const drawingName = 'E1.1 - Trimble WCO';
 
     beforeAll(async (done) => {
         await login();
-        await deleteAllEstimates();
         await createNewEstimate(estimateName,EstimateLaborUnits.TrimbleLabor,EstimateMeasurementUnits.USCustomaryUnit);
         done();
     });
