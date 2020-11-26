@@ -22,7 +22,6 @@ export interface DrawingsState {
 
   //Conversion Serverless PoC
 
-  conversionId: any;// delete
   pendingConversions: UploadRequestResponse[],
   conversionResults: ConversionResult[];
 }
