@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
 import { CreateCustomItemFormModel, QuantityType } from '../../models/create-custom-item-form.model';
 import { sizeValidator } from '../../validators/size-validator';
 
@@ -28,7 +27,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
   @Input() selectCachedCreateCustomItemFormData: CreateCustomItemFormModel;
-  @Input() shouldClearForm: boolean;
   @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
@@ -66,7 +64,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   constructor(
-    private translocoService: TranslocoService,
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe
   ) {
@@ -103,7 +100,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       this.createCustomItem.emit(this.customItemForm.value);
     }
 
-      this.clearForm();
+    this.clearForm();
   }
 
   ngOnInit() {
@@ -203,18 +200,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }, { validators: sizeValidator });
   }
 
-  resetSizeOne() {
-    this.customItemForm.controls['sizeOne'].reset();
-    this.setSizeFieldsDisabled();
-  }
-
-  resetSizeTwo() {
-    this.customItemForm.controls['sizeTwo'].reset();
-    this.setSizeFieldsDisabled();
-  }
-
-  resetSizeThree() {
-    this.customItemForm.controls['sizeThree'].reset();
+  resetSize(sizeId: string) {
+    this.customItemForm.controls[sizeId].reset();
     this.setSizeFieldsDisabled();
   }
 
