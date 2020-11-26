@@ -34,7 +34,9 @@ import {
   UploadDrawingError,
   QueryUploadedDrawings,
   QueryUploadedDrawingsSuccess,
-  QueryUploadedDrawingsError
+  QueryUploadedDrawingsError,
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError
 } from './drawings.actions';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsService } from '../services/drawings.service';
@@ -206,10 +208,22 @@ export class DrawingsEffects {
 
   //Conversion Serverless PoC
   @Effect()
+  requestUploadDrawingBatch$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawingBatch, {
+    run: (action: RequestUploadDrawingBatch, state: DrawingsState) => {
+     return this.drawingService.requestUploadDrawings(action.requests)
+        .pipe(map(data=>new UploadDrawing(data, action.requests.files)))
+    },
+    onError: (action: RequestUploadDrawingBatch, error) => {
+      this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+      return new RequestUploadDrawingBatchError(error);
+    }
+  });
+
+  @Effect()
   requestUploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.RequestUploadDrawing, {
     run: (action: RequestUploadDrawing, state: DrawingsState) => {
-     return this.drawingService.requestUploadDrawing(action.cloudUrl, action.convertTo, action.file, action.estimateId)
-        .pipe(map(data=>new UploadDrawing(data, action.file)))
+     return this.drawingService.requestUploadDrawings(action.request)
+        .pipe(map(data=>new UploadDrawing(data, action.request.files)))
     },
     onError: (action: RequestUploadDrawing, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
@@ -220,7 +234,7 @@ export class DrawingsEffects {
   @Effect()
   uploadDrawing$ = this.dataPersistence.fetch(DrawingsActionTypes.UploadDrawing, {
     run: (action: UploadDrawing, state: DrawingsState) => {
-     return this.drawingService.uploadDrawing(action.response, action.file)
+     return this.drawingService.uploadDrawings(action.response, action.files)
         .pipe(map(data=> new UploadDrawingSuccess(data)))
     },
     onError: (action: UploadDrawing, error) => {

@@ -3,6 +3,8 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
+import { UploadRequest } from '../models/upload-request';
+import { HttpEvent } from '@angular/common/http';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -48,6 +50,9 @@ export enum DrawingsActionTypes {
   ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
 
   // Serverless Conversion PoC Actions
+  RequestUploadDrawingBatch = '[Drawings] Request a batch of upload urls',
+  RequestUploadDrawingBatchError = '[Drawings] Error Requesting a batch of upload urls',
+
   RequestUploadDrawing = '[Drawings] Request Upload Url',
   RequestUploadDrawingError = '[Drawings] Request Upload Url Error',
 
@@ -222,9 +227,19 @@ export class SelectUnitOfMeasurement implements Action {
 
 
 ///Conversion Serverless PoC
+export class RequestUploadDrawingBatch implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawingBatch;
+  constructor(public requests: UploadRequest ) {}
+}
+
+export class RequestUploadDrawingBatchError implements Action {
+  readonly type = DrawingsActionTypes.RequestUploadDrawingBatchError;
+  constructor(public error) {}
+}
+
 export class RequestUploadDrawing implements Action {
   readonly type = DrawingsActionTypes.RequestUploadDrawing;
-  constructor(public cloudUrl: string, public convertTo: string, public file: File, public estimateId: string ) {}
+  constructor(public request: UploadRequest ) {}
 }
 
 export class RequestUploadDrawingError implements Action {
@@ -234,7 +249,7 @@ export class RequestUploadDrawingError implements Action {
 
 export class UploadDrawing implements Action {
   readonly type = DrawingsActionTypes.UploadDrawing;
-  constructor(public response: UploadRequestResponse, public file: File ) {}
+  constructor(public response: UploadRequestResponse[], public files: File[] ) {}
 }
 
 export class UploadDrawingError implements Action {
@@ -245,7 +260,7 @@ export class UploadDrawingError implements Action {
 export class UploadDrawingSuccess implements Action {
   readonly type = DrawingsActionTypes.UploadDrawingSuccess;
 
-  constructor(public convertId) { }
+  constructor(public uploadedList: any[]) { }
 }
 
 export class QueryUploadedDrawings implements Action {
@@ -279,6 +294,7 @@ export type DrawingsAction =
   | UnitsOfMeasurementLoadError | SelectUnitOfMeasurement
   | SetCalibratedDrawingScale | SaveCalibratedDrawingScale | CalibratedScaleSaved | SaveCalibratedDrawingScaleError
   //Conversion Serverless PoC
+  | RequestUploadDrawingBatch | RequestUploadDrawingBatchError 
   | RequestUploadDrawing | RequestUploadDrawingError 
   | UploadDrawing | UploadDrawingError | UploadDrawingSuccess
   | QueryUploadedDrawings | QueryUploadedDrawingsError | QueryUploadedDrawingsSuccess;
@@ -325,6 +341,9 @@ export const fromDrawingsActions = {
   SelectUnitOfMeasurement,
 
   //Conversion Serverless PoC
+  RequestUploadDrawingBatch,
+  RequestUploadDrawingBatchError,
+
   RequestUploadDrawing,
   RequestUploadDrawingError,
 
