@@ -35,9 +35,7 @@
       "@hcworkspace/devextreme-test-doubles": [
         "libs/devextreme-test-doubles/src/index.ts"
       ],
-      "@hcworkspace/sockets": [
-        "libs/sockets/src/index.ts"
-      ],
+
       "@hcworkspace/adminpicklist": [
         "libs/adminpicklist/src/index.ts"
       ],
