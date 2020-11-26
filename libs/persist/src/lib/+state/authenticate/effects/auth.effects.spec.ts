@@ -525,14 +525,6 @@ describe('Auth Effects', () => {
     });
   });
 
-  describe('setToken$ (SetToken action)', () => {
-    it('should dispatch an action to redirect to customer after the token has been set', () => {
-      actions$ = hot('a', { a: new SetToken(<any>{}) });
-      const subject: AuthEffects = TestBed.inject(AuthEffects);
-      expect(subject.setToken$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
-    });
-  });
-
   describe('loginIsValid$ (LoginIsValid action)', () => {
     it('should dispatch an action to redirect to estimates if the user is authenticated', () => {
       actions$ = hot('a', { a: new LoginIsValid() });

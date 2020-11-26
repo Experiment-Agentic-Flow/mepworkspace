@@ -8,6 +8,9 @@ import { PicklistsFacade } from "@hcworkspace/hcui/picklist/data-access";
 import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/data-access";
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { Catalog } from "@hcworkspace/data-models/estimate-models";
+import { ContentProviderFacade } from "@hcworkspace/shared/content-search/data-access";
+import { ItemLibrarySearchService } from "@hcworkspace/hcui-content-providers/item-library/data-access";
+import { TranslocoService } from "@ngneat/transloco";
 
 describe('CreateCustomItemService', () => {
   beforeEach(() => {
@@ -16,6 +19,9 @@ describe('CreateCustomItemService', () => {
     const luckinsSearchServiceStub = {};
     const topazSearchServiceStub = {};
     const estimatesFacadeStub = {};
+    const contentProviderFacadeStub = {};
+    const itemLibrarySearchServiceStub = {};
+    const translocoServiceStub = {};
 
     TestBed.configureTestingModule({
       providers: [
@@ -24,7 +30,10 @@ describe('CreateCustomItemService', () => {
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
-        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ContentProviderFacade, useFactory: () => contentProviderFacadeStub },
+        { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     });
   });
@@ -35,23 +44,58 @@ describe('CreateCustomItemService', () => {
   });
 
   describe('createCustomItemFromCatalog', () => {
-    it('should create a custom item for building data using the specified id when content is non eu and industry is not electrical', () => {
+    it('should create a new custom Job item using the item library item details when the selectedContentProvider is ItemLibrarySearchProvider', () => {
       const stateService = TestBed.inject(StateService) as StateService;
       stateService.isUkLicense$ = of(false);
       stateService.isCHLicense$ = of(false);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ industry: 'not electrical' });
+      estimateFacade.selectedEstimates$ = of(<any>{ industry: 'Electrical' });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade);
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ 
+        searchProvider: {     
+          constructor: {
+            name: "ItemLibrarySearchProvider"
+          }
+        } });
+
 
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
-      picklistFacade.createNewBDItem = jasmine.createSpy('createNewBDItem');
+      picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
+
+      const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
+      itemLibrarySearchService.getItemDetails = jasmine.createSpy('injectItemDetails').and.returnValue(of(<any>{
+        id: '12344567',
+        manufacturer: "test manufacturer",
+        description: "Test description",
+        sizeString: "No Size",
+        quantityIs: 1,
+        pricePer: "100",
+        price: "123.89",
+        labor: "test labor",
+        itemType: "Test Type",
+        material: "copper"
+      }));
       const subject = TestBed.inject(CreateCustomItemService) as CreateCustomItemService;
 
       // Act
-      subject.createCustomItemFromCatalog('building-data-id');
+      subject.createCustomItemFromCatalog('12344567');
 
       // Assert
-      expect(picklistFacade.createNewBDItem).toHaveBeenCalledWith('building-data-id');
+      expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
+        itemName: "Test description",
+        size: "No Size",
+        shortDescription: 'Length',
+        laborHours:"test labor",
+        unitPrice:"123.89",
+        fittingEntryId: '12344567',
+        luckinsManufacturerName: 'test manufacturer',        
+        catalog: Catalog.Custom,
+        product: "Test Type",
+        pricePerUnit: "100",
+        materialName: "copper"
+      });
     });
 
     it('should create a new Job item using the topaz item details when the content is not eu and the industry is Electrical', () => {
@@ -61,6 +105,15 @@ describe('CreateCustomItemService', () => {
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimates$ = of(<any>{ industry: 'Electrical' });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade);
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ 
+        searchProvider: {     
+          constructor: {
+            name: "SearchProvider"
+          }
+        } });
+
 
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
@@ -115,6 +168,16 @@ describe('CreateCustomItemService', () => {
         const estimateFacade = TestBed.inject(EstimatesFacade);
         estimateFacade.selectedEstimates$ = of(<any>{ industry: 'Electrical' });
 
+        const contentProviderFacade = TestBed.inject(ContentProviderFacade);
+        contentProviderFacade.selectedContentProvider$ = of(<any>{ 
+          searchProvider: {     
+            constructor: {
+              name: "SearchProvider"
+            }
+          } });
+  
+  
+
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getItemDetails = jasmine.createSpy('injectItemDetails').and.returnValue(EMPTY);
 
@@ -134,6 +197,15 @@ describe('CreateCustomItemService', () => {
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimates$ = of(<any>{ industry: 'Electrical' });
+
+      const contentProviderFacade = TestBed.inject(ContentProviderFacade);
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ 
+        searchProvider: {     
+          constructor: {
+            name: "SearchProvider"
+          }
+        } });
+
 
       const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
       picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
@@ -175,6 +247,15 @@ describe('CreateCustomItemService', () => {
 
     const estimateFacade = TestBed.inject(EstimatesFacade);
     estimateFacade.selectedEstimates$ = of(<any>{ industry: 'Electrical' });
+
+    const contentProviderFacade = TestBed.inject(ContentProviderFacade);
+    contentProviderFacade.selectedContentProvider$ = of(<any>{ 
+      searchProvider: {     
+        constructor: {
+          name: "SearchProvider"
+        }
+      } });
+
 
     const picklistFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
     picklistFacade.createNewJobItem = jasmine.createSpy('createNewJobItem');
