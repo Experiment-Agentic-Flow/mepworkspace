@@ -12,6 +12,7 @@ import { map, mergeMap, toArray, tap } from 'rxjs/operators';
 export class TopazSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
+  providerType = "TopazSearchProvider";
 
   constructor(private topazSearchService: TopazSearchService) { }
 
