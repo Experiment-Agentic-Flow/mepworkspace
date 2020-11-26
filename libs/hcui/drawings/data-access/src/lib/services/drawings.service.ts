@@ -79,8 +79,6 @@ export class DrawingsService {
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
 
-  
-
   requestUploadDrawings(request: UploadRequest) {
     var body = [];
     for (let index = 0; index < request.files.length; index++) {
