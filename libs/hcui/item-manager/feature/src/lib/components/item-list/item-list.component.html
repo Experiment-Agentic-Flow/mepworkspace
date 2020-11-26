@@ -20,7 +20,6 @@
       [isEUContent]="isEUContent$ | async"
       [industry]="companyIndustry$ | async"
       [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
-      [shouldClearForm]="clearForm$ | async"
       (createCustomItem)='onCreateCustomItem($event)'
       (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
       (setClearForm)='onSetClearForm($event)'

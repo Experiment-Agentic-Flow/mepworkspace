@@ -35,6 +35,7 @@ import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -116,7 +117,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListsComponent,
     TakeoffListComponent,
     UniqueItemNameDirective,
-    NoItemsComponent
+    NoItemsComponent,
+    NavigationSidebarComponent
   ]
 })
 export class HcuiItemManagerFeatureModule {}

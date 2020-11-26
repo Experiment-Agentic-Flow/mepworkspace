@@ -2,22 +2,10 @@ import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
-import { CreateCustomItemFormModel } from '../../..';
+import { CreateCustomItemFormModel } from '../../models/create-custom-item-form.model';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of()
-  };
-
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
@@ -27,7 +15,6 @@ describe('CreateCustomItemComponent', () => {
       providers: [
         DecimalPipe,
         FormBuilder,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: FormBuilder, useFactory: () => formBuilder }
       ]
     }).compileComponents();
@@ -333,7 +320,7 @@ describe('CreateCustomItemComponent', () => {
     });
 
     describe('size fields', () => {
-      it('resetSizeOne() should reset sizeOne field and call setSizeFieldsDisabled()', () => {
+      it('resetSize() should reset size field by id and call setSizeFieldsDisabled()', () => {
         const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
@@ -342,41 +329,13 @@ describe('CreateCustomItemComponent', () => {
         component.customItemForm.controls['sizeOne'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
-        component.resetSizeOne();
+        component.resetSize('sizeOne');
 
         expect(component.customItemForm.controls['sizeOne'].value).toBeFalsy();
         expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
       });
 
-      it('resetsizeTwo() should reset sizeTwo field and call setSizeFieldsDisabled()', () => {
-        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-        const component: CreateCustomItemComponent = fixture.componentInstance;
 
-        component.customItemForm = component.createFormObject(viewModel);
-        component.customItemForm.controls['sizeTwo'].setValue('test');
-        spyOn(component, 'setSizeFieldsDisabled');
-
-        component.resetSizeTwo();
-
-        expect(component.customItemForm.controls['sizeTwo'].value).toBeFalsy();
-        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
-      });
-
-      it('resetsizeThree() should reset sizeThree field and call setSizeFieldsDisabled()', () => {
-        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-        const component: CreateCustomItemComponent = fixture.componentInstance;
-
-        component.customItemForm = component.createFormObject(viewModel);
-        component.customItemForm.controls['sizeThree'].setValue('test');
-        spyOn(component, 'setSizeFieldsDisabled');
-
-        component.resetSizeThree();
-
-        expect(component.customItemForm.controls['sizeThree'].value).toBeFalsy();
-        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
-      });
 
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
         const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -562,7 +521,6 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
       component.customItemForm = component.createFormObject(viewModel);
-      component.shouldClearForm = false;
 
       component.customItemForm.value.parentId = null;
       component.customItemForm.value.material = '          material test         ';
@@ -584,7 +542,6 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
       component.customItemForm = component.createFormObject(viewModel);
-      component.shouldClearForm = false;
 
       component.customItemForm.value.sizeOne = '1 metre';
       component.customItemForm.value.sizeTwo = '10 foot';

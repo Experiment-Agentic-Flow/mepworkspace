@@ -48,7 +48,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   manufacturersList$: Observable<string[]>;
   activeArea$: Observable<ActiveArea>;
   selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
-  clearForm$ : Observable<boolean>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
@@ -88,7 +87,6 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
-    this.clearForm$ = this.itemManagerFacade.clearForm$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
 

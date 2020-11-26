@@ -779,6 +779,20 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
+  describe('closePanel', () => {
+    it('should call itemManagerFacade.closeCreateCustomItemModal', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.closePanel();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
   describe('onUpdateCreateItemFormState', () => {
     it('should call itemManagerFacade.updateCreateItemFormState passing in the formState', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
