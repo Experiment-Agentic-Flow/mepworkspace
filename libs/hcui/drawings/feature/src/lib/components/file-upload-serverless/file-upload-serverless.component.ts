@@ -29,18 +29,15 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
   pages: BehaviorSubject<Page[]> = new BehaviorSubject<Page[]>([]);
   pagesDoneMessage: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
+  fileArray = [];
+  selectedCloud = 'AWS';
+  selectedConvertType = 'PNG';
+  filesToUpload = null;
 
-  // <<<<<<< HEAD
-  //   fileArray = [];
-  //   selectedCloud = 'AWS';
-  //   selectedConvertType = 'PNG';
-  //   fileToUpload = null;
-
-  //   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  //   azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
-  //   azureUrlLocal = 'http://localhost:7071/api/';
+  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+  // azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
+  azureUrl = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
-
 
   constructor(
     private azureSignalRService: AzureSignalRService,
@@ -79,30 +76,6 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
     this.hubConnection = await this.azureSignalRService.getHubConnection();
   }
 
-  //   requestNewUpload() {
-
-  //     var newUploadRequest = {
-  //       url: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
-  //       file: this.fileToUpload,
-  //       estimateId: this.estimateId,
-  //       convertTo: this.selectedConvertType
-  //     }
-
-  //     this.pagesDoneMessage.next("Wait for it...");
-
-  //     this.changeDetectorRef.detectChanges();
-  //     this.requestUpload.emit(newUploadRequest);
-  // =======
-
-  fileArray = [];
-  selectedCloud = 'AWS';
-  selectedConvertType = 'PNG';
-  filesToUpload = null;
-
-  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  // azureUrl = 'https://conversionserverless.azurewebsites.net/api/';
-  azureUrl = 'http://localhost:7071/api/';
-
   requestNewUpload() {
     var uploadRequest: UploadRequest = {
       cloudUrl: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
@@ -110,10 +83,10 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
     }
+
     this.requestUpload.emit(uploadRequest);
 
     this.pagesDoneMessage.next("Wait for it...");
-
     this.changeDetectorRef.detectChanges();
   }
 

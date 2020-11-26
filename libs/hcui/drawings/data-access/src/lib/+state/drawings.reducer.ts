@@ -21,7 +21,6 @@ export interface DrawingsState {
   error?: any; // last none error (if any)
 
   //Conversion Serverless PoC
-
   pendingConversions: UploadRequestResponse[],
   conversionResults: ConversionResult[];
 }
