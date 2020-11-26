@@ -910,5 +910,20 @@
     "price": "Preis",
     "labor": "Arbeit (Std)",
     "priceLaborUnit": "Preis / Arbeitseinheit"
+  },
+  "sites": {
+    "createNewSite": "Neuen Standort Anlegen",
+    "backToSites": "Zurück zu Baustellen",
+    "create": "Erstellen",
+    "cancel": "Abbrechen",
+    "siteDetails": "Standortangaben",
+    "siteName": "Name des Standorts",
+    "address": "Adresse",
+    "addressLine1": "Adresszeile 1",
+    "addressLine2": "Adresszeile 2",
+    "city": "Stadt",
+    "stateProvinceRegion": "Bundesland / Landkreis / Region",
+    "zipPostalCode": "PLZ / Postleitzahl",
+    "country": "Land"
   }
 }
