@@ -786,7 +786,12 @@
     "termsTitle": "Conditions d'utilisation",
     "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
-    "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet."
+    "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
+    "trialExpiredHeaderMessage":"We would hate to see you go!",
+    "trialExpiredTruEstMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
+    "trialExpiredMetricsMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
+    "subscribeTruEstMessage":"S'abonner à TruEst",
+    "subscribeMetricsMessage":"S'abonner à Metrics MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
@@ -896,14 +901,14 @@
   },
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
+    "catalogueNumber": "Numéro d'article",
     "itemDescription": "Description",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "size": "Taille",
+    "size": "Dimensions",
     "manufacturer": "Fabricant",
     "price": "Prix",
-    "labor": "Main d'oeuvre (Heures)",
-    "priceLaborUnit": "Prix / Main d'œuvre par"
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   }
 }

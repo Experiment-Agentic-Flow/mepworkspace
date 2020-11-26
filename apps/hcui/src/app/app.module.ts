@@ -17,10 +17,9 @@ import {
   customerReducer,
   licenseReducer,
   initialStateLicense,
-  initialStateCust,
+  initialState,
   LicenseEffects,
-  CustomerEffects,
-  StateService as PersistStateServiceInterface
+  CustomerEffects
 } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -44,7 +43,6 @@ import { StateService as SummaryStateServiceInterface} from '@hcworkspace/hcui/s
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { PersistStateService } from './module-services/persist-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { authConfig } from './module-configs/authConfig';
@@ -82,7 +80,7 @@ import {
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
-import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
@@ -108,6 +106,7 @@ import {
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
+import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
@@ -132,6 +131,7 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 
 @NgModule({
@@ -143,7 +143,6 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
-    { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
@@ -198,6 +197,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
     HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
@@ -223,7 +223,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
       }
     }),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialState }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
