@@ -58,7 +58,29 @@
   &.dx-row-inserted td div.dx-template-wrapper{
     background-color: $col_white;
   }
-  &:hover td{
+  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused){
+    & > td.editable-cell:not(.dx-focused),& > td:not(.dx-focused) {
+      background-color: $col_blue_dark_2;
+    }
+  }
+
+  &.dx-selection{
+    & td{
+      background-color: $tb_row_selected_background_color;
+      color: $tb_row_selected_color;
+
+      & div.dx-template-wrapper{
+        background-color: $tb_row_selected_background_color;
+      }
+      &.editable-cell{
+        background-color: $tb_row_selected_background_color;
+        &  > div{
+          background-color: $tb_row_selected_background_color;
+        }
+      }
+    }
+  }
+  &:hover td, &.dx-state-hover td{
     background-color: $col_blue_dark_2;
 
     & div.dx-template-wrapper{
@@ -73,11 +95,9 @@
       }
     }
   }
-  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td.editable-cell:not(.dx-focused) {
-    background-color: $col_blue_light_2;
-  }
-  &.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) > td:not(.dx-focused) {
+}
+::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused){
+  & > td, & > tr > td, & > td, & > tr > td {
     background-color: $col_blue_dark_2;
   }
-
 }
