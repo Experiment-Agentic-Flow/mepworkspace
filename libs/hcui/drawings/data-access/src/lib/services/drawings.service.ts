@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpRequest, HttpEvent } from '@angular/common/http';
 import { DrawingsDataAccessConfig } from '../config/drawings-data-access.config';
 import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operators';
-import { Observable, interval, of, throwError } from 'rxjs';
+import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { AzureSignalRService } from './azure-signalr.service';
+import { UploadRequest } from '../models/upload-request';
 
 @Injectable({
   providedIn: 'root'
@@ -78,25 +79,42 @@ export class DrawingsService {
       [{ op: 'replace', path: '/rotation', value: rotation }]);
   }
 
-  requestUploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
-    return this.httpClient.get<UploadRequestResponse>(`${cloudUrl}?estimate-id=${estimateId}&convert-to=${convertTo}&file-name=${file.name}`);
+  
+
+  requestUploadDrawings(request: UploadRequest) {
+    var body = [];
+    for (let index = 0; index < request.files.length; index++) {
+      const filename = request.files[index].name;
+      body.push(filename);
+    }
+    return this.httpClient.post<UploadRequestResponse[]>(`${request.cloudUrl}/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`, body);
   }
 
-  uploadDrawing(response: UploadRequestResponse, file: File){
-    //var secureUrl = response.SharedUploadUrl ? response.SharedUploadUrl : response.sharedUploadUrl;
-    var secureUrl = response.sharedUploadUrl
-    const headers = new HttpHeaders({
-      'Skip-Intercept': 'true',
-      'x-ms-blob-type': 'BlockBlob',
-      'x-ms-meta-drawingdata': response.metadata
-    });
+  uploadDrawings(response: UploadRequestResponse[], files: File[]) {
 
-    const req = new HttpRequest('PUT', secureUrl, file,
-      {
-        headers: headers
-      });
+    var requests = new Array<Observable<HttpEvent<any>>>();
 
-    return this.httpClient.request(req);
+    for (var prop in response) {
+      if (Object.prototype.hasOwnProperty.call(response, prop)) {
+        var secureUrl = response[prop].sharedUploadUrl
+        const headers = new HttpHeaders({
+          'Skip-Intercept': 'true',
+          'x-ms-blob-type': 'BlockBlob',
+          'x-ms-meta-drawingdata': JSON.stringify(response[prop].metadata)
+        });
+
+        const req = new HttpRequest('PUT', secureUrl, files[prop],
+          {
+            headers: headers
+          });
+
+        var executeReq = this.httpClient.request<File>(req);
+        requests.push(executeReq);
+
+      }
+    }
+
+    return forkJoin(requests);
   }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {

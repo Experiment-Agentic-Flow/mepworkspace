@@ -2,7 +2,7 @@
   <div class="form-group row">
     <label for="file" class="col-sm-2 col-form-label text-left">File</label>
     <div class="col-sm-10">
-      <input type="file" class="form-control" id="file" (change)="handleFileInput($event.target.files)">
+      <input type="file" multiple class="form-control" id="file" (change)="handleFileInput($event.target.files)">
     </div>
   </div>
   <fieldset class="form-group">
@@ -49,22 +49,43 @@
   </fieldset>
   <div class="form-group row">
     <div class="col-sm-10">
-      <button type="submit" class="btn btn-primary" (click)="requestNewUpload()">Upload</button>
+      <button type="submit" [disabled]="!filesToUpload" class="btn btn-primary" (click)="requestNewUpload()">Upload</button>
     </div>
   </div>
 </form>
 
 <hr />
-<h2>Conversion Results</h2>
+<h2>Pending Conversions</h2>
+<table class="table table-hover">
+  <thead>
+    <tr>
+      <th scope="col">File Name</th>
+      <th scope="col">Uploaded</th>
+      <th scope="col">Converted</th>
+      <th scope="col"></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let job of pendingConversions; let i = index; ">
+      <td>{{job?.metadata?.fileName}}</td>
+      <td>{{job.uploaded}}</td>
+      <td>{{job.converted}}</td>
+      <td><button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(job.conversionId)" type="button">View Results</button></td>
+    </tr>
+  </tbody>
+</table>
 
 <div class="input-group mb-3">
   <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id"
     aria-label="Transaction Id" aria-describedby="basic-addon2">
+
+<!-- <div class="input-group mb-3">
+  <input type="text" id="conversionId" [(ngModel)]="pendingConversions" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
   <div class="input-group-append">
     <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check
       Progress</button>
   </div>
-</div>
+</div> -->
 
 <br>
 <!-- <div *ngFor="let result of conversionResults;">
@@ -74,7 +95,8 @@
   Total Pages Converted: {{result.TotalPages}}<br/>
   Elapsed Time: {{result.TotalConversionSeconds}} seconds
   <br/> -->
-
+<div *ngIf="conversionResults">
+  <h3>File: {{conversionResults.fileName}}</h3>
   <!-- <h3>File: {{conversionResults.FileName}}</h3>
 
   Job Started: {{conversionResults.Started | date:'medium' }}<br/>
@@ -109,8 +131,7 @@
       </tr>-->
     </tbody>
   </table>
-
-  </div>
+</div>
 
 
 

@@ -17,11 +17,13 @@ import {
   EditDrawingRotation,
   UploadDrawing,
   RequestUploadDrawing,
-  QueryUploadedDrawings
+  QueryUploadedDrawings,
+  RequestUploadDrawingBatch
 } from './drawings.actions';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { Scale } from '../models/scale-model';
 import { StateService } from '../application-services/state.service';
+import { UploadRequest } from '../models/upload-request';
 
 @Injectable({
   providedIn: 'root'
@@ -69,7 +71,7 @@ export class DrawingsFacade {
   );
 
   //Conversion Serverless PoC
-  conversionId$ = this.store.select(drawingsQuery.getConversionId);
+  pendingConversions$ = this.store.select(drawingsQuery.getPendingConversions);
   conversionResults$ = this.store.select(drawingsQuery.getConversionResults);
 
 
@@ -126,8 +128,12 @@ export class DrawingsFacade {
   }
 
   //Conversion Serverless PoC
-  uploadDrawing(cloudUrl: string, convertTo: string, file: File, estimateId: string) {
-    this.store.dispatch(new RequestUploadDrawing(cloudUrl, convertTo, file, estimateId));
+  uploadDrawingBatch(request: UploadRequest) {
+    this.store.dispatch(new RequestUploadDrawingBatch(request));
+  }
+
+  uploadDrawing(request: UploadRequest) {
+    this.store.dispatch(new RequestUploadDrawing(request));
   }
 
   queryDrawings(cloudUrl: string, conversionId: string, estimateId: string) {

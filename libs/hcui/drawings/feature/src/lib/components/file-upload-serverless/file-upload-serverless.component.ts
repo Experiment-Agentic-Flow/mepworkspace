@@ -2,9 +2,9 @@ import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnCh
 import { interval, BehaviorSubject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AzureSignalRService } from 'libs/hcui/drawings/data-access/src/lib/services/azure-signalr.service';
-import { ConversionRecord, ConversionRecordPage } from 'libs/hcui/drawings/data-access/src/lib/models/conversion-record';
 import { HubConnection } from '@aspnet/signalr';
-
+import { UploadRequest } from 'libs/hcui/drawings/data-access/src/lib/models/upload-request';
+import { Page } from 'libs/hcui/drawings/data-access/src/lib/models/conversion-result';
 
 @Component({
   selector: 'mep-file-upload-serverless',
@@ -21,22 +21,24 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
 
   @Input() estimateId;
   @Input() conversionId;
-  @Input() conversionResults: any;
-  @Output() requestUpload = new EventEmitter();
+  @Input() pendingConversions;
+  @Input() conversionResults;
+  @Output() requestUpload = new EventEmitter<UploadRequest>();
   @Output() queryUpload = new EventEmitter();
 
-  pages: BehaviorSubject<ConversionRecordPage[]> = new BehaviorSubject<ConversionRecordPage[]>([]);
+  pages: BehaviorSubject<Page[]> = new BehaviorSubject<Page[]>([]);
   pagesDoneMessage: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
 
-  fileArray = [];
-  selectedCloud = 'AWS';
-  selectedConvertType = 'PNG';
-  fileToUpload = null;
+  // <<<<<<< HEAD
+  //   fileArray = [];
+  //   selectedCloud = 'AWS';
+  //   selectedConvertType = 'PNG';
+  //   fileToUpload = null;
 
-  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
-  azureUrlLocal = 'http://localhost:7071/api/';
+  //   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+  //   azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
+  //   azureUrlLocal = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
 
 
@@ -53,8 +55,8 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
       this.hubConnection.on(this.conversionId, (data) => {
         var jsonString = JSON.stringify(data);
         console.log(`Received page for conversion id ${this.conversionId}: ${jsonString}`);
-        
-        var recordPage: ConversionRecordPage = JSON.parse(jsonString);
+
+        var recordPage: Page = JSON.parse(jsonString);
 
         var allPages = this.pages.getValue().concat([recordPage]);
         this.pages.next(allPages);
@@ -77,19 +79,42 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
     this.hubConnection = await this.azureSignalRService.getHubConnection();
   }
 
-  requestNewUpload() {
+  //   requestNewUpload() {
 
-    var newUploadRequest = {
-      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
-      file: this.fileToUpload,
+  //     var newUploadRequest = {
+  //       url: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
+  //       file: this.fileToUpload,
+  //       estimateId: this.estimateId,
+  //       convertTo: this.selectedConvertType
+  //     }
+
+  //     this.pagesDoneMessage.next("Wait for it...");
+
+  //     this.changeDetectorRef.detectChanges();
+  //     this.requestUpload.emit(newUploadRequest);
+  // =======
+
+  fileArray = [];
+  selectedCloud = 'AWS';
+  selectedConvertType = 'PNG';
+  filesToUpload = null;
+
+  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+  // azureUrl = 'https://conversionserverless.azurewebsites.net/api/';
+  azureUrl = 'http://localhost:7071/api/';
+
+  requestNewUpload() {
+    var uploadRequest: UploadRequest = {
+      cloudUrl: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
+      files: this.filesToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
     }
+    this.requestUpload.emit(uploadRequest);
 
     this.pagesDoneMessage.next("Wait for it...");
 
     this.changeDetectorRef.detectChanges();
-    this.requestUpload.emit(newUploadRequest);
   }
 
   queryUploadedDrawing(conversionId: string) {
@@ -102,12 +127,14 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
   }
 
   handleFileInput(files: FileList) {
-    this.fileToUpload = files.item(0);
+    this.filesToUpload = files; // ??
   }
 
   sortBy(prop: string) {
     var sorted = this.pages.getValue().sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
     this.pages.next(sorted);
+
+    return this.conversionResults.Pages.sort((a, b) => a[prop] > b[prop] ? 1 : a[prop] === b[prop] ? 0 : -1);
   }
 
 
