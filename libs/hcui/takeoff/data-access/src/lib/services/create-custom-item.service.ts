@@ -32,7 +32,7 @@ export class CreateCustomItemService {
       .pipe(take(1))
       .subscribe(([isUkLicense, isCHLicense, selectedEstimate, selectedContentProvider]) => {
 
-        if (selectedContentProvider.searchProvider.constructor.name === "ItemLibrarySearchProvider"){
+        if (selectedContentProvider.searchProvider.providerType = "ItemLibrarySearchProvider"){
           this.createItemLibraryCustomItem(itemId);
         }
         else{
