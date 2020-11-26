@@ -20,6 +20,7 @@ import { TrimbleIdState, ErrorState, ProductsState, FiltersState } from '../+sta
 import { Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 const mockedState = {
   Error: {
@@ -88,7 +89,8 @@ describe('ProductListComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        }
+        },
+        ErrorHandlerService
       ]
     }).compileComponents();
     store = TestBed.inject<
