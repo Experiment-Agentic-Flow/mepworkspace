@@ -554,35 +554,6 @@
         }
       }
     },
-    "sockets": {
-      "root": "libs/sockets",
-      "sourceRoot": "libs/sockets/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/sockets/src/test.ts",
-            "tsConfig": "libs/sockets/tsconfig.spec.json",
-            "karmaConfig": "libs/sockets/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/sockets/tsconfig.lib.json",
-              "libs/sockets/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        }
-      },
-      "schematics": {}
-    },
     "adminpicklist": {
       "root": "libs/adminpicklist",
       "sourceRoot": "libs/adminpicklist/src",
