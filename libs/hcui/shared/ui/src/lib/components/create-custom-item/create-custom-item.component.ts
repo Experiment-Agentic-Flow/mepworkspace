@@ -12,7 +12,7 @@ import {
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoService } from '@ngneat/transloco';
-import { CreateCustomItemFormModel, QuantityType } from '../../..';
+import { CreateCustomItemFormModel, QuantityType } from '../../models/create-custom-item-form.model';
 import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
