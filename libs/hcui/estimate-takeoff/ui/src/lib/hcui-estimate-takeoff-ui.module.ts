@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { TakeoffItemDetailsComponent } from './components/takeoff-item-details/takeoff-item-details.component';
 
 @NgModule({
   imports: [
@@ -16,7 +17,7 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent],
+  declarations: [TakeoffToolbarComponent, TakeoffItemDetailsComponent],
   exports: [TakeoffToolbarComponent]
 })
 export class HcuiEstimateTakeoffUiModule {}

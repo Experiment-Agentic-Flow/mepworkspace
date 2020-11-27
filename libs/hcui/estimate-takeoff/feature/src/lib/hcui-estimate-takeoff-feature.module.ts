@@ -22,6 +22,8 @@ import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeof
 import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
+import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -85,6 +87,7 @@ export const estimateTakeoffRoutes: Route[] = [
     DxDataGridModule,
     NgSelectModule,
     FeatureToggleModule,
+    UiCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],
@@ -99,7 +102,8 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailNorthAmericaMechanicalComponent,
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
-    CommonGridTemplatesComponent
+    CommonGridTemplatesComponent,
+    AddTakeoffItemComponent
   ],
   providers: [DataGridConfigFactory]
 })
