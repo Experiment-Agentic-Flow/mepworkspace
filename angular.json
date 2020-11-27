@@ -4905,6 +4905,68 @@
       "schematics": {
         "@nrwl/angular:component": {
           "style": "scss"
+         }
+      }
+    },
+    "hcui-graphical-takeoff-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/graphical-takeoff/feature",
+      "sourceRoot": "libs/hcui/graphical-takeoff/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/graphical-takeoff/feature/tsconfig.lib.json",
+              "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/graphical-takeoff/feature/src/test.ts",
+            "tsConfig": "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/graphical-takeoff/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-graphical-takeoff-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/graphical-takeoff/data-access",
+      "sourceRoot": "libs/hcui/graphical-takeoff/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/graphical-takeoff/data-access/tsconfig.lib.json",
+              "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/graphical-takeoff/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/graphical-takeoff/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
         }
       }
     },

@@ -859,7 +859,8 @@
       "failedLoadContacts": "Fehler beim Laden der Kontakte",
       "lastNameRequired": "Nachname muss angegeben werden",
       "emailIsInvalid": "E-Mail ist ungültig",
-      "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse"
+      "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
+      "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu"
    },
   "luckinsProvider": {
     "providerName": "Luckins",
