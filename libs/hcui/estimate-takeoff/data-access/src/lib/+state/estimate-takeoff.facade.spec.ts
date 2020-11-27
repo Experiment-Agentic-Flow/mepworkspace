@@ -1,35 +1,57 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { estimatesTakeoffReducer, EstimateTakeoffState, ESTIMATETAKEOFF_FEATURE_KEY, } from './estimate-takeoff.reducer';
 import { provideMockStore } from '@ngrx/store/testing';
-
-interface TestSchema {
-  estimateTakeoff: EstimateTakeoffState;
-}
+import { Store } from '@ngrx/store';
+import { EMPTY, of } from 'rxjs';
+import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        EstimateTakeoffFacade,
-        provideMockStore()
-      ]
+      providers: [EstimateTakeoffFacade, provideMockStore()]
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.get(EstimateTakeoffFacade);
+    const subject = TestBed.inject(EstimateTakeoffFacade);
     expect(subject).toBeTruthy();
   });
 
+  describe('activated$', () => {
+    it('should return the activated status of the EstimateTakeoff', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === estimateTakeoffQuery.getEstimateTakeoffActivated) {
+          return of(true);
+        }
 
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+
+      const emits = [];
+      subject.activated$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('isAddTakeoffItemSliderOpened$', () => {
+    it('should return the toggle status of the add takeoff slider', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened) {
+          return of(true);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+
+      const emits = [];
+      subject.isAddTakeoffItemSliderOpened$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(true);
+    });
+  });
 });
