@@ -16,7 +16,8 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
-  @Input() public  keepAlive=false;
+  isSearchPerformed = false;
+  @Input() public keepAlive = false;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -40,10 +41,16 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
+    
+    this.contentSearchFacade.isSearching$.subscribe(isSearchPerformed => {
+      if (isSearchPerformed) {
+        this.isSearchPerformed = true;
+      }
+    });
   }
 
   ngOnDestroy() {
-    if( this.keepAlive === false ){
+    if (this.keepAlive === false) {
       this.contentSearchFacade.cancelSearch();
       this.configurationService.resetContentSearchOptions();
       this.eventPublisherService.completeEventStreams();

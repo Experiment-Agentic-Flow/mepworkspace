@@ -16,12 +16,21 @@
     <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
   </div>
 
-  <div id="main-container">
+  <div id="main-container" >
     <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
       <mep-content-search-filter-panel></mep-content-search-filter-panel>
     </div>
-    <div id="search-results-panel">
+    <div id="search-results-panel" *ngIf="isSearchPerformed">
       <mep-content-search-results-panel></mep-content-search-results-panel>
+    </div>
+
+    <div id="begin-your-search"  *ngIf="!isSearchPerformed">
+      <div class="begin-your-search" *transloco="let t; read: 'contentSearch.defaultComponents.beginYourSearch'">
+        <mep-begin-your-search
+          [title]="t('title')"
+          [message]="t('message')"
+        ></mep-begin-your-search>
+      </div>
     </div>
   </div>
 </div>
