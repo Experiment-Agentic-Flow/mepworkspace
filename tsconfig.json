@@ -284,6 +284,12 @@
       "@hcworkspace/hcui-content-providers/item-library/data-access": [
         "libs/hcui-content-providers/item-library/data-access/src/index.ts"
       ],
+      "@hcworkspace/hcui/graphical-takeoff/feature": [
+        "libs/hcui/graphical-takeoff/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/graphical-takeoff/data-access": [
+        "libs/hcui/graphical-takeoff/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/shared/ui": [
         "libs/hcui/shared/ui/src/index.ts"
       ]
