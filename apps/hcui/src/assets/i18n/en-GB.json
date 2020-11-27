@@ -859,7 +859,8 @@
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
-    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
+    "pleaseAddContact": "Please add a contact first"
   },
   "luckinsProvider": {
     "providerName": "Luckins",
