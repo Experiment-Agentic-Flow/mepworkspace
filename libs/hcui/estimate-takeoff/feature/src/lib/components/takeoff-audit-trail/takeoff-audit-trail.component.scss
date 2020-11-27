@@ -61,15 +61,6 @@
       padding: 0 8px;
     }
   }
-  .dx-datagrid-headers .dx-datagrid-table .dx-row > td{
-      border-top: 1px solid $tb_row_border_color;
-  }
-  .dx-datagrid-headers .dx-datagrid-table .dx-row.dx-datagrid-filter-row{
-    border-bottom: 0;
-    > td{
-      border-bottom: 0;
-    }
-  }
 
   .dx-datagrid-content tr.dx-data-row{
     & td{
