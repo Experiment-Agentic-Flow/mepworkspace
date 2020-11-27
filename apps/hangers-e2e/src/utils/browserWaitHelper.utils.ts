@@ -8,10 +8,22 @@ export class BrowserWaitHelper {
   readonly timeout = 5000;
   readonly EC = protractor.ExpectedConditions;
 
+  async verifyElementPresence(element: ElementFinder) {
+    const id = await element.getId();
+    const tagName = await element.getTagName();
+    await browser.wait(this.EC.presenceOf(element), this.timeout, `${tagName} with id:${id} is not present`);
+  }
+
   async verifyElementVisibility(element: ElementFinder) {
     const id = await element.getId();
     const tagName = await element.getTagName();
     await browser.wait(this.EC.visibilityOf(element), this.timeout, `${tagName} with id:${id} is not visible`);
+  }
+
+  async verifyElementInvisibility(element: ElementFinder) {
+    const id = await element.getId();
+    const tagName = await element.getTagName();
+    await browser.wait(this.EC.invisibilityOf(element), this.timeout, `${tagName} with id:${id} is not visible`);
   }
 
   async waitForElementToBeClickable(element: ElementFinder) {
@@ -24,6 +36,16 @@ export class BrowserWaitHelper {
     );
   }
 
+  async verifyElementToBeDisabled(element: ElementFinder) {
+    const id = await element.getId();
+    const tagName = await element.getTagName();
+    await browser.wait(
+      this.EC.not(this.EC.elementToBeClickable(element)),
+      this.timeout,
+      `${tagName} with id:${id}  is not disabled`
+    );
+  }
+
   async verifyElementTextPresence(element: ElementFinder, text: string) {
     const id = await element.getId();
     const tagName = await element.getTagName();
@@ -33,4 +55,9 @@ export class BrowserWaitHelper {
       `${tagName} with id:${id} does not contain ${text}`
     );
   }
+
+  async verifyElementToNotBePresent(element: ElementFinder) {
+    await browser.wait(this.EC.stalenessOf(element), this.timeout, `Element is present`);
+  }
+
 }
