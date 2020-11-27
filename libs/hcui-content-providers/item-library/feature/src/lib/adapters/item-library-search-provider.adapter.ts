@@ -12,6 +12,7 @@ import {ItemLibrarySearchService } from '@hcworkspace/hcui-content-providers/ite
 export class ItemLibrarySearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
+  providerType = "ItemLibrarySearchProvider";
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 

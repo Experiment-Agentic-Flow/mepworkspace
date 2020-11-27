@@ -10,6 +10,7 @@ import { LuckinsSearchService } from "@hcworkspace/shared/content-providers/luck
 @Injectable({ providedIn: 'root' })
 export class LuckinsIghSearchProvider extends LuckinsSearchProvider {
   filterCategoriesSupported = false;
+  providerType = "LuckinsIghSearchProvider";
 
   constructor(luckinsSearchService: LuckinsSearchService) {
     super(luckinsSearchService);
