@@ -292,7 +292,8 @@
       ],
       "@hcworkspace/shared/sites/data-access": [
         "libs/shared/sites/data-access/src/index.ts"
-      ]
+      ],
+      "@hcworkspace/shared/sites/ui": ["libs/shared/sites/ui/src/index.ts"]
     }
   },
   "exclude": [

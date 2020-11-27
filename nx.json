@@ -446,6 +446,12 @@
         "scope:shared",
         "type:data-access"
       ]
+    },
+    "shared-sites-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
     }
   }
 }
