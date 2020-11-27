@@ -47,10 +47,10 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     const component = fixture.componentInstance;
     const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
     component.onToolbarPreparing(args);
-    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deteleButtonTemplate' });
+    expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
   });
 
-  it('deleteSelectedRow () should  set  hidden delete button and reset selectedItemKeys', () => {
+  it('deleteSelectedRow () should  hide the delete button and reset selectedItemKeys', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -72,7 +72,7 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     expect(component.showDeleteButton).toBeFalsy();
   });
 
-  it('onSelectionChanged() should  be show the delete button', () => {
+  it('onSelectionChanged() should show the delete button', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
     const component = fixture.componentInstance;
 

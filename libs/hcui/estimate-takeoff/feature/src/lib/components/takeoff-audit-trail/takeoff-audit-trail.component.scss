@@ -3,7 +3,6 @@
 .takeoff-audit-trail-container{
   display: flex;
   height: 89vh;
-
   ::ng-deep.dx-toolbar-before{
     right: 0!important;
     left:auto;
@@ -17,13 +16,13 @@
     margin: 0;
   }
   ::ng-deep.dx-datagrid{
-    ::ng-deep.dx-column-indicators{
+    .dx-column-indicators{
       margin-top: 10px;
       padding: 5px;
     }
   }
   ::ng-deep.dx-datagrid-header-panel{
-    ::ng-deep.dx-toolbar{
+    .dx-toolbar{
       margin-bottom: 0px;
     }
   }
