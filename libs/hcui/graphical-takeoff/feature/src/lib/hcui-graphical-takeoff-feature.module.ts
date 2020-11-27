@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 
@@ -15,7 +16,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, HcuiEstimateTakeoffUiModule],
   declarations: [GraphicalTakeoffComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
