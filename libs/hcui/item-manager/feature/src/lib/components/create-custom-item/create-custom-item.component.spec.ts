@@ -54,6 +54,12 @@ describe('CreateCustomItemComponent', () => {
     loadItemTypesList: () => {},
   };
 
+  const mockTxtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+    nativeElement: {
+      focus: () => {}
+    }
+  };
+
   const applicationSettingsApiService: ApplicationSettingsApiService = <any>{
     isSwissRegion$: of(),
     isEUContent$: of(),
@@ -89,12 +95,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       expect(component.selectedItemListId).toBe("testId");
@@ -107,12 +108,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+     component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       expect(createSpy).toHaveBeenCalledTimes(1);
@@ -124,12 +120,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       expect(component.isSwissRegion).toBe(true);
@@ -141,12 +132,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       expect(component.isEURegion).toBe(false);
@@ -158,12 +144,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       expect(component.isElectricalIndustry).toBe(true);
@@ -175,12 +156,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       let emit;
@@ -195,12 +171,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       let emit;
@@ -215,12 +186,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       fixture.detectChanges();
 
       let emit;
@@ -234,12 +200,7 @@ describe('CreateCustomItemComponent', () => {
     it('should create', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       expect(component).toBeTruthy();
     });
 
@@ -249,12 +210,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.closePanel();
       fixture.detectChanges();
       expect(itemManagerFacadeSpy).toHaveBeenCalled();
@@ -284,12 +240,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       expect(component.customItemForm).toBeDefined();
     });
@@ -299,12 +250,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('12345');
@@ -317,12 +263,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('-99');
       expect(component.price.errors).toBeDefined();
@@ -333,12 +274,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('invalid-price');
       component.formatPrice();
@@ -350,12 +286,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('9999999');
       expect(component.price.errors).toBeDefined();
@@ -366,12 +297,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('12345');
       component.formatLabor();
@@ -382,12 +308,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('invalid-labor');
       component.formatLabor();
@@ -399,12 +320,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('-99');
       expect(component.labor.errors).toBeDefined();
@@ -415,12 +331,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.pricePer.setValue('-99');
       component.formatPricePer();
@@ -441,12 +352,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.description.setValue('');
       component.isFormSubmitted = true;
@@ -463,12 +369,7 @@ describe('CreateCustomItemComponent', () => {
 
       component.isFormSubmitted = true;
       component.customItemForm = new FormBuilder().group({});
-      component.txtItemDescription = {
-        nativeElement: {
-          focus: function () {
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.clearForm();
 
       fixture.detectChanges();
@@ -481,12 +382,7 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.txtItemDescription = {
-        nativeElement: {
-          focus: function () {
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
 
       fixture.detectChanges();
@@ -511,12 +407,7 @@ describe('CreateCustomItemComponent', () => {
     it('should call updateCreateItemFormState on onChange', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({
         description: "description"
       });
@@ -532,12 +423,7 @@ describe('CreateCustomItemComponent', () => {
     it('should get null if description is undefined', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({});
 
       fixture.detectChanges();
@@ -548,12 +434,7 @@ describe('CreateCustomItemComponent', () => {
     it('should get description if description is defined', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({
         description: "description"
       });
@@ -569,12 +450,7 @@ describe('CreateCustomItemComponent', () => {
 
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function () {
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.clearForm();
 
@@ -586,12 +462,7 @@ describe('CreateCustomItemComponent', () => {
       it('resetSizeOne() should reset sizeOne field and call setSizeFieldsDisabled()', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-          nativeElement: {
-            focus: function (){
-            }
-          }
-        };
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm.controls['sizeOne'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -604,12 +475,7 @@ describe('CreateCustomItemComponent', () => {
       it('resetsizeTwo() should reset sizeTwo field and call setSizeFieldsDisabled()', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-          nativeElement: {
-            focus: function (){
-            }
-          }
-        };
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm.controls['sizeTwo'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -622,12 +488,7 @@ describe('CreateCustomItemComponent', () => {
       it('resetsizeThree() should reset sizeThree field and call setSizeFieldsDisabled()', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-          nativeElement: {
-            focus: function (){
-            }
-          }
-        };
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm.controls['sizeThree'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
@@ -640,12 +501,7 @@ describe('CreateCustomItemComponent', () => {
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-          nativeElement: {
-            focus: function (){
-            }
-          }
-        };
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm.controls['sizeOne'].setValue("");
 
         component.setSizeFieldsDisabled();
@@ -657,12 +513,7 @@ describe('CreateCustomItemComponent', () => {
       it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo has no value', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-          nativeElement: {
-            focus: function (){
-            }
-          }
-        };
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm.controls['sizeOne'].setValue("test");
         component.customItemForm.controls['sizeTwo'].setValue("");
 
@@ -676,12 +527,7 @@ describe('CreateCustomItemComponent', () => {
     it('setSizeFieldsDisabled should enable sizeTwo control if sizeOne has a value', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm.controls['sizeOne'].setValue("test");
       component.customItemForm.controls['sizeTwo'].setValue("");
       component.customItemForm.controls['sizeTwo'].disable();
@@ -696,12 +542,7 @@ describe('CreateCustomItemComponent', () => {
     it('setSizeFieldsDisabled should enable sizeTwo and sizeThree control if sizeOne and sizeTwo have values', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm.controls['sizeOne'].setValue("test");
       component.customItemForm.controls['sizeTwo'].setValue("test also");
       component.customItemForm.controls['sizeTwo'].disable();
@@ -717,12 +558,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
      
@@ -742,12 +578,7 @@ describe('CreateCustomItemComponent', () => {
     it('should call clearForm if the item was created successfully ', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(true);
       spyOn(component, "clearForm");
@@ -760,12 +591,7 @@ describe('CreateCustomItemComponent', () => {
     it('should not call clearForm if the item was not created successfully ', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
       spyOn(component, "clearForm");
@@ -796,12 +622,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       itemManagerFacade.selectCachedCreateCustomItemFormData$.subscribe((form) => {
         if (form.description) {
           console.log(form);
@@ -832,12 +653,7 @@ describe('CreateCustomItemComponent', () => {
 
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.onFormSubmit();
 
@@ -849,12 +665,7 @@ describe('CreateCustomItemComponent', () => {
     it('should call createCustomItem, setting parentId to selectedItemListId', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
 
@@ -869,12 +680,7 @@ describe('CreateCustomItemComponent', () => {
     it('should trim white space from material, itemTpe and manufacturer', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
 
@@ -894,12 +700,7 @@ describe('CreateCustomItemComponent', () => {
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function (){
-          }
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.clearForm$ = of(false);
 
