@@ -3,6 +3,7 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
+import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
 import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
@@ -116,6 +117,12 @@ const appRoutes: Routes = [
       children: [...estimateTakeoffRoutes],
       canActivate: [FeatureFlagGuard, EstimatesGuard],
       data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+    },
+    {
+      path: 'graphical-takeoff',
+      children: [...graphicalTakeoffRoutes],
+      canActivate: [FeatureFlagGuard, EstimatesGuard],
+      data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' }, estimatesGuard: { redirectTo: 'takeoff' }}
     },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' }} },
     newContactPopupRoute,

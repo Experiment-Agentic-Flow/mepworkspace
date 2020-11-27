@@ -104,6 +104,44 @@ describe('ItemLibrarySearchService', () => {
     });
   });
 
+  describe('getItemDetails', () => {
+    it('should return an item from the item library API matching the provided id', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+
+
+      let searchData: any;    
+      subject.getItemDetails("123456").subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            id: "123456",
+            description: "test"
+          },
+         
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/123456`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          id: "123456",
+          description: "test"
+        },
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/123456');
+
+    });
+
+    
+  });
+
+
   
 });
 

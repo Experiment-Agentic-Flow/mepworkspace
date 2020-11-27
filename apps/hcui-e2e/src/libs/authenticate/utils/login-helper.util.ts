@@ -52,6 +52,7 @@ export async function acceptEula(): Promise<void> {
     if (await browserWaitUntilUrlIs(TermsOfServicePage.pageUrl, 10000).catch(() => false)) {
         await termsOfServicePage.clickAcceptButton();
     }
+    await browser.sleep(1500)
 }
 
 export async function selectCustomer(selectCustomerName: boolean = false): Promise<void> {

@@ -41,15 +41,16 @@ export class RegionalSettingsService {
       case 'CH': {
         const commonSettings$ = this.buildCHCommonSettings();
         return commonSettings$.pipe(
-          map(([identifierDE, identifierFR]) => {
-            this.validateCHSettings(identifierDE, identifierFR);
+          map(([identifierDE, identifierFR, isLinked]) => {
+            this.validateCHSettings(identifierDE, identifierFR, isLinked);
             const settings: CHSettings = {
               DECH: {
-                luckinsIdentifier: identifierDE
-              },
+                luckinsIdentifier: identifierDE               
+              },              
               FRCH: {
                 luckinsIdentifier: identifierFR
-              }
+              },  
+              contractManagementEnabled: isLinked            
             };
             return settings;
           })
@@ -76,12 +77,15 @@ export class RegionalSettingsService {
     }
   }
 
-  private validateCHSettings(identifierDE: string, identifierFR: string) {
+  private validateCHSettings(identifierDE: string, identifierFR: string, isLinked: boolean) {
     if (identifierDE == null) {
       throw new Error('Luckins identifier is invalid for swiss german language!');
     }
     if (identifierFR == null) {
       throw new Error('Luckins identifier is invalid for swiss french language!');
+    }
+    if (isLinked == null) {
+      throw new Error('Contract management database creation failed!');
     }
   }
 
@@ -90,8 +94,8 @@ export class RegionalSettingsService {
       filter(customer => customer != null),
       switchMap(customer => {
         return combineLatest([
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'UK'),
-          this.appSettingsStateService.createContractManagementDb()
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'UK'),          
+          this.appSettingsStateService.createContractManagementDb(customer.accountName,'UK')
         ]);
       })
     );
@@ -103,7 +107,8 @@ export class RegionalSettingsService {
       switchMap(customer => {
         return combineLatest([
           this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'DECH'),
-          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'FRCH')
+          this.appSettingsStateService.createLuckinsCustomer(customer.accountName, 'FRCH'),
+          this.appSettingsStateService.createContractManagementDb(customer.accountName,'CH')
         ]);
       })
     );
