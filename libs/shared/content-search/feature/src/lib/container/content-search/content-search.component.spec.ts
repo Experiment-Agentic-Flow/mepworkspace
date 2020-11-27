@@ -13,6 +13,7 @@ import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
+import { BeginYourSearchComponent } from 'libs/shared/content-search/ui/src/lib/default-components/begin-your-search/begin-your-search.component';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -39,7 +40,8 @@ describe('ContentSearchComponent', () => {
 
     const contentSearchFacadeStub = <any>{
       cancelSearch() {},
-      selectedFilterCategories$: of([])
+      selectedFilterCategories$: of([]),
+      isSearching$: of(false)
     };
 
     TestBed.configureTestingModule({
@@ -50,7 +52,8 @@ describe('ContentSearchComponent', () => {
         MockComponent(FilterPanelComponent),
         MockComponent(ResultsPanelComponent),
         MockComponent(ActionPanelComponent),
-        MockComponent(BreadcrumbPanelComponent)
+        MockComponent(BreadcrumbPanelComponent),
+        MockComponent(BeginYourSearchComponent)
       ],
       providers: [
         { provide: ContentSearchFacade, useFactory: () => contentSearchFacadeStub },
@@ -155,12 +158,37 @@ describe('ContentSearchComponent', () => {
     expect(filterPanelComponent).toBe(null);
   });
 
-  it('should display the search results panel', () => {
-    const resultsPanelComponent = fixture.debugElement
-      .query(By.directive(ResultsPanelComponent))
-      .injector.get(ResultsPanelComponent);
+  it('Before a search, should display the Begin Your Search Image', () => {
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+    const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('search-results-panel');
+    expect(component.isSearchPerformed).toBe(false);
+    expect(beginYourSearchComponent).not.toBeNull();
+    expect(resultsPanelComponent).toBeNull();
+  });
 
-    expect(resultsPanelComponent).not.toBe(null);
+  it('After a search, should display the search results panel', () => {
+    let resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
+    let beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+
+    expect(component.isSearchPerformed).toBe(false);
+    expect(resultsPanelComponent).toBeNull();
+    expect(beginYourSearchComponent).not.toBeNull();
+
+    contentSearchFacade.isSearching$ = of(true);
+
+    component.ngOnInit();
+   
+    expect(component.isSearchPerformed).toBe(true);
+
+    fixture.detectChanges();
+
+    resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
+    beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+
+    expect(resultsPanelComponent).not.toBeNull();
+    expect(beginYourSearchComponent).toBeNull();
+
   });
 
   it('should display the actions panel', () => {
