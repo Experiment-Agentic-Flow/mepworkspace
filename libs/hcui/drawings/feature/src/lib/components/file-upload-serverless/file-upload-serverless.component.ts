@@ -35,8 +35,8 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
   filesToUpload = null;
 
   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  // azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
-  azureUrl = 'http://localhost:7071/api/';
+  azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
+  azureUrlLocal = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
 
   constructor(
@@ -149,7 +149,7 @@ export class FileUploadServerlessComponent implements OnInit, OnChanges {
 
     //this reset the uploader controller state to new once uploded complete
     //https://supportcenter.devexpress.com/ticket/details/t705317/fileuploader-cannot-upload-the-same-file-twice
-    if (event.component._files.every(file => file._isLoaded)) {
+use     if (event.component._files.every(file => file._isLoaded)) {
       event.component.reset();
     }
 
