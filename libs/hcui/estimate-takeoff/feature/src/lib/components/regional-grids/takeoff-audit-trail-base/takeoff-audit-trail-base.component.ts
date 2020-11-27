@@ -29,7 +29,7 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
 
     items.unshift({
       location: 'before',
-      template: 'deteleButtonTemplate'
+      template: 'deleteButtonTemplate'
     });
   }
 
