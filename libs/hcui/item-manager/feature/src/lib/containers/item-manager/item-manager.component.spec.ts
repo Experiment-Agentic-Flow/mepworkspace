@@ -28,6 +28,7 @@ import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -44,6 +45,10 @@ describe('ItemManagerComponent', () => {
       openCreateCustomItemModal: () => {},
       closeCreateCustomItemModal: () => {}
     };
+
+    const licenseFacadeStub = <any>{
+      featureTakeoffListMgmt$: of()
+    }
 
     const regionServiceStub = <any>{
       region$: of()
@@ -76,6 +81,7 @@ describe('ItemManagerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
@@ -90,18 +96,32 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set navitems to the _navItems array', () => {
+    it('should include the "Favorites" nav data item for users with the feature flag', () => {
+      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureTakeoffListMgmt$ = of(true);
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      const navStub = { path: '/mycontent', name: "test1", area: AreaType.ItemLibrary, childElements: [] };
-      const expected = [ { ...navStub }, {...navStub, name: "test2" } ];
-      component._navDataItems = expected;
       component.header$ = of('');
-
-      component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.navDataItems).toEqual(expected);
+      expect(component.navDataItems.length).toEqual(2);
+      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(true);
+    });
+
+    it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
+      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureTakeoffListMgmt$ = of(false);
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.header$ = of('');
+      fixture.detectChanges();
+
+      expect(component.navDataItems.length).toEqual(1);
+      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
     });
   });
 

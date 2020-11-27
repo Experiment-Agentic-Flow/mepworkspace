@@ -785,7 +785,12 @@
     "termsTitle": "Terms of Service",
     "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
-    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab."
+    "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
+    "trialExpiredHeaderMessage":"We would hate to see you go!",
+    "trialExpiredTruEstMessage":"Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredMetricsMessage":"Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
+    "subscribeTruEstMessage":"Subscribe to TruEst",
+    "subscribeMetricsMessage":"Subscribe to Metrics MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -857,7 +862,8 @@
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
-    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
+    "pleaseAddContact": "Please add a contact first"
   },
   "luckinsProvider": {
     "providerName": "Luckins",

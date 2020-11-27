@@ -1,0 +1,13 @@
+export interface ItemLibrarySearchResultsViewModel {
+  id: string;
+  parentId: string;
+  description: string;
+  price: number;
+  pricePer: string;
+  labor: number;
+  sizeString: string;
+  material: string;
+  itemType: string;
+  manufacturer: string;
+  quantityIs: string;
+}

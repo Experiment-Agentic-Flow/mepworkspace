@@ -3,6 +3,7 @@
     <form [formGroup]="contactSelectForm">
       <ng-select
         class="contact-select"
+        [ngClass]="{ 'ng-select-option-marked-white': isMouseOnContactSelectorFooter === true }"
         [items]="contacts$ | async"
         [addTag]="addCustomEmailOnlyContactTag"
         [multiple]="true"
@@ -10,7 +11,7 @@
         [hideSelected]="true"
         placeholder="{{ t('typeToFilterOrEnter') }}"
         notFoundText="{{ t('noContactsFound') }}"
-        clearAllText="Clear"
+        clearAllText=""
         (change)="onSelectionChanged($event)"
         formControlName="selectedContactsFormControl"
       >
@@ -42,7 +43,12 @@
         </ng-template>
 
         <ng-template ng-footer-tmp class="p-0">
-          <div class="ng-tag-label" (click)="onCreateNewContact()">
+          <div
+            class="ng-tag-label"
+            (mouseenter)="onContactSelectorFooterHover()"
+            (mouseleave)="onContactSelectorFooterOut()"
+            (click)="onCreateNewContact()"
+          >
             {{ t('createNewContact') }}
           </div>
         </ng-template>
@@ -50,8 +56,14 @@
     </form>
   </div>
   <div>
-    <label *ngIf="contactSelectForm.invalid" class="t-input-error-message">
+    <label
+      *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.invalidChips"
+      class="t-input-error-message"
+    >
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
+    </label>
+    <label *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError" class="t-input-error-message">
+      {{ t('pleaseAddContact') }}
     </label>
   </div>
 </div>
