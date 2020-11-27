@@ -123,7 +123,7 @@ export class PricedItemsComponent implements OnInit, OnDestroy {
 
     this.totalMaterialCost$ = this.summaryFacade.totalMaterialCosts$;
 
-    this.summaryFacade.pricedItems$.subscribe(itemList => {
+    this.summaryFacade.pricedItems$.pipe(takeWhile(() => this.alive)).subscribe(itemList => {
       itemList.forEach(item => {
         if (item.vendorQuotes) {
           item.vendorQuotes.forEach(vendorQuote => {

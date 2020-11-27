@@ -12,6 +12,7 @@ export class BuildingDataSearchProvider implements ContentSearchProvider {
   }
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
+  providerType = "BuildingDataSearchProvider";
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const fittingDataFilter: FittingDataFilter = {
