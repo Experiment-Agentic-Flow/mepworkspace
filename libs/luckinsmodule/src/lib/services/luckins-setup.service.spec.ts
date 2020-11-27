@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { LuckinsSetupService } from './luckins-setup.service';
 import { of } from 'rxjs';
+import { using } from 'jasmine-test-cases';
 import { LogsFacade } from '@hcworkspace/logger';
 import { LuckinsHttpClientService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { LuckinsConfig } from '../config/luckins.config';
+import { Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('LuckinsSetupService', () => {
   beforeEach(() => {
@@ -72,18 +74,34 @@ describe('LuckinsSetupService', () => {
   });
 
   describe('createContractManagementDb', () => {
-    it('should create of a contract management database returning the success status of creation', () => {
+    it('should create of a contract management database with GB region instead of UK and returning the success status of creation', () => {
 
       const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
       config.contractManagementURI = 'https://dev-contractManagementTest';
 
       const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
-      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', null).and.returnValue(of(true))
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', JSON.stringify({ name: 'customer-name', format: 'GB' })).and.returnValue(of(true))
 
       const subject: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
 
       let isContractEnabled: boolean;
-      subject.createContractManagementDb().subscribe(isEnabled => (isContractEnabled = isEnabled));
+      subject.createContractManagementDb('customer-name','UK').subscribe(isEnabled => (isContractEnabled = isEnabled));
+
+      expect(isContractEnabled).toBeTruthy();
+    });
+    
+    it('should create of a contract management database with exact region for CH and returning the success status of creation', () => {
+
+      const config = TestBed.inject(LuckinsConfig) as LuckinsConfig;
+      config.contractManagementURI = 'https://dev-contractManagementTest';
+
+      const luckinsHttpMock = TestBed.inject(LuckinsHttpClientService) as LuckinsHttpClientService
+      luckinsHttpMock.post = jasmine.createSpy('post').withArgs('https://dev-contractManagementTest' + '/createdatabase', JSON.stringify({ name: 'customer-name', format: 'CH' })).and.returnValue(of(true))
+
+      const subject: LuckinsSetupService = TestBed.inject(LuckinsSetupService);
+
+      let isContractEnabled: boolean;
+      subject.createContractManagementDb('customer-name', 'CH').subscribe(isEnabled => (isContractEnabled = isEnabled));
 
       expect(isContractEnabled).toBeTruthy();
     });
