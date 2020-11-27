@@ -923,6 +923,6 @@
     "manufacturer": "Manufacturer",
     "price": "Price",
     "labor": "Labor (Hours)",
-    "pricePerUnit": "Price / Labor Unit"
+    "priceLaborUnit": "Price / Labor Unit"
   }
 }

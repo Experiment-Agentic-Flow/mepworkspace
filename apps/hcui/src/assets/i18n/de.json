@@ -910,6 +910,6 @@
     "manufacturer": "Hersteller",
     "price": "Preis",
     "labor": "Arbeit (Std)",
-    "priceLaborUnit": "Preis / Arbeit pro"
+    "priceLaborUnit": "Preis / Arbeitseinheit"
   }
 }

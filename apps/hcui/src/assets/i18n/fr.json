@@ -902,14 +902,14 @@
   },
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
+    "catalogueNumber": "Numéro d'article",
     "itemDescription": "Description",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "size": "Taille",
+    "size": "Dimensions",
     "manufacturer": "Fabricant",
     "price": "Prix",
-    "labor": "Main d'oeuvre (Heures)",
-    "priceLaborUnit": "Prix / Main d'œuvre par"
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   }
 }
