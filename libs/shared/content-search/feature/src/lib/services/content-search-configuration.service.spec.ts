@@ -76,7 +76,8 @@ describe('ContentSearchConfigurationService', () => {
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
         paginationMode: 'client',
-        filterCategoriesSupported: true
+        filterCategoriesSupported: true,
+        providerType: "MockProviderType"
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
@@ -91,7 +92,9 @@ describe('ContentSearchConfigurationService', () => {
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
         paginationMode: 'server',
-        filterCategoriesSupported: true
+        filterCategoriesSupported: true,
+        providerType: "MockProviderType"
+
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
