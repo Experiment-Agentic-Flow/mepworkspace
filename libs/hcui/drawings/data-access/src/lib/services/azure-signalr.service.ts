@@ -1,7 +1,5 @@
-import { Injectable, OnInit } from "@angular/core";
+import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
-import { Observable } from "rxjs";
-import { map } from "rxjs/operators";
 import { Subject } from "rxjs";
 import { HubConnection, HttpClient as HttpClientSignalR, HttpRequest as HttpRequestSignalR, HubConnectionBuilder, LogLevel } from '@aspnet/signalr';
 
@@ -14,10 +12,7 @@ export interface SignalRConnectionInfo {
 export class AzureSignalRService {
 
   private readonly _httpClient: HttpClient;
-  // todo: change this
-  //private readonly _baseUrl: string = "https://conversionserverless.azurewebsites.net/api";
   private readonly _baseUrl: string = "https://mepapimanagement.azure-api.net/conversionserverless";
-  private readonly _baseUrlocal: string = "http://localhost:7071/api";
   public hubConnection: HubConnection;
   pages: Subject<string> = new Subject<string>();
   pagesDone: Subject<string> = new Subject<string>();
@@ -32,11 +27,6 @@ export class AzureSignalRService {
     }
 
     return this.getConnectionInfo().then(info => {
-      // const hub = {
-      //   hubName: 'hub name',
-      //   url: info.url
-      // };
-      // this.store.dispatch(createSignalRHub(hub));
       let options = {
         accessTokenFactory: () => info.accessToken,
         httpClient: this.getSignalRHttpClient()
@@ -98,10 +88,5 @@ export class AzureSignalRService {
           );
       }
     };
-  }
-
-  send(message: string): Observable<void> {
-    let requestUrl = `${this._baseUrl}/message`;
-    return this._httpClient.post(requestUrl, message).pipe(map((result: any) => { }));
   }
 }
