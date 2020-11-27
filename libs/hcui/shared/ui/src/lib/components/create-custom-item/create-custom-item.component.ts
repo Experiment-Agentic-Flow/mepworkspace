@@ -12,6 +12,7 @@ import {
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { CreateCustomItemFormModel, QuantityType } from '../../models/create-custom-item-form.model';
+import { sizeType } from '../../models/size-type';
 import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
@@ -200,7 +201,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     }, { validators: sizeValidator });
   }
 
-  resetSize(sizeId: string) {
+  resetSize(sizeId: sizeType) {
     this.customItemForm.controls[sizeId].reset();
     this.setSizeFieldsDisabled();
   }
