@@ -5,6 +5,7 @@ import { UnitOfMeasure } from '../models/uom-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
 import { UploadRequest } from '../models/upload-request';
 import { HttpEvent } from '@angular/common/http';
+import { ConversionResult } from '../models/conversion-result';
 
 export enum DrawingsActionTypes {
   // This action is dispatched by ngrx on boostrap
@@ -276,7 +277,7 @@ export class QueryUploadedDrawingsError implements Action {
 export class QueryUploadedDrawingsSuccess implements Action {
   readonly type = DrawingsActionTypes.QueryUploadedDrawingsSuccess;
 
-  constructor(public drawingUploadStatus) { }
+  constructor(public drawingUploadStatus: ConversionResult) { }
 }
 
 

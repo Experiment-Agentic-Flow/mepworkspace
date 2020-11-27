@@ -66,75 +66,52 @@
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let job of pendingConversions; let i = index; ">
+    <tr *ngFor="let job of pendingConversions; let i = index;" (click)="onConversionSelected(job.conversionId)">
       <td>{{job?.metadata?.fileName}}</td>
       <td>{{job.uploaded}}</td>
       <td>{{job.converted}}</td>
-      <td><button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(job.conversionId)" type="button">View Results</button></td>
+      <td><button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(job.conversionId)" type="button">View
+          Results</button></td>
     </tr>
   </tbody>
 </table>
 
-<div class="input-group mb-3">
-  <input type="text" id="conversionId" [(ngModel)]="conversionId" class="form-control" placeholder="Transaction Id"
-    aria-label="Transaction Id" aria-describedby="basic-addon2">
+<div *ngIf="conversionResults!==null && conversionResults.length>0">
 
-<!-- <div class="input-group mb-3">
-  <input type="text" id="conversionId" [(ngModel)]="pendingConversions" class="form-control" placeholder="Transaction Id" aria-label="Transaction Id" aria-describedby="basic-addon2">
-  <div class="input-group-append">
-    <button class="btn btn-outline-secondary" (click)="queryUploadedDrawing(conversionId)" type="button">Check
-      Progress</button>
+  <div *ngFor="let conversionResult of conversionResults">
+    <div
+      *ngIf="(conversionResult.converted || selectedCloud === 'AWS') && conversionResult.conversionId === selectedConversionId.getValue()">
+      File name: {{conversionResult.fileName}}<br />
+      Job Started: {{conversionResult.started | date:'medium' }}<br />
+      Pages: {{conversionResult.pageCount}} / {{conversionResult.expectedPageCount}}<br />
+      Elapsed Time: {{conversionResult.totalConversionSeconds}} seconds<br />
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th scope="col">Page</th>
+            <th scope="col">DownloadUrl</th>
+            <th scope="col">Success</th>
+            <th scope="col">Finished</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let page of conversionResult.pages">
+            <td>{{page.pageNumber}}</td>
+            <td>
+              <span *ngIf="page.downloadUrl">
+                <a href="{{page.downloadUrl}}">Download</a>
+              </span>
+            </td>
+            <td>{{page.converted}}</td>
+            <td>{{page.modified | date:'medium'}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-</div> -->
-
-<br>
-<!-- <div *ngFor="let result of conversionResults;">
-  <h3>File: {{result.FileName}}</h3>
-
-  Job Started: {{result.Modified | date:'medium' }}<br/>
-  Total Pages Converted: {{result.TotalPages}}<br/>
-  Elapsed Time: {{result.TotalConversionSeconds}} seconds
-  <br/> -->
-<div *ngIf="conversionResults">
-  <h3>File: {{conversionResults.fileName}}</h3>
-  <!-- <h3>File: {{conversionResults.FileName}}</h3>
-
-  Job Started: {{conversionResults.Started | date:'medium' }}<br/>
-  Total Pages Converted / Expected: {{conversionResults.PageCount}} / {{conversionResults.ExpectedPageCount}}<br/>
-  Elapsed Time: {{conversionResults.TotalConversionSeconds}} seconds -->
-  <br/>
-{{pagesDoneMessage.value}}
-<div>
-  <table class="table table-hover">
-    <thead>
-      <tr>
-        <th scope="col">Page</th>
-        <th scope="col">Path</th>
-        <th scope="col">Success</th>
-        <th scope="col">Finished</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let page of pages | async">
-        <td>{{page.PageNumber}}</td>
-        <!-- <td>{{page.StorageName}}</td>-->
-        <td>{{page.ConversionId}}</td>
-        <td>{{page.Converted}}</td>
-        <td>{{page.Modified | date:'medium'}}</td>
-      </tr>
-
-      <!-- <tr *ngFor="let page of conversionResults.pages; let i = index; ">
-        <td>{{page.pageNumber}}</td>
-        <td>{{page.storageName}}</td>
-        <td>{{page.converted}}</td>
-        <td>{{page.modified | date:'medium'}}</td>
-      </tr>-->
-    </tbody>
-  </table>
 </div>
 
-
-
+<br />
 
 
 
