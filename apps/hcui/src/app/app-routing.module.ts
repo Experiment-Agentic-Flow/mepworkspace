@@ -3,7 +3,8 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
-import { LicenseErrorsComponent, MepCustomerComponent, AccessGuard, CustomerResolverService } from '@hcworkspace/meplicense';
+import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
 import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolverService } from '@hcworkspace/hcui/drawings/feature';
@@ -117,6 +118,12 @@ const appRoutes: Routes = [
       canActivate: [FeatureFlagGuard, EstimatesGuard],
       data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
     },
+    {
+      path: 'graphical-takeoff',
+      children: [...graphicalTakeoffRoutes],
+      canActivate: [FeatureFlagGuard, EstimatesGuard],
+      data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' }, estimatesGuard: { redirectTo: 'takeoff' }}
+    },
     { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' }} },
     newContactPopupRoute,
     {
@@ -157,7 +164,7 @@ const appRoutes: Routes = [
         },
         data: { context: 'SEED' }
     },
-    { path: 'licenseError', component: LicenseErrorsComponent },
+    { path: 'licenseExpired', component: LicenseExpiredComponent },
     { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
     canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard] ,
     data: { estimatesGuard: { redirectTo: 'estimates' }} },
