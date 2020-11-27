@@ -5,7 +5,6 @@ import { switchMap, switchMapTo, take, filter, concatMapTo } from 'rxjs/operator
 import { Observable, interval, of, throwError, forkJoin } from 'rxjs';
 import { Drawing } from '../models/drawing-model';
 import { UploadRequestResponse } from '../models/upload-request-response';
-import { AzureSignalRService } from './azure-signalr.service';
 import { UploadRequest } from '../models/upload-request';
 
 @Injectable({
@@ -15,8 +14,7 @@ export class DrawingsService {
 
   constructor(
     private drawingsConfig: DrawingsDataAccessConfig,
-    private httpClient: HttpClient,
-    private azureSignalRService: AzureSignalRService) { }
+    private httpClient: HttpClient) { }
 
   getDrawingsForEstimate(estimateId: string): Observable<Drawing[]> {
     return this.httpClient.get<Drawing[]>(`${this.drawingsConfig.drawingsURI}/drawing/list/${estimateId}`);

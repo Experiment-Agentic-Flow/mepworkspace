@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, Input, ChangeDetectorRef, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { interval, BehaviorSubject } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { take, ignoreElements } from 'rxjs/operators';
 import { AzureSignalRService } from 'libs/hcui/drawings/data-access/src/lib/services/azure-signalr.service';
 import { HubConnection } from '@aspnet/signalr';
 import { UploadRequest } from 'libs/hcui/drawings/data-access/src/lib/models/upload-request';
@@ -62,7 +62,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
 
-    if (this.selectedCloud === 'AWS') {
+    if (this.selectedCloud === 'AWS' || !this.hubConnection) {
       return;
     }
 
@@ -112,6 +112,7 @@ export class FileUploadServerlessComponent implements OnInit {
           this.conversionResults[index] = conversionResult;
         }
 
+        // remove handlers
         this.hubConnection.off(`${conversionResult.conversionId}-done`);
         this.hubConnection.off(`${conversionResult.conversionId}`);
 
@@ -148,7 +149,7 @@ export class FileUploadServerlessComponent implements OnInit {
   }
 
   handleFileInput(files: FileList) {
-    this.filesToUpload = files; // ??
+    this.filesToUpload = files;
   }
 
   sortBy(prop: string, pagesArray: Page[]) {
