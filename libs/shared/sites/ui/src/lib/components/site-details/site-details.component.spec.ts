@@ -1,4 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { SiteDetailsComponent } from './site-details.component';
 
@@ -8,7 +10,14 @@ describe('SiteDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SiteDetailsComponent ]
+      imports:[
+        TranslocoTestingModule,
+        ReactiveFormsModule
+      ],
+      declarations: [ SiteDetailsComponent ],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ]
     })
     .compileComponents();
   }));
