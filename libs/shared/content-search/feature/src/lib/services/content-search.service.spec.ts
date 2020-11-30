@@ -27,6 +27,7 @@ class MockContentSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
   filterCategoriesSupported = true;
+  providerType = "MockContentSearchProvider";
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
