@@ -687,7 +687,7 @@
     "addItemList": "Ajouter une liste d'articles",
     "addTakeoffList": "Ajouter une liste de saisie",
     "folders": "Dossiers",
-    "lists": "Listes",
+    "itemLists": "Listes d'articles",
     "backToEstimates": "Retour à la page d'accueil",
     "description": "Description",
     "material": "Matériel",
@@ -773,7 +773,7 @@
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
-    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
