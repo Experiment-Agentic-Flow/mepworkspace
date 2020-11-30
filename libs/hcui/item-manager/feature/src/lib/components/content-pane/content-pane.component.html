@@ -8,7 +8,8 @@
     <div class="list-items">
 
       <div *ngFor='let folder of folders' class="folder list-item" id="{{folder.id}}" title="{{folder.name}}" 
-        [ngClass]="{'activeElement': folder.id === activeElement}" (click)="setActiveElement(folder.id)">
+        [ngClass]="{'activeElement': folder.id === activeElement}" (click)="setActiveElement(folder.id)"
+        (dblclick)="doubleClickElement(folder.id)">
         <span>
           <i  class="ticons ticons-folder"></i>
           <span class="folder-text" [ngClass]="'sort-order-' + folder.sortOrder">{{folder.name}}</span>
@@ -25,7 +26,8 @@
     <div class="list-items">
       
       <div *ngFor='let list of itemLists' class="list list-item" id="{{list.id}}" title="{{list.name}}" 
-        [ngClass]="{'activeElement': list.id === activeElement}" (click)="setActiveElement(list.id)">
+        [ngClass]="{'activeElement': list.id === activeElement}" (click)="setActiveElement(list.id)"
+        (dblclick)="doubleClickElement(list.id)">
         <div class="list-image">
           <div class="list-image-container">
             <img class="item-list-icon" src="../assets/images/itemListIcon.svg">
