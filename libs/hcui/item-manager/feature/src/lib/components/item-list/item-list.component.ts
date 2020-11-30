@@ -48,7 +48,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   createCustomItemModalState$: Observable<boolean>;
   selectedPartId: string;
-  selectedPartName: string;
+  selectedPartName: string;  
+  pageSize = 60;  
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
