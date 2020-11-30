@@ -286,6 +286,18 @@
         "type:ui"
       ]
     },
+    "hcui-graphical-takeoff-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-graphical-takeoff-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
     "shared-content-providers-topaz-data-access": {
       "tags": [
         "scope:shared",
@@ -422,6 +434,23 @@
       "tags": [
         "scope:hcui",
         "type:data-access"
+      ]
+    },
+    "shared-sites-feature": {
+      "tags": [
+        "scope:shared",
+        "type:feature"]
+    },
+    "shared-sites-data-access": {
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
+    },
+    "shared-sites-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
       ]
     }
   }

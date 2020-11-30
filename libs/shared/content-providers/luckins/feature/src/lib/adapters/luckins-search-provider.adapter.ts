@@ -20,6 +20,8 @@ import { Guid } from 'guid-typescript';
 export class LuckinsSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = true;
+  providerType = "LuckinsSearchProvider";
+  
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
 
