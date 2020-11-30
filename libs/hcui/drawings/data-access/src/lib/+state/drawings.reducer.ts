@@ -259,9 +259,20 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {
       const data = action.drawingUploadStatus;
 
+      if (!state.conversionResults) {
+        state.conversionResults = [];
+      }
+
+      const index = state.conversionResults.findIndex((c) => c.conversionId === data.conversionId);
+      if (index === -1) {
+        state.conversionResults.push(data);
+      } else {
+        state.conversionResults[index] = data;
+      }
+
       state = {
         ...state,
-        conversionResults: data
+        conversionResults: state.conversionResults
       };
       break;
     }

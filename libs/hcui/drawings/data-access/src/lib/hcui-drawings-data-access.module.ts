@@ -8,6 +8,7 @@ import { StoreModule } from '@ngrx/store';
 import { drawingsReducer, initialState as drawingsInitialState } from './+state/drawings.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { DrawingsEffects } from './+state/drawings.effects';
+import { AzureSignalRService } from './services/azure-signalr.service';
 
 
 @NgModule({
@@ -21,7 +22,8 @@ export class HcuiDrawingsDataAccessModule {
   static forRoot(config: DrawingsDataAccessConfig): ModuleWithProviders<HcuiDrawingsDataAccessModule> {
     return {
       ngModule: HcuiDrawingsDataAccessModule,
-      providers: [{ provide: DrawingsDataAccessConfig, useValue: config }]
+      providers: [{ provide: DrawingsDataAccessConfig, useValue: config },
+      { provide: AzureSignalRService }]
     };
   }
 }

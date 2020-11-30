@@ -78,16 +78,11 @@ export class DrawingsService {
   }
 
   requestUploadDrawings(request: UploadRequest) {
-
     var body = [];
     for (let index = 0; index < request.files.length; index++) {
       const filename = request.files[index].name;
       body.push(filename);
     }
-
-
-
-
     return this.httpClient.post<UploadRequestResponse[]>(`${request.cloudUrl}/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`, body);
   }
 
@@ -103,33 +98,19 @@ export class DrawingsService {
           'x-ms-blob-type': 'BlockBlob',
           'x-ms-meta-drawingdata': JSON.stringify(response[prop].metadata)
         });
-    
+
         const req = new HttpRequest('PUT', secureUrl, files[prop],
           {
             headers: headers
           });
 
-         var executeReq = this.httpClient.request<File>(req); 
-          requests.push(executeReq);
+        var executeReq = this.httpClient.request<File>(req);
+        requests.push(executeReq);
 
       }
     }
-    
+
     return forkJoin(requests);
-
-    
-    // var secureUrl = response[0].sharedUploadUrl
-    // const headers = new HttpHeaders({
-    //   'Skip-Intercept': 'true',
-    //   'x-ms-blob-type': 'BlockBlob',
-    //   'x-ms-meta-drawingdata': response[0].metadata
-    // });
-
-    // const req = new HttpRequest('PUT', secureUrl, files[0],
-    //   {
-    //     headers: headers
-    //   });
-    // return this.httpClient.request(req);
   }
 
   queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
