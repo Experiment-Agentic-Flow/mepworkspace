@@ -1,16 +1,16 @@
-export interface UploadRequestResponse {
+  export interface UploadRequestResponse {
     conversionId: string,
-    metadata : DrawingMetaData,
-    sharedUploadUrl : string,
+    metadata: DrawingMetaData,
+    sharedUploadUrl: string,
     uploaded: boolean,
     converted: boolean
   }
-
+  
   export interface BulkUploadRequestResponse {
     index: number,
     uploadRequestResponse: UploadRequestResponse
   }
-
+  
   export interface DrawingMetaData {
     conversionId: string,
     convertTo: string,
