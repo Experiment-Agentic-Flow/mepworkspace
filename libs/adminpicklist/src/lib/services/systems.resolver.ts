@@ -6,7 +6,7 @@ import { PicklistService, SystemViewModel } from '@hcworkspace/hcui/picklist/dat
 @Injectable({
   providedIn: 'root'
 })
-export class SystemsResolverService implements Resolve<SystemViewModel[]> {
+export class SystemsResolver implements Resolve<SystemViewModel[]> {
 
   constructor(private picklistService: PicklistService) { }
 
