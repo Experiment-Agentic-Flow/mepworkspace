@@ -687,7 +687,7 @@
     "addItemList": "Artikelliste hinzufügen",
     "addTakeoffList": "Artikelliste hinzufügen",
     "folders": "Ordner",
-    "lists": "Listen",
+    "itemLists": "Artikellisten",
     "backToEstimates": "Zurück zu den Offerten",
     "description": "Bezeichnung",
     "material": "Material",
@@ -773,7 +773,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Liste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
