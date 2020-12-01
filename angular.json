@@ -2827,74 +2827,6 @@
         }
       }
     },
-    "shared-content-providers-mock-content-data-access": {
-      "projectType": "library",
-      "root": "libs/shared/content-providers/mock-content/data-access",
-      "sourceRoot": "libs/shared/content-providers/mock-content/data-access/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/content-providers/mock-content/data-access/tsconfig.lib.json",
-              "libs/shared/content-providers/mock-content/data-access/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/mock-content/data-access/**"
-            ]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/content-providers/mock-content/data-access/src/test.ts",
-            "tsConfig": "libs/shared/content-providers/mock-content/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/content-providers/mock-content/data-access/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
-    "shared-content-providers-mock-content-feature": {
-      "projectType": "library",
-      "root": "libs/shared/content-providers/mock-content/feature",
-      "sourceRoot": "libs/shared/content-providers/mock-content/feature/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/shared/content-providers/mock-content/feature/tsconfig.lib.json",
-              "libs/shared/content-providers/mock-content/feature/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/mock-content/feature/**"
-            ]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/shared/content-providers/mock-content/feature/src/test.ts",
-            "tsConfig": "libs/shared/content-providers/mock-content/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/content-providers/mock-content/feature/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "contacts-data-access": {
       "projectType": "library",
       "root": "libs/contacts/data-access",
@@ -5019,6 +4951,40 @@
             "main": "libs/shared/sites/ui/src/test.ts",
             "tsConfig": "libs/shared/sites/ui/tsconfig.spec.json",
             "karmaConfig": "libs/shared/sites/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-util": {
+      "projectType": "library",
+      "root": "libs/shared/util",
+      "sourceRoot": "libs/shared/util/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/util/tsconfig.lib.json",
+              "libs/shared/util/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/shared/util/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/util/src/test.ts",
+            "tsConfig": "libs/shared/util/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/util/karma.conf.js"
           }
         }
       },

@@ -1,7 +1,24 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { scopeName, scopeLoader, overrideTranslation } from './transloco.scope';
 
 @NgModule({
-  imports: [CommonModule]
+  imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init()],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useValue: {
+        scope: scopeName,
+        loader: scopeLoader
+      },
+      multi: true
+    }
+  ]
 })
-export class SharedContentProvidersTopazFeatureModule {}
+export class SharedContentProvidersTopazFeatureModule {
+  static overrideInLibTranslation(translation: any) {
+    overrideTranslation(translation);
+  }
+}
