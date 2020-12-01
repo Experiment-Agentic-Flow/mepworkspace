@@ -1,0 +1,54 @@
+.grouping-heading {
+  color: #6a6976;
+  background-color: #f9f9fb;
+  margin-top: -16px;
+  margin-left: -10px;
+  margin-right: -10px;
+  padding: 12px;
+}
+
+#groupingPopup {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+#groupingList {
+  margin-top: -14px;
+}
+
+.add-grouping-divider {
+  margin-top: -1px;
+}
+
+#addGroupingSelector {
+  margin-top: -4px;
+}
+
+#clearAllButton {
+  float: right;
+  min-width: 120px;
+}
+
+// DX overrides...
+
+:host ::ng-deep .dx-list .dx-empty-message,
+.dx-list-item-content {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:host ::ng-deep .dx-list-item {
+  width: auto !important;
+
+  .dx-list-item-content {
+    order: 2;
+    align-self: center;
+  }
+
+  .dx-list-reorder-handle-container {
+    order: 1;
+    align-self: left;
+  }
+}

@@ -1,1 +1,13 @@
-<p>summary-new works!</p>
+<span (click)="openGroupings()">
+  <u style="cursor: pointer;">Click here to open Item Groupings</u>
+</span>
+<mep-selection-grouping
+  id="groupingTarget"
+  positionTarget="#groupingTarget"
+  title="Item Groupings"
+  addGroupingPlaceholder="Add grouping"
+  [availableList]="groupingList"
+  [selectedIds]="['id-2', 'id-3']"
+  [(visible)]="groupingVisible"
+>
+</mep-selection-grouping>
