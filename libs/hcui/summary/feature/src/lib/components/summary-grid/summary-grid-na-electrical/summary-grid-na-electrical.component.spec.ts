@@ -29,12 +29,12 @@ describe('SummaryGridNaElectricalComponent', () => {
 
   it('should provide NA Electrical grid configuration to the grid', () => {
     const configService = TestBed.inject(SummaryGridNaElectricalConfig);
-    configService.config = <any>{ currencySymbol: "$e" };
+    configService.options = <any>{ currencySymbol: "$e" };
 
     const fixture = TestBed.createComponent(SummaryGridNaElectricalComponent);
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridConfig).toEqual(<any>{ currencySymbol: "$e" })
+    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: "$e" })
   });
 });

@@ -3,16 +3,16 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { ContentViewTypeService } from './content-view-type.service';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('ContentViewTypeService', () => {
   const licenseFacade = { 
-    isUkLicenseFlag$: of(),
-    isCHLicenseFlag$: of()
+    isUkLicenseFlag$: EMPTY,
+    isCHLicenseFlag$: EMPTY
   };
   const estimatesFacade = {
-    selectedEstimateIndustry$: of()
+    selectedEstimateIndustry$: EMPTY
   };
 
   beforeEach(() =>
@@ -31,7 +31,10 @@ describe('ContentViewTypeService', () => {
 
   it('should return a ContentViewType of UK when the region is UK', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isCHLicenseFlag$ = of(false);
     licenseFacade.isUkLicenseFlag$ = of(true);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateIndustry$ = of(undefined);
 
     const subject = TestBed.inject(ContentViewTypeService);
     const emits = [];
@@ -42,6 +45,9 @@ describe('ContentViewTypeService', () => {
   it('should return a ContentViewType of Swiss when the region is Swiss', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.isCHLicenseFlag$ = of(true);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateIndustry$ = of(undefined);
 
     const subject = TestBed.inject(ContentViewTypeService);
     const emits = [];

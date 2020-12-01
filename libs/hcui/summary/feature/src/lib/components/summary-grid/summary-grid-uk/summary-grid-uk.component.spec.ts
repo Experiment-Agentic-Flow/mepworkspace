@@ -30,12 +30,12 @@ describe('SummaryGridUkComponent', () => {
 
   it('should provide UK grid configuration to the grid', () => {
     const configService = TestBed.inject(SummaryGridUkConfig);
-    configService.config = <any>{ currencySymbol: "£" };
+    configService.options = <any>{ currencySymbol: "£" };
 
     const fixture = TestBed.createComponent(SummaryGridUkComponent);
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridConfig).toEqual(<any>{ currencySymbol: "£" })
+    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: "£" })
   });
 });

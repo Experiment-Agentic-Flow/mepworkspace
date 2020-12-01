@@ -39,7 +39,11 @@ export const defaultColumnOptions: MEPColumnOptions = {
   visible: true
 }
 
+/**
+ * Create default column options for the MEP Grid.
+ * @praram options: Grid Column Options. Overlapping options will override their defaults.
+ **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
-  if (!options.dataField) throw "specified column options missing property 'dataField'";
+  if (!options.dataField) throw new Error("specified column options missing property 'dataField'");
   return { ...defaultColumnOptions, ...options };
 };

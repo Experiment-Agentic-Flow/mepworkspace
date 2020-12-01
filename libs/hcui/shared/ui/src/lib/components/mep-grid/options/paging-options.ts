@@ -10,6 +10,10 @@ export const defaultPagingOptions: DxPagingOptions = {
   pageSize: 0
 };
 
+/**
+ * Create default paging options for the MEP Grid.
+ * @praram options: Grid Paging Options. Overlapping options will override their defaults.
+ **/
 export const createPagingOptions = (options?: Partial<DxPagingOptions>): DxPagingOptions => {
   return { ...defaultPagingOptions, ...options };
 };

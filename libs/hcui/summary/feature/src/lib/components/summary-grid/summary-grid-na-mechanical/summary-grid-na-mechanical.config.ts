@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { defaultMEPGridConfig, MEPGridConfig } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from "../../../application-services/state.service";
 import { SummaryGridColumnDefinition } from "../common/summary-grid-column-definition";
 
@@ -10,13 +10,14 @@ import { SummaryGridColumnDefinition } from "../common/summary-grid-column-defin
     providedIn: 'root'
   })
 export class SummaryGridNaMechanicalConfig {
-  config: MEPGridConfig;
+  options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, stateService: StateService) {
-    this.config = { ...defaultMEPGridConfig };
-    this.config.columns = this.getGridColumns();
+    this.options = createGridOptions({
+      columns: this.getGridColumns()
+    });
     stateService.currencySymbol$.subscribe(symbol => {
-      this.config.currencySymbol = symbol;
+      this.options.currencySymbol = symbol;
     });
   }
 

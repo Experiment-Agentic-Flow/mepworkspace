@@ -4,6 +4,7 @@ import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions } from './selection-options';
 
+// https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
   dataSource: any;
   allowColumnReordering: boolean;
@@ -31,7 +32,7 @@ export interface MEPGridOptions extends DxGridOptions {
   currencySymbol?: string;
 }
 
-const defaultMEPGridOptions: MEPGridOptions = {
+export const defaultMEPGridOptions: MEPGridOptions = {
   dataSource: [],
   allowColumnReordering : true,
   allowColumnResizing : false,
@@ -53,7 +54,11 @@ const defaultMEPGridOptions: MEPGridOptions = {
   width : undefined
 }
 
+/**
+ * Create default options for the MEP Grid.
+ * @praram options: Grid Options. Overlapping options will override their defaults.
+ **/
 export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
-  if (!options.columns) throw "specified grid options missing property 'columns'";
+  if (!options.columns?.length) throw new Error("'specified grid options missing property 'columns'")
   return { ...defaultMEPGridOptions, ...options };
 };

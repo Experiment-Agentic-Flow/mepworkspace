@@ -13,7 +13,7 @@ describe('createEditingOptions', () => {
     expect(options.texts.confirmDeleteMessage).toBeNull();
   });
 
-  it('should maintain any configured column options over the defaults', () => {
+  it('should maintain configured column options over their defaults', () => {
     const options = createEditingOptions({
       allowAdding: false,
       allowDeleting: false,
