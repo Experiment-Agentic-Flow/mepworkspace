@@ -14,6 +14,10 @@ export const defaultScrollOptions: DxScrollOptions = {
   useNative: 'auto'
 };
 
+/**
+ * Create default scrolling options for the MEP Grid.
+ * @praram options: Grid scroll Options. Overlapping options will override their defaults.
+ **/
 export const createScrollOptions = (options?: Partial<DxScrollOptions>): DxScrollOptions => {
   return { ...defaultScrollOptions, ...options };
 };

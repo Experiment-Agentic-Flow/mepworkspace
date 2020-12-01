@@ -29,12 +29,12 @@ describe('SummaryGridNaMechanicalComponent', () => {
 
   it('should provide NA Mechanical grid configuration to the grid', () => {
     const configService = TestBed.inject(SummaryGridNaMechanicalConfig);
-    configService.config = <any>{ currencySymbol: "$m" };
+    configService.options = <any>{ currencySymbol: "$m" };
 
     const fixture = TestBed.createComponent(SummaryGridNaMechanicalComponent);
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridConfig).toEqual(<any>{ currencySymbol: "$m" })
+    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: "$m" })
   });
 });

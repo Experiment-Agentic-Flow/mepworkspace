@@ -9,7 +9,7 @@ import { SummaryGridBaseComponent } from '../common/summary-grid-base.component'
 })
 export class SummaryGridNaElectricalComponent extends SummaryGridBaseComponent implements OnInit {
 
-  constructor(gridConfig: SummaryGridNaElectricalConfig) { super(gridConfig.config) }
+  constructor(gridConfig: SummaryGridNaElectricalConfig) { super(gridConfig.options) }
   ngOnInit() {
   }
 

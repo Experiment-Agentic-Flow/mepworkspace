@@ -17,7 +17,7 @@ describe('createColumnOptions', () => {
     expect(options.visible).toBeTruthy();
   });
 
-  it('should maintain and configured column options over the defaults', () => {
+  it('should maintain configured column options over their defaults', () => {
     const options = createColumnOptions({
       alignment: 'right',
       dataField: 'fieldName',

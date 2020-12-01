@@ -29,12 +29,12 @@ describe('SummaryGridSwissComponent', () => {
 
   it('should provide Swiss grid configuration to the grid', () => {
     const configService = TestBed.inject(SummaryGridSwissConfig);
-    configService.config = <any>{ currencySymbol: "CHF" };
+    configService.options = <any>{ currencySymbol: "CHF" };
 
     const fixture = TestBed.createComponent(SummaryGridSwissComponent);
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridConfig).toEqual(<any>{ currencySymbol: "CHF" })
+    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: "CHF" })
   });
 });
