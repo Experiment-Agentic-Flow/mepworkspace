@@ -5,8 +5,8 @@ describe('createEditingOptions', () => {
   it('should provide default grid editing options', () => {
     const options = createEditingOptions()
 
-    expect(options.allowAdding).toBeTruthy();
-    expect(options.allowDeleting).toBeTruthy();
+    expect(options.allowAdding).toBeFalsy();
+    expect(options.allowDeleting).toBeFalsy();
     expect(options.allowUpdating).toBeTruthy();
     expect(options.mode).toEqual('row');
     expect(options.useIcons).toBeTruthy();
