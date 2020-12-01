@@ -300,6 +300,9 @@
       ],
       "@hcworkspace/shared/util": [
         "libs/shared/util/src/index.ts"
+      ],
+      "@hcworkspace/hcui/shared/ui": [
+        "libs/hcui/shared/ui/src/index.ts"
       ]
     }
   },

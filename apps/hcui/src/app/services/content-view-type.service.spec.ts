@@ -1,0 +1,77 @@
+import { TestBed } from '@angular/core/testing';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { ContentViewTypeService } from './content-view-type.service';
+import { of } from 'rxjs';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+
+describe('ContentViewTypeService', () => {
+  const licenseFacade = { 
+    isUkLicenseFlag$: of(),
+    isCHLicenseFlag$: of()
+  };
+  const estimatesFacade = {
+    selectedEstimateIndustry$: of()
+  };
+
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade }
+      ]
+    })
+  );
+
+  it('should be created', () => {
+    const subject = TestBed.inject(ContentViewTypeService);
+    expect(subject).toBeTruthy();
+  });
+
+  it('should return a ContentViewType of UK when the region is UK', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = of(true);
+
+    const subject = TestBed.inject(ContentViewTypeService);
+    const emits = [];
+    subject.viewType$.subscribe((viewType) => emits.push(viewType));
+    expect(emits[0]).toEqual(ContentViewType.UK);
+  });
+
+  it('should return a ContentViewType of Swiss when the region is Swiss', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isCHLicenseFlag$ = of(true);
+
+    const subject = TestBed.inject(ContentViewTypeService);
+    const emits = [];
+    subject.viewType$.subscribe((viewType) => emits.push(viewType));
+    expect(emits[0]).toEqual(ContentViewType.Swiss);
+  });
+
+  it('should return a ContentViewType of NAMechanical when the region is North America and the estimate industry set to Mechanical', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isCHLicenseFlag$ = of(false);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Mechanical);
+
+    const subject = TestBed.inject(ContentViewTypeService);
+    const emits = [];
+    subject.viewType$.subscribe((viewType) => emits.push(viewType));
+    expect(emits[0]).toEqual(ContentViewType.NAMechanical);
+  });
+
+  it('should return a ContentViewType of NAElectrical when the region is North America and the estimate industry set to Electrical', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isCHLicenseFlag$ = of(false);
+    licenseFacade.isUkLicenseFlag$ = of(false);
+    const estimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
+
+    const subject = TestBed.inject(ContentViewTypeService);
+    const emits = [];
+    subject.viewType$.subscribe((viewType) => emits.push(viewType));
+    expect(emits[0]).toEqual(ContentViewType.NAElectrical);
+  });
+});

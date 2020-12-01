@@ -1,0 +1,49 @@
+<!-- 
+  THIS VIEW CONTAINS A SET OF COMMON GENERIC DX CELL TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-GRID.
+  THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL DATA TYPES i.e TEXT, CURRENCY, LOOKUPS.
+  IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
+-->
+<div
+  *dxTemplate="let cell of 'defaultCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  {{ cell.text }}
+</div>
+
+<!-- Currency -->
+<div
+  *dxTemplate="let cell of 'precisionTwoCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+</div>
+
+<div
+  *dxTemplate="let cell of 'precisionThreeCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+</div>
+
+
+<!--Lookups -->
+<!-- <ng-container *ngFor="let lookup of lookupData">
+  <div *dxTemplate="let cell of 'selectBoxTemplate'">
+    {{ cell.data[lookup.key] }}
+  </div>
+  // OR
+  <div *dxTemplate="let cell of 'selectBoxTemplate'">
+    <dx-select-box [items]="lookup.data" [(value)]="cell.value"> </dx-select-box>
+  </div>
+  //OR
+  <div *dxTemplate="let cell of 'selectBoxTemplate'">
+    <ng-select [items]="lookup.data" 
+           bindLabel="<displayName>" 
+           bindValue="cell.value" 
+           [(ngModel)]="selectedCar">
+    </ng-select>
+  </div>
+</ng-container> -->

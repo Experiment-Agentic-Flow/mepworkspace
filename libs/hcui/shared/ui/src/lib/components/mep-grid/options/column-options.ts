@@ -1,0 +1,45 @@
+import { Type } from "@angular/core";
+import { MEPCellTemplate } from "../templates/common/common-cell-templates.component";
+import { MEPHeaderCellTemplate } from "../templates/common/common-header-cell-templates.component";
+import { DxLookupOptions } from "./lookup-options";
+
+export interface DxColumnOptions {
+  alignment?: 'center' | 'left' | 'right';
+  allowEditing?: boolean;
+  allowFiltering?: boolean;
+  allowHeaderFiltering?: boolean;
+  allowReordering?: boolean;
+  allowResizing?: boolean;
+  caption: string;
+  cellTemplate?: MEPCellTemplate
+  cssClass?: string;
+  customizeText?: any;
+  dataField: string;
+  editCellTemplate?: string;
+  editorOptions?: {};
+  headerCellTemplate?: MEPHeaderCellTemplate;
+  lookup?: DxLookupOptions;
+  minWidth?: number;
+  visible?: boolean;
+  width?: number
+}
+
+export interface MEPColumnOptions extends DxColumnOptions {
+  customCellTemplate?: { templateName: string, component: Type<any> }
+  customEditCellTemplate?: { templateName: string, component: Type<any> }
+  customHeaderCellTemplate?: { templateName: string, component: Type<any> }
+}
+
+export const defaultColumnOptions: MEPColumnOptions = {
+  alignment: 'left',
+  caption: '',
+  cellTemplate : 'defaultCell',
+  dataField: undefined,
+  headerCellTemplate: 'defaultHeaderCell',
+  visible: true
+}
+
+export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
+  if (!options.dataField) throw "specified column options missing property 'dataField'";
+  return { ...defaultColumnOptions, ...options };
+};
