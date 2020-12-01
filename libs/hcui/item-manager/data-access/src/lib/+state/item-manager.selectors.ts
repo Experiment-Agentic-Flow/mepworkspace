@@ -60,7 +60,7 @@ export const getSelectedIsItemList = createSelector(getItemManagerState, getSele
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getActiveArea, (state, activeArea) => {
     const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea.id);
-  return activeArea.id && cachedForm ?
+  return activeArea?.id && cachedForm ?
       cachedForm.formState
       : null;
 });
