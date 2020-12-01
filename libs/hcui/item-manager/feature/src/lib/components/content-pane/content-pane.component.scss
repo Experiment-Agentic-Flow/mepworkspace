@@ -44,9 +44,9 @@
 
   & .folder-text {
     font-family: $primary-font;
-    color: $col_trimble_gray;	
+    color: $col_trimble_gray;
     font-size: 16px;
-    font-weight: 600;	
+    font-weight: 600;
     line-height: 22px;
     display: inline;
     align-self: center;
@@ -92,9 +92,9 @@
 
   & .list-text {
     font-family: $primary-font;
-    color: $col_trimble_gray;	
+    color: $col_trimble_gray;
     font-size: 16px;
-    font-weight: 600;	
+    font-weight: 600;
     line-height: 22px;
     display: inline;
     align-self: center;
@@ -116,7 +116,7 @@
       width: 180px;
       height: 115px;
       margin: 21px 54px;
-      
+
       & .item-list-icon {
         height: 86px;
         width: 115px;
@@ -146,4 +146,11 @@
   border: 1px solid $col_trimble_yellow;
   border-radius: 4px;
   background-color: $col_yellow_pale_2;
+}
+
+span.no-selection {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
 }
