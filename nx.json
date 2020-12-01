@@ -205,18 +205,6 @@
         "type:feature"
       ]
     },
-    "shared-content-providers-mock-content-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
-    },
-    "shared-content-providers-mock-content-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
-    },
     "contacts-data-access": {
       "tags": [
         "scope:hcui",
@@ -448,6 +436,12 @@
       "tags": [
         "scope:shared",
         "type:ui"
+      ]
+    },
+    "shared-util": {
+      "tags": [
+        "scope:shared",
+        "type:util"
       ]
     }
   }

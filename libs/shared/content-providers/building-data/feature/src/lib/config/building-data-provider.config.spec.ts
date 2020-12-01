@@ -3,13 +3,14 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { BuildingDataProviderConfig } from './building-data-provider.config';
 import { of } from 'rxjs';
 import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
+import { scopeName } from '../transloco.scope';
 
 describe('BuildingDataProviderConfig', () => {
   beforeEach(() => {
     const mockBuildingDataSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess' }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) {
         return item;
       }
