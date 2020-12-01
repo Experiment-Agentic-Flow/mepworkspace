@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { overrideTranslation, scopeLoader, scopeNameSwiss, scopeNameUK } from './transloco.scope';
+import { overrideTranslations, scopeLoader, scopeNameSwiss, scopeNameUK } from './transloco.scope';
 
 @NgModule({
   imports: [CommonModule, TranslocoModule, TranslocoLocaleModule.init()],
@@ -26,7 +26,7 @@ import { overrideTranslation, scopeLoader, scopeNameSwiss, scopeNameUK } from '.
   ]
 })
 export class SharedContentProvidersLuckinsFeatureModule {
-  static overrideInLibTranslation(translation: any) {
-    overrideTranslation(translation);
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
   }
 }
