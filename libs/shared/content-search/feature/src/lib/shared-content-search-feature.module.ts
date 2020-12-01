@@ -13,7 +13,7 @@ import { ActionPanelComponent } from './components/content-panels/action-panel/a
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-double';
-import { overrideTranslation, scopeLoader, scopeName } from './transloco.scope';
+import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -46,8 +46,8 @@ import { overrideTranslation, scopeLoader, scopeName } from './transloco.scope';
   ]
 })
 export class SharedContentSearchFeatureModule {
-  static overrideInLibTranslation(translation: any) {
-    overrideTranslation(translation);
+  static overrideTranslations(translation: any) {
+    overrideTranslations(translation);
   }
 }
 

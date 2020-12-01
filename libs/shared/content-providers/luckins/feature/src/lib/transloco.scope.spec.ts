@@ -3,166 +3,137 @@ import { scopeLoader, scopeNameSwiss, scopeNameUK } from './transloco.scope';
 import { using } from 'jasmine-test-cases';
 
 describe('Luckins Content Provider transloco scope', () => {
+  beforeEach(() => {
+    SharedContentProvidersLuckinsFeatureModule.overrideTranslations({});
+  })
+
   describe('Each Language Translation strings for Luckins Provider', () => {
-    it('Should check translation strings for US', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for US', async () => {
       const loader = scopeLoader(scopeNameUK);
-      loader['en-US']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "Luckins",
-          "catalogueNumber": "Catalog Number",
-          "description": "Description",
-          "size": "Size",
-          "finish": "Finish",
-          "price": "Price (£)",
-          "pricePer": "Price / Labor Unit"
-        }));
-        done();
-      });
+      const result = await loader['en-US']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "Luckins",
+        "catalogueNumber": "Catalog Number",
+        "description": "Description",
+        "size": "Size",
+        "finish": "Finish",
+        "price": "Price (£)",
+        "pricePer": "Price / Labor Unit"
+      }));
     })
 
-    it('Should check translation strings for UK', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for UK', async () => {
       const loader = scopeLoader(scopeNameUK);
-      loader['en-GB']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "Luckins",
-          "catalogueNumber": "Catalogue Number",
-          "description": "Description",
-          "size": "Size",
-          "finish": "Finish",
-          "price": "Price (£)",
-          "pricePer": "Price / Labour Unit"
-        }));
-        done();
-      });
+      const result = await loader['en-GB']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "Luckins",
+        "catalogueNumber": "Catalogue Number",
+        "description": "Description",
+        "size": "Size",
+        "finish": "Finish",
+        "price": "Price (£)",
+        "pricePer": "Price / Labour Unit"
+      }));
     })
 
-    it('Should check translation strings for Swiss German', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for Swiss German', async () => {
       const loader = scopeLoader(scopeNameUK);
-      loader['de']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "Luckins",
-          "catalogueNumber": "Katalognummer",
-          "description": "Bezeichnung",
-          "size": "Abmessung",
-          "finish": "Ausführung",
-          "price": "Preis (£)",
-          "pricePer": "Preis / Arbeitseinheit"
-        }));
-        done();
-      });
+      const result = await loader['de']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "Luckins",
+        "catalogueNumber": "Katalognummer",
+        "description": "Bezeichnung",
+        "size": "Abmessung",
+        "finish": "Ausführung",
+        "price": "Preis (£)",
+        "pricePer": "Preis / Arbeitseinheit"
+      }));
     })
 
-    it('Should check translation strings for Swiss French', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for Swiss French', async () => {
       const loader = scopeLoader(scopeNameUK);
-      loader['fr']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "Luckins",
-          "catalogueNumber": "Référence Catalogue",
-          "description": "Description",
-          "size": "Dimension",
-          "finish": "Finition",
-          "price": "Prix (£)",
-          "pricePer": "Unité Main d'œuvre / Prix"
-        }));
-        done();
-      });
+      const result = await loader['fr']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "Luckins",
+        "catalogueNumber": "Référence Catalogue",
+        "description": "Description",
+        "size": "Dimension",
+        "finish": "Finition",
+        "price": "Prix (£)",
+        "pricePer": "Unité Main d'œuvre / Prix"
+      }));
     })
   })
 
   describe('Each Language Translation strings for Luckins Igh Provider', () => {
-    it('Should check translation strings for US', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for US', async () => {
       const loader = scopeLoader(scopeNameSwiss);
-      loader['en-US']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "IGH",
-          "catalogueNumber": "Catalogue Number",
-          "description": "Description",
-          "finish": "Finish",
-          "manufacturer": "Manufacturer",
-          "price": "Price (CHF)",
-          "pricePer": "Price / Labor Unit"
-        }));
-        done();
-      });
+      const result = await loader['en-US']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "IGH",
+        "catalogueNumber": "Catalogue Number",
+        "description": "Description",
+        "finish": "Finish",
+        "manufacturer": "Manufacturer",
+        "price": "Price (CHF)",
+        "pricePer": "Price / Labor Unit"
+      }));
     })
 
-    it('Should check translation strings for UK', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for UK', async () => {
       const loader = scopeLoader(scopeNameSwiss);
-      loader['en-GB']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "IGH",
-          "catalogueNumber": "Catalogue Number",
-          "description": "Description",
-          "finish": "Finish",
-          "manufacturer": "Manufacturer",
-          "price": "Price (CHF)",
-          "pricePer": "Price / Labour Unit"
-        }));
-        done();
-      });
+      const result = await loader['en-GB']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "IGH",
+        "catalogueNumber": "Catalogue Number",
+        "description": "Description",
+        "finish": "Finish",
+        "manufacturer": "Manufacturer",
+        "price": "Price (CHF)",
+        "pricePer": "Price / Labour Unit"
+      }));
     })
 
-    it('Should check translation strings for Swiss German', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for Swiss German', async () => {
       const loader = scopeLoader(scopeNameSwiss);
-      loader['de']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "IGH",
-          "catalogueNumber": "Katalognummer",
-          "description": "Bezeichnung",
-          "finish": "Ausführung",
-          "manufacturer": "Hersteller",
-          "price": "Preis (CHF)",
-          "pricePer": "Preis / Arbeitseinheit"
-        }));
-        done();
-      });
+      const result = await loader['de']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "IGH",
+        "catalogueNumber": "Katalognummer",
+        "description": "Bezeichnung",
+        "finish": "Ausführung",
+        "manufacturer": "Hersteller",
+        "price": "Preis (CHF)",
+        "pricePer": "Preis / Arbeitseinheit"
+      }));
     })
 
-    it('Should check translation strings for Swiss French', done => {
-      SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({});
-
+    it('Should check translation strings for Swiss French', async () => {
       const loader = scopeLoader(scopeNameSwiss);
-      loader['fr']().then(result => {
-        expect(result).toEqual(jasmine.objectContaining({
-          "providerName": "IGH",
-          "catalogueNumber": "Référence Catalogue",
-          "description": "Description",
-          "finish": "Finition",
-          "manufacturer": "Fabricant",
-          "price": "Prix (CHF)",
-          "pricePer": "Unité Main d'œuvre / Prix"
-        }));
-        done();
-      });
+      const result = await loader['fr']();
+      expect(result).toEqual(jasmine.objectContaining({
+        "providerName": "IGH",
+        "catalogueNumber": "Référence Catalogue",
+        "description": "Description",
+        "finish": "Finition",
+        "manufacturer": "Fabricant",
+        "price": "Prix (CHF)",
+        "pricePer": "Unité Main d'œuvre / Prix"
+      }));
     })
   })
 
   describe('Translation Override', () => {
     using
       .cases(scopeNameUK, scopeNameSwiss)
-      .it('Should override value for US translation', (scopeName: string, done) => {
-        SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({
+      .it('Should override value for US translation', async (scopeName: string) => {
+        SharedContentProvidersLuckinsFeatureModule.overrideTranslations({
           'en-US': {
             catalogueNumber: "Catelogue Number Spec"
           }
         });
 
         const loader = scopeLoader(scopeName);
-
         expect(loader).toEqual(
           jasmine.objectContaining({
             'en-US': jasmine.anything(),
@@ -171,23 +142,21 @@ describe('Luckins Content Provider transloco scope', () => {
             fr: jasmine.anything()
           })
         );
-        loader['en-US']().then(result => {
-          expect(result.catalogueNumber).toEqual('Catelogue Number Spec');
-          done();
-        });
+
+        const result = await loader['en-US']();
+        expect(result.catalogueNumber).toEqual('Catelogue Number Spec');
       });
 
     using
       .cases(scopeNameUK, scopeNameSwiss)
-      .it('Should not override value for UK translation', (scopeName: string, done) => {
-        SharedContentProvidersLuckinsFeatureModule.overrideInLibTranslation({
+      .it('Should not override value for UK translation', async (scopeName: string) => {
+        SharedContentProvidersLuckinsFeatureModule.overrideTranslations({
           'en-US': {
             catalogueNumber: "Catelogue Number Spec"
           }
         });
 
         const loader = scopeLoader(scopeName);
-
         expect(loader).toEqual(
           jasmine.objectContaining({
             'en-US': jasmine.anything(),
@@ -196,10 +165,9 @@ describe('Luckins Content Provider transloco scope', () => {
             fr: jasmine.anything()
           })
         );
-        loader['en-GB']().then(result => {
-          expect(result.catalogueNumber).not.toEqual('Catelogue Number Spec');
-          done();
-        });
+
+        const result = await loader['en-GB']();
+        expect(result.catalogueNumber).not.toEqual('Catelogue Number Spec');
       });
   });
 });
