@@ -9,6 +9,7 @@ import { ContentSearchProvider, SearchParams, SearchResults } from '@hcworkspace
 export class MockContentSearchAdapter implements ContentSearchProvider {
   paginationMode: 'client'| 'server' = 'client';
   filterCategoriesSupported = false;
+  providerType = "MockContentSearchAdapter"
 
   constructor(private mockContentService: MockContentService) { }
 
