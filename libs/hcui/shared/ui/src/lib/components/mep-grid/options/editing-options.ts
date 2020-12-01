@@ -10,8 +10,8 @@ export interface DxEditingOptions {
 }
 
 export const defaultEditingOptions: DxEditingOptions = {
-  allowAdding: true,
-  allowDeleting: true,
+  allowAdding: false,
+  allowDeleting: false,
   allowUpdating: true,
   mode: 'row',
   texts: {
