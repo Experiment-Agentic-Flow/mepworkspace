@@ -35,9 +35,7 @@
       "@hcworkspace/devextreme-test-doubles": [
         "libs/devextreme-test-doubles/src/index.ts"
       ],
-      "@hcworkspace/sockets": [
-        "libs/sockets/src/index.ts"
-      ],
+
       "@hcworkspace/adminpicklist": [
         "libs/adminpicklist/src/index.ts"
       ],
@@ -286,6 +284,14 @@
       ],
       "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
       "@hcworkspace/hcui/graphical-takeoff/data-access": ["libs/hcui/graphical-takeoff/data-access/src/index.ts"]
+      ,
+      "@hcworkspace/shared/sites/feature": [
+        "libs/shared/sites/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/sites/data-access": [
+        "libs/shared/sites/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/sites/ui": ["libs/shared/sites/ui/src/index.ts"]
     }
   },
   "exclude": [
