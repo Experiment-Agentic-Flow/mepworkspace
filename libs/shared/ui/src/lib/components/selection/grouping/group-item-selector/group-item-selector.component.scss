@@ -1,0 +1,19 @@
+.group-select-container {
+  display: flex;
+}
+
+#groupItemSelector {
+  width: 350px;
+  font-size: 14px;
+}
+
+.trash-icon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-size: 16px;
+  & i {
+    color: #6a6976;
+  }
+}

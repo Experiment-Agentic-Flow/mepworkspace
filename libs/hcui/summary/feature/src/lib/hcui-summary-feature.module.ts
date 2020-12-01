@@ -29,6 +29,7 @@ import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 export const summaryRoutes: Route[] =
   [
@@ -63,7 +64,8 @@ export const summaryRoutes: Route[] =
     FeatureToggleModule,
     ContactsUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    SharedUiModule
   ],
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
