@@ -1,0 +1,17 @@
+{
+    "actionPanel": {
+        "addSearchItem": "Artikel hinzufügen",
+        "createNewItem": "Neuen Artikel anlegen"
+    },
+    "defaultComponents": {
+        "searchBar": {
+            "searchTextPlaceHolder": "Suchbegriff hier eingeben",
+            "search": "Suchen",
+            "clear": "Löschen",
+            "searchTermRequired": "Suchbegriff erforderlich"
+        },
+        "searchResults": {
+            "noResultsText": "Keine Ergebnisse gefunden"
+        }
+    }
+}
