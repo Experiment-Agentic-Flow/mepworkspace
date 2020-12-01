@@ -687,7 +687,7 @@
     "addItemList": "Add Item List",
     "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
-    "lists": "Lists",
+    "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
     "description": "Description",
     "material": "Material",
@@ -772,7 +772,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
