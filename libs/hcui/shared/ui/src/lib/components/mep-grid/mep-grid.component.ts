@@ -31,7 +31,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
 
   ngOnInit() {
-    if(!this.gridOptions?.columns) throw 'invalid grid configuration. columns options missing';
+    if(!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
   }
@@ -41,7 +41,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    let customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
     columns.forEach(column => {
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
