@@ -29,9 +29,6 @@
         "type:util"
       ]
     },
-    "sockets": {
-      "tags": []
-    },
     "adminpicklist": {
       "tags": []
     },
