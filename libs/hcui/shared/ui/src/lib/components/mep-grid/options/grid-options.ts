@@ -1,0 +1,59 @@
+import { MEPColumnOptions } from './column-options';
+import { createEditingOptions, DxEditingOptions } from './editing-options';
+import { createPagingOptions, DxPagingOptions } from './paging-options';
+import { createScrollOptions, DxScrollOptions } from './scroll-options';
+import { createSelectionOptions } from './selection-options';
+
+export interface DxGridOptions {
+  dataSource: any;
+  allowColumnReordering: boolean;
+  allowColumnResizing: boolean;
+  class?: string;
+  columnAutoWidth: boolean;
+  columns: MEPColumnOptions[];
+  editing: DxEditingOptions;
+  height: number | string;
+  hoverStateEnabled: boolean;
+  keyExpr: string;
+  noDataText: string;
+  paging: DxPagingOptions;
+  remoteOperations: boolean;
+  selection: {};
+  showBorders: boolean;
+  showColumnHeaders: boolean;
+  scrolling: DxScrollOptions;
+  sorting: {};
+  visible: boolean;
+  width: number | string;
+}
+
+export interface MEPGridOptions extends DxGridOptions {
+  currencySymbol?: string;
+}
+
+const defaultMEPGridOptions: MEPGridOptions = {
+  dataSource: [],
+  allowColumnReordering : true,
+  allowColumnResizing : false,
+  columnAutoWidth : true,
+  columns : [],
+  editing : createEditingOptions(),
+  height:"'100%'",
+  hoverStateEnabled : true,
+  keyExpr : 'id',
+  noDataText : undefined,
+  paging : createPagingOptions(),
+  remoteOperations : false,
+  selection: createSelectionOptions(),
+  showBorders : true,
+  showColumnHeaders : true,
+  scrolling : createScrollOptions(),
+  sorting : {},
+  visible : true,
+  width : undefined
+}
+
+export const createGridOptions = (options: Partial<MEPGridOptions>): MEPGridOptions => {
+  if (!options.columns) throw "specified grid options missing property 'columns'";
+  return { ...defaultMEPGridOptions, ...options };
+};
