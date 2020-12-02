@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 .takeoff-toolbar-container {
   height: 48px;
@@ -31,6 +31,10 @@
     margin-left: 5px;
     margin-right: 2px;
     font-size: 14px;
+  }
+
+  #estimateTakeoffSearch{
+    margin-top: 4px;
   }
 
   #estimateTakeoffAuditTrail {
