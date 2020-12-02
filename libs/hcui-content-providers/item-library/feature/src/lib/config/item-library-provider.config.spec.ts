@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, of} from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
 import { ItemLibraryProviderConfig } from './item-library-provider.config';
@@ -13,12 +13,12 @@ describe('Item Library Provider Config', () => {
     const itemLibrarySearchProviderStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess' }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: null } }),
       translate(item) { return item; }
     };
 
     const contentDataStateServiceStub = {
-      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical})
+      selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
     };
 
     const licenseFacadeStub = {
@@ -100,7 +100,7 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should not return \'material\' column if the estimate industry is Electrical', () => {
-      mockContentDataStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical});
+      mockContentDataStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const subject = TestBed.inject(ItemLibraryProviderConfig);
       const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
