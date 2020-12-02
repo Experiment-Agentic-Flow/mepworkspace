@@ -9,7 +9,7 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
+import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 @Injectable({ providedIn: 'root' })
