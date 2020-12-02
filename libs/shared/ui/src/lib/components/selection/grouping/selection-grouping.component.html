@@ -21,11 +21,10 @@
 
         <dx-list id="groupingList" *ngIf="selectedIds.length > 0"
           data-test="grouping-list"
-          [dataSource]="itemsListDataSource"
+          [dataSource]="selectedIds"
           [focusStateEnabled]="false"
           [activeStateEnabled]="false"
           [hoverStateEnabled]="false"
-          noDataText=""
           [pageLoadMode]="scrollBottom"
         >
           <!-- <dxo-item-dragging
@@ -40,16 +39,16 @@
             <mep-group-item-selector id="itemSelector"
               data-test="item-selector"
               [index]=i
-              [dropdownList]="dropdownLists[i]"
+              [dropdownList]="dropdownLists[item]"
               [selectedId]="item"
               (selectionChanged)="onItemSelectionChanged($event)"
-              (itemDeleted)="onItemDeleted($event)"
+              (deleteItem)="onDeleteItem($event)"
             >
             </mep-group-item-selector>
           </div>
         </dx-list>
 
-        <div id="addGroupingContainer">
+        <div id="addGroupingContainer" *ngIf="addGroupingList.length > 0">
           <hr class="add-grouping-divider" *ngIf="selectedIds.length > 0" />
           <dx-select-box
             id="addGroupingSelector"
@@ -59,7 +58,6 @@
             valueExpr="id"
             displayExpr="name"
             [placeholder]="addGroupingPlaceholder"
-            [disabled]="addGroupingList.length === 0"
             (onValueChanged)="onAddGroupingValueChanged($event)"
           >
           </dx-select-box>

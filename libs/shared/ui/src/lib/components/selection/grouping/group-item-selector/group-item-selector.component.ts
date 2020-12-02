@@ -18,7 +18,7 @@ export class GroupItemSelectorComponent implements OnInit {
   @Input() selectedId: string;
 
   @Output() selectionChanged = new EventEmitter<GroupItemChange>();
-  @Output() itemDeleted = new EventEmitter<number>();
+  @Output() deleteItem = new EventEmitter<number>();
 
   constructor() { }
 
@@ -29,7 +29,7 @@ export class GroupItemSelectorComponent implements OnInit {
     this.selectionChanged.emit({ index: this.index, oldId: e.previousValue, newId: e.value });
   }
 
-  deleteItem() {
-    this.itemDeleted.emit(this.index);
+  deleteGrouping() {
+    this.deleteItem.emit(this.index);
   }
 }

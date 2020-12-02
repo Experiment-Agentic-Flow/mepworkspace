@@ -1,7 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { SelectionGroupingModel } from './selection-grouping.model';
 import { GroupItemChange } from './group-item-selector/group-item-selector.component';
 
@@ -25,9 +23,7 @@ export class SelectionGroupingComponent implements OnInit {
 
   @ViewChild(DxPopupComponent, { static: true }) dxPopup: DxPopupComponent;
 
-  itemsListDataSource: DataSource;
-  dropdownLists: SelectionGroupingModel[][];
-
+  dropdownLists: { [key: string]: SelectionGroupingModel[] }
   addGroupingList: SelectionGroupingModel[] = [];
 
   constructor() { }
@@ -49,26 +45,16 @@ export class SelectionGroupingComponent implements OnInit {
     this.visible = true; //!!!
   }
 
-  onDragEnd(e) {
-  }
-
   buildDropdownLists() {
-    const newDropdownLists: SelectionGroupingModel[][] = [];
+    const newDropdownLists: { [key: string]: SelectionGroupingModel[] } = {};
     for (let i = 0; i < this.selectedIds.length; i++) {
       const selectedId = this.selectedIds[i]
       const dropdownList = this.availableList.filter(al => al.id === selectedId || !this.selectedIds.includes(al.id));
-      newDropdownLists.push(dropdownList);
+      newDropdownLists[selectedId] = dropdownList;
     }
     this.dropdownLists = newDropdownLists;
 
     this.addGroupingList = this.availableList.filter(al => !this.selectedIds.includes(al.id));
-
-    this.itemsListDataSource = new DataSource({
-      store: new ArrayStore({
-        data: this.selectedIds
-      }),
-      paginate: false
-    });
   }
 
   onItemSelectionChanged(e: GroupItemChange) {
@@ -77,34 +63,41 @@ export class SelectionGroupingComponent implements OnInit {
     this.selectionChanged.emit();
   }
 
-  onItemDeleted(index: number) {
+  onDeleteItem(index: number) {
     this.selectedIds.splice(index, 1);
-    this.buildDropdownLists();
-    this.resizePopup();
-    this.selectionChanged.emit();
+    this.addGroupingList = [];
+    setTimeout(() => {  // Note: Necessary to prevent DX console errors
+      this.buildDropdownLists();
+      this.resizePopup();
+      this.selectionChanged.emit();
+    }, 100);
   }
 
   onAddGroupingValueChanged(e) {
     if (e.value) {
       this.selectedIds.push(e.value);
-      this.buildDropdownLists();
-      this.resizePopup();
-      this.selectionChanged.emit();
+      this.addGroupingList = [];
+      setTimeout(() => {  // Note: Necessary to prevent DX console errors
+        this.buildDropdownLists();
+        this.resizePopup();
+        this.selectionChanged.emit();
+      }, 100);
     }
   }
 
   onClearAll() {
     this.selectedIds = [];
-    this.buildDropdownLists();
-    this.resizePopup();
-    this.selectionChanged.emit();
+    this.addGroupingList = [];
+    setTimeout(() => {  // Note: Necessary to prevent DX console errors
+      this.buildDropdownLists();
+      this.resizePopup();
+      this.selectionChanged.emit();
+    }, 100);
   }
 
   resizePopup() {
     if (this.dxPopup) {
-      setTimeout(() => {
-        this.dxPopup.instance.repaint();
-      }, 200);
+      this.dxPopup.instance.repaint();
     }
   }
 }
