@@ -11,6 +11,7 @@ import { Observable } from 'rxjs';
 export class ContentPaneComponent implements OnInit, AfterViewChecked {
 
   @Output() onClickElement = new EventEmitter<string>();
+  @Output() onDoubleClickElement = new EventEmitter<string>();
   @Output() setHasNewElement = new EventEmitter<boolean>();
 
   @Input() itemLists: ItemManagerObject[];
@@ -34,6 +35,10 @@ export class ContentPaneComponent implements OnInit, AfterViewChecked {
       }
       setTimeout( () => this.setHasNewElement.emit(false) );
     }
+  }
+
+  doubleClickElement(id: string) {
+    this.onDoubleClickElement.emit(id);
   }
 
   setActiveElement(id) {
