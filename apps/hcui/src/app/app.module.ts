@@ -85,8 +85,8 @@ import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
-import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
-import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { StateService as ContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
@@ -105,7 +105,7 @@ import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
-import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
@@ -235,8 +235,8 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
-    ContactsFeatureModule,
-    ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedContactsFeatureModule,
+    SharedContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
