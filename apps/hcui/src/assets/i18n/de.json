@@ -147,7 +147,12 @@
       "catalogueNumber": "Katalognummer",
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
-      "pricePer2": "Arbeitseinheit"
+      "pricePer2": "Arbeitseinheit",
+      "discountMultiplier": "Rabattfaktor",
+      "netPrice": "Nettopreis",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "hrs": "Std"
     },
     "footer": {
       "summaryLabor": "Gesamtstunden",

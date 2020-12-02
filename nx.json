@@ -424,7 +424,8 @@
     "shared-sites-feature": {
       "tags": [
         "scope:shared",
-        "type:feature"]
+        "type:feature"
+      ]
     },
     "shared-sites-data-access": {
       "tags": [
@@ -442,6 +443,12 @@
       "tags": [
         "scope:shared",
         "type:util"
+      ]
+    },
+    "hcui-shared-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
       ]
     }
   }
