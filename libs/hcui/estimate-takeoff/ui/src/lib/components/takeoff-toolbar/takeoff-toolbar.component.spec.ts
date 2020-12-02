@@ -1,15 +1,13 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { RouterTestingModule } from '@angular/router/testing';
 import { async, ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TakeoffToolbarComponent } from './takeoff-toolbar.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxToolbarModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { Location } from '@angular/common';
-import { of } from 'rxjs';
+
 
 @Component({ template: '' })
 class StubComponent {}
@@ -17,12 +15,6 @@ class StubComponent {}
 describe('TakeoffToolbarComponent', () => {
   let component: TakeoffToolbarComponent;
   let fixture: ComponentFixture<TakeoffToolbarComponent>;
-  const routes: Routes = [
-    { path: 'estimate-takeoff/quick', component: StubComponent },
-    { path: 'estimate-takeoff/search', component: StubComponent },
-    { path: 'estimate-takeoff/custom-item', component: StubComponent },
-    { path: 'estimate-takeoff/audit-trail', component: StubComponent }
-  ];
   let location: Location;
 
   beforeEach(async(() => {
@@ -33,7 +25,6 @@ describe('TakeoffToolbarComponent', () => {
         DxToolbarModule,
         TranslocoModule,
         AngularSvgIconModule,
-        RouterTestingModule.withRoutes(routes),
         HttpClientTestingModule
       ]
     }).compileComponents();
@@ -49,38 +40,29 @@ describe('TakeoffToolbarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should navigate to "estimate-takeoff/search" when clicking on the Search button in the toolbar', fakeAsync(() => {
-    location = TestBed.inject(Location);
+  it('should emit searchClicked event when clicking on the Search button in the toolbar', fakeAsync(() => {
+    const clickSpy = spyOn(component.searchClicked, 'emit');
     const searchButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffSearch');
     searchButton.click();
-
-    tick();
-
-    expect(location.path()).toBe('/estimate-takeoff/search');
+    expect(clickSpy).toHaveBeenCalled();
   }));
 
-  it('should navigate to "estimate-takeoff/custom-item" when clicking on the Custom Item button in the toolbar', fakeAsync(() => {
-    location = TestBed.inject(Location);
+  it('should emit addCustomItemClicked event when clicking on the Custom Item button in the toolbar', fakeAsync(() => {
+    const clickSpy = spyOn(component.addCustomItemClicked, 'emit');
     const customItemButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffCustomItem');
     customItemButton.click();
-
-    tick();
-
-    expect(location.path()).toBe('/estimate-takeoff/custom-item');
+    expect(clickSpy).toHaveBeenCalled();
   }));
 
-  it('should navigate to "estimate-takeoff/audit-trail" when clicking on the Audit Trail button in the toolbar', fakeAsync(() => {
-    location = TestBed.inject(Location);
+  it('should emit auditTrailClicked event when clicking on the Audit Trail button in the toolbar', fakeAsync(() => {
+    const clickSpy = spyOn(component.auditTrailClicked, 'emit');
     const auditTrailButton = fixture.debugElement.nativeElement.querySelector('#estimateTakeoffAuditTrail');
     auditTrailButton.click();
-
-    tick();
-
-    expect(location.path()).toBe('/estimate-takeoff/audit-trail');
+    expect(clickSpy).toHaveBeenCalled();
   }));
 
   it('Quick takeoff (favourites) button should be hidden', fakeAsync(() => {
     const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
-      expect(quickTakeoffButton).toBeNull();
+    expect(quickTakeoffButton).toBeNull();
   }));
 });
