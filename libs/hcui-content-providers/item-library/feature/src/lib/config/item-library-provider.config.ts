@@ -4,7 +4,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { combineLatest } from 'rxjs';
 
@@ -12,7 +12,9 @@ import { combineLatest } from 'rxjs';
 export class ItemLibraryProviderConfig extends ContentProviderConfig {
   isUKLicence = false;
   isCHLicence = false;
-  selectedEstimateIndustry:DiscriminatorIndustry = undefined;
+  selectedEstimateIndustry: DiscriminatorIndustry = undefined;
+
+  private translationLoaded = false;
 
   constructor(
     searchProvider: ItemLibrarySearchProvider,
@@ -28,9 +30,12 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         this.isUKLicence = featureFlags.TruEst_UKLicense;
         this.isCHLicence = featureFlags.TruEst_SwissLicense;
         this.selectedEstimateIndustry = selectedEstimate?.industry;
-        this.components.resultsComponent = {
-          componentConfig: {
-            columnDefinitions: this.getGridColumns()
+
+        if (this.translationLoaded) {
+          this.components.resultsComponent = {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
           }
         }
       });
@@ -39,10 +44,11 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
     this.searchProvider = searchProvider;
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess'),
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope == null),
         take(1)
       )
       .subscribe(() => {
+        this.translationLoaded = true;
         this.providerName = this.translocoService.translate('itemLibraryProvider.providerName');
         this.components = {
           searchComponent: {},
