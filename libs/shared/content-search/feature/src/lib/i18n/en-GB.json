@@ -1,0 +1,17 @@
+{
+    "actionPanel": {
+        "addSearchItem": "Takeoff Item",
+        "createNewItem": "Create new item"
+    },
+    "defaultComponents": {
+        "searchBar": {
+            "searchTextPlaceHolder": "Type here to search",
+            "search": "Search",
+            "clear": "Clear",
+            "searchTermRequired": "Search term is required"
+        },
+        "searchResults": {
+            "noResultsText": "No results found"
+        }
+    }
+}
