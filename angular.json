@@ -4687,7 +4687,11 @@
           "options": {
             "main": "libs/hcui/summary/feature/src/test.ts",
             "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/summary/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         },
         "lint": {
