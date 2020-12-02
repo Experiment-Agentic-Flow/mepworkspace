@@ -1,0 +1,21 @@
+<!-- 
+  THIS VIEW CONTAINS A SET OF COMMON GENERIC DX HEADER CELL TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-GRID.
+  THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL HEADERS i.e TEXT, CURRENCY
+  IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
+-->
+<div
+  *dxTemplate="let cell of 'defaultHeaderCell'"
+  class="grid-column-header"
+  [attr.data-test-header]="cell.column.dataField"
+  [style.textAlign]="cell.column.alignment"
+>
+  {{ cell.column.caption }}
+</div>
+
+<div 
+  *dxTemplate="let cell of 'currencyHeaderCell'"
+  class="grid-column-header"
+  [attr.data-test-header]="cell.column.dataField"
+  [style.textAlign]="cell.column.alignment">
+  {{ cell.column.caption }} ({{ currencySymbol }})
+</div>
