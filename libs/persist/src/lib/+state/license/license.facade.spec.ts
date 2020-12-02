@@ -312,6 +312,21 @@ describe('LicenseFacade', () => {
     expect(emits).toEqual([true]);
   });
 
+   it('featureWBS$ should return whether the current user has the TruEst_Dev_BaseWBS feature flag', () => {
+    const mockStore = TestBed.inject(Store);
+    spyOn(mockStore, 'select').and.callFake(selector => {
+      if (selector === licenseQuery.featureFlagData) {
+        return of(<FeatureToggleData>{ TruEst_Dev_BaseWBS: true });
+      }
+    });
+    const facade: LicenseFacade = TestBed.inject(LicenseFacade);
+
+    const emits = [];
+    facade.featureWBS$.subscribe(data => emits.push(data));
+
+    expect(emits).toEqual([true]);
+  });
+
   it('fetchInitialFeatureFlags() should dispatch a RequestInitialFeatureFlags action', () => {
     const facade = TestBed.inject(LicenseFacade);
     const store = TestBed.inject(Store);
