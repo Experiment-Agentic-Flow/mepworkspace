@@ -23,6 +23,8 @@ export class SliderPanelComponent implements OnInit {
   @ContentChild('panelFooter') public panelFooter: TemplateRef<any>;
 
   private _isOpen: boolean;
+  private _isFooterHidden: boolean = true;
+  private _isHeaderHidden: boolean = true;
 
   @Input('isOpen') set isOpen(value: boolean) {
     this._isOpen = value;
@@ -32,6 +34,20 @@ export class SliderPanelComponent implements OnInit {
   }
   get isOpen(): boolean {
     return this._isOpen
+  }
+
+  @Input('isHeaderHidden') set isHeaderHidden(value: boolean) {
+    this._isHeaderHidden = value;
+  }
+  get isHeaderHidden(): boolean {
+    return this._isHeaderHidden
+  }
+
+  @Input('isFooterHidden') set isFooterHidden(value: boolean) {
+    this._isFooterHidden = value;
+  }
+  get isFooterHidden(): boolean {
+    return this._isFooterHidden
   }
 
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
@@ -44,14 +60,17 @@ export class SliderPanelComponent implements OnInit {
   ngOnInit() {
   }
 
-  get slideFromLeft(){
-    return this.slideDirection === 'left';
-  }
-
   get slideDirectionClassCss() {
-    return this.slideFromLeft ?
-        'side-panel side-panel-left' :
-        'side-panel side-panel-right';
+    switch (this.slideDirection) {
+      case 'left':
+        return 'side-panel side-panel-left';
+      case 'right':
+        return 'side-panel side-panel-right';
+      case 'top':
+        return 'vertical-panel vertical-panel-top';
+      case 'bottom':
+        return 'vertical-panel vertical-panel-bottom';
+    }
   }
 
   closePanel() {
