@@ -1,10 +1,10 @@
 export interface Site {
-  id: string;
-  Name: string;
-  AddressLine1: string;
-  AddressLine2: string;
-  City: string;
-  Country: string;
-  StateProvince: string;
-  PostalCode: string;
+    id: string;
+    name: string;
+    addressLine1: string;
+    addressLine2: string;
+    city: string;
+    stateProvinceRegion: string;
+    zipPostalCode: string;
+    country: string;
 }

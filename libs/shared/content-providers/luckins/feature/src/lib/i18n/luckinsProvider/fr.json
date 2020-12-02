@@ -1,0 +1,9 @@
+{
+  "providerName": "Luckins",
+  "catalogueNumber": "Référence Catalogue",
+  "description": "Description",
+  "size": "Dimension",
+  "finish": "Finition",
+  "price": "Prix (£)",
+  "pricePer": "Unité Main d'œuvre / Prix"
+}

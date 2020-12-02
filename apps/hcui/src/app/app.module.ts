@@ -28,8 +28,6 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { SocketsModule } from '@hcworkspace/sockets';
-import { socketsConfig } from './module-configs/socketsConfig';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
@@ -207,7 +205,6 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
-    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),

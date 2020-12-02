@@ -4,6 +4,7 @@
     [folders]="folders"
     [itemLists]="itemLists"
     (onClickElement)="setActiveElement($event)"
+    (onDoubleClickElement)="navigateToChild($event)"
     [activeElement]="activeElement"
     (setHasNewElement)="setHasNewElement($event)"
     [hasNewElement]="hasNewElement"
