@@ -25,23 +25,23 @@ describe('SitesService', () => {
       const dummySites: Site[] = [
         {
           id: '2000',
-          Name: '__Test1__',
-          AddressLine1: '__TestAddressLine1__',
-          AddressLine2: '__TestAddressLine12__',
-          City: '__TestCity1__',
-          Country: '__TestCountry1__',
-          StateProvince: '__TestProvince1__',
-          PostalCode: '__TestPostalCode1__'
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvinceRegion: '__TestProvince1__',
+          zipPostalCode: '__TestPostalCode1__'
         },
         {
           id: '5000',
-          Name: '__Test2__',
-          AddressLine1: '__TestAddressLine12__',
-          AddressLine2: '__TestAddressLine22__',
-          City: '__TestCity2__',
-          Country: '__TestCountry2__',
-          StateProvince: '__TestProvince2__',
-          PostalCode: '__TestPostalCode2__'
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvinceRegion: '__TestProvince2__',
+          zipPostalCode: '__TestPostalCode2__'
         }
       ];
 
