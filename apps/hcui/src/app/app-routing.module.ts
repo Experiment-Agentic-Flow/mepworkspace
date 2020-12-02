@@ -23,6 +23,7 @@ import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
 import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contacts/feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
@@ -171,6 +172,11 @@ const appRoutes: Routes = [
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
+        canActivate: [MepAuthGuard, AccessGuard]
+    },
+    {
+        path: 'sites',
+        children: [...sharedSitesFeatureRoutes],
         canActivate: [MepAuthGuard, AccessGuard]
     }
 ];

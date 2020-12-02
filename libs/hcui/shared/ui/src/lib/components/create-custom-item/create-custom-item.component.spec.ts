@@ -6,6 +6,11 @@ import { CreateCustomItemFormModel } from '../../models/create-custom-item-form.
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
+  const mockTxtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
+    nativeElement: {
+      focus: () => {}
+    }
+  };
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
@@ -24,6 +29,7 @@ describe('CreateCustomItemComponent', () => {
     it('should create', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.txtItemDescription = mockTxtItemDescription;
       expect(component).toBeTruthy();
     });
 
@@ -31,6 +37,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       component.customItemForm = component.createFormObject(undefined);
+      component.txtItemDescription = mockTxtItemDescription;
       expect(component.customItemForm).toBeNull();
     });
 
@@ -58,7 +65,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       expect(component.customItemForm).toBeDefined();
     });
@@ -67,6 +74,8 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('12345');
@@ -91,6 +100,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('-99');
       component.formatPrice();
@@ -103,7 +113,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('invalid-price');
       component.formatPrice();
@@ -115,6 +125,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('9999999');
       component.formatPrice();
@@ -126,7 +137,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('12345');
       component.formatLabor();
@@ -138,7 +149,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('invalid-labor');
       component.formatLabor();
@@ -150,7 +161,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('-99');
       component.formatLabor();
@@ -174,7 +185,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.pricePer.setValue('-99');
       component.formatPricePer();
@@ -193,7 +204,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.description.setValue('');
       component.isFormSubmitted = true;
@@ -208,11 +219,7 @@ describe('CreateCustomItemComponent', () => {
 
       component.isFormSubmitted = true;
       component.customItemForm = new FormBuilder().group({});
-      component.txtItemDescription = {
-        nativeElement: {
-          focus: function() {}
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
       component.clearForm();
 
       fixture.detectChanges();
@@ -225,12 +232,8 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.txtItemDescription = {
-        nativeElement: {
-          focus: function() {}
-        }
-      };
-      const focusSpy = spyOn(component.txtItemDescription.nativeElement, 'focus');
+      component.txtItemDescription = mockTxtItemDescription;
+      const focusSpy = spyOn(component.txtItemDescription.nativeElement, "focus");
 
       fixture.detectChanges();
 
@@ -254,6 +257,7 @@ describe('CreateCustomItemComponent', () => {
     it('should emit onChange', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.txtItemDescription = mockTxtItemDescription;      
       component.customItemForm = new FormBuilder().group({});
 
       spyOn(component.updateCreateItemFormState, 'emit');
@@ -277,6 +281,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       const event = { key: '0', preventDefault() {} } as KeyboardEvent;
       const spy = spyOn(event, 'preventDefault');
       component.numericOnly(event);
@@ -288,7 +293,7 @@ describe('CreateCustomItemComponent', () => {
     it('should get description if description is defined', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({
         description: 'description'
       });
@@ -306,12 +311,7 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
-      component.txtItemDescription = {
-        // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function() {}
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.clearForm();
 
@@ -325,6 +325,7 @@ describe('CreateCustomItemComponent', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
 
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.controls['sizeOne'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
@@ -335,13 +336,12 @@ describe('CreateCustomItemComponent', () => {
         expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
       });
 
-
-
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
         const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
 
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.controls['sizeOne'].setValue('');
 
@@ -356,6 +356,7 @@ describe('CreateCustomItemComponent', () => {
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
 
+        component.txtItemDescription = mockTxtItemDescription;
         component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.controls['sizeOne'].setValue('test');
         component.customItemForm.controls['sizeTwo'].setValue('');
@@ -372,6 +373,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.controls['sizeOne'].setValue('test');
       component.customItemForm.controls['sizeTwo'].setValue('');
@@ -389,6 +391,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.controls['sizeOne'].setValue('test');
       component.customItemForm.controls['sizeTwo'].setValue('test also');
@@ -423,12 +426,7 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
 
-      component.txtItemDescription = {
-        // Mocking input element from within ng-template which the test bed is having trouble accessing
-        nativeElement: {
-          focus: function() {}
-        }
-      };
+      component.txtItemDescription = mockTxtItemDescription;
 
       spyOn(component.updateCreateItemFormState, 'emit');
 
@@ -445,6 +443,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
 
       spyOn(component, 'clearForm');
@@ -458,6 +457,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
       spyOn(component.createCustomItem, 'emit');
@@ -490,6 +490,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.setValue({
         description: null,
@@ -520,6 +521,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
 
       component.customItemForm.value.parentId = null;
@@ -540,6 +542,7 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
 

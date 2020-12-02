@@ -3,6 +3,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { TopazCaElectricalProviderConfig } from './topaz-ca-electrical-provider.config';
 import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
 import { of } from 'rxjs';
+import { scopeName } from '../transloco.scope';
 
 describe('Topaz CA Electrical Provider Config', () => {
 
@@ -10,7 +11,7 @@ describe('Topaz CA Electrical Provider Config', () => {
     const topazSearchProviderStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess' }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) { return item; }
     };
 

@@ -52,7 +52,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
-  selectedPartName: string;
+  selectedPartName: string;  
+  pageSize = 60;  
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
