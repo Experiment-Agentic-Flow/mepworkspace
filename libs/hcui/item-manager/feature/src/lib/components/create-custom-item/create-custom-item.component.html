@@ -4,6 +4,8 @@
   [canTrapFocus]="true"
   [isOpen]="canOpenModal"
   (close)="this.closePanel()"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
   (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate>
