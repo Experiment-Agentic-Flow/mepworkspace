@@ -20,11 +20,11 @@
     <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
       <mep-content-search-filter-panel></mep-content-search-filter-panel>
     </div>
-    <div id="search-results-panel" *ngIf="isSearchPerformed">
+    <div id="search-results-panel" *ngIf="isSearchPerformed$ | async">
       <mep-content-search-results-panel></mep-content-search-results-panel>
     </div>
 
-    <div id="begin-your-search"  *ngIf="!isSearchPerformed">
+    <div id="begin-your-search"  *ngIf="!(isSearchPerformed$ | async)">
       <div class="begin-your-search" *transloco="let t; read: 'contentSearch.defaultComponents.beginYourSearch'">
         <mep-begin-your-search
           [title]="t('title')"

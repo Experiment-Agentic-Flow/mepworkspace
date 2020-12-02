@@ -25,7 +25,7 @@ describe('BeginYourSearchComponent', () => {
 
   describe('ngOnInit()', () => {
     it('should get/set the browser language', () => {
-      const expected = "Deutch";
+      const expected = "German";
       const langSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue(expected);
 
       component.ngOnInit();

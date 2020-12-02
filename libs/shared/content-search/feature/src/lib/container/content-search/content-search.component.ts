@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom, take } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -16,7 +16,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
-  isSearchPerformed = false;
+  isSearchPerformed$: Observable<boolean>;
   @Input() public keepAlive = false;
 
   constructor(
@@ -41,12 +41,8 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
-    
-    this.contentSearchFacade.isSearching$.subscribe(isSearchPerformed => {
-      if (isSearchPerformed) {
-        this.isSearchPerformed = true;
-      }
-    });
+
+    this.isSearchPerformed$ = this.contentSearchFacade.isSearching$.pipe(take(2));
   }
 
   ngOnDestroy() {
