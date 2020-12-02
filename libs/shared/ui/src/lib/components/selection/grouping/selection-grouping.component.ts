@@ -42,7 +42,6 @@ export class SelectionGroupingComponent implements OnInit {
 
   onDialogHidden(e) {
     this.dialogHidden.emit();
-    this.visible = true; //!!!
   }
 
   buildDropdownLists() {

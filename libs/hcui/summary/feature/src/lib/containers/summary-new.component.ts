@@ -11,7 +11,7 @@ export class SummaryNewComponent implements OnInit {
     { id: 'id-2', name: 'Item 2' },
     { id: 'id-3', name: 'Item 3' },
   ];
-  groupingVisible = true;
+  groupingVisible = false;
 
   constructor() { }
 
@@ -19,6 +19,9 @@ export class SummaryNewComponent implements OnInit {
   }
 
   openGroupings() {
-    this.groupingVisible = true;
+    this.groupingVisible = false;
+    setTimeout(() => {
+      this.groupingVisible = true;
+    }, 200);
   }
 }
