@@ -4359,18 +4359,13 @@
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
-            "assets": [
-              "apps/hangers/src/favicon.ico",
-              "apps/hangers/src/assets"
-            ],
+            "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
             "styles": [
               "apps/hangers/src/styles.scss",
-              "node_modules/bootstrap/dist/css/bootstrap.min.css"
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ]
+            "scripts": []
           },
           "configurations": {
             "production": {
