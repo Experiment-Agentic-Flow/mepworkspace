@@ -177,7 +177,7 @@ describe('ViewComponent', () => {
 
 
   it('should set popup visible to false when onEstimateCreated() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
@@ -188,7 +188,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to true when createEstimate() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
@@ -203,7 +203,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateSaveCanceled() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateCreatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateCreatePopupVisibleStatus');
 
@@ -214,7 +214,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to false when onEstimateDuplicate() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
     const setSpinnerSpy = spyOn(service, 'setEstimateDuplicateSpinnerVisibleStatus');
@@ -230,7 +230,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to false and not call estimateFacade when onEstimateDuplicate() is called without a duplicated estimate', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
     const setSpinnerSpy = spyOn(service, 'setEstimateDuplicateSpinnerVisibleStatus');
@@ -246,7 +246,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to true when createEstimate() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
     component.copyEstimate('1234', 'en');
@@ -259,7 +259,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateDuplicateCanceled() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateDuplicatePopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateDuplicatePopupVisibleStatus');
 
@@ -270,7 +270,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible to false when onEstimateEdited() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateEditPopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
 
@@ -282,7 +282,7 @@ describe('ViewComponent', () => {
 
 
   it('should set popup visible to true when editEstimate() is called', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(service, 'loaded$').and.returnValue(of(true));
     const estimateId = '1234';
     spyOnProperty(service, 'allEstimates$').and.returnValue(of([<any>{id: estimateId, name: 'blabla'}, <any>{id: '112', name: 'noname'}]));
@@ -305,7 +305,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set popup visible and popupVisibleEdit to false when onEstimateEdited() is called of', () => {
-    const service: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     service.estimateEditPopupVisibleStatus$ = of(false);
     const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
 
@@ -347,7 +347,7 @@ describe('ViewComponent', () => {
     };
     const index = 1;
 
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOn(estimateFacadeStub, 'selectEstimate').and.callThrough();
 
     component.selectEstimate("1");
@@ -362,7 +362,7 @@ describe('ViewComponent', () => {
     const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
 
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
-    const translocoService: TranslocoService = TestBed.get(TranslocoService);
+    const translocoService: TranslocoService = TestBed.inject(TranslocoService);
     const translateSpy = spyOn(translocoService, "translate");
 
     component.deleteEstimate(estimateModel);
@@ -400,7 +400,7 @@ describe('ViewComponent', () => {
     const estimateId = 'e123g5';
     const status: estimateStatus = 'Draft';
     const estimate: Estimate = <any>{ status: status, id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
@@ -419,7 +419,7 @@ describe('ViewComponent', () => {
     const estimateId = 'e123g5';
     const status: estimateStatus = 'Draft';
     const estimate: Estimate = <any>{ status: status, id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
@@ -436,12 +436,12 @@ describe('ViewComponent', () => {
   });
 
   it('should show pop-up transfer window and check the final pricing when there is EU Content and Won status', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const loadEstimateFinalPricingSpy = spyOn(estimateFacade, 'loadEstimateFinalPricing');
@@ -459,10 +459,10 @@ describe('ViewComponent', () => {
   });
 
   it('should not show pop-up transfer window when there is Won status but no EU Content', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
@@ -478,12 +478,12 @@ describe('ViewComponent', () => {
   });
 
   it('should not show pop-up transfer window when there is EU Content but no Won status', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
 
@@ -524,13 +524,13 @@ describe('ViewComponent', () => {
   });
 
   it('should set isPopupTransferVisible false and isFinalPricing undefined on doNotTransfer', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
     const estimateId = 'e123g5';
     const status = 'Draft'
     const estimate: Estimate = <any>{ status: status, id: estimateId, isFinalPricingLoaded: true };
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
 
@@ -559,10 +559,10 @@ describe('ViewComponent', () => {
   });
 
   it('should set isEstimateTransferred to true when status is Won and is EU Content on ngOnInit', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(true));
 
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacade, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([<any>{ status: 'Won', isEstimateTransferred: false }, <any>{ status: 'Lost', isEstimateTransferred: false }]));
 
@@ -577,7 +577,7 @@ describe('ViewComponent', () => {
   });
 
   it('should return current localisedStatus on getGurrentStatus', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const status = of(() => 'Won');
     spyOnProperty(estimateFacade, 'currentStatus$').and.returnValue(status);
 
@@ -606,7 +606,7 @@ describe('ViewComponent', () => {
   });
 
   it('should get all estimates and have a created date to sort by', () => {
-    const estimateFacadeStub: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
     spyOnProperty(estimateFacadeStub, 'allEstimates$')
       .and.returnValue(of([
@@ -627,9 +627,9 @@ describe('ViewComponent', () => {
   });
 
   it('onFinalPricingClick() should call estimateFacade.selectEstimate and navigate to /closeout', () => {
-    const estimateFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const selectEstimateSpy = spyOn(estimateFacade, 'selectEstimate');
-    const router = TestBed.get(Router);
+    const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
 
     fixture = TestBed.createComponent(ViewComponent);
@@ -645,7 +645,7 @@ describe('ViewComponent', () => {
   });
 
   it('Closeout Link and message should be disabled when Final Pricing is false', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const isLoaded = of(() => false);
     spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
 
@@ -660,7 +660,7 @@ describe('ViewComponent', () => {
   });
 
   it('Closeout Link and message should be disabled when Final Pricing is undefined', () => {
-    const estimatesFacade: EstimatesFacade = TestBed.get(EstimatesFacade);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     const isLoaded = of(() => undefined);
     spyOnProperty(estimatesFacade, "isFinalPricingLoaded$").and.returnValue(isLoaded);
 
