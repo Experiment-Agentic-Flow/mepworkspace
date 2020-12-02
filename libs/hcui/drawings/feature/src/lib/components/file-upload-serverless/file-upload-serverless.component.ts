@@ -40,8 +40,8 @@ export class FileUploadServerlessComponent implements OnInit {
   filesToUpload = null;
 
   awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  //azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
-  azureUrl = 'http://localhost:7071/api/';
+  azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
+  //azureUrl = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
   selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
