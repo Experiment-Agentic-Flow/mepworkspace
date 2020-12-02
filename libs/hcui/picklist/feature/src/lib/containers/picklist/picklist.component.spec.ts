@@ -1,6 +1,6 @@
 import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistComponent } from './picklist.component';
+import { PicklistComponent, clickButton } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
@@ -20,7 +20,7 @@ import {
 import { PicklistsFacade, SystemSetupViewModel, PickListSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { clickButton } from 'libs/test-helpers';
+
 
 @Component({ selector: 'mep-systemhost', template: '' })
 class MeppicklistDoubleComponent {
@@ -40,7 +40,7 @@ class MepSystemHostListDoubleComponent {
 }
 
 @Component({ selector: 'mep-assign-schedule', template: '' })
-class AssignScheduleDoubleComponent {}
+class AssignScheduleDoubleComponent { }
 
 @Directive({
   selector: '[routerLink]'
@@ -63,12 +63,12 @@ class BusyStubDirective {
 }
 
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 const scheduleItemsFacadeStub = <any>{
   SelectedScheduleItems$: of([]),
   unassignedScheduleItems$: of([]),
-  resetUnassignedScheduleItems: () => {}
+  resetUnassignedScheduleItems: () => { }
 };
 
 const applicationSettingsFacade: ApplicationSettingsFacade = <any>{
@@ -109,7 +109,7 @@ describe('PicklistComponent', () => {
             setIsModifyingSystem(arg: boolean) {
               this.isModifyingSystem$.next(arg);
             },
-            createSystem() {}
+            createSystem() { }
           }
         },
         {
