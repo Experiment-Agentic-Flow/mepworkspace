@@ -32,11 +32,9 @@ import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { SummaryGridSwissComponent } from './components/summary-grid/summary-grid-swiss/summary-grid-swiss.component';
 import { SummaryGridNaElectricalComponent } from './components/summary-grid/summary-grid-na-electrical/summary-grid-na-electrical.component';
 import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summary-grid-na-mechanical/summary-grid-na-mechanical.component';
-import { SummaryGridBaseComponent } from './components/summary-grid/common/summary-grid-base.component';
 import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-uk/summary-grid-uk.component';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 export const summaryRoutes: Route[] =
   [
