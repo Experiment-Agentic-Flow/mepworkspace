@@ -50,7 +50,6 @@ export const environment: IEnvironment = {
   picklistURI: 'https://euservices.trimbleplatform.com/estimates/picklist',
   pricingUpdateURI: 'https://euservices.trimbleplatform.com/priceupdates',
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
-  socketsURI: 'wss://euservices.trimbleplatform.com/sockets/ws',
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',

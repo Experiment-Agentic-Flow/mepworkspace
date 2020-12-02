@@ -106,7 +106,7 @@ export class AppComponent implements OnInit, OnDestroy {
     */
     this.translation.events$
       .pipe(
-        filter(e => e.type === 'translationLoadSuccess'),
+        filter(e => e.type === 'translationLoadSuccess' && e.payload.scope == null),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
