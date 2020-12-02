@@ -530,12 +530,6 @@
       "noData": "Keine Daten"
     }
   },
-  "contentSearch": {
-    "beginYourSearch": {
-      "title": "Starten Sie Ihre Suche",
-      "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
-    }
-  },
   "takeoff": {
     "takeoffItem": "Artikel hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
