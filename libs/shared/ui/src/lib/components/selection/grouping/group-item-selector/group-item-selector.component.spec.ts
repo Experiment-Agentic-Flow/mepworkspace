@@ -1,16 +1,15 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { GroupItemSelectorComponent } from './group-item-selector.component';
 
 describe('GroupItemSelectorComponent', () => {
-  let component: GroupItemSelectorComponent;
   let fixture: ComponentFixture<GroupItemSelectorComponent>;
+  let component: GroupItemSelectorComponent;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GroupItemSelectorComponent ]
+      declarations: [GroupItemSelectorComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -21,5 +20,21 @@ describe('GroupItemSelectorComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit selectionChanged event when a grouping selection has changed', () => {
+    const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+
+    component.onValueChanged({ previousValue: 'id-1', value: 'id-2' });
+
+    expect(selectionChangedSpy).toHaveBeenCalled();
+  });
+
+  it('should emit deleteItem event when deleting a grouping item', () => {
+    const deleteItemSpy = spyOn(component.deleteItem, 'emit');
+
+    component.deleteGrouping();
+
+    expect(deleteItemSpy).toHaveBeenCalled();
   });
 });

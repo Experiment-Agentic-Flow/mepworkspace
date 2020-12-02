@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { SelectionGroupingModel } from '../selection-grouping.model';
 
 export class GroupItemChange {
@@ -12,7 +12,7 @@ export class GroupItemChange {
   templateUrl: './group-item-selector.component.html',
   styleUrls: ['./group-item-selector.component.scss']
 })
-export class GroupItemSelectorComponent implements OnInit {
+export class GroupItemSelectorComponent {
   @Input() index: number;
   @Input() dropdownList: SelectionGroupingModel[];
   @Input() selectedId: string;
@@ -21,9 +21,6 @@ export class GroupItemSelectorComponent implements OnInit {
   @Output() deleteItem = new EventEmitter<number>();
 
   constructor() { }
-
-  ngOnInit() {
-  }
 
   onValueChanged(e) {
     this.selectionChanged.emit({ index: this.index, oldId: e.previousValue, newId: e.value });
