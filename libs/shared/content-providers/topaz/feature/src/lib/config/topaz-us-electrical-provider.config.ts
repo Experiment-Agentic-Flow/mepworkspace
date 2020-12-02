@@ -3,11 +3,12 @@ import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
+import { scopeName } from '../transloco.scope';
+import { SharedContentProvidersTopazFeatureModule } from '../shared-content-providers-topaz-feature.module';
 
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: SharedContentProvidersTopazFeatureModule })
 export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
-
   constructor(
     searchProvider: TopazSearchProvider,
     private translocoService: TranslocoService) {
@@ -16,7 +17,7 @@ export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
 
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess'),
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
       .subscribe(() => {

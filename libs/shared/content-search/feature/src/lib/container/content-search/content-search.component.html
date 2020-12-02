@@ -25,7 +25,7 @@
     </div>
 
     <div id="begin-your-search"  *ngIf="!(isSearchPerformed$ | async)">
-      <div class="begin-your-search" *transloco="let t; read: 'contentSearch.defaultComponents.beginYourSearch'">
+      <div class="begin-your-search" *transloco="let t; read: 'contentSearch.beginYourSearch'">
         <mep-begin-your-search
           [title]="t('title')"
           [message]="t('message')"

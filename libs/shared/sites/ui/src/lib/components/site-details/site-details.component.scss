@@ -1,0 +1,56 @@
+@import '../../../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../../../trimbleStyles/font.scss';
+
+#siteContainer {
+  background-color: $col_gray_half;
+  width: 376px;
+}
+
+#sitePageTitle {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+#siteDetailsWrapper {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+#siteForm {
+  width: 344px;
+}
+
+#cancelSiteButton {
+  margin-right: 8px;
+  min-width: 77px;
+  font-size: 14px;
+}
+  
+#okSiteButton {
+  min-width: 77px;
+  font-size: 14px;
+}
+  
+#backToSites {
+  margin-top: 6px;
+  &:hover {
+    color: $col_blue;
+  }
+}
+
+.site-form-group {
+  margin-bottom: 16px;
+}
+
+.site-form-group-item {
+  margin-bottom: 16px;
+}
+
+.site-form-group-name {
+  margin-bottom: 8px;
+}
+
+.site-buttons-spacing {
+  display: flex;
+  justify-content: space-between;
+}
