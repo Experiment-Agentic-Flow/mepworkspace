@@ -108,7 +108,9 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
 import { contactsConfig } from './module-configs/contactsConfig';
+import { sitesConfig } from './module-configs/sitesConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -240,6 +242,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     DragDropModule,
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedSitesDataAccessModule.forRoot(sitesConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
