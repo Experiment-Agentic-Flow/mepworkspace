@@ -161,34 +161,31 @@ describe('ContentSearchComponent', () => {
   it('Before a search, should display the Begin Your Search Image', () => {
     const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
     const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('search-results-panel');
-    expect(component.isSearchPerformed).toBe(false);
+
+    component.ngOnInit();
+    
+    component.isSearchPerformed$.subscribe( search =>{
+      expect(search).toBe(false);
+    })
     expect(beginYourSearchComponent).not.toBeNull();
     expect(resultsPanelComponent).toBeNull();
   });
 
   it('After a search, should display the search results panel', () => {
-    let resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-    let beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
     const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-
-    expect(component.isSearchPerformed).toBe(false);
-    expect(resultsPanelComponent).toBeNull();
-    expect(beginYourSearchComponent).not.toBeNull();
-
     contentSearchFacade.isSearching$ = of(true);
 
     component.ngOnInit();
-   
-    expect(component.isSearchPerformed).toBe(true);
-
     fixture.detectChanges();
 
-    resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-    beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+    const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
 
+    component.isSearchPerformed$.subscribe( search =>{
+      expect(search).toBe(true);
+    })
     expect(resultsPanelComponent).not.toBeNull();
     expect(beginYourSearchComponent).toBeNull();
-
   });
 
   it('should display the actions panel', () => {
