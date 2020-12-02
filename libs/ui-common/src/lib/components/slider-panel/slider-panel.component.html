@@ -12,7 +12,7 @@
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
-  <div class="panel-footer" *ngIf="panelFooter">
+  <div class="panel-footer" *ngIf="panelFooter" [hidden]="isFooterHidden">
     <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
   </div>
 </div>
