@@ -855,5 +855,20 @@
     "price": "Price",
     "labor": "Labor (Hours)",
     "priceLaborUnit": "Price / Labor Unit"
+  },
+  "sites": {
+    "createNewSite": "Create New Site",
+    "backToSites": "Back to Sites",
+    "create": "Create",
+    "cancel": "Cancel",
+    "siteDetails": "Site Details",
+    "siteName": "Site Name",
+    "address": "Address",
+    "addressLine1": "Adress Line 1",
+    "addressLine2": "Adress Line 2",
+    "city": "City",
+    "stateProvinceRegion": "State / Province / Region",
+    "zipPostalCode": "ZIP / Postal Code",
+    "country": "Country"
   }
 }
