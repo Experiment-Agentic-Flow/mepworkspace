@@ -5,6 +5,8 @@ import { ScheduleItemsListComponent } from '../../components/schedule-items-list
 import { Observable } from 'rxjs';
 import { ScheduleItemsNavigationService } from '../../application-services/schedule-items-navigation.service';
 import { Router } from '@angular/router';
+import { ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 @Component({
   selector: 'mep-scheduleitems',
@@ -40,4 +42,9 @@ export class ScheduleItemsComponent {
   exportToExcel() {
     this.scheduleItemsListComponent.exportToExcel();
   }
+}
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
 }

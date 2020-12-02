@@ -10,6 +10,9 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+import { ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -177,4 +180,9 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.picklistFacade.setIsModifyingSystem(false);
     this.alive = false;
   }
+}
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
 }

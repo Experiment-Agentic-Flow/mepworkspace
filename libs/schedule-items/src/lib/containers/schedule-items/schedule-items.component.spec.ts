@@ -1,6 +1,6 @@
 import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
-import { ScheduleItemsComponent } from './schedule-items.component';
+import { ScheduleItemsComponent, clickButton } from './schedule-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
@@ -10,7 +10,6 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
-import { clickButton } from 'libs/test-helpers';
 import { Component, Directive, HostListener, Input } from '@angular/core';
 import { Routes } from '@angular/router';
 
