@@ -147,7 +147,12 @@
       "catalogueNumber": "Catalogue Number",
       "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labour Unit"
+      "pricePer2": "Labour Unit",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "hrs": "hrs"
     },
     "footer": {
       "summaryLabor": "Summary Labour",

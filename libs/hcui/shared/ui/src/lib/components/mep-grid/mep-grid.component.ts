@@ -1,0 +1,66 @@
+import {
+  AfterViewInit,
+  Component,
+  ComponentFactoryResolver,
+  ContentChildren,
+  Input,
+  OnInit,
+  QueryList,
+  Type,
+  ViewChild
+} from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { ContentHostDirective } from './templates/content-host.directive';
+import { MEPColumnOptions } from './options/column-options';
+import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { MEPGridOptions } from './options/grid-options';
+
+@Component({
+  selector: 'mep-grid',
+  templateUrl: './mep-grid.component.html',
+  styleUrls: ['./mep-grid.component.scss']
+})
+export class MEPGridComponent implements OnInit, AfterViewInit {
+  @ViewChild('grid') dxGrid: DxDataGridComponent;
+  @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
+  @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
+
+  @Input() gridOptions: MEPGridOptions;
+  @Input() dataSource: any = [];
+
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
+
+  ngOnInit() {
+    if(!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
+
+    this.loadCustomCellTemplates(this.gridOptions.columns);
+  }
+
+  ngAfterViewInit() {
+    this.dxGrid.dataSource = this.dataSource.gridData;
+  }
+
+  loadCustomCellTemplates(columns: MEPColumnOptions[]) {
+    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+    columns.forEach(column => {
+      if (column.customCellTemplate) {
+        customCellTemplates.push(column.customCellTemplate);
+        column.cellTemplate = <any>column.customCellTemplate.templateName;
+      }
+      if (column.customEditCellTemplate) {
+        customCellTemplates.push(column.customEditCellTemplate);
+        column.editCellTemplate = <any>column.customEditCellTemplate.templateName;
+      }
+      if (column.customHeaderCellTemplate) {
+        customCellTemplates.push(column.customHeaderCellTemplate);
+        column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
+      }
+    });
+
+    const templateViewContainerRef = this.templateHost.viewContainerRef;
+    customCellTemplates.forEach(template => {
+      const component = this.componentFactoryResolver.resolveComponentFactory(template.component);
+      templateViewContainerRef.createComponent(component);
+    });
+  }
+}
