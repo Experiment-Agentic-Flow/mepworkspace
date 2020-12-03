@@ -126,14 +126,15 @@ describe('PicklistUpdateComponent', () => {
   });
 
   it('should set allpicklists in monitorAllPicklistsSentToUpdate()', () => {
-    adminPicklistServiceStub.allPicklistsToUpdate$ = of(<any>[{ id: 'id-1' }]);
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.allPicklistsToUpdate$ = of(<any>[{ id: 'id-1' }]);
 
     subject.monitorAllPicklistsSentToUpdate();
 
     expect(subject.allpicklists).toEqual(<any>[{ id: 'id-1' }]);
   });
 
-  it('it should compare 1', () => {
+  it('it should compare two picklists of equal order', () => {
     const abc: PickList = <any>{
       id: 'abc',
       systemOrder: [{ systemId: 'abc', order: 1 }]
@@ -149,7 +150,7 @@ describe('PicklistUpdateComponent', () => {
     expect(result).toBe(0);
   });
 
-  it('it should compare 2', () => {
+  it('it should compare when picklist As order is less that picklist Bs', () => {
     const abc: PickList = <any>{
       id: 'abc',
       systemOrder: [{ systemId: 'abc', order: 1 }]
@@ -165,7 +166,7 @@ describe('PicklistUpdateComponent', () => {
     expect(result).toBe(-1);
   });
 
-  it('it should compare 3', () => {
+  it('it should compare when picklist As order is greater that picklist Bs', () => {
     const abc: PickList = <any>{
       id: 'abc',
       systemOrder: [{ systemId: 'abc', order: 2 }]

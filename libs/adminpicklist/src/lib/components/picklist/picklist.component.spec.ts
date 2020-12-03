@@ -87,11 +87,12 @@ describe('PicklistComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should create 2', () => {
+  it('should create the component with a picklist', () => {
     const myFixture = TestBed.createComponent(PicklistComponent);
-    const myComponent = myFixture.componentInstance;
 
-    adminPicklistServiceStub.systemsToUpdate$ = of(undefined);
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.systemsToUpdate$ = of(undefined);
+    
     myFixture.detectChanges();
 
     expect(component).toBeTruthy();

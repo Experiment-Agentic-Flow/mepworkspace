@@ -221,12 +221,12 @@ describe('PicklistPartsComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should verify system name', () => {
+  it('should confirm system name with no existing data', () => {
     const res = component.isSystemNameValid('bob', 'slob');
     expect(res).toBeTruthy();
   });
 
-  it('should verify system name 2', () => {
+  it('should verify system name is duplicated but not the same system', () => {
     const foo: SystemViewModel = <any>{ id: 'abc', name: 'bob' };
     component.systems = [foo];
 
@@ -234,10 +234,19 @@ describe('PicklistPartsComponent', () => {
     expect(res).toBeFalsy();
   });
 
-  it('should verify system name 3', () => {
-    component.systems = [];
+  it('should verify system already exists ', () => {
+    const foo: SystemViewModel = <any>{ id: 'abc', name: 'bob' };
+    component.systems = [foo];
 
-    const res = component.isSystemNameValid('bob', 'slob');
+    const res = component.isSystemNameValid('bob', 'abc');
+    expect(res).toBeTruthy();
+  });
+
+  it('should verify system name with existing data', () => {
+    const foo: SystemViewModel = <any>{ id: 'bob1', name: 'slob1' };
+    component.systems = [foo];
+
+    const res = component.isSystemNameValid('slob2', 'bob2');
 
     expect(res).toBeTruthy();
   });

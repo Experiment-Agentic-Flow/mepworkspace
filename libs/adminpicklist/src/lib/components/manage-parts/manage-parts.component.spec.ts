@@ -128,7 +128,8 @@ describe('ManagePartsComponent', () => {
   });
 
   it('should create 2', () => {
-    adminPickListItemServiceStub.picklistToUpdate$ = of(undefined);
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.picklistToUpdate$ = of(undefined);
     const myFixture = TestBed.createComponent(ManagePartsComponent);
     const mySubject = myFixture.componentInstance;
     mySubject.system = subject.system;

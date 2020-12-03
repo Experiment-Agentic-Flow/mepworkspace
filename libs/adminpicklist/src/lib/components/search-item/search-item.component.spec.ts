@@ -109,7 +109,8 @@ describe('SearchItemComponent', () => {
   });
 
   it('should create with no picklist to update set', () => {
-    adminPicklistServiceStub.picklistToUpdate$ = of(undefined);
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.picklistToUpdate$ = of(undefined);
 
     fixture = TestBed.createComponent(SearchItemComponent);
     subject = fixture.componentInstance;
@@ -163,7 +164,8 @@ describe('SearchItemComponent', () => {
     };
 
     subject.resultPartUnique = undefined;
-    adminPicklistServiceStub.partUnique$ = of(true);
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.partUnique$ = of(true);
 
     subject.rowClicked(event);
 

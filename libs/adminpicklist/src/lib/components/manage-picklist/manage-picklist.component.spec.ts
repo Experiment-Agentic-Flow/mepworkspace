@@ -119,9 +119,10 @@ describe('ManagePicklistComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should create 2', () => {
-    adminPicklistServiceStub.picklistToUpdate$ = of(undefined);
-    adminPicklistServiceStub.picklistToDelete$ = of(undefined);
+  it('should create with picklists available', () => {
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.picklistToUpdate$ = of(undefined);
+    adminpicklist.picklistToDelete$ = of(undefined);
     const myFixture = TestBed.createComponent(ManagePicklistComponent);
     const mySubject = myFixture.componentInstance;
     mySubject.system = subject.system;
@@ -133,7 +134,7 @@ describe('ManagePicklistComponent', () => {
     expect(mySubject).toBeTruthy();
   });
 
-  it('should create 3', () => {
+  it('should create without picklists available', () => {
     const myFixture = TestBed.createComponent(ManagePicklistComponent);
     const mySubject = myFixture.componentInstance;
     mySubject.system = subject.system;
