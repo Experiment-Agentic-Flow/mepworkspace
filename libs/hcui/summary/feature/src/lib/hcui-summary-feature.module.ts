@@ -29,6 +29,12 @@ import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { SummaryGridSwissComponent } from './components/summary-grid/summary-grid-swiss/summary-grid-swiss.component';
+import { SummaryGridNaElectricalComponent } from './components/summary-grid/summary-grid-na-electrical/summary-grid-na-electrical.component';
+import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summary-grid-na-mechanical/summary-grid-na-mechanical.component';
+import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-uk/summary-grid-uk.component';
+import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const summaryRoutes: Route[] =
   [
@@ -42,6 +48,7 @@ export const summaryRoutes: Route[] =
   ];
 @NgModule({
   imports: [
+    HcuiSharedUiModule,
     FormsModule,
     UtilsCommonModule,
     UiCommonModule,
@@ -68,7 +75,8 @@ export const summaryRoutes: Route[] =
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
-    SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent
+    SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent, SummaryGridComponent, SummaryGridUkComponent, 
+    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent

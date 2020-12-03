@@ -26,7 +26,7 @@ export class ItemManagerService {
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
   loadFolder(parentId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${parentId}`;
+    const url = `${this.config.itemManagerFolderURI}/${discriminator}/${origin}/${parentId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
@@ -50,7 +50,7 @@ export class ItemManagerService {
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${listId}`;
+    const url = `${this.config.itemManagerFolderURI}/${discriminator}/${origin}/${listId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 

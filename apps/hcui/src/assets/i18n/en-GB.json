@@ -28,7 +28,7 @@
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
     "contentLanguage": "Content language",
-    "contentLanguageRequired":"Content language is required",
+    "contentLanguageRequired": "Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -147,7 +147,12 @@
       "catalogueNumber": "Catalogue Number",
       "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labour Unit"
+      "pricePer2": "Labour Unit",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "hrs": "hrs"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -201,7 +206,7 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
-      "contacts":"Contacts"
+      "contacts": "Contacts"
     },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
@@ -478,8 +483,8 @@
       "pricePerUnit": "Price / Labour Unit",
       "hrs": "Hrs",
       "draw": "Draw",
-      "count":"Count",
-      "length":"Length"
+      "count": "Count",
+      "length": "Length"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -510,7 +515,7 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail":"Audit Trail"
+    "auditTrail": "Audit Trail"
   },
   "estimateTakeoff": {
     "grid": {
@@ -687,7 +692,7 @@
     "addItemList": "Add Item List",
     "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
-    "lists": "Lists",
+    "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
     "description": "Description",
     "material": "Material",
@@ -730,7 +735,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -744,11 +749,11 @@
     "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
-    "trialExpiredHeaderMessage":"We would hate to see you go!",
-    "trialExpiredTruEstMessage":"Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
-    "trialExpiredMetricsMessage":"Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage":"Subscribe to TruEst",
-    "subscribeMetricsMessage":"Subscribe to Metrics MEP"
+    "trialExpiredHeaderMessage": "We would hate to see you go!",
+    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
+    "subscribeTruEstMessage": "Subscribe to TruEst",
+    "subscribeMetricsMessage": "Subscribe to Metrics MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -767,23 +772,6 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "stickyNoteText": "Enter your note"
-  },
-  "contentSearch": {
-    "actionPanel": {
-      "addSearchItem": "Takeoff Item",
-      "createNewItem": "Create new item"
-    },
-    "defaultComponents": {
-      "searchBar": {
-        "searchTextPlaceHolder": "Type here to search",
-        "search": "Search",
-        "clear": "Clear",
-        "searchTermRequired": "Search term is required"
-      },
-      "searchResults": {
-        "noResultsText": "No results found"
-      }
-    }
   },
   "contacts": {
     "title": "Contacts",
@@ -816,45 +804,8 @@
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
-    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
-  },
-  "luckinsProvider": {
-    "providerName": "Luckins",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Description",
-    "size": "Size",
-    "finish": "Finish",
-    "price": "Price (£)",
-    "pricePer": "Price / Labour Unit"
-  },
-  "luckinsIghProvider": {
-    "providerName": "IGH",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Description",
-    "finish": "Finish",
-    "manufacturer": "Manufacturer",
-    "price": "Price (CHF)",
-    "pricePer": "Price / Labour Unit"
-  },
-  "topazProvider": {
-    "providerName": "Trade Service",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Item Description",
-    "size": "Size",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer",
-    "priceLaborUnit": "Price / Labour Unit",
-    "price": "Price",
-    "laborHours": "Labour (Hours)"
-  },
-  "buildingDataProvider": {
-    "providerName": "Trade Service",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "installMethod": "Install Method",
-    "productLine": "Product Line",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer"
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
+    "pleaseAddContact": "Please add a contact first"
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -909,5 +860,20 @@
     "price": "Price",
     "labor": "Labour (Hours)",
     "priceLaborUnit": "Price / Labour Unit"
+  },
+  "sites": {
+    "createNewSite": "Create New Site",
+    "backToSites": "Back to Sites",
+    "create": "Create",
+    "cancel": "Cancel",
+    "siteDetails": "Site Details",
+    "siteName": "Site Name",
+    "address": "Address",
+    "addressLine1": "Adress Line 1",
+    "addressLine2": "Adress Line 2",
+    "city": "City",
+    "stateProvinceRegion": "State / Province / Region",
+    "zipPostalCode": "ZIP / Postal Code",
+    "country": "Country"
   }
 }
