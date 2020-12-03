@@ -9,7 +9,7 @@ export class GraphicalPanelBottomComponent implements OnInit {
 
   constructor() { }
 
-  @Input('isPanelOpen') public isPanelOpen: boolean = true;
+  @Input('isPanelOpen') public isPanelOpen = true;
 
   @Output() public close = new EventEmitter<boolean>();
 
