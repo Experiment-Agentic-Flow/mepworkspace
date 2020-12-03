@@ -7,7 +7,7 @@ import { PicklistsFacade, PicklistsActionTypes } from '@hcworkspace/hcui/picklis
 @Injectable({
   providedIn: 'root'
 })
-export class PicklistsetupestimateResolver implements Resolve<any> {
+export class PicklistSetupEstimateResolver implements Resolve<any> {
 
   constructor(private picklistfacade: PicklistsFacade, private actions$: Actions) { }
 

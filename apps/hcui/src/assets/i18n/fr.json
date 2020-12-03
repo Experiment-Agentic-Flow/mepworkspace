@@ -28,7 +28,7 @@
     "closeoutInfo": "Informations sur les offres",
     "laborUnits": "Unités de main d'œuvre",
     "contentLanguage": "Langue du catalogue",
-    "contentLanguageRequired":"La langue du catalogue est requise",
+    "contentLanguageRequired": "La langue du catalogue est requise",
     "deleteEstimate": "Supprimer l'offre",
     "laborNotHavingMCAA": "Impossible de copier les unités de main d'œuvre MCAA car il n'y a pas de token MCAA. Cliquez",
     "laborExpiredMCAA": "Impossible de copier les unités de main d'œuvre MCAA en raison d'un token MCCA expiré. Cliquez",
@@ -147,7 +147,12 @@
       "catalogueNumber": "Numéro d'article",
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
-      "pricePer2": "Prix"
+      "pricePer2": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs": "hrs"
     },
     "footer": {
       "summaryLabor": "Total main d'œuvre",
@@ -201,7 +206,7 @@
       "singleFileTooLarge": "Fichier trop volumineux: la taille maximum du fichier est de 10 MB. La taille de ce fichier est de {{fileSizeMB}} MB",
       "totalFilesTooLarge": "La taille maximum des pièces jointes est de 25 MB. Le total actuel est de {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Veuillez télécharger {{maximum}} ou moins de pièces jointes",
-      "contacts":"Contacts"
+      "contacts": "Contacts"
     },
     "saveSummary": "Les informations du résumé ne peuvent pas être enregistrées",
     "requestVendorQuote": "Demande d'offre envoyée.",
@@ -478,8 +483,8 @@
       "pricePerUnit": "Unité Main d'œuvre / Prix",
       "hrs": "hrs",
       "draw": "Dessiner",
-      "count":"Nombre",
-      "length":"Longueur"
+      "count": "Nombre",
+      "length": "Longueur"
     },
     "footer": {
       "takeoffLabor": "Heures de la main d'oeuvre",
@@ -507,10 +512,10 @@
       "sizeRequired": "La dimension est requise"
     },
     "contentSearch": {
-    "title": "Voyons si cet élément existe déjà",
-    "cancelSearch": "Annuler"
+      "title": "Voyons si cet élément existe déjà",
+      "cancelSearch": "Annuler"
     },
-    "auditTrail":"Liste d'articles"
+    "auditTrail": "Liste d'articles"
   },
   "estimateTakeoff": {
     "grid": {
@@ -687,7 +692,7 @@
     "addItemList": "Ajouter une liste d'articles",
     "addTakeoffList": "Ajouter une liste de saisie",
     "folders": "Dossiers",
-    "lists": "Listes",
+    "itemLists": "Listes d'articles",
     "backToEstimates": "Retour à la page d'accueil",
     "description": "Description",
     "material": "Matériel",
@@ -773,7 +778,7 @@
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
-    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
@@ -787,11 +792,11 @@
     "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
     "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
-    "trialExpiredHeaderMessage":"We would hate to see you go!",
-    "trialExpiredTruEstMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
-    "trialExpiredMetricsMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
-    "subscribeTruEstMessage":"S'abonner à TruEst",
-    "subscribeMetricsMessage":"S'abonner à Metrics MEP"
+    "trialExpiredHeaderMessage": "We would hate to see you go!",
+    "trialExpiredTruEstMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
+    "trialExpiredMetricsMessage": "Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
+    "subscribeTruEstMessage": "S'abonner à TruEst",
+    "subscribeMetricsMessage": "S'abonner à Metrics MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
@@ -811,94 +816,39 @@
     "area": "Zone",
     "stickyNoteText": "Entrer votre note"
   },
-  "contentSearch": {
-    "actionPanel": {
-      "addSearchItem": "Ajouter l'article",
-      "createNewItem": "Créer un nouvel article"
-    },
-    "defaultComponents": {
-      "searchBar": {
-        "searchTextPlaceHolder": "Tapez ici pour rechercher",
-        "search": "Rechercher",
-        "clear": "Supprimer",
-        "searchTermRequired": "Le terme recherché est requis"
-      },
-      "searchResults": {
-        "noResultsText": "Aucun résultat trouvé"
-      }
-    }
-  },
-   "contacts": {
-      "title": "Contacts",
-      "createNew": "Créer",
-      "person": "Personne",
-      "company": "Société",
-      "name": "Nom",
-      "email": "Courriel",
-      "category": "Catégorie",
-      "details": "Détails",
-      "createNewContact": "Nouveau Contact",
-      "editContact": "Modifier le contact",
-      "firstName": "Prénom",
-      "lastName": "Nom de Famille",
-      "create": "Créer",
-      "save": "Enregistrer",
-      "cancel": "Annuler",
-      "discard": "Ignorer",
-      "discardChanges": "Ignorer les modifications",
-      "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
-      "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton \"Créer\".",
-      "backToContacts": "Retour aux Contacts",
-      "delete": "Supprimer",
-      "deleteContact": "Supprimer le Contact",
-      "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",
-      "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail",
-      "noContactsFound": "Aucun contact trouvé",
-      "failedDeleteContact": "Échec de la suppression du contact",
-      "failedSaveContact": "Échec de l'enregistrement du contact",
-      "failedLoadContacts": "Échec du chargement des contacts",
-      "lastNameRequired": "Le nom de famille est requis",
-      "emailIsInvalid": "L'e-mail est invalide",
-      "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-      "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
-   },
-  "luckinsProvider": {
-    "providerName": "Luckins",
-    "catalogueNumber": "Référence Catalogue",
-    "description": "Description",
-    "size": "Dimension",
-    "finish": "Finition",
-    "price": "Prix (£)",
-    "pricePer": "Unité Main d'œuvre / Prix"
-  },
-  "luckinsIghProvider": {
-    "providerName": "IGH",
-    "catalogueNumber": "Référence Catalogue",
-    "description": "Description",
-    "finish": "Finition",
-    "manufacturer": "Fabricant",
-    "price": "Prix (CHF)",
-    "pricePer": "Unité Main d'œuvre / Prix"
-  },
-  "topazProvider": {
-    "providerName": "Trade Service",
-    "catalogueNumber": "Référence catalogue",
-    "description": "Description",
-    "size": "Taille",
-    "itemType": "Type d'article",
-    "manufacturer": "Fabricant",
-    "priceLaborUnit": "Prix / Main d'œuvre par",
-    "price": "Prix",
-    "laborHours": "Main d'oeuvre (Heures)"
-  },
-  "buildingDataProvider": {
-    "providerName": "Trade Service",
-    "itemDescription": "Description",
-    "material": "Matériel",
-    "installMethod": "Type d'installation",
-    "productLine": "Gamme de produits",
-    "itemType": "Type d'article",
-    "manufacturer": "Fabricant"
+  "contacts": {
+    "title": "Contacts",
+    "createNew": "Créer",
+    "person": "Personne",
+    "company": "Société",
+    "name": "Nom",
+    "email": "Courriel",
+    "category": "Catégorie",
+    "details": "Détails",
+    "createNewContact": "Nouveau Contact",
+    "editContact": "Modifier le contact",
+    "firstName": "Prénom",
+    "lastName": "Nom de Famille",
+    "create": "Créer",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "discard": "Ignorer",
+    "discardChanges": "Ignorer les modifications",
+    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
+    "noContact": "Il n'y a pas de contacts à afficher. Créez un contact en cliquant sur le bouton \"Créer\".",
+    "backToContacts": "Retour aux Contacts",
+    "delete": "Supprimer",
+    "deleteContact": "Supprimer le Contact",
+    "warningDelete": "Êtes-vous sûr de vouloir supprimer ce contact ?",
+    "typeToFilterOrEnter": "Tapez pour filtrer ou entrer une adresse mail",
+    "noContactsFound": "Aucun contact trouvé",
+    "failedDeleteContact": "Échec de la suppression du contact",
+    "failedSaveContact": "Échec de l'enregistrement du contact",
+    "failedLoadContacts": "Échec du chargement des contacts",
+    "lastNameRequired": "Le nom de famille est requis",
+    "emailIsInvalid": "L'e-mail est invalide",
+    "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
+    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
   },
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
@@ -911,5 +861,20 @@
     "price": "Prix",
     "labor": "Main d'œuvre",
     "priceLaborUnit": "Unité Main d'œuvre / Prix"
+  },
+  "sites": {
+    "createNewSite": "Créer un Nouveau Site",
+    "backToSites": "Revenir aux sites",
+    "create": "Créer",
+    "cancel": "Annuler",
+    "siteDetails": "Détails du Site",
+    "siteName": "Nom du Site",
+    "address": "Adresse",
+    "addressLine1": "Ligne d'adresse 1",
+    "addressLine2": "Ligne d'adresse 2",
+    "city": "Ville",
+    "stateProvinceRegion": "État / Province / Région",
+    "zipPostalCode": "CP / Code postal",
+    "country": "Pays"
   }
 }

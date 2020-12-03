@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { SystemsetupestimateResolver } from './systemsetupestimate.resolver';
+import { SystemSetupEstimateResolver } from './systemsetupestimate.resolver';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { of, BehaviorSubject, Subject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { PicklistsFacade, PicklistsLoaded, PicklistsLoadError } from '@hcworkspace/hcui/picklist/data-access';
 
 
-describe('SystemsetupestimateResolver', () => {
+describe('SystemetupestimateResolver', () => {
   let storeStub: Store<any>;
   let actions$: Subject<any>;
 
@@ -28,7 +28,7 @@ describe('SystemsetupestimateResolver', () => {
         HttpClientTestingModule,
       ],
       providers: [
-        SystemsetupestimateResolver,
+        SystemSetupEstimateResolver,
         { provide: Store, useFactory: () => storeStub },
         { provide: PicklistsFacade, useFactory: () => picklistFacadeStub },
         provideMockActions(() => actions$)
@@ -39,13 +39,13 @@ describe('SystemsetupestimateResolver', () => {
   });
 
   it('should be created', () => {
-    const service: SystemsetupestimateResolver = TestBed.inject(SystemsetupestimateResolver);
+    const service: SystemSetupEstimateResolver = TestBed.inject(SystemSetupEstimateResolver);
     expect(service).toBeTruthy();
   });
 
   it('should provide true on action PicklistsLoaded', () => {
     // Arrange
-    const service = TestBed.inject(SystemsetupestimateResolver);
+    const service = TestBed.inject(SystemSetupEstimateResolver);
     const picklistFacadeStub = TestBed.inject(PicklistsFacade);
     let hasLoaded = false;
     service.resolve().subscribe(
@@ -62,7 +62,7 @@ describe('SystemsetupestimateResolver', () => {
 
   it('should provide error on action PicklistsLoadError', () => {
     // Arrange
-    const service = TestBed.inject(SystemsetupestimateResolver);
+    const service = TestBed.inject(SystemSetupEstimateResolver);
     let hasError = false;
     service.resolve().subscribe(
       () => { },
