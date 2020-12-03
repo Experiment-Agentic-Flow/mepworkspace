@@ -12,7 +12,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
-  isBottomPanelOpen: boolean;
+  isBottomPanelOpen = true;
   activeBottomPanel: string;
   
   ngOnInit() {
@@ -24,7 +24,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onTakeOffToolbarAddCustomItem() {
-    this.setActiveBottomPanel('addCustom');
+    this.setActiveBottomPanel('addCustomItem');
     window.alert('Implement the CUSTOM-ITEM functionality here..');
   }
 
