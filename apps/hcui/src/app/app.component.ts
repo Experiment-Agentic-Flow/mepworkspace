@@ -10,11 +10,11 @@ import * as LogRocket from 'logrocket';
 import { ProductSetupService } from './services/product-setup.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
-import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { DxLoadMessages } from './dx-load-message.model';
 
 @Component({
   selector: 'mep-root',

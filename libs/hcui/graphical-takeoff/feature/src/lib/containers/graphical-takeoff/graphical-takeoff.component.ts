@@ -12,4 +12,16 @@ export class GraphicalTakeoffComponent implements OnInit {
   ngOnInit() {
   }
 
+  onTakeOffToolbarSearch() {
+    window.alert('Implement the SEARCH functionality here..');
+  }
+
+  onTakeOffToolbarAddCustomItem() {
+    window.alert('Implement the CUSTOM-ITEM functionality here..');
+  }
+
+  onTakeOffToolbarAuditTrail() {
+    window.alert('Implement the AUDIT-TRAIL functionality here..');
+  }
+
 }
