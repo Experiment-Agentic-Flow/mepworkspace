@@ -1,7 +1,7 @@
 import { createAction, props } from '@ngrx/store';
 import { Site } from '../models/site';
 import { SitesActionTypes } from './sites.actions';
-import { reducer, initialSitesState, SitesState, sitesReducer } from './sites.reducer';
+import { SitesState, sitesReducer } from './sites.reducer';
 
 describe('Sites Reducer', () => {
   let initialState: SitesState;
@@ -9,7 +9,7 @@ describe('Sites Reducer', () => {
   beforeEach(() => {
     initialState = {
       sites: [],
-      loadedSitesStatus: false,
+      loadedSitesStatus: undefined,
       isBusy: false
     };
   });
