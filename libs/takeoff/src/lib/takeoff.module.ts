@@ -40,6 +40,7 @@ import { MEPCanvasProvider } from '@hcworkspace/data-models/estimate-models';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentProvidersLuckinsFeatureModule } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/shared/content-providers/building-data/feature';
+import { SharedContentProvidersTopazFeatureModule } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
@@ -78,7 +79,8 @@ export const ticksheetRoutes: Route[] = [
     FeatureToggleModule,
     TranslocoLocaleModule.init(),
     SharedContentProvidersBuildingDataFeatureModule,
-    SharedContentProvidersLuckinsFeatureModule
+    SharedContentProvidersLuckinsFeatureModule,
+    SharedContentProvidersTopazFeatureModule
   ],
   declarations: [
     ContentSearchDialogComponent,

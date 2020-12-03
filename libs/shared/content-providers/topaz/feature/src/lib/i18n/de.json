@@ -1,0 +1,11 @@
+{
+  "providerName": "Trade Service",
+  "catalogueNumber": "Katalognummer",
+  "description": "Bezeichnung",
+  "size": "Abmessung",
+  "itemType": "Elementtyp",
+  "manufacturer": "Hersteller",
+  "priceLaborUnit": "Preis / Arbeit pro",
+  "price": "Preis",
+  "laborHours": "Arbeit (Std)"
+}

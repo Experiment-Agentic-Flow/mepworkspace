@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-providers-luckins-feature.module';
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
 import { take, filter } from 'rxjs/operators';
+import { scopeNameUK } from '../transloco.scope';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsProviderConfig extends ContentProviderConfig {
@@ -14,7 +15,7 @@ export class LuckinsProviderConfig extends ContentProviderConfig {
 
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess'),
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeNameUK),
         take(1)
       )
       .subscribe(() => {
