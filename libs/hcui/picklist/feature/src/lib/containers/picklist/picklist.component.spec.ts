@@ -1,10 +1,11 @@
 import { async, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { PicklistComponent, clickButton } from './picklist.component';
+import { PicklistComponent, } from './picklist.component';
 import { Input, Component, Directive, HostListener } from '@angular/core';
 import { of, BehaviorSubject } from 'rxjs';
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
+import { ComponentFixture } from '@angular/core/testing';
 
 import { PicklistNavigationService } from '../../services/picklist-navigation.service';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
@@ -54,6 +55,12 @@ export class RouterLinkDirectiveStub {
   onClick() {
     this.navigatedTo = this.linkParams;
   }
+}
+
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
 }
 
 @Directive({ selector: '[mepBusy]' })

@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnIni
 import { BehaviorSubject, Observable, combineLatest, Subscription } from 'rxjs';
 import { map, tap, distinctUntilChanged } from 'rxjs/operators';
 import { ComponentFixture } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 
 interface Column {
   name: string,
@@ -122,14 +121,4 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
     return true;
   }
 }
-export function ngSelectValue(fixture: ComponentFixture<any>, selector: string, value: string) {
-  const select: HTMLSelectElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  select.value = value;
-  select.dispatchEvent(new Event('change'));
-  fixture.detectChanges();
-}
-export function clickButton(fixture: ComponentFixture<any>, selector: string) {
-  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  button.click();
-  fixture.detectChanges(); 
-}
+
