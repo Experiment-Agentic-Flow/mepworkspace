@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Resolve} from '@angular/router';
+import { Resolve } from '@angular/router';
 import { take, switchMapTo, filter, switchMap } from 'rxjs/operators';
 import { Actions, ofType } from "@ngrx/effects";
 import { throwError, merge } from "rxjs";
@@ -7,8 +7,8 @@ import { PicklistsFacade, PicklistsActionTypes } from '@hcworkspace/hcui/picklis
 @Injectable({
   providedIn: 'root'
 })
-export class SystemsetupestimateResolveService implements Resolve<any> {
- 
+export class SystemSetupEstimateResolver implements Resolve<any> {
+
   constructor(private picklistfacade: PicklistsFacade, private actions$: Actions) { }
 
   resolve() {
@@ -18,7 +18,7 @@ export class SystemsetupestimateResolveService implements Resolve<any> {
     //note loaded$ will always have a value so need to verify it is true first
     //requires setting loaded to false before checking if it's true because it could be true
     //to start with and load did not actually occur
-    
+
     this.picklistfacade.loadAll();
 
     //this simple return wasn't quite cutting it..didnt' guarantee loaded = true, race condition possible where it's not
@@ -33,6 +33,6 @@ export class SystemsetupestimateResolveService implements Resolve<any> {
 
     const error$ = this.actions$.pipe(ofType(PicklistsActionTypes.PicklistsLoadError), switchMap((error) => throwError(error)));
     return merge(success$, error$).pipe(take(1));
-   
+
   }
 }
