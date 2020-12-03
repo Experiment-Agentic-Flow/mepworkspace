@@ -1,4 +1,4 @@
-@import '../../../styles.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #beginYourSearchContainer {
   display: flex;
@@ -27,17 +27,12 @@
 #beginYourSearchText {
   text-align: center;
   padding-top: 7px;
-  
+
   #beginYourSearchMessage {
     font-weight: 550;
-    font-size:14px;
+    font-size: 14px;
     line-height: 21px;
-    width: 192px;
-    &:lang(fr) {
-      width: 275px;
-    }
-    &:lang(de) {
-      width: 345px;
-    }
+    min-width: 192px;
+    max-width: 345px;
   }
 }

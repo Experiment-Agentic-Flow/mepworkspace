@@ -16,7 +16,7 @@
     <mep-content-search-breadcrumb-panel></mep-content-search-breadcrumb-panel>
   </div>
 
-  <div id="main-container" >
+  <div id="main-container">
     <div id="search-filter-panel" *ngIf="showFilterPanel$ | async">
       <mep-content-search-filter-panel></mep-content-search-filter-panel>
     </div>
@@ -24,7 +24,7 @@
       <mep-content-search-results-panel></mep-content-search-results-panel>
     </div>
 
-    <div id="begin-your-search"  *ngIf="!(isSearchPerformed$ | async)">
+    <div id="beginYourSearch"  *ngIf="!(isSearchPerformed$ | async)">
       <div class="begin-your-search" *transloco="let t; read: 'contentSearch.defaultComponents.beginYourSearch'">
         <mep-begin-your-search
           [title]="t('title')"

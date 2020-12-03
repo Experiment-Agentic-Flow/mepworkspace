@@ -13,7 +13,7 @@ import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchConfigurationService } from '../../services/content-search-configuration.service';
 import { FilterPanelComponent } from '../../components/content-panels/filter-panel/filter-panel.component';
 import { BreadcrumbPanelComponent } from '../../components/content-panels/breadcrumb-panel/breadcrumb-panel.component';
-import { BeginYourSearchComponent } from 'libs/shared/content-search/ui/src/lib/default-components/begin-your-search/begin-your-search.component';
+import { BeginYourSearchComponent } from '@hcworkspace/shared/content-search/ui';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -159,7 +159,7 @@ describe('ContentSearchComponent', () => {
   });
 
   it('Before a search, should display the Begin Your Search Image', () => {
-    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
     const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('search-results-panel');
 
     component.ngOnInit();
@@ -179,7 +179,7 @@ describe('ContentSearchComponent', () => {
     fixture.detectChanges();
 
     const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
-    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#begin-your-search');
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
 
     component.isSearchPerformed$.subscribe( search =>{
       expect(search).toBe(true);
