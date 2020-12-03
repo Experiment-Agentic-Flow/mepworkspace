@@ -561,7 +561,7 @@ describe('CreateCustomItemComponent', () => {
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
-     
+
       component.selectedItemListId = 'testItemListId';
 
       const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
@@ -603,7 +603,12 @@ describe('CreateCustomItemComponent', () => {
 
     it('should call createCustomItem if the form is valid', () => {
       const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectCachedCreateCustomItemFormData$ = of(<CreateCustomItemFormModel>{
+
+      spyOn(itemManagerFacade, "createCustomItem");
+
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.customItemForm.patchValue({
         description: 'description',
         price: null,
         pricePer: '1',
@@ -618,17 +623,9 @@ describe('CreateCustomItemComponent', () => {
         quantityIs: QuantityIs.CountBased
       });
 
-      spyOn(itemManagerFacade, "createCustomItem");
+      component.onFormSubmit();
 
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      itemManagerFacade.selectCachedCreateCustomItemFormData$.subscribe((form) => {
-        if (form.description) {
-          console.log(form);
-          component.onFormSubmit();
-        }
-      })
+      fixture.detectChanges();
       expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
     });
 

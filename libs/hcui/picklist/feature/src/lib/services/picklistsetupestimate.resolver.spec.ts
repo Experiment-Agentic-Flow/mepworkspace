@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { PicklistsetupestimateResolver } from './picklistsetupestimate.resolver';
+import { PicklistSetupEstimateResolver } from './picklistsetupestimate.resolver';
 import { Store } from '@ngrx/store';
 import { of, Subject, BehaviorSubject } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -7,7 +7,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { PicklistsFacade, PicklistService, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('PicklistsetupestimateResolver', () => {
-  let picklistSetupEstimateService: PicklistsetupestimateResolver;
+  let picklistSetupEstimateService: PicklistSetupEstimateResolver;
   let storeStub: Store<any>;
   let actions$: Subject<any>;
 
@@ -30,19 +30,19 @@ describe('PicklistsetupestimateResolver', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        PicklistsetupestimateResolver,
+        PicklistSetupEstimateResolver,
         { provide: Store, useFactory: () => storeStub },
         { provide: PicklistsFacade, useFactory: () => pickListsFacade },
         { provide: PicklistService, useValue: {} },
         provideMockActions(() => actions$)
       ]
     });
-    picklistSetupEstimateService = TestBed.inject(PicklistsetupestimateResolver);
+    picklistSetupEstimateService = TestBed.inject(PicklistSetupEstimateResolver);
   });
 
   it('should be created', inject(
-    [PicklistsetupestimateResolver],
-    (service: PicklistsetupestimateResolver) => {
+    [PicklistSetupEstimateResolver],
+    (service: PicklistSetupEstimateResolver) => {
       expect(service).toBeTruthy();
     }
   ));

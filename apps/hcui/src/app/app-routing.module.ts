@@ -22,8 +22,9 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/contacts/feature';
-import { picklistRoutes, PicklistsetupestimateResolver, SystemsetupestimateResolver } from '@hcworkspace/hcui/picklist/feature';
+import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contacts/feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { picklistRoutes,SystemsetupestimateResolver,PicklistsetupestimateResolver } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
@@ -173,6 +174,11 @@ const appRoutes: Routes = [
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
+        canActivate: [MepAuthGuard, AccessGuard]
+    },
+    {
+        path: 'sites',
+        children: [...sharedSitesFeatureRoutes],
         canActivate: [MepAuthGuard, AccessGuard]
     }
 ];
