@@ -22,17 +22,4 @@ describe('BeginYourSearchComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  describe('ngOnInit()', () => {
-    it('should get/set the browser language', () => {
-      const expected = "German";
-      const langSpy = spyOn(component, '_getBrowserCultureLang').and.returnValue(expected);
-
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(langSpy).toHaveBeenCalled();
-      expect(component.browserLang).toEqual(expected);
-    });
-  });
 });

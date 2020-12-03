@@ -1,4 +1,4 @@
-@import '../../../../../ui/src/styles.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 #content-search-view {
   height: 100%;
@@ -46,15 +46,14 @@
     overflow-y: hidden;
   }
 
-  #begin-your-search {
+  #beginYourSearch {
     width: 100%;
-      height: 100%;
-      border: 1px solid $col_gray_2;
+    height: 100%;
+    border: 1px solid $col_gray_2;
 
     .begin-your-search {
       width: 100%;
       height: 100%;
     }
   }
-  
 }

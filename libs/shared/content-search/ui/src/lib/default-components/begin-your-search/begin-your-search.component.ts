@@ -11,13 +11,9 @@ export class BeginYourSearchComponent implements OnInit {
   @Input() title: String;
   @Input() message: String;
 
-  browserLang: string;
-  _getBrowserCultureLang = getBrowserCultureLang;
-
   constructor() { }
 
   ngOnInit() {
-    this.browserLang = this._getBrowserCultureLang();
   }
 
 }
