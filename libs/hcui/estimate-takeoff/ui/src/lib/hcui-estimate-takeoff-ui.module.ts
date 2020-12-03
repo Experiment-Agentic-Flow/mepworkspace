@@ -4,19 +4,22 @@ import { RouterModule } from '@angular/router';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
-import { DxToolbarModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor/takeoff-pricing-labor.component';
 
 @NgModule({
   imports: [
     CommonModule,
     DxToolbarModule,
+    DxDataGridModule,
+    DxNumberBoxModule,
     RouterModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent],
-  exports: [TakeoffToolbarComponent]
+  declarations: [TakeoffToolbarComponent, TakeoffPricingLaborComponent],
+  exports: [TakeoffToolbarComponent, TakeoffPricingLaborComponent]
 })
 export class HcuiEstimateTakeoffUiModule {}

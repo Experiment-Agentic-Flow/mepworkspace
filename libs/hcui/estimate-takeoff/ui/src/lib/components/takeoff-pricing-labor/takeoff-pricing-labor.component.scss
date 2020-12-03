@@ -1,0 +1,36 @@
+@import 'theme.scss';
+.takeoff-pricing-labor-container {
+  .panel-body {
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 10px;
+    line-height: 15px;
+  }
+  .panel-heading {
+    font-weight: 600;
+    height: 44px;
+    padding: 8px;
+    background: $col_gray_half;
+  }
+  .panel-default {
+    margin-top: 10px;
+  }
+  .panel-body-container {
+    margin-left: 15px;
+  }
+  ::ng-deep tr.dx-header-row td {
+    & div.dx-datagrid-text-content.dx-text-content-alignment-right {
+      justify-content: flex-end;
+    }
+  }
+  ::ng-deep.dx-datagrid {
+    .dx-datagrid-content {
+      tr.dx-data-row td {
+        background: $col_gray_light;
+        div.dx-template-wrapper {
+          background: $col_gray_light;
+        }
+      }
+    }
+  }
+}
