@@ -1,12 +1,24 @@
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
-import { GroupingComponent, clickButton, ngSelectValue } from './grouping.component';
+import { GroupingComponent} from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ComponentFixture } from '@angular/core/testing';
 
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
+}
+
+export function ngSelectValue(fixture: ComponentFixture<any>, selector: string, value: any) {
+  const select = fixture.debugElement.query(By.css(selector));
+  select.triggerEventHandler('change', value);
+  fixture.detectChanges();
+}
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
@@ -38,8 +50,8 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
 
     const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(3);
@@ -52,8 +64,8 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-0', available.toString[1]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-0', available[1]);
 
     const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(2);
@@ -65,7 +77,7 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.availableColumns = available
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
 
     const comp = fixture.debugElement.query(By.css('#group-select-0')).injector.get(NgSelectComponent);
     expect(comp.items).toEqual([{ name: 'One', dataField: 'one' }, { name: 'Two', dataField: 'two' }]);
@@ -78,9 +90,9 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-0', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-0', available[2]);
 
     expect(fixture.debugElement.queryAll(By.css('ng-select')).length).toEqual(2);
   });
@@ -92,9 +104,9 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-2', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
     const selects = fixture.debugElement.queryAll(By.css('ng-select'));
     expect(selects.length).toBe(3);
@@ -110,11 +122,11 @@ describe('GroupingComponent', () => {
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v))
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-2', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[1]);
+    ngSelectValue(fixture, '#group-select-0', available[1]);
 
     expect(emits).toEqual([
       ['one'],
@@ -131,9 +143,9 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-2', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
     available = [{ name: 'One', dataField: 'one' }, { name: 'Four', dataField: 'four' }];
     fixture.componentInstance.availableColumns = available;
@@ -192,9 +204,9 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-2', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));
@@ -213,9 +225,9 @@ describe('GroupingComponent', () => {
     fixture.componentInstance.ngOnChanges({ availableColumns: <any>{ currentValue: available } });
     fixture.detectChanges();
 
-    ngSelectValue(fixture, '#group-select-0', available.toString[0]);
-    ngSelectValue(fixture, '#group-select-1', available.toString[1]);
-    ngSelectValue(fixture, '#group-select-2', available.toString[2]);
+    ngSelectValue(fixture, '#group-select-0', available[0]);
+    ngSelectValue(fixture, '#group-select-1', available[1]);
+    ngSelectValue(fixture, '#group-select-2', available[2]);
 
     const emits = [];
     fixture.componentInstance.selectedColumnsChange.subscribe(v => emits.push(v));

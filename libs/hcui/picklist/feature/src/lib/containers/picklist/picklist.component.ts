@@ -181,8 +181,4 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 }
-export function clickButton(fixture: ComponentFixture<any>, selector: string) {
-  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  button.click();
-  fixture.detectChanges(); 
-}
+
