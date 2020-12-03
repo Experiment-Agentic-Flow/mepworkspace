@@ -1,7 +1,3 @@
-<hcworkspace-graphical-panel-bottom 
-  [isPanelOpen]="isBottomPanelOpen"
-  (close)="closeActiveBottomPanel()">
-</hcworkspace-graphical-panel-bottom>
 <div id="drawing-tabs-container">
   <h4>Drawing Tabs</h4>
 </div>
@@ -13,8 +9,13 @@
 </div>
 <div id="takeoff-toolbar">
   <mep-takeoff-toolbar #takeofftoolbar
+    defaultActiveItem='search'
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
+<hcworkspace-graphical-panel-bottom 
+  [isPanelOpen]="isBottomPanelOpen"
+  (close)="closeActiveBottomPanel()">
+</hcworkspace-graphical-panel-bottom>

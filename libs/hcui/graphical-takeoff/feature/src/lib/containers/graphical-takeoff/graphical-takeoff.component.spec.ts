@@ -31,12 +31,12 @@ describe('GraphicalTakeoffComponent', () => {
     expect(component.activeBottomPanel).toBe('search');
   });
 
-  it('should set activeBottomPanel to addCustom on onTakeOffToolbarAddCustomItem call', () => {
+  it('should set activeBottomPanel to addCustomItem on onTakeOffToolbarAddCustomItem call', () => {
     component.activeBottomPanel = null;
 
     component.onTakeOffToolbarAddCustomItem();
 
-    expect(component.activeBottomPanel).toBe('addCustom');
+    expect(component.activeBottomPanel).toBe('addCustomItem');
   });
 
   it('should set activeBottomPanel to auditTrail on onTakeOffToolbarAuditTrail call', () => {
@@ -45,6 +45,14 @@ describe('GraphicalTakeoffComponent', () => {
     component.onTakeOffToolbarAuditTrail();
 
     expect(component.activeBottomPanel).toBe('auditTrail');
+  });
+
+  it('should set isBottomPanelOpen to true on setActiveBottomPanel call', () => {
+    component.isBottomPanelOpen = false;
+
+    component.setActiveBottomPanel('test');
+
+    expect(component.isBottomPanelOpen).toBe(true);
   });
 
   it('should set isBottomPanelOpen to false on second onTakeOffToolbarSearch call', () => {
@@ -71,7 +79,7 @@ describe('GraphicalTakeoffComponent', () => {
     component.toolbar = <any>{
       resetActiveElement(){}
     };
-    let toolbarSpy = spyOn(component.toolbar, "resetActiveElement");
+    const toolbarSpy = spyOn(component.toolbar, "resetActiveElement");
     component.isBottomPanelOpen = true;
 
     component.closeActiveBottomPanel();
@@ -83,7 +91,7 @@ describe('GraphicalTakeoffComponent', () => {
     component.toolbar = <any>{
       resetActiveElement(){}
     };
-    let toolbarSpy = spyOn(component.toolbar, "resetActiveElement");
+    const toolbarSpy = spyOn(component.toolbar, "resetActiveElement");
 
     component.closeActiveBottomPanel();
 
