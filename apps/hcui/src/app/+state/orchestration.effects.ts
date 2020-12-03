@@ -49,9 +49,12 @@ import {
   CompanySettingsLoaded,
   ClearCompanySettings,
   CompanySettingsSaved,
-  UpdateCompanySettingsLoading
+  UpdateCompanySettingsLoading,
+  SaveCompanySettings,
+  ApplicationSettingsFacade
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
@@ -67,7 +70,8 @@ export class OrchestrationEffects {
     private customerFacade: CustomerFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private closeoutService: CloseoutService,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {}
 
   @Effect()
@@ -279,10 +283,21 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsSaved
     ),
     mergeMap(action => [
+      WbsActions.createCustomerForest(action.payload.tenant),
       new SendGainsightInfo(),
       new LoadFeatureFlagsByGroup(action.payload.region),
       new UpdateCompanySettingsLoading(true)
     ])
+  );
+
+  @Effect()
+  updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
+    ofType(WbsActions.createCustomerForestSuccess),
+    withLatestFrom(this.appSettingsFacade.companySettings$),
+    map(([action, companySettings]) => {
+      companySettings.wbsForestId = action.payload.id;
+      return new SaveCompanySettings(companySettings);
+    })
   );
 
   @Effect()

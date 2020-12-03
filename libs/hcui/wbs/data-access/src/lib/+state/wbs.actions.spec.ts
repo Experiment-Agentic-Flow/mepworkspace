@@ -1,7 +1,7 @@
 import * as fromWbs from './wbs.actions';
 
-describe('loadWbss', () => {
+describe('WBS Create Customer Forest', () => {
   it('should return an action', () => {
-    expect(fromWbs.loadWbss().type).toBe('[Wbs] Load Wbss');
+    expect(fromWbs.createCustomerForest('customerId').type).toBe('[Wbs] Create Customer Forest');
   });
 });
