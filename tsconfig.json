@@ -300,6 +300,9 @@
       ],
       "@hcworkspace/shared/contacts/ui": [
         "libs/shared/contacts/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/shared/ui": [
+        "libs/hcui/shared/ui/src/index.ts"
       ]
     }
   },

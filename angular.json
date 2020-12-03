@@ -4257,18 +4257,13 @@
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
-            "assets": [
-              "apps/hangers/src/favicon.ico",
-              "apps/hangers/src/assets"
-            ],
+            "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
             "styles": [
               "apps/hangers/src/styles.scss",
-              "node_modules/bootstrap/dist/css/bootstrap.min.css"
+              "node_modules/devextreme/dist/css/dx.common.css",
+              "node_modules/devextreme/dist/css/dx.light.css"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ]
+            "scripts": []
           },
           "configurations": {
             "production": {
@@ -4585,7 +4580,11 @@
           "options": {
             "main": "libs/hcui/summary/feature/src/test.ts",
             "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/summary/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         },
         "lint": {
@@ -4825,9 +4824,9 @@
               "libs/shared/sites/data-access/tsconfig.spec.json"
             ],
             "exclude": [
-              "**/node_modules/**","!libs/shared/sites/data-access/**"]
-
-
+              "**/node_modules/**",
+              "!libs/shared/sites/data-access/**"
+            ]
           }
         },
         "test": {
@@ -4855,10 +4854,12 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/shared/sites/ui/tsconfig.lib.json","libs/shared/sites/ui/tsconfig.spec.json"
+              "libs/shared/sites/ui/tsconfig.lib.json",
+              "libs/shared/sites/ui/tsconfig.spec.json"
             ],
             "exclude": [
-              "**/node_modules/**","!libs/shared/sites/ui/**"
+              "**/node_modules/**",
+              "!libs/shared/sites/ui/**"
             ]
           }
         },
@@ -5010,6 +5011,40 @@
       "schematics": {
         "@nrwl/angular:component": {
           "styleext": "scss"
+        }
+      }
+    },
+    "hcui-shared-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/shared/ui",
+      "sourceRoot": "libs/hcui/shared/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/shared/ui/tsconfig.lib.json",
+              "libs/hcui/shared/ui/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/shared/ui/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/shared/ui/src/test.ts",
+            "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/shared/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
         }
       }
     }

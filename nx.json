@@ -444,6 +444,12 @@
         "scope:hcui",
         "type:ui"
       ]
+    },
+    "hcui-shared-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
     }
   }
 }
