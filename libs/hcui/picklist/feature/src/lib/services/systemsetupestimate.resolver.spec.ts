@@ -9,7 +9,7 @@ import { Store } from '@ngrx/store';
 import { PicklistsFacade, PicklistsLoaded, PicklistsLoadError } from '@hcworkspace/hcui/picklist/data-access';
 
 
-describe('SystemetupestimateResolver', () => {
+describe('SystemSetupEstimateResolver', () => {
   let storeStub: Store<any>;
   let actions$: Subject<any>;
 

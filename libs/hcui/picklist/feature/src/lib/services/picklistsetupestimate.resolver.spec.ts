@@ -6,7 +6,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { PicklistsFacade, PicklistService, PicklistsLoadedForTenant, PicklistsLoadErrorForTenant } from '@hcworkspace/hcui/picklist/data-access';
 
-describe('PicklistsetupestimateResolver', () => {
+describe('PickliStsetupEstimateResolver', () => {
   let picklistSetupEstimateService: PicklistSetupEstimateResolver;
   let storeStub: Store<any>;
   let actions$: Subject<any>;
