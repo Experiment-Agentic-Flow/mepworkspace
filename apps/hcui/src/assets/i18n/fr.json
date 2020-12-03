@@ -528,6 +528,15 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données"
+    },
+    "addToTakeoff" :{
+      "pricingAndLabor":"Prix et Main-d'œuvre",
+      "price":"Prix",
+      "priceLaborUnit" :"Unité Main d'œuvre / Prix",
+      "totalPrice":"Prix total",
+      "labor":"Main d'oeuvre",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs": "hrs"
     }
   },
   "takeoff": {

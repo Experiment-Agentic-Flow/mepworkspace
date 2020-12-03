@@ -1,0 +1,162 @@
+<div class="takeoff-pricing-labor-container" *transloco="let t; read: 'estimateTakeoff'">
+  <div class="panel-group">
+    <div class="panel panel-default">
+      <div class="panel-heading">{{ t('addToTakeoff.pricingAndLabor') }}</div>
+    </div>
+
+    <div class="panel panel-default panel-body-container">
+      <div class="panel-body">{{ t('addToTakeoff.price') }}</div>
+      <dx-data-grid
+        #takeoffPricingGrid
+        id="takeoffPricingGrid"
+        [showColumnHeaders]="true"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [height]="'100%'"
+        [noDataText]="t('grid.noData')"
+        [dataSource]="priceDataSource"
+        [allowColumnResizing]="true"
+      >
+        <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+        <dxi-column
+          width="33%"
+          dataField="price"
+          cellTemplate="precisionTwoCellBold"
+          [allowEditing]="editable"
+          headerCellTemplate="priceHeader"
+          editCellTemplate="priceEditTemplate"
+        ></dxi-column>
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnitDisplayValue"
+          editCellTemplate="priceLaborUnitEditTemplate"
+          [caption]="t('addToTakeoff.priceLaborUnit')"
+        ></dxi-column>
+        <dxi-column
+          width="33%"
+          dataField="totalPrice"
+          cellTemplate="precisionTwoCellBold"
+          [allowEditing]="false"
+          headerCellTemplate="totalPriceHeader"
+        ></dxi-column>
+
+        <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('addToTakeoff.price') }} ({{ currencySymbol }})
+        </div>
+
+        <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('addToTakeoff.totalPrice') }} ({{ currencySymbol }})
+        </div>
+        <div
+          *dxTemplate="let cell of 'precisionTwoCellBold'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+        </div>
+
+        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
+          <dx-number-box
+            #tbPriceLaborUnit
+            id="tbPriceLaborUnit"
+            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            (onValueChanged)="onPriceChanged(data, this.tbPriceLaborUnit.value)"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+
+        <div *dxTemplate="let data of 'priceEditTemplate'">
+          <dx-number-box
+            #tbPrice
+            id="tbPrice"
+            value="{{ data.data.price }}"
+            (onValueChanged)="onPriceChanged(data, this.tbPrice.value)"
+            valueChangeEvent="change"
+            format="#,##0.##"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+      </dx-data-grid>
+    </div>
+
+    <div class="panel panel-default panel-body-container">
+      <div class="panel-body">{{ t('addToTakeoff.labor') }}</div>
+      <dx-data-grid
+        #takeoffLaborGrid
+        id="takeoffLaborGrid"
+        [showColumnHeaders]="true"
+        [showBorders]="true"
+        [hoverStateEnabled]="true"
+        [height]="'100%'"
+        [noDataText]="t('grid.noData')"
+        [dataSource]="laborDataSource"
+        [allowColumnResizing]="true"
+      >
+        <dxo-editing mode="cell" [allowUpdating]="true"> </dxo-editing>
+        <dxi-column
+          width="33%"
+          dataField="labor"
+          cellTemplate="precisionThreeCellBold"
+          [allowEditing]="editable"
+          headerCellTemplate="laborHeader"
+          editCellTemplate="laborEditTemplate"
+        ></dxi-column>
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnitDisplayValue"
+          editCellTemplate="priceLaborUnitEditTemplate"
+          [caption]="t('addToTakeoff.priceLaborUnit')"
+        ></dxi-column>
+        <dxi-column
+          width="33%"
+          dataField="totalLabor"
+          cellTemplate="precisionThreeCellBold"
+          [allowEditing]="false"
+          headerCellTemplate="totalLaborHeader"
+        ></dxi-column>
+        <div *dxTemplate="let data of 'laborEditTemplate'">
+          <dx-number-box
+            #tbLabor
+            id="tbLabor"
+            value="{{ data.data.labor }}"
+            (onValueChanged)="onLaborChanged(data, this.tbLabor.value)"
+            format="#,##0.###"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+        <div *dxTemplate="let data of 'priceLaborUnitEditTemplate'">
+          <dx-number-box
+            #tbPriceLaborUnit
+            id="tbPriceLaborUnit"
+            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            (onValueChanged)="onLaborChanged(data, this.tbPriceLaborUnit.value)"
+            dataType="number"
+          >
+          </dx-number-box>
+        </div>
+        <div
+          *dxTemplate="let cell of 'precisionThreeCellBold'"
+          [attr.data-test-row]="cell.rowIndex"
+          [attr.data-test-field]="cell.column.dataField"
+        >
+          {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+        </div>
+
+        <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('addToTakeoff.labor') }} ({{ t('addToTakeoff.hrs') }})
+        </div>
+
+        <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">
+          {{ t('addToTakeoff.totalLabor') }} ({{ t('addToTakeoff.hrs') }})
+        </div>
+      </dx-data-grid>
+    </div>
+  </div>
+
+  <hr />
+</div>
