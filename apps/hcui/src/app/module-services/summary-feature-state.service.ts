@@ -1,8 +1,8 @@
 import { HideSystemsService } from '../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 
-import { Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
+import { Observable, combineLatest } from 'rxjs';
+import { filter, map, take } from 'rxjs/operators';
 
 import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -11,9 +11,15 @@ import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
 import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { getCurrencySymbol } from '@angular/common';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
+  sessionToken$: Observable<SessionToken>;
+  contentViewType$: Observable<ContentViewType>;
   datePriceUpdateAvailable$: Observable<Date>;
   isPriceUpdateAvailable$: Observable<Boolean>;
   selectedEstimateId$: Observable<string>;
@@ -21,6 +27,7 @@ export class SummaryFeatureStateService extends StateService {
   userName$: Observable<string>;
   userEmail$: Observable<string>;
   currency$: Observable<Currency>;
+  currencySymbol$: Observable<string>;
   isUKLicense$: Observable<boolean>;
   luckinsDatePriceUpdateAvailable$: Observable<Date>;
   isLuckinsPriceUpdateAvailable$: Observable<boolean>;
@@ -44,12 +51,19 @@ export class SummaryFeatureStateService extends StateService {
     licenseFacade: LicenseFacade,
     contactsFacade: ContactsFacade,
     private luckinsFacade: LuckinsFacade,
-    private hideSystemsService: HideSystemsService
+    private hideSystemsService: HideSystemsService,
+    contentViewTypeService: ContentViewTypeService
   ) {
     super();
     this.sessionToken$ = authFacade.sessionToken$;
     this.userId$ = authFacade.userId$;
     this.currency$ = estimatesFacade.currency$;
+    this.currencySymbol$ = this.currency$.pipe(
+      filter(currency => !!currency),
+      map(currency => {
+        return getCurrencySymbol(currency.toString(), 'narrow');
+      })
+    );
     this.isUKLicense$ = licenseFacade.isUkLicenseFlag$;
     this.isEUContent$ = licenseFacade.isEUContent$;
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
@@ -74,6 +88,8 @@ export class SummaryFeatureStateService extends StateService {
     );
 
     this.contacts$ = contactsFacade.contacts$;
+
+    this.contentViewType$ = contentViewTypeService.viewType$;
   }
 
   luckinsCheckForPriceUpdate() {

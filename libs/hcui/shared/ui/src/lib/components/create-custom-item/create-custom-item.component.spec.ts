@@ -257,7 +257,7 @@ describe('CreateCustomItemComponent', () => {
     it('should emit onChange', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;      
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({});
 
       spyOn(component.updateCreateItemFormState, 'emit');
