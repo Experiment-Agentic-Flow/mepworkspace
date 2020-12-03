@@ -43,8 +43,3 @@ export class ScheduleItemsComponent {
     this.scheduleItemsListComponent.exportToExcel();
   }
 }
-export function clickButton(fixture: ComponentFixture<any>, selector: string) {
-  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
-  button.click();
-  fixture.detectChanges(); 
-}
