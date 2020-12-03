@@ -18,7 +18,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     industry: null,
     tenant: null,
     regionSettings: null,
-    isEditMode: false
+    isEditMode: false,
+    wbsForestId: null
   };
 
   mousedownEvent = new Event("mousedown");

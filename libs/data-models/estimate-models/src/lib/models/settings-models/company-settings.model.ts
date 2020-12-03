@@ -6,6 +6,7 @@ export class CompanySettings {
   tenant: string;
   regionSettings: RegionalSettings;
   isEditMode: boolean = false;
+  wbsForestId: string;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
