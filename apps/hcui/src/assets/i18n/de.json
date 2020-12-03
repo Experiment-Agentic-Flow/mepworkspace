@@ -858,7 +858,11 @@
     "priceLaborUnit": "Preis / Arbeitseinheit"
   },
   "sites": {
+    "title":"Standorte",
+    "createNew": "Neu Erstellen",
+    "noSite":"Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort Anlegen",
+    "siteNameColumn":"Name",
     "backToSites": "Zurück zu Baustellen",
     "create": "Erstellen",
     "cancel": "Abbrechen",

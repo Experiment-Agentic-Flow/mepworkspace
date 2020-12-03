@@ -1,0 +1,34 @@
+<div class="container-fluid p-0" *transloco="let t; read: 'sites'">
+  <div class="row sites-header-space">
+    <h1 id="sites-title">{{ t('title') }}</h1>
+  </div>
+
+  <div class="row sites-header-space">
+    <trimble-button className="btn-primary" id="createNewSite">{{ t('createNew') }}</trimble-button>
+  </div>
+
+  <div class="row">
+    <dx-data-grid
+      #gridContainerSites
+      id="gridSites"
+      noDataText="{{ t('noSite') }}"
+      [dataSource]="sites$ | async"
+      [showColumnLines]="false"
+      [showRowLines]="true"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+    >
+      <dxi-column id="sorter" [visible]="false" sortOrder="asc"> </dxi-column>
+      <dxi-column dataField="name" caption="{{ t('siteNameColumn') }}" [allowSorting]="false" cssClass="header-column">
+      </dxi-column>
+      <dxi-column
+        dataField="address"
+        caption="{{ t('address') }}"
+        cssClass="header-column"
+        [allowSorting]="false"
+        [calculateCellValue]="composeSiteAddress"
+      >
+      </dxi-column>
+    </dx-data-grid>
+  </div>
+</div>
