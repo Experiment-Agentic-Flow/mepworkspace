@@ -86,6 +86,16 @@ describe('CreateCustomItemComponent', () => {
       expect(component.price.errors).toBeNull();
     });
 
+    it('should return null if cannot find price', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.price).toBeNull();
+    });
+
     it('format price should return null when price is empty', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -147,6 +157,16 @@ describe('CreateCustomItemComponent', () => {
       expect(component.labor.errors).toBeNull();
     });
 
+    it('should return null if cannot find labor', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.labor).toBeNull();
+    });
+
     it('formatLabor to set labor to null when value is NaN', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -200,6 +220,26 @@ describe('CreateCustomItemComponent', () => {
       component.pricePer.setValue('100');
       component.formatPricePer();
       expect(component.pricePer.value).toBe('100');
+    });
+
+    it('should return null if cannot find pricePer', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.pricePer).toBeNull();
+    });
+
+    it('should return null if cannot find description', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.description).toBeNull();
     });
 
     it('should set description field to error when value is invalid (no value)', () => {
