@@ -10,8 +10,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-import { ComponentFixture } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+
 
 @Component({
   selector: 'mep-picklist',

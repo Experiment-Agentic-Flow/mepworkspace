@@ -5,8 +5,7 @@ import { ScheduleItemsListComponent } from '../../components/schedule-items-list
 import { Observable } from 'rxjs';
 import { ScheduleItemsNavigationService } from '../../application-services/schedule-items-navigation.service';
 import { Router } from '@angular/router';
-import { ComponentFixture } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+
 
 @Component({
   selector: 'mep-scheduleitems',
