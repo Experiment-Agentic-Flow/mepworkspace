@@ -26,8 +26,8 @@ export const environment : IEnvironment = {
       return "https://ecom-stg.trimblepaas.com/account";
     },
     get applicationSettingsURI() {
-      return "https://dev-services.trimbleplatform.ninja/applicationsettings";
-      //return "http://localhost:49799/applicationsettings";
+      //return "https://dev-services.trimbleplatform.ninja/applicationsettings";
+      return "http://localhost:49799/applicationsettings";
     },
     get authenticationURI() {
       return "https://dev-services.trimbleplatform.ninja/authentications";

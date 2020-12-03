@@ -1,7 +1,17 @@
-import { createAction, props } from '@ngrx/store';
+import { TreeResponse } from 'trimble-connect-sdk';
+import { createAction, props, union } from '@ngrx/store';
 
-export const loadWbss = createAction('[Wbs] Load Wbss');
+export const createCustomerForest = createAction('[Wbs] Create Customer Forest', (payload: string) => ({
+  payload
+}));
 
-export const loadWbssSuccess = createAction('[Wbs] Load Wbss Success', props<{ data: any }>());
+export const createCustomerForestSuccess = createAction('[Wbs] Create Customer Forest Success', (payload: TreeResponse) => ({
+  payload
+}));
 
-export const loadWbssFailure = createAction('[Wbs] Load Wbss Failure', props<{ error: any }>());
+const wbsActions = union({
+  createCustomerForest,
+  createCustomerForestSuccess
+});
+
+export type WbsActionsUnion = typeof wbsActions;
