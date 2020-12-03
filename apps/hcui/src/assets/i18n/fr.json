@@ -147,7 +147,12 @@
       "catalogueNumber": "Numéro d'article",
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
-      "pricePer2": "Prix"
+      "pricePer2": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs": "hrs"
     },
     "footer": {
       "summaryLabor": "Total main d'œuvre",
