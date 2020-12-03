@@ -74,7 +74,7 @@ describe('SitesService', () => {
       expect(req.request.headers.get('No-Toast-On-Error')).toEqual('true');
     });
 
-    it('should receive an error on getting contacts', () => {
+    it('should receive an error on getting sites', () => {
       const sitesService: SitesService = TestBed.inject(SitesService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
