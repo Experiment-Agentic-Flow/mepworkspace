@@ -7,9 +7,11 @@ import { Component, OnInit } from '@angular/core';
 })
 export class SummaryNewComponent implements OnInit {
   groupingList = [
-    { id: 'id-1', name: 'Item 1' },
-    { id: 'id-2', name: 'Item 2' },
-    { id: 'id-3', name: 'Item 3' },
+    { id: 'id-1', name: 'Drawing' },
+    { id: 'id-2', name: 'System' },
+    { id: 'id-3', name: 'Item Type' },
+    { id: 'id-4', name: 'Manufacturer' },
+    { id: 'id-5', name: 'Supplier' }
   ];
   groupingVisible = false;
 

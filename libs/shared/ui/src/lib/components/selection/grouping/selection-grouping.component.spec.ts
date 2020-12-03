@@ -105,4 +105,18 @@ describe('SelectionGroupingComponent', () => {
 
     expect(repaintSpy).toHaveBeenCalled();
   });
+
+  it('should build dropdown lists that exclude already selected Ids', () => {
+    component.availableList = [
+      { id: 'id-1', name: 'One' },
+      { id: 'id-2', name: 'Two' },
+      { id: 'id-3', name: 'Three' }
+    ];
+    component.selectedIds = ['id-1', 'id-2'];
+
+    component.buildDropdownLists();
+
+    expect(component.dropdownLists['id-1']).toEqual([{ id: 'id-1', name: 'One' }, { id: 'id-3', name: 'Three' }]);
+    expect(component.dropdownLists['id-2']).toEqual([{ id: 'id-2', name: 'Two' }, { id: 'id-3', name: 'Three' }]);
+  });
 });
