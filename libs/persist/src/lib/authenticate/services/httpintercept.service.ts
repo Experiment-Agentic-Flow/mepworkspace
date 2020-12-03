@@ -18,9 +18,9 @@ export class HttpinterceptService implements HttpInterceptor {
 
   constructor(
     @Inject(TopazDataAccessConfig) private env: TopazDataAccessConfig,
-    private licenseFacade: LicenseFacade, 
-    private authFacade: AuthFacade, 
-    private logsFacade: LogsFacade, 
+    private licenseFacade: LicenseFacade,
+    private authFacade: AuthFacade,
+    private logsFacade: LogsFacade,
     private translocoService: TranslocoService) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
@@ -36,7 +36,7 @@ export class HttpinterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     let skipLicense = false;
-  
+
     if (request.headers != null) {
       skipLicense = request.headers.has("skipLicense");
     }
@@ -52,6 +52,14 @@ export class HttpinterceptService implements HttpInterceptor {
     }
 
     if (this.license && this.token && !skipLicense) {
+      if(request.url.startsWith("https://org-api.connect")){
+        // debugger
+        finalRequest = request.clone({
+          setHeaders: {
+            'Authorization': `Bearer ${authToken}`
+          },
+        });
+      }else{
       finalRequest = request.clone({
         setHeaders: {
           'Authorization': authToken,
@@ -59,7 +67,7 @@ export class HttpinterceptService implements HttpInterceptor {
           'Accept-Language': currentLang
         },
       });
-    }
+    }}
     else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {

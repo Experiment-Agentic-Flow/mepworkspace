@@ -1,10 +1,11 @@
-import { Action, createReducer, on } from '@ngrx/store';
-
+import { TreeResponse } from 'trimble-connect-sdk';
+import { createReducer, on } from '@ngrx/store';
+import * as WbsActions from './wbs.actions';
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
-  configuration: any;
-  isForestCreated: boolean;
+  customerTreeConfiguration: TreeResponse;
+  isCustomerWbsForestCreated: boolean;
 }
 
 export interface WbsPartialState {
@@ -12,8 +13,18 @@ export interface WbsPartialState {
 }
 
 export const initialState: WbsState = {
-  configuration: null,
-  isForestCreated: false
+  customerTreeConfiguration: null,
+  isCustomerWbsForestCreated: false
 };
 
-export const reducer = createReducer(initialState);
+export const reducer = createReducer(
+  initialState,
+  on(WbsActions.createCustomerForest, (state, action) => ({
+    ...state
+  })),
+  on(WbsActions.createCustomerForestSuccess, (state, action) => ({
+    ...state,
+    customerTreeConfiguration: action.payload,
+    isCustomerWbsForestCreated: true
+  }))
+);
