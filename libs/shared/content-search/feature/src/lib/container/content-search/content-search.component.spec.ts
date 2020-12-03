@@ -194,7 +194,7 @@ describe('ContentSearchComponent', () => {
     expect(actionPanelComponent.actionOptions).toEqual(<any>{ option: 'option-1' });
   });
 
-  it('should  not  call clearState  when the component is destroyed  if we have chosen to persist search state', () => {
+  it('should not call clearState when the component is destroyed if we have chosen to persist search state', () => {
     const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
     spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
       persistSearchState: true
