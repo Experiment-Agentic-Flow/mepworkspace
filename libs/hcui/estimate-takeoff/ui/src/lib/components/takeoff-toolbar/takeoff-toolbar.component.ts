@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-takeoff-toolbar',
@@ -11,6 +11,8 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   @Output() addCustomItemClicked = new EventEmitter<any>();
   @Output() auditTrailClicked = new EventEmitter<any>();
 
+  @Input() defaultActiveItem: string;
+
   constructor() {}
 
   ngOnInit() {
@@ -18,25 +20,48 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.setActiveElement();
+    this.setEventHandlers();
+
+    this.setDefaultActiveElement();
+  }
+
+  setDefaultActiveElement() {
+    switch(this.defaultActiveItem) {
+      case 'quickTakeoff':
+        this.setActiveElement(document.getElementById("quickTakeoff"));
+        break;
+      case 'search':
+        this.setActiveElement(document.getElementById("estimateTakeoffSearch"));
+        break;
+      case 'addCustomItem':
+        this.setActiveElement(document.getElementById("estimateTakeoffCustomItem"));
+        break;
+      case 'auditTrail':
+        this.setActiveElement(document.getElementById("estimateTakeoffAuditTrail"));
+        break;
+    }
+  }
+
+  setActiveElement(element : Element) {
+    const active = document.getElementsByClassName('active')[0];
+    if(active) {
+      if(active.classList == element.classList) {
+        active.classList.remove('active');
+        return;
+      }
+      active.classList.remove('active');
+    }
+    element.classList.add('active');
   }
 
 
-  setActiveElement() {
+  setEventHandlers() {
     const elements = document.getElementsByClassName('trimble-icon-anchor');
-    Array.from(elements).forEach(function(e) { 
-      e.addEventListener('click', () => {
-        let active = document.getElementsByClassName('active')[0];
-        if(active) {
-          if(active.classList == e.classList) {
-            active.classList.remove('active');
-            return;
-          }
-          active.classList.remove('active');
-        }
-        e.classList.add('active');
+    Array.from(elements).forEach(function(element) { 
+      element.addEventListener('click', () => {
+        this.setActiveElement(element)
       });
-    });
+    }.bind(this));
   }
 
   resetActiveElement() {
