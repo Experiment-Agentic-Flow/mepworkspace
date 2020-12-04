@@ -875,5 +875,12 @@
     "stateProvinceRegion": "State / Province / Region",
     "zipPostalCode": "ZIP / Postal Code",
     "country": "Country"
+  },
+  "customItemDescription": {
+    "itemDescription": "Item Description",
+    "itemDescriptionPlaceholder": "Enter item description",
+    "itemNameRequired": "Description is required",
+    "catalogNumber": "Catalog Number",
+    "catalogNumberPlaceholder": "Enter catalog number"
   }
 }

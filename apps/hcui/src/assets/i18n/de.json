@@ -876,5 +876,12 @@
     "stateProvinceRegion": "Bundesland / Landkreis / Region",
     "zipPostalCode": "PLZ / Postleitzahl",
     "country": "Land"
+  },
+  "customItemDescription": {
+    "itemDescription": "Artikel Bezeichnung",
+    "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
+    "itemNameRequired": "Die Bezeichnung ist erforderlich",
+    "catalogNumber": "Katalognummer",
+    "catalogNumberPlaceholder": "Katalognummer eingeben"
   }
 }

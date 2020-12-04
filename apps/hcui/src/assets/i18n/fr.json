@@ -876,5 +876,12 @@
     "stateProvinceRegion": "État / Province / Région",
     "zipPostalCode": "CP / Code postal",
     "country": "Pays"
+  },
+  "customItemDescription": {
+    "itemDescription": "Description de l'article",
+    "itemDescriptionPlaceholder": "Entrer la description de l'article",
+    "itemNameRequired": "La description est requise",
+    "catalogNumber": "Numéro d'article",
+    "catalogNumberPlaceholder": "Saisir la référence catalogue"
   }
 }
