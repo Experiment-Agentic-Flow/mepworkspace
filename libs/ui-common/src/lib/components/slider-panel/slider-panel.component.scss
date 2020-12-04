@@ -2,9 +2,7 @@
 @import 'trimbleStyles/colors.scss';
 @import 'trimbleStyles/inputs.scss';
 
-
 .side-panel {
-
   &-right {
     height: calc(100% - 163px);
     width: 300px;
@@ -18,8 +16,7 @@
     margin-top: 103px;
     border: 1px solid $col_gray_2;
 
-
-    &.open{
+    &.open {
       right: 0;
     }
   }
@@ -36,7 +33,7 @@
     margin-top: 103px;
     border: 1px solid $col_gray_2;
 
-    &.open{
+    &.open {
       left: 0;
     }
   }
@@ -53,17 +50,17 @@
   }
 }
 
-.header{
+.header {
   display: flex;
   justify-content: flex-start;
   max-height: 50px;
 }
-.title{
+.title {
   padding: 11px 11px;
   flex-grow: 2;
 }
 
-.close-button-container{
+.close-button-container {
   display: flex;
   justify-content: flex-end;
 }
@@ -78,7 +75,7 @@
   margin: 5px 5px 0 0;
 }
 
-.panel-footer{
+.panel-footer {
   display: flex;
   justify-content: flex-end;
   position: fixed;
@@ -89,4 +86,9 @@
   background-color: $col_white;
   border-left: 1px solid $col_gray_2;
   min-height: 60px;
+}
+
+::ng-deep #sidePanel .title {
+  padding: 15px 10px;
+  flex-grow: 2;
 }

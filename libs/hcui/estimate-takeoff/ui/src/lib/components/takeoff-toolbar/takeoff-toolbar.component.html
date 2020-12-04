@@ -5,16 +5,16 @@
     <dxi-item [template]="'customItemTemplate'" location="before"> </dxi-item>
     <dxi-item [template]="'auditTrailTemplate'" location="after"> </dxi-item>
 
-      <div *dxTemplate="let data of 'quickTakeoffTemplate'" >
-        <a 
-          routerLink="/estimate-takeoff/quick"
-          routerLinkActive="active"
-          id="quickTakeoff"
-          class="btn btn-light trimble-icon-anchor"
-        >
-          <i class="ticons ticons-star_border"></i>
-        </a>
-      </div>
+    <div *dxTemplate="let data of 'quickTakeoffTemplate'">
+      <a
+        routerLink="/estimate-takeoff/quick"
+        routerLinkActive="active"
+        id="quickTakeoff"
+        class="btn btn-light trimble-icon-anchor"
+      >
+        <i class="ticons ticons-star_border"></i>
+      </a>
+    </div>
 
     <div *dxTemplate="let data of 'searchTemplate'">
       <a
@@ -28,12 +28,7 @@
     </div>
 
     <div *dxTemplate="let data of 'customItemTemplate'">
-      <a
-        routerLink="/estimate-takeoff/custom-item"
-        routerLinkActive="active"
-        id="estimateTakeoffCustomItem"
-        class="btn btn-light trimble-icon-anchor"
-      >
+      <a (click)="addCustomItemClicked.emit()" id="estimateTakeoffCustomItem" class="btn btn-light trimble-icon-anchor">
         <svg-icon class="svg-icon-toolbar" src="/assets/images/icon-add-custom-item.svg"></svg-icon>
       </a>
     </div>
