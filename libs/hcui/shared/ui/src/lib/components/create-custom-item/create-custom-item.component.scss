@@ -1,5 +1,7 @@
-@import '../../../styles.scss';
 @import '../../../../../../../../trimbleStyles/ngselect-overrides/ng-select-filterable.scss';
+@import '../../../../../../../../trimbleStyles/font.scss';
+@import '../../../../../../../../trimbleStyles/colors.scss';
+@import '../../../../../../../../trimbleStyles/inputs.scss';
 
 .sidenav {
   height: 90%;
@@ -12,7 +14,7 @@
   overflow-x: hidden;
   transition: 0.3s;
   margin-top: 103px;
-  box-shadow: 0px 2px 11px -1px rgba(0, 0, 0, 0.36)
+  box-shadow: 0px 2px 11px -1px rgba(0, 0, 0, 0.36);
 }
 .sidenav.open {
   right: 0;
@@ -23,10 +25,11 @@
   font-size: 25px;
   color: #818181;
   display: block;
-  transition: 0.3s
+  transition: 0.3s;
 }
 
-.sidenav a:hover, .offcanvas a:focus{
+.sidenav a:hover,
+.offcanvas a:focus {
   color: #f1f1f1;
 }
 
@@ -39,27 +42,26 @@
 }
 
 #main {
-  transition: margin-left .5s;
+  transition: margin-left 0.5s;
   padding: 16px;
 }
 
-.title{
-  padding: 15px 10px;
-  flex-grow: 2;
-}
-#create-item-form{
+#create-item-form {
   padding: 10px;
 }
 @media screen and (max-height: 450px) {
-  .sidenav {padding-top: 15px;}
-  .sidenav a {font-size: 18px;}
+  .sidenav {
+    padding-top: 15px;
+  }
+  .sidenav a {
+    font-size: 18px;
+  }
 }
 
-
-#btnCreateNewCustomItem{
+#btnCreateNewCustomItem {
   margin-left: 10px;
 }
-.sizes-container{
+.sizes-container {
   display: flex;
 }
 
@@ -69,10 +71,10 @@
   margin-right: -15px;
   margin-left: -15px;
 }
-#create-item-form{
+#create-item-form {
   margin-bottom: 20px;
 }
-.btn-light-border{
+.btn-light-border {
   background-color: $col-white;
   border: 1px solid $col_gray_2;
   color: $col-trimble_gray;
@@ -82,12 +84,12 @@
   font-weight: 600;
 }
 
-.header{
+.header {
   display: flex;
   justify-content: flex-start;
 }
 
-.close-button-container{
+.close-button-container {
   display: flex;
   justify-content: flex-end;
 }
@@ -107,7 +109,8 @@
 .size-box {
   max-width: 77px;
 
-  &.invalid { // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
+  &.invalid {
+    // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
     border-bottom: 2px solid $col_red;
   }
 }
@@ -123,7 +126,7 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
-#txtPricePer{
+#txtPricePer {
   width: 97px;
 }
 
@@ -132,7 +135,7 @@ input::-webkit-inner-spin-button {
   white-space: nowrap;
   overflow: hidden;
 
-  &::-webkit-search-cancel-button{
+  &::-webkit-search-cancel-button {
     cursor: pointer;
   }
 }
@@ -152,4 +155,22 @@ input::-webkit-inner-spin-button {
 
 .size-container {
   max-width: 77px;
+}
+
+.header{
+  display: flex;
+  justify-content: flex-start;
+  max-height: 50px;
+}
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 300px;
+  bottom: 0;
+  margin-left: -11px;
+  padding: 10px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  min-height: 60px;
 }

@@ -1,202 +1,32 @@
-import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { DecimalPipe } from '@angular/common';
-import { DebugElement, Directive } from '@angular/core';
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
-import { CreateCustomItemFormModel, ItemManagerFacade, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
-import { of } from 'rxjs';
-import { ApplicationSettingsApiService } from '../../../../../../../../apps/hcui/src/app/module-services/application-settings-state.service';
-import { SliderPanelComponent } from '@hcworkspace/ui-common';
+import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel } from '../../models/create-custom-item-form.model';
 import { CreateCustomItemComponent } from './create-custom-item.component';
-import { By } from '@angular/platform-browser';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('CreateCustomItemComponent', () => {
-    const translocoServiceStub: TranslocoService = <any>{
-    translate() { },
-    config: {
-      availableLangs: ['en-GB', 'en-US'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: false
-    },
-    langChanges$: of()
-  };
-
-  const itemManagerFacadeStub: ItemManagerFacade = <any>{
-    childFolders$: of([]),
-    materialsList$: of([]),
-    itemTypesList$: of([]),
-    manufacturersList$: of([]),
-    currentFolderInfo$: of(),
-    selectedItemFilter$: of({}),
-    selectedItemFilters$: of([]),
-    partList$: of([]),
-    selectedId$: of(),
-    activeArea$: of({}),
-    selectCachedCreateCustomItemFormData$: of(null),
-    clearForm$ : of(false),
-    loadFolder() { },
-    saveFolder() { },
-    editFolder() { },
-    setSelectedArea() { },
-    loadItemList() { },
-    setHeader(header: string) { },
-    setBreadcrumbs(breadcrumbs: string) { },
-    openCreateCustomItemModal: () => { },
-    closeCreateCustomItemModal: () => { },
-    updateCreateItemFormState: () => { },
-    createCustomItem: () => { },
-    setClearForm: () => {},
-    loadMaterialsList: () => {},
-    loadManufacturersList: () => {},
-    loadItemTypesList: () => {},
-  };
-
   const mockTxtItemDescription = { // Mocking input element from within ng-template which the test bed is having trouble accessing
     nativeElement: {
       focus: () => {}
     }
   };
 
-  const applicationSettingsApiService: ApplicationSettingsApiService = <any>{
-    isSwissRegion$: of(),
-    isEUContent$: of(),
-    companyIndustry$: of()
-  };
-  @Directive({ selector: '[cdkTrapFocus]' })
-  class CdkTrapFocusStubDirective {
-  }
-
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
-  beforeEach((() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [CreateCustomItemComponent, MockComponent(SliderPanelComponent)],
+      declarations: [CreateCustomItemComponent],
       providers: [
         DecimalPipe,
         FormBuilder,
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
-        { provide: ApplicationSettingsApiService, useFactory: () => applicationSettingsApiService },
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: CdkTrapFocus, useFactory: () => CdkTrapFocusStubDirective }
+        { provide: FormBuilder, useFactory: () => formBuilder }
       ]
-    })
-      .compileComponents();
-  }));
-
-  describe('Constructor Tests', () => {
-    it('should set selectedItemListId from activeArea$', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.activeArea$ = of(<any>{ id:"testId" });
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      expect(component.selectedItemListId).toBe("testId");
-    });
-
-    it('should call getEmptyCreateCustomItemViewModel if formData is falsey', () => {
-      const createSpy = spyOn(CreateCustomItemComponent, "getEmptyCreateCustomItemViewModel");
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectCachedCreateCustomItemFormData$ = of(null);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-     component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      expect(createSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should set isSwissRegion from isSwissRegion$', () => {
-      const applicationService = TestBed.inject(ApplicationSettingsApiService);
-      applicationService.isSwissRegion$ = of(true);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      expect(component.isSwissRegion).toBe(true);
-    });
-
-    it('should set isEURegion from isEUContent$', () => {
-      const applicationService = TestBed.inject(ApplicationSettingsApiService);
-      applicationService.isEUContent$ = of(false);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      expect(component.isEURegion).toBe(false);
-    });
-
-    it('should set isElectricalIndustry from companyIndustry$', () => {
-      const applicationService = TestBed.inject(ApplicationSettingsApiService);
-      applicationService.companyIndustry$ = of(DiscriminatorIndustry.Electrical);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      expect(component.isElectricalIndustry).toBe(true);
-    });
-
-    it('should set materialsList from itemManagerFacade.materialsList$', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.materialsList$ = of(["copper", "steel", "plastic","iron"]);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      let emit;
-      component.materialsList$.subscribe(result => emit = result)
-
-      expect(emit).toEqual(["copper", "steel", "plastic","iron"]);
-    });
-
-    it('should set manufacturersList from itemManagerFacademanufacturersList$', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.manufacturersList$ = of(["Wickes", "BandQ", "Bosch","Trimble"]);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      let emit;
-      component.manufacturersList$.subscribe(result => emit = result)
-
-      expect(emit).toEqual(["Wickes", "BandQ", "Bosch","Trimble"]);
-    });
-
-    it('should set itemTypesList from itemManagerFacade.itemTypesList$', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.itemTypesList$ = of(["Pipe", "sheet", "conduit","switches"]);
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      fixture.detectChanges();
-
-      let emit;
-      component.itemTypesList$.subscribe(result => emit = result)
-
-      expect(emit).toEqual(["Pipe", "sheet", "conduit","switches"]);
-    });
+    }).compileComponents();
   });
 
-  describe("Post-Constructor tests", () => {
+  describe('Post-Constructor tests', () => {
     it('should create', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
@@ -204,23 +34,20 @@ describe('CreateCustomItemComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it('closePanel() should call closeCreateCustomItemModal() method on the item manager facade', () => {
-      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
-      const itemManagerFacadeSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
+    it('createFormObject should return null if viewModel is undefined', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
       component.txtItemDescription = mockTxtItemDescription;
-      component.closePanel();
-      fixture.detectChanges();
-      expect(itemManagerFacadeSpy).toHaveBeenCalled();
+      component.customItemForm = component.createFormObject(undefined);
+
+      expect(component.customItemForm).toBeNull();
     });
 
     it('should return empty view model when getEmptyCreateCustomItemViewModel is called', () => {
       const expected = <CreateCustomItemFormModel>{
         description: '',
         price: null,
-        pricePer: "1",
+        pricePer: '1',
         labor: null,
         sizeOne: '',
         sizeTwo: '',
@@ -255,7 +82,29 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('12345');
       component.formatPrice();
-      expect(component.price.value).toBe('12,345.00')
+      expect(component.price.value).toBe('12,345.00');
+      expect(component.price.errors).toBeNull();
+    });
+
+    it('should return null if cannot find price', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.price).toBeNull();
+    });
+
+    it('format price should return null when price is empty', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.customItemForm = component.createFormObject(viewModel);
+      component.price.setValue('');
+      component.formatPrice();
+      expect(component.price.value).toBeNull();
     });
 
     it('should set price field to error when value is invalid (less than min)', () => {
@@ -266,6 +115,8 @@ describe('CreateCustomItemComponent', () => {
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('-99');
+      component.formatPrice();
+      expect(component.price.value).toBe('-99');
       expect(component.price.errors).toBeDefined();
       expect(component.price.errors.min).toBeDefined();
     });
@@ -279,7 +130,7 @@ describe('CreateCustomItemComponent', () => {
       component.price.setValue('invalid-price');
       component.formatPrice();
       fixture.detectChanges();
-      expect(component.price.value).toBe(null);
+      expect(component.price.value).toBeNull();
     });
 
     it('should set price field to error when value is invalid (more than max)', () => {
@@ -289,6 +140,7 @@ describe('CreateCustomItemComponent', () => {
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.price.setValue('9999999');
+      component.formatPrice();
       expect(component.price.errors).toBeDefined();
       expect(component.price.errors.max).toBeDefined();
     });
@@ -301,7 +153,18 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('12345');
       component.formatLabor();
-      expect(component.labor.value).toBe('12,345.000')
+      expect(component.labor.value).toBe('12,345.000');
+      expect(component.labor.errors).toBeNull();
+    });
+
+    it('should return null if cannot find labor', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.labor).toBeNull();
     });
 
     it('formatLabor to set labor to null when value is NaN', () => {
@@ -313,7 +176,7 @@ describe('CreateCustomItemComponent', () => {
       component.labor.setValue('invalid-labor');
       component.formatLabor();
       fixture.detectChanges();
-      expect(component.labor.value).toBe(null);
+      expect(component.labor.value).toBeNull();
     });
 
     it('should set labor field to error when value is invalid', () => {
@@ -323,8 +186,21 @@ describe('CreateCustomItemComponent', () => {
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.labor.setValue('-99');
+      component.formatLabor();
+      expect(component.labor.value).toBe('-99');
       expect(component.labor.errors).toBeDefined();
       expect(component.labor.errors.min).toBeDefined();
+    });
+
+    it('format labor should return null when labor is empty', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.customItemForm = component.createFormObject(viewModel);
+      component.labor.setValue('');
+      component.formatLabor();
+      expect(component.labor.value).toBeNull();
     });
 
     it('should set the price per labor unit to 1 on formatPricePer()', () => {
@@ -344,8 +220,26 @@ describe('CreateCustomItemComponent', () => {
       component.pricePer.setValue('100');
       component.formatPricePer();
       expect(component.pricePer.value).toBe('100');
+    });
 
+    it('should return null if cannot find pricePer', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.pricePer).toBeNull();
+    });
+
+    it('should return null if cannot find description', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = new FormBuilder().group({});
+      expect(component.description).toBeNull();
     });
 
     it('should set description field to error when value is invalid (no value)', () => {
@@ -360,8 +254,6 @@ describe('CreateCustomItemComponent', () => {
       expect(component.description.errors).toBeDefined();
       expect(component.description.errors.required).toBeDefined();
     });
-
-
 
     it('should set isFormSubmitted to false on clearForm', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -404,31 +296,40 @@ describe('CreateCustomItemComponent', () => {
       expect(document.activeElement.id).toBe(element.id);
     });
 
-    it('should call updateCreateItemFormState on onChange', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm = new FormBuilder().group({
-        description: "description"
-      });
-      const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
-
-      fixture.detectChanges();
-
-      component.onChange({});
-
-      expect(updateSpy).toHaveBeenCalled();
-    });
-
-    it('should get null if description is undefined', () => {
+    it('should emit onChange', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({});
 
+      spyOn(component.updateCreateItemFormState, 'emit');
+      component.onChange(<any>{});
       fixture.detectChanges();
+      expect(component.updateCreateItemFormState.emit).toHaveBeenCalled();
+    });
 
-      expect(component.description).toBeNull();
+    it('numericOnly should call prevent default', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      const event = { key: '+', preventDefault() {} } as KeyboardEvent;
+      const spy = spyOn(event, 'preventDefault');
+      component.numericOnly(event);
+      fixture.detectChanges();
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('numericOnly should not call prevent default', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+      const event = { key: '0', preventDefault() {} } as KeyboardEvent;
+      const spy = spyOn(event, 'preventDefault');
+      component.numericOnly(event);
+
+      fixture.detectChanges();
+      expect(spy).not.toHaveBeenCalled();
     });
 
     it('should get description if description is defined', () => {
@@ -436,18 +337,20 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = new FormBuilder().group({
-        description: "description"
+        description: 'description'
       });
 
       fixture.detectChanges();
 
-      expect(component.description).toBe(component.customItemForm.get("description"));
+      expect(component.description).toBe(component.customItemForm.get('description'));
     });
 
     it('clearForm() should reset pricePer and quantityIs to their default non-null values', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
+      component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
       component.customItemForm.controls['pricePer'].setValue('8');
       component.txtItemDescription = mockTxtItemDescription;
@@ -459,50 +362,30 @@ describe('CreateCustomItemComponent', () => {
     });
 
     describe('size fields', () => {
-      it('resetSizeOne() should reset sizeOne field and call setSizeFieldsDisabled()', () => {
+      it('resetSize() should reset size field by id and call setSizeFieldsDisabled()', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
+
         component.txtItemDescription = mockTxtItemDescription;
+        component.customItemForm = component.createFormObject(viewModel);
         component.customItemForm.controls['sizeOne'].setValue('test');
         spyOn(component, 'setSizeFieldsDisabled');
 
-        component.resetSizeOne();
+        component.resetSize('sizeOne');
 
         expect(component.customItemForm.controls['sizeOne'].value).toBeFalsy();
         expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
       });
 
-      it('resetsizeTwo() should reset sizeTwo field and call setSizeFieldsDisabled()', () => {
-        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-        const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = mockTxtItemDescription;
-        component.customItemForm.controls['sizeTwo'].setValue('test');
-        spyOn(component, 'setSizeFieldsDisabled');
-
-        component.resetSizeTwo();
-
-        expect(component.customItemForm.controls['sizeTwo'].value).toBeFalsy();
-        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
-      });
-
-      it('resetsizeThree() should reset sizeThree field and call setSizeFieldsDisabled()', () => {
-        const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-        const component: CreateCustomItemComponent = fixture.componentInstance;
-        component.txtItemDescription = mockTxtItemDescription;
-        component.customItemForm.controls['sizeThree'].setValue('test');
-        spyOn(component, 'setSizeFieldsDisabled');
-
-        component.resetSizeThree();
-
-        expect(component.customItemForm.controls['sizeThree'].value).toBeFalsy();
-        expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
-      });
-
       it('setSizeFieldsDisabled should disable sizeTwo and sizeThree controls if sizeOne has no value', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
+
         component.txtItemDescription = mockTxtItemDescription;
-        component.customItemForm.controls['sizeOne'].setValue("");
+        component.customItemForm = component.createFormObject(viewModel);
+        component.customItemForm.controls['sizeOne'].setValue('');
 
         component.setSizeFieldsDisabled();
 
@@ -511,11 +394,14 @@ describe('CreateCustomItemComponent', () => {
       });
 
       it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo has no value', () => {
+        const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
         const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
         const component: CreateCustomItemComponent = fixture.componentInstance;
+
         component.txtItemDescription = mockTxtItemDescription;
-        component.customItemForm.controls['sizeOne'].setValue("test");
-        component.customItemForm.controls['sizeTwo'].setValue("");
+        component.customItemForm = component.createFormObject(viewModel);
+        component.customItemForm.controls['sizeOne'].setValue('test');
+        component.customItemForm.controls['sizeTwo'].setValue('');
 
         component.setSizeFieldsDisabled();
 
@@ -525,11 +411,14 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('setSizeFieldsDisabled should enable sizeTwo control if sizeOne has a value', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+
       component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm.controls['sizeOne'].setValue("test");
-      component.customItemForm.controls['sizeTwo'].setValue("");
+      component.customItemForm = component.createFormObject(viewModel);
+      component.customItemForm.controls['sizeOne'].setValue('test');
+      component.customItemForm.controls['sizeTwo'].setValue('');
       component.customItemForm.controls['sizeTwo'].disable();
       component.customItemForm.controls['sizeThree'].disable();
 
@@ -540,11 +429,14 @@ describe('CreateCustomItemComponent', () => {
     });
 
     it('setSizeFieldsDisabled should enable sizeTwo and sizeThree control if sizeOne and sizeTwo have values', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+
       component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm.controls['sizeOne'].setValue("test");
-      component.customItemForm.controls['sizeTwo'].setValue("test also");
+      component.customItemForm = component.createFormObject(viewModel);
+      component.customItemForm.controls['sizeOne'].setValue('test');
+      component.customItemForm.controls['sizeTwo'].setValue('test also');
       component.customItemForm.controls['sizeTwo'].disable();
       component.customItemForm.controls['sizeThree'].disable();
 
@@ -554,84 +446,13 @@ describe('CreateCustomItemComponent', () => {
       expect(component.customItemForm.controls['sizeThree'].disabled).toBeFalsy();
     });
 
-    it('clearForm() should call itemManagerFacade to update form state with default (cleared) form values', () => {
-
+    it('clearForm() should emit updateCreateItemFormState to update form state with default (cleared) form values', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
-      component.customItemForm.controls['pricePer'].setValue('8');
 
-      component.selectedItemListId = 'testItemListId';
-
-      const updateSpy = spyOn(itemManagerFacadeStub, "updateCreateItemFormState");
-
-      component.clearForm();
-
-      expect(updateSpy).toHaveBeenCalledWith(jasmine.objectContaining({ pricePer: '1', quantityIs: QuantityIs.CountBased, labor: null }), 'testItemListId');
-    });
-
-  });
-
-  describe('onFormSubmit', () => {
-
-    it('should call clearForm if the item was created successfully ', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.clearForm$ = of(true);
-      spyOn(component, "clearForm");
-
-      component.onFormSubmit();
-
-      expect(component.clearForm).toHaveBeenCalled();
-    });
-
-    it('should not call clearForm if the item was not created successfully ', () => {
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.clearForm$ = of(false);
-      spyOn(component, "clearForm");
-
-      component.onFormSubmit();
-
-      expect(component.clearForm).not.toHaveBeenCalled();
-    });
-
-    it('should call createCustomItem if the form is valid', () => {
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-
-      spyOn(itemManagerFacade, "createCustomItem");
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.customItemForm.patchValue({
-        description: 'description',
-        price: null,
-        pricePer: '1',
-        labor: null,
-        sizeOne: '',
-        sizeTwo: '',
-        sizeThree: '',
-        sizes: [],
-        material: null,
-        itemType: null,
-        manufacturer: null,
-        quantityIs: QuantityIs.CountBased
-      });
-
-      component.onFormSubmit();
-
-      fixture.detectChanges();
-      expect(itemManagerFacade.createCustomItem).toHaveBeenCalled();
-    });
-
-    it('should not call createCustomItem if the form isnt valid', () => {
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.selectCachedCreateCustomItemFormData$ = of(<CreateCustomItemFormModel>{
+      component.customItemForm = component.createFormObject(viewModel);
+      component.customItemForm.setValue({
         description: '',
         price: null,
         pricePer: '1',
@@ -639,77 +460,145 @@ describe('CreateCustomItemComponent', () => {
         sizeOne: '',
         sizeTwo: '',
         sizeThree: '',
-        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      });
+      component.customItemForm.controls['quantityIs'].setValue(QuantityIs.LengthBased);
+      component.customItemForm.controls['pricePer'].setValue('8');
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      spyOn(component.updateCreateItemFormState, 'emit');
+
+      component.clearForm();
+
+      expect(component.updateCreateItemFormState.emit).toHaveBeenCalledWith(
+        component.customItemForm.value);
+    });
+  });
+
+  describe('onFormSubmit', () => {
+    it('should call clearForm', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+      component.customItemForm = component.createFormObject(viewModel);
+
+      spyOn(component, 'clearForm');
+
+      component.onFormSubmit();
+
+      expect(component.clearForm).toHaveBeenCalled();
+    });
+
+    it('should emit createCustomItem', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = component.createFormObject(viewModel);
+      spyOn(component.createCustomItem, 'emit');
+      spyOn(component, 'clearForm');
+
+      component.customItemForm.setValue({
+        description: 'test',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
         material: null,
         itemType: null,
         manufacturer: null,
         quantityIs: QuantityIs.CountBased
       });
 
-      spyOn(itemManagerFacade, "createCustomItem");
-
-      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
-      const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-
       component.onFormSubmit();
 
-      expect(itemManagerFacade.createCustomItem).not.toHaveBeenCalled();
+      expect(component.createCustomItem.emit).toHaveBeenCalledWith(
+        jasmine.objectContaining(component.customItemForm.value)
+      );
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
-
-
-    it('should call createCustomItem, setting parentId to selectedItemListId', () => {
+    it('should not call createCustomItem if the form is not valid', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.clearForm$ = of(false);
 
-      component.customItemForm.value.parentId = null;
-      component.selectedItemListId = "test123"
+      component.txtItemDescription = mockTxtItemDescription;
+      component.customItemForm = component.createFormObject(viewModel);
+      component.customItemForm.setValue({
+        description: null,
+        price: null,
+        pricePer: null,
+        labor: null,
+        sizeOne: null,
+        sizeTwo: null,
+        sizeThree: null,
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      });
+      spyOn(component.createCustomItem, 'emit');
+      spyOn(component, 'clearForm');
+
+      fixture.detectChanges();
 
       component.onFormSubmit();
 
-      expect(component.customItemForm.value.parentId).toEqual("test123");
+      expect(component.createCustomItem.emit).not.toHaveBeenCalled();
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should trim white space from material, itemTpe and manufacturer', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
+
       component.txtItemDescription = mockTxtItemDescription;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.clearForm$ = of(false);
+      component.customItemForm = component.createFormObject(viewModel);
 
       component.customItemForm.value.parentId = null;
-      component.customItemForm.value.material = "          material test         ";
-      component.customItemForm.value.manufacturer = "          manufacturer test         ";
-      component.customItemForm.value.itemType = "          item type test         ";
-      component.selectedItemListId = "test123"
+      component.customItemForm.value.material = '          material test         ';
+      component.customItemForm.value.manufacturer = '          manufacturer test         ';
+      component.customItemForm.value.itemType = '          item type test         ';
+      spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
-      expect(component.customItemForm.value.material).toEqual("material test");
-      expect(component.customItemForm.value.itemType).toEqual("item type test");
-      expect(component.customItemForm.value.manufacturer).toEqual("manufacturer test");
+      expect(component.customItemForm.value.material).toEqual('material test');
+      expect(component.customItemForm.value.itemType).toEqual('item type test');
+      expect(component.customItemForm.value.manufacturer).toEqual('manufacturer test');
+      expect(component.clearForm).toHaveBeenCalled();
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-      component.txtItemDescription = mockTxtItemDescription;
-      const itemManagerFacade: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
-      itemManagerFacade.clearForm$ = of(false);
 
-      component.customItemForm.value.sizeOne = "1 metre";
-      component.customItemForm.value.sizeTwo = "10 foot";
-      component.customItemForm.value.sizeThree = "5 yards";
+      component.txtItemDescription = mockTxtItemDescription;
+
+      component.customItemForm = component.createFormObject(viewModel);
+
+      component.customItemForm.value.sizeOne = '1 metre';
+      component.customItemForm.value.sizeTwo = '10 foot';
+      component.customItemForm.value.sizeThree = '5 yards';
+      spyOn(component, 'clearForm');
 
       component.onFormSubmit();
 
       expect(component.customItemForm.value.sizes).toEqual(['1 metre', '10 foot', '5 yards']);
+      expect(component.clearForm).toHaveBeenCalled();
     });
-
   });
-
 });

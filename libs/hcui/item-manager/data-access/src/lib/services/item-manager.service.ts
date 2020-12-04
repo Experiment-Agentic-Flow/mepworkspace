@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable( )
 export class ItemManagerService {

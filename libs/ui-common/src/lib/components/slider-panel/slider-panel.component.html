@@ -1,18 +1,18 @@
 <div [class]="slideDirectionClassCss" [class.open]="isOpen" [cdkTrapFocus]="isOpen && canTrapFocus">
-<!--     mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
+  <!-- mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
   <div class="header">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
-    <div>
+    <div *ngIf="showCloseBtn">
       <button id="closePanel" class="btn close-icon-holder" (click)="closePanel()">
         <i class="ticons ticons-content_close"></i>
       </button>
     </div>
   </div>
-  <div class="panel-content" >
+  <div class="panel-content">
     <ng-template [ngTemplateOutlet]="panelContent"></ng-template>
   </div>
 
-  <div class="panel-footer">
+  <div class="panel-footer" *ngIf="panelFooter">
     <ng-template [ngTemplateOutlet]="panelFooter"></ng-template>
   </div>
 </div>

@@ -105,3 +105,8 @@
     line-height: 32px;
   }
 }
+
+:host ::ng-deep #create-item-side-panel .title {
+  padding: 15px 10px;
+  flex-grow: 2;
+}
