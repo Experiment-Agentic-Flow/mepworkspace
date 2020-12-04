@@ -35,6 +35,10 @@ export class ContentSearchFacade {
     this.store.dispatch(ContentSearchActions.cancelSearch());
   }
 
+  clearState() {
+    this.store.dispatch(ContentSearchActions.clearState());
+  }
+
   updateSelectedSearchResults(itemKeys: any[]) {
     this.store.dispatch(ContentSearchActions.searchResultsSelected(itemKeys));
   }
