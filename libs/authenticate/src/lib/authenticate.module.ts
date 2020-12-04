@@ -5,8 +5,6 @@ import { DxPopoverModule, DxPopupModule, DxButtonModule, DxTextBoxModule } from 
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { LoggerModule } from '@hcworkspace/logger';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { McaaAuthService } from './services/mcaa-auth.service';
-import { McaaAuthenticationComponent } from './mcaa-authentication/mcaa-authentication.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { AuthConfig } from './config/auth.config';
 import { StoreModule } from '@ngrx/store';
@@ -31,10 +29,8 @@ import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
     TranslocoModule,
     EstimateModelsModule
   ],
-  declarations: [McaaAuthenticationComponent],  
-  providers: [
-    McaaAuthService
-  ]
+  declarations: [],  
+  providers: [ ]
 })
 export class AuthenticateModule {
   static forRoot(config: AuthConfig): ModuleWithProviders<AuthenticateModule> {
