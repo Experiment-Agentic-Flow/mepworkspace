@@ -533,6 +533,9 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données"
+    },
+    "customItem": {
+      "customItemTitle": "Créer et ajouter un article"
     }
   },
   "takeoff": {
