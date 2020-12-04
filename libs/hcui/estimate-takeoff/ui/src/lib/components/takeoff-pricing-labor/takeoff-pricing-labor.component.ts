@@ -1,6 +1,6 @@
+import { Labor } from './../../models/labor';
 import { PriceLabor } from './../../models/pricing-labor';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { Labor } from '../../models/labor';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Price } from '../../models/price';
 
 @Component({
@@ -11,7 +11,7 @@ import { Price } from '../../models/price';
 export class TakeoffPricingLaborComponent implements OnInit {
   @Input() priceLabor: PriceLabor;
   @Input() currencySymbol: string;
-  @Input() editable: boolean;
+  @Input() editable = false;
   @Output() priceDataEvent = new EventEmitter();
   @Output() laborDataEvent = new EventEmitter();
 
@@ -20,63 +20,69 @@ export class TakeoffPricingLaborComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.priceDataSource = [{ price: 14536.162, priceLaborUnit: '100', totalPrice: 11111, quantity: 1 }];
-    this.laborDataSource = [{ labor: 2134.1332, priceLaborUnit: '1000aa', totalLabor: 200, quantity: 1 }];
-    if (this.priceDataSource !== undefined && this.priceDataSource.length > 0) {
+    if (this.priceLabor !== undefined) {
+      this.priceDataSource = [this.priceLabor.price];
+      this.laborDataSource = [this.priceLabor.labor];
       this.processPriceDataSource(this.priceDataSource);
-    }
-
-    if (this.laborDataSource !== undefined && this.laborDataSource.length > 0) {
       this.processLaborDataSource(this.laborDataSource);
     }
-    //this.editable = true;
+
   }
 
-
-
   processPriceDataSource(dataSource) {
-    for (let index = 0; index < dataSource.length; index++) {
-      if (isNaN(dataSource[index].priceLaborUnit)) {
-        dataSource[index].priceLaborUnitDisplayValue = 1;
-      } else {
-        dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
+      for (let index = 0; index < dataSource.length; index++) {
+        if (isNaN(dataSource[index].priceLaborUnit)) {
+          dataSource[index].priceLaborUnitDisplayValue = 1;
+        } else {
+          dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
+        }
+        dataSource[index].totalPrice = this.calculateTotal(
+          dataSource[index].price,
+          dataSource[index].quantity,
+          dataSource[index].priceLaborUnitDisplayValue
+        );
       }
-      dataSource[index] = this.calculateTotalPrice(dataSource[index]);
-    }
+
   }
 
   processLaborDataSource(dataSource) {
-    for (let index = 0; index < dataSource.length; index++) {
-      if (isNaN(dataSource[index].priceLaborUnit)) {
-        dataSource[index].priceLaborUnitDisplayValue = 1;
-      } else {
-        dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
+      for (let index = 0; index < dataSource.length; index++) {
+        if (isNaN(dataSource[index].priceLaborUnit)) {
+          dataSource[index].priceLaborUnitDisplayValue = 1;
+        } else {
+          dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
+        }
+        dataSource[index].totalLabor = this.calculateTotal(
+          dataSource[index].labor,
+          dataSource[index].quantity,
+          dataSource[index].priceLaborUnitDisplayValue
+        );
       }
-      dataSource[index] = this.calculateTotaLabor(dataSource[index]);
-    }
   }
 
-  calculateTotalPrice(item) {
-    item.totalPrice = (item.price * item.quantity) / item.priceLaborUnitDisplayValue;
-    return item;
-  }
-
-  calculateTotaLabor(item) {
-    item.totalLabor = (item.labor * item.quantity) / item.priceLaborUnitDisplayValue;
-    return item;
+  calculateTotal(price, quantity, priceLaborUnit) {
+    return (price * quantity) / priceLaborUnit;
   }
 
   onPriceChanged(dataSource: any, newData: any): void {
     dataSource.setValue(newData);
-    let price = dataSource.data;
-    price = this.calculateTotalPrice(price);
-    this.priceDataEvent.emit({ price });
+    const priceObject = dataSource.data;
+    priceObject.totalPrice = this.calculateTotal(
+      priceObject.price,
+      priceObject.quantity,
+      priceObject.priceLaborUnitDisplayValue
+    );
+    this.priceDataEvent.emit({ priceObject });
   }
 
-  onLaborChanged(dataSource: any,  newData: any): void {
+  onLaborChanged(dataSource: any, newData: any): void {
     dataSource.setValue(newData);
-    let labor = dataSource.data;
-    labor = this.calculateTotaLabor(labor);
-    this.laborDataEvent.emit({ labor });
+    const laborObject = dataSource.data;
+    laborObject.totalLabor = this.calculateTotal(
+      laborObject.labor,
+      laborObject.quantity,
+      laborObject.priceLaborUnitDisplayValue
+    );
+    this.laborDataEvent.emit({ laborObject });
   }
 }

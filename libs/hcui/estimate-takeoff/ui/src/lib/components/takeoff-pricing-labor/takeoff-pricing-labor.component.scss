@@ -31,6 +31,11 @@
           background: $col_gray_light;
         }
       }
+      tr.dx-data-row.dx-state-hover{
+        div.dx-template-wrapper {
+          background: $col_yellow_pale_darkened;
+        }
+      }
     }
   }
 }
