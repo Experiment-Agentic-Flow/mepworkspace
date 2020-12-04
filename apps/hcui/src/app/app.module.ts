@@ -132,6 +132,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+import { HcuiMcaaAuthenticationFeatureModule } from '@hcworkspace/hcui/mcaa-authentication/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -243,7 +244,8 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     HcuiEstimateTakeoffDataAccessModule,
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    FeatureToggleModule
+    FeatureToggleModule,
+    HcuiMcaaAuthenticationFeatureModule
   ],
   bootstrap: [AppComponent]
 })
