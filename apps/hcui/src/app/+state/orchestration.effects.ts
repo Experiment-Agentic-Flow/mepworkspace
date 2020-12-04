@@ -309,7 +309,8 @@ export class OrchestrationEffects {
     ofType(WbsActions.triggerCreateCustomerForest),
     withLatestFrom(this.customerFacade.customer$),
     map(([action, customer]) => {
-      WbsActions.createCustomerForest(customer.accountId)
+      debugger
+     return WbsActions.createCustomerForest(customer.accountId)
     })
   );
 
