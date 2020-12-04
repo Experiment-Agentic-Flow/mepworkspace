@@ -6,7 +6,10 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
   styleUrls: ['./takeoff-toolbar.component.scss']
 })
 export class TakeoffToolbarComponent implements OnInit {
+  @Output() quickTakeOffClicked = new EventEmitter<any>();
+  @Output() searchClicked = new EventEmitter<any>();
   @Output() addCustomItemClicked = new EventEmitter<any>();
+  @Output() auditTrailClicked = new EventEmitter<any>();
 
   constructor() {}
 

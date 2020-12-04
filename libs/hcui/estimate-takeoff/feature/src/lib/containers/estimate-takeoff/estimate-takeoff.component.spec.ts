@@ -27,21 +27,21 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('custom item side panel', () => {
-    it('should set activeSliderPanel to addCustomItem on onTakeOffToolbarAddCustomItem call', () => {
+    it('should set activeSliderPanel to addCustomItem on onTakeOffToolbarCustomItem call', () => {
       component.activeSliderPanel = null;
 
-      component.onTakeOffToolbarAddCustomItem();
+      component.onTakeoffToolbarCustomItem();
 
       expect(component.activeSliderPanel).toBe('addCustomItem');
       expect(component.isCustomItemPanelOpen).toBeTruthy();
     });
 
-    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarAddCustomItem call', () => {
+    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
       component.activeSliderPanel = null;
 
-      component.onTakeOffToolbarAddCustomItem();
+      component.onTakeoffToolbarCustomItem();
       fixture.detectChanges();
-      component.onTakeOffToolbarAddCustomItem();
+      component.onTakeoffToolbarCustomItem();
 
       expect(component.activeSliderPanel).toBeNull();
       expect(component.isCustomItemPanelOpen).toBeFalsy();
