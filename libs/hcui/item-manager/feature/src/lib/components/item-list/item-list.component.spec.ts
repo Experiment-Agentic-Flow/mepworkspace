@@ -3,7 +3,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade, Origin, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade, Origin } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
@@ -17,18 +17,20 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
-import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { NoItemsComponent } from '../no-items/no-items.component'
+import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { FormBuilder } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
+import { NoItemsComponent } from '../no-items/no-items.component';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -91,11 +93,25 @@ describe('ItemManagerListComponent', () => {
     loadItemList() {},
     loadItemListParts() {},
     setHeader(header: string) {},
-    setBreadcrumbs(breadcrumbs: string) { }
+    setBreadcrumbs(breadcrumbs: string) { },
+    loadMaterialsList(){},
+    loadItemTypesList(){},
+    loadManufacturersList(){},
+    createCustomItem(customItem: CreateCustomItemFormModel) {},
+    updateCreateItemFormState(event) {},
+    setClearForm(clearForm: boolean) {},
+    closeCreateCustomItemModal() {},
+    onOpen() {}
   };
 
   const appSettingsFacadeStub = <any>{
     companySettings$: of()
+  };
+
+  const itemManagerStateServiceStub = <any>{
+    isSwissRegion$: of(),
+    isEUContent$: of(),
+    companyIndustry$: of()
   };
 
   beforeEach(async(() => {
@@ -118,16 +134,20 @@ describe('ItemManagerListComponent', () => {
       declarations: [
         ItemManagerListComponent,
         MockComponent(CreateCustomItemComponent),
+        MockComponent(SliderPanelComponent),
         NoItemsComponent
       ],
       providers: [
+        FormBuilder,
+        DecimalPipe,
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ItemManagerStateService, useValue: itemManagerStateServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   beforeEach(() => {
@@ -641,29 +661,29 @@ describe('ItemManagerListComponent', () => {
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
 
-      }));
+    }));
 
-      it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+    it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
-        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+      itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
 
-        mockFolderInfo.isItemList = true;
-        component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
-        fixture.detectChanges();
-        flush();
-        component.populateNavItems(mockFolderInfo);
+      mockFolderInfo.isItemList = true;
+      component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
+      fixture.detectChanges();
+      flush();
+      component.populateNavItems(mockFolderInfo);
 
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/mycontent/' },
-          { name: 'Mock Parent', path: '/mycontent/mock parent' },
-          { name: 'Mock Folder', path: '/mycontent/mock' },
-          { name: 'Mock Item List 1', path: '' }
-        ]);
-      }));
+      expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+        { name: 'Mock Root', path: '/mycontent/' },
+        { name: 'Mock Parent', path: '/mycontent/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/mock' },
+        { name: 'Mock Item List 1', path: '' }
+      ]);
+    }));
   });
 
   describe('editItem', () => {
@@ -716,7 +736,7 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.LengthBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.length-based');
+      expect(returnedString).toEqual('en.createCustomItem.length-based');
     });
 
     it('should return Count based if quantity is less than 1', () => {
@@ -726,8 +746,96 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.CountBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.count-based');
+      expect(returnedString).toEqual('en.createCustomItem.count-based');
     });
   });
 
+  describe('onCreateCustomItem', () => {
+    it('should call itemManagerFacade.createCustomItem passing in the custom item ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
+
+      const expected = <CreateCustomItemFormModel>{
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      component.onCreateCustomItem(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('closePanel', () => {
+    it('should call itemManagerFacade.closeCreateCustomItemModal', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.closePanel();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onUpdateCreateItemFormState', () => {
+    it('should call itemManagerFacade.updateCreateItemFormState passing in the formState', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      component.activeArea.id = "selectedItemListId";
+
+      const spy = spyOn(itemManagerFacadeStub, 'updateCreateItemFormState');
+
+      const expected = 'customItemFormValue';
+
+      component.onUpdateCreateItemFormState(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected, component.activeArea.id);
+    });
+  });
+
+  describe('onSetClearForm', () => {
+    it('should call itemManagerFacade.setClearForm', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'setClearForm');
+
+      const expected = true;
+
+      component.onSetClearForm(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onOpen', () => {
+    it('should call onOpen() from createCustomItem component', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.createCustomItem = TestBed.createComponent(CreateCustomItemComponent).componentInstance;
+      spyOn(component.createCustomItem, "onOpen");
+
+      component.onOpen();
+
+      expect(component.createCustomItem.onOpen).toHaveBeenCalled();
+    });
+  });
 });
