@@ -70,7 +70,9 @@ export class GraphicalTakeoffHelper {
 
   public async SelectScaleAndClickStartTakeoff(scale) {
     await this.GraphicalTakeoffPage.ClickChooseAScaleDropdown();
+    await browser.sleep(1000);
     await this.GraphicalTakeoffPage.ClickItemToSelectInScaleDropdown(scale);
+    await browser.sleep(1000);
     await this.GraphicalTakeoffPage.ClickSetScaleButton();
     await browser.sleep(1000);
     await this.GraphicalTakeoffPage.ClickStartTakeoffButton();
