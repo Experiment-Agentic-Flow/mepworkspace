@@ -533,6 +533,15 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labor",
       "noData": "No data"
+    },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalog Number",
+      "quantity": "Quantity"
     }
   },
   "takeoff": {

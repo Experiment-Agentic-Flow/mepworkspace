@@ -533,6 +533,15 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten"
+    },
+    "addItem": {
+      "takeoffItem": "Artikel hinzufügen",
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "catalogNumber": "Katalognummer",
+      "quantity": "Menge"
     }
   },
   "takeoff": {
