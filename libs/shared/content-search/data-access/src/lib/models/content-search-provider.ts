@@ -7,6 +7,7 @@ import { SearchResults } from './search-results';
 export interface ContentSearchProvider {
   paginationMode: 'client' | 'server';
   filterCategoriesSupported: boolean;
+  providerType: string;
 
   runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;

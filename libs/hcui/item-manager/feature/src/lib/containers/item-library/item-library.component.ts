@@ -2,17 +2,15 @@ import { Component, OnInit, ViewChild, EventEmitter, OnDestroy } from '@angular/
 import { Observable, of } from 'rxjs';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
-import { ItemManagerObject, Origin, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject, Origin, initFolderInfo, ActiveArea, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({
   selector: 'mep-item-library',
@@ -175,6 +173,21 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.hasNewElement = hasNewElement;
   }
 
+  navigateToChild(id: string) {
+    // Activated by double-clicking the folder or item list
+    if (this.getActiveElementType() === "folder") {
+      this.resetActiveElement(true);
+      this.router.navigate(['/mycontent/', id]);
+      return;
+    }
+    if (this.getActiveElementType() === "itemList") {
+      this.resetActiveElement(true);
+      this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
+      this.router.navigate(['/mycontent/lists', id]);
+      return;
+    }
+  }
+
   setActiveElement(id: string, isClick: boolean = true) {
     if (this.isWindowClick) {
       this.isBenignClick = true;
@@ -188,21 +201,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     }
 
     if (isClick) {
-      // Activated by directly clicking the folder or item list
-      if (this.activeElement === id) {
-        if (this.getActiveElementType() === "folder") {
-          this.resetActiveElement(true);
-          this.router.navigate(['/mycontent/', id]);
-          return;
-        }
-        if (this.getActiveElementType() === "itemList") {
-          this.resetActiveElement(true);
-          this.itemManagerFacade.setSelectedArea({id: id, isItemList: true, type: AreaType.ItemLists });
-          this.router.navigate(['/mycontent/lists', id]);
-          return;
-        }
-      }
-
       this.activeElementUpdated = true;
     }
     else {

@@ -28,7 +28,7 @@
     "closeoutInfo": "Ausschreibungsinformationen",
     "laborUnits": "Arbeitseinheiten",
     "contentLanguage": "Katalogsprache",
-    "contentLanguageRequired":"Die Katalogsprache ist erforderlich",
+    "contentLanguageRequired": "Die Katalogsprache ist erforderlich",
     "deleteEstimate": "Offerte löschen",
     "laborNotHavingMCAA": "MCAA-Arbeitseinheiten können nicht kopiert werden, da MCAA nicht vorhanden ist. Klicken",
     "laborExpiredMCAA": "MCAA-Arbeitseinheiten können aufgrund des abgelaufenen MCAA-Tokens nicht kopiert werden. Klicken",
@@ -147,7 +147,12 @@
       "catalogueNumber": "Katalognummer",
       "pricePer": "Preis / Arbeitseinheit",
       "pricePer1": "Preis",
-      "pricePer2": "Arbeitseinheit"
+      "pricePer2": "Arbeitseinheit",
+      "discountMultiplier": "Rabattfaktor",
+      "netPrice": "Nettopreis",
+      "totalPrice": "Gesamtpreis",
+      "totalLabor": "Gesamtarbeit",
+      "hrs": "Std"
     },
     "footer": {
       "summaryLabor": "Gesamtstunden",
@@ -201,7 +206,7 @@
       "singleFileTooLarge": "Datei zu gross: Die maximale Dateigrösse beträgt 10 MB. Diese Datei ist {{fileSizeMB}} MB gross",
       "totalFilesTooLarge": "Die maximal zulässige Grösse für alle Anhänge beträgt 25 MB. Die aktuelle Gesamtgrösse beträgt {{totalFileSizeMB}} MB",
       "tooManyAttachments": "Bitte laden Sie höchstens {{maximum}} Anhänge hoch",
-      "contacts":"Kontakte"
+      "contacts": "Kontakte"
     },
     "saveSummary": "Zusammenfassende Informationen können nicht gespeichert werden",
     "requestVendorQuote": "Angebotsanfrage gesendet.",
@@ -478,8 +483,8 @@
       "pricePerUnit": "Preis / Arbeitseinheit",
       "hrs": "Std",
       "draw": "Zeichnen",
-      "count":"Anzahl",
-      "length":"Länge"
+      "count": "Anzahl",
+      "length": "Länge"
     },
     "footer": {
       "takeoffLabor": "Arbeitsstunden",
@@ -510,7 +515,7 @@
       "title": "Mal sehen, ob dieser Artikel bereits vorhanden ist",
       "cancelSearch": "Abbrechen"
     },
-    "auditTrail":"Stückliste"
+    "auditTrail": "Stückliste"
   },
   "estimateTakeoff": {
     "grid": {
@@ -696,7 +701,7 @@
     "addItemList": "Artikelliste hinzufügen",
     "addTakeoffList": "Artikelliste hinzufügen",
     "folders": "Ordner",
-    "lists": "Listen",
+    "itemLists": "Artikellisten",
     "backToEstimates": "Zurück zu den Offerten",
     "description": "Bezeichnung",
     "material": "Material",
@@ -713,49 +718,6 @@
     "folderDuplicateNameMessage": "Geben Sie bitte einen eindeutigen Namen für das Verzeichnis ein.",
     "createFolder": "Ordner erstellen",
     "createItemList": "Artikelliste erstellen",
-    "createCustomItem": {
-      "createNewItemPanelTitle": "Ein Artikel erstellen",
-      "itemDescription": "Artikel Bezeichnung",
-      "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
-      "itemNameRequired": "Die Bezeichnung ist erforderlich",
-      "pricingSectionHeader": "Preis und Arbeit",
-      "priceLabel": "Preis",
-      "pricePlaceholder": "0.00",
-      "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
-      "pricePerLabel": "Preis / Arbeitseinheit",
-      "pricePerPlaceholder": " ",
-      "laborLabel": "Arbeit",
-      "laborPlaceholder": "0.000",
-      "laborValidationMessage": "Die Arbeit muss einen Wert von 0,000 oder höher haben",
-      "detailsSectionHeader": "Details",
-      "sizeOneLabel": "Erste Abmessung",
-      "sizeOnePlaceholder": "Abmessung eingeben",
-      "sizeTwoLabel": "Zweite Abmessung",
-      "sizeTwoPlaceholder": "Abmessung eingeben",
-      "sizeThreeLabel": "Dritte Abmessung",
-      "sizeThreePlaceholder": "Abmessung eingeben",
-      "sizeInvalidFormatError": "Ungültiges Format, vorherige Grössenwerte erforderlich",
-      "materialLabel": "Material",
-      "materialPlaceholder": "Material eingeben",
-      "itemTypeLabel": "Elementtyp",
-      "itemTypePlaceholder": "Artikeltyp eingeben",
-      "manufacturerLabel": "Hersteller",
-      "manufacturerPlaceholder": "Hersteller eingeben",
-      "takeoffSectionHeader": "Stückliste",
-      "quantityIs": "Menge ist",
-      "quantityIsPlaceholder": "",
-      "count-based": "Anzahl basiert",
-      "length-based": "Länge basiert",
-      "clearButtonText": "Löschen",
-      "submitButtonText": "Erstellen",
-      "deleteDialog": {
-        "title": "Artikel löschen",
-        "message": "Soll {{itemDescription}} wirklich gelöscht werden?",
-        "confirmButton": "Löschen",
-        "cancelButton": "Abbrechen",
-        "deleteItemListErrorMessage": "Error with item deletion"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Verzeichnis löschen?",
       "message": "Wollen Sie {{folderName}} wirklich löschen? Alle Unterverzeichnisse und Artikellisten innerhalb dieses Verzeichnisses werden aus „Meine Kataloge“ gelöscht und alle eigenen Artikel darin können bei künftigen Offerten nicht verwendet werden.",
@@ -782,7 +744,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
-    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Liste einzutragen."
+    "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
     "itemLibrary": "Elementebibliothek",
@@ -796,11 +758,11 @@
     "termsSubtitle": "Wenn Sie diese Produkt nutzen wollen, müssen Sie den Nutzungsbedingungen zustimmen.",
     "trialExpiredLn1": "Ihre 60 Tage-Testversion ist abgelaufen. Wenn Sie die Software kaufen wollen, sehen Sie sich bitte die Angebote in der Registerkarte an, die wir für Sie geöffnet haben.",
     "trialExpiredLn2": "Eventuell müssen Sie Ihren Popup-Blocker deaktivieren, damit die neue Registerkarte angezeigt werden kann.",
-    "trialExpiredHeaderMessage":"We would hate to see you go!",
-    "trialExpiredTruEstMessage":"Ihre kostenlose Testversion ist abgelaufen, aber Sie können TruEst auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für TruEst.",
-    "trialExpiredMetricsMessage":"Ihre kostenlose Testversion ist abgelaufen, aber Sie können Metrics MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für Metrics MEP.",
-    "subscribeTruEstMessage":"Bei TruEst anmelden",
-    "subscribeMetricsMessage":"Bei Metrics MEP anmelden"
+    "trialExpiredHeaderMessage": "We would hate to see you go!",
+    "trialExpiredTruEstMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können TruEst auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für TruEst.",
+    "trialExpiredMetricsMessage": "Ihre kostenlose Testversion ist abgelaufen, aber Sie können Metrics MEP auch weiterhin nutzen! Klicken Sie auf die Schaltfläche unten und holen Sie sich Ihr Jahresabonnement für Metrics MEP.",
+    "subscribeTruEstMessage": "Bei TruEst anmelden",
+    "subscribeMetricsMessage": "Bei Metrics MEP anmelden"
   },
   "customer": {
     "customerSelected": "Ausgewählter Kunde",
@@ -820,93 +782,82 @@
     "area": "Bereich",
     "stickyNoteText": "Ihr Hinweis eingeben"
   },
-  "contentSearch": {
-    "actionPanel": {
-      "addSearchItem": "Artikel hinzufügen",
-      "createNewItem": "Neuen Artikel anlegen"
-    },
-    "defaultComponents": {
-      "searchBar": {
-        "searchTextPlaceHolder": "Suchbegriff hier eingeben",
-        "search": "Suchen",
-        "clear": "Löschen",
-        "searchTermRequired": "Suchbegriff erforderlich"
-      },
-      "searchResults": {
-        "noResultsText": "Keine Ergebnisse gefunden"
-      }
+  "contacts": {
+    "title": "Kontakte",
+    "createNew": "Neu Erstellen",
+    "person": "Person",
+    "company": "Unternehmen",
+    "name": "Name",
+    "email": "Email",
+    "category": "Kategorie",
+    "details": "Details",
+    "createNewContact": "Neuen Kontakt Erstellen",
+    "editContact": "Kontakt Bearbeiten",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "create": "Erstellen",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "discard": "Verwerfen",
+    "discardChanges": "Änderungen verwerfen",
+    "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
+    "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" einen Kontakt an.",
+    "backToContacts": "Zurück zu den Kontakte",
+    "delete": "Löschen",
+    "deleteContact": "Kontakt Löschen",
+    "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
+    "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
+    "noContactsFound": "Keine Kontakte gefunden",
+    "failedDeleteContact": "Fehler beim Löschen des Kontakts",
+    "failedSaveContact": "Fehler beim Speichern des Kontakts",
+    "failedLoadContacts": "Fehler beim Laden der Kontakte",
+    "lastNameRequired": "Nachname muss angegeben werden",
+    "emailIsInvalid": "E-Mail ist ungültig",
+    "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
+    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu"
+  },
+  "createCustomItem": {
+    "createNewItemPanelTitle": "Ein Artikel erstellen",
+    "itemDescription": "Artikel Bezeichnung",
+    "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
+    "itemNameRequired": "Die Bezeichnung ist erforderlich",
+    "pricingSectionHeader": "Preis und Arbeit",
+    "priceLabel": "Preis",
+    "pricePlaceholder": "0.00",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "pricePerLabel": "Preis / Arbeitseinheit",
+    "pricePerPlaceholder": " ",
+    "laborLabel": "Arbeit",
+    "laborPlaceholder": "0.000",
+    "laborValidationMessage": "Die Arbeit muss einen Wert von 0,000 oder höher haben",
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Erste Abmessung",
+    "sizeOnePlaceholder": "Abmessung eingeben",
+    "sizeTwoLabel": "Zweite Abmessung",
+    "sizeTwoPlaceholder": "Abmessung eingeben",
+    "sizeThreeLabel": "Dritte Abmessung",
+    "sizeThreePlaceholder": "Abmessung eingeben",
+    "sizeInvalidFormatError": "Ungültiges Format, vorherige Grössenwerte erforderlich",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Material eingeben",
+    "itemTypeLabel": "Elementtyp",
+    "itemTypePlaceholder": "Artikeltyp eingeben",
+    "manufacturerLabel": "Hersteller",
+    "manufacturerPlaceholder": "Hersteller eingeben",
+    "takeoffSectionHeader": "Stückliste",
+    "quantityIs": "Menge ist",
+    "quantityIsPlaceholder": "",
+    "count-based": "Anzahl basiert",
+    "length-based": "Länge basiert",
+    "clearButtonText": "Löschen",
+    "submitButtonText": "Erstellen",
+    "deleteDialog": {
+      "title": "Artikel löschen",
+      "message": "Soll {{itemDescription}} wirklich gelöscht werden?",
+      "confirmButton": "Löschen",
+      "cancelButton": "Abbrechen",
+      "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-   "contacts": {
-      "title": "Kontakte",
-      "createNew": "Neu Erstellen",
-      "person": "Person",
-      "company": "Unternehmen",
-      "name": "Name",
-      "email": "Email",
-      "category": "Kategorie",
-      "details": "Details",
-      "createNewContact": "Neuen Kontakt Erstellen",
-      "editContact": "Kontakt Bearbeiten",
-      "firstName": "Vorname",
-      "lastName": "Nachname",
-      "create": "Erstellen",
-      "save": "Speichern",
-      "cancel": "Abbrechen",
-      "discard": "Verwerfen",
-      "discardChanges": "Änderungen verwerfen",
-      "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
-      "noContact": "Es sind keine Kontakte zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" einen Kontakt an.",
-      "backToContacts": "Zurück zu den Kontakte",
-      "delete": "Löschen",
-      "deleteContact": "Kontakt Löschen",
-      "warningDelete": "Wollen Sie diesen Kontakt wirklich löschen?",
-      "typeToFilterOrEnter": "Filterbegriff oder eine E-Mail-Adresse eingeben",
-      "noContactsFound": "Keine Kontakte gefunden",
-      "failedDeleteContact": "Fehler beim Löschen des Kontakts",
-      "failedSaveContact": "Fehler beim Speichern des Kontakts",
-      "failedLoadContacts": "Fehler beim Laden der Kontakte",
-      "lastNameRequired": "Nachname muss angegeben werden",
-      "emailIsInvalid": "E-Mail ist ungültig",
-      "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse"
-   },
-  "luckinsProvider": {
-    "providerName": "Luckins",
-    "catalogueNumber": "Katalognummer",
-    "description": "Bezeichnung",
-    "size": "Abmessung",
-    "finish": "Ausführung",
-    "price": "Preis (£)",
-    "pricePer": "Preis / Arbeitseinheit"
-  },
-  "luckinsIghProvider": {
-    "providerName": "IGH",
-    "catalogueNumber": "Katalognummer",
-    "description": "Bezeichnung",
-    "finish": "Ausführung",
-    "manufacturer": "Hersteller",
-    "price": "Preis (CHF)",
-    "pricePer": "Preis / Arbeitseinheit"
-  },
-  "topazProvider": {
-    "providerName": "Trade Service",
-    "catalogueNumber": "Katalognummer",
-    "description": "Bezeichnung",
-    "size": "Abmessung",
-    "itemType": "Elementtyp",
-    "manufacturer": "Hersteller",
-    "priceLaborUnit": "Preis / Arbeit pro",
-    "price": "Preis",
-    "laborHours": "Arbeit (Std)"
-  },
-  "buildingDataProvider": {
-    "providerName": "Trade Service",
-    "itemDescription": "Bezeichnung",
-    "material": "Material",
-    "installMethod": "Installationstyp",
-    "productLine": "Produktlinie",
-    "itemType": "Elementtyp",
-    "manufacturer": "Hersteller"
   },
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
@@ -919,5 +870,20 @@
     "price": "Preis",
     "labor": "Arbeit (Std)",
     "priceLaborUnit": "Preis / Arbeitseinheit"
+  },
+  "sites": {
+    "createNewSite": "Neuen Standort Anlegen",
+    "backToSites": "Zurück zu Baustellen",
+    "create": "Erstellen",
+    "cancel": "Abbrechen",
+    "siteDetails": "Standortangaben",
+    "siteName": "Name des Standorts",
+    "address": "Adresse",
+    "addressLine1": "Adresszeile 1",
+    "addressLine2": "Adresszeile 2",
+    "city": "Stadt",
+    "stateProvinceRegion": "Bundesland / Landkreis / Region",
+    "zipPostalCode": "PLZ / Postleitzahl",
+    "country": "Land"
   }
 }

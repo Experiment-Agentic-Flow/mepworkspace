@@ -28,7 +28,7 @@
     "closeoutInfo": "Tender information",
     "laborUnits": "Labour Units",
     "contentLanguage": "Content language",
-    "contentLanguageRequired":"Content language is required",
+    "contentLanguageRequired": "Content language is required",
     "deleteEstimate": "Delete estimate",
     "laborNotHavingMCAA": "Unable to copy MCAA labour units due to not having MCAA. Click",
     "laborExpiredMCAA": "Unable to copy MCAA labour units due to expired MCAA token. Click",
@@ -147,7 +147,12 @@
       "catalogueNumber": "Catalogue Number",
       "pricePer": "Price / Labour Unit",
       "pricePer1": "Price",
-      "pricePer2": "Labour Unit"
+      "pricePer2": "Labour Unit",
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "hrs": "hrs"
     },
     "footer": {
       "summaryLabor": "Summary Labour",
@@ -201,7 +206,7 @@
       "singleFileTooLarge": "File too large: Max file size is 10MB. This file is {{fileSizeMB}}MB",
       "totalFilesTooLarge": "Maximum combined attachment size is 25 MB. Current total is {{totalFileSizeMB}}MB",
       "tooManyAttachments": "Please upload {{maximum}} or fewer attachments",
-      "contacts":"Contacts"
+      "contacts": "Contacts"
     },
     "saveSummary": "Unable to save summary information",
     "requestVendorQuote": "Quote request sent.",
@@ -478,8 +483,8 @@
       "pricePerUnit": "Price / Labour Unit",
       "hrs": "Hrs",
       "draw": "Draw",
-      "count":"Count",
-      "length":"Length"
+      "count": "Count",
+      "length": "Length"
     },
     "footer": {
       "takeoffLabor": "Takeoff Labour Hours",
@@ -510,7 +515,7 @@
       "title": "Let's see if this item already exists",
       "cancelSearch": "Cancel"
     },
-    "auditTrail":"Audit Trail"
+    "auditTrail": "Audit Trail"
   },
   "estimateTakeoff": {
     "grid": {
@@ -696,7 +701,7 @@
     "addItemList": "Add Item List",
     "addTakeoffList": "Add Takeoff List",
     "folders": "Folders",
-    "lists": "Lists",
+    "itemLists": "Item Lists",
     "backToEstimates": "Back to Estimates",
     "description": "Description",
     "material": "Material",
@@ -713,48 +718,6 @@
     "folderDuplicateNameMessage": "Please enter a unique folder name.",
     "createFolder": "Create Folder",
     "createItemList": "Create Item List",
-    "createCustomItem": {
-      "createNewItemPanelTitle": "Create An Item",
-      "itemDescription": "Item Description",
-      "itemDescriptionPlaceholder": "Enter Description",
-      "itemNameRequired": "Description is required",
-      "pricingSectionHeader": "Pricing And Labour",
-      "priceLabel": "Price",
-      "pricePlaceholder": "0.00",
-      "pricePerLabel": "Price / Labour Unit",
-      "pricePerPlaceholder": " ",
-      "laborLabel": "Labour",
-      "laborPlaceholder": "0.000",
-      "laborValidationMessage": "Labour must be a value of 0.000 or greater",
-      "detailsSectionHeader": "Details",
-      "sizeOneLabel": "Size One",
-      "sizeOnePlaceholder": "Enter size",
-      "sizeTwoLabel": "Size Two",
-      "sizeTwoPlaceholder": "Enter size",
-      "sizeThreeLabel": "Size Three",
-      "sizeThreePlaceholder": "Enter size",
-      "sizeInvalidFormatError": "Invalid format, previous size values required",
-      "materialLabel": "Material",
-      "materialPlaceholder": "Enter material",
-      "itemTypeLabel": "Item Type",
-      "itemTypePlaceholder": "Enter item type",
-      "manufacturerLabel": "Manufacturer",
-      "manufacturerPlaceholder": "Enter manufacturer",
-      "takeoffSectionHeader": "Takeoff",
-      "quantityIs": "Quantity is",
-      "quantityIsPlaceholder": "",
-      "count-based": "Count Based",
-      "length-based": "Length Based",
-      "clearButtonText": "Clear",
-      "submitButtonText": "Create",
-      "deleteDialog": {
-        "title": "Delete Item",
-        "message": "Are you sure you want to delete {{itemDescription}}?",
-        "confirmButton": "Delete",
-        "cancelButton": "Cancel",
-        "deleteItemListErrorMessage": "Error with item deletion"
-      }
-    },
     "deleteFolderDialog": {
       "title": "Delete Folder?",
       "message": "Are you sure you want to delete {{folderName}}? All sub-folders and item lists within this folder will be removed from \"My Content\", and any custom items within them will not be able to be taken off in future estimates.",
@@ -781,7 +744,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
-    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this list."
+    "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -795,11 +758,11 @@
     "termsSubtitle": "You must agree to the terms of service to use this product.",
     "trialExpiredLn1": "Your 60 day trial has expired. If you wish to purchase the software please visit the storefront in the tab opened for you.",
     "trialExpiredLn2": "You may need to disable pop-up blocker to see the request new license tab.",
-    "trialExpiredHeaderMessage":"We would hate to see you go!",
-    "trialExpiredTruEstMessage":"Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
-    "trialExpiredMetricsMessage":"Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
-    "subscribeTruEstMessage":"Subscribe to TruEst",
-    "subscribeMetricsMessage":"Subscribe to Metrics MEP"
+    "trialExpiredHeaderMessage": "We would hate to see you go!",
+    "trialExpiredTruEstMessage": "Your free trial has expired, but don't let your time with TruEst come to an end! Click the button below to get an annual subscription to TruEst.",
+    "trialExpiredMetricsMessage": "Your free trial has expired, but don't let your time with Metrics MEP come to an end! Click the button below to get an annual subscription to Metrics MEP.",
+    "subscribeTruEstMessage": "Subscribe to TruEst",
+    "subscribeMetricsMessage": "Subscribe to Metrics MEP"
   },
   "customer": {
     "customerSelected": "Customer Selected",
@@ -818,23 +781,6 @@
     "perimeter": "Perimeter",
     "area": "Area",
     "stickyNoteText": "Enter your note"
-  },
-  "contentSearch": {
-    "actionPanel": {
-      "addSearchItem": "Takeoff Item",
-      "createNewItem": "Create new item"
-    },
-    "defaultComponents": {
-      "searchBar": {
-        "searchTextPlaceHolder": "Type here to search",
-        "search": "Search",
-        "clear": "Clear",
-        "searchTermRequired": "Search term is required"
-      },
-      "searchResults": {
-        "noResultsText": "No results found"
-      }
-    }
   },
   "contacts": {
     "title": "Contacts",
@@ -867,45 +813,50 @@
     "failedLoadContacts": "Failed to load contacts",
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
-    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address"
+    "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
+    "pleaseAddContact": "Please add a contact first"
   },
-  "luckinsProvider": {
-    "providerName": "Luckins",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Description",
-    "size": "Size",
-    "finish": "Finish",
-    "price": "Price (£)",
-    "pricePer": "Price / Labour Unit"
-  },
-  "luckinsIghProvider": {
-    "providerName": "IGH",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Description",
-    "finish": "Finish",
-    "manufacturer": "Manufacturer",
-    "price": "Price (CHF)",
-    "pricePer": "Price / Labour Unit"
-  },
-  "topazProvider": {
-    "providerName": "Trade Service",
-    "catalogueNumber": "Catalogue Number",
-    "description": "Item Description",
-    "size": "Size",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer",
-    "priceLaborUnit": "Price / Labour Unit",
-    "price": "Price",
-    "laborHours": "Labour (Hours)"
-  },
-  "buildingDataProvider": {
-    "providerName": "Trade Service",
+  "createCustomItem": {
+    "createNewItemPanelTitle": "Create An Item",
     "itemDescription": "Item Description",
-    "material": "Material",
-    "installMethod": "Install Method",
-    "productLine": "Product Line",
-    "itemType": "Item Type",
-    "manufacturer": "Manufacturer"
+    "itemDescriptionPlaceholder": "Enter Description",
+    "itemNameRequired": "Description is required",
+    "pricingSectionHeader": "Pricing And Labour",
+    "priceLabel": "Price",
+    "pricePlaceholder": "0.00",
+    "pricePerLabel": "Price / Labour Unit",
+    "pricePerPlaceholder": " ",
+    "laborLabel": "Labour",
+    "laborPlaceholder": "0.000",
+    "laborValidationMessage": "Labour must be a value of 0.000 or greater",
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Size One",
+    "sizeOnePlaceholder": "Enter size",
+    "sizeTwoLabel": "Size Two",
+    "sizeTwoPlaceholder": "Enter size",
+    "sizeThreeLabel": "Size Three",
+    "sizeThreePlaceholder": "Enter size",
+    "sizeInvalidFormatError": "Invalid format, previous size values required",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Enter material",
+    "itemTypeLabel": "Item Type",
+    "itemTypePlaceholder": "Enter item type",
+    "manufacturerLabel": "Manufacturer",
+    "manufacturerPlaceholder": "Enter manufacturer",
+    "takeoffSectionHeader": "Takeoff",
+    "quantityIs": "Quantity is",
+    "quantityIsPlaceholder": "",
+    "count-based": "Count Based",
+    "length-based": "Length Based",
+    "clearButtonText": "Clear",
+    "submitButtonText": "Create",
+    "deleteDialog": {
+      "title": "Delete Item",
+      "message": "Are you sure you want to delete {{itemDescription}}?",
+      "confirmButton": "Delete",
+      "cancelButton": "Cancel",
+      "deleteItemListErrorMessage": "Error with item deletion"
+    }
   },
   "itemLibraryProvider": {
     "providerName": "Item Library",
@@ -918,5 +869,20 @@
     "price": "Price",
     "labor": "Labour (Hours)",
     "priceLaborUnit": "Price / Labour Unit"
+  },
+  "sites": {
+    "createNewSite": "Create New Site",
+    "backToSites": "Back to Sites",
+    "create": "Create",
+    "cancel": "Cancel",
+    "siteDetails": "Site Details",
+    "siteName": "Site Name",
+    "address": "Address",
+    "addressLine1": "Adress Line 1",
+    "addressLine2": "Adress Line 2",
+    "city": "City",
+    "stateProvinceRegion": "State / Province / Region",
+    "zipPostalCode": "ZIP / Postal Code",
+    "country": "Country"
   }
 }

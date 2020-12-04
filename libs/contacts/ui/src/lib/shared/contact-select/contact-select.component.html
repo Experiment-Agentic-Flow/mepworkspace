@@ -56,8 +56,14 @@
     </form>
   </div>
   <div>
-    <label *ngIf="contactSelectForm.invalid" class="t-input-error-message">
+    <label
+      *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.invalidChips"
+      class="t-input-error-message"
+    >
       {{ t('oneOrMoreContactsHasInvalidEmail') }}
+    </label>
+    <label *ngIf="contactSelectForm.get('selectedContactsFormControl').errors?.required && showRequiredValidatorError" class="t-input-error-message">
+      {{ t('pleaseAddContact') }}
     </label>
   </div>
 </div>

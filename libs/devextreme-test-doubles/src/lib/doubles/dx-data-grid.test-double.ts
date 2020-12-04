@@ -1,6 +1,15 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
+import { DxDataGridComponent } from 'devextreme-angular';
 
-@Component({ selector: 'dx-data-grid', template: '<ng-content></ng-content>' })
+@Component({ 
+  selector: 'dx-data-grid', template: '<ng-content></ng-content>',
+  providers: [
+    {
+      provide: DxDataGridComponent,
+      useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
+    }
+  ]
+})
 export class DxDataGridTestDoubleComponent {
   @Input() dataSource;
   @Input() columns;
@@ -26,6 +35,7 @@ export class DxDataGridTestDoubleComponent {
   @Output() onContentReady = new EventEmitter<any>();
 
   instance = {
+    option() {}, //: jasmine.createSpy('option'),
     on() { },
     columnOption() { },
     cellValue() { },
