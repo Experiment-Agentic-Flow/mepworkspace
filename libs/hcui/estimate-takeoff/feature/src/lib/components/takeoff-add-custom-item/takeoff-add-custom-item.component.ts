@@ -6,7 +6,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./takeoff-add-custom-item.component.scss']
 })
 export class TakeoffAddCustomItemComponent implements OnInit {
-  @Input('isPanelOpen') public isPanelOpen: boolean = false;
+  @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closeEvent = new EventEmitter<boolean>();
 
   constructor() {}
