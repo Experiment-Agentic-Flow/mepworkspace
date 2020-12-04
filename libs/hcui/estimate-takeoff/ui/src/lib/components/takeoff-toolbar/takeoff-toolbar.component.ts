@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-takeoff-toolbar',
@@ -6,6 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./takeoff-toolbar.component.scss']
 })
 export class TakeoffToolbarComponent implements OnInit {
+  @Output() addCustomItemClicked = new EventEmitter<any>();
+
   constructor() {}
 
   ngOnInit() {}
