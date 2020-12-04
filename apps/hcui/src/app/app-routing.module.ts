@@ -28,6 +28,7 @@ import { picklistRoutes, SystemSetupEstimateResolver, PicklistSetupEstimateResol
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { McaaAuthenticationComponent}  from '@hcworkspace/hcui/mcaa-authentication/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
