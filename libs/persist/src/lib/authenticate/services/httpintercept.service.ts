@@ -52,14 +52,6 @@ export class HttpinterceptService implements HttpInterceptor {
     }
 
     if (this.license && this.token && !skipLicense) {
-      if(request.url.startsWith("https://org-api.connect")){
-        // debugger
-        finalRequest = request.clone({
-          setHeaders: {
-            'Authorization': `Bearer ${authToken}`
-          },
-        });
-      }else{
       finalRequest = request.clone({
         setHeaders: {
           'Authorization': authToken,
@@ -67,7 +59,7 @@ export class HttpinterceptService implements HttpInterceptor {
           'Accept-Language': currentLang
         },
       });
-    }}
+    }
     else if (this.token) {
       finalRequest = request.clone({
         setHeaders: {
