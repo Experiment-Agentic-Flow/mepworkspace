@@ -30,6 +30,8 @@ export const selectContentProvider = createAction('[Content Search] CONTENT_PROV
 }));
 export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
 
+export const clearState = createAction('[Content Search] CLEAR_STATE');
+
 export const searchResultsSelected = createAction('[Content Search] SEARCH_RESULTS_SELECTED', (payload: string[]) => ({
   payload
 }));
@@ -87,6 +89,7 @@ const contentSearchActions = union({
   addContentProvider,
   selectContentProvider,
   cancelSearch,
+  clearState,
 
   searchResultsSelected,
 

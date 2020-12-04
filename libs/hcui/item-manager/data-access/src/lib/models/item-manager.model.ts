@@ -1,4 +1,4 @@
-import { QuantityIs } from "./create-custom-item-form.model";
+import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
 export interface IItemManagerObject {
   id: string; //unique

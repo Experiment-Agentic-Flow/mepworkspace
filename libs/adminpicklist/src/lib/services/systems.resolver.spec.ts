@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 
-import { SystemsResolverService } from './picklisteditor-resolve.service';
+import { SystemsResolver } from './systems.resolver';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -11,7 +11,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
 
 describe('PicklistEditorService', () => {
-  let picklistEditorService: SystemsResolverService;
+  let picklistEditorService: SystemsResolver;
   let storeStub: Store<any>;
   let picklistServiceStub: PicklistService;
 
@@ -20,23 +20,23 @@ describe('PicklistEditorService', () => {
       get allLogs$() {
         return;
       },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     };
 
     storeStub = <any>{
       select() {
         return of();
       },
-      dispatch() {},
-      pipe() {}
+      dispatch() { },
+      pipe() { }
     };
-    picklistServiceStub = <any>{ getSystems() {} };
+    picklistServiceStub = <any>{ getSystems() { } };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        SystemsResolverService,
+        SystemsResolver,
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
@@ -44,10 +44,10 @@ describe('PicklistEditorService', () => {
         { provide: PicklistService, useFactory: () => picklistServiceStub }
       ]
     });
-    picklistEditorService = TestBed.inject(SystemsResolverService);
+    picklistEditorService = TestBed.inject(SystemsResolver);
   });
 
-  it('should be created', inject([SystemsResolverService], (service: SystemsResolverService) => {
+  it('should be created', inject([SystemsResolver], (service: SystemsResolver) => {
     expect(service).toBeTruthy();
   }));
 
