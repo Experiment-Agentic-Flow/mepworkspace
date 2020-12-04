@@ -1,6 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { NavigationElement } from '../../models/navigation-list.model';
+import { AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({
   selector: 'mep-navigation-sidebar',

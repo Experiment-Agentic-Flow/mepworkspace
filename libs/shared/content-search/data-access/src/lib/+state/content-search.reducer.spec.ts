@@ -28,7 +28,7 @@ describe('Content Search Reducer', () => {
   });
 
   describe('removeContentProviders', () => {
-    it('removes all content providers', () =>{
+    it('removes all content providers', () => {
       const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'Item Library' }, { id: '2', name: 'Topaz' }] };
       const action = ContentSearchActions.removeContentProviders();
 
@@ -224,6 +224,42 @@ describe('Content Search Reducer', () => {
     });
   });
 
+  describe('clearState', () => {
+    it('should clear the existing search term in state', () => {
+      const initialState: ContentSearchState = <any>{ searchTerm: 'search-term-1' };
+      const action = ContentSearchActions.clearState();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchTerm).not.toBe(initialState.searchTerm);
+      expect(newState.searchTerm).toEqual('');
+    });
+
+    it('should flag the search as no longer being in progress when the search is cancelled', () => {
+      const initialState: ContentSearchState = <any>{ isSearching: true };
+      const action = ContentSearchActions.clearState();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.isSearching).toBeFalsy();
+    });
+
+    it('should empty the existing search results in state', () => {
+      const initialState: ContentSearchState = <any>{ searchResults: ['searchResults1', 'searchResults2'] };
+      const action = ContentSearchActions.clearState();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.searchResults).not.toBe(initialState.searchResults);
+      expect(newState.searchResults).toEqual([]);
+    });
+
+    it('should clear any selected search results', () => {
+      const initialState: ContentSearchState = <any>{ selectedSearchResultsKeys: ['1'] };
+      const action = ContentSearchActions.clearState();
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.selectedSearchResultsKeys).toEqual([]);
+    });
+  });
+
   describe('searchResultsSelected', () => {
     it('should update the selected seacrh results', () => {
       const initialState: ContentSearchState = <any>{ isSearching: true };
@@ -293,7 +329,7 @@ describe('Content Search Reducer', () => {
 
   describe('updatedSelectedFilters', () => {
     it('should update the selected filter keys', () => {
-      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [], searchResults: [{id: 1}], totalResultsCount: 2 };
+      const initialState: ContentSearchState = <any>{ selectedFilterKeys: [], filterCategories: [], searchResults: [{ id: 1 }], totalResultsCount: 2 };
       const action = ContentSearchActions.updatedSelectedFilters(['filter-a', 'filter-b']);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 

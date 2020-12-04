@@ -1,4 +1,4 @@
-import { QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
+import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { itemManagerQuery } from './item-manager.selectors';
 import { ItemManagerObject, PartViewModel } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
@@ -274,11 +274,11 @@ describe('ItemManager Selectors', () => {
 
   it('should return clearForm', () => {
     const storeState = {
-      itemManager: {  
+      itemManager: {
         clearForm: true
       }
     };
-    const results = itemManagerQuery.getClearForm(storeState);    
+    const results = itemManagerQuery.getClearForm(storeState);
     expect(results).toEqual(true);
   });
 
@@ -292,7 +292,7 @@ describe('ItemManager Selectors', () => {
 
       const result = itemManagerQuery.getMaterialsList(storeState);
       expect(result.length).toBe(4);
-      expect(result).toEqual(["copper", "steel", "plastic","iron"]); 
+      expect(result).toEqual(["copper", "steel", "plastic","iron"]);
     });
   });
 
@@ -306,7 +306,7 @@ describe('ItemManager Selectors', () => {
 
       const result = itemManagerQuery.getItemTypesList(storeState);
       expect(result.length).toBe(4);
-      expect(result).toEqual(["Pipe", "sheet", "conduit","switches"]); 
+      expect(result).toEqual(["Pipe", "sheet", "conduit","switches"]);
     });
   });
 
@@ -320,7 +320,7 @@ describe('ItemManager Selectors', () => {
 
       const result = itemManagerQuery.getManufacturersList(storeState);
       expect(result.length).toBe(4);
-      expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]); 
+      expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]);
     });
   });
 });
