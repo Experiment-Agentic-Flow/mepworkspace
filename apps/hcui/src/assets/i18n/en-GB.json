@@ -899,5 +899,12 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "failedLoadSites": "Failed to load sites"
+  },
+  "customItemDescription": {
+    "itemDescription": "Item Description",
+    "itemDescriptionPlaceholder": "Enter Description",
+    "itemNameRequired": "Description is required",
+    "catalogNumber": "Catalogue Number",
+    "catalogNumberPlaceholder": "Enter catalogue number"
   }
 }
