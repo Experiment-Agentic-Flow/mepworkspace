@@ -86,4 +86,16 @@ describe('SizeValidator', () => {
         const subject = sizeValidator(formGroup);
         expect(subject).toBeTruthy();
     });
+
+    it('should return non-null if sizeThree and sizeOne but no sizeTwo', () => {
+      const fb = new FormBuilder();
+      const formGroup = fb.group({
+          sizeOne: 'test1',
+          sizeTwo: '',
+          sizeThree: 'test3'
+      })
+
+      const subject = sizeValidator(formGroup);
+      expect(subject).toBeTruthy();
+  });
 });

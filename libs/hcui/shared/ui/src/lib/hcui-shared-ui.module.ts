@@ -1,5 +1,10 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { TranslocoModule } from '@ngneat/transloco';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
@@ -9,11 +14,9 @@ import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-ce
 import { DxDataGridModule } from 'devextreme-angular';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    DxDataGridModule
-  ],
+  imports: [CommonModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
   declarations: [
+    CreateCustomItemComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
     MEPCellTemplateDirective,
@@ -21,6 +24,6 @@ import { DxDataGridModule } from 'devextreme-angular';
     CommonCellTemplatesComponent,
     ContentHostDirective
   ],
-  exports: [MEPGridComponent, MEPCellTemplateDirective]
+  exports: [CreateCustomItemComponent, MEPGridComponent, MEPCellTemplateDirective]
 })
 export class HcuiSharedUiModule {}

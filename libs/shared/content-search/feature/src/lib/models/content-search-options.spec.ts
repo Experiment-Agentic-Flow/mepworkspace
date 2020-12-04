@@ -48,4 +48,9 @@ describe('ContentSearchOptions', () => {
     const subject = new ContentSearchOptions();
     expect(subject.searchResultComponent.pageSize).toBeNull();
   });
+
+  it('should disable the persistSearchState by default', () => {
+    const subject = new ContentSearchOptions();
+    expect(subject.persistSearchState).toBeFalsy();
+  });
 });

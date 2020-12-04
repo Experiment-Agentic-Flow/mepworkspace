@@ -17,8 +17,11 @@ describe('TakeoffSearchComponent', () => {
     };
 
     const contentSearchServiceStub = {
-      addContentProviders() {},
-      addContentProvider() {}
+      options: {
+        persistSearchState: false,
+      },
+      addContentProviders() { },
+      addContentProvider() { }
     };
 
     TestBed.configureTestingModule({
@@ -46,7 +49,7 @@ describe('TakeoffSearchComponent', () => {
     spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{}]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => {});
+    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
 
     fixture = TestBed.createComponent(TakeoffSearchComponent);
     component = fixture.componentInstance;

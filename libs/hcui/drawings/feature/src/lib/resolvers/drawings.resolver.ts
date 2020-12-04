@@ -9,7 +9,7 @@ import { StateService } from '../application-services/state.service';
 @Injectable({
   providedIn: 'root'
 })
-export class DrawingsResolverService implements Resolve<boolean> {
+export class DrawingsResolver implements Resolve<boolean> {
 
   constructor(private drawingsFacade: DrawingsFacade, private actions$: Actions, private router: Router, private stateService: StateService) { }
 
@@ -18,8 +18,8 @@ export class DrawingsResolverService implements Resolve<boolean> {
     this.stateService.selectedEstimateId$.pipe(
       take(1)
     )
-    .subscribe(estimateId => this.drawingsFacade.loadAll(estimateId));
-    
+      .subscribe(estimateId => this.drawingsFacade.loadAll(estimateId));
+
     this.drawingsFacade.loadAllScales();
 
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } = this.router.getCurrentNavigation();
