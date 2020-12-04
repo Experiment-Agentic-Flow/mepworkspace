@@ -138,23 +138,19 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the current folder info object', () => {
-    let storeState = {
-      itemManager: {
-        id: "Current Folder Id",
-        name: "Current Folder",
-        childFolders: [],
-        parentFolders: [],
-        isItemList: false
-      }
-    };
+    const expected = <ItemManagerObject>{
+      id: "Current Folder Id",
+      name: "Current Folder",
+      childFolders: [],
+      parentFolders: [],
+      isItemList: false,
+      partList: []
+    }
+    const storeState = { itemManager: expected };
+
     const results = itemManagerQuery.getCurrentFolderInfo(storeState);
-    expect(results).toEqual(<ItemManagerObject>{
-        id: "Current Folder Id",
-        name: "Current Folder",
-        childFolders: [],
-        parentFolders: [],
-        isItemList: false
-    });
+
+    expect(results).toEqual(expected);
   });
 
   it('should return part list', () => {
