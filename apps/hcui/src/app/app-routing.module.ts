@@ -22,9 +22,9 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contacts/feature';
+import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/contacts/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
-import { picklistRoutes,SystemsetupestimateResolver,PicklistsetupestimateResolver } from '@hcworkspace/hcui/picklist/feature';
+import { picklistRoutes, SystemSetupEstimateResolver, PicklistSetupEstimateResolver } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
@@ -50,8 +50,8 @@ const estimateSetupRoutes: Route[] = [
             {
                 path: 'systems', children: [...picklistRoutes, estimateNameRoute],
                 resolve: {
-                    systemsetupestimate: SystemsetupestimateResolver,
-                    systemsetuppicklisttenantestimate: PicklistsetupestimateResolver
+                    systemsetupestimate: SystemSetupEstimateResolver,
+                    systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver
                 },
                 canActivate: [FeatureFlagGuard, HideSystemsGuard],
                 data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' } }
@@ -120,12 +120,12 @@ const appRoutes: Routes = [
         data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
-      path: 'graphical-takeoff',
-      children: [...graphicalTakeoffRoutes],
-      canActivate: [FeatureFlagGuard, EstimatesGuard],
-      data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' }, estimatesGuard: { redirectTo: 'takeoff' }}
+        path: 'graphical-takeoff',
+        children: [...graphicalTakeoffRoutes],
+        canActivate: [FeatureFlagGuard, EstimatesGuard],
+        data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' }, estimatesGuard: { redirectTo: 'takeoff' } }
     },
-    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' }} },
+    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' } } },
     newContactPopupRoute,
     {
         path: 'drawings',
@@ -139,8 +139,8 @@ const appRoutes: Routes = [
         path: 'systems', children: [...picklistRoutes, estimateNameRoute],
         canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
         resolve: {
-            systemsetupestimate: SystemsetupestimateResolver,
-            systemsetuppicklisttenantestimate: PicklistsetupestimateResolver
+            systemsetupestimate: SystemSetupEstimateResolver,
+            systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver
         },
         data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' } }
     },
