@@ -858,7 +858,11 @@
     "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
   "sites": {
+    "title":"Sites",
+    "createNew": "Créer",
+    "noSite":"Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
     "createNewSite": "Créer un Nouveau Site",
+    "siteNameColumn":"Nom",
     "backToSites": "Revenir aux sites",
     "create": "Créer",
     "cancel": "Annuler",
