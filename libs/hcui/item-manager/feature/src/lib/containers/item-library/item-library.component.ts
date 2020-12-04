@@ -31,15 +31,13 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   currentFolderId: string;
   hasNewElement = false;
   modalParameters: any;
-  isLoadingDone: boolean = false;
+  isDataLoaded = false;
 
   childFolders: ItemManagerObject[];
   folders: ItemManagerObject[];
   itemLists: ItemManagerObject[];
   createdItemIdentifier: string;
   editedItemIdentifier: string;
-  folderIdFromRoute: string = null;
-  listIdFromRoute: string = null;
   region: string;
   currentFolderInfo$: Observable<ItemManagerObject>;
 
@@ -50,6 +48,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     private regionService: MepFeatureApi,
     private route: ActivatedRoute) {
 
+      this.itemManagerFacade.resetFolderState();
       this.activeElement$ = this.itemManagerFacade.selectedItemId$;
       this.activeArea = {id:'', isItemList: false, type: AreaType.ItemLibrary }
       this.itemManagerFacade.setSelectedArea(this.activeArea);
@@ -64,9 +63,10 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   ngOnInit() {
-
+    this.isDataLoaded = false;
     this.currentFolderInfo$
     .pipe(
+      // TODO: consider changing the pattern here to subscribe to a folderLoaded$ selector similar to how done in item list
       // Initial subscribe here briefly loads empty/initial data for the curent folder. Filter prevents brief display of "no items" view.
       filter(folderData => !(_.isEqual(folderData, initFolderInfo))),
       takeWhile(() => this.alive)
@@ -85,18 +85,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     });
 
     this.route.paramMap.subscribe(pMap => {
-      this.folderIdFromRoute = pMap.get('folderId'); // folderId will be null if at /lists/ or empty string if at root
-      this.listIdFromRoute = pMap.get('listId');  // listId will be null if we are looking for item list
-
-      if (this.folderIdFromRoute != null && this.folderIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.folderIdFromRoute, Origin.ItemManager, this.region);
-      }
-      else if (this.listIdFromRoute != null && this.listIdFromRoute != "") {
-        this.itemManagerFacade.loadFolder(this.listIdFromRoute, Origin.ItemManager, this.region);
-      }
-      else {
-        this.itemManagerFacade.loadFolder("", Origin.ItemManager, this.region);
-      }
+      const folderId = pMap.get('folderId') || "";
+      this.itemManagerFacade.loadFolder(folderId, Origin.ItemManager, this.region);
     });
 
     window.addEventListener("click", this.handleWindowClick)
@@ -108,6 +98,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
   }
 
   ngOnDestroy() {
+    // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
+    this.itemManagerFacade.resetFolderState();
     this.alive = false;
     window.removeEventListener("click", this.handleWindowClick);
   }
@@ -166,7 +158,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.setHasNewElement(false);
     }
 
-    this.isLoadingDone = true;
+    this.isDataLoaded = true;
   }
 
   setHasNewElement(hasNewElement: boolean) {

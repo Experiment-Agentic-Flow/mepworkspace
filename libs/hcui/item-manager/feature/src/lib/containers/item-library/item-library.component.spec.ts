@@ -122,6 +122,7 @@ describe('ItemLibraryComponent', () => {
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
       currentFolderInfo$: of(mockFolderInfo),
+      isSelectedItemList$: of(false),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -130,7 +131,7 @@ describe('ItemLibraryComponent', () => {
       setSelectedItem() { },
       setHeader(header: string) { },
       setBreadcrumbs(breadcrumbs: string) { },
-      isSelectedItemList$: of(false)
+      resetFolderState() { }
     };
 
     TestBed.configureTestingModule({
@@ -169,6 +170,14 @@ describe('ItemLibraryComponent', () => {
       const component = fixture.componentInstance;
 
       expect(component).toBeTruthy();
+    });
+
+    it('should reset the current folder state', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
+      TestBed.createComponent(ItemLibraryComponent);
+
+      expect(resetSpy).toHaveBeenCalled();
     });
 
     it('should set the current active area to Item Library', () => {
@@ -238,69 +247,13 @@ describe('ItemLibraryComponent', () => {
       });
     }));
 
-    it('should set the folderidfromroute to the value of folderId in the paramMap', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of(
-        {
-          get(param) {
-            if (param === 'folderId') {
-              return 'FOL_723862864823';
-            }
-            return '';
-          }
-        });
-
-
-
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-
-      fixture.detectChanges();
-      expect(component.folderIdFromRoute).toEqual('FOL_723862864823');
-    });
-
-
-    it('should set the listIdFromRoute to the value of listId in the paramMap', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of(
-        {
-          get(param) {
-            if (param === 'listId') {
-              return 'ITEM_723862864823';
-            }
-            return '';
-          }
-        });
-
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-
-      fixture.detectChanges();
-      expect(component.listIdFromRoute).toEqual('ITEM_723862864823');
-    });
-
     it('should call itemManagerFacade.loadFolder with the folderid if the folderId is not null and not empty ', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
       activatedRouteSub.paramMap = <any>of(
         {
           get(param) {
-            if (param === 'folderId') {
-              return 'FOL_723862864823';
-            }
-            return '';
+            return 'FOL_723862864823';
           }
         });
 
@@ -314,33 +267,7 @@ describe('ItemLibraryComponent', () => {
       component.region = "UK";
 
       fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.folderIdFromRoute, Origin.ItemManager, "UK");
-    });
-
-    it('should call itemManagerFacade.loadFolder with the listId if the folderId is null and listid is not null or empty', () => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.paramMap = <any>of(
-        {
-          get(param) {
-            if (param === 'listId') {
-              return 'ITEM_723862864823';
-            }
-            return '';
-          }
-        });
-
-      itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
-
-      const fixture = TestBed.createComponent(ItemLibraryComponent);
-      const component = fixture.componentInstance;
-      component.populateChildFolders = jasmine.createSpy('populateChildFolders');
-      component.folders = [];
-      component.itemLists = [];
-      component.region = "UK";
-
-      fixture.detectChanges();
-      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith(component.listIdFromRoute, Origin.ItemManager, "UK");
+      expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('FOL_723862864823', Origin.ItemManager, "UK");
     });
 
     it('should call itemManagerFacade.loadFolder with "" if the folderId and listid are empty', () => {
@@ -368,6 +295,18 @@ describe('ItemLibraryComponent', () => {
   });
 
   describe('ngOnDestroy', () => {
+
+    it('should reset the current folder state', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnDestroy();
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+
     it('should set alive to false', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
@@ -479,12 +418,12 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
-  it('populateChildFolders should set isLoadingDone', () => {
+  it('populateChildFolders should set isDataLoaded', () => {
     const fixture = TestBed.createComponent(ItemLibraryComponent);
     const component = fixture.componentInstance;
     component.populateChildFolders(<any>mockFolderInfo.childFolders);
 
-    expect(component.isLoadingDone).toEqual(true);
+    expect(component.isDataLoaded).toEqual(true);
   });
 
   it('populateChildFolders should fill the folders and itemlists arrays', () => {

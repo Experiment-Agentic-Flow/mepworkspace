@@ -3,7 +3,7 @@ import { select, Store } from '@ngrx/store';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ActiveArea, ItemManagerObject, BreadCrumb } from '../models';
+import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
 import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable()
@@ -23,13 +23,13 @@ export class ItemManagerFacade {
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
-  selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
+  itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
+  itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
   clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
   materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
   selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
-
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -119,5 +119,9 @@ export class ItemManagerFacade {
 
   deletePart(partId: string) {
     this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
+  }
+
+  resetFolderState() {
+    this.store.dispatch(ItemManagerActions.resetFolderState(initFolderInfo));
   }
 }
