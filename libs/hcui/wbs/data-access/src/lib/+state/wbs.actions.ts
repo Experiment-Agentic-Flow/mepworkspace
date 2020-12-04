@@ -1,6 +1,8 @@
 import { TreeResponse } from 'trimble-connect-sdk';
 import { createAction, props, union } from '@ngrx/store';
 
+export const triggerCreateCustomerForest = createAction('[Wbs] Trigger Create Customer Forest');
+
 export const createCustomerForest = createAction('[Wbs] Create Customer Forest', (payload: string) => ({
   payload
 }));
@@ -20,6 +22,7 @@ export const wbsError = createAction(
 );
 
 const wbsActions = union({
+  triggerCreateCustomerForest,
   createCustomerForest,
   createCustomerForestSuccess,
   wbsError

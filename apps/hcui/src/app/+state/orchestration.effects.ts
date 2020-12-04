@@ -283,11 +283,34 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsSaved
     ),
     mergeMap(action => [
-      WbsActions.createCustomerForest(action.payload.tenant),
+      // WbsActions.createCustomerForest(action.payload.tenant),
       new SendGainsightInfo(),
       new LoadFeatureFlagsByGroup(action.payload.region),
       new UpdateCompanySettingsLoading(true)
     ])
+  );
+
+  @Effect()
+  navigateToEstimate$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    mergeMap(() => {
+      debugger
+      return [
+        new UpdateCompanySettingsLoading(false),
+        WbsActions.triggerCreateCustomerForest()
+      ];
+    }),
+    tap(() => this.router.navigate(['estimates']))
+  );
+
+
+  @Effect()
+  createCustomerWbsForest$ = this.actions$.pipe(
+    ofType(WbsActions.triggerCreateCustomerForest),
+    withLatestFrom(this.customerFacade.customer$),
+    map(([action, customer]) => {
+      WbsActions.createCustomerForest(customer.accountId)
+    })
   );
 
   @Effect()
@@ -298,13 +321,6 @@ export class OrchestrationEffects {
       companySettings.wbsForestId = action.payload.id;
       return new SaveCompanySettings(companySettings);
     })
-  );
-
-  @Effect()
-  navigateToEstimate$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagSuccess),
-    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
-    tap(() => this.router.navigate(['estimates']))
   );
 
   loadContacts$ = createEffect(() =>
