@@ -173,6 +173,18 @@ describe('ContentSearchFacade', () => {
     });
   });
 
+  describe('clearState', () => {
+    it('should dispatch an action to clear the search state', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = <ContentSearchFacade>TestBed.inject(ContentSearchFacade);
+
+      subject.clearState();
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.clearState());
+    });
+  });
+
   describe('updateSelectedSearchResults', () => {
     it('should dispatch an action to store the list of currently selected item ids', () => {
       const mockStore = TestBed.inject(Store);

@@ -2,7 +2,7 @@ import { async, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ContentPaneComponent } from '../.././components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { ItemManagerFacade, initFolderInfo } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerFacade, initFolderInfo, AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { of } from 'rxjs';
 import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -14,7 +14,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
@@ -564,6 +563,50 @@ describe('ItemLibraryComponent', () => {
     });
   });
 
+  describe('navigateToChild', () => {
+    it('should call resetActiveElement with true and navigate to "/mycontent/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      const routerSub = <Router>TestBed.inject(Router);
+      routerSub.navigate = jasmine.createSpy('navigate');
+
+      component.activeElement = 'id1'
+      spyOn(component, 'getActiveElementType').and.returnValue("folder")
+      component.resetActiveElement = jasmine.createSpy('resetActiveElement');
+
+      component.childFolders = <any>[
+        { id: 'id1' },
+        { id: 'id2' }
+      ];
+      component.navigateToChild('id1');
+
+      expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
+    });
+
+    it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      const routerSub = <Router>TestBed.inject(Router);
+      routerSub.navigate = jasmine.createSpy('navigate');
+
+      component.activeElement = 'id1'
+      spyOn(component, 'getActiveElementType').and.returnValue("itemList");
+      spyOn(itemManagerFacade, 'setSelectedArea');
+      component.resetActiveElement = jasmine.createSpy('resetActiveElement');
+
+      component.childFolders = <any>[
+        { id: 'id1' },
+        { id: 'id2' }
+      ];
+      component.navigateToChild('id1');
+
+      expect(component.resetActiveElement).toHaveBeenCalledWith(true);
+      expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
+      expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
+    });
+  });
+
   describe('setActiveElement', () => {
     it('should set isBenign click to true if isWindowClick is true', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
@@ -659,86 +702,6 @@ describe('ItemLibraryComponent', () => {
 
           expect(component.activeElement).toEqual('id1');
           expect(component.itemSelected.emit).toHaveBeenCalledWith('id1');
-        });
-
-        it('should call resetActiveElement with true and navigate to "/mycontent/[id]" if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
-          const fixture = TestBed.createComponent(ItemLibraryComponent);
-          const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.inject(Router);
-          routerSub.navigate = jasmine.createSpy('navigate');
-
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("folder")
-          component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
-          component.setActiveElement('id1', true);
-
-          expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-          expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/', 'id1']);
-        });
-
-        it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "folder"', () => {
-          const fixture = TestBed.createComponent(ItemLibraryComponent);
-          const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.inject(Router);
-          routerSub.navigate = jasmine.createSpy('navigate');
-          component.itemSelected.emit = jasmine.createSpy('emit');
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("folder")
-          component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
-          component.setActiveElement('id1', true);
-
-          expect(component.itemSelected.emit).not.toHaveBeenCalled();
-        });
-
-        it('should call resetActiveElement with true, setSelectedArea on the itemManager facade to ItemLists and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
-          const fixture = TestBed.createComponent(ItemLibraryComponent);
-          const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.inject(Router);
-          routerSub.navigate = jasmine.createSpy('navigate');
-
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("itemList");
-          spyOn(itemManagerFacade, 'setSelectedArea');
-          component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
-          component.setActiveElement('id1', true);
-
-          expect(component.resetActiveElement).toHaveBeenCalledWith(true);
-          expect(itemManagerFacade.setSelectedArea).toHaveBeenCalledWith({ id: 'id1', isItemList: true, type: AreaType.ItemLists });
-          expect(routerSub.navigate).toHaveBeenCalledWith(['/mycontent/lists', 'id1']);
-        });
-
-        it('should not emit itemSelected if activeElement equals the passed in id and getActiveElementType returns "itemList"', () => {
-          const fixture = TestBed.createComponent(ItemLibraryComponent);
-          const component = fixture.componentInstance;
-          const routerSub = <Router>TestBed.inject(Router);
-          routerSub.navigate = jasmine.createSpy('navigate');
-          component.itemSelected.emit = jasmine.createSpy('emit');
-          component.activeElement = 'id1'
-          spyOn(component, 'getActiveElementType').and.returnValue("itemList")
-          component.resetActiveElement = jasmine.createSpy('resetActiveElement');
-
-          component.childFolders = <any>[
-            { id: 'id1' },
-            { id: 'id2' }
-          ];
-          component.setActiveElement('id1', true);
-
-          expect(component.itemSelected.emit).not.toHaveBeenCalled();
         });
 
         it('should not call resetActiveElement with true and navigate to "/mycontent/lists/[id]" if activeElement equals the passed in id and getActiveElementType returns "null"', () => {

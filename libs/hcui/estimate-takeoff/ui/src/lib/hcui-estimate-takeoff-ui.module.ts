@@ -6,11 +6,12 @@ import { CommonModule } from '@angular/common';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
 import { DxDataGridModule, DxNumberBoxModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor/takeoff-pricing-labor.component';
-
 @NgModule({
   imports: [
     CommonModule,
+    DxDataGridModule,
     DxToolbarModule,
     DxDataGridModule,
     DxNumberBoxModule,
@@ -19,7 +20,7 @@ import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent, TakeoffPricingLaborComponent],
-  exports: [TakeoffToolbarComponent, TakeoffPricingLaborComponent]
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, TakeoffPricingLaborComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, TakeoffPricingLaborComponent]
 })
 export class HcuiEstimateTakeoffUiModule {}
