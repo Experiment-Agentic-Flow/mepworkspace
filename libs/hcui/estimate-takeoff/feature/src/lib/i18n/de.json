@@ -1,0 +1,16 @@
+{
+    "columnFilters":{
+        "reset": "Zurücksetzen",
+        "contains": "Enthält",
+        "doesNotContain": "Enthält nicht",
+        "startsWith": "Beginnt mit",
+        "endsWith": "Endet mit",
+        "equals": "Ist gleich",
+        "doesNotEqual": "Ist nicht gleich",
+        "lessThan": "Kleiner als",
+        "greaterThan": "Grösser als",
+        "lessOrEqual": "Kleiner oder gleich",
+        "greaterOrEqual": "Grösser oder gleich",
+        "between": "Zwischen"
+    }
+}
