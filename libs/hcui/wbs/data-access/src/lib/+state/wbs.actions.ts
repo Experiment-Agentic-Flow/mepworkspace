@@ -5,13 +5,24 @@ export const createCustomerForest = createAction('[Wbs] Create Customer Forest',
   payload
 }));
 
-export const createCustomerForestSuccess = createAction('[Wbs] Create Customer Forest Success', (payload: TreeResponse) => ({
-  payload
-}));
+export const createCustomerForestSuccess = createAction(
+  '[Wbs] Create Customer Forest Success',
+  (payload: TreeResponse) => ({
+    payload
+  })
+);
+
+export const wbsError = createAction(
+  '[Wbs] WorkBreakdownStructures Error',
+  (payload: { message: string; error: any }) => ({
+    payload
+  })
+);
 
 const wbsActions = union({
   createCustomerForest,
-  createCustomerForestSuccess
+  createCustomerForestSuccess,
+  wbsError
 });
 
 export type WbsActionsUnion = typeof wbsActions;

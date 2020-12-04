@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
-import { EMPTY } from 'rxjs';
 
 import { catchError } from 'rxjs/operators';
 @Injectable()
@@ -19,10 +18,7 @@ export class WbsEffects {
           return WbsActions.createCustomerForestSuccess(result.data);
         })
       ),
-      catchError(error => {
-        console.log(error);
-        return EMPTY;
-      })
+      catchError(async error => WbsActions.wbsError({ message: 'Failed', error }))
     )
   );
 }
