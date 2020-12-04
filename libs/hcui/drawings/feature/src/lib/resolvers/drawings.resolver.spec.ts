@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync } from '@angular/core/testing';
-import { DrawingsResolverService } from './drawings-resolver.service';
+import { DrawingsResolver } from './drawings.resolver';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
 import { EMPTY, Observable } from 'rxjs';
 import { hot } from 'jasmine-marbles';
@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { StateService } from '../application-services/state.service';
 
 describe('DrawingsResolverService', () => {
-  let subject: DrawingsResolverService;
+  let subject: DrawingsResolver;
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
@@ -27,7 +27,7 @@ describe('DrawingsResolverService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        DrawingsResolverService,
+        DrawingsResolver,
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useFactory: () => router },
         { provide: StateService, useFactory: () => stateServiceStub },
@@ -35,7 +35,7 @@ describe('DrawingsResolverService', () => {
       ]
     });
 
-    subject = TestBed.get(DrawingsResolverService);
+    subject = TestBed.get(DrawingsResolver);
   });
 
   it('should be created', () => {

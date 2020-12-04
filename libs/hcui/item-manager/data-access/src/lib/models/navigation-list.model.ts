@@ -1,4 +1,4 @@
-import {AreaType} from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType } from "@hcworkspace/hcui/item-manager/data-access";
 
 export class NavigationElement {
   name: string;

@@ -1,4 +1,6 @@
-﻿export interface CreateCustomItemFormModel {
+﻿import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
+
+export interface CreateCustomItemFormModel {
   parentId: string
   description: string,
   price: number,
@@ -12,11 +14,6 @@
   itemType: string,
   manufacturer: string,
   quantityIs: QuantityIs
-}
-
-export enum QuantityIs {
-  CountBased,
-  LengthBased
 }
 
 export type QuantityType = {
