@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui/mcaa-authentication/feature')
+      dir: join(__dirname, '../../../../coverage/libs/hcui/mcaa-authentication/feature'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 88,
+          branches: 30,
+          functions: 100,
+          lines: 86
+        }
+      }
     }
   });
 };
