@@ -12,11 +12,13 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
 import { DxDataGridModule } from 'devextreme-angular';
+import { CustomItemDescriptionComponent } from './components/custom-item-description/custom-item-description.component';
 
 @NgModule({
   imports: [CommonModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
   declarations: [
     CreateCustomItemComponent,
+    CustomItemDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
     MEPCellTemplateDirective,
@@ -24,6 +26,6 @@ import { DxDataGridModule } from 'devextreme-angular';
     CommonCellTemplatesComponent,
     ContentHostDirective
   ],
-  exports: [CreateCustomItemComponent, MEPGridComponent, MEPCellTemplateDirective]
+  exports: [CreateCustomItemComponent, CustomItemDescriptionComponent, MEPGridComponent, MEPCellTemplateDirective]
 })
 export class HcuiSharedUiModule {}
