@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -11,13 +12,22 @@ export class EstimateTakeoffComponent implements OnInit {
 
   isCustomItemPanelOpen: boolean;
   activeSliderPanel: string;
+  URL_ROOT = '/estimate-takeoff';
 
-  constructor() {}
+  constructor(private router: Router) {}
 
   ngOnInit() {}
 
-  onTakeOffToolbarAddCustomItem() {
+  onTakeoffToolbarSearch() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/search`);
+  }
+
+  onTakeoffToolbarCustomItem() {
     this.setActiveCustomItemPanel('addCustomItem');
+  }
+
+  onTakeoffToolbarAuditTrail() {
+    this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
   }
 
   setActiveCustomItemPanel(panel: string) {

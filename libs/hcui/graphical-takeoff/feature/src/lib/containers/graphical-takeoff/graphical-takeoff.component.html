@@ -8,5 +8,9 @@
   <h2>CANVAS</h2>
 </div>
 <div id="takeoff-toolbar">
-  <h4>Takeoff Toolbar</h4>
+  <mep-takeoff-toolbar
+    (searchClicked)="onTakeOffToolbarSearch()"
+    (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
+    (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+  ></mep-takeoff-toolbar>
 </div>

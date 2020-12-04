@@ -1,7 +1,10 @@
 <div class="estimate-takeoff" id="estimateTakeoff">
   <div class="col-12">
-    <mep-takeoff-toolbar #takeofftoolbar (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()">
-    </mep-takeoff-toolbar>
+    <mep-takeoff-toolbar
+      (searchClicked)="onTakeoffToolbarSearch()"
+      (addCustomItemClicked)="onTakeoffToolbarCustomItem()"
+      (auditTrailClicked)="onTakeoffToolbarAuditTrail()"
+    ></mep-takeoff-toolbar>
   </div>
   <div class="col-12">
     <router-outlet></router-outlet>

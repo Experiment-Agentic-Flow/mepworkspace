@@ -37,10 +37,8 @@
     (onContentReady)="onGridReady($event)"
     [columnAutoWidth]="true"
   >
-    <dxo-paging [pageSize]="pageSize"></dxo-paging>
-    <dxo-pager [visible]="(partListData$ | async).length > pageSize"  [showInfo]="true"></dxo-pager>
     <dxo-load-panel [enabled]="true"></dxo-load-panel>
-        
+    <dxo-scrolling mode="virtual"></dxo-scrolling>
     <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
     <dxo-selection mode="single"></dxo-selection>
 
