@@ -5,7 +5,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
-import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
+import { TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';

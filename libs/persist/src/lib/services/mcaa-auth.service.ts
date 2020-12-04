@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { AuthConfig } from '../config/auth.config';
+import {PersistConfig  } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class McaaAuthService {
-  constructor(private authConfig: AuthConfig, private httpClient: HttpClient) { }
+  constructor(private persistConfig: PersistConfig, private httpClient: HttpClient) { }
 
   isTokenValid(token: string): Observable<boolean> {
     const encodedToken = encodeURIComponent(token);
-    return this.httpClient.post<boolean>(`${this.authConfig.mcaaWebLemURI}/members/member/${encodedToken}`, null);
+    return this.httpClient.post<boolean>(`${this.persistConfig.mcaaWebLemURI}/members/member/${encodedToken}`, null);
   }
 }
