@@ -89,7 +89,7 @@ export class SummaryGridColumnDefinition {
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
-    caption: this.translocoService.translate('summary.grid.totalLabor'),
-    headerCellTemplate: 'currencyHeaderCell'
+    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    headerCellTemplate: 'defaultHeaderCell'
   });
 }
