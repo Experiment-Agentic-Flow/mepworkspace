@@ -43,7 +43,7 @@ export class PicklistPartComponent implements OnInit, OnDestroy {
   constructor(
     private route: ActivatedRoute,
     private adminPicklistService: AdminPicklistService
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.systems = this.route.snapshot.data['systems'];
