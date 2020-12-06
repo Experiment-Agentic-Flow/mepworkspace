@@ -2,5 +2,8 @@
   <ng-template #headerTitleTemplate>
     <h2 *transloco="let t; read: 'estimateTakeoff.addItem'" class="title">{{ t('takeoffItem') }}</h2>
   </ng-template>
-  <ng-template #panelContent> </ng-template>
+  <ng-template #panelContent>
+    <mep-takeoff-item-quantity></mep-takeoff-item-quantity>
+    <mep-takeoff-pricing-labor></mep-takeoff-pricing-labor>
+  </ng-template>
 </mep-ui-slider-panel>

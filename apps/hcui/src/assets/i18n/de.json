@@ -541,7 +541,14 @@
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
       "catalogNumber": "Katalognummer",
-      "quantity": "Menge"
+      "quantity": "Menge",
+      "pricingAndLabor":"Preisgestaltung und Arbeit",
+      "price":"Preis",
+      "priceLaborUnit" :"Preis / Arbeitseinheit",
+      "totalPrice":"Gesamtpreis",
+      "labor":"Arbeit",
+      "totalLabor": "Gesamtarbeit",
+      "hrs": "Std"
     }
   },
   "takeoff": {

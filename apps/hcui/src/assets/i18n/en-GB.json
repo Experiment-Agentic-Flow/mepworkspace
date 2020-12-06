@@ -541,7 +541,14 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "catalogNumber": "Catalogue Number",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "pricingAndLabor":"Pricing and Labour",
+      "price":"Price",
+      "priceLaborUnit" :"Price / Labour Unit",
+      "totalPrice":"Total Price",
+      "labor":"Labour",
+      "totalLabor": "Total Labour",
+      "hrs": "Hrs"
     }
   },
   "takeoff": {
