@@ -541,7 +541,14 @@
       "itemDescription": "Description de l'article",
       "size": "Dimension",
       "catalogNumber": "Référence catalogue",
-      "quantity": "Quantité"
+      "quantity": "Quantité",
+      "pricingAndLabor":"Prix et Main-d'œuvre",
+      "price":"Prix",
+      "priceLaborUnit" :"Unité Main d'œuvre / Prix",
+      "totalPrice":"Prix total",
+      "labor":"Main d'oeuvre",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs": "hrs"
     }
   },
   "takeoff": {
