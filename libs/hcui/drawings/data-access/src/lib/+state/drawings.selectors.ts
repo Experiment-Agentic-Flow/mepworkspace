@@ -6,9 +6,6 @@ import { Drawing } from '../models/drawing-model';
 const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
 
 const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
-
-const getLoadedScales = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
-
 const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) => state.uomsLoaded);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
@@ -44,12 +41,14 @@ const getIsDigitalDrawing = createSelector(
     return selectedDrawing ? selectedDrawing.isDigitalDrawing : false;
   }
 )
+const getScalesLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
 
-const getAllScales = createSelector(getDrawingsState, getLoadedScales, (state: DrawingsState, isLoaded) => {
+
+const getAllScales = createSelector(getDrawingsState, getScalesLoaded, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.scales : [];
 });
 
-const getScalesLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.scalesLoaded);
+
 
 const getSelectedScaleId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingScaleId);
 
@@ -92,11 +91,7 @@ const getSuggestedScale = createSelector(getAllScales, getCalibratedDrawingScale
 const getAllUoMs = createSelector(getDrawingsState, getLoadedUoMs, (state: DrawingsState, isLoaded) => {
   return isLoaded ? state.uoms : [];
 });
-const getSelectedUoMId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedUoMId);
-const getSelectedUoM = createSelector(getAllScales, getSelectedUoMId, (uoms, id) => {
-  const result = uoms.find(it => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
+
 
 export const drawingsQuery = {
   getDrawingsLoaded,
@@ -114,8 +109,6 @@ export const drawingsQuery = {
   getCalibratedDrawingScale,
   getSuggestedScale,
   getAllUoMs,
-  getSelectedUoMId,
-  getSelectedUoM,
   getIsDigitalDrawing,
   getLoadedUoMs
 };

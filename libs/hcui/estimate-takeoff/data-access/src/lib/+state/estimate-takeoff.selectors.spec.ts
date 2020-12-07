@@ -1,0 +1,15 @@
+import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+
+describe('EstimateTakeoff Selectors', () => {
+  let storeState;
+  beforeEach(() => {
+    storeState = { estimateTakeoff: { activated: true } };
+  });
+
+  describe('EstimateTakeoff Selectors', () => {
+    it("getEstimateTakeoffActivated() should return the current 'activated' status", () => {
+      const result = estimateTakeoffQuery.getEstimateTakeoffActivated(storeState);
+      expect(result).toBe(true);
+    });
+  });
+});

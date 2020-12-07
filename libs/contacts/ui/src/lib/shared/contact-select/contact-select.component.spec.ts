@@ -1,15 +1,15 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { ContactSelectComponent } from './contact-select.component';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
+import { FormsModule, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { Router } from '@angular/router';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { By } from '@angular/platform-browser';
 
 describe('ContactSelectComponent', () => {
   let component: ContactSelectComponent;
@@ -24,7 +24,7 @@ describe('ContactSelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [ContactSelectComponent],
-      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, TranslocoTestingModule, RouterTestingModule],
+      imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
   }));
@@ -36,8 +36,36 @@ describe('ContactSelectComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('createComponent', () => {
+    it('should create', () => {
+      expect(component).toBeTruthy();
+    });
+
+    it('should after creating component the isMouseOnContactSelectorFooter variable to be false', () => {
+      expect(component.isMouseOnContactSelectorFooter).toBe(false);
+    });
+
+    it('should sort the input contacts', fakeAsync(() => {
+      let contacts: Contact[] = [];
+      component.contacts$.subscribe(data => (contacts = data));
+      tick();
+      expect([contacts[0].id, contacts[1].id, contacts[2].id]).toEqual(['1', '3', '2']);
+    }));
+
+    it('should have a chipsValidator on selectedContactsFormControl', fakeAsync(() => {
+      const selectedContacts = [
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+      ];
+      component.contactSelectForm.patchValue({
+        selectedContactsFormControl: selectedContacts
+      });
+      tick();
+
+      const control = component.contactSelectForm.controls['selectedContactsFormControl'];
+      const chipsValidator = control.validator(control);
+      expect(chipsValidator).toEqual({ invalidChips: true });
+    }));
   });
 
   using
@@ -106,13 +134,12 @@ describe('ContactSelectComponent', () => {
       }
     );
 
-  it('redirectToCreateNewContactPage should navigate to create new contact page', () => {
-    const router = TestBed.inject(Router);
-    spyOn(router, 'navigate');
+  it('should emit an event which indicates on the fly creation of new contact', () => {
+    spyOn(component.createNewContact, 'emit');
 
-    component.redirectToCreateNewContactPage();
+    component.onCreateNewContact();
 
-    expect(router.navigate).toHaveBeenCalledWith(['/contacts/details']);
+    expect(component.createNewContact.emit).toHaveBeenCalled();
   });
 
   using
@@ -139,7 +166,7 @@ describe('ContactSelectComponent', () => {
       { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'mike.ralph@trimble.com', company: 'Trimble' },
       { id: '', firstName: 'Andu', lastName: 'Man', email: 'andu.man@trimble.com', company: 'Trimble' }
     ];
-    const spyContactsChanged = spyOn(component.contactsChanged, 'emit');
+    const spyContactsChanged = spyOn(component.selectedContactsChange, 'emit');
 
     component.onSelectionChanged(contacts);
 
@@ -182,5 +209,155 @@ describe('ContactSelectComponent', () => {
     };
     const emailOnlyContact: Contact = component.addCustomEmailOnlyContactTag('mike.ralph@trimble.com');
     expect(emailOnlyContact).toEqual(expectedContact);
+  });
+
+  describe('hasValidEmail', () => {
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: '', company: 'Trimble' }],
+        [{ id: ' ', firstName: '', lastName: '', email: ' ', company: '' }]
+      )
+      .it('should return false on  or whitespace email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(false);
+      });
+
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email', company: 'Trimble' }],
+        [{ id: '', firstName: '', lastName: '', email: '.email', company: '' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email.', company: '' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email@', company: '' }]
+      )
+      .it('should return false on invalid email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(false);
+      });
+
+    using
+      .cases(
+        [{ id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' }],
+        [{ id: '', firstName: '', lastName: '', email: 'email@email.email', company: '' }]
+      )
+      .it('should return true on correct email assigned to the input contact', contact => {
+        const result = component.hasValidEmail(contact);
+        expect(result).toBe(true);
+      });
+  });
+
+  describe('chipsValidator', () => {
+    it('should return invalidChips error on control containing a contact with invalidEmail as chip', () => {
+      const selectedContacts = [
+        { id: '', firstName: 'Mike', lastName: 'Ralph', email: 'email@email', company: 'Trimble' },
+        { id: '', firstName: 'Michael', lastName: 'Ralphan', email: 'michael.ralphan@myco@net', company: 'MyCo' }
+      ];
+      const control = new FormControl(selectedContacts);
+      const result = component.chipsValidator(control);
+      expect(result).toEqual({ invalidChips: true });
+    });
+
+    using.cases([null], [[]], ['']).it('should return null on control having no value', controlValue => {
+      const control = new FormControl(controlValue);
+      const result = component.chipsValidator(control);
+      expect(result).toEqual(null);
+    });
+
+    it('should return null on null input', () => {
+      const result = component.chipsValidator(null);
+      expect(result).toEqual(null);
+    });
+  });
+
+  it('clearSelectedContacts should remove all selected contacts from the chip selector', fakeAsync(() => {
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: mockedContacts
+    });
+    fixture.detectChanges();
+    tick();
+    component.clearSelectedContacts();
+    tick();
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toBeNull();
+  }));
+
+  it('should update the selected contacts into the selectedContactsFormControl when a new one is created on the fly', () => {
+    const contactCreatedOnTheFly: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([contactCreatedOnTheFly]);
+  });
+
+  it('should emit the selectedContactsChange when a new contact is created on the fly', () => {
+    const contactCreatedOnTheFly: Contact = {
+      id: '4',
+      firstName: 'Laur',
+      lastName: 'Almond',
+      email: 'laur.almond@ymail.com',
+      company: 'Trimble'
+    };
+    const updatedContacts = [...mockedContacts, contactCreatedOnTheFly];
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    spyOn(component.selectedContactsChange, 'emit');
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: updatedContacts });
+    fixture.detectChanges();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.selectedContactsChange.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not update the selected contacts into the selectedContactsFormControl when there is not a new one created on the fly', fakeAsync(() => {
+    fixture = TestBed.createComponent(ContactSelectComponent);
+    component = fixture.componentInstance;
+    component.contacts$ = hot('-a-b-|', { a: mockedContacts, b: mockedContacts });
+    fixture.detectChanges();
+    component.contactSelectForm.patchValue({
+      selectedContactsFormControl: [mockedContacts[0]]
+    });
+    tick();
+
+    getTestScheduler().flush();
+    fixture.detectChanges();
+
+    expect(component.contactSelectForm.get('selectedContactsFormControl').value).toEqual([mockedContacts[0]]);
+  }));
+
+  it('onContactSelectorFooterOut should set isMouseOnContactSelectorFooter on false when the mouse is moved off the footer', () => {
+    component.isMouseOnContactSelectorFooter = true;
+    const result = component.onContactSelectorFooterOut();
+    expect(result).toEqual(false);
+  });
+
+  it('onContactSelectorFooterHover should set isMouseOnContactSelectorFooter on true when the mouse is on the footer', () => {
+    const result = component.onContactSelectorFooterHover();
+    expect(result).toEqual(true);
+  });
+
+  it('should set the footer so that it is not highlighted when the mouse is over the footer', () => {
+    component.isMouseOnContactSelectorFooter = true;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeTruthy();
+  });
+
+  it('should highlight items which are not the footer when the mouse is over them', () => {
+    component.isMouseOnContactSelectorFooter = false;
+    fixture.detectChanges();
+    const contactSelect = fixture.debugElement.query(By.css('.contact-select'));
+    expect(contactSelect.classes['ng-select-option-marked-white']).toBeFalsy();
   });
 });

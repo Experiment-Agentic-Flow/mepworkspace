@@ -1,14 +1,21 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { mergeMap, map } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
+import { HangersConfigServiceProvider } from './hangers-config-service-provider';
 
 @Injectable({
   providedIn: 'root'
 })
-export class HangersConfigService {
-  constructor(private http: HttpClient, private route: ActivatedRoute) {}
+export class HangersConfigService extends HangersConfigServiceProvider {
+  constructor(private http: HttpClient, private route: ActivatedRoute) {
+    super();
+  }
 
   public getParamsFromUrl(key: string) {
     return this.route.snapshot.queryParamMap.get(key);

@@ -30,7 +30,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
-        "Price / Labor unit",
+        "Price / Labor Unit",
         "Total Price ($)",
         " Total Labor (hrs)"
     ]
@@ -51,7 +51,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             unitLabor: 0.045,
             discountMultiplier: 1.000,
             netPrice: 6.54,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '1',
@@ -69,7 +69,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             unitLabor: 0.045,
             discountMultiplier: 1.000,
             netPrice: 6.54,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '2',
@@ -87,7 +87,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             discountMultiplier: 1.000,
             unitLabor: 1.027,
             netPrice: 2999.99,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '3',
@@ -105,7 +105,7 @@ describe('Spec11 - Ungrouped Priced Items - Export Tests', () => {
             discountMultiplier: null,
             netPrice: 0.00,
             unitLabor: 0.000,
-            pricePer: null,
+            pricePer: '0',
         },
     ]
 

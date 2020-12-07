@@ -28,7 +28,7 @@ describe('UiVersionBannerComponent', () => {
   let httpMock: HttpTestingController;
   let locationMock: TestLocation;
 
-  async function initTestBed() {   
+  async function initTestBed() {
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -38,7 +38,7 @@ describe('UiVersionBannerComponent', () => {
     .compileComponents()
     .then(() => {
 
-      httpMock = TestBed.get(HttpTestingController);
+      httpMock = TestBed.inject(HttpTestingController);
       fixture = TestBed.createComponent(UiVersionBannerComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -49,8 +49,8 @@ describe('UiVersionBannerComponent', () => {
     // We don't use a real Location implementation because we don't
     // care about the other properties.  These are the only two used
     // in testing.
-    locationMock = { 
-      hostname: undefined, 
+    locationMock = {
+      hostname: undefined,
       origin: "testing"
     }
   })
@@ -71,20 +71,20 @@ describe('UiVersionBannerComponent', () => {
     const req = httpMock.expectOne("testing/version.json");
     expect(req.request.method).toBe("GET");
     req.flush({ Environment: expectedEnvironment, Version: expectedVersion });
-   
+
     expect(component.client.Environment).toBe(expectedEnvironment);
     expect(component.client.Version).toBe(expectedVersion);
 
     // TODO
     /*fixture.detectChanges();
 
-    const env = fixture.debugElement.query(By.css('#ui-env'));    
+    const env = fixture.debugElement.query(By.css('#ui-env'));
     expect(env).not.toBeUndefined();
     expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
 
     const ver = fixture.debugElement.query(By.css('#ui-ver'));
     expect(ver).not.toBeUndefined();
-    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);   */ 
+    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);   */
   });
 
   it('displays version from localhost', async () => {
@@ -97,7 +97,7 @@ describe('UiVersionBannerComponent', () => {
     const expectedVersion = "none";
 
     httpMock.expectNone("testing/version.json");
-   
+
     expect(component.client.Environment).toBe(expectedEnvironment);
     expect(component.client.Version).toBe(expectedVersion);
 
@@ -108,7 +108,7 @@ describe('UiVersionBannerComponent', () => {
     expect(env.nativeElement.innerHTML).toBe(expectedEnvironment);
 
     const ver = fixture.debugElement.query(By.css('#ui-ver'));
-    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);    
+    expect(ver.nativeElement.innerHTML).toBe(expectedVersion);
 
     const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
     expect(banner).not.toBeUndefined();
@@ -129,7 +129,7 @@ describe('UiVersionBannerComponent', () => {
     const req = httpMock.expectOne("testing/version.json");
     expect(req.request.method).toBe("GET");
     req.flush({ Environment: expectedEnvironment, Version: expectedVersion });
-   
+
     expect(component.client.Environment).toBe(expectedEnvironment);
     expect(component.client.Version).toBe(expectedVersion);
     expect(component.hide).toBeTruthy();
@@ -138,6 +138,6 @@ describe('UiVersionBannerComponent', () => {
 
     const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
     expect(banner).not.toBeUndefined();
-    expect(window.getComputedStyle(banner.nativeElement).display).toBe("none");   
+    expect(window.getComputedStyle(banner.nativeElement).display).toBe("none");
   });
 });

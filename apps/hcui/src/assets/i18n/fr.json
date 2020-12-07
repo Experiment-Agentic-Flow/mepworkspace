@@ -514,7 +514,7 @@
   },
   "estimateTakeoff": {
     "grid": {
-      "catalogueNumber": "Numéro d'article",
+      "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
       "quantity": "Quantité",
@@ -725,7 +725,7 @@
       "sizeTwoPlaceholder": "Saisir la taille",
       "sizeThreeLabel": "Troisième dimension",
       "sizeThreePlaceholder": "Saisir la taille",
-      "sizeInvalidFormatError": "Invalid format, previous size values required",
+      "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises",
       "materialLabel": "Matériel",
       "materialPlaceholder": "Saisir le matériel",
       "itemTypeLabel": "Type d'article",
@@ -767,12 +767,13 @@
     "description": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
-    "selectedSize": "Dimension",
+    "sizeString": "Dimension",
     "manufacturer": "Fabricant",
     "price": "Prix",
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
-    "quantityIs": "La quantité est"
+    "quantityIs": "La quantité est",
+    "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste."
   },
   "sidebar": {
     "itemLibrary": "Bibliothèque d'articles",
@@ -785,7 +786,12 @@
     "termsTitle": "Conditions d'utilisation",
     "termsSubtitle": "Vous devez accepter les conditions d'utilisation pour utiliser ce produit.",
     "trialExpiredLn1": "Votre période d'essai de 60 jours a expiré. Si vous souhaitez acheter le logiciel, veuillez vous rendre sur la boutique en ligne dans l'onglet qui vous a été ouvert.",
-    "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet."
+    "trialExpiredLn2": "Vous devez peut-être désactiver le bloqueur de pop-up pour voir le nouvel onglet.",
+    "trialExpiredHeaderMessage":"We would hate to see you go!",
+    "trialExpiredTruEstMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez TruEst! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à TruEst.",
+    "trialExpiredMetricsMessage":"Votre période de test gratuit a expiré. Ne perdez plus de temps et choisissez Metrics MEP! Cliquez sur le bouton ci-dessous pour obtenir un abonnement annuel à Metrics MEP.",
+    "subscribeTruEstMessage":"S'abonner à TruEst",
+    "subscribeMetricsMessage":"S'abonner à Metrics MEP"
   },
   "customer": {
     "customerSelected": "Client sélectionné",
@@ -852,9 +858,11 @@
       "failedSaveContact": "Échec de l'enregistrement du contact",
       "failedLoadContacts": "Échec du chargement des contacts",
       "lastNameRequired": "Le nom de famille est requis",
-      "emailIsInvalid": "L'e-mail est invalide"
+      "emailIsInvalid": "L'e-mail est invalide",
+      "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide"
    },
   "luckinsProvider": {
+    "providerName": "Luckins",
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "size": "Dimension",
@@ -863,6 +871,7 @@
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "luckinsIghProvider": {
+    "providerName": "IGH",
     "catalogueNumber": "Référence Catalogue",
     "description": "Description",
     "finish": "Finition",
@@ -871,6 +880,7 @@
     "pricePer": "Unité Main d'œuvre / Prix"
   },
   "topazProvider": {
+    "providerName": "Trade Service",
     "catalogueNumber": "Référence catalogue",
     "description": "Description",
     "size": "Taille",
@@ -881,11 +891,24 @@
     "laborHours": "Main d'oeuvre (Heures)"
   },
   "buildingDataProvider": {
+    "providerName": "Trade Service",
     "itemDescription": "Description",
     "material": "Matériel",
     "installMethod": "Type d'installation",
     "productLine": "Gamme de produits",
     "itemType": "Type d'article",
     "manufacturer": "Fabricant"
+  },
+  "itemLibraryProvider": {
+    "providerName": "Bibliothèque d'articles",
+    "catalogueNumber": "Numéro d'article",
+    "itemDescription": "Description",
+    "material": "Matériel",
+    "itemType": "Type d'article",
+    "size": "Dimensions",
+    "manufacturer": "Fabricant",
+    "price": "Prix",
+    "labor": "Main d'œuvre",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   }
 }

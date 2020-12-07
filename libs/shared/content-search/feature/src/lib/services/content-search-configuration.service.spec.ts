@@ -16,13 +16,13 @@ describe('ContentSearchConfigurationService', () => {
 
   describe('Content Search Options', () => {
     it('should provide a default set of content search options', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       expect(subject.options).toEqual(new ContentSearchOptions());
     });
 
     it('should allow content search options to be reset to default', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
       subject.options.searchTerm = 'updated'
 
       //Act
@@ -35,7 +35,7 @@ describe('ContentSearchConfigurationService', () => {
 
   describe('Validate Provider Configuration', () => {
     it('should NOT error if the configuration is valid', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider'
@@ -45,12 +45,12 @@ describe('ContentSearchConfigurationService', () => {
     });
 
     it('should error when no provider configuration has been specified', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
       expect(() => subject.validateProviderConfig(undefined)).toThrowError('Invalid provider configuration');
     });
 
     it('should error when provider configuration does not specify a name for the provider', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
@@ -59,7 +59,7 @@ describe('ContentSearchConfigurationService', () => {
     });
 
     it('should error when provider configuration does not specify a search provider', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
@@ -70,13 +70,14 @@ describe('ContentSearchConfigurationService', () => {
     });
 
     it('should error when provider specifies client pagination, but does not provide runSearchQuery()', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
         paginationMode: 'client',
-        filterCategoriesSupported: true
+        filterCategoriesSupported: true,
+        providerType: "MockProviderType"
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
@@ -85,13 +86,15 @@ describe('ContentSearchConfigurationService', () => {
     });
 
     it('should error when provider specifies server pagination, but does not provide runPagedSearchQuery()', () => {
-      const subject = TestBed.get(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
       providerConfig.searchProvider = {
         paginationMode: 'server',
-        filterCategoriesSupported: true
+        filterCategoriesSupported: true,
+        providerType: "MockProviderType"
+
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
