@@ -1,14 +1,47 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { DxDataGridModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
+import { of } from 'rxjs';
 import { SitesComponent } from './sites.component';
 
 describe('SitesComponent', () => {
   let component: SitesComponent;
   let fixture: ComponentFixture<SitesComponent>;
+  let sitesFacadeStub: SitesFacade;
+  
+  const sites: Site[] = [
+    { 
+      id:'3121',
+      name: 'name example',
+      stateProvince: 'state example',
+      postalCode: 'postal example',
+      country: 'country example',
+      city: 'city example',
+      addressLine1: 'ad1',
+      addressLine2: 'ad2'}
+  ];
+  
+  sitesFacadeStub = <any>{
+    get sites$(){
+      return of(sites);
+    }
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SitesComponent ]
+      imports: [
+        DxDataGridModule,
+        UiCommonTestDoublesModule,
+        TranslocoTestingModule
+      ],
+      declarations: [ SitesComponent ],
+      providers:[
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SitesFacade, useValue: sitesFacadeStub }
+      ]
     })
     .compileComponents();
   }));
@@ -22,6 +55,16 @@ describe('SitesComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should load all sites', async(() => {
+    fixture.whenStable().then(() => {
+      let emits: Site[];
+      component.sites$.subscribe(data => {
+        emits = data;
+      });
+      expect(emits).toEqual(sites);
+    });
+  }));
 
   using
   .cases(['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'], ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'Countryity'], [null, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'])
