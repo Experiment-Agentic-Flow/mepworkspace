@@ -1,0 +1,237 @@
+@import '../../../../../../../../trimbleStyles/font.scss';
+
+#mcaaAuthenticationCard {
+  font-family: $primary-font;
+}
+
+#authenticationFailedInfoDiv {
+  padding: 0 58px 21px 58px;
+}
+
+.card-small {
+  height: 218px;
+  width: 437px;
+  margin-top: 66px;
+  display: inline-block;
+}
+
+.card-medium {
+  height: 227px;
+  width: 437px;
+  margin-top: 66px;
+  display: inline-block;
+}
+
+.card-large {
+  height: 243px;
+  width: 437px;
+  margin-top: 66px;
+  display: inline-block;
+}
+
+:host ::ng-deep .cancel-continue-btn .dx-button-content {
+  color: #363545;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+  padding: 0;
+}
+
+#authenticationInputDiv {
+  padding: 24px;
+}
+
+#authenticatedDiv {
+  padding-left: 88px;
+  padding-right: 82px;
+}
+
+#authenticationFailedDiv {
+  padding: 24px;
+}
+
+#mcaaAuthenticationCardBody {
+  padding: 0px;
+}
+
+.formMcaaAuthentication {
+  padding: 0px 61px 19px 61px;
+  text-align: left;
+}
+
+#authenticationCodeTextBox {
+  height: 32px;
+  border: 1px solid #e2e2e7;
+  border-radius: 0px;
+}
+
+.create-item-buttons {
+  display: flex;
+}
+
+.flex-container {
+  text-align: center;
+}
+
+.green-tick {
+  height: 50px;
+  width: 50px;
+  margin-top: 23px;
+  margin-bottom: 14px;
+}
+
+.red-cross {
+  height: 50px;
+  width: 50px;
+  margin-bottom: 13px;
+}
+
+#backToEstimatingButton {
+  height: 40px;
+  width: 267px;
+  border-radius: 2px;   
+}
+
+.create-item-buttons dx-button {
+  width: 187px;
+  height: 40px;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-align: center;
+}
+
+#buttonCancelMcaaAuthentication {
+  border-radius: 2px;
+}
+
+#buttonSaveMcaaAuthentication {
+  margin-left: auto;
+  border-radius: 2px;
+}
+
+#buttonTryAgain {
+  margin-left: auto;
+}
+
+.ticon-check {
+  font-size: 50px;
+  color: #76a030;
+  margin-left: 113px;
+}
+
+.ticon-check:after {
+  background: #f4f7e7;
+  width: 43px;
+  height: 41px;
+  position: absolute;
+  content: '';
+  top: 22px;
+  left: 199px;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.ticon-cancel {
+  font-size: 50px;
+  color: #c81922;
+  margin-left: 113px;
+}
+
+.ticon-cancel:after {
+  background: #f5e9ea;
+  width: 43px;
+  height: 41px;
+  position: absolute;
+  content: '';
+  top: 22px;
+  left: 199px;
+  z-index: -1;
+  border-radius: 50%;
+}
+
+.path-2 {
+  box-sizing: border-box;
+  height: 18.92px;
+  width: 26px;
+  border: 4px solid #76a030;
+}
+
+.noPadding {
+  padding: 0;
+}
+
+:host ::ng-deep .dx-popup-content {
+  padding: 0px 24px 0px 24px;
+}
+
+#mcaaAuthenticationTitle {
+  height: 35.01px;
+  width: 389px;
+  color: #3e3d4c;
+  font-family: $primary-font;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+}
+
+#mcaaAuthenticatingTitle {
+  text-align: center;
+  font-style: normal;
+  font-size: 22px;
+  font-weight: 600;
+  height: 35px;
+  margin-top: 33px;
+  margin-bottom: 13px;
+}
+
+#mcaaAuthenticatedTitle {
+  height: 60px;
+  width: 267px;
+  color: #3e3d4c;
+  font-family: $primary-font;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+
+  margin-bottom: 16px;
+}
+
+[data-test='mep-busy-spinner'] {
+  margin-top: 12px;
+}
+
+#mcaaAuthenticationFailedTitle {
+  height: 30px;
+  width: 267px;
+  color: #c81922;
+  font-family: $primary-font;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+#explanationText {
+  height: 36px;
+  width: 265px;
+  color: #363545;
+  font-family: $primary-font;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+}
+
+#authenticatingSpinner {
+  display: block;
+  margin: auto;
+  margin-top: 16px;
+  height: 72px;
+  width: 72px;
+}

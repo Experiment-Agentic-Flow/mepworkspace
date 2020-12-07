@@ -1,5 +1,5 @@
 import { createFeatureSelector, createSelector } from "@ngrx/store";
-import { AuthState, authInitialState, SessionToken } from "@hcworkspace/data-models/estimate-models";
+import { AuthState, SessionToken } from "@hcworkspace/data-models/estimate-models";
 
 const getAuthState = createFeatureSelector<AuthState>('auth');
 
@@ -11,11 +11,6 @@ const getAuthenticated = createSelector(
 const getSessionToken = createSelector(
     getAuthState,
     (state: AuthState) => state ? state.token : null
-);
-
-const getMcaaAuthDetails = createSelector(
-    getAuthState,
-    (state: AuthState) => state ? (state.mcaaAuthDetails ? state.mcaaAuthDetails : authInitialState.mcaaAuthDetails) : null
 );
 
 const getUserId = createSelector(
@@ -87,6 +82,5 @@ export const authQuery = {
     validAuthentication,
     getUserName,
     getUserEmail,
-    getMcaaAuthDetails,
     isLogRocketEnabled
 }
