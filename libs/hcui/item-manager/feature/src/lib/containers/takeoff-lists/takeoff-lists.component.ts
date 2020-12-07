@@ -1,11 +1,9 @@
-import {Component, OnInit, EventEmitter, ViewChild, OnDestroy} from '@angular/core';
-import {takeUntil, takeWhile, distinctUntilChanged} from 'rxjs/operators';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { Component, OnInit, EventEmitter, ViewChild, OnDestroy } from '@angular/core';
+import { AreaType, ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import {Observable, Subject} from 'rxjs';
+import { Observable } from 'rxjs';
 import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Component({
@@ -13,24 +11,22 @@ import { TakeoffList } from '@hcworkspace/hcui/item-manager/data-access';
   templateUrl: './takeoff-lists.component.html',
   styleUrls: ['./takeoff-lists.component.scss']
 })
-
 export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit, OnDestroy {
-  @ViewChild("ItemManagerModal") modal: DxPopupComponent;
+  @ViewChild('ItemManagerModal') modal: DxPopupComponent;
   takeoffLists$: Observable<TakeoffList[]>;
   itemSelected: EventEmitter<any> = new EventEmitter();
   selectedItemId$: Observable<string>;
   modalParameters: any;
 
   constructor(private translocoService: TranslocoService, private itemManagerFacade: ItemManagerFacade) {
-    this.itemManagerFacade.setSelectedArea({ id:'', isItemList: false, type: AreaType.TakeoffLists });
+    this.itemManagerFacade.setSelectedArea({ id: '', isItemList: false, type: AreaType.TakeoffLists });
     this.takeoffLists$ = this.itemManagerFacade.takeoffLists$;
     this.selectedItemId$ = this.itemManagerFacade.selectedItemId$;
-    
+
     this.populateNavItems();
   }
 
-  ngOnInit() {  
-  }
+  ngOnInit() {}
 
   submitButtonIsEnabled(input: string) {
     if (!input) {
@@ -43,28 +39,28 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.modalParameters = null;
 
     this.modalParameters = {
-      action: "create",
+      action: 'create',
       type: itemType,
-      title: this.translocoService.translate("itemManager.addNewTakeoffList"),
-      label: this.translocoService.translate("itemManager.takeoffListName"),
-      placeholder: this.translocoService.translate("itemManager.takeoffListName"),
-      cancel: this.translocoService.translate("cancel"),
-      submit: this.translocoService.translate("itemManager.addTakeoffList"),
+      title: this.translocoService.translate('itemManager.addNewTakeoffList'),
+      label: this.translocoService.translate('itemManager.takeoffListName'),
+      placeholder: this.translocoService.translate('itemManager.takeoffListName'),
+      cancel: this.translocoService.translate('cancel'),
+      submit: this.translocoService.translate('itemManager.addTakeoffList'),
       submitButtonIsEnabled: this.submitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       sender: this,
       list$: this.takeoffLists$,
-      duplicateNameErrorMessage: this.translocoService.translate("itemManager.takeoffListsDuplicateNameMessage")
+      duplicateNameErrorMessage: this.translocoService.translate('itemManager.takeoffListsDuplicateNameMessage')
     };
   }
 
   editItem(): void {
-    throw new Error("Method not implemented.");
+    throw new Error('Method not implemented.');
   }
 
   deleteItem(): void {
-    throw new Error("Method not implemented.");
+    throw new Error('Method not implemented.');
   }
 
   modalCallback(data) {
@@ -82,18 +78,18 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
 
   populateNavItems() {
     let crumbs = [];
-    this.itemManagerFacade.setHeader("");
+    this.itemManagerFacade.setHeader('');
     crumbs.push({
-        name: this.translocoService.translate("itemManager.takeoffLists"),
-        path: '/mycontent/takeofflists'            
-      });
+      name: this.translocoService.translate('itemManager.takeoffLists'),
+      path: '/mycontent/takeofflists'
+    });
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
 
   get takeoffListsTitle() {
     // Using the provided service over the transloco structural directive as the directive appears to be interfering with access to the view child.
     // The TestBed cannot find the list element when the directive is used. Possibly related to: https://github.com/ngneat/transloco/issues/92
-    return this.translocoService.translate("itemManager.takeoffLists")
+    return this.translocoService.translate('itemManager.takeoffLists');
   }
 
   selectTakeOffList(takeOffList: TakeoffList) {
@@ -104,6 +100,5 @@ export class TakeoffListsComponent implements ItemManagerChildComponent, OnInit,
     this.itemManagerFacade.setSelectedItem(undefined);
   }
 
-  ngOnDestroy(): void {
-  }
+  ngOnDestroy(): void {}
 }

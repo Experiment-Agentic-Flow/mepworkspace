@@ -1,6 +1,6 @@
 import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
-import { ScheduleItemsComponent } from './schedule-items.component';
+import { ScheduleItemsComponent} from './schedule-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
@@ -10,8 +10,8 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
-import { clickButton } from 'libs/test-helpers';
 import { Component, Directive, HostListener, Input } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
 import { Routes } from '@angular/router';
 
 @Directive({
@@ -26,6 +26,12 @@ export class RouterLinkDirectiveStub {
   onClick() {
     this.navigatedTo = this.linkParams;
   }
+}
+
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
 }
 
 @Component({ template: '' })
