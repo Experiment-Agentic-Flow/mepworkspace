@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
+import { WbsOrganizerService } from './wbs.organizer.service';
 
-import { WbsOrganizerService } from './organizer.service';
+
 
 describe('OrganizerService', () => {
   beforeEach(() => TestBed.configureTestingModule({}));

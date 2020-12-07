@@ -1,10 +1,10 @@
-import { TreeResponse } from 'trimble-connect-sdk';
 import { createReducer, on } from '@ngrx/store';
 import * as WbsActions from './wbs.actions';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
-  customerTreeConfiguration: TreeResponse;
+  customerTreeConfiguration: WbsTreeResponse;
   isCustomerWbsForestCreated: boolean;
 }
 
