@@ -872,8 +872,8 @@
     "addressLine1": "Adresszeile 1",
     "addressLine2": "Adresszeile 2",
     "city": "Stadt",
-    "stateProvinceRegion": "Bundesland / Landkreis / Region",
-    "zipPostalCode": "PLZ / Postleitzahl",
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
     "country": "Land"
   }
 }
