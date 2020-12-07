@@ -858,11 +858,11 @@
     "priceLaborUnit": "Preis / Arbeitseinheit"
   },
   "sites": {
-    "title":"Standorte",
+    "title": "Standorte",
     "createNew": "Neu Erstellen",
-    "noSite":"Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
+    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort Anlegen",
-    "siteNameColumn":"Name",
+    "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
     "create": "Erstellen",
     "cancel": "Abbrechen",
@@ -872,8 +872,8 @@
     "addressLine1": "Adresszeile 1",
     "addressLine2": "Adresszeile 2",
     "city": "Stadt",
-    "stateProvinceRegion": "Bundesland / Landkreis / Region",
-    "zipPostalCode": "PLZ / Postleitzahl",
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "[Failed to load sites]"
   }
