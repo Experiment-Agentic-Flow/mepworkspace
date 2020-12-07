@@ -533,7 +533,21 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
-      "noData": "Keine Daten"
+      "noData": "Keine Daten",
+      "options": {
+        "reset": "Zurücksetzen",
+        "contains": "Enthält",
+        "notContains": "Enthält nicht",
+        "startsWith": "Beginnt mit",
+        "endsWith": "Endet mit",
+        "equals": "Ist gleich",
+        "notEquals": "Ist nicht gleich",
+        "lessThan": "Kleiner als",
+        "greaterThan": "Grösser als",
+        "lessThanOrEqual": "Kleiner oder gleich",
+        "greaterThanOrEqual": "Grösser oder gleich",
+        "between": "Zwischen"
+      }
     }
   },
   "takeoff": {
