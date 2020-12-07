@@ -102,6 +102,19 @@ export function contentSearchReducer(
       };
       break;
     }
+    case ContentSearchActions.clearState.type: {
+      state = {
+        ...state,
+        searchTerm: '',
+        searchResults: [],
+        selectedSearchResultsKeys: [],
+        isSearching: false,
+        totalResultsCount: 0,
+        selectedFilterKeys: [],
+        isLoadingFilters: false
+      };
+      break;
+    }
     case ContentSearchActions.loadPagedSearchResults.type: {
       state = {
         ...state,

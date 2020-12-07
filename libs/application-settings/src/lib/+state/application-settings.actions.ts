@@ -10,6 +10,7 @@ export enum AppSettingsActionTypes {
   ClearCompanySettings = '[ApplicationSettings] Clear Company Settings',
   SelectRegionForCompanySettings = '[ApplicationSettings] Select Region For Company Settings',
   SetDefaultIndustrySetting = '[ApplicationSettings] Set Default Industry Setting',
+  SetWbsForest = '[ApplicationSettings] Set Wbs Forest',
   CompanySettingsSaved = '[ApplicationSettings] Company Settings Saved',
 
   LoadUserAppSettings = '[ApplicationSettings] Load User App Settings',
@@ -20,7 +21,7 @@ export enum AppSettingsActionTypes {
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
   UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
 
-  UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading' 
+  UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -89,6 +90,11 @@ export class SetDefaultIndustrySetting implements Action {
   constructor(public payload: any) {}
 }
 
+export class SetWbsForest implements Action {
+  readonly type = AppSettingsActionTypes.SetWbsForest;
+  constructor(public payload: CompanySettings) {}
+}
+
 export class CompanySettingsSaved implements Action {
   readonly type = AppSettingsActionTypes.CompanySettingsSaved;
   constructor(public payload: CompanySettings) {}
@@ -114,5 +120,6 @@ export type ApplicationSettingsAction =
   | UserAppSettingsSaveError
   | SelectRegionForCompanySettings
   | SetDefaultIndustrySetting
+  | SetWbsForest
   | CompanySettingsSaved
   | UpdateCompanySettingsLoading;
