@@ -128,9 +128,7 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
       //return "http://localhost:49791/estimates/scheduleitem";
     },
-    get socketsURI() {
-      return "wss://dev-services.trimbleplatform.ninja/sockets/ws";
-    },
+
     get summaryV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
       //return "http://localhost:49792/takeoffs/v2/summary";

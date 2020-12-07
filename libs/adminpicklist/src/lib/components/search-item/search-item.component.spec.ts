@@ -5,7 +5,7 @@ import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from '@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { SystemOrder, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
@@ -21,8 +21,8 @@ describe('SearchItemComponent', () => {
       get allLogs$() {
         return;
       },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     };
 
     const ticksheetStub = <any>{
@@ -108,24 +108,20 @@ describe('SearchItemComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should create with no picklist to update set', () => {
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.picklistToUpdate$ = of(undefined);
+
+    fixture = TestBed.createComponent(SearchItemComponent);
+    subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(subject.selectedPicklist).toEqual(undefined);
+  });
+
   it('should emit on row click', () => {
-    const foo = {
-      id: 'id',
-      context: ContextSetting.Seed,
-      name: '',
-      used: false,
-      imageBase64: '',
-      estimateId: '',
-      tid: '',
-      parts: null,
-      systemOrder: null,
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
-    subject.selectedPicklist = foo;
+    const foo = { id: 'id' };
+    subject.selectedPicklist = <any>foo;
     const event = {
       rowType: 'data',
       key: 11,
@@ -140,10 +136,40 @@ describe('SearchItemComponent', () => {
       data: { fittingEntryID: 'a', base64Image: '', textMatchScore: '' }
     };
 
+    subject.resultPartUnique = undefined;
+
     spyOn(subject.BDPartUniqueEmit, 'emit');
     subject.rowClicked(event);
     fixture.detectChanges();
     expect(subject.BDPartUniqueEmit.emit).toHaveBeenCalled();
+
+    expect(subject.resultPartUnique).toEqual(false);
+  });
+
+  it('should emit on row click 2', () => {
+    const foo = { id: 'id' };
+    subject.selectedPicklist = <any>foo;
+    const event = {
+      rowType: 'data',
+      key: 11,
+      component: {
+        getRowIndexByKey(val) {
+          return val;
+        },
+        getRowElement(val) {
+          return [];
+        }
+      },
+      data: { fittingEntryID: 'a', base64Image: '', textMatchScore: '' }
+    };
+
+    subject.resultPartUnique = undefined;
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.partUnique$ = of(true);
+
+    subject.rowClicked(event);
+
+    expect(subject.resultPartUnique).toEqual(true);
   });
 
   it('should emit on select', () => {
@@ -175,7 +201,7 @@ describe('SearchItemComponent', () => {
   it('should emit on cancel', () => {
     subject.searchBDForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -227,7 +253,7 @@ describe('SearchItemComponent', () => {
       trimbleLabor: '',
       price: '',
       priceUnit: '',
-      size: ''      
+      size: ''
     };
 
     const list: Array<SearchResultsViewModel> = new Array<SearchResultsViewModel>();

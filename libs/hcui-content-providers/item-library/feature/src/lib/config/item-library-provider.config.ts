@@ -5,30 +5,50 @@ import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
+import { LicenseFacade } from '@hcworkspace/persist';
+import { combineLatest } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryProviderConfig extends ContentProviderConfig {
   isUKLicence = false;
   isCHLicence = false;
-  selectedEstimateIndustry:DiscriminatorIndustry = undefined;
+  selectedEstimateIndustry: DiscriminatorIndustry = undefined;
+
+  private translationLoaded = false;
 
   constructor(
     searchProvider: ItemLibrarySearchProvider,
     private translocoService: TranslocoService,
-    private contentDataStateService: ContentDataStateService
+    private contentDataStateService: ContentDataStateService,
+    private licenseFacade: LicenseFacade
   ) {
     super();
-    this.contentDataStateService.isUkLicense$.pipe(take(1)).subscribe(isUKLicence => this.isUKLicence = isUKLicence);
-    this.contentDataStateService.isCHLicense$.pipe(take(1)).subscribe(isCHLicence => this.isCHLicence = isCHLicence);
-    this.contentDataStateService.selectedEstimates$.pipe(take(1)).subscribe(estimate => this.selectedEstimateIndustry = estimate?.industry);
+
+    // Add this combineLatest with loaded$ in order to make sure we actually have the flags
+    combineLatest([this.licenseFacade.loaded$, this.licenseFacade.featureFlagData$, this.contentDataStateService.selectedEstimates$])
+      .subscribe(([loaded, featureFlags, selectedEstimate]) => {
+        this.isUKLicence = featureFlags.TruEst_UKLicense;
+        this.isCHLicence = featureFlags.TruEst_SwissLicense;
+        this.selectedEstimateIndustry = selectedEstimate?.industry;
+
+        if (this.translationLoaded) {
+          this.components.resultsComponent = {
+            componentConfig: {
+              columnDefinitions: this.getGridColumns()
+            }
+          }
+        }
+      });
+
 
     this.searchProvider = searchProvider;
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess'),
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope == null),
         take(1)
       )
       .subscribe(() => {
+        this.translationLoaded = true;
         this.providerName = this.translocoService.translate('itemLibraryProvider.providerName');
         this.components = {
           searchComponent: {},
@@ -96,7 +116,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
     ];
 
     if (this.isCHLicence) {
-      return allColumns.filter(col => !['material', 'itemType', 'size'].includes(col.dataField));
+      return allColumns.filter(col => !['material', 'itemType', 'sizeString'].includes(col.dataField));
     } else if (this.isUKLicence) {
       return allColumns.filter(col => !['material', 'itemType'].includes(col.dataField));
     } else if (this.selectedEstimateIndustry === DiscriminatorIndustry.Electrical) {

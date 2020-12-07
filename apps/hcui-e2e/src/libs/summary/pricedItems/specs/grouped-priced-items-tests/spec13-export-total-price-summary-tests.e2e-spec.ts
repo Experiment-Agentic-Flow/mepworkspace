@@ -42,7 +42,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
             unitLabor: 1.027,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: null,
+            pricePer:'0',
         },
         {
             id: '1',
@@ -61,7 +61,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
             unitLabor: 1.027,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '2',
@@ -80,7 +80,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO',
             netPrice: 2999.99,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '3',
@@ -98,7 +98,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
             unitLabor: 0.052,
             discountMultiplier: 1.000,
             netPrice: 8.6,
-            pricePer: null,
+            pricePer: '0',
         },
         {
             id: '4',
@@ -116,7 +116,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
             unitLabor: 1.027,
             discountMultiplier: 1,
             drawingName: 'E1.1 - Trimble WCO',
-            pricePer: null,
+            pricePer: '0',
         },
     ]
 
@@ -135,7 +135,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
     })
 
     afterAll(async (done) => {
-        await deleteEstimate(estimateName);
+        //await deleteEstimate(estimateName);
         done();
     })
 

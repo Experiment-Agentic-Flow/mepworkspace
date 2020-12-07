@@ -16,7 +16,7 @@ module.exports = function(config) {
         global: {
           statements: 94,
           branches: 82,
-          functions: 92,
+          functions: 90,
           lines: 93
         }
       }

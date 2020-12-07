@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/hcui-content-providers/hcui-content-providers-item-library/feature')
+      dir: join(__dirname, '../../../../coverage/libs/hcui-content-providers/item-library/feature')
     }
   });
 };

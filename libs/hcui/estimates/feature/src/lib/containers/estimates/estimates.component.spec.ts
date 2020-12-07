@@ -62,11 +62,11 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the create estimate view when there are no existing estimates', () => {
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
 
-    const authFacadeStub = TestBed.get(AuthFacade);
+    const authFacadeStub = TestBed.inject(AuthFacade);
     spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -82,7 +82,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the create estimate view when there are existing estimates', () => {
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
@@ -97,11 +97,11 @@ describe('EstimatesComponent', () => {
   });
 
   it('SHOULD display the create estimate view when estimates are subsequently marked as not loaded or empty', ()=> {
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(hot('-a--b', { a: true, b: false }));
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(hot('-a--b', { a: [{}], b: [] }));
 
-    const authFacadeStub = TestBed.get(AuthFacade);
+    const authFacadeStub = TestBed.inject(AuthFacade);
     spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -117,11 +117,11 @@ describe('EstimatesComponent', () => {
   });
 
   it('should display the estimates list view when there are existing estimates', () => {
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
-    const authFacadeStub = TestBed.get(AuthFacade);
+    const authFacadeStub = TestBed.inject(AuthFacade);
     spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -137,7 +137,7 @@ describe('EstimatesComponent', () => {
   });
 
   it('should NOT display the estimates list view when there are no existing estimates', () => {
-    const estimateFacadeStub = TestBed.get(EstimatesFacade);
+    const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);

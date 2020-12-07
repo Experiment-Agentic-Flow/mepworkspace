@@ -5,6 +5,9 @@
 import { browser, by, element } from 'protractor';
 
 export class AppPage {
+
+  readonly stringEmpty = '';
+
   navigateTo() {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
@@ -44,4 +47,21 @@ export class AppPage {
   getSelectSystemsDropDownIcon() {
     return element(by.className('btn dropdown-toggle dropdown-toggle-split'));
   }
+
+  getSelectSystemsDropDownMenu_notVisible() {
+    return element(by.className('dropdown-menu'));
+  }
+
+  getSelectSystemsDropDownMenu_Visible() {
+    return element(by.className('dropdown-menu show'));
+  }
+
+  getSelectSystemsDropDownMenu_Options() {
+    return element.all(by.className('dropdown-item'));
+  }
+
+  getSelectCheckBox() {
+    return element(by.id('exampleCheck1'));
+  }
+
 }

@@ -21,6 +21,10 @@ export class ItemLibrarySearchService {
     const url = `${this.config.itemLibraryURI}/parts/${searchFilter}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel[]>(url);
   }
- 
+
+  getItemDetails(itemId: string): Observable<ItemLibrarySearchResultsViewModel> {
+    const url = `${this.config.itemLibraryURI}/${itemId}`;
+    return this.httpClient.get<ItemLibrarySearchResultsViewModel>(url);
+  }
 
 }
