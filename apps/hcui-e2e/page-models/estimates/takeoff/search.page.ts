@@ -12,8 +12,6 @@ export class SearchPage {
   EventHandler: EventHandler;
 
   ContentSourcesDropdownArrow = element(by.id('content-sources'));
-  // FirstItemReturnedFromSearch = element.all(by.css('[data-test-field="longDescription"]')).get(0);
-  // FirstItemReturnedFromSearch = element.all(by.css('[data-test-field="description"]')).get(0);
   FirstItemReturnedFromSearch = element.all(by.css('[data-test-row="0"]')).get(0);
   
   ItemLibraryContent = element.all(by.css('[class="ng-option-label"]')).get(1);
