@@ -874,6 +874,7 @@
     "city": "Stadt",
     "stateProvinceRegion": "Bundesland / Landkreis / Region",
     "zipPostalCode": "PLZ / Postleitzahl",
-    "country": "Land"
+    "country": "Land",
+    "failedLoadSites": "[Failed to load sites]"
   }
 }
