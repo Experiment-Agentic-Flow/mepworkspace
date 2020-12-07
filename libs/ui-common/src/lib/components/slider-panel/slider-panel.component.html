@@ -1,6 +1,6 @@
 <div [class]="slideDirectionClassCss" [class.open]="isOpen" [cdkTrapFocus]="isOpen && canTrapFocus">
   <!-- mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
-  <div class="header">
+  <div class="header" [hidden]="isHeaderHidden">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>
     <div *ngIf="showCloseBtn">
       <button id="closePanel" class="btn close-icon-holder" (click)="closePanel()">
