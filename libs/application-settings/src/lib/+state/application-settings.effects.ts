@@ -25,7 +25,7 @@ import {
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   CompanySettingsSaved,
-  SetWbsForest
+  SetWbsForestSuccess
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -102,6 +102,23 @@ export class ApplicationSettingsEffects {
     map((action: SetDefaultIndustrySetting) => {
       action.payload.industry = 'Mechanical';
       return new SaveCompanySettings(action.payload);
+    })
+  );
+
+  @Effect()
+  updateWbsForest$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.SetWbsForest),
+    switchMap(action => {
+      debugger
+      return this.companySettingsService.saveCompanySettings(action).pipe(
+        map(settings => {
+          return new SetWbsForestSuccess(settings);
+        }),
+        catchError(error => {
+          this.handleError('Set Wbs Forest Success', error);
+          return of(new ApplicationSettingsError(error));
+        })
+      );
     })
   );
 
