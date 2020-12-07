@@ -1,6 +1,6 @@
+import { WbsConfig } from './../config/wbsConfig';
 import { MepAuthApi } from '@hcworkspace/mepauthenticate';
-import { Injectable } from '@angular/core';
-import { map, take } from 'rxjs/operators';
+import { Inject, Injectable } from '@angular/core';
 import * as TC from 'trimble-connect-sdk';
 import { CreateTreeRequest, TreeResponse } from 'trimble-connect-sdk';
 
@@ -10,9 +10,8 @@ import { CreateTreeRequest, TreeResponse } from 'trimble-connect-sdk';
 export class WbsOrganizerService {
   orgClientEU: TC.Organizer;
 
-  constructor(private mepAuthService: MepAuthApi) {
-    this.mepAuthService.token$.pipe(take(1)).subscribe(token => {
-      debugger;
+  constructor(@Inject(WbsConfig) private wbsConfig: WbsConfig, private mepAuthService: MepAuthApi) {
+    this.mepAuthService.token$.subscribe(token => {
       const serviceCredentials = new TC.ServiceCredentials();
       serviceCredentials.token = token;
 
@@ -21,19 +20,17 @@ export class WbsOrganizerService {
       });
 
       this.orgClientEU.config.credentials = { token: token };
-      this.orgClientEU.config.serviceUri = 'https://org-api.connect.trimble.com/v1/';
+      this.orgClientEU.config.serviceUri = this.wbsConfig.organizerURI;
       this.orgClientEU.config.region = 'eu-west-1';
     });
   }
 
-  createCustomerForest(customerId: string): Promise<TC.ServiceResponse<TreeResponse>> {
-    const customerForestName = `mepwbscustomerforest${customerId}`;
+  createCustomerForest(forestId: string): Promise<TC.ServiceResponse<TreeResponse>> {
     const treeRequest: CreateTreeRequest = {
       id: null,
       type: 'wbs',
       name: 'Work Breakdown'
     };
-    debugger;
-    return this.orgClientEU.createTree(customerForestName, treeRequest);
+    return this.orgClientEU.createTree(forestId, treeRequest);
   }
 }
