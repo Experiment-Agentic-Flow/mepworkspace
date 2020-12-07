@@ -2,6 +2,47 @@
 @import 'trimbleStyles/colors.scss';
 @import 'trimbleStyles/inputs.scss';
 
+.vertical-panel {
+  opacity: 0;
+  width: calc(100% - 48px);
+  position: fixed;
+  border: 1px solid $col_gray_2;
+  transition: 0.3s;
+  background-color: $col_white;
+  z-index: 1;
+
+  &-top {
+    height: 300px;
+    top: -300px;
+
+    &.open{
+      top: 0px;
+      opacity: 1;
+    }
+  }
+
+  &-bottom {
+    height: 0px;
+    bottom: 52px;
+
+    &.open{
+      height: 300px;
+      opacity: 1;
+    }
+  }
+
+  &::-webkit-scrollbar {
+    width: 0.4em;
+  }
+  &::-webkit-scrollbar-track {
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: darkgrey;
+    outline: 1px solid slategrey;
+  }
+}
+
 
 .side-panel {
 
