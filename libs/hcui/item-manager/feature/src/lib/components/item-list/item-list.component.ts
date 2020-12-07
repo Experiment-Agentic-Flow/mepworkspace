@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -15,8 +15,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from "devextreme-angular";
-import { Observable } from 'rxjs';
-import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import * as _ from 'lodash';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
 import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
@@ -26,13 +27,15 @@ import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspa
   styleUrls: ['./item-list.component.scss']
 })
 
-export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
+export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
   @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
 
   itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
+  itemListParts$: Observable<PartViewModel[]>;
+  isDataLoaded = false;
   industry: string;
   region: string;
   activeArea: ActiveArea;
@@ -41,7 +44,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   isItemTypeVisible = true;
   isSizeVisible = true;
   isGridRendered = false;
-  partListData$: Observable<PartViewModel[]>;
+
   createCustomItemModalState$: Observable<boolean>;
   materialsList$: Observable<string[]>;
   itemTypesList$: Observable<string[]>;
@@ -61,6 +64,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     private translocoService: TranslocoService,
     private itemManagerStateService: ItemManagerStateService
   ) {
+
+    this.itemManagerFacade.resetFolderState();
+
     appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
@@ -82,9 +88,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       })
     );
 
-    this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
-
+    this.itemListParts$ = this.itemManagerFacade.partList$;
     this.activeArea$ = this.itemManagerFacade.activeArea$;
     this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
@@ -104,14 +109,22 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   ngOnInit() {
-    this.currentFolderInfo$.subscribe((folderInfo) => {
-      this.populateNavItems(folderInfo);
-    });
-  }
-
-  ngAfterViewInit(): void {
+    this.isDataLoaded = false;
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
+
+    combineLatest([this.itemManagerFacade.itemListLoaded$, this.itemManagerFacade.itemListPartsLoaded$])
+    .pipe(
+      filter(([itemListLoaded, itemListPartsLoaded]) => itemListLoaded && itemListPartsLoaded),
+      withLatestFrom(this.currentFolderInfo$),
+      takeWhile(() => this.alive)
+    )
+    .subscribe(
+      (([_, folderInfo]) => {
+        this.populateNavItems(folderInfo);
+        this.isDataLoaded = true;
+      })
+    )
   }
 
   calculateQuantityIsValue = (rowData) :string => {
@@ -257,6 +270,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   ngOnDestroy() {
+    // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
+    this.itemManagerFacade.resetFolderState();
     this.alive = false;
   }
 }
