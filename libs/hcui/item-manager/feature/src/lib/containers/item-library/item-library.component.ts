@@ -92,11 +92,6 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     window.addEventListener("click", this.handleWindowClick)
   }
 
-
-  ngAfterViewInit(): void {
-
-  }
-
   ngOnDestroy() {
     // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
     this.itemManagerFacade.resetFolderState();
