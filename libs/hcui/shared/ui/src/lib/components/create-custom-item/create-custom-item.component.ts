@@ -99,9 +99,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
     if (this.customItemForm.valid) {
       this.createCustomItem.emit(this.customItemForm.value);
+      this.clearForm();
     }
-
-    this.clearForm();
   }
 
   ngOnInit() {
