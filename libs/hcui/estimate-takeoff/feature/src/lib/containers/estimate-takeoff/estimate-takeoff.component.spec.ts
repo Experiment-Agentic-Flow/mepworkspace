@@ -54,5 +54,21 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(component.isCustomItemPanelOpen).toBeFalsy();
     });
+
+    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarSearch call', () => {
+      component.isCustomItemPanelOpen = true;
+
+      component.onTakeoffToolbarSearch();
+
+      expect(component.isCustomItemPanelOpen).toBeFalsy();
+    });
+
+    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarAuditTrail call', () => {
+      component.isCustomItemPanelOpen = true;
+
+      component.onTakeoffToolbarAuditTrail();
+
+      expect(component.isCustomItemPanelOpen).toBeFalsy();
+    });
   });
 });

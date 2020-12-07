@@ -34,17 +34,17 @@ export class EstimateTakeoffComponent implements OnInit {
   }
 
   setActiveCustomItemPanel(panel: string) {
-    if (!this.isCustomItemPanelOpen) {
-      this.isCustomItemPanelOpen = true;
-      this.activeSliderPanel = panel;
-      return;
-    }
-
-    if (this.activeSliderPanel === panel) {
-      this.isCustomItemPanelOpen = false;
-      this.activeSliderPanel = null;
-      return;
-    }
+      if (!this.isCustomItemPanelOpen) {
+        this.isCustomItemPanelOpen = true;
+        this.activeSliderPanel = panel;
+        return;
+      }
+  
+      if (this.activeSliderPanel === panel) {
+        this.isCustomItemPanelOpen = false;
+        this.activeSliderPanel = null;
+        return;
+      }
   }
 
   closeActiveSliderPanel() {
