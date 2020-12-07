@@ -130,6 +130,7 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
+import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 
@@ -240,7 +241,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
-    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule

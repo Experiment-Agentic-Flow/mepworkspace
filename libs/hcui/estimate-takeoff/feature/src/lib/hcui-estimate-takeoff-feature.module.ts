@@ -1,7 +1,7 @@
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
@@ -9,7 +9,7 @@ import { QuickTakeoffComponent } from './components/quick-takeoff/quick-takeoff.
 import { TakeoffSearchComponent } from './components/takeoff-search/takeoff-search.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -22,6 +22,7 @@ import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeof
 import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
+import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -86,7 +87,8 @@ export const estimateTakeoffRoutes: Route[] = [
     NgSelectModule,
     FeatureToggleModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    DxButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -103,4 +105,11 @@ export const estimateTakeoffRoutes: Route[] = [
   ],
   providers: [DataGridConfigFactory]
 })
-export class HcuiEstimateTakeoffFeatureModule {}
+export class HcuiEstimateTakeoffFeatureModule {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
+    return {
+      ngModule: HcuiEstimateTakeoffFeatureModule,
+      providers: [{ provide: EstimateTakeoffConfig, useValue: config }]
+    };
+  }
+}

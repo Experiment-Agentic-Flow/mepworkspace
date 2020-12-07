@@ -518,6 +518,7 @@
     "auditTrail": "Stückliste"
   },
   "estimateTakeoff": {
+    "deleteItemAuditTrailButton":"Löschen",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",

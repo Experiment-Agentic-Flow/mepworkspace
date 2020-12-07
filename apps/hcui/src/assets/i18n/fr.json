@@ -518,6 +518,7 @@
     "auditTrail": "Liste d'articles"
   },
   "estimateTakeoff": {
+    "deleteItemAuditTrailButton":"Supprimer",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
