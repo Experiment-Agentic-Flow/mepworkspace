@@ -28,7 +28,7 @@ describe('Spec32 - Ungrouped Priced Items - Download BOM Tests', () => {
         " Discount Multiplier",
         "Net Price ($)",
         "Labor (hrs)",
-        "Price / Labor unit",
+        "Price / Labor Unit",
         "Total Price ($)",
         " Total Labor (hrs)"
     ]
@@ -161,6 +161,6 @@ describe('Spec32 - Ungrouped Priced Items - Download BOM Tests', () => {
         expect(worksheet.getRow(2).getCell(9).value).toEqual(dataArray[3].discountMultiplier);
         expect(worksheet.getRow(2).getCell(10).value).toEqual(dataArray[3].netPrice);
         expect(worksheet.getRow(2).getCell(11).value).toEqual(dataArray[3].unitLabor);
-        expect(worksheet.getRow(2).getCell(12).value).toEqual(null);
+        expect(worksheet.getRow(2).getCell(12).value).toEqual('0');
     })
 });

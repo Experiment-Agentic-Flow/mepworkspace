@@ -30,6 +30,8 @@ export const selectContentProvider = createAction('[Content Search] CONTENT_PROV
 }));
 export const cancelSearch = createAction('[Content Search] CANCEL_SEARCH');
 
+export const clearState = createAction('[Content Search] CLEAR_STATE');
+
 export const searchResultsSelected = createAction('[Content Search] SEARCH_RESULTS_SELECTED', (payload: string[]) => ({
   payload
 }));
@@ -72,6 +74,8 @@ export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEA
   payload
 }));
 
+export const removeContentProviders = createAction('[Content Search] REMOVE_CONTENT_PROVIDERS');
+
 const contentSearchActions = union({
   updateSearchTerm,
   loadSearchResultsSuccess,
@@ -85,6 +89,7 @@ const contentSearchActions = union({
   addContentProvider,
   selectContentProvider,
   cancelSearch,
+  clearState,
 
   searchResultsSelected,
 
@@ -97,7 +102,8 @@ const contentSearchActions = union({
   loadFilterSubCategoriesSuccess,
   loadFilterSubCategoriesFailed,
   updateFilterLoading,
-  loadFilterSearch
+  loadFilterSearch,
+  removeContentProviders
 });
 
 export type ContentSearchActionsUnion = typeof contentSearchActions;

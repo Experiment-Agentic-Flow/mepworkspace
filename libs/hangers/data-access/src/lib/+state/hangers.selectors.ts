@@ -1,7 +1,11 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HANGERS_FEATURE_KEY, HangersState } from './hangers.reducer';
 
-// Lookup the 'Hangers' feature state managed by NgRx
+// Lookup the 'hangers' feature state managed by NgRx
 export const getHangersState = createFeatureSelector<HangersState>(HANGERS_FEATURE_KEY);
 
 // Create selectors
@@ -15,9 +19,9 @@ export const getSessionId = createSelector(
   (state: HangersState) => state.sessionId
 );
 
-export const getCalculationKey = createSelector(
+export const getDistributionKey = createSelector(
   getHangersState,
-  (state: HangersState) => state.calculationKey
+  (state: HangersState) => state.distributionKey
 );
 
 export const getPrepareStatus = createSelector(

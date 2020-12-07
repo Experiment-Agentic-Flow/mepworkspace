@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 .takeoff-toolbar-container {
   height: 48px;
@@ -27,10 +27,14 @@
     right: none !important;
   }
 
-  .audit-trial-icon-text {
+  .audit-trail-icon-text {
     margin-left: 5px;
     margin-right: 2px;
     font-size: 14px;
+  }
+
+  #estimateTakeoffSearch{
+    margin-top: 4px;
   }
 
   #estimateTakeoffAuditTrail {
@@ -52,5 +56,9 @@
   .trimble-icon-anchor {
     @include trimble-icon-wrapper;
     background: $col_gray_half;
+  }
+
+  .takeoff-dx-toolbar{
+    padding-left: 10px;
   }
 }

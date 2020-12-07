@@ -3,13 +3,14 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { BuildingDataProviderConfig } from './building-data-provider.config';
 import { of } from 'rxjs';
 import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
+import { scopeName } from '../transloco.scope';
 
 describe('BuildingDataProviderConfig', () => {
   beforeEach(() => {
     const mockBuildingDataSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess' }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) {
         return item;
       }
@@ -53,7 +54,8 @@ describe('BuildingDataProviderConfig', () => {
         jasmine.arrayContaining([
           {
             dataField: 'longDescription',
-            caption: 'buildingDataProvider.itemDescription'
+            caption: 'buildingDataProvider.itemDescription',
+            allowSorting: true
           }
         ])
       );
@@ -67,7 +69,8 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'materialName',
             caption: 'buildingDataProvider.material',
-            allowFiltering: true
+            allowFiltering: true,
+            allowSorting: true
           }
         ])
       );
@@ -81,7 +84,8 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'installType',
             caption: 'buildingDataProvider.installMethod',
-            allowFiltering: true
+            allowFiltering: true,
+            allowSorting: true
           }
         ])
       );
@@ -95,7 +99,8 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'productLine',
             caption: 'buildingDataProvider.productLine',
-            allowFiltering: true
+            allowFiltering: true,
+            allowSorting: true
           }
         ])
       );
@@ -109,7 +114,8 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'product',
             caption: 'buildingDataProvider.itemType',
-            allowFiltering: true
+            allowFiltering: true,
+            allowSorting: true
           }
         ])
       );
@@ -123,7 +129,8 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'manufacturerName',
             caption: 'buildingDataProvider.manufacturer',
-            allowFiltering: true
+            allowFiltering: true,
+            allowSorting: true
           }
         ])
       );

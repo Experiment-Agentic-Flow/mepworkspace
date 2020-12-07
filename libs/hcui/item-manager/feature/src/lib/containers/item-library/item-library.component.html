@@ -1,9 +1,10 @@
-<div id="itemLibraryContainer" [mepBusy]="!isLoadingDone" mepBusySize="large" mepBusyPosition="centre">
+<div id="itemLibraryContainer" [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre">
   <mep-itemmanager-content-pane
-    *ngIf="isLoadingDone && childFolders && childFolders.length > 0; else showNoItems"
+    *ngIf="isDataLoaded && childFolders && childFolders.length > 0; else showNoItems"
     [folders]="folders"
     [itemLists]="itemLists"
     (onClickElement)="setActiveElement($event)"
+    (onDoubleClickElement)="navigateToChild($event)"
     [activeElement]="activeElement"
     (setHasNewElement)="setHasNewElement($event)"
     [hasNewElement]="hasNewElement"
@@ -11,7 +12,7 @@
   </mep-itemmanager-content-pane>
 
   <ng-template #showNoItems>
-    <mep-no-items *ngIf="isLoadingDone"></mep-no-items>
+    <mep-no-items *ngIf="isDataLoaded" [message]="'itemManager.noItemsMessage' | transloco"></mep-no-items>
   </ng-template>
 
   <dx-popup
