@@ -138,23 +138,19 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the current folder info object', () => {
-    let storeState = {
-      itemManager: {
-        id: "Current Folder Id",
-        name: "Current Folder",
-        childFolders: [],
-        parentFolders: [],
-        isItemList: false
-      }
-    };
+    const expected = <ItemManagerObject>{
+      id: "Current Folder Id",
+      name: "Current Folder",
+      childFolders: [],
+      parentFolders: [],
+      isItemList: false,
+      partList: []
+    }
+    const storeState = { itemManager: expected };
+
     const results = itemManagerQuery.getCurrentFolderInfo(storeState);
-    expect(results).toEqual(<ItemManagerObject>{
-        id: "Current Folder Id",
-        name: "Current Folder",
-        childFolders: [],
-        parentFolders: [],
-        isItemList: false
-    });
+
+    expect(results).toEqual(expected);
   });
 
   it('should return part list', () => {
@@ -321,6 +317,34 @@ describe('ItemManager Selectors', () => {
       const result = itemManagerQuery.getManufacturersList(storeState);
       expect(result.length).toBe(4);
       expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]);
+    });
+  });
+  
+  describe('getItemListPartsLoaded', () => {
+    it('should return the value of itemListPartsLoaded', () => {
+      let storeState = {
+        itemManager: {
+          itemListPartsLoaded : true
+        }
+      };
+
+      const result = itemManagerQuery.getItemListPartsLoaded(storeState);
+      
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getItemListLoaded', () => {
+    it('should return the value of ItemListLoaded', () => {
+      let storeState = {
+        itemManager: {
+          itemListLoaded : true
+        }
+      };
+
+      const result = itemManagerQuery.getItemListLoaded(storeState);
+      
+      expect(result).toEqual(true);
     });
   });
 });
