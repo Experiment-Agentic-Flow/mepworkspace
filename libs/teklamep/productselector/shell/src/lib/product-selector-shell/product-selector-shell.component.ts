@@ -146,9 +146,17 @@ export class ProductSelectorShellComponent implements OnInit {
     this.storeTrimbleId.pipe(select(fromPSState.getTrimbleId)).subscribe(data => {
       this.foundTrimbleId = data;
       this.enablePrimaryButton = !!this.foundTrimbleId && this.foundTrimbleId !== UserConfig.TrimbleIdForEdit;
-      this.parsedValue = JSON.stringify({
-        trimble_id: this.foundTrimbleId
-      });
+
+      if (window.parent[0] !== undefined && this.selectedItem !== null && window[this.boundObjectName] === undefined) {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.foundTrimbleId,
+          trimbim_url: this.selectedItem.trimbimUrl
+        });
+      } else {
+        this.parsedValue = JSON.stringify({
+          trimble_id: this.foundTrimbleId
+        });
+      }
     });
   }
 
