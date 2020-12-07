@@ -5,7 +5,7 @@ import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
-import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
+import { TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
@@ -28,6 +28,7 @@ import { picklistRoutes, SystemSetupEstimateResolver, PicklistSetupEstimateResol
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { McaaAuthenticationComponent}  from '@hcworkspace/hcui/mcaa-authentication/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };

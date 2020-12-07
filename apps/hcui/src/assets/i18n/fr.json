@@ -144,7 +144,7 @@
       "total": "Total",
       "loading": "Chargement...",
       "noData": "Pas de données",
-      "catalogueNumber": "Numéro d'article",
+      "catalogueNumber": "Référence catalogue",
       "pricePer": "Unité Main d'œuvre / Prix",
       "pricePer1": "Unité Main d'œuvre",
       "pricePer2": "Prix",
@@ -451,7 +451,7 @@
     }
   },
   "ticksheet": {
-    "catalogueNumber": "Numéro d'article",
+    "catalogueNumber": "Référence catalogue",
     "projectDrawings": "Dessins de l'offre",
     "noDrawing": "Aucun dessin",
     "startTakeoff": "Insérer une liste d'articles",
@@ -852,7 +852,7 @@
   },
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Numéro d'article",
+    "catalogueNumber": "Référence catalogue",
     "itemDescription": "Description",
     "material": "Matériel",
     "itemType": "Type d'article",

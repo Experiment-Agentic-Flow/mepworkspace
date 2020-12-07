@@ -1,8 +1,8 @@
 <dx-data-grid #grid [mepGridOptions]="gridOptions">
-  <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"> </mep-common-header-cell-templates>
+  <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
   <mep-common-cell-templates></mep-common-cell-templates>
 
-  <!-- Transform mepCellTemplates into to dxTemplates-->
+  <!-- Transform mepCellTemplates into to dxTemplates -->
   <ng-container *ngFor="let template of customCellTemplateDirectives">
     <div *dxTemplate="let cell of template.templateName" data-test="test" 
       [attr.data-test-row]="cell.rowIndex"
@@ -11,7 +11,6 @@
     </div>
   </ng-container>
 
-  <!-- Provides the host viewContainerRef where we can inject dxTemplates dynamically that are  wrapped in a MEPCellTemplateComponent -->
+  <!-- Provides the host viewContainerRef where we can inject dxTemplates dynamically that are wrapped in a MEPCellTemplateComponent -->
   <ng-template content-host></ng-template>
-  
 </dx-data-grid>
