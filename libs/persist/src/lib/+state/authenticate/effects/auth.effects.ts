@@ -34,7 +34,7 @@ import {
   McaaAuthDetails,
   CustomerState
 } from '@hcworkspace/data-models/estimate-models';
-import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { McaaAuthService } from '../../../services/mcaa-auth.service';
 import { APPLICATION_SETTINGS_FEATURE_KEY, ApplicationSettingsState } from '@hcworkspace/application-settings';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AuthFacade } from '../auth.facade';

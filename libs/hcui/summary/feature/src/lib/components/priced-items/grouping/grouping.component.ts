@@ -17,6 +17,7 @@ interface SelectModel {
   templateUrl: './grouping.component.html',
   styleUrls: ['./grouping.component.scss']
 })
+
 export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
   @Input() availableColumns: { name: string, dataField: string }[];
   @Input() selectedColumns: string[] = [];
@@ -119,3 +120,4 @@ export class GroupingComponent implements OnInit, OnDestroy, OnChanges {
     return true;
   }
 }
+

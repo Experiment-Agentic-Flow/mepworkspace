@@ -1,4 +1,4 @@
-import { AreaType } from "./area-type";
+import { AreaType } from './area-type';
 
 export interface ActiveArea {
   id: string;
