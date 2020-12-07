@@ -8,7 +8,6 @@ import { AutoFocusDirective } from './directives/auto-focus/auto-focus.directive
 import { ColorSelectorService } from './services/colorselector.service';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { GridViewComponent } from './components/grid-view/grid-view.component';
-import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component'
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-into-view.directive';
@@ -24,13 +23,8 @@ import { ScrollIntoViewDirective } from './directives/scroll-into-view/scroll-in
     FormsModule,
     SharedUiModule
   ],
-  exports: [
-    ColorselectorComponent, AutoFocusDirective,
-    NavigationSidebarComponent, GridViewComponent
-  ],
-  declarations: [ColorselectorComponent, AutoFocusDirective,
-    NavigationSidebarComponent, GridViewComponent, ScrollIntoViewDirective],
+  exports: [ColorselectorComponent, AutoFocusDirective, GridViewComponent],
+  declarations: [ColorselectorComponent, AutoFocusDirective, GridViewComponent, ScrollIntoViewDirective],
   providers: [ColorSelectorService]
 })
-
-export class ShareModule { }
+export class ShareModule {}

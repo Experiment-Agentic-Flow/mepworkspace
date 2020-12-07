@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class SummaryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   itemType = createColumnOptions({
     dataField: 'itemType',
@@ -65,31 +65,31 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell'
   });
-  
+
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'laborHours',
     caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate('summary.grid.hrs')})`,
-    headerCellTemplate: 'currencyHeaderCell'
+    headerCellTemplate: 'defaultHeaderCell'
   });
-  
+
   pricePerUnit = createColumnOptions({
     alignment: 'right',
     dataField: 'pricePerUnit',
     caption: this.translocoService.translate('summary.grid.pricePer'),
   });
-  
+
   totalPrice = createColumnOptions({
     alignment: 'right',
     dataField: 'totalPrice',
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell'
   });
-  
+
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
-    caption: this.translocoService.translate('summary.grid.totalLabor'),
-    headerCellTemplate: 'currencyHeaderCell'
+    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    headerCellTemplate: 'defaultHeaderCell'
   });
 }
