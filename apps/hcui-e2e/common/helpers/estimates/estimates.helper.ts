@@ -65,25 +65,16 @@ export class EstimatesHelper {
       case CompanySettingsResources.UnitedKingdomCompanyMechanical:
       case CompanySettingsResources.UnitedKingdomCompanyElectrical:
       case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+      case CompanySettingsResources.SwitzerlandCompanyElectrical:
         break;
       default:
+        // Added company as optional param so as to not break other tests
+        // so US Mech, US Elec, CA Mech and CA Elec do not pass it
         await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
-        break;
-    }
-    
-    switch (company) {
-      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
-      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-      case CompanySettingsResources.SwitzerlandCompanyMechanical:
-        case CompanySettingsResources.SwitzerlandCompanyElectrical:
-        break;
-      default:
         await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
         break;
     }
+    
     await this.CreateEstimatePage.ClickCreateEstimateButton();
   }
 
