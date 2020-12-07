@@ -38,6 +38,7 @@
 }
 
 :host ::ng-deep #gridSites .dx-datagrid .dx-header-row > td {
+  background-color: $col_gray_half;
   padding-left: 8px;
 }
 

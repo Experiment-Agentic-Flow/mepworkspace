@@ -39,8 +39,8 @@ describe('SitesFacade', () => {
         addressLine2: '__TestAddressLine12__',
         city: '__TestCity1__',
         country: '__TestCountry1__',
-        stateProvinceRegion: '__TestProvince1__',
-        zipPostalCode: '__TestPostalCode1__'
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
       },
       {
         id: '5000',
@@ -49,8 +49,8 @@ describe('SitesFacade', () => {
         addressLine2: '__TestAddressLine22__',
         city: '__TestCity2__',
         country: '__TestCountry2__',
-        stateProvinceRegion: '__TestProvince2__',
-        zipPostalCode: '__TestPostalCode2__'
+        stateProvince: '__TestProvince2__',
+        postalCode: '__TestPostalCode2__'
       }
     ];
     spyOn(store, 'select').and.callFake(selector => {

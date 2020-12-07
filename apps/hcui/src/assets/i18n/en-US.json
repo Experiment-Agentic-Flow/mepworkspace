@@ -859,9 +859,9 @@
   "sites": {
     "title": "Sites",
     "createNew": "Create New",
-    "noSite":"There are no sites to display. Create a site by pressing the \"Create New\" button.",
+    "noSite": "There are no sites to display. Create a site by pressing the \"Create New\" button.",
     "createNewSite": "Create New Site",
-    "siteNameColumn":"Name",
+    "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
     "create": "Create",
     "cancel": "Cancel",
@@ -871,8 +871,8 @@
     "addressLine1": "Adress Line 1",
     "addressLine2": "Adress Line 2",
     "city": "City",
-    "stateProvinceRegion": "State / Province / Region",
-    "zipPostalCode": "ZIP / Postal Code",
+    "stateProvince": "State / Province / Region",
+    "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "failedLoadSites": "Failed to load sites"
   }
