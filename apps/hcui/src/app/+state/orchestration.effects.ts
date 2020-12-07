@@ -51,7 +51,8 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
   SaveCompanySettings,
-  ApplicationSettingsFacade
+  ApplicationSettingsFacade,
+  SetWbsForest
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -283,7 +284,6 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsSaved
     ),
     mergeMap(action => [
-      // WbsActions.createCustomerForest(action.payload.tenant),
       new SendGainsightInfo(),
       new LoadFeatureFlagsByGroup(action.payload.region),
       new UpdateCompanySettingsLoading(true)
@@ -308,7 +308,7 @@ export class OrchestrationEffects {
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.triggerCreateCustomerForest),
     withLatestFrom(this.customerFacade.customer$),
-    map(([action, customer]) => {
+    map(([_annotationHelper, customer]) => {
       debugger
      return WbsActions.createCustomerForest(customer.accountId)
     })
@@ -320,7 +320,7 @@ export class OrchestrationEffects {
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
       companySettings.wbsForestId = action.payload.id;
-      return new SaveCompanySettings(companySettings);
+      return new SetWbsForest(companySettings);
     })
   );
 

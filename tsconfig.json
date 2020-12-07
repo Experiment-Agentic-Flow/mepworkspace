@@ -228,8 +228,14 @@
       ],
       "@hcworkspace/hcui/shared/ui": [
         "libs/hcui/shared/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/mcaa-authentication/feature": [
+        "libs/hcui/mcaa-authentication/feature/src/index.ts"
       ]
     }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
 }

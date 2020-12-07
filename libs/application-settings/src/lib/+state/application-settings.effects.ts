@@ -24,7 +24,8 @@ import {
   UserAppSettingsSaveError,
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  SetWbsForest
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
