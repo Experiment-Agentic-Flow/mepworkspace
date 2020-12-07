@@ -28,6 +28,7 @@ import { getTestScheduler } from 'jasmine-marbles';
 import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { NoItemsComponent } from '../no-items/no-items.component'
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -116,7 +117,8 @@ describe('ItemManagerListComponent', () => {
         RouterModule.forRoot([])],
       declarations: [
         ItemManagerListComponent,
-        MockComponent(CreateCustomItemComponent)
+        MockComponent(CreateCustomItemComponent),
+        NoItemsComponent
       ],
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
@@ -481,7 +483,7 @@ describe('ItemManagerListComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: undefined, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -502,7 +504,7 @@ describe('ItemManagerListComponent', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
@@ -519,10 +521,28 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.selectRowsByIndexes).not.toHaveBeenCalled();
     });
 
+    it('should stop event propagation', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const fakeEvent = { columnIndex: 1, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const dataGridStub = {
+        instance: {
+          isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(false),
+          deselectRows: jasmine.createSpy('deselectRows'),
+          selectRowsByIndexes: jasmine.createSpy('selectRowsByIndexes'),
+        }
+      };
+      component.itemListGrid = <any>dataGridStub;
+
+      component.updateRowSelection(fakeEvent);
+
+      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
+    });
+
     it('should call selectRowsByIndexes()', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -544,7 +564,7 @@ describe('ItemManagerListComponent', () => {
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -563,7 +583,7 @@ describe('ItemManagerListComponent', () => {
     it('should call deselectRows()', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
@@ -578,6 +598,7 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+      expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
     }));
 
     it('should call itemManagerFacade.setSelectedItem with undefined to clear it', fakeAsync(() => {
@@ -585,7 +606,7 @@ describe('ItemManagerListComponent', () => {
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1 };
+      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
@@ -687,30 +708,6 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('getSizes', () => {
-    it('should return the sizes array on the model if the model isnt null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedSizes = component.getSizes({
-        data:{
-          sizes: ["test1", "test2", "test3"]
-        }
-      })
-      expect(returnedSizes).toEqual({store:["test1", "test2", "test3"]})
-    });
-
-    it('should return an empty array if the model is null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedSizes = component.getSizes({
-
-      })
-      expect(returnedSizes).toEqual({store:[]})
-    });
-  });
-
   describe('calculateQuantityIsValue', () => {
     it('should return length based if quantity is greater than 0', () => {
 
@@ -733,34 +730,4 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('setSizecellValue', () => {
-    it('should return the first item in sizes array if the array has items', () => {
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-        sizes: ["1", "2", "3"]
-      });
-      expect(returnedString).toEqual('1');
-    });
-
-    it('should return null if the sizes array is an empty array', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-        sizes: []
-      });
-      expect(returnedString).toEqual(null);
-    });
-
-    it('should return null if the sizes array is null', () => {
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      const returnedString = component.setSizeCellValue({
-
-      });
-      expect(returnedString).toEqual(null);
-    });
-  });
 });

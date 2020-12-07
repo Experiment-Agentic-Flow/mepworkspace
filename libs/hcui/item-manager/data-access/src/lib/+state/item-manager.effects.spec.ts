@@ -9,7 +9,6 @@ import { provideMockStore} from '@ngrx/store/testing';
 import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
-import { StateService } from '@hcworkspace/persist';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 
@@ -48,7 +47,7 @@ describe('Item Manager Effects', () => {
       selectedItemId$ : of('1234'),
       isSelectedItemList$: of(true)
     };
-    const stateService = {};
+
     const translocoService = {
       config: {
         availableLangs: ['en-GB', 'en-US'],
@@ -72,7 +71,6 @@ describe('Item Manager Effects', () => {
         DataPersistence,
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: ItemManagerService, useFactory: () => itemManagerService },
-        { provide: StateService, useFactory: () => stateService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: MepFeatureApi, useFactory: () => featureApiService },
         { provide: ToastService, useFactory: () => mockToastService },
@@ -460,7 +458,7 @@ describe('Item Manager Effects', () => {
 
       let result;
       subject.loadMaterialsList$.subscribe(action => result = action);
-      
+
       actions$.next(ItemManagerActions.loadMaterialsList());
 
       const expectedResult = ItemManagerActions.loadMaterialsListFailed("translation");
@@ -493,7 +491,7 @@ describe('Item Manager Effects', () => {
 
       let result;
       subject.loadItemTypesList$.subscribe(action => result = action);
-      
+
       actions$.next(ItemManagerActions.loadItemTypesList());
 
       const expectedResult = ItemManagerActions.loadItemTypesListFailed("translation");
@@ -520,14 +518,14 @@ describe('Item Manager Effects', () => {
     });
 
     it('should dispatch the action loadManufacturersListFailed when loading Manufacturers fails', () => {
-    
+
       const service: ItemManagerService = TestBed.inject(ItemManagerService);
 
       service.loadManufacturersList = jasmine.createSpy('loadManufacturersList').and.returnValue(throwError('load Manufacturer failed'));
 
       let result;
       subject.loadManufacturersList$.subscribe(action => result = action);
-      
+
       actions$.next(ItemManagerActions.loadManufacturersList());
 
       const expectedResult = ItemManagerActions.loadManufacturersListFailed("translation");

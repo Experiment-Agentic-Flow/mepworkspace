@@ -1,23 +1,66 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, AfterViewInit } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
+import { differenceBy } from 'lodash';
 
 @Component({
   selector: 'mep-contact-select',
   templateUrl: './contact-select.component.html',
   styleUrls: ['./contact-select.component.scss']
 })
-export class ContactSelectComponent implements OnInit {
+export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit {
+  alive = true;
+  sortedContacts$: Observable<Contact[]>;
   @Input() contacts$: Observable<Contact[]>;
-  @Input() selectedContacts: Contact[];
-  @Output() contactsChanged = new EventEmitter<Contact[]>();
+  @Output() selectedContactsChange = new EventEmitter<Contact[]>();
+  @Output() createNewContact = new EventEmitter<any>();
+  contactSelectForm: FormGroup;
+  isMouseOnContactSelectorFooter = false;
 
-  constructor(private router: Router) {}
+  constructor(private formBuilder: FormBuilder) {}
+
+
+  onContactSelectorFooterOut(){
+    return this.isMouseOnContactSelectorFooter = false;
+  }
+
+  onContactSelectorFooterHover(){
+    return this.isMouseOnContactSelectorFooter = true;
+  }
 
   ngOnInit() {
-    this.contacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
+    this.contactSelectForm = this.formBuilder.group({
+      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.sortedContacts$
+      .pipe(
+        takeWhile(() => this.alive),
+        pairwise(), // Retrieves consecutive emitted lists in order to detect the new contact created on the fly
+        map(pair => {
+          const difference = differenceBy(pair[1], pair[0], 'id');
+          const createdContactOnTheFly = difference.length === 1 ? difference[0] : null;
+          return createdContactOnTheFly;
+        }),
+        filter(createdContactOnTheFly => createdContactOnTheFly)
+      )
+      .subscribe(createdContactOnTheFly => {
+        const contactsFromControl =  (this.contactSelectForm.get('selectedContactsFormControl').value || []) as Contact[];
+        const selectedContacts = [...contactsFromControl, createdContactOnTheFly];
+        this.contactSelectForm.setValue( {selectedContactsFormControl: selectedContacts});
+        this.selectedContactsChange.emit(selectedContacts);
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
   }
 
   getContactFormattedName(contact: Contact) {
@@ -28,6 +71,10 @@ export class ContactSelectComponent implements OnInit {
     const formattedName = contact.company ? `${fullName} (${contact.company})` : fullName;
 
     return formattedName.trim();
+  }
+
+  clearSelectedContacts() {
+    this.contactSelectForm.get('selectedContactsFormControl').reset();
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -58,8 +105,8 @@ export class ContactSelectComponent implements OnInit {
     return 0;
   }
 
-  redirectToCreateNewContactPage() {
-    this.router.navigate(['/contacts/details']);
+  onCreateNewContact() {
+    this.createNewContact.emit();
   }
 
   searchContactFn(term: string, item: any) {
@@ -72,7 +119,7 @@ export class ContactSelectComponent implements OnInit {
   }
 
   onSelectionChanged(event) {
-    this.contactsChanged.emit(event);
+    this.selectedContactsChange.emit(event);
   }
 
   getContactChipTooltipValue(contact: Contact) {
@@ -95,4 +142,22 @@ export class ContactSelectComponent implements OnInit {
     };
     return contactWithCustomEmail;
   };
+
+  hasValidEmail(contact: Contact): boolean {
+    if (contact.email.trim().length === 0) {
+      return false;
+    }
+    const emailFormControl = new FormControl(contact.email, Validators.email);
+    if (emailFormControl.errors !== null) {
+      return false;
+    }
+    return true;
+  }
+
+  chipsValidator(control: AbstractControl) {
+    const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
+    const hasInvalidChips = contactsFromSelectedChips.some(contact => !this.hasValidEmail(contact));
+
+    return hasInvalidChips ? { invalidChips: true } : null;
+  }
 }

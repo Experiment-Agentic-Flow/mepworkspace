@@ -33,7 +33,8 @@ describe('ContentSearchComponent', () => {
     };
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
+      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } }),
+      contentProviders$: of()
     };
 
     const contentSearchFacadeStub = <any>{
@@ -203,6 +204,23 @@ describe('ContentSearchComponent', () => {
 
     // Assert
     expect(contentSearchFacade.cancelSearch).toHaveBeenCalled();
+  });
+
+
+  it('should  not  call cancelSearch  when the component is destroyed  if we have keepAlive= true', () => {
+    fixture = TestBed.createComponent(ContentSearchComponent);
+    component = fixture.componentInstance;
+
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
+    component.keepAlive =true;
+    fixture.detectChanges();
+
+    // Act
+    fixture.destroy();
+
+    // Assert
+    expect(contentSearchFacade.cancelSearch).not.toHaveBeenCalled();
   });
 
   it('should automatically start a search for the specified search term', () => {

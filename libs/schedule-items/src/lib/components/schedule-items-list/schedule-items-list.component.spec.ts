@@ -27,11 +27,11 @@ describe('ScheduleItemsListComponent', () => {
       setDataSource: () => { },
       deleteRow: null,
       addRow: null,
-      setCellToFocus: () => { }
+      setCellToFocus: () => { },
     };
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return {}; },
-      getActiveLang() { return "" },
+      injectActiveLang() { return "" },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -67,10 +67,10 @@ describe('ScheduleItemsListComponent', () => {
   });
 
   it('should configure the grid so that new rows are automatically added to the bottom of the grid', () => {
-    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    const scheduleitemsFacadeStub = TestBed.inject(ScheduleItemsFacade);
     scheduleitemsFacadeStub.scheduleItems$ = of([]);
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -79,15 +79,15 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'bottom' }));
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({ autoAddNewRow: true }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>). calls.first().args[1]).toEqual(jasmine.objectContaining({ newRowPosition: 'bottom' }));
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({ autoAddNewRow: true }));
   });
 
   it('should provide the grid service with the schedule items grid instance', () => {
-    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    const scheduleitemsFacadeStub = TestBed.inject(ScheduleItemsFacade);
     scheduleitemsFacadeStub.scheduleItems$ = of([]);
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -97,17 +97,17 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[0]).toEqual(subject.scheduleItemsGrid);
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual(subject.scheduleItemsGrid);
   });
 
   it('should provide the grid service with the schedule items to populate the grid', async () => {
-    const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+    const translocoServiceStub = TestBed.inject(TranslocoService);
     translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
 
-    const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    const scheduleItemsFacadeStub = TestBed.inject(ScheduleItemsFacade);
     scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased }]);
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -117,17 +117,17 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]);
+    expect((gridServiceStub.setDataSource as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: QuantityType.countBased, quantityTypeName: 'Count Based' }]);
   });
 
   it('should provide the grid service with the schedule items to populate the grid, with no quantity type specified', async () => {
-    const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+    const translocoServiceStub = TestBed.inject(TranslocoService);
     translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
 
-    const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    const scheduleItemsFacadeStub = TestBed.inject(ScheduleItemsFacade);
     scheduleItemsFacadeStub.scheduleItems$ = of(<any>[{ id: '1', itemTypeName: '', quantityType: '' }]);
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -137,17 +137,17 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges(); // Calls afterViewChanges on first call of detect changes.
 
     // Assert
-    expect(gridServiceStub.setDataSource.calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: '', quantityTypeName: '' }]);
+    expect((gridServiceStub.setDataSource as jasmine.Spy<InferableFunction>).calls.first().args[0]).toEqual([{ id: '1', itemTypeName: '', quantityType: '', quantityTypeName: '' }]);
   });
 
   it('should add new rows with default data including display name lookups', () => {
-    const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+    const translocoServiceStub = <TranslocoService>TestBed.inject(TranslocoService);
     translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
 
-    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+    const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
     scheduleitemsFacadeStub.scheduleItems$ = of([]);
 
-    const gridServiceStub = TestBed.get(GridRowManagerService);
+    const gridServiceStub = TestBed.inject(GridRowManagerService);
     gridServiceStub.initialize = jasmine.createSpy('initialize');
 
     const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -158,7 +158,7 @@ describe('ScheduleItemsListComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(gridServiceStub.initialize.calls.first().args[1]).toEqual(jasmine.objectContaining({
+    expect((gridServiceStub.initialize as jasmine.Spy<InferableFunction>).calls.first().args[1]).toEqual(jasmine.objectContaining({
       newRowData: {
         symbol: null,
         description: null,
@@ -174,7 +174,7 @@ describe('ScheduleItemsListComponent', () => {
 
   describe('Schedule Item Types', () => {
     it('should provide a list of schedule item types for lookup', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'schedule item type' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -186,7 +186,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should select a pre-existing item type if the inputted value matches regardless of case and white space', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item type' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -199,7 +199,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should create a new item type without leading and trailing white space when the inputted value does not match any pre-existing items', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -211,7 +211,7 @@ describe('ScheduleItemsListComponent', () => {
         element: {
           closest: (x) => {
             return {
-              getAttribute: (x) => {
+              injectAttribute: (x) => {
                 return 0;
               }
             }
@@ -224,7 +224,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should NOT create a new item type when the inputted value is empty', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -236,7 +236,7 @@ describe('ScheduleItemsListComponent', () => {
         element: {
           closest: (x) => {
             return {
-              getAttribute: (x) => {
+              injectAttribute: (x) => {
                 return 0;
               }
             }
@@ -249,11 +249,11 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should save the schedule item type when a new schedule item is added and the assigned item type is also new', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
@@ -265,7 +265,7 @@ describe('ScheduleItemsListComponent', () => {
           element: {
             closest: (x) => {
               return {
-                getAttribute: (x) => {
+                injectAttribute: (x) => {
                   return 0;
                 }
               }
@@ -280,11 +280,11 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should save the schedule item type when an updated schedule item is added and the assigned item type is also new', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
@@ -295,7 +295,7 @@ describe('ScheduleItemsListComponent', () => {
           element: {
             closest: (x) => {
               return {
-                getAttribute: (x) => {
+                injectAttribute: (x) => {
                   return 0;
                 }
               }
@@ -311,11 +311,11 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should NOT save the schedule item type when a new schedule item is added and the assigned item type is pre-existing', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacade.saveScheduleItemType = jasmine.createSpy('saveScheduleItemType');
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
@@ -328,7 +328,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should force close the item type editor on "Enter" keypress once a value has been selected', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -347,7 +347,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should not force close if the editor is not open, when the item type editor on "Enter" keypress once a value has been selected', () => {
-      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleItemsFacadeStub.scheduleItemTypes$ = of([{ id: '0', name: 'existing item' }]);
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -386,11 +386,11 @@ describe('ScheduleItemsListComponent', () => {
 
   describe('Schedule Items', () => {
     it('should save added schedule items', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowAdded$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'addScheduleItem').and.callFake(() => { });
 
       TestBed.createComponent(ScheduleItemsListComponent);
@@ -403,11 +403,11 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should save updated schedule items', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowUpdated$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'saveScheduleItem').and.callFake(() => { });
 
       TestBed.createComponent(ScheduleItemsListComponent);
@@ -420,14 +420,14 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should pre-lookup the item type and quantity type display names for the schedule item when loading', () => {
-      const translocoServiceStub = <TranslocoService>TestBed.get(TranslocoService);
+      const translocoServiceStub = <TranslocoService>TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = () => <any>({ countBased: "Count Based", lengthBased: "Length Based" })
 
-      const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleitemsFacadeStub.scheduleItems$ = of(<any>[{ id: 'item-id-1', itemTypeId: 'item-type-id-1', quantityType: QuantityType.countBased }]);
       scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name' }]);
 
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.setDataSource = jasmine.createSpy('setDataSource');
 
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -442,7 +442,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should lookup the item type name and set the item id when an item type is selected or created', () => {
-      const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.get(ScheduleItemsFacade);
+      const scheduleitemsFacadeStub = <ScheduleItemsFacade>TestBed.inject(ScheduleItemsFacade);
       scheduleitemsFacadeStub.scheduleItems$ = of([]);
       scheduleitemsFacadeStub.scheduleItemTypes$ = of(<any>[{ id: 'item-type-id-1', name: 'item type name' }]);
 
@@ -472,7 +472,7 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should sanitize filename when exporting', () => {
-      const stateService = TestBed.get(StateService);
+      const stateService = TestBed.inject(StateService);
       stateService.estimateName$ = of('Est|Name');
       
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
@@ -515,11 +515,11 @@ describe('ScheduleItemsListComponent', () => {
     });
 
     it('should call deleteScheduleItem on the scheduleItemsFacade when delete is clicked on the grid', () => {
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.initialize = jasmine.createSpy('initialize');
       gridServiceStub.rowDeleted$ = new ReplaySubject(1);
 
-      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
+      const scheduleItemsFacade: ScheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
       const scheduleItemsFacadeSpy = spyOn(scheduleItemsFacade, 'deleteScheduleItem').and.callFake(() => { });
 
       TestBed.createComponent(ScheduleItemsListComponent);
@@ -721,7 +721,7 @@ describe('ScheduleItemsListComponent', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.deleteRow = jasmine.createSpy('deleteRow');
 
       const eventData = {
@@ -746,7 +746,7 @@ describe('ScheduleItemsListComponent', () => {
       const fixture = TestBed.createComponent(ScheduleItemsListComponent);
       const subject = fixture.componentInstance;
 
-      const gridServiceStub = TestBed.get(GridRowManagerService);
+      const gridServiceStub = TestBed.inject(GridRowManagerService);
       gridServiceStub.deleteRow = jasmine.createSpy('deleteRow');
 
       const eventData = {

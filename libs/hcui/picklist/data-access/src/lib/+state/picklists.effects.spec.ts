@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Observable, of, ReplaySubject } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot, cold } from '@nrwl/angular/testing';
 import { PicklistsEffects } from './picklists.effects';
 import * as PicklistsActions from './picklists.actions';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -72,8 +71,8 @@ describe('PicklistsEffects', () => {
 
   describe('loadPicklists$', () => {
     it('should dispatch an action contains the list of successfully retrieved systems when there is no industry details', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -88,7 +87,7 @@ describe('PicklistsEffects', () => {
 
       const emits = [];
       const response = [<SystemSetupViewModel>{ id: '1' }];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateSystemSetupForEstimate')
         .withArgs('1', null)
         .and.returnValue(of(response));
@@ -100,8 +99,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch an action contains the list of successfully retrieved systems when industry is electrical', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -116,7 +115,7 @@ describe('PicklistsEffects', () => {
 
       const emits = [];
       const response = [<SystemSetupViewModel>{ id: '1' }];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateSystemSetupForEstimate')
         .withArgs('1', DiscriminatorIndustry.Electrical)
         .and.returnValue(of(response));
@@ -128,8 +127,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while getting system setup for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -143,7 +142,7 @@ describe('PicklistsEffects', () => {
       });
 
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateSystemSetupForEstimate').and.throwError('something went wrong');
 
       subject.loadPicklists$.subscribe(result => emits.push(result));
@@ -155,8 +154,8 @@ describe('PicklistsEffects', () => {
 
   describe('loadPicklistsForTenant$', () => {
     it('should dispatch an action contains the list of successfully retrieved picklists for tenant when industry is electrical', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -171,7 +170,7 @@ describe('PicklistsEffects', () => {
 
       const emits = [];
       const response = [<PickListSetupViewModel>{ id: '1' }];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateTenantSetup')
         .withArgs('1', DiscriminatorIndustry.Electrical)
         .and.returnValue(of(response));
@@ -183,8 +182,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while getting picklists for tenant', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -198,7 +197,7 @@ describe('PicklistsEffects', () => {
       });
 
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getEstimateTenantSetup').and.throwError('something went wrong');
 
       subject.loadPicklistsForTenant$.subscribe(result => emits.push(result));
@@ -210,11 +209,11 @@ describe('PicklistsEffects', () => {
 
   describe('createConfigure$', () => {
     it('should dispatch an action contains the list of successfully retrieved system when save systems for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistsFacade = TestBed.get(PicklistsFacade) as PicklistsFacade;
-      const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade) as ScheduleItemsFacade;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistsFacade = TestBed.inject(PicklistsFacade) as PicklistsFacade;
+      const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade) as ScheduleItemsFacade;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -249,8 +248,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while save systems for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -262,7 +261,7 @@ describe('PicklistsEffects', () => {
       });
       const systems = [<SystemSetupViewModel>{ id: '1' }];
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'saveEstimateSystemSetup').and.throwError('something went wrong');
 
       subject.createConfigure$.subscribe(result => emits.push(result));
@@ -274,9 +273,9 @@ describe('PicklistsEffects', () => {
 
   describe('deleteSystem$', () => {
     it('should dispatch an action contains the list of successfully deleted systems when deleting system for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -308,8 +307,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while delete systems for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -321,7 +320,7 @@ describe('PicklistsEffects', () => {
       });
       const systems = [<SystemSetupViewModel>{ id: '1' }];
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'saveEstimateSystemSetup').and.throwError('something went wrong');
 
       subject.deleteSystem$.subscribe(result => emits.push(result));
@@ -333,9 +332,9 @@ describe('PicklistsEffects', () => {
 
   describe('loadedFlatSystems$', () => {
     it('should dispatch an action contains the list of successfully flat systems when getting all flat systems for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -362,8 +361,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while getting all flat systems for estimate', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -374,7 +373,7 @@ describe('PicklistsEffects', () => {
         }
       });
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getFlatSystems').and.throwError('something went wrong');
 
       subject.loadedFlatSystems$.subscribe(result => emits.push(result));
@@ -386,9 +385,9 @@ describe('PicklistsEffects', () => {
 
   describe('loadedParts$', () => {
     it('should dispatch an action contains the list of successfully picklist parts when getting parts for selected picklist', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -415,8 +414,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while getting parts for selected picklist', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -427,7 +426,7 @@ describe('PicklistsEffects', () => {
         }
       });
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getPicklistParts').and.throwError('something went wrong');
 
       subject.loadedParts$.subscribe(result => emits.push(result));
@@ -439,10 +438,10 @@ describe('PicklistsEffects', () => {
 
   describe('createNewJobItem$', () => {
     it('should dispatch an action contains the custom item id when create custom item for selected estimate and picklist', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const logsFacade = TestBed.get(LogsFacade) as LogsFacade;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const logsFacade = TestBed.inject(LogsFacade) as LogsFacade;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -458,7 +457,8 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Topaz,
         product: "test",
-        pricePerUnit: "100.0000"
+        pricePerUnit: "100.0000",
+        materialName: "Copper"
       };
 
       store.setState({
@@ -493,9 +493,9 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while create new job item', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -511,7 +511,8 @@ describe('PicklistsEffects', () => {
         catalogueNumber: 'catalogueNumber',
         catalog: Catalog.Custom,
         product: "test product",
-        pricePerUnit: "100.0000"
+        pricePerUnit: "100.0000",
+        materialName: "Copper"
       };
 
       store.setState({
@@ -543,10 +544,10 @@ describe('PicklistsEffects', () => {
 
   describe('createNewBDItem$', () => {
     it('should dispatch an action contains the fitting id when adding new building data to takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const logsFacade = TestBed.get(LogsFacade) as LogsFacade;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const logsFacade = TestBed.inject(LogsFacade) as LogsFacade;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -576,9 +577,9 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while adding new building data to takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -608,9 +609,9 @@ describe('PicklistsEffects', () => {
 
   describe('reloadParts$', () => {
     it('should dispatch an action contains the list of successfully picklist parts when reload parts for selected picklist', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -637,8 +638,8 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while reload parts for selected picklist', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -649,7 +650,7 @@ describe('PicklistsEffects', () => {
         }
       });
       const emits = [];
-      const picklistService = TestBed.get(PicklistService);
+      const picklistService = TestBed.inject(PicklistService);
       spyOn(picklistService, 'getPicklistParts').and.throwError('something went wrong');
 
       subject.reloadParts$.subscribe(result => emits.push(result));
@@ -661,9 +662,9 @@ describe('PicklistsEffects', () => {
 
   describe('loadCurrentItemPrice$', () => {
     it('should dispatch an action contains the price item detail and size when get price detail for takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -695,9 +696,9 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while getting price detail for takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -727,9 +728,9 @@ describe('PicklistsEffects', () => {
 
   describe('customItemSize$', () => {
     it('should dispatch an action contains the custom item id when create custom size for selected takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;
@@ -763,9 +764,9 @@ describe('PicklistsEffects', () => {
     });
 
     it('should dispatch a failure action when there is an error while create custom size for selected takeoff', () => {
-      const subject = TestBed.get(PicklistsEffects) as PicklistsEffects;
-      const picklistService = TestBed.get(PicklistService);
-      const store = TestBed.get<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
+      const subject = TestBed.inject(PicklistsEffects) as PicklistsEffects;
+      const picklistService = TestBed.inject(PicklistService);
+      const store = TestBed.inject<Store<{ estimates: any; picklists: any }>>(Store) as MockStore<{
         estimates: any;
         picklists: any;
       }>;

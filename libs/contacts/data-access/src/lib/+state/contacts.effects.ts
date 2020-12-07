@@ -73,7 +73,12 @@ export class ContactsEffects {
     () =>
       this.actions$.pipe(
         ofType(ContactsActions.saveContactSuccess, ContactsActions.deleteContactSuccess),
-        tap(() => this.router.navigate(['/contacts']))
+        tap(() => {
+          // This covers the case when contact details component is used in popup, so we don't redirect it.
+          if(this.router.url.startsWith('/contacts/details')){
+            this.router.navigate(['/contacts']);
+          }
+        })
       ),
     { dispatch: false }
   );

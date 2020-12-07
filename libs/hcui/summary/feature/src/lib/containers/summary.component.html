@@ -1,0 +1,6 @@
+<div *ngIf="(isFeatureNewSummary$ | async)">
+  <mep-summary-new></mep-summary-new>
+</div>
+<div *ngIf="!(isFeatureNewSummary$ | async)">
+  <router-outlet></router-outlet>
+</div>

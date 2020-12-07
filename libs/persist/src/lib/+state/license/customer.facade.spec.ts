@@ -58,7 +58,7 @@ describe('CustomerFacade', () => {
       ]
     });
 
-    store = TestBed.get(Store);
+    store = <any>TestBed.inject(Store);
   });
 
   it('allCustomer$ should return the loaded list', () => {
