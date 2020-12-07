@@ -3,6 +3,7 @@
  */
 
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FooterComponent } from './footer.component';
 
 describe('FooterComponent', () => {
@@ -16,6 +17,20 @@ describe('FooterComponent', () => {
   }));
 
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule,
+      ],
+      providers: [
+        {
+          provide: TRANSLOCO_CONFIG,
+          useValue: {
+            prodMode: true,
+            missingHandler: { logMissingKey: false }
+          }
+        }
+      ]
+    });
     fixture = TestBed.createComponent(FooterComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

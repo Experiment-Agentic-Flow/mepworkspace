@@ -29,9 +29,6 @@
         "type:util"
       ]
     },
-    "sockets": {
-      "tags": []
-    },
     "adminpicklist": {
       "tags": []
     },
@@ -208,18 +205,6 @@
         "type:feature"
       ]
     },
-    "shared-content-providers-mock-content-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
-    },
-    "shared-content-providers-mock-content-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
-    },
     "contacts-data-access": {
       "tags": [
         "scope:hcui",
@@ -284,6 +269,18 @@
       "tags": [
         "scope:hcui",
         "type:ui"
+      ]
+    },
+    "hcui-graphical-takeoff-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-graphical-takeoff-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
       ]
     },
     "shared-content-providers-topaz-data-access": {
@@ -422,6 +419,42 @@
       "tags": [
         "scope:hcui",
         "type:data-access"
+      ]
+    },
+    "shared-sites-feature": {
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
+    },
+    "shared-sites-data-access": {
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
+    },
+    "shared-sites-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
+    },
+    "shared-util": {
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
+    },
+    "hcui-shared-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
+    "hcui-mcaa-authentication-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
       ]
     }
   }

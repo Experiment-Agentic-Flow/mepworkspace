@@ -1,7 +1,6 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnDestroy, AfterViewInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { Validators } from '@angular/forms';
-import { Router } from '@angular/router';
 import { Contact } from '@hcworkspace/contacts/data-access';
 import { Observable } from 'rxjs';
 import { filter, map, pairwise, takeWhile } from 'rxjs/operators';
@@ -19,13 +18,18 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   @Output() selectedContactsChange = new EventEmitter<Contact[]>();
   @Output() createNewContact = new EventEmitter<any>();
   contactSelectForm: FormGroup;
+  showRequiredValidatorError = false;
+  isMouseOnContactSelectorFooter = false;
 
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.sortedContacts$ = this.contacts$.pipe(map(data => data.sort((a, b) => this.compareContacts(a, b))));
     this.contactSelectForm = this.formBuilder.group({
-      selectedContactsFormControl: new FormControl(null, [this.chipsValidator.bind(this)])
+      selectedContactsFormControl: new FormControl(null, [
+        this.chipsValidator.bind(this),
+        this.customRequiredValidator.bind(this)
+      ])
     });
   }
 
@@ -42,15 +46,24 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
         filter(createdContactOnTheFly => createdContactOnTheFly)
       )
       .subscribe(createdContactOnTheFly => {
-        const contactsFromControl =  (this.contactSelectForm.get('selectedContactsFormControl').value || []) as Contact[];
+        const contactsFromControl = (this.contactSelectForm.get('selectedContactsFormControl').value ||
+          []) as Contact[];
         const selectedContacts = [...contactsFromControl, createdContactOnTheFly];
-        this.contactSelectForm.setValue( {selectedContactsFormControl: selectedContacts});
+        this.contactSelectForm.setValue({ selectedContactsFormControl: selectedContacts });
         this.selectedContactsChange.emit(selectedContacts);
       });
   }
 
   ngOnDestroy(): void {
     this.alive = false;
+  }
+
+  onContactSelectorFooterOut() {
+    return (this.isMouseOnContactSelectorFooter = false);
+  }
+
+  onContactSelectorFooterHover() {
+    return (this.isMouseOnContactSelectorFooter = true);
   }
 
   getContactFormattedName(contact: Contact) {
@@ -64,7 +77,19 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
   }
 
   clearSelectedContacts() {
+    this.showRequiredValidatorError = false;
     this.contactSelectForm.get('selectedContactsFormControl').reset();
+  }
+
+  validateSelectedContacts(): boolean {
+    const selectedContactsFormControl = this.contactSelectForm.get('selectedContactsFormControl');
+    const controlValue = selectedContactsFormControl.value as Contact[];
+    if (selectedContactsFormControl.getError('invalidChips') || controlValue === null || controlValue.length === 0) {
+      this.showRequiredValidatorError = true;
+      selectedContactsFormControl.updateValueAndValidity();
+      return false;
+    }
+    return true;
   }
 
   compareContacts(first: Contact, second: Contact) {
@@ -149,5 +174,13 @@ export class ContactSelectComponent implements OnInit, OnDestroy, AfterViewInit 
     const hasInvalidChips = contactsFromSelectedChips.some(contact => !this.hasValidEmail(contact));
 
     return hasInvalidChips ? { invalidChips: true } : null;
+  }
+
+  customRequiredValidator(control: AbstractControl) {
+    const contactsFromSelectedChips = ((control && control.value) || []) as Contact[];
+    if (this.showRequiredValidatorError && contactsFromSelectedChips.length === 0) {
+      return { required: true };
+    }
+    return null;
   }
 }
