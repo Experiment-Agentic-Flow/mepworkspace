@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { inject, TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -42,9 +42,9 @@ describe('SitesEffects', () => {
     });
   });
 
-  it('should be created', () => {
+  it('should be created', inject([SitesEffects], (effects: SitesEffects) => {
     expect(effects).toBeTruthy();
-  });
+  }));
 
   describe('loadSites$', () => {
     it('should dispatch an action which contains a list of sites as payload when the service returns an observable of sites', () => {
