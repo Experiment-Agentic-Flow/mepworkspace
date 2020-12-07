@@ -21,4 +21,22 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  describe('add custom item side panel', () => {
+    it('should emit true when closePanel is called', () => {
+      spyOn(component.closeEvent, 'emit');
+
+      component.closePanel();
+
+      expect(component.closeEvent.emit).toHaveBeenCalledWith(true);
+    });
+
+    it('should set isPanelOpen to false when closePanel is called', () => {
+      component.isPanelOpen = true;
+
+      component.closePanel();
+
+      expect(component.isPanelOpen).toBe(false);
+    });
+  });
 });
