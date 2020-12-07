@@ -18,7 +18,7 @@ export class SitesComponent implements OnInit {
   }
 
   composeSiteAddress(site: Site) {
-    return [site.addressLine1, site.addressLine2, site.city, site.stateProvinceRegion, site.zipPostalCode, site.country]
+    return [site.addressLine1, site.addressLine2, site.city, site.stateProvince, site.postalCode, site.country]
       .filter(Boolean)
       .join(', ');
   }

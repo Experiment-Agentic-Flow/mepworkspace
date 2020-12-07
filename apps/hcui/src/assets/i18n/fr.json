@@ -872,8 +872,8 @@
     "addressLine1": "Ligne d'adresse 1",
     "addressLine2": "Ligne d'adresse 2",
     "city": "Ville",
-    "stateProvinceRegion": "État / Province / Région",
-    "zipPostalCode": "CP / Code postal",
+    "stateProvince": "État / Province / Région",
+    "postalCode": "CP / Code postal",
     "country": "Pays"
   }
 }
