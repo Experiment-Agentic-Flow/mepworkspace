@@ -133,6 +133,7 @@ import { ItemManagerApiService } from './module-services/item-manager-state.serv
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+import { HcuiMcaaAuthenticationFeatureModule } from '@hcworkspace/hcui/mcaa-authentication/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -244,7 +245,8 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    FeatureToggleModule
+    FeatureToggleModule,
+    HcuiMcaaAuthenticationFeatureModule
   ],
   bootstrap: [AppComponent]
 })
