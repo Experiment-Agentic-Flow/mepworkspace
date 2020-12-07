@@ -48,10 +48,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = 'NA Mechanical';
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.UnitedStatesCompanyMechanical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -64,6 +63,7 @@ describe('Create new item', () => {
         CustomItemListsResources.Manufacturer,
         CustomItemListsResources.LengthBased
       );
+      await browser.sleep(5000);
 
       await browser.takeScreenshot().then(png => {
         _screenshotHandler.writeScreenShot(png);
@@ -72,11 +72,7 @@ describe('Create new item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(CustomItemListsResources.ItemDescription);
       expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.Material);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-      
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
-
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -89,10 +85,9 @@ describe('Create new item', () => {
       await _headerPage.ClickUserSettings();
       await _headerPage.ClickItemManagerLink();
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = CompanySettingsResources.UnitedStatesCompanyElectrical;
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.UnitedStatesCompanyElectrical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -112,11 +107,7 @@ describe('Create new item', () => {
 
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(CustomItemListsResources.ItemDescription);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-      
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
-
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -132,10 +123,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = 'NA Mechanical';
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.CanadaCompanyMechanical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -156,11 +146,7 @@ describe('Create new item', () => {
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(CustomItemListsResources.ItemDescription);
       expect(await _customItemPage.GetMaterialDisplayedText()).toBe(CustomItemListsResources.Material);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
-
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -174,10 +160,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = CompanySettingsResources.CanadaCompanyElectrical;
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.CanadaCompanyElectrical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -197,11 +182,7 @@ describe('Create new item', () => {
 
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(CustomItemListsResources.ItemDescription);
       expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-      
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
       expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
-
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -217,10 +198,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = CompanySettingsResources.UnitedKingdomCompanyMechanical;
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.UnitedKingdomCompanyMechanical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -242,11 +222,8 @@ describe('Create new item', () => {
       
       // there will be another user story to add this column to the grid
       // expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-      
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
-      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
 
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -260,10 +237,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = CompanySettingsResources.UnitedKingdomCompanyElectrical;
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.UnitedKingdomCompanyElectrical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -285,11 +261,8 @@ describe('Create new item', () => {
       
       // there will be another user story to add this column to the grid      
       // expect(await _customItemPage.GetItemTypeDisplayedText()).toBe(CustomItemListsResources.ItemType);
-      
-      // there will be another user story to format this correctly
-      // expect(await _customItemPage.GetSizeDisplayedText()).toBe('5 X 6 X 7');
-      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
 
+      expect(await _customItemPage.GetSizeDisplayedText()).toBe(CustomItemListsResources.SizeDisplayed);
       expect(await _customItemPage.GetManufacturerDisplayedText()).toBe(CustomItemListsResources.Manufacturer);
       expect(await _customItemPage.GetPriceDisplayedText()).toBe(CustomItemListsResources.Price);
       expect(await _customItemPage.GetLaborDisplayedText()).toBe(CustomItemListsResources.Labor);
@@ -306,10 +279,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = 'Switzerland';
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.SwitzerlandCompanyMechanical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
@@ -342,10 +314,9 @@ describe('Create new item', () => {
       await _headerPage.ClickItemManagerLink();
       await browser.sleep(1000);
       await _itemManagerHelper.DisplayAddNewItemListModal();
-      await _modalHelper.AddNewItemList('itemlist');
-      const region = 'Switzerland';
+      await _modalHelper.AddNewItemList(CustomItemListsResources.ItemList);
       await _itemManagerHelper.CreateCustomItem(
-        region,
+        CompanySettingsResources.SwitzerlandCompanyElectrical,
         CustomItemListsResources.ItemDescription,
         CustomItemListsResources.Price,
         CustomItemListsResources.Labor,
