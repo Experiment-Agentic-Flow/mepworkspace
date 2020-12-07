@@ -107,6 +107,7 @@ import { topazDataAccessConfig } from './module-configs/topaz-data-access.config
 import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
 import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contactsConfig';
 import { sitesConfig } from './module-configs/sitesConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
@@ -133,6 +134,7 @@ import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -239,6 +241,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     DragDropModule,
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedSitesFeatureModule,
     SharedSitesDataAccessModule.forRoot(sitesConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule,
