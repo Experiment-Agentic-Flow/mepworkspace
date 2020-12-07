@@ -22,8 +22,16 @@ export class WbsEffects {
       ofType(WbsActions.createCustomerForest),
       switchMap(action =>
         this.organizerService.createCustomerForest(action.payload).then(result => {
+          //we need treeId + forestId??
           console.log(result);
-          return WbsActions.createCustomerForestSuccess(result.data);
+          debugger
+          if(result.response.ok){
+            return WbsActions.createCustomerForestSuccess(result.data);
+          }
+          // else{
+          // TODO: check if response status is ok
+          //   return WbsActions.wbsError("");
+          // }
         })
       ),
       catchError(async error => WbsActions.wbsError({ message: 'Failed', error }))

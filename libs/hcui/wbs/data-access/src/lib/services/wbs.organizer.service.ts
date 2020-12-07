@@ -11,32 +11,29 @@ export class WbsOrganizerService {
   orgClientEU: TC.Organizer;
 
   constructor(private mepAuthService: MepAuthApi) {
-    this.mepAuthService.token$
-      .pipe(
-        take(1),
-        map(token => {
-          const serviceCredentials = new TC.ServiceCredentials();
-          serviceCredentials.token = token;
+    this.mepAuthService.token$.pipe(take(1)).subscribe(token => {
+      debugger;
+      const serviceCredentials = new TC.ServiceCredentials();
+      serviceCredentials.token = token;
 
-          this.orgClientEU = new TC.Organizer({
-            credentials: serviceCredentials
-          });
+      this.orgClientEU = new TC.Organizer({
+        credentials: serviceCredentials
+      });
 
-          this.orgClientEU.config.credentials = { token: token };
-          this.orgClientEU.config.serviceUri = 'https://org-api.connect.trimble.com/v1/';
-          this.orgClientEU.config.region = 'eu-west-1';
-        })
-      )
-      .subscribe();
+      this.orgClientEU.config.credentials = { token: token };
+      this.orgClientEU.config.serviceUri = 'https://org-api.connect.trimble.com/v1/';
+      this.orgClientEU.config.region = 'eu-west-1';
+    });
   }
 
   createCustomerForest(customerId: string): Promise<TC.ServiceResponse<TreeResponse>> {
-    const customerForestName = `mepwbscustomer${customerId}`;
+    const customerForestName = `mepwbscustomerforest${customerId}`;
     const treeRequest: CreateTreeRequest = {
       id: null,
       type: 'wbs',
       name: 'Work Breakdown'
     };
+    debugger;
     return this.orgClientEU.createTree(customerForestName, treeRequest);
   }
 }

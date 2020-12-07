@@ -294,7 +294,6 @@ export class OrchestrationEffects {
   navigateToEstimate$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagSuccess),
     mergeMap(() => {
-      debugger
       return [
         new UpdateCompanySettingsLoading(false),
         WbsActions.triggerCreateCustomerForest()
@@ -309,7 +308,6 @@ export class OrchestrationEffects {
     ofType(WbsActions.triggerCreateCustomerForest),
     withLatestFrom(this.customerFacade.customer$),
     map(([_, customer]) => {
-      debugger
      return WbsActions.createCustomerForest(customer.accountId)
     })
   );
@@ -319,7 +317,8 @@ export class OrchestrationEffects {
     ofType(WbsActions.createCustomerForestSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      companySettings.wbsForestId = action.payload.id;
+      debugger
+      companySettings.wbsForestId = action.payload.id; //forestid??
       return new SetWbsForest(companySettings);
     })
   );
