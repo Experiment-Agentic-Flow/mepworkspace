@@ -10,6 +10,8 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+
+
 @Component({
   selector: 'mep-picklist',
   templateUrl: './picklist.component.html',
@@ -178,3 +180,4 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 }
+

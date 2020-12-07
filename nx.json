@@ -450,6 +450,12 @@
         "scope:hcui",
         "type:ui"
       ]
+    },
+    "hcui-mcaa-authentication-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
     }
   }
 }

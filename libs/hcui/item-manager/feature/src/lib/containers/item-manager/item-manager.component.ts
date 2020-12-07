@@ -1,12 +1,10 @@
 import { Router } from '@angular/router';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
 import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
-import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
 

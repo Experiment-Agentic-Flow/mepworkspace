@@ -21,7 +21,7 @@ import {
   LoginIsValid,
   NavigateToEstimate
 } from '../actions/actions';
-import { McaaAuthService } from 'libs/authenticate/src/lib/services/mcaa-auth.service';
+import { McaaAuthService } from '../../../services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
 import { FeatureFlagSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
