@@ -102,12 +102,14 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
       {
         dataField: 'price',
         caption: this.translocoService.translate('itemLibraryProvider.price'),
+        precision: 2,
         cellTextAlign: 'right'
       },
       {
         dataField: 'labor',
         caption: this.translocoService.translate('itemLibraryProvider.labor'),
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
+        precision: 3,
       },
       {
         dataField: 'pricePer',
