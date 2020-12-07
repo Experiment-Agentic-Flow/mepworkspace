@@ -265,7 +265,7 @@ describe('ProductSelectorShellComponent', () => {
     expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId, trimbim_url: trimbimUrl }));
   });
 
-  it('setError - no bount onj', () => {
+  it('setError - no bound obj', () => {
     const mockedError = new HttpErrorResponse({ error: 'unauthorized', status: 401 });
     const expectedCurrentError = JSON.stringify(new HttpErrorResponse({ error: 'unauthorized', status: 401 }));
     component.boundObjectName = 'bndObjName';
