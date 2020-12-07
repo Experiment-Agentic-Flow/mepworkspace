@@ -47,7 +47,7 @@ export class ItemManagerHelper {
   GraphicalTakeoffPage: GraphicalTakeoffPage;
 
   public async CreateCustomItem(
-    region,
+    Region,
     ItemDescription,
     Price,
     Labor,
@@ -69,7 +69,7 @@ export class ItemManagerHelper {
     await this.CustomItemPage.EnterValueInLaborTextbox(Labor);
     await this.CustomItemPage.EnterValueInPriceLaborUnitTextbox(PriceLaborUnit);
 
-    switch (region) {
+    switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
       case CompanySettingsResources.UnitedStatesCompanyElectrical:
       case CompanySettingsResources.CanadaCompanyMechanical:
@@ -84,7 +84,7 @@ export class ItemManagerHelper {
         break;
     }
 
-    switch (region) {
+    switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
       case CompanySettingsResources.CanadaCompanyMechanical:
         await this.CustomItemPage.EnterValueInMaterialTextbox(Material);
@@ -93,7 +93,7 @@ export class ItemManagerHelper {
         break;
     }
 
-    switch (region) {
+    switch (Region) {
       case CompanySettingsResources.UnitedStatesCompanyMechanical:
       case CompanySettingsResources.UnitedStatesCompanyElectrical:
       case CompanySettingsResources.CanadaCompanyMechanical:
