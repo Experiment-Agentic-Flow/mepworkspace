@@ -17,15 +17,17 @@ export class WbsEffects {
     private router: Router
   ) {}
 
+  WBS_CUSTOMER_KEY = 'mepwbscustomerforest';
+
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerForest),
       switchMap(action =>
-        this.organizerService.createCustomerForest(action.payload).then(result => {
-          //we need treeId + forestId??
+        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}${action.payload}`).then(result => {
           console.log(result);
-          debugger
-          if(result.response.ok){
+          debugger;
+          if (result.response.ok) {
+            const customerForestId = `${this.WBS_CUSTOMER_KEY}${action.payload}`;
             return WbsActions.createCustomerForestSuccess(result.data);
           }
           // else{

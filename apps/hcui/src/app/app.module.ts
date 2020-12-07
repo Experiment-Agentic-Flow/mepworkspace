@@ -134,6 +134,7 @@ import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hc
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HcuiMcaaAuthenticationFeatureModule } from '@hcworkspace/hcui/mcaa-authentication/feature';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { wbsConfig } from './module-configs/wbsConfig';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -247,7 +248,7 @@ import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,
     HcuiMcaaAuthenticationFeatureModule,
-    HcuiWbsDataAccessModule
+    HcuiWbsDataAccessModule.forRoot(wbsConfig),
   ],
   bootstrap: [AppComponent]
 })
