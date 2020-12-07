@@ -25,9 +25,9 @@ describe('SitesComponent', () => {
 
   using
   .cases(['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'], ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'Countryity'], [null, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'])
-  .it('should compose site address from all address details', (addressLine1, addressLine2, city, stateProvinceRegion, zipPostalCode, country) => {
-    const site = { addressLine1: addressLine1, addressLine2: addressLine2, city: city, stateProvinceRegion: stateProvinceRegion, zipPostalCode: zipPostalCode, country: country};
-    const expectedAddress = [addressLine1, addressLine2, city, stateProvinceRegion, zipPostalCode, country].filter(Boolean).join(', ');
+  .it('should compose site address from all address details', (addressLine1, addressLine2, city, stateProvince, postalCode, country) => {
+    const site = { addressLine1: addressLine1, addressLine2: addressLine2, city: city, stateProvince: stateProvince, postalCode: postalCode, country: country};
+    const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, country].filter(Boolean).join(', ');
 
     const name = component.composeSiteAddress(site as any);
 

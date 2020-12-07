@@ -4,7 +4,7 @@ export interface Site {
     addressLine1: string;
     addressLine2: string;
     city: string;
-    stateProvinceRegion: string;
-    zipPostalCode: string;
+    stateProvince: string;
+    postalCode: string;
     country: string;
 }
