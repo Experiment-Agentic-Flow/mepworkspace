@@ -34,10 +34,7 @@ export class SelectionGroupingComponent implements OnInit {
 
   onContentReady(e) {
     const contentElement = e.component.content();
-    contentElement.style.paddingTop = '0';
-    contentElement.style.paddingRight = '10px';
-    contentElement.style.paddingBottom = '0';
-    contentElement.style.paddingLeft = '10px';
+    contentElement.style.padding = '0';
   }
 
   onDialogHidden(e) {
@@ -95,8 +92,6 @@ export class SelectionGroupingComponent implements OnInit {
   }
 
   resizePopup() {
-    if (this.dxPopup) {
-      this.dxPopup.instance.repaint();
-    }
+    this.dxPopup.instance.repaint();
   }
 }

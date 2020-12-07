@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SelectionGroupingComponent } from './selection-grouping.component';
 
 describe('SelectionGroupingComponent', () => {
@@ -13,16 +13,10 @@ describe('SelectionGroupingComponent', () => {
   }));
 
   beforeEach(() => {
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
-
     fixture = TestBed.createComponent(SelectionGroupingComponent);
     component = fixture.componentInstance;
+    component.dxPopup = <any>{ instance: { repaint() { } } };
     fixture.detectChanges();
-  });
-
-  afterEach(() => {
-    jasmine.clock().uninstall();
   });
 
   it('should create', () => {
@@ -54,27 +48,27 @@ describe('SelectionGroupingComponent', () => {
     expect(selectionChangedSpy).toHaveBeenCalled();
   });
 
-  it('should emit onItemSelectionChanged event when deleting a grouping item', () => {
+  it('should emit onItemSelectionChanged event when deleting a grouping item', fakeAsync(() => {
     const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
     component.selectedIds = ['id-1', 'id-2', 'id-3'];
 
     component.onDeleteItem(1);
-    jasmine.clock().tick(100);
+    tick(100);
 
     expect(component.selectedIds).toEqual(['id-1', 'id-3']);
     expect(selectionChangedSpy).toHaveBeenCalled();
-  });
+  }));
 
-  it('should emit onItemSelectionChanged event when a new grouping item is added', () => {
+  it('should emit onItemSelectionChanged event when a new grouping item is added', fakeAsync(() => {
     const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
     component.selectedIds = ['id-1', 'id-2'];
 
     component.onAddGroupingValueChanged({ value: 'id-3' });
-    jasmine.clock().tick(100);
+    tick(100);
 
     expect(component.selectedIds).toEqual(['id-1', 'id-2', 'id-3']);
     expect(selectionChangedSpy).toHaveBeenCalled();
-  });
+  }));
 
   it('should NOT emit onItemSelectionChanged event when a new grouping item is added without an Id', () => {
     const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
@@ -86,19 +80,18 @@ describe('SelectionGroupingComponent', () => {
     expect(selectionChangedSpy).not.toHaveBeenCalled();
   });
 
-  it('should emit onItemSelectionChanged event when clearing all grouping items', () => {
+  it('should emit onItemSelectionChanged event when clearing all grouping items', fakeAsync(() => {
     const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
     component.selectedIds = ['id-1', 'id-2'];
 
     component.onClearAll();
-    jasmine.clock().tick(100);
+    tick(100);
 
     expect(component.selectedIds.length).toEqual(0);
     expect(selectionChangedSpy).toHaveBeenCalled();
-  });
+  }));
 
   it('should repaint the popup when dialog needs to be resized', () => {
-    component.dxPopup = <any>{ instance: { repaint() { } } };
     const repaintSpy = spyOn(component.dxPopup.instance, 'repaint');
 
     component.resizePopup();
