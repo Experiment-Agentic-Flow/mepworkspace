@@ -8,7 +8,6 @@ import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager
 import { provideMockActions } from '@ngrx/effects/testing';
 import { ReplaySubject } from 'rxjs';
 
-
 let actions$: ReplaySubject<any>;
 describe('ItemManagerFacade', () => {
   const mockFolder: ItemManagerObject = {

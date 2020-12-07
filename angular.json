@@ -3891,7 +3891,15 @@
           "options": {
             "main": "libs/hcui/item-manager/feature/src/test.ts",
             "tsConfig": "libs/hcui/item-manager/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/item-manager/feature/karma.conf.js"
+            "karmaConfig": "libs/hcui/item-manager/feature/karma.conf.js",
+            "styles": [
+              "apps/hcui/src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         }
       },
@@ -4257,7 +4265,10 @@
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
-            "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
+            "assets": [
+              "apps/hangers/src/favicon.ico",
+              "apps/hangers/src/assets"
+            ],
             "styles": [
               "apps/hangers/src/styles.scss",
               "node_modules/devextreme/dist/css/dx.common.css",
@@ -4581,9 +4592,13 @@
             "main": "libs/hcui/summary/feature/src/test.ts",
             "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
-            "styles": ["apps/hcui/src/styles.scss"],
+            "styles": [
+              "apps/hcui/src/styles.scss"
+            ],
             "stylePreprocessorOptions": {
-              "includePaths": ["apps/hcui/src/styles"]
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
             }
           }
         },
@@ -5038,7 +5053,49 @@
           "options": {
             "main": "libs/hcui/shared/ui/src/test.ts",
             "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/shared/ui/karma.conf.js"
+            "karmaConfig": "libs/hcui/shared/ui/karma.conf.js",
+            "styles": [
+              "apps/hcui/src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-mcaa-authentication-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/mcaa-authentication/feature",
+      "sourceRoot": "libs/hcui/mcaa-authentication/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/mcaa-authentication/feature/tsconfig.lib.json",
+              "libs/hcui/mcaa-authentication/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/mcaa-authentication/feature/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/mcaa-authentication/feature/src/test.ts",
+            "tsConfig": "libs/hcui/mcaa-authentication/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/mcaa-authentication/feature/karma.conf.js"
           }
         }
       },
