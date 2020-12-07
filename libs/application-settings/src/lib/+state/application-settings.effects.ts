@@ -6,7 +6,7 @@ import { Actions, Effect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, take } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -25,7 +25,8 @@ import {
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   CompanySettingsSaved,
-  SetWbsForestSuccess
+  SetWbsForestSuccess,
+  SetWbsForest
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -107,10 +108,11 @@ export class ApplicationSettingsEffects {
 
   @Effect()
   updateWbsForest$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.SetWbsForest),
+    ofType<SetWbsForest>(AppSettingsActionTypes.SetWbsForest),
     switchMap(action => {
       debugger
-      return this.companySettingsService.saveCompanySettings(action).pipe(
+      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
+        take(1),
         map(settings => {
           return new SetWbsForestSuccess(settings);
         }),
