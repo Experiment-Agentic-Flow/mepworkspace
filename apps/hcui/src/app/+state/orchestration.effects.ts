@@ -293,22 +293,14 @@ export class OrchestrationEffects {
   @Effect()
   navigateToEstimate$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagSuccess),
-    mergeMap(() => {
+    withLatestFrom(this.customerFacade.customer$),
+    mergeMap(([_,customer]) => {
       return [
         new UpdateCompanySettingsLoading(false),
-        WbsActions.triggerCreateCustomerForest()
+        WbsActions.createCustomerForest(customer.accountId)
       ];
     }),
     tap(() => this.router.navigate(['estimates']))
-  );
-
-  @Effect()
-  createCustomerWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.triggerCreateCustomerForest),
-    withLatestFrom(this.customerFacade.customer$),
-    map(([_, customer]) => {
-      return WbsActions.createCustomerForest(customer.accountId);
-    })
   );
 
   @Effect()

@@ -1,7 +1,5 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
-import { createAction, props, union } from '@ngrx/store';
-
-export const triggerCreateCustomerForest = createAction('[Wbs] Trigger Create Customer Forest');
+import { createAction, union } from '@ngrx/store';
 
 export const createCustomerForest = createAction('[Wbs] Create Customer Forest', (payload: string) => ({
   payload
@@ -22,7 +20,6 @@ export const wbsError = createAction(
 );
 
 const wbsActions = union({
-  triggerCreateCustomerForest,
   createCustomerForest,
   createCustomerForestSuccess,
   wbsError
