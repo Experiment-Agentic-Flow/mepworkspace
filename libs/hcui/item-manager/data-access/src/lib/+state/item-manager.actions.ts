@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -246,6 +246,11 @@ export const getItemListPartsError = createAction(
     (payload: string) => ({payload})
 );
 
+export const resetFolderState = createAction(
+  '[Item Manager] Reset Folder State',
+  (payload: any) => ({payload})
+)
+
 const allItemManagerActions = union({
   loadFolder,
   loadFolderSuccess,
@@ -293,7 +298,8 @@ const allItemManagerActions = union({
   getItemListPartsError,
   deleteCustomItem,
   deleteCustomItemSuccess,
-  deleteCustomItemError
+  deleteCustomItemError,
+  resetFolderState
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
