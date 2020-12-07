@@ -29,7 +29,7 @@ export class SitesEffects {
           : this.sitesService.getSites().pipe(
               map((sites: Site[]) => loadSitesSuccess({ payload: sites })),
               catchError(() => {
-                this.toastService.error('sites.failedLoadSites');//this.translocoService.translate('sites.failedLoadSites'));
+                this.toastService.error(this.translocoService.translate('sites.failedLoadSites'));
                 return of(loadSitesFailure());
               })
             )

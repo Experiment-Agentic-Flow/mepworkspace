@@ -874,6 +874,7 @@
     "city": "Ville",
     "stateProvinceRegion": "État / Province / Région",
     "zipPostalCode": "CP / Code postal",
-    "country": "Pays"
+    "country": "Pays",
+    "failedLoadSites": "[Failed to load sites]"
   }
 }

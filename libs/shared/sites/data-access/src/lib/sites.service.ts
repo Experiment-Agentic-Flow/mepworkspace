@@ -4,9 +4,8 @@ import { SitesConfig } from './config/sitesConfig';
 import { Observable } from 'rxjs';
 import { Site } from './models/site';
 
-@Injectable({
-  providedIn: 'root'
-})
+
+@Injectable()
 export class SitesService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
 

@@ -10,7 +10,7 @@ describe('SitesService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [{ provide: SitesConfig, useFactory: () => config }]
+      providers: [SitesService, { provide: SitesConfig, useFactory: () => config }]
     });
     config.sitesURI = uri;
   });
@@ -21,7 +21,7 @@ describe('SitesService', () => {
   });
 
   describe('get sites', () => {
-    it('should return an Observable<Contact>', () => {
+    it('should return an Observable<Site>', () => {
       const dummySites: Site[] = [
         {
           id: '2000',

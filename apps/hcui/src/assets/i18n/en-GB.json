@@ -873,6 +873,7 @@
     "city": "City",
     "stateProvinceRegion": "State / Province / Region",
     "zipPostalCode": "ZIP / Postal Code",
-    "country": "Country"
+    "country": "Country",
+    "failedLoadSites": "Failed to load sites"
   }
 }
