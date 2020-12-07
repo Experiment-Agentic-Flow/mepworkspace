@@ -308,7 +308,7 @@ export class OrchestrationEffects {
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.triggerCreateCustomerForest),
     withLatestFrom(this.customerFacade.customer$),
-    map(([_annotationHelper, customer]) => {
+    map(([_, customer]) => {
       debugger
      return WbsActions.createCustomerForest(customer.accountId)
     })
