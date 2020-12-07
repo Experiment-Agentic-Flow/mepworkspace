@@ -53,8 +53,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/contacts/contact";
     },
     get sitesURI() {
-     return "https://dev-services.trimbleplatform.ninja/sites/site";
-    // return "http://localhost:47000/site";
+    // return "https://dev-services.trimbleplatform.ninja/sites/site";
+     return "http://localhost:47000/sites/site";
     },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
@@ -92,7 +92,7 @@ export const environment : IEnvironment = {
       //return "http://localhost:5025/inventories/part";
     },
     get licenseURI() {
-      return "https://dev-services.trimbleplatform.ninja/licenses";
+       return "https://dev-services.trimbleplatform.ninja/licenses";
       //return "http://localhost:5000/licenses";
     },
     get licenseURIv2() {
