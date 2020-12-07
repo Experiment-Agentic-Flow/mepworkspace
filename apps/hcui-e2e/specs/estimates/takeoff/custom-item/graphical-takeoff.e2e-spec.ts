@@ -151,7 +151,7 @@ describe('Custom item in graphical takeoff', () => {
       expect(await new LaborPage().ReturnProjectTotalInFooterValue()).toBe(CustomItemListsResources.UKMG_ProjectTotal);
     });
 
-    fit('should create custom item in graphical takeoff for UK Electrical company', async () => {
+    it('should create custom item in graphical takeoff for UK Electrical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedKingdomCompanyElectrical);
       await browser.sleep(1000);
       await _itemManagerHelper.GraphicalTakeoffWithCustomItems(
