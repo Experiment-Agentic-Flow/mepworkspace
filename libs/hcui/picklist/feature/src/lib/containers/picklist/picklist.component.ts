@@ -3,13 +3,14 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
-import { PicklistNavigationService } from '../../application-services/picklist-navigation.service';
+import { PicklistNavigationService } from '../../services/picklist-navigation.service';
 import { Router } from '@angular/router';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { ColorSelectorService } from '@hcworkspace/share';
+import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
+
 
 @Component({
   selector: 'mep-picklist',
@@ -179,3 +180,4 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 }
+

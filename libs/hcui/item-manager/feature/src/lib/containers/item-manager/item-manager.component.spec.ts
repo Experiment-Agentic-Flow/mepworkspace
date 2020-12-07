@@ -5,7 +5,7 @@ import { ContentPaneComponent } from '../.././components/content-pane/content-pa
 import { ShareModule } from '@hcworkspace/share';
 import { UniqueItemNameStubDirective } from '../../components/item-manager-modal/unique-item-name-stub.directive';
 import { ItemManagerComponent } from './item-manager.component';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import {
   DxDataGridModule,
   DxColorBoxModule,
@@ -22,13 +22,12 @@ import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { ItemFilterComponent } from '../../components/item-filter/item-filter.component';
 import { MockComponent } from 'ng-mocks';
 import { NavigationBreadcrumbsComponent } from '@hcworkspace/shared/ui';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 describe('ItemManagerComponent', () => {
   beforeEach(async(() => {
@@ -45,6 +44,10 @@ describe('ItemManagerComponent', () => {
       openCreateCustomItemModal: () => {},
       closeCreateCustomItemModal: () => {}
     };
+
+    const licenseFacadeStub = <any>{
+      featureTakeoffListMgmt$: of()
+    }
 
     const regionServiceStub = <any>{
       region$: of()
@@ -68,7 +71,6 @@ describe('ItemManagerComponent', () => {
         TranslocoLocaleModule.init()
       ],
       declarations: [ItemManagerComponent,
-        ItemFilterComponent,
         ContentPaneComponent,
         ItemManagerListComponent,
         ItemManagerModalComponent,
@@ -78,6 +80,7 @@ describe('ItemManagerComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub }
       ]
     })
@@ -92,18 +95,32 @@ describe('ItemManagerComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set navitems to the _navItems array', () => {
+    it('should include the "Favorites" nav data item for users with the feature flag', () => {
+      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureTakeoffListMgmt$ = of(true);
+
       const fixture = TestBed.createComponent(ItemManagerComponent);
       const component = fixture.componentInstance;
-      const navStub = { path: '/mycontent', name: "test1", area: AreaType.ItemLibrary, childElements: [] };
-      const expected = [ { ...navStub }, {...navStub, name: "test2" } ];
-      component._navDataItems = expected;
       component.header$ = of('');
-
-      component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.navDataItems).toEqual(expected);
+      expect(component.navDataItems.length).toEqual(2);
+      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(true);
+    });
+
+    it('should NOT include the "Favorites" nav data item for users without the feature flag', () => {
+      const licenseFacadeStub = <LicenseFacade>TestBed.inject(LicenseFacade);
+      licenseFacadeStub.featureTakeoffListMgmt$ = of(false);
+
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      component.header$ = of('');
+      fixture.detectChanges();
+
+      expect(component.navDataItems.length).toEqual(1);
+      expect(component.navDataItems.some(item=>item.path==="/mycontent")).toEqual(true);
+      expect(component.navDataItems.some(item=>item.path==="takeofflists")).toEqual(false);
     });
   });
 
@@ -397,6 +414,23 @@ describe('ItemManagerComponent', () => {
       createButton.triggerEventHandler('click', null);
       fixture.detectChanges();
       expect(openPanelSpy).toHaveBeenCalled();
+    });
+
+    it('should call closeCreateCustomItemModal method on the item manager facade when createCustomItem is called and sidePanelOpen is false', () =>{
+      const fixture = TestBed.createComponent(ItemManagerComponent);
+      const component = fixture.componentInstance;
+      const element = fixture.debugElement;
+      component.sidePanelOpen = true;
+      const itemManagerFacade = TestBed.inject(ItemManagerFacade);
+
+      const closePanelSpy = spyOn(itemManagerFacade, 'closeCreateCustomItemModal');
+
+      component.header$ = of('');
+      spyOn(component, 'isItemListUrl').and.returnValue(true);
+      component.createCustomItem();
+      fixture.detectChanges();
+
+      expect(closePanelSpy).toHaveBeenCalled();
     });
 
   })

@@ -30,6 +30,7 @@ export const environment: IEnvironment = {
   companySettingsURI: "https://stg-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://stg-services.trimbleplatform.ninja/estimates/consumer",
   contactsURI: "https://stg-services.trimbleplatform.ninja/contacts/contact",
+  sitesURI: "https://stg-services.trimbleplatform.ninja/sites/site",
   contractManagementAppURI: "https://test.mep-jasper.com",
   contractManagementURI: 'https://stg-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   drawingConvertURI: "https://stg-services.trimbleplatform.ninja/conversions",
@@ -50,7 +51,7 @@ export const environment: IEnvironment = {
   picklistURI: "https://stg-services.trimbleplatform.ninja/estimates/picklist",
   pricingUpdateURI: "https://stg-services.trimbleplatform.ninja/priceupdates",
   scheduleItemsURI: "https://stg-services.trimbleplatform.ninja/estimates/scheduleitem",
-  socketsURI: "wss://stg-services.trimbleplatform.ninja/sockets/ws",
+
   summaryV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary",
   systemURI: "https://stg-services.trimbleplatform.ninja/estimates/system",
   takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",

@@ -31,7 +31,8 @@
         headerCellTemplate="defaultHeaderCell"
         cellTemplate="defaultCell"
         alignment="{{ column.cellTextAlign }}"
-        allowHeaderFiltering= "{{ column.allowFiltering }}"
+        allowHeaderFiltering="{{ column.allowFiltering }}"
+        allowSorting="{{ column.allowSorting }}"
         [minWidth]="gridTotalCount > 0 ? 150 : 0">
         <dxo-format *ngIf="column.precision != undefined" type="fixedPoint" precision="{{ column.precision }}"></dxo-format>
       </dxi-column>

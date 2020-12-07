@@ -1,0 +1,87 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule, Route } from '@angular/router';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { SummaryComponent } from './containers/summary.component';
+import { SummaryNewComponent } from './containers/summary-new.component';
+import { PricedItemsComponent } from './components/priced-items/priced-items.component';
+import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
+import {
+  DxDataGridModule, DxCheckBoxModule,
+  DxPopupModule, DxButtonModule, DxTooltipModule,
+  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule
+} from 'devextreme-angular';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SummaryResolverService } from './services/summary-resolver.service';
+import { ApplyDiscountComponent } from './components/apply-discount/apply-discount.component';
+import { PricedItemsOrderService } from './services/priced-items-order.service';
+import { MissingInformationWarningBoxComponent } from './components/priced-items/missing-information-warning-box/missing-information-warning-box.component';
+import { GroupingComponent } from './components/priced-items/grouping/grouping.component';
+import { FormsModule } from '@angular/forms';
+import { PriceUpdateInformationBoxComponent } from './components/priced-items/price-update-information-box/price-update-information-box.component';
+import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
+import { SendQuoteComponent } from './components/send-quote/send-quote.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { ContactsUiModule } from '@hcworkspace/contacts/ui';
+
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { ShareModule } from '@hcworkspace/share';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { SummaryGridSwissComponent } from './components/summary-grid/summary-grid-swiss/summary-grid-swiss.component';
+import { SummaryGridNaElectricalComponent } from './components/summary-grid/summary-grid-na-electrical/summary-grid-na-electrical.component';
+import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summary-grid-na-mechanical/summary-grid-na-mechanical.component';
+import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-uk/summary-grid-uk.component';
+import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+
+export const summaryRoutes: Route[] =
+  [
+    {
+      path: '', canActivate: [MepAuthGuard], component: SummaryComponent, resolve: [SummaryResolverService],
+      children: [
+        { path: '', component: PricedItemsComponent, },
+        { path: 'priced-items', component: PricedItemsComponent }
+      ]
+    }
+  ];
+@NgModule({
+  imports: [
+    HcuiSharedUiModule,
+    FormsModule,
+    UtilsCommonModule,
+    UiCommonModule,
+    CommonModule,
+    ShareModule,
+    RouterModule,
+    DxDataGridModule,
+    DxCheckBoxModule,
+    DxPopupModule,
+    DxNumberBoxModule,
+    DxButtonModule,
+    DxValidatorModule,
+    DxValidationGroupModule,
+    DxDropDownBoxModule,
+    DxLookupModule,
+    DxTooltipModule,
+    NgSelectModule,
+    DxListModule,
+    FeatureToggleModule,
+    ContactsUiModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init()
+  ],
+  declarations: [
+    SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
+    MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
+    SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent, SummaryGridComponent, SummaryGridUkComponent, 
+    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent
+  ],
+  exports: [
+    SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent
+  ],
+  providers: [SummaryResolverService, PricedItemsOrderService]
+})
+export class HcuiSummaryFeatureModule {
+}

@@ -20,24 +20,26 @@ describe('ContentSearchComponent', () => {
 
   beforeEach(async(() => {
     const eventPublisherServiceStub = {
-      publishEvent() {},
-      completeEventStreams() {}
+      publishEvent() { },
+      completeEventStreams() { }
     };
 
     const configurationServiceStub = {
       get options() {
         return new ContentSearchOptions();
       },
-      resetContentSearchOptions() {},
-      validateProviderConfig() {}
+      resetContentSearchOptions() { },
+      validateProviderConfig() { }
     };
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } })
+      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } }),
+      contentProviders$: of()
     };
 
     const contentSearchFacadeStub = <any>{
-      cancelSearch() {},
+      cancelSearch() { },
+      clearState() { },
       selectedFilterCategories$: of([])
     };
 
@@ -192,17 +194,86 @@ describe('ContentSearchComponent', () => {
     expect(actionPanelComponent.actionOptions).toEqual(<any>{ option: 'option-1' });
   });
 
-  it('should cancel any running searches when the component is destroyed', () => {
+  it('should not call clearState when the component is destroyed if we have chosen to persist search state', () => {
+    const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: true
+    });
+
     fixture = TestBed.createComponent(ContentSearchComponent);
+    component = fixture.componentInstance;
+
     const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-    contentSearchFacade.cancelSearch = jasmine.createSpy('cancelSearch');
+    contentSearchFacade.clearState = jasmine.createSpy('clearState');
     fixture.detectChanges();
 
     // Act
     fixture.destroy();
 
     // Assert
-    expect(contentSearchFacade.cancelSearch).toHaveBeenCalled();
+    expect(contentSearchFacade.clearState).not.toHaveBeenCalled();
+  });
+
+  it('should call clearState  when the component is destroyed if we have chosen not to persist search state', () => {
+    const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: false
+    });
+
+    fixture = TestBed.createComponent(ContentSearchComponent);
+    component = fixture.componentInstance;
+
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.clearState = jasmine.createSpy('clearState');
+    fixture.detectChanges();
+
+    // Act
+    fixture.destroy();
+
+    // Assert
+    expect(contentSearchFacade.clearState).toHaveBeenCalled();
+  });
+
+  it('should automatically start a clear state if not persisting search state', () => {
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
+    spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: true
+    });
+
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.clearState = jasmine.createSpy('clearState');
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+
+    // Act
+    testFixture.detectChanges();
+
+    // Assert
+    expect(contentSearchFacade.clearState).not.toHaveBeenCalled();
+  });
+
+  it('should NOT start a clear state if persisting search state', () => {
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
+    spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: false
+    });
+
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.clearState = jasmine.createSpy('clearState');
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+
+    // Act
+    testFixture.detectChanges();
+
+    // Assert
+    expect(contentSearchFacade.clearState).toHaveBeenCalled();
   });
 
   it('should automatically start a search for the specified search term', () => {
@@ -247,8 +318,12 @@ describe('ContentSearchComponent', () => {
     expect(contentSearchFacade.updateSearchTerm).not.toHaveBeenCalled();
   });
 
-  it('should ensure that the search options are reset to default when the component is destroyed', () => {
+  it('should ensure that the search options are reset to default when the component is destroyed if not persisting search state', () => {
     const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: false
+    });
+
     configService.resetContentSearchOptions = jasmine.createSpy('resetContentSearchOptions');
     fixture = TestBed.createComponent(ContentSearchComponent);
 
@@ -257,6 +332,22 @@ describe('ContentSearchComponent', () => {
 
     // Assert
     expect(configService.resetContentSearchOptions).toHaveBeenCalled();
+  });
+
+  it('should NOT reset the search options when the component is destroyed if persisting search state', () => {
+    const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+    spyOnProperty(configService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: true
+    });
+
+    configService.resetContentSearchOptions = jasmine.createSpy('resetContentSearchOptions');
+    fixture = TestBed.createComponent(ContentSearchComponent);
+
+    // Act
+    fixture.destroy();
+
+    // Assert
+    expect(configService.resetContentSearchOptions).not.toHaveBeenCalled();
   });
 
   describe('Event Publishing', () => {

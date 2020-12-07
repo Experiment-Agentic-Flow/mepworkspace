@@ -1,4 +1,4 @@
-import { QuantityIs } from "./create-custom-item-form.model";
+import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
 export interface IItemManagerObject {
   id: string; //unique
@@ -46,7 +46,8 @@ export const initFolderInfo = {
   name: null,
   parentFolders: [],
   childFolders: [],
-  isItemList: false
+  isItemList: false,
+  partList: []
 };
 
 export interface PartViewModel {
@@ -57,6 +58,7 @@ export interface PartViewModel {
   pricePer: string;
   labor: number;
   sizes: [];
+  sizeString: string;
   material: string;
   itemType: string;
   manufacturer: string;

@@ -10,11 +10,11 @@ import * as LogRocket from 'logrocket';
 import { ProductSetupService } from './services/product-setup.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale, loadMessages } from 'devextreme/localization';
-import { DxLoadMessages } from '@hcworkspace/utils-common';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { DxLoadMessages } from './dx-load-message.model';
 
 @Component({
   selector: 'mep-root',
@@ -90,13 +90,13 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-      appSettingsFacade.companySettings$.pipe(
-        filter(companySettings => companySettings != null && companySettings.region !== null),
-        takeWhile(() => this.alive))
-        .subscribe(companySettings => {
-            const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
-            locale(language);
-            this.translocoLocaleService.setLocale(language);
+    appSettingsFacade.companySettings$.pipe(
+      filter(companySettings => companySettings != null && companySettings.region !== null),
+      takeWhile(() => this.alive))
+      .subscribe(companySettings => {
+        const language = this.appSettingsConfig.regionLocales[companySettings.region] || 'en-US';
+        locale(language);
+        this.translocoLocaleService.setLocale(language);
       });
 
     /* Added this handler because appropriate lang .json file will be lazy loading.
@@ -106,7 +106,7 @@ export class AppComponent implements OnInit, OnDestroy {
     */
     this.translation.events$
       .pipe(
-        filter(e => e.type === 'translationLoadSuccess'),
+        filter(e => e.type === 'translationLoadSuccess' && e.payload.scope == null),
         takeWhile(() => this.alive)
       )
       .subscribe(() => {
@@ -198,7 +198,7 @@ export class AppComponent implements OnInit, OnDestroy {
     return !(route === '/takeoff' || route === '/ticksheet');
   }
 
-  loadDxMessages(){
+  loadDxMessages() {
     let dxLoadMessages = new DxLoadMessages(this.translation.getActiveLang());
     //For "Today" button text in dxDateBox control i am overriding with our transloco localization text
     dxLoadMessages.addMessage('dxCalendar-todayButtonText', this.translation.translate('calendar.today'));

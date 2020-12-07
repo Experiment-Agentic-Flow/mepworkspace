@@ -7,6 +7,7 @@ export class McaaAuthenticationFailPage {
   explanationText = browser.element(by.id('explanationText'));
   buttonContinueWithoutMcaa = browser.element(by.id('buttonContinueWithoutMcaa'));
   buttonTryAgain = browser.element(by.id('buttonTryAgain'));
+  keyExpiredErrorMessage = browser.element(by.id('mcaaLinkDate'));
 
   async clickTryAgainButton(): Promise<void> {
     const enterMcaaTokenPopUpPage = new EnterMcaaTokenPopUpPage();
@@ -21,11 +22,15 @@ export class McaaAuthenticationFailPage {
   }
 
   async isMcaaAuthenticationFailedPageTitleDisplayed(): Promise<boolean> {
-    return await this.mcaaAuthenticationFailedPageTitle.isDisplayed().then(()=>{
+    return await this.mcaaAuthenticationFailedPageTitle.isDisplayed().then(() => {
       return true;
-    },()=>{
+    }, () => {
       return false;
     })
+  }
+
+  async userSettingsMcaaErrorMessage(): Promise<string> {
+    return await this.keyExpiredErrorMessage.getText();
   }
 
 }

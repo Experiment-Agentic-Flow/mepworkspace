@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { PicklistComponent } from '../../components/picklist/picklist.component';
@@ -41,42 +41,43 @@ describe('AdminpicklistComponent', () => {
       get allLogs$() {
         return;
       },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     };
 
     storeStub = <any>{
       select() {
         return of();
       },
-      dispatch() {},
-      pipe() {}
+      dispatch() { },
+      pipe() { }
     };
+
     picklistServiceStub = <PicklistService>{
-      saveSeedSystems(systems: SystemViewModel[]) {},
-      publishPicklists(discriminator: Discriminator) {},
-      saveSeedPicklists(picklists: PickList[]) {},
-      discardDirtyPicklists(context: ContextSetting, discriminator: Discriminator) {},
-      getFittingDetail(id: string) {}
+      saveSeedSystems(systems: SystemViewModel[]) { },
+      publishPicklists(discriminator: Discriminator) { },
+      saveSeedPicklists(picklists: PickList[]) { },
+      discardDirtyPicklists(context: ContextSetting, discriminator: Discriminator) { },
+      getFittingDetail(id: string) { }
     };
 
     adminPicklistServiceStub = <AdminPicklistService>{
       systemsReordered$: of(false),
       picklistsPublished$: of(false),
       picklistsRevertChanges$: of(false),
-      setSystemsIsReordered(isReordered: boolean) {},
-      updateSystems(system: SystemViewModel[]) {},
-      setPartsIsReordered(isReordered: boolean) {},
-      setPicklistsIsReordered(isReordered: boolean) {},
-      setPicklistsIsPublished(isPublished: boolean) {},
-      setPicklistsIsRevertChanges(isRevertChanges: boolean) {},
-      updatePicklist(picklist: PickList) {},
-      setPartCurdProgress(inProgress: boolean) {},
-      setPicklistIsDeleted(isDeleted: boolean) {},
-      deletePicklist(picklist: PickList) {},
-      setPicklistNameIsUnique(isUnique: boolean) {},
-      setPartIsUnique(isUnique: boolean) {},
-      updateAllPicklists(picklists: PickList[]) {}
+      setSystemsIsReordered(isReordered: boolean) { },
+      updateSystems(system: SystemViewModel[]) { },
+      setPartsIsReordered(isReordered: boolean) { },
+      setPicklistsIsReordered(isReordered: boolean) { },
+      setPicklistsIsPublished(isPublished: boolean) { },
+      setPicklistsIsRevertChanges(isRevertChanges: boolean) { },
+      updatePicklist(picklist: PickList) { },
+      setPartCurdProgress(inProgress: boolean) { },
+      setPicklistIsDeleted(isDeleted: boolean) { },
+      deletePicklist(picklist: PickList) { },
+      setPicklistNameIsUnique(isUnique: boolean) { },
+      setPartIsUnique(isUnique: boolean) { },
+      updateAllPicklists(picklists: PickList[]) { }
     };
 
     TestBed.configureTestingModule({
@@ -95,12 +96,44 @@ describe('AdminpicklistComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(AdminpicklistComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should update picklist service when a new picklist selected', () => {
+    spyOn(adminPicklistServiceStub, 'updatePicklist');
+
+    component.onSelectedPicklistEmit(<any>{ id: 'abc' });
+
+    expect(adminPicklistServiceStub.updatePicklist).toHaveBeenCalledWith({ id: 'abc' });
+  });
+
+  it('should save systems after editing a system', () => {
+    component.systems = [];
+    spyOn(component, 'onSaveSystems');
+
+    component.onEditSingleSystem(<any>{});
+
+    expect(component.onSaveSystems).toHaveBeenCalled();
+  });
+
+  it('should save system after editing a picklist', () => {
+    spyOn(component, 'onSaveSystemWithPicklist');
+
+    component.onEditSelectedPicklist(<any>{});
+
+    expect(component.onSaveSystemWithPicklist).toHaveBeenCalled();
+  });
+
+  it('should call isSystemNameValid from isValid', () => {
+    spyOn(component, 'isSystemNameValid');
+
+    component.isValid('', '');
+
+    expect(component.isSystemNameValid).toHaveBeenCalled();
   });
 
   it('should set systems on save', () => {
@@ -125,6 +158,18 @@ describe('AdminpicklistComponent', () => {
     component.onSaveSystems(list);
     fixture.detectChanges();
     expect(component.systems).toBeTruthy();
+  });
+
+  it('should report save error to console', () => {
+    const foo: SystemViewModel = <any>{};
+    const list = [foo];
+    spyOn(picklistServiceStub, 'saveSeedSystems').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
+
+    component.onSaveSystems(list);
+    fixture.detectChanges();
+
+    expect(console.log).toHaveBeenCalledWith('error');
   });
 
   it('should set picklists on publish', () => {
@@ -162,6 +207,25 @@ describe('AdminpicklistComponent', () => {
     });
     fixture.detectChanges();
     expect(component.allpicklists).toBeTruthy();
+  });
+
+  it('should report publish picklists error to console', () => {
+    const foo: PickList = <any>{};
+    const list = [foo];
+    spyOn(picklistServiceStub, 'publishPicklists').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
+
+    component.onPublishPicklists({
+      list,
+      discriminator: {
+        name: 'US: Mechanical',
+        region: Discriminator.US,
+        industry: DiscriminatorIndustry.Mechanical
+      }
+    });
+    fixture.detectChanges();
+
+    expect(console.log).toHaveBeenCalledWith('error');
   });
 
   it('should call save on add item', () => {
@@ -234,6 +298,16 @@ describe('AdminpicklistComponent', () => {
     expect(component.systems).toBeDefined();
   });
 
+  it('should report reset error to console', () => {
+    spyOn(picklistServiceStub, 'discardDirtyPicklists').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
+
+    component.onDiscardDirtyPicklists(<any>{ discriminator: Discriminator.US });
+    fixture.detectChanges();
+
+    expect(console.log).toHaveBeenCalledWith('error');
+  });
+
   it('should get detail on add item', () => {
     const bar: FittingDetail = {
       manufacturerName: '',
@@ -264,31 +338,48 @@ describe('AdminpicklistComponent', () => {
     expect(component.onAddItemToCatalog).toHaveBeenCalled();
   });
 
-  it('should check unique before saveing part', () => {
+  it('should check unique before saving part', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob', parts: [] };
+
     spyOn(adminPicklistServiceStub, 'setPartIsUnique');
-
-    const foo: PickList = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      used: false,
-      imageBase64: '',
-      tid: null,
-      parts: [],
-      systemOrder: [],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
-
     component.allpicklists = [foo];
 
     component.onBeforeSavingPart({ fittingEntryIdVal: 12, selectedPicklistId: 'abc' });
     fixture.detectChanges();
-    expect(adminPicklistServiceStub.setPartIsUnique).toHaveBeenCalled();
+    expect(adminPicklistServiceStub.setPartIsUnique).toHaveBeenCalledWith(true);
+  });
+
+  it('should check unique before saving part 2', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob', parts: [] };
+
+    spyOn(adminPicklistServiceStub, 'setPartIsUnique');
+    component.allpicklists = [foo];
+
+    component.onBeforeSavingPart({ fittingEntryIdVal: 12, selectedPicklistId: 'x' });
+    fixture.detectChanges();
+    expect(adminPicklistServiceStub.setPartIsUnique).toHaveBeenCalledWith(false);
+  });
+
+  it('should check unique before saving part 3', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob', parts: [{ fittingMetaData: { fittingEntryId: 'id-1' } }] };
+
+    spyOn(adminPicklistServiceStub, 'setPartIsUnique');
+    component.allpicklists = [foo];
+
+    component.onBeforeSavingPart({ fittingEntryIdVal: 'id-1', selectedPicklistId: 'abc' });
+    fixture.detectChanges();
+    expect(adminPicklistServiceStub.setPartIsUnique).toHaveBeenCalledWith(false);
+  });
+
+  it('should check unique before saving part 4', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob', parts: [{ fittingMetaData: { fittingEntryId: 'id-1' } }] };
+
+    spyOn(adminPicklistServiceStub, 'setPartIsUnique');
+    component.allpicklists = [];
+
+    component.onBeforeSavingPart({ fittingEntryIdVal: 'id-1', selectedPicklistId: 'abc' });
+    fixture.detectChanges();
+    expect(adminPicklistServiceStub.setPartIsUnique).not.toHaveBeenCalled();
   });
 
   it('should check picklist name', () => {
@@ -300,30 +391,26 @@ describe('AdminpicklistComponent', () => {
     expect(adminPicklistServiceStub.setPicklistNameIsUnique).toHaveBeenCalled();
   });
 
-  it('should check plist name p', () => {
-    const foo: PickList = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      used: false,
-      imageBase64: '',
-      tid: null,
-      parts: [],
-      systemOrder: [],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
+  it('should check picklist name 2', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob' };
 
     spyOn(adminPicklistServiceStub, 'setPicklistNameIsUnique');
     component.allpicklists = [foo];
 
     component.onBeforeSavingPicklist({ picklistName: 'x', id: 'a', systemId: 'a' });
     fixture.detectChanges();
-    expect(adminPicklistServiceStub.setPicklistNameIsUnique).toHaveBeenCalled();
+    expect(adminPicklistServiceStub.setPicklistNameIsUnique).toHaveBeenCalledWith(true);
+  });
+
+  it('should check picklist name 3', () => {
+    const foo: PickList = <any>{ id: 'abc', name: 'bob' };
+
+    spyOn(adminPicklistServiceStub, 'setPicklistNameIsUnique');
+    component.allpicklists = [foo];
+
+    component.onBeforeSavingPicklist({ picklistName: 'bob', id: 'a', systemId: 'a' });
+    fixture.detectChanges();
+    expect(adminPicklistServiceStub.setPicklistNameIsUnique).toHaveBeenCalledWith(false);
   });
 
   it('should verify system name', () => {
@@ -332,77 +419,47 @@ describe('AdminpicklistComponent', () => {
   });
 
   it('should verify system name 2', () => {
-    const foo: SystemViewModel = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      color: 'red',
-      measurementSystem: MeasurementSystem.UsScale,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      jobItem: false,
-      originalSeedSystemId: '',
-      discriminator: null,
-      industry: null
-    };
-
+    const foo: SystemViewModel = <any>{ id: 'abc', name: 'bob' };
     component.systems = [foo];
 
     const res = component.isSystemNameValid('bob', 'slob');
     expect(res).toBeFalsy();
   });
 
-  it('should ask for confirmation prior to delete', () => {
-    const foo: SystemViewModel = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      color: 'red',
-      measurementSystem: MeasurementSystem.UsScale,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      jobItem: false,
-      originalSeedSystemId: '',
-      discriminator: null,
-      industry: null
-    };
+  it('should verify system name 3', () => {
+    component.systems = [];
 
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-    component.onDeleteSystemSelected(foo);
-    expect(confirmSpy).toHaveBeenCalled();
+    const res = component.isSystemNameValid('bob', 'slob');
+
+    expect(res).toBeTruthy();
   });
 
-  it('should call on save when delete confirmed', () => {
-    const foo: SystemViewModel = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      color: 'red',
-      measurementSystem: MeasurementSystem.UsScale,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      jobItem: false,
-      originalSeedSystemId: '',
-      discriminator: null,
-      industry: null
-    };
+  it('should ask for confirmation prior to delete', fakeAsync(() => {
+    const foo: SystemViewModel = <any>{ id: 'abc', };
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(false); } });
+    const saveSpy = spyOn(component, 'onSaveSystems');
 
+    component.onDeleteSystemSelected(foo);
+    flush();
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(saveSpy).not.toHaveBeenCalled();
+  }));
+
+  it('should call on save when delete confirmed', fakeAsync(() => {
+    const foo: SystemViewModel = <any>{ id: 'abc', };
     component.systems = [foo];
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
+    const saveSpy = spyOn(component, 'onSaveSystems');
 
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-    const saveSpy = spyOn(component, 'onSaveSystems').and.callFake(() => {});
     component.onDeleteSystemSelected(foo);
-    expect(confirmSpy).toHaveBeenCalled();
-    // expect(saveSpy).toHaveBeenCalled();
-  });
+    flush();
 
-  it('should save system with picklist', () => {
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(saveSpy).toHaveBeenCalled();
+  }));
+
+  it('should save system with picklist without id', () => {
     const foo: PickList = {
       id: 'abc',
       context: ContextSetting.Seed,
@@ -422,11 +479,47 @@ describe('AdminpicklistComponent', () => {
     component.allpicklists = [];
 
     spyOn(picklistServiceStub, 'saveSeedPicklists').and.returnValue(of([foo]));
-
     component.onSaveSystemWithPicklist({ name: 'bob' });
     fixture.detectChanges();
 
     expect(picklistServiceStub.saveSeedPicklists).toHaveBeenCalled();
+  });
+
+  it('should save system with picklist with id', () => {
+    const foo: PickList = {
+      id: 'abc',
+      context: ContextSetting.Seed,
+      estimateId: '123',
+      name: 'bob',
+      used: false,
+      imageBase64: '',
+      tid: null,
+      parts: [],
+      systemOrder: [],
+      createdDate: null,
+      modifiedDate: null,
+      jobItem: false,
+      discriminator: null,
+      industry: null
+    };
+    component.allpicklists = [];
+
+    spyOn(picklistServiceStub, 'saveSeedPicklists').and.returnValue(of([foo]));
+    component.onSaveSystemWithPicklist({ id: 'id-1', name: 'bob' });
+    fixture.detectChanges();
+
+    expect(picklistServiceStub.saveSeedPicklists).toHaveBeenCalled();
+  });
+
+  it('should report save system with picklist error to console', () => {
+    component.allpicklists = [];
+
+    spyOn(picklistServiceStub, 'saveSeedPicklists').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
+    component.onSaveSystemWithPicklist({ name: 'bob' });
+    fixture.detectChanges();
+
+    expect(console.log).toHaveBeenCalledWith('error');
   });
 
   it('should reorder parts', () => {
@@ -447,20 +540,34 @@ describe('AdminpicklistComponent', () => {
       industry: null
     };
 
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
 
-    spyOn(adminPicklistService, 'setPartsIsReordered').and.callFake(a => {});
+    spyOn(adminPicklistService, 'setPartsIsReordered').and.callFake(a => { });
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
       return of(a);
     });
-    const spy = spyOn(fakeLog, 'saveLog').and.callFake((a, b) => {});
+    const spy = spyOn(fakeLog, 'saveLog').and.callFake((a, b) => { });
 
     component.allpicklists = [a];
 
     component.onReorderParts(a);
     expect(spy).toHaveBeenCalled();
+  });
+
+  it('should report reorder parts error to console', () => {
+    const a: PickList = <any>{};
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+
+    spyOn(adminPicklistService, 'setPartsIsReordered').and.callFake(a => { });
+    spyOn(picklistService, 'saveSeedPicklists').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
+    component.allpicklists = [a];
+
+    component.onReorderParts(a);
+    expect(console.log).toHaveBeenCalledWith('error');
   });
 
   it('should reorder picklists', () => {
@@ -480,112 +587,49 @@ describe('AdminpicklistComponent', () => {
       discriminator: null,
       industry: null
     };
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
 
-    spyOn(adminPicklistService, 'setPicklistsIsReordered').and.callFake(a => {});
+    spyOn(adminPicklistService, 'setPicklistsIsReordered').and.callFake(a => { });
     spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
       return of(a);
     });
 
-    const spy = spyOn(fakeLog, 'saveLog').and.callFake((a, b) => {});
+    const spy = spyOn(fakeLog, 'saveLog').and.callFake((a, b) => { });
 
     component.onReorderPicklists(null);
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should delete selected picklist', () => {
-    const a: PickList = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      used: false,
-      imageBase64: '',
-      tid: null,
-      parts: [],
-      systemOrder: [{ systemId: 'abc', order: 2 }],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
+  it('should report reorder picklists error to console', () => {
+    const a: PickList = <any>{};
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
 
-    const picklistService = TestBed.get(PicklistService) as PicklistService;
-    const adminPicklistService = TestBed.get(AdminPicklistService) as AdminPicklistService;
-    const fakeLog = TestBed.get(LogsFacade);
-    const confirmSpy = spyOn(dialog, 'custom').and.callThrough();
-    spyOn(adminPicklistService, 'setPicklistIsDeleted').and.callFake(a => {});
-    spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => {
-      return of(a);
-    });
-    spyOn(adminPicklistService, 'deletePicklist').and.callFake(() => {});
-    const spy = spyOn(fakeLog, 'saveLog').and.callFake((a, b) => {});
+    spyOn(adminPicklistService, 'setPicklistsIsReordered').and.callFake(a => { });
+    spyOn(picklistService, 'saveSeedPicklists').and.returnValue(throwError('error'));
+    spyOn(console, 'log').and.callThrough();
 
-    component.allpicklists = [a];
+    component.onReorderPicklists(null);
+    expect(console.log).toHaveBeenCalledWith('error');
+  });
 
-    component.onDeleteSelectedPicklist(a);
+  it('should delete selected picklist', fakeAsync(() => {
+    const picklist: PickList = <any>{ id: 'abc' };
+    const picklistService = TestBed.inject(PicklistService) as PicklistService;
+    const adminPicklistService = TestBed.inject(AdminPicklistService) as AdminPicklistService;
+    const fakeLog = TestBed.inject(LogsFacade);
+    const confirmSpy = spyOn(dialog, 'custom').and.returnValue({ show() { return Promise.resolve(true); } });
+    spyOn(adminPicklistService, 'setPicklistIsDeleted').and.callFake(a => { });
+    spyOn(picklistService, 'saveSeedPicklists').and.callFake(a => of(a));
+    spyOn(adminPicklistService, 'deletePicklist').and.callFake(() => { });
+    spyOn(fakeLog, 'saveLog').and.callFake((a, b) => { });
+    component.allpicklists = [picklist];
+
+    component.onDeleteSelectedPicklist(picklist);
+    flush();
+
     expect(confirmSpy).toHaveBeenCalled();
-  });
-
-  it('should compare 2 lists', () => {
-    const a: PickList = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      used: false,
-      imageBase64: '',
-      tid: null,
-      parts: [],
-      systemOrder: [{ systemId: 'abc', order: 2 }],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
-
-    const b: PickList = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      used: false,
-      imageBase64: '',
-      tid: null,
-      parts: [],
-      systemOrder: [{ systemId: 'abc', order: 1 }],
-      createdDate: null,
-      modifiedDate: null,
-      jobItem: false,
-      discriminator: null,
-      industry: null
-    };
-
-    const foo: SystemViewModel = {
-      id: 'abc',
-      context: ContextSetting.Seed,
-      estimateId: '123',
-      name: 'bob',
-      color: 'red',
-      measurementSystem: MeasurementSystem.UsScale,
-      createdDate: null,
-      modifiedDate: null,
-      delete: false,
-      jobItem: false,
-      originalSeedSystemId: '',
-      discriminator: null,
-      industry: null
-    };
-
-    const list = [foo];
-
-    component.systems = list;
-
-    const res = component.compare(a, b);
-    expect(res).toBe(0);
-  });
+  }));
 });

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
@@ -36,15 +36,21 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    if (!this.contentSearchOptions.persistSearchState) {
+      this.contentSearchFacade.clearState();
+    }
+
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
   }
 
   ngOnDestroy() {
-    this.configurationService.resetContentSearchOptions();
+    if (!this.contentSearchOptions.persistSearchState) {
+      this.contentSearchFacade.clearState();
+      this.configurationService.resetContentSearchOptions();
+    }
     this.eventPublisherService.completeEventStreams();
-    this.contentSearchFacade.cancelSearch();
   }
 
   onActionClicked = (e: { actionKey: string; data: any }) => {

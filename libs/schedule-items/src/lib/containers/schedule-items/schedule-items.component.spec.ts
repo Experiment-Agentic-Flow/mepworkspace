@@ -1,6 +1,6 @@
 import { async, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
-import { ScheduleItemsComponent } from './schedule-items.component';
+import { ScheduleItemsComponent} from './schedule-items.component';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ScheduleItemsListComponent } from '../../components/schedule-items-list/schedule-items-list.component';
 import { StateService } from '../../application-services/state.service';
@@ -10,8 +10,8 @@ import { ScheduleItemsFacade } from '../../+state/schedule-items/schedule-items.
 import { DevextremeTestDoublesModule, DxButtonTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
-import { clickButton } from 'libs/test-helpers';
 import { Component, Directive, HostListener, Input } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
 import { Routes } from '@angular/router';
 
 @Directive({
@@ -28,8 +28,14 @@ export class RouterLinkDirectiveStub {
   }
 }
 
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
+}
+
 @Component({ template: '' })
-class FakeComponent {}
+class FakeComponent { }
 
 describe('ScheduleItemsComponent', () => {
   const routes: Routes = [
@@ -84,7 +90,7 @@ describe('ScheduleItemsComponent', () => {
   });
 
   it('should call exportToExcel() when the export button is clicked', async () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService = TestBed.inject(StateService);
     stateService.estimateName$ = of('estimate-name');
     const fixture = TestBed.createComponent(ScheduleItemsComponent);
     const subject = fixture.componentInstance;
@@ -101,8 +107,9 @@ describe('ScheduleItemsComponent', () => {
   });
 
   it('should ONLY display the export button when schedule items exist', async () => {
-    const scheduleItemsFacade = TestBed.get(ScheduleItemsFacade);
-    scheduleItemsFacade.scheduleItems$ = new BehaviorSubject([]); // Start with 0 schedule items
+    const scheduleItemsFacade = TestBed.inject(ScheduleItemsFacade);
+    const exportItemsComponent = new BehaviorSubject<any>([]);;
+    scheduleItemsFacade.scheduleItems$ = exportItemsComponent.asObservable(); // Start with 0 schedule items
 
     const fixture = TestBed.createComponent(ScheduleItemsComponent);
     fixture.detectChanges();
@@ -113,7 +120,7 @@ describe('ScheduleItemsComponent', () => {
     expect(exportButton).toBe(null);
 
     // Act (schedule item exists)
-    scheduleItemsFacade.scheduleItems$.next([{}]);
+    exportItemsComponent.next(<any>[{}]);
     fixture.detectChanges();
 
     // Assert
@@ -134,7 +141,7 @@ describe('ScheduleItemsComponent', () => {
     });
 
     it("should be enabled when there are no optimistic edits pending", () => {
-      const testFacade = TestBed.get(ScheduleItemsFacade);
+      const testFacade = TestBed.inject(ScheduleItemsFacade);
       spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(false));
 
       const fixture = TestBed.createComponent(ScheduleItemsComponent);
@@ -148,7 +155,7 @@ describe('ScheduleItemsComponent', () => {
     });
 
     it("should be disabled when there are any optimistic edits pending", () => {
-      const testFacade = TestBed.get(ScheduleItemsFacade);
+      const testFacade = TestBed.inject(ScheduleItemsFacade);
       spyOnProperty(testFacade, 'anyPendingOptimisticEdits$').and.returnValue(of(true));
 
       const fixture = TestBed.createComponent(ScheduleItemsComponent);
@@ -160,9 +167,9 @@ describe('ScheduleItemsComponent', () => {
       const nextSystemButton = fixture.debugElement.query(By.css("#btnNextSystems")).injector.get(DxButtonTestDoubleComponent);
       expect(nextSystemButton.disabled).toBeTruthy();
     });
-  
+
     it('should navigate to the location specified by the navigation service for Systems ("/systems") menu item.', fakeAsync(() => {
-      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      const navService = TestBed.inject(ScheduleItemsNavigationService);
       navService.menuEstimateSetupItems$ = of([<any>{ id: "estimateSetupSystems", text: 'Systems menu item', link: 'estimate-setup/systems' }]);
       navService.hideSystems$ = of(false);
 
@@ -182,7 +189,7 @@ describe('ScheduleItemsComponent', () => {
 
   describe('Next: Begin Takeoff', () => {
     it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
-      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      const navService = TestBed.inject(ScheduleItemsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
       navService.hideSystems$ = of(true);
 
@@ -200,7 +207,7 @@ describe('ScheduleItemsComponent', () => {
     }));
 
     it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
-      const navService: ScheduleItemsNavigationService = TestBed.inject(ScheduleItemsNavigationService);
+      const navService = TestBed.inject(ScheduleItemsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
       navService.hideSystems$ = of(true);
 

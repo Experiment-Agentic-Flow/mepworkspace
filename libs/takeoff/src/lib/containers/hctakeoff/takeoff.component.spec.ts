@@ -196,7 +196,7 @@ describe('TakeoffComponent', () => {
     selectedDrawing$: of({
       id: 'mockDrawingId1',
       name: 'MockSVGDrawing',
-      src: '../../assets/testDrawings/Topkapi_Palace_plan.svg',
+      src: '../../assets/testDrawings/testPlan.svg',
       scale: {
         id: 'scale1',
         name: "1' = 10 feet",
@@ -271,7 +271,7 @@ describe('TakeoffComponent', () => {
     {
       id: 'mockDrawingId1',
       name: 'MockSVGDrawing',
-      src: '../../assets/testDrawings/Topkapi_Palace_plan.svg',
+      src: '../../assets/testDrawings/testPlan.svg',
       scale: {
         id: 'scale1',
         name: "1' = 10 feet",
@@ -296,7 +296,7 @@ describe('TakeoffComponent', () => {
     {
       id: 'mockDrawingId2',
       name: 'MockJPGDrawing',
-      src: '../../assets/testDrawings/MultiDrawing888.jpg',
+      src: '../../assets/testDrawings/testPlan2.svg',
       scale: {
         id: 'scale2',
         name: "1' = 20 feet",
@@ -877,7 +877,7 @@ describe('TakeoffComponent', () => {
     // NOTE: there should be another it() test here to check for null return, but setPrimaryPayload is currently not returning null properly
   });
 
-  it('navigateSummary() should route to /summary ', () => {
+  it('navigateSummary() should route to /summary', () => {
     // Arrange
     const fixture = TestBed.createComponent(TakeoffComponent);
     const component = fixture.componentInstance;

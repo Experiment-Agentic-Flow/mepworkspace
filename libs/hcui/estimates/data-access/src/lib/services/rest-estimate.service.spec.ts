@@ -9,34 +9,18 @@ import { Currency } from '@hcworkspace/utils-common';
 import { draft, Estimate } from '../models/estimate';
 import { DuplicateEstimateViewModel } from './../models/estimate';
 import { DiscriminatorIndustry, DrawingView } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../application-services/state.service';
 
 describe('RestEstimateService', () => {
   let httpTestingController: HttpTestingController;
   const config: EstimatesConfig = <any>{};
 
   beforeEach(() => {
-    const stateServiceStub = <any>{
-      featureScheduleItems$: EMPTY,
-      isUkLicenseFlag$: of(),
-      isEUContent$: of(),
-      get featureFlagData$() {
-        return EMPTY;
-      },
-      get region$() {
-        return EMPTY;
-      },
-      get industry$() {
-        return EMPTY;
-      }
-    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         RestEstimateService,
-        { provide: EstimatesConfig, useFactory: () => config },
-        { provide: StateService, useFactory: () => stateServiceStub }
+        { provide: EstimatesConfig, useFactory: () => config }
       ]
     });
 
@@ -116,11 +100,9 @@ describe('RestEstimateService', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RestEstimateService);
 
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureScheduleItems$ = of(true);
-
       const emissions = [];
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe(e => emissions.push(e));
+      const featureScheduleItems = true;
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe(e => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate?copyJobItems=false',
@@ -137,11 +119,9 @@ describe('RestEstimateService', () => {
       const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(RestEstimateService);
 
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.featureScheduleItems$ = of(false);
-
       const emissions = [];
-      subject.createEstimate(<Estimate>{ id: 'estimate-id' }).subscribe(e => emissions.push(e));
+      const featureScheduleItems = false;
+      subject.createEstimate(<Estimate>{ id: 'estimate-id' }, featureScheduleItems).subscribe(e => emissions.push(e));
 
       const req = httpTestController.expectOne({
         url: 'http://service/estimates/estimate?copyJobItems=true',
