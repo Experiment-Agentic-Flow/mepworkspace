@@ -7,12 +7,15 @@ import { SitesComponent } from './sites/sites.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
+import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { SitesResolverService } from '@hcworkspace/shared/sites/data-access';
 
 export const sharedSitesFeatureRoutes: Route[] = [
   {
     path: '',
     component: SitesComponent,
     pathMatch: 'full',
+    resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_Sites', redirectTo: 'estimates' } }
   },
@@ -26,7 +29,14 @@ export const sharedSitesFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, SharedSitesUiModule, TranslocoModule, UiCommonModule, DxDataGridModule],
-  declarations: [SitesComponent]
+  imports: [
+    CommonModule,
+    SharedSitesUiModule,
+    TranslocoModule,
+    UiCommonModule,
+    DxDataGridModule,
+  ],
+  declarations: [SitesComponent],
+  providers: [SitesFacade, SitesResolverService]
 })
 export class SharedSitesFeatureModule {}
