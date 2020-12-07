@@ -21,7 +21,6 @@ import {
   DxValidationGroupModule,
   DxValidatorModule
 } from 'devextreme-angular';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
@@ -82,7 +81,6 @@ export const itemManagerRoutes: Routes = [
   imports: [
     CommonModule,
     ShareModule,
-    AuthenticateModule,
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,

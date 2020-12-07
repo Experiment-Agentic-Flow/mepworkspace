@@ -374,52 +374,6 @@
         }
       }
     },
-    "authenticate": {
-      "root": "libs/authenticate",
-      "sourceRoot": "libs/authenticate/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/authenticate/tsconfig.lib.json",
-            "project": "libs/authenticate/ng-package.json"
-          },
-          "configurations": {
-            "dev": {
-              "project": "libs/authenticate/ng-package.dev.json"
-            },
-            "stg": {
-              "project": "libs/authenticate/ng-package.stg.json"
-            },
-            "prod": {
-              "project": "libs/authenticate/ng-package.prod.json"
-            }
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/authenticate/src/test.ts",
-            "tsConfig": "libs/authenticate/tsconfig.spec.json",
-            "karmaConfig": "libs/authenticate/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/authenticate/tsconfig.lib.json",
-              "libs/authenticate/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        }
-      }
-    },
     "takeoff": {
       "root": "libs/takeoff",
       "sourceRoot": "libs/takeoff/src",
@@ -5071,31 +5025,65 @@
         }
       }
     },
-    "hcui-mcaa-authentication-feature": {
+    "hcui-mcaa-data-access": {
       "projectType": "library",
-      "root": "libs/hcui/mcaa-authentication/feature",
-      "sourceRoot": "libs/hcui/mcaa-authentication/feature/src",
+      "root": "libs/hcui/mcaa/data-access",
+      "sourceRoot": "libs/hcui/mcaa/data-access/src",
       "prefix": "hcworkspace",
       "architect": {
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/hcui/mcaa-authentication/feature/tsconfig.lib.json",
-              "libs/hcui/mcaa-authentication/feature/tsconfig.spec.json"
+              "libs/hcui/mcaa/data-access/tsconfig.lib.json",
+              "libs/hcui/mcaa/data-access/tsconfig.spec.json"
             ],
             "exclude": [
               "**/node_modules/**",
-              "!libs/hcui/mcaa-authentication/feature/**"
+              "!libs/hcui/mcaa/data-access/**"
             ]
           }
         },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
-            "main": "libs/hcui/mcaa-authentication/feature/src/test.ts",
-            "tsConfig": "libs/hcui/mcaa-authentication/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/mcaa-authentication/feature/karma.conf.js"
+            "main": "libs/hcui/mcaa/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/mcaa/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/mcaa/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-mcaa-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/mcaa/feature",
+      "sourceRoot": "libs/hcui/mcaa/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/mcaa/feature/tsconfig.lib.json",
+              "libs/hcui/mcaa/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/mcaa/feature/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/mcaa/feature/src/test.ts",
+            "tsConfig": "libs/hcui/mcaa/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/mcaa/feature/karma.conf.js"
           }
         }
       },
