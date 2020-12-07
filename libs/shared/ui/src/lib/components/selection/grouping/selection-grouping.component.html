@@ -36,8 +36,8 @@
           </dxo-item-dragging> -->
 
           <div *dxTemplate="let item of 'item'; let i = index">
-            <mep-group-item-selector id="itemSelector"
-              data-test="item-selector"
+            <mep-group-item-selector id="itemSelector-{{i}}" data-test="item-selector"
+              class="item-selector"
               [index]=i
               [dropdownList]="dropdownLists[item]"
               [selectedId]="item"
@@ -48,11 +48,10 @@
           </div>
         </dx-list>
 
+        <hr class="add-grouping-divider" *ngIf="addGroupingList.length > 0 && selectedIds.length > 0" />
         <div id="addGroupingContainer" *ngIf="addGroupingList.length > 0">
-          <hr class="add-grouping-divider" *ngIf="selectedIds.length > 0" />
           <dx-select-box
             id="addGroupingSelector"
-            class="add-grouping-selector"
             data-test="add-grouping-selector"
             [dataSource]="addGroupingList"
             valueExpr="id"
@@ -63,9 +62,9 @@
           </dx-select-box>
         </div>
 
+        <hr class="button-divider" />
         <div id="buttonContainer">
-          <hr class="button-divider" />
-          <button id="clearAllButton" class="t-button cancel delete-button" (click)="onClearAll()">
+          <button id="clearAllButton" class="t-button cancel delete-button" [disabled]="selectedIds.length === 0" (click)="onClearAll()">
             {{clearAllButtonLabel}}
           </button>
         </div>
