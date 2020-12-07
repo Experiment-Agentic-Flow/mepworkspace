@@ -319,4 +319,32 @@ describe('ItemManager Selectors', () => {
       expect(result).toEqual( ["Wickes", "BandQ", "Bosch","Trimble"]);
     });
   });
+  
+  describe('getItemListPartsLoaded', () => {
+    it('should return the value of itemListPartsLoaded', () => {
+      let storeState = {
+        itemManager: {
+          itemListPartsLoaded : true
+        }
+      };
+
+      const result = itemManagerQuery.getItemListPartsLoaded(storeState);
+      
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getItemListLoaded', () => {
+    it('should return the value of ItemListLoaded', () => {
+      let storeState = {
+        itemManager: {
+          itemListLoaded : true
+        }
+      };
+
+      const result = itemManagerQuery.getItemListLoaded(storeState);
+      
+      expect(result).toEqual(true);
+    });
+  });
 });
