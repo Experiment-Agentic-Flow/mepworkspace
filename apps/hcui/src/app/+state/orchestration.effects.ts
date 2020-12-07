@@ -302,13 +302,12 @@ export class OrchestrationEffects {
     tap(() => this.router.navigate(['estimates']))
   );
 
-
   @Effect()
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.triggerCreateCustomerForest),
     withLatestFrom(this.customerFacade.customer$),
     map(([_, customer]) => {
-     return WbsActions.createCustomerForest(customer.accountId)
+      return WbsActions.createCustomerForest(customer.accountId);
     })
   );
 
@@ -317,8 +316,8 @@ export class OrchestrationEffects {
     ofType(WbsActions.createCustomerForestSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      debugger
-      companySettings.wbsForestId = action.payload.id; //forestid??
+      debugger;
+      companySettings.wbsForestId = action.payload.forestId;
       return new SetWbsForest(companySettings);
     })
   );
