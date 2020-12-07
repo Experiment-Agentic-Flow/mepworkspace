@@ -296,14 +296,15 @@ export class OrchestrationEffects {
     mergeMap(() => {
       return [
         new UpdateCompanySettingsLoading(false),
-        WbsActions.triggerCreateCustomerForest()];
+        WbsActions.checkforCustomerForest()
+      ];
     }),
     tap(() => this.router.navigate(['estimates']))
   );
 
   @Effect()
   createCustomerWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.triggerCreateCustomerForest),
+    ofType(WbsActions.checkforCustomerForest),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     filter(([_, companySettings]) => companySettings.wbsForestId == null),
     map(([_, companySettings]) => WbsActions.createCustomerForest(companySettings.tenant))
