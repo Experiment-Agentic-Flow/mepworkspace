@@ -542,13 +542,15 @@
       "size": "Size",
       "catalogNumber": "Catalogue Number",
       "quantity": "Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
       "pricingAndLabor":"Pricing and Labour",
       "price":"Price",
       "priceLaborUnit" :"Price / Labour Unit",
       "totalPrice":"Total Price",
       "labor":"Labour",
       "totalLabor": "Total Labour",
-      "hrs": "Hrs"
+      "hrs": "Hrs",
+      "clear": "Clear"
     }
   },
   "takeoff": {

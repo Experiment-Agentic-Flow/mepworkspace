@@ -1,3 +1,4 @@
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
@@ -11,10 +12,23 @@ import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
-import { DxDataGridModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
+import { TakeoffItemQuantityComponent } from './components/takeoff-item-quantity/takeoff-item-quantity.component';
+import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor/takeoff-pricing-labor.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
-  imports: [CommonModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
+  imports: [
+    CommonModule,
+    UiCommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    NgSelectModule,
+    ReactiveFormsModule,
+    DxDataGridModule,
+    DxNumberBoxModule,
+    NgbTooltipModule
+  ],
   declarations: [
     CreateCustomItemComponent,
     MEPGridComponent,
@@ -22,8 +36,16 @@ import { DxDataGridModule } from 'devextreme-angular';
     MEPCellTemplateDirective,
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
-    ContentHostDirective
+    ContentHostDirective,
+    TakeoffItemQuantityComponent,
+    TakeoffPricingLaborComponent
   ],
-  exports: [CreateCustomItemComponent, MEPGridComponent, MEPCellTemplateDirective]
+  exports: [
+    CreateCustomItemComponent,
+    MEPGridComponent,
+    MEPCellTemplateDirective,
+    TakeoffItemQuantityComponent,
+    TakeoffPricingLaborComponent
+  ]
 })
 export class HcuiSharedUiModule {}
