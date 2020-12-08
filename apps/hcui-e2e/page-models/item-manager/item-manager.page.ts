@@ -1,4 +1,4 @@
-import { by, element } from 'protractor/built';
+import { by, element, browser, protractor } from 'protractor/built';
 import { EventHandler } from '../../common/handlers/event-handler';
 import { BrowserWaitHelper } from '../../common/helpers/common/browser-wait.helper';
 
@@ -20,6 +20,7 @@ export class ItemManagerPage {
   DeleteButton = element(by.id('deleteButton'));
   DeleteButtonPopup = element(by.css('[aria-label="Delete"]'));
   EditNameButton = element(by.id('editNameButton'));
+  FirstFolderDisplayed = element(by.css('[class="ticons ticons-folder"]'));
   FirstItemListDisplayed = element(by.css('[class="item-list-icon"]'));
 
   // TODO: Remove method once element id for addNewButton is resolved
@@ -51,8 +52,38 @@ export class ItemManagerPage {
     await this.EventHandler.Click(this.DeleteButtonPopup);
   }
 
+  public async ClickFirstFolderDisplayed() {
+    await this.EventHandler.Click(this.FirstFolderDisplayed);
+  }
+
+  public async DoubleClickFirstFolderDisplayed() {    
+    await browser
+      .actions()
+      .mouseMove(this.FirstFolderDisplayed)
+      .perform()
+      .then(async function(x) {
+        await browser
+          .actions()          
+          .doubleClick(protractor.Button.LEFT)
+          .perform();
+      });
+  }
+
   public async ClickFirstItemListDisplayed() {
     await this.EventHandler.Click(this.FirstItemListDisplayed);
+  }
+
+  public async DoubleClickFirstItemListDisplayed() {
+    await browser
+      .actions()
+      .mouseMove(this.FirstItemListDisplayed)
+      .perform()
+      .then(async function(x) {
+        await browser
+          .actions()          
+          .doubleClick(protractor.Button.LEFT)
+          .perform();
+      });
   }
 
   public async IsAddNewButtonDisplayed() {
