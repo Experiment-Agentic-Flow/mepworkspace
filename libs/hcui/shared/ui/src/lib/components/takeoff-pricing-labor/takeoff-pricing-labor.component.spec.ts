@@ -48,7 +48,7 @@ describe('TakeoffPricingLaborComponent', () => {
     expect(priceDataSource[0].totalPrice).toEqual(10);
   });
 
-  it('processPriceDataSource() should calculate totalPrice = price * quantity when priceLaborUnit is EACH, M, E or Ft ', () => {
+  it('processPriceDataSource() should calculate totalPrice = price * quantity when priceLaborUnit is not numeric ', () => {
     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
     const component = fixture.componentInstance;
     const priceDataSource = [
@@ -58,6 +58,18 @@ describe('TakeoffPricingLaborComponent', () => {
     component.processPriceDataSource(priceDataSource);
     expect(priceDataSource[0].totalPrice).toEqual(20);
   });
+
+  it('processLaborDataSource() should calculate totalLabor = price * quantity when priceLaborUnit is not numeric', () => {
+    const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
+    const component = fixture.componentInstance;
+    const laborDataSource = [
+      { labor: 10, priceLaborUnit: 'EACH', totalLabor: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
+    ];
+
+    component.processLaborDataSource(laborDataSource);
+    expect(laborDataSource[0].totalLabor).toEqual(20);
+  });
+
 
   it('onPriceChanged() should call setValue() and emit the data', async () => {
     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
