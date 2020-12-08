@@ -548,6 +548,9 @@
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
       }
+    },
+    "customItem": {
+      "customItemTitle": "Créer et ajouter un article"
     }
   },
   "takeoff": {
