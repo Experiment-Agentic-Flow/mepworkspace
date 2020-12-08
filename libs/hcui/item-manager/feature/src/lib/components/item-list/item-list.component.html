@@ -1,9 +1,10 @@
 <mep-ui-slider-panel
-  id="create-item-side-panel"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="createCustomItemModalState$ | async"
   [showCloseBtn]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
   (close)="closePanel()"
   (open)="onOpen()"
 >
