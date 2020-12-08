@@ -1,4 +1,3 @@
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { switchMap, tap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -8,6 +7,7 @@ import * as WbsActions from './wbs.actions';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 @Injectable()
 export class WbsEffects {
@@ -22,20 +22,16 @@ export class WbsEffects {
 
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(WbsActions.createCustomerForest),
+      ofType(WbsActions.createCustomerWbsForest),
       switchMap(action =>
-        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}${action.payload}`).then(result => {
+        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.payload}`).then(result => {
           console.log(result);
           debugger;
           if (result.response.ok) {
-            const wbsTreeResponse: WbsTreeResponse = {
-              forestId: `${this.WBS_CUSTOMER_KEY}${action.payload}`,
-              ...result.data
-            };
-            return WbsActions.createCustomerForestSuccess(wbsTreeResponse);
+            return WbsActions.createCustomerForestWbsSuccess(result.data);
           } else {
             return WbsActions.wbsError({
-              message: `createCustomerForest request failed. Status: ${result.response.status}`,
+              message: `createCustomerWbsForest request failed. Status: ${result.response.status}`,
               error: result.response.statusText
             });
           }

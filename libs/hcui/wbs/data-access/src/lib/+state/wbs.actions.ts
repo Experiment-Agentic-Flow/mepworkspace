@@ -1,14 +1,14 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, union } from '@ngrx/store';
 
-export const checkforCustomerForest = createAction('[Wbs] Check For Customer Forest');
+export const checkforCustomerWbsForest = createAction('[Wbs] Check for Customer Wbs Forest');
 
-export const createCustomerForest = createAction('[Wbs] Create Customer Forest', (payload: string) => ({
+export const createCustomerWbsForest = createAction('[Wbs] Create Customer Wbs Forest', (payload: string) => ({
   payload
 }));
 
-export const createCustomerForestSuccess = createAction(
-  '[Wbs] Create Customer Forest Success',
+export const createCustomerForestWbsSuccess = createAction(
+  '[Wbs] Create Customer Wbs Forest Success',
   (payload: WbsTreeResponse) => ({
     payload
   })
@@ -22,8 +22,8 @@ export const wbsError = createAction(
 );
 
 const wbsActions = union({
-  createCustomerForest,
-  createCustomerForestSuccess,
+  createCustomerWbsForest,
+  createCustomerForestWbsSuccess,
   wbsError
 });
 

@@ -26,7 +26,7 @@ import {
   RequestInitialFeatureFlags,
   SessionAcquired,
   InitialFeatureFlagSuccess,
-  FeatureFlagSuccess,
+  FeatureFlagsByGroupSuccess,
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
@@ -602,7 +602,7 @@ describe('Orchestration effects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new FeatureFlagSuccess(<any>{}) });
+    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
 
     expect(subject.navigateToEstimate$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
