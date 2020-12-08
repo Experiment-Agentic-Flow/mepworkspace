@@ -1,6 +1,8 @@
+@import '../../../../../../../../trimbleStyles/colors.scss';
+
 .grouping-heading {
-  color: #6a6976;
-  background-color: #f9f9fb;
+  color: $col_gray_8;
+  background-color: $col_gray_half;
   margin-top: -16px;
   margin-left: -10px;
   margin-right: -10px;
