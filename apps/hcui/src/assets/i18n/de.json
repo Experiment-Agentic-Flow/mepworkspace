@@ -534,12 +534,15 @@
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten"
     },
-    "addToTakeoff" :{
-      "pricingAndLabor":"Preisgestaltung und Arbeit",
-      "price":"Preis",
-      "priceLaborUnit" :"Preis / Arbeitseinheit",
-      "totalPrice":"Gesamtpreis",
-      "labor":"Arbeit",
+    "customItem": {
+      "customItemTitle": "Artikel erstellen und hinzufügen"
+    },
+    "addToTakeoff": {
+      "pricingAndLabor": "Preisgestaltung und Arbeit",
+      "price": "Preis",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
+      "totalPrice": "Gesamtpreis",
+      "labor": "Arbeit",
       "totalLabor": "Gesamtarbeit",
       "hrs": "Std"
     }

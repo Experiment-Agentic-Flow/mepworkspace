@@ -534,12 +534,15 @@
       "totalLabor": "Total Labor",
       "noData": "No data"
     },
-    "addToTakeoff" :{
-      "pricingAndLabor":"Pricing and Labor",
-      "price":"Price",
-      "priceLaborUnit" :"Price / Labor Unit",
-      "totalPrice":"Total Price",
-      "labor":"Labor",
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
+    },
+    "addToTakeoff": {
+      "pricingAndLabor": "Pricing and Labor",
+      "price": "Price",
+      "priceLaborUnit": "Price / Labor Unit",
+      "totalPrice": "Total Price",
+      "labor": "Labor",
       "totalLabor": "Total Labor",
       "hrs": "Hrs"
     }

@@ -41,7 +41,7 @@ describe('OkCancelButtonsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('primaryBoundMethod', () => {
+  it('primaryBoundMethod - with bound object', () => {
     component.parsedValue = 'testValue';
     component.boundObjectName = 'boundObjectName';
     component.boundMethodNamePrimaryButton = 'boundMethodNamePrimaryButton';
@@ -55,6 +55,19 @@ describe('OkCancelButtonsComponent', () => {
     component.primaryBoundMethod();
 
     expect(window[component.boundObjectName].boundMethodNamePrimaryButton).toHaveBeenCalledTimes(1);
+    expect(component.primaryMethod.emit).toHaveBeenCalledTimes(1);
+  });
+
+  it('primaryBoundMethod - with parent window', () => {
+    component.parsedValue = 'testValue';
+    component.boundObjectName = 'boundObjectName';
+    window[component.boundObjectName] = undefined;
+
+    spyOn(component.primaryMethod, 'emit').and.callThrough();
+    spyOn(window.parent, 'postMessage').and.callThrough();
+    component.primaryBoundMethod();
+
+    expect(window.parent.postMessage).toHaveBeenCalledTimes(1);
     expect(component.primaryMethod.emit).toHaveBeenCalledTimes(1);
   });
 
