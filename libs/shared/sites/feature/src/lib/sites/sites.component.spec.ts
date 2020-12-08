@@ -11,9 +11,9 @@ describe('SitesComponent', () => {
   let component: SitesComponent;
   let fixture: ComponentFixture<SitesComponent>;
   let sitesFacadeStub: SitesFacade;
-  
+
   const sites: Site[] = [
-    { 
+    {
       id:'3121',
       name: 'name example',
       stateProvince: 'state example',
@@ -23,7 +23,7 @@ describe('SitesComponent', () => {
       addressLine1: 'ad1',
       addressLine2: 'ad2'}
   ];
-  
+
   sitesFacadeStub = <any>{
     get sites$(){
       return of(sites);
@@ -76,4 +76,15 @@ describe('SitesComponent', () => {
 
     expect(name).toEqual(expectedAddress);
   });
+
+  using
+    .cases([NaN, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'], ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'Countryity'], [null, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'], [undefined, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'], [455, 'AddLine2', 'City', 'Region', 'Zip', 'Countryity'])
+    .it('should correctly compose site address skipping the undefined address details without adding consecutive commas', (addressLine1, addressLine2, city, stateProvince, postalCode, country) => {
+      const site = { addressLine1: addressLine1, addressLine2: addressLine2, city: city, stateProvince: stateProvince, postalCode: postalCode, country: country };
+
+      const name = component.composeSiteAddress(site as any);
+
+      expect(/([,])\1{1,}/.test(name)).toEqual(false);
+
+    });
 });
