@@ -548,6 +548,9 @@
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
       }
+    },
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
     }
   },
   "takeoff": {

@@ -14,11 +14,12 @@ export class TicksheetPage {
   CreateNewItemButtonOnPopup = element(by.id('buttonJobItemSave'));
   CopperTakeoffList = element(by.css('[title="Copper, DWV, Type L, 50/50 Solder-Sanitary Vent"]'));
   CreateNewItemButton = element(by.id('create-new-item'));
-  DoneButton = element(by.id('btnCancelNewTakeoff'));
+  DoneButton = element(by.id('btnCancelNewTakeoff'));  
   FirstItemReturnedFromSearch = element(by.css('[data-test-field="longDescription"]'));
   ItemNameTextbox = element(by.css('[name="itemName"]'));
   ItemIsLengthBasedCheckbox = element(by.css('[name="itemType"]'));
   Items = element.all(by.css('[class="ng-option ng-option-child"]'));
+  ItemTextbox = element(by.id('addNewTakeoffItemSelect'));
   NextCloseoutButton = element(by.id('anchorQuotedItems'));
   NextSummaryButton = element(by.id('btnNavigateSummary'));
   PriceTextbox = element(by.css('[data-dx_placeholder="Enter price"]'));
@@ -58,6 +59,10 @@ export class TicksheetPage {
     // TODO: need better way to do this
     await this.EventHandler.SendKeys(protractor.Key.TAB);
     await this.EventHandler.SendKeys(protractor.Key.SPACE);
+  }
+
+  public async ClickItemTextbox() {
+    await this.EventHandler.Click(this.ItemTextbox);
   }
 
   public async ClickNextCloseoutButton() {
