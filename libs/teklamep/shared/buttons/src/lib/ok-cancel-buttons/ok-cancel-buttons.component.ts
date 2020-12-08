@@ -30,7 +30,19 @@ export class OkCancelButtonsComponent implements OnInit {
    */
   primaryBoundMethod() {
     this.primaryMethod.emit();
-    window[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
+
+    if (window[this.boundObjectName] !== undefined) {
+      window[this.boundObjectName][this.boundMethodNamePrimaryButton](this.parsedValue);
+    } else {
+      // iframe case
+      //https://theunlikelydeveloper.com/jest-mock-window-test-iframes/
+      window.parent.postMessage(
+        {
+          message: this.parsedValue
+        },
+        '*'
+      );
+    }
   }
 
   /**

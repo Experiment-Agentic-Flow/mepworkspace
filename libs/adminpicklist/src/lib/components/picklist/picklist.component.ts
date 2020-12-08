@@ -164,7 +164,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.revertNUD.instance.option('disabled', false);
   }
 
-   //Called from ngOnInit
+  //Called from ngOnInit
   monitorNewSystems() {
     this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
@@ -177,10 +177,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
   setDataSource() {
     const filterExpression = this.selectedDiscriminator
       ? [
-          ['discriminator', '=', this.selectedDiscriminator.region],
-          'and',
-          ['industry', '=', this.selectedDiscriminator.industry]
-        ]
+        ['discriminator', '=', this.selectedDiscriminator.region],
+        'and',
+        ['industry', '=', this.selectedDiscriminator.industry]
+      ]
       : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
@@ -228,12 +228,11 @@ export class PicklistComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const systemMissingPickllist = filteredPicklist.find(
+    const systemMissingPicklist = filteredPicklist.find(
       x =>
         x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish)
     );
-
-    if (systemMissingPickllist) {
+    if (systemMissingPicklist) {
       this.toastService.error('At least one picklist is required per system.');
       return;
     }

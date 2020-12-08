@@ -20,11 +20,13 @@ export class ContentSearchEffects {
       ofType(
         ContentSearchActions.updateSearchTerm,
         ContentSearchActions.loadFilterSearch,
-        ContentSearchActions.cancelSearch
+        ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState
       ),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$),
       switchMap(([action, selectedContent, pageSize]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type
+          || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else if (selectedContent.searchProvider.paginationMode === 'server') {
           return of(
@@ -49,14 +51,15 @@ export class ContentSearchEffects {
 
   loadPagedResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(
         this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.searchTerm$,
         this.contentSearchFacade.selectedFilterCategories$
       ),
       switchMap(([action, selectedContent, searchTerm, selectedFilters]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else {
           return selectedContent.searchProvider
@@ -84,10 +87,11 @@ export class ContentSearchEffects {
 
   loadFilterCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
       switchMap(([action, selectedContent, filterCategories]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else if (filterCategories.length > 0) {
           return of(
@@ -150,6 +154,7 @@ export class ContentSearchEffects {
       ofType(
         ContentSearchActions.loadFilterSubCategories,
         ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState,
         ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelLoadFilterSubCategories
       ),
@@ -157,6 +162,7 @@ export class ContentSearchEffects {
       switchMap(([action, selectedContent]) => {
         if (
           action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type ||
           action.type === ContentSearchActions.updateSearchTerm.type ||
           action.type === ContentSearchActions.cancelLoadFilterSubCategories.type
         ) {

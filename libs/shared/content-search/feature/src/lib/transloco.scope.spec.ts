@@ -23,6 +23,10 @@ describe('Content search transloco scope', () => {
           },
           "searchResults": {
             "noResultsText": "No results found"
+          },
+          "beginYourSearch": {
+            "title": "Begin Your Search",
+            "message": "Use a keyword to begin searching"
           }
         }
       }));
@@ -44,6 +48,10 @@ describe('Content search transloco scope', () => {
           },
           "searchResults": {
             "noResultsText": "No results found"
+          },
+          "beginYourSearch": {
+            "title": "Begin Your Search",
+            "message": "Use category drilldowns or a keyword to begin searching"
           }
         }
       }));
@@ -65,6 +73,10 @@ describe('Content search transloco scope', () => {
           },
           "searchResults": {
             "noResultsText": "Keine Ergebnisse gefunden"
+          },
+          "beginYourSearch": {
+            "title": "Starten Sie Ihre Suche",
+            "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
           }
         }
       }));
@@ -86,6 +98,10 @@ describe('Content search transloco scope', () => {
           },
           "searchResults": {
             "noResultsText": "Aucun résultat trouvé"
+          },
+          "beginYourSearch": {
+            "title": "Lancer votre recherche",
+            "message": "Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche"
           }
         }
       }));

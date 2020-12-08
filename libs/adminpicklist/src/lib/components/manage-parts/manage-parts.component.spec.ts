@@ -23,16 +23,18 @@ class MepSearchItemDoubleComponent {
 describe('ManagePartsComponent', () => {
   let fixture: ComponentFixture<ManagePartsComponent>;
   let subject: ManagePartsComponent;
+  let adminPickListItemServiceStub: AdminPicklistService;
+
   beforeEach(async(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;
       },
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     };
 
-    const adminPickListItemServiceStub = <AdminPicklistService>{
+    adminPickListItemServiceStub = <AdminPicklistService>{
       picklistNameUnique$: of(true),
       picklistToUpdate$: of({ id: '1' }),
       picklistToDelete$: of({})
@@ -42,7 +44,7 @@ describe('ManagePartsComponent', () => {
       imports: [HttpClientTestingModule, CommonModule, DevextremeTestDoublesModule],
       declarations: [ManagePartsComponent, MepSearchItemDoubleComponent],
       providers: [
-        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
+        { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
@@ -125,6 +127,29 @@ describe('ManagePartsComponent', () => {
     expect(subject).toBeTruthy();
   });
 
+  it('should create 2', () => {
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.picklistToUpdate$ = of(undefined);
+    const myFixture = TestBed.createComponent(ManagePartsComponent);
+    const mySubject = myFixture.componentInstance;
+    mySubject.system = subject.system;
+    mySubject.allpicklists = subject.allpicklists;
+
+    spyOn(mySubject, 'setDataSource').and.callFake(() => { });
+    myFixture.detectChanges();
+
+    expect(mySubject).toBeTruthy();
+  });
+
+  it('should set partsDataSource when setDataSource is called', () => {
+    subject.partsDataSource = undefined;
+    subject.selectedPicklist = <any>{ parts: [] };
+
+    subject.setDataSource();
+
+    expect(subject.partsDataSource).not.toBeUndefined();
+  });
+
   it('should emit on delete', () => {
     spyOn(subject.deleteSelectedPicklist, 'emit');
     subject.system = <SystemViewModel>{ id: '1' };
@@ -159,10 +184,20 @@ describe('ManagePartsComponent', () => {
     expect(subject.picklistNameUniqueEmit.emit).toHaveBeenCalled();
   });
 
+  it('should emit on delete item', () => {
+    spyOn(subject.editSelectedPicklist, 'emit');
+    subject.selectedPicklist = <any>{ parts: [] };
+
+    subject.deleteItem(<any>{ id: 'id-1' });
+    fixture.detectChanges();
+
+    expect(subject.editSelectedPicklist.emit).toHaveBeenCalled();
+  });
+
   it('should turn false on cancel', () => {
     subject.editPicklistForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -212,8 +247,7 @@ describe('ManagePartsComponent', () => {
     subject.selectedPicklist = <any>{
       parts: [<any>{}]
     };
-    spyOn(subject, 'reorderPartsArray').and.callFake(() => parts);
-    const spy = spyOn(subject, 'setDataSource').and.callFake(() => {});
+    const spy = spyOn(subject, 'setDataSource').and.callFake(() => { });
     subject.itemReordered({ fromIndex: 0, toIndex: 0 });
     expect(spy).toHaveBeenCalled();
   });
