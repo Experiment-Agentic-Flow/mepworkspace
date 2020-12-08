@@ -1,3 +1,4 @@
+import { SimpleChange } from '@angular/core';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TakeoffPricingLaborComponent } from './takeoff-pricing-labor.component';
@@ -70,7 +71,6 @@ describe('TakeoffPricingLaborComponent', () => {
     expect(laborDataSource[0].totalLabor).toEqual(20);
   });
 
-
   it('onPriceChanged() should call setValue() and emit the data', async () => {
     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
     const component = fixture.componentInstance;
@@ -103,5 +103,51 @@ describe('TakeoffPricingLaborComponent', () => {
     component.laborDataEvent.subscribe(data => {
       expect(data.price.labor).toEqual(data2.labor);
     });
+  });
+
+  it('ngOnChanges() will rehydrate the model and recalculate the totals', async () => {
+    const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'ngOnInit').and.callThrough();
+
+    const updatedPriceLabor = {
+      price: { price: 12, priceLaborUnit: '100', totalPrice: 11111, quantity: 2 },
+      labor: { labor: 45, priceLaborUnit: 'Ft', totalLabor: 200, quantity: 2 }
+    };
+
+    component.ngOnChanges({
+      priceLabor: new SimpleChange(null, updatedPriceLabor, true)
+    });
+
+    fixture.detectChanges();
+    expect(component.priceLabor.price.quantity).toEqual(updatedPriceLabor.price.quantity);
+    expect(component.priceLabor.labor.quantity).toEqual(updatedPriceLabor.labor.quantity);
+    expect(component.ngOnInit).toHaveBeenCalled();
+  });
+
+  it('ngOnChanges() will not rehydrate the model and recalculate the totals if the change is not related to the laborPrice input', async () => {
+    const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'ngOnInit').and.callThrough();
+
+    const other = {};
+
+    component.ngOnChanges({
+      otherInput: new SimpleChange(null, other, true)
+    });
+
+    fixture.detectChanges();
+    expect(component.ngOnInit).not.toHaveBeenCalled();
+  });
+
+  it('ngOnChanges() will not rehydrate the model and recalculate the totals if the simple changes is undefined', async () => {
+    const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
+    const component = fixture.componentInstance;
+    spyOn(component, 'ngOnInit').and.callThrough();
+
+    component.ngOnChanges(undefined);
+
+    fixture.detectChanges();
+    expect(component.ngOnInit).not.toHaveBeenCalled();
   });
 });
