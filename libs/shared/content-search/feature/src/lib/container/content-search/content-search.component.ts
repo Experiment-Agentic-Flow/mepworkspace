@@ -45,7 +45,9 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
 
-    this.isSearchPerformed$ = this.contentSearchFacade.isSearching$.pipe(take(2));
+    /*Take 2 because the first value that comes is 'false', so we only need to wait for the next one,
+    which will be a 'true' when the client performs a search.*/
+    this.isSearchPerformed$ = this.contentSearchFacade.isSearching$.pipe(take(2)); 
   }
 
   ngOnDestroy() {
