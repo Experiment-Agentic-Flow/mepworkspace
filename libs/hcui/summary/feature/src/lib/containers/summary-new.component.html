@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <mep-summary-grid></mep-summary-grid>
 
 <div class="footer" *transloco="let t; read:'summary.footer'">
@@ -7,3 +8,20 @@
     </div>
     
   </div>
+=======
+<span (click)="openGroupings()">
+  <u style="cursor: pointer;">Click here to open Item Groupings</u>
+</span>
+<mep-selection-grouping
+  id="groupingTarget"
+  positionTarget="#groupingTarget"
+  title="Item Groupings"
+  addGroupingPlaceholder="Add grouping"
+  [availableList]="groupingList"
+  [selectedIds]="[]"
+  [visible]="groupingVisible"
+>
+</mep-selection-grouping>
+
+<mep-summary-grid></mep-summary-grid>
+>>>>>>> a05294e49fa504f330a6cb6960f30b2537665ca7

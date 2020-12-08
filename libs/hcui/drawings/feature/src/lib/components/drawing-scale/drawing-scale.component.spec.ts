@@ -38,7 +38,7 @@ describe('DrawingScaleComponent', () => {
   const activeDrawing = {
     id: 'mockDrawingId1',
     name: 'MockSVGDrawing',
-    src: '../../assets/testDrawings/Topkapi_Palace_plan.svg',
+    src: '../../assets/testDrawings/testPlan.svg',
     scale: {
       id: 'scale1',
       name: '1 = 10 feet',

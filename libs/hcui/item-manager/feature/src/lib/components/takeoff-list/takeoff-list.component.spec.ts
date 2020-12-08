@@ -4,8 +4,7 @@ import { DevextremeTestDoublesModule } from "@hcworkspace/devextreme-test-double
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { TakeoffListComponent } from './takeoff-list.component';
-import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { ActivatedRoute } from '@angular/router';
 
 describe('TakeoffListComponent', () => {
