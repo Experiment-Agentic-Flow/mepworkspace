@@ -23,7 +23,7 @@ import {
 } from '../actions/actions';
 import { McaaAuthService } from '../../../services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
-import { FeatureFlagSuccess } from '../../license/license.actions';
+import { FeatureFlagsByGroupSuccess } from '../../license/license.actions';
 import { LicenseFacade } from '../../license/license.facade';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
@@ -195,7 +195,7 @@ describe('Auth Effects', () => {
 
       const featureFlags = new FeatureToggleData();
       featureFlags.TruEst_MCAA_Labor = true;
-      actions$ = of(new FeatureFlagSuccess(featureFlags));
+      actions$ = of(new FeatureFlagsByGroupSuccess(featureFlags));
       const emissions = [];
       const authEffects = TestBed.inject(AuthEffects);
       const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
@@ -230,7 +230,7 @@ describe('Auth Effects', () => {
       const featureFlags = new FeatureToggleData();
       featureFlags.TruEst_MCAA_Labor = false;
 
-      actions$ = of(new FeatureFlagSuccess(featureFlags));
+      actions$ = of(new FeatureFlagsByGroupSuccess(featureFlags));
       const emissions = [];
       const authEffects = TestBed.inject(AuthEffects);
       const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
@@ -259,7 +259,7 @@ describe('Auth Effects', () => {
       licenseFacade.featureMCAALabor$ = of(true);
       const featureFlags = new FeatureToggleData();
       featureFlags.TruEst_MCAA_Labor = true;
-      actions$ = of(new FeatureFlagSuccess(featureFlags));
+      actions$ = of(new FeatureFlagsByGroupSuccess(featureFlags));
       const emissions = [];
       const authEffects = TestBed.inject(AuthEffects);
       const authEffectsSpy = spyOn(authEffects, 'isTokenValid$');
@@ -292,7 +292,7 @@ describe('Auth Effects', () => {
 
       const featureFlags = new FeatureToggleData();
       featureFlags.TruEst_MCAA_Labor = true;
-      actions$ = of(new FeatureFlagSuccess(featureFlags));
+      actions$ = of(new FeatureFlagsByGroupSuccess(featureFlags));
       const emissions = [];
       const authEffects = TestBed.inject(AuthEffects);
       authEffects.featureFlagsSet$.subscribe(x => {
@@ -329,7 +329,7 @@ describe('Auth Effects', () => {
 
       const featureFlags = new FeatureToggleData();
       featureFlags.TruEst_MCAA_Labor = true;
-      actions$ = of(new FeatureFlagSuccess(featureFlags));
+      actions$ = of(new FeatureFlagsByGroupSuccess(featureFlags));
       const emissions = [];
       const authEffects = TestBed.inject(AuthEffects);
       authEffects.featureFlagsSet$.subscribe(x => {

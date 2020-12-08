@@ -101,7 +101,7 @@ export class AuthEffects {
 
   @Effect()
   featureFlagsSet$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     switchMapTo(this.licenseFacade.featureMCAALabor$),
     filter(flag => flag === true),
     take(1),
