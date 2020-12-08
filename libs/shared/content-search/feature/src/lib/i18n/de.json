@@ -12,6 +12,10 @@
         },
         "searchResults": {
             "noResultsText": "Keine Ergebnisse gefunden"
+        },
+        "beginYourSearch": {
+          "title": "Starten Sie Ihre Suche",
+          "message": "Starten Sie Ihre Suche, indem Sie die Kategorien durchsuchen oder einen Suchbegriff eingeben"
         }
     }
 }
