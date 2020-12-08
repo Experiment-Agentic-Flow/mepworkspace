@@ -5,6 +5,8 @@
   [isOpen]="isPanelOpen"
   [showCloseBtn]="false"
   (close)="this.closePanel()"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'estimateTakeoff.customItem'">
     <h2 class="title">{{ t('customItemTitle') }}</h2>
