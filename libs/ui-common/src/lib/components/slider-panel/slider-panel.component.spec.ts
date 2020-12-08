@@ -46,10 +46,48 @@ describe('SliderPanelComponent', () => {
     expect(component.isOpen).toEqual(false);
   });
 
-  it('slideDirectionCssClass should return side-panel-left if slideFromLeft is true', () => {
+  it('should set _isHeaderHidden with isHeaderHidden() setter', () => {
+    component.isHeaderHidden = true;
+
+    expect(component.isHeaderHidden).toEqual(true);
+
+    component.isHeaderHidden = false;
+
+    expect(component.isHeaderHidden).toEqual(false);
+  });
+
+  it('should set _isFooterHidden with isFooterHidden() setter', () => {
+    component.isFooterHidden = true;
+
+    expect(component.isFooterHidden).toEqual(true);
+
+    component.isFooterHidden = false;
+
+    expect(component.isFooterHidden).toEqual(false);
+  });
+
+  it('slideDirectionCssClass should return side-panel-left if slideDirection is left', () => {
     component.slideDirection = 'left';
 
     expect(component.slideDirectionClassCss).toEqual('side-panel side-panel-left');
+  });
+
+  it('slideDirectionCssClass should return side-panel-right if slideDirection is right', () => {
+    component.slideDirection = 'right';
+
+    expect(component.slideDirectionClassCss).toEqual('side-panel side-panel-right');
+  });
+
+  it('slideDirectionCssClass should return vertical-panel-top if slideDirection is top', () => {
+    component.slideDirection = 'top';
+
+    expect(component.slideDirectionClassCss).toEqual('vertical-panel vertical-panel-top');
+  });
+
+  it('slideDirectionCssClass should return vertical-panel-bottom if slideDirection is bottom', () => {
+    component.slideDirection = 'bottom';
+
+    expect(component.slideDirectionClassCss).toEqual('vertical-panel vertical-panel-bottom');
   });
 
   it('closePanel should cause close EventEmitter to emit true', () => {

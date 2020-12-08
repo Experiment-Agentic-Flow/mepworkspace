@@ -551,6 +551,9 @@
       "totalLabor": "Total Labor",
       "hrs": "Hrs",
       "clear": "Clear"
+    },
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
     }
   },
   "takeoff": {

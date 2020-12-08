@@ -1,9 +1,10 @@
 <mep-ui-slider-panel
-  id="create-item-side-panel"
   direction="right"
   [canTrapFocus]="true"
   [isOpen]="createCustomItemModalState$ | async"
   [showCloseBtn]="true"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
   (close)="closePanel()"
   (open)="onOpen()"
 >
@@ -26,19 +27,21 @@
     ></mep-create-custom-item>
   </ng-template>
 </mep-ui-slider-panel>
-<div class="item-grid-holder" *transloco="let il; read: 'itemList'">
+<div 
+    [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre"
+    class="item-grid-holder" *transloco="let il; read: 'itemList'"> 
   <dx-data-grid
-    *ngIf="(partListData$ | async).length > 0; else showNoItems"
+    *ngIf="isDataLoaded && ( itemListParts$ | async ).length > 0; else showNoItems"
     id="itemListGrid"
     #itemListGrid
-    [dataSource]="partListData$ | async"
+    [dataSource]="( itemListParts$ | async )"
     [showBorders]="true"
     (onCellPrepared)="onCellPrepared($event)"
     (onCellClick)="updateRowSelection($event)"
     (onContentReady)="onGridReady($event)"
     [columnAutoWidth]="true"
   >
-    <dxo-load-panel [enabled]="true"></dxo-load-panel>
+    <dxo-load-panel [enabled]="false"></dxo-load-panel>
     <dxo-scrolling mode="virtual"></dxo-scrolling>
     <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
     <dxo-selection mode="single"></dxo-selection>
@@ -146,6 +149,6 @@
   </dx-data-grid>
 </div>
 <ng-template #showNoItems>
-  <mep-no-items [message]="'itemList.noItemsMessage' | transloco" ></mep-no-items>
+  <mep-no-items *ngIf="isDataLoaded"  [message]="'itemList.noItemsMessage' | transloco" ></mep-no-items>
 </ng-template>
 

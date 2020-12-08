@@ -103,7 +103,9 @@ export const estimateTakeoffRoutes: Route[] = [
     UiCommonModule,
     HcuiSharedUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    UiCommonModule,
+    HcuiSharedUiModule
   ],
   declarations: [
     EstimateTakeoffComponent,
