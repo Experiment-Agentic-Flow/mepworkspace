@@ -142,7 +142,7 @@ describe('DataManagerService', () => {
     spyOn(JSON, 'stringify').and.returnValue('');
     (service as any).systemProperties = mockListProperties;
 
-    service.sendData();
+    service.getJSONDataAsString();
     expect(JSON.stringify).toHaveBeenCalledTimes(1);
   });
 
