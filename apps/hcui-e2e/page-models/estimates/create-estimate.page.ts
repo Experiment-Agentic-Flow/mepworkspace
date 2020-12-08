@@ -18,10 +18,12 @@ export class CreateEstimatePage {
     .element(by.css('.dx-texteditor-input-container'))
     .element(by.tagName('input'));
   CancelButton = element(by.id('btnCancelNewEstimate')).element(by.css('.dx-button-text'));
+  ContentLanguageDropdown = element.all(by.css('[class="dx-dropdowneditor-icon"]')).get(0);
   CreateEstimateButton = element(by.id('btnCreateNewEstimate'));
   CreateEstimatePopup = element(by.id('popupCreateEstimate'));
   EstimateIdTextbox = element(by.css('[name="estimateid"]'));
   EstimateNameTextbox = element(by.css('[name="name"]'));
+  GermanContentLanguage = element.all(by.css('[class="dx-item-content dx-list-item-content"]')).get(1);
   Labels = element.all(by.css('dx-field-item-label-text'));
   LaborUnitsCombobox = element.all(by.css('[name="laborUnits"]'));
   MeasurementUnitsRadioButtons = element.all(by.css('.dx-radiobutton'));
@@ -33,10 +35,19 @@ export class CreateEstimatePage {
     await this.EventHandler.Click(this.CancelButton);
   }
 
+  public async ClickContentLanguageDropdown() {
+    await this.EventHandler.Click(this.ContentLanguageDropdown);
+  }
+
   public async ClickCreateEstimateButton() {
     await this.EventHandler.Click(this.CreateEstimateButton);
     await browser.sleep(1000);
   }
+
+  public async ClickGermanContentLanguage() {
+    await this.EventHandler.Click(this.GermanContentLanguage);
+  }
+
   public async EnterValueInBidDateCombobox(bidDate: any, isClear?: boolean) {
     await this.EventHandler.Click(this.BidDateCombobox);
     if (isClear) {
