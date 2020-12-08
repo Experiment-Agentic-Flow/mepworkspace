@@ -1,3 +1,4 @@
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
@@ -38,7 +39,10 @@ export const estimateTakeoffRoutes: Route[] = [
             component: QuickTakeoffComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'search',
@@ -48,7 +52,10 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffSearchComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'audit-trail',
@@ -58,7 +65,10 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffAuditTrailComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'custom-item',
@@ -68,12 +78,15 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffAddCustomItemComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       }
     ],
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' }}
+    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' } }
   }
 ];
 
@@ -88,6 +101,7 @@ export const estimateTakeoffRoutes: Route[] = [
     NgSelectModule,
     FeatureToggleModule,
     UiCommonModule,
+    HcuiSharedUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init()
   ],

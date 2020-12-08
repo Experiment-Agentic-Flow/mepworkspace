@@ -542,13 +542,15 @@
       "size": "Abmessung",
       "catalogNumber": "Katalognummer",
       "quantity": "Menge",
+      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
       "pricingAndLabor":"Preisgestaltung und Arbeit",
       "price":"Preis",
       "priceLaborUnit" :"Preis / Arbeitseinheit",
       "totalPrice":"Gesamtpreis",
       "labor":"Arbeit",
       "totalLabor": "Gesamtarbeit",
-      "hrs": "Std"
+      "hrs": "Std",
+      "clear": "Löschen"
     }
   },
   "takeoff": {

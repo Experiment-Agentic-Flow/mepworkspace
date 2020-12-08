@@ -1,14 +1,24 @@
 import { Labor } from './../../models/labor';
 import { PriceLabor } from './../../models/pricing-labor';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ChangeDetectionStrategy
+} from '@angular/core';
 import { Price } from '../../models/price';
 
 @Component({
   selector: 'mep-takeoff-pricing-labor',
   templateUrl: './takeoff-pricing-labor.component.html',
-  styleUrls: ['./takeoff-pricing-labor.component.scss']
+  styleUrls: ['./takeoff-pricing-labor.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TakeoffPricingLaborComponent implements OnInit {
+export class TakeoffPricingLaborComponent implements OnInit, OnChanges {
   @Input() priceLabor: PriceLabor;
   @Input() currencySymbol: string;
   @Input() editable = false;
@@ -26,38 +36,43 @@ export class TakeoffPricingLaborComponent implements OnInit {
       this.processPriceDataSource(this.priceDataSource);
       this.processLaborDataSource(this.laborDataSource);
     }
+  }
 
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes?.priceLabor) {
+      this.priceLabor = changes.priceLabor.currentValue;
+      this.ngOnInit();
+    }
   }
 
   processPriceDataSource(dataSource) {
-      for (let index = 0; index < dataSource.length; index++) {
-        if (isNaN(dataSource[index].priceLaborUnit)) {
-          dataSource[index].priceLaborUnitDisplayValue = 1;
-        } else {
-          dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
-        }
-        dataSource[index].totalPrice = this.calculateTotal(
-          dataSource[index].price,
-          dataSource[index].quantity,
-          dataSource[index].priceLaborUnitDisplayValue
-        );
+    for (let index = 0; index < dataSource.length; index++) {
+      if (isNaN(dataSource[index].priceLaborUnit)) {
+        dataSource[index].priceLaborUnitDisplayValue = 1;
+      } else {
+        dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
       }
-
+      dataSource[index].totalPrice = this.calculateTotal(
+        dataSource[index].price,
+        dataSource[index].quantity,
+        dataSource[index].priceLaborUnitDisplayValue
+      );
+    }
   }
 
   processLaborDataSource(dataSource) {
-      for (let index = 0; index < dataSource.length; index++) {
-        if (isNaN(dataSource[index].priceLaborUnit)) {
-          dataSource[index].priceLaborUnitDisplayValue = 1;
-        } else {
-          dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
-        }
-        dataSource[index].totalLabor = this.calculateTotal(
-          dataSource[index].labor,
-          dataSource[index].quantity,
-          dataSource[index].priceLaborUnitDisplayValue
-        );
+    for (let index = 0; index < dataSource.length; index++) {
+      if (isNaN(dataSource[index].priceLaborUnit)) {
+        dataSource[index].priceLaborUnitDisplayValue = 1;
+      } else {
+        dataSource[index].priceLaborUnitDisplayValue = parseFloat(dataSource[index].priceLaborUnit);
       }
+      dataSource[index].totalLabor = this.calculateTotal(
+        dataSource[index].labor,
+        dataSource[index].quantity,
+        dataSource[index].priceLaborUnitDisplayValue
+      );
+    }
   }
 
   calculateTotal(price, quantity, priceLaborUnit) {

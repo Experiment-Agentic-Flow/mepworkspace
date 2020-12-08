@@ -6,3 +6,6 @@ export * from './lib/components/mep-grid/options/grid-options';
 export * from './lib/components/mep-grid/options/column-options';
 export * from './lib/components/mep-grid/options/lookup-options';
 export * from './lib/models/content-view-type';
+export * from './lib/components/takeoff-item-quantity/takeoff-item-quantity.component';
+export * from './lib/components/takeoff-pricing-labor/takeoff-pricing-labor.component';
+export * from './lib/models/pricing-labor';

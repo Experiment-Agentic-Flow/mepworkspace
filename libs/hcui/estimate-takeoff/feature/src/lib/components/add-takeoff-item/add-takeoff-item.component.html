@@ -1,9 +1,46 @@
-<mep-ui-slider-panel id="addTakeoffItemSlider" direction="right" [isOpen]="isOpen$ | async">
+<mep-ui-slider-panel
+  id="addTakeoffItemSlider"
+  [canTrapFocus]="true"
+  direction="right"
+  [isOpen]="isOpen$ | async"
+  [showCloseBtn]="false"
+  *transloco="let t; read: 'estimateTakeoff.addItem'"
+>
   <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'estimateTakeoff.addItem'" class="title">{{ t('takeoffItem') }}</h2>
+    <h2 class="title">{{ t('takeoffItem') }}</h2>
   </ng-template>
+
   <ng-template #panelContent>
-    <mep-takeoff-item-quantity></mep-takeoff-item-quantity>
-    <mep-takeoff-pricing-labor></mep-takeoff-pricing-labor>
+    <div class="row item-details">
+      <div class="col-md-6">
+        <div class="item-description-title">{{ t('itemDescription') }}</div>
+        <div class="item-description">{{ estimateLineItem.itemName }}</div>
+      </div>
+
+      <div class="col-md-6">
+        <ng-container *ngIf="region === dataGridRegion.NAMechanical || region === dataGridRegion.NAElectrical">
+          <div class="size-title">{{ t('size') }}</div>
+          <div class="size">{{ estimateLineItem.sizeId }}</div>
+        </ng-container>
+        <ng-container *ngIf="region === dataGridRegion.UK || region === dataGridRegion.Swiss">
+          <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
+          <div class="catalog-number">{{ estimateLineItem.catalogueNumber }}</div>
+        </ng-container>
+      </div>
+    </div>
+
+    <div class="quantity-form-container">
+      <mep-takeoff-item-quantity
+        [submitButtonText]="submitButtonText"
+        [cancelButtonText]="cancelButtomText"
+        (cancelFormEvent)="onCancelForm()"
+        (quantityEdited)="onQuantityEdited($event)"
+        (quantitySubmitted)="onQuantitySubmitted($event)"
+      ></mep-takeoff-item-quantity>
+    </div>
+    <mep-takeoff-pricing-labor
+      [priceLabor]="priceLabor"
+      [currencySymbol]="currencySymbol$ | async"
+    ></mep-takeoff-pricing-labor>
   </ng-template>
 </mep-ui-slider-panel>
