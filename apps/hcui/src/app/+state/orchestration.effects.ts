@@ -307,7 +307,7 @@ export class OrchestrationEffects {
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.checkforCustomerWbsForest),
     withLatestFrom(this.appSettingsFacade.companySettings$),
-    filter(([_, companySettings]) => companySettings.wbsForestId == null),
+    filter(([_, companySettings]) => companySettings.estimationSettings?.wbsForestId == null),
     map(([_, companySettings]) => WbsActions.createCustomerWbsForest(companySettings.tenant))
   );
 
@@ -316,8 +316,9 @@ export class OrchestrationEffects {
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([action, companySettings]) => {
-      debugger;
-      companySettings.wbsForestId = action.payload.forestId;
+      companySettings.estimationSettings = {
+        wbsForestId :action.payload.forestId
+      };
       return new SaveCompanyWbsForest(companySettings);
     })
   );

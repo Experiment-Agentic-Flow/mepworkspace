@@ -5,8 +5,8 @@ export class CompanySettings {
   industry: DiscriminatorIndustry;
   tenant: string;
   regionSettings: RegionalSettings;
-  isEditMode: boolean = false;
-  wbsForestId: string;
+  isEditMode = false;
+  estimationSettings?: EstimationSettings;
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'CH';
@@ -14,6 +14,9 @@ export type RegionLanguage = 'DECH' | 'FRCH';
 export type RegionRecord = Record<Region, string>;
 
 export class RegionalSettings {}
+export class EstimationSettings {
+  wbsForestId: string;
+}
 
 export class EUSettings extends RegionalSettings {
   luckinsIdentifier: string;
