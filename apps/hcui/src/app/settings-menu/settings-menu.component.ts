@@ -4,10 +4,12 @@ import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist'
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { AuthConfig } from '@hcworkspace/authenticate';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { environment } from '../../environments/environment';
+import { takeWhile } from 'rxjs/operators';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
   selector: 'mep-settings-menu',
@@ -34,13 +36,15 @@ export class SettingsMenuComponent {
   mcaaExpired$: BehaviorSubject<boolean>;
   mcaaAuthDetailsSub: Subscription;
   isTrimbleAdmin$ = this.authFacade.isTrimbleAdmin$
-  ampURI = this.authConfig.ampURI;
-  contractManagementAppURI = this.authConfig.contractManagementAppURI;
+  ampURI = environment.ampURI;
+  contractManagementAppURI = environment.contractManagementAppURI;
+  private isAlive = true;
+
   constructor(private authFacade: AuthFacade,
+    private mcaaFacade: McaaFacade,
     private customerService: CustomerFacade,
     private licenseFacade: LicenseFacade,
     private router: Router,
-    private authConfig: AuthConfig,
     private translocoService: TranslocoService,
     private aptrinsicService: AptrinsicService,
     private appSettingsFacade: ApplicationSettingsFacade
@@ -48,7 +52,7 @@ export class SettingsMenuComponent {
     this.mcaaToken$ = new BehaviorSubject(undefined);
     this.mcaaLinkDate$ = new BehaviorSubject(undefined);
     this.mcaaExpired$ = new BehaviorSubject(false);
-    this.mcaaAuthDetailsSub = authFacade.mcaaAuthDetails$.pipe(
+    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.isAlive)
     ).subscribe(mcaaDetails => {
       this.mcaaToken$.next(mcaaDetails.mcaaToken);
       this.mcaaLinkDate$.next(mcaaDetails.mcaaLinkDate);
@@ -61,7 +65,7 @@ export class SettingsMenuComponent {
   }
 
   ngOnDestroy(): void {
-    this.mcaaAuthDetailsSub.unsubscribe();
+    this.isAlive = false
   }
 
   addMcaaToken() {
@@ -142,7 +146,7 @@ export class SettingsMenuComponent {
   }
 
   toggleGainsightBot() {
-    if(!this.isGainsightBotStarted) {
+    if (!this.isGainsightBotStarted) {
       this.startGainsightBot();
     }
     else if (!this.isGainsightBotShown) {
@@ -201,7 +205,7 @@ export class SettingsMenuComponent {
     this.clickedInside = false;
   }
 
-  closeAllPopups(){
+  closeAllPopups() {
     this.closePopover();
     this.closeSettingsPopover();
     this.hideGainsightBot();
