@@ -16,7 +16,7 @@ describe('EstimateTakeoff Reducer', () => {
     it('should return the previous state', () => {
       const action = {} as any;
 
-      const result = estimatesTakeoffReducer(initialState, action);
+      const result = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBe(initialState);
     });
