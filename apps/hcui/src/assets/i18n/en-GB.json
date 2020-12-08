@@ -533,6 +533,9 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "noData": "No data"
+    },
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
     }
   },
   "takeoff": {

@@ -533,6 +533,9 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten"
+    },
+    "customItem": {
+      "customItemTitle": "Artikel erstellen und hinzufügen"
     }
   },
   "takeoff": {
