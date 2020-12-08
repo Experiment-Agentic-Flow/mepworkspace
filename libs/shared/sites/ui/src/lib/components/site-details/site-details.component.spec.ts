@@ -1,4 +1,6 @@
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Component } from '@angular/core';
+
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
@@ -31,10 +33,13 @@ describe('SiteDetailsComponent', () => {
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
 
+  @Component({ selector: 'mep-country-select', template: '' })
+  class CountrySelectStubComponent {}
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
-      declarations: [SiteDetailsComponent, BusyStubDirective],
+      declarations: [SiteDetailsComponent, BusyStubDirective, CountrySelectStubComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SitesFacade, useFactory: () => sitesFacadeStub }
