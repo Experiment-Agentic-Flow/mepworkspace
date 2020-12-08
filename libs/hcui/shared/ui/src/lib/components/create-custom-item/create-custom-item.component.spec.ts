@@ -11,7 +11,6 @@ describe('CreateCustomItemComponent', () => {
       focus: () => {}
     }
   };
-
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
 
@@ -511,7 +510,6 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
       component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
@@ -595,7 +593,6 @@ describe('CreateCustomItemComponent', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
-
       component.txtItemDescription = mockTxtItemDescription;
 
       component.customItemForm = component.createFormObject(viewModel);
