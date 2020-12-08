@@ -1,12 +1,12 @@
 import { Component, OnInit, Output, EventEmitter, ViewChild, Input, OnDestroy } from '@angular/core';
 import { AuthFacade } from '@hcworkspace/persist';
-import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DxFormComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { takeWhile, take, map } from 'rxjs/operators';
 import { watch } from 'rxjs-watcher';
 import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Estimate, LaborUnits, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -33,20 +33,20 @@ export class DupestimateComponent implements OnInit, OnDestroy {
 
   constructor(
     private estimateFacade: EstimatesFacade,
-    private authFacade: AuthFacade,
+    private mcaaFacade: McaaFacade,
     private estimateStateService: StateService
   ) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
 
-    this.mcaaLaborFeatureFlag$ = estimateStateService.featureMCAALabor$;
-    this.mcaaAuthDetails$ = authFacade.mcaaAuthDetails$;
+    this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
+    this.mcaaAuthDetails$ = this.mcaaFacade.mcaaAuthDetails$;
     this.hasMcaaMcaaToken$ = new BehaviorSubject(false);
     this.disableLabor$ = new BehaviorSubject(false);
 
     estimateStateService.isEUContent$.pipe(take(1)).subscribe(result => (this.isEUContent = result));
 
-    this.authFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.alive)).subscribe(mcaaDetail => {
+    this.mcaaFacade.mcaaAuthDetails$.pipe(takeWhile(() => this.alive)).subscribe(mcaaDetail => {
       if (mcaaDetail) {
         if (mcaaDetail.mcaaToken) {
           this.isMCaaAuthenticated = !mcaaDetail.mcaaTokenExpired;
