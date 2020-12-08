@@ -35,6 +35,7 @@ import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
+import { MyContentGuard } from './my-content.guard';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -61,12 +62,14 @@ export const itemManagerRoutes: Routes = [
       {
         path: ':folderId',
         pathMatch: 'full',
-        component: ItemLibraryComponent
+        component: ItemLibraryComponent,
+        canActivate: [MyContentGuard]
       },
       {
         path: 'lists/:listId',
         pathMatch: 'full',
-        component: ItemManagerListComponent
+        component: ItemManagerListComponent,
+        canActivate: [MyContentGuard]
       },
 
       {
