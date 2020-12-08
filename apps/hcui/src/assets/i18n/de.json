@@ -551,6 +551,9 @@
       "totalLabor": "Gesamtarbeit",
       "hrs": "Std",
       "clear": "Löschen"
+    },
+    "customItem": {
+      "customItemTitle": "Artikel erstellen und hinzufügen"
     }
   },
   "takeoff": {

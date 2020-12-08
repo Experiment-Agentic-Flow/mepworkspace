@@ -46,7 +46,8 @@ export const initFolderInfo = {
   name: null,
   parentFolders: [],
   childFolders: [],
-  isItemList: false
+  isItemList: false,
+  partList: []
 };
 
 export interface PartViewModel {

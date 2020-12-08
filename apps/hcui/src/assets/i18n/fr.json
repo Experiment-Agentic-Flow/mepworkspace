@@ -551,6 +551,9 @@
       "totalLabor": "Total de la main d'œuvre",
       "hrs": "hrs",
       "clear": "Supprimer"
+    },
+    "customItem": {
+      "customItemTitle": "Créer et ajouter un article"
     }
   },
   "takeoff": {
