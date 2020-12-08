@@ -28,7 +28,7 @@ export class TakeoffItemQuantityComponent implements OnInit {
 
   // this is used in order to update the create model when the user is done editting
   onFormSubmit() {
-    this.quantityForm.value.quantity = this.quantityNumericRepresentation;
+    this.quantity.setValue(this.quantityNumericRepresentation);
 
     if (this.quantityForm.valid) {
       this.quantitySubmitted.emit(this.quantityForm.value.quantity);
@@ -51,9 +51,7 @@ export class TakeoffItemQuantityComponent implements OnInit {
   }
 
   clearQuantityInput() {
-    this.quantityForm.reset({
-      quantity: undefined
-    });
+    this.quantityForm.reset();
   }
 
   onlyNumbers(event) {
