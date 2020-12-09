@@ -6,7 +6,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
-  groupingsList = [
+  itemGroupingsList = [
     { id: 'id-1', name: 'Drawing' },
     { id: 'id-2', name: 'System' },
     { id: 'id-3', name: 'Item Type' },
@@ -22,15 +22,11 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsClick() {
-    this.itemGroupingsVisible = false;
-    setTimeout(() => {
-      this.itemGroupingsVisible = true;
-    }, 200);
+    this.itemGroupingsVisible = true;
   }
 
-  onItemGroupingsChanged(e) {
-    //console.dir(e); //!!!
-    console.dir(this.itemGroupingIds); //!!!
+  onItemGroupingsChanged() {
+    console.dir(this.itemGroupingIds);
   }
 
   onItemGroupingsHidden() {
