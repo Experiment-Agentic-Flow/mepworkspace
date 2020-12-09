@@ -30,7 +30,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onTakeOffToolbarAuditTrail() {
     this.setActiveBottomPanel('auditTrail');
-    window.alert('Implement the AUDIT-TRAIL functionality here..');
   }
 
   setActiveBottomPanel(panel: string) {
