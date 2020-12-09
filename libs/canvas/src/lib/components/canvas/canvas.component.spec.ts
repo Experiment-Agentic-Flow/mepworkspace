@@ -71,7 +71,7 @@ describe('CanvasComponent', () => {
     component.activeDrawing = {
       id: 1,
       name: 'MockSVGDrawing',
-      src: '../assets/testDrawings/Topkapi_Palace_plan.svg'
+      src: '../assets/testDrawings/testPlan.svg'
     };
 
     component.appSettings = {

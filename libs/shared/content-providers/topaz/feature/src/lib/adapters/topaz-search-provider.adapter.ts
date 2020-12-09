@@ -7,11 +7,13 @@ import {
 import { Observable } from "rxjs";
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access'
 import { map, mergeMap, toArray, tap } from 'rxjs/operators';
+import { SharedContentProvidersTopazFeatureModule } from "../shared-content-providers-topaz-feature.module";
 
-@Injectable({ providedIn: 'root' })
+@Injectable({ providedIn: SharedContentProvidersTopazFeatureModule })
 export class TopazSearchProvider implements ContentSearchProvider {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
+  providerType = "TopazSearchProvider";
 
   constructor(private topazSearchService: TopazSearchService) { }
 

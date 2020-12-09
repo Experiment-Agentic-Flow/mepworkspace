@@ -1,0 +1,50 @@
+import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Site } from '@hcworkspace/shared/sites/data-access';
+
+@Component({
+  selector: 'mep-site-details',
+  templateUrl: './site-details.component.html',
+  styleUrls: ['./site-details.component.scss']
+})
+export class SiteDetailsComponent implements OnInit {
+  siteForm: FormGroup;
+  
+  constructor(private formBuilder: FormBuilder) { }
+
+  ngOnInit() {
+    this.siteForm = this.formBuilder.group({
+      id: '',
+      siteDetails: this.formBuilder.group({
+        siteName: ''
+      }),
+      address: this.formBuilder.group({
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: ''
+      })
+    });
+  }
+
+  onCancel(){
+
+  }
+
+  onSubmit(){
+    const site: Site = {
+      id: this.siteForm.get('id').value,
+      name: this.siteForm.get('siteDetails.siteName').value.trim(),
+      addressLine1: this.siteForm.get('address.addressLine1').value.trim(),
+      addressLine2: this.siteForm.get('address.addressLine2').value.trim(),
+      city: this.siteForm.get('address.city').value.trim(),
+      stateProvince: this.siteForm.get('address.stateProvince').value.trim(),
+      postalCode: this.siteForm.get('address.postalCode').value.trim(),
+      country: this.siteForm.get('address.country').value.trim()
+    };
+
+    console.log(site);
+  }
+}

@@ -16,7 +16,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/buttons'),
+      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/buttons'),
       thresholds: {
         emitWarning: false,
         global: {

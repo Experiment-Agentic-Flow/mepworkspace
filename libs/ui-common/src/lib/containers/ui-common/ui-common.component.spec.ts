@@ -24,4 +24,11 @@ describe('UiCommonComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should call console.log with "Button clicked" on btnEventHandler call', () => {
+    const consoleSpy = spyOn(console, "log");
+    component.btnEventHandler(null);
+
+    expect(consoleSpy).toHaveBeenCalledWith("Button clicked");
+  });
+
 });

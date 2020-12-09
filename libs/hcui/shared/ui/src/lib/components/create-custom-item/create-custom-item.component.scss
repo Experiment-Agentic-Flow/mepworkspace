@@ -1,0 +1,173 @@
+@import 'theme.scss';
+
+.sidenav {
+  height: 90%;
+  width: 300px;
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  right: -310px;
+  background-color: white;
+  overflow-x: hidden;
+  transition: 0.3s;
+  margin-top: 103px;
+  box-shadow: 0px 2px 11px -1px rgba(0, 0, 0, 0.36);
+}
+.sidenav.open {
+  right: 0;
+}
+.sidenav a {
+  padding: 8px 8px 8px 32px;
+  text-decoration: none;
+  font-size: 25px;
+  color: #818181;
+  display: block;
+  transition: 0.3s;
+}
+
+.sidenav a:hover,
+.offcanvas a:focus {
+  color: #f1f1f1;
+}
+
+.sidenav .closebtn {
+  position: absolute;
+  top: -10px;
+  right: 0px;
+  font-size: 36px;
+  margin-left: 50px;
+}
+
+#main {
+  transition: margin-left 0.5s;
+  padding: 16px;
+}
+
+#create-item-form {
+  padding: 10px;
+}
+@media screen and (max-height: 450px) {
+  .sidenav {
+    padding-top: 15px;
+  }
+  .sidenav a {
+    font-size: 18px;
+  }
+}
+
+#btnCreateNewCustomItem {
+  margin-left: 10px;
+}
+.sizes-container {
+  display: flex;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -15px;
+  margin-left: -15px;
+}
+#create-item-form {
+  margin-bottom: 20px;
+}
+.btn-light-border {
+  background-color: $col-white;
+  border: 1px solid $col_gray_2;
+  color: $col-trimble_gray;
+}
+::ng-deep .dx-form-group-caption {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.close-button-container {
+  display: flex;
+  justify-content: flex-end;
+}
+.close-icon-holder {
+  font-size: 24px;
+  height: 48px;
+  margin-top: 5px;
+}
+.noPadding {
+  padding: 0;
+}
+
+.noBottomMargin {
+  margin-bottom: 0;
+}
+
+.size-box {
+  max-width: 77px;
+
+  &.invalid {
+    // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
+    border-bottom: 2px solid $col_red;
+  }
+}
+.size-separator {
+  color: $col-gray_5;
+  display: flex;
+  align-items: flex-end;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+#txtPricePer {
+  width: 97px;
+}
+
+#txtItemDescription {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &::-webkit-search-cancel-button {
+    cursor: pointer;
+  }
+}
+
+.hidden {
+  visibility: collapse;
+}
+
+.search-container {
+  position: relative;
+
+  & button.t-input-icon.clear.ticons.ticons-clear {
+    top: 8px;
+    font-size: 16px;
+  }
+}
+
+.size-container {
+  max-width: 77px;
+}
+
+.header{
+  display: flex;
+  justify-content: flex-start;
+  max-height: 50px;
+}
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 300px;
+  bottom: 0;
+  margin-left: -11px;
+  padding: 10px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  min-height: 60px;
+}

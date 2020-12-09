@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -9,16 +9,17 @@ import {
   ItemManagerFacade,
   ItemManagerObject,
   Origin,
-  PartViewModel,
-  QuantityIs,
-  QuantityType
+  PartViewModel
 } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { dxButtonOptions } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { DxDataGridComponent } from "devextreme-angular";
-import { Observable } from 'rxjs';
-import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import * as _ from 'lodash';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -26,27 +27,33 @@ import { distinctUntilChanged, takeWhile } from 'rxjs/operators';
   styleUrls: ['./item-list.component.scss']
 })
 
-export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
+export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
+  @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
+
   itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
-  _partList = [];
-  collectionView: null;
+  itemListParts$: Observable<PartViewModel[]>;
+  isDataLoaded = false;
   industry: string;
   region: string;
-  _filter: string;
-  listId: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
   isMaterialVisible = true;
   isItemTypeVisible = true;
   isSizeVisible = true;
-  locale: string;
   isGridRendered = false;
-  partListData$: Observable<PartViewModel[]>;
 
   createCustomItemModalState$: Observable<boolean>;
+  materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
+  activeArea$: Observable<ActiveArea>;
+  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
 
@@ -54,8 +61,11 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private itemManagerStateService: ItemManagerStateService
   ) {
+
+    this.itemManagerFacade.resetFolderState();
 
     appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
@@ -78,29 +88,49 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       })
     );
 
-    this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive));
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
-
+    this.itemListParts$ = this.itemManagerFacade.partList$;
+    this.activeArea$ = this.itemManagerFacade.activeArea$;
+    this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
     this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
     this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
+
+    this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
+    this.isEUContent$ = this.itemManagerStateService.isEUContent$;
+    this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
+
+    this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$;
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
   }
 
   ngOnInit() {
-    this.currentFolderInfo$.subscribe((folderInfo) => {
-      this.populateNavItems(folderInfo);
-    });
-
-  }
-
-  ngAfterViewInit(): void {
+    this.isDataLoaded = false;
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
     this.itemManagerFacade.loadItemListParts(this.activeArea.id);
+
+    combineLatest([this.itemManagerFacade.itemListLoaded$, this.itemManagerFacade.itemListPartsLoaded$])
+    .pipe(
+      filter(([itemListLoaded, itemListPartsLoaded]) => itemListLoaded && itemListPartsLoaded),
+      withLatestFrom(this.currentFolderInfo$),
+      takeWhile(() => this.alive)
+    )
+    .subscribe(
+      (([_, folderInfo]) => {
+        this.populateNavItems(folderInfo);
+        this.isDataLoaded = true;
+      })
+    )
   }
 
   calculateQuantityIsValue = (rowData) :string => {
     const i18nkeys = ['count-based','length-based'];
     if ( rowData.quantityIs in i18nkeys ) {
-      return this.translocoService.translate(`itemManager.createCustomItem.${i18nkeys[rowData.quantityIs]}`);
+      return this.translocoService.translate(`createCustomItem.${i18nkeys[rowData.quantityIs]}`);
     }
     return '';
   };
@@ -189,7 +219,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
   showDeleteConfirmationDialog(itemDescription: string) {
     let title, message, confirmButtonLabel, cancelButtonLabel;
-      const translationRootKey = 'itemManager.createCustomItem.deleteDialog';
+      const translationRootKey = 'createCustomItem.deleteDialog';
       title = this.translocoService.translate(`${translationRootKey}.title`);
       message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
       cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
@@ -212,15 +242,36 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       ],
       showTitle: true
     });
-
   }
 
   clearSelectedItem() {
     throw new Error("Method not implemented.");
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+    customItem.parentId = this.activeArea.id;
+    this.itemManagerFacade.createCustomItem(customItem)
   }
 
+  closePanel() {
+    this.itemManagerFacade.closeCreateCustomItemModal();
+  }
+
+  onUpdateCreateItemFormState(formState) {
+    this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
+  }
+
+  onSetClearForm(clearForm: boolean) {
+    this.itemManagerFacade.setClearForm(clearForm);
+  }
+
+  onOpen() {
+    this.createCustomItem?.onOpen();
+  }
+
+  ngOnDestroy() {
+    // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
+    this.itemManagerFacade.resetFolderState();
+    this.alive = false;
+  }
 }

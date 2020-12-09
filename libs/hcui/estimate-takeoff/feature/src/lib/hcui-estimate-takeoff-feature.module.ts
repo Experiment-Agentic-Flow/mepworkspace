@@ -23,6 +23,8 @@ import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/tak
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -88,7 +90,9 @@ export const estimateTakeoffRoutes: Route[] = [
     FeatureToggleModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    DxButtonModule
+    DxButtonModule,
+    UiCommonModule,
+    HcuiSharedUiModule
   ],
   declarations: [
     EstimateTakeoffComponent,

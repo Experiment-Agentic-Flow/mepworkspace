@@ -3,6 +3,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { LuckinsIghSearchProvider } from '../adapters/luckins-igh-search-provider.adapter';
 import { LuckinsIghProviderConfig } from './luckins-igh-provider.config';
 import { of } from 'rxjs';
+import { scopeNameSwiss } from '../transloco.scope';
 
 describe('LuckinsIghProviderConfig', () => {
 
@@ -10,7 +11,7 @@ describe('LuckinsIghProviderConfig', () => {
     const mockLuckinsIghSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess'  }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeNameSwiss }  }),
       translate(item) { return item; }
     };
 

@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom, take } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -16,7 +16,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
-  @Input() public  keepAlive=false;
+  isSearchPerformed$: Observable<boolean>;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -37,17 +37,25 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    if (!this.contentSearchOptions.persistSearchState) {
+      this.contentSearchFacade.clearState();
+    }
+
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
+
+    /*Take 2 because the first value that comes is 'false', so we only need to wait for the next one,
+    which will be a 'true' when the client performs a search.*/
+    this.isSearchPerformed$ = this.contentSearchFacade.isSearching$.pipe(take(2)); 
   }
 
   ngOnDestroy() {
-    if( this.keepAlive === false ){
-      this.contentSearchFacade.cancelSearch();
+    if (!this.contentSearchOptions.persistSearchState) {
+      this.contentSearchFacade.clearState();
       this.configurationService.resetContentSearchOptions();
-      this.eventPublisherService.completeEventStreams();
     }
+    this.eventPublisherService.completeEventStreams();
   }
 
   onActionClicked = (e: { actionKey: string; data: any }) => {
