@@ -534,6 +534,9 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "noData": "No data"
+    },
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
     }
   },
   "takeoff": {
@@ -863,7 +866,11 @@
     "priceLaborUnit": "Price / Labour Unit"
   },
   "sites": {
+    "title": "Sites",
+    "createNew": "Create New",
+    "noSite": "There are no sites to display. Create a site by pressing the \"Create New\" button.",
     "createNewSite": "Create New Site",
+    "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
     "create": "Create",
     "cancel": "Cancel",
@@ -873,8 +880,9 @@
     "addressLine1": "Adress Line 1",
     "addressLine2": "Adress Line 2",
     "city": "City",
-    "stateProvinceRegion": "State / Province / Region",
-    "zipPostalCode": "ZIP / Postal Code",
-    "country": "Country"
+    "stateProvince": "State / Province / Region",
+    "postalCode": "ZIP / Postal Code",
+    "country": "Country",
+    "failedLoadSites": "Failed to load sites"
   }
 }
