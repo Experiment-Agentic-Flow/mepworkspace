@@ -14,9 +14,6 @@
     "hcui-e2e": {
       "tags": []
     },
-    "authenticate": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -28,9 +25,6 @@
         "scope:shared",
         "type:util"
       ]
-    },
-    "sockets": {
-      "tags": []
     },
     "adminpicklist": {
       "tags": []
@@ -203,18 +197,6 @@
       ]
     },
     "shared-content-providers-luckins-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
-    },
-    "shared-content-providers-mock-content-data-access": {
-      "tags": [
-        "scope:shared",
-        "type:data-access"
-      ]
-    },
-    "shared-content-providers-mock-content-feature": {
       "tags": [
         "scope:shared",
         "type:feature"
@@ -434,6 +416,48 @@
       "tags": [
         "scope:hcui",
         "type:data-access"
+      ]
+    },
+    "shared-sites-feature": {
+      "tags": [
+        "scope:shared",
+        "type:feature"
+      ]
+    },
+    "shared-sites-data-access": {
+      "tags": [
+        "scope:shared",
+        "type:data-access"
+      ]
+    },
+    "shared-sites-ui": {
+      "tags": [
+        "scope:shared",
+        "type:ui"
+      ]
+    },
+    "shared-util": {
+      "tags": [
+        "scope:shared",
+        "type:util"
+      ]
+    },
+    "hcui-shared-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
+    "hcui-mcaa-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-mcaa-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
       ]
     }
   }

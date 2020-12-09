@@ -1,17 +1,29 @@
 import { async, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
-import { GroupingComponent } from './grouping.component';
+import { GroupingComponent} from './grouping.component';
 import { By } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { clickButton, ngSelectValue } from 'libs/test-helpers';
+import { ComponentFixture } from '@angular/core/testing';
+
+export function clickButton(fixture: ComponentFixture<any>, selector: string) {
+  const button: HTMLButtonElement = fixture.debugElement.query(By.css(selector)).nativeElement;
+  button.click();
+  fixture.detectChanges(); 
+}
+
+export function ngSelectValue(fixture: ComponentFixture<any>, selector: string, value: any) {
+  const select = fixture.debugElement.query(By.css(selector));
+  select.triggerEventHandler('change', value);
+  fixture.detectChanges();
+}
 
 describe('GroupingComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} }],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
       imports: [FormsModule, NgSelectModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [GroupingComponent]
     })

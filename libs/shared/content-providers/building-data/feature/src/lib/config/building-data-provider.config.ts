@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { take, filter } from 'rxjs/operators';
 import { SharedContentProvidersBuildingDataFeatureModule } from '../shared-content-providers-building-data-feature.module';
 import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
+import { scopeName } from '../transloco.scope';
 
 @Injectable({ providedIn: SharedContentProvidersBuildingDataFeatureModule })
 export class BuildingDataProviderConfig extends ContentProviderConfig {
@@ -14,7 +15,7 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
 
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess'),
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
       .subscribe(() => {

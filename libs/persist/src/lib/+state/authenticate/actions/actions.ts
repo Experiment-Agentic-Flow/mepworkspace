@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 export enum AuthActionTypes {
   LOG_OUT = '[Auth] Logout',
@@ -10,10 +10,6 @@ export enum AuthActionTypes {
   SessionAcquired = '[Auth] SessionAcquired',
   GetSessionError = '[Auth] GetSessionError',
   ClearSession = '[Auth] ClearSession',
-  AuthenticateMcaaToken = '[Auth] AuthenticateMcaaToken',
-  SaveMcaaDetails = '[Auth] SaveMcaaDetails',
-  ExpireMcaaToken = '[Auth] ExpireMcaaToken',
-  FailedMcaaAuthentication = '[Auth] FailedMcaaAuthentication',
   SendGainsightInfo = '[Auth] SendGainsightInfo',
   NavigateToCustomer = '[Auth] Navigate To Customer',
   NavigateToEstimate = '[Auth] Navigate To Estimate',
@@ -57,30 +53,6 @@ export class GetSessionError implements Action {
   constructor(public payload: any) {}
 }
 
-export class AuthenticateMcaaToken implements Action {
-  readonly type = AuthActionTypes.AuthenticateMcaaToken;
-  constructor(
-    public mcaaAuthDetails: McaaAuthDetails,
-    public isAtLogonCheck: boolean,
-    public existingMcaaAuthDetails: McaaAuthDetails
-  ) {}
-}
-
-export class SaveMcaaDetails implements Action {
-  readonly type = AuthActionTypes.SaveMcaaDetails;
-  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
-}
-
-export class ExpireMcaaToken implements Action {
-  readonly type = AuthActionTypes.ExpireMcaaToken;
-  constructor(public mcaaAuthDetails: McaaAuthDetails) {}
-}
-
-export class FailedMcaaAuthentication implements Action {
-  readonly type = AuthActionTypes.FailedMcaaAuthentication;
-  constructor() {}
-}
-
 export class SendGainsightInfo implements Action {
   readonly type = AuthActionTypes.SendGainsightInfo;
 }
@@ -109,10 +81,6 @@ export type AuthActionsUnion =
   | SessionAcquired
   | GetSessionError
   | ClearSession
-  | AuthenticateMcaaToken
-  | SaveMcaaDetails
-  | ExpireMcaaToken
-  | FailedMcaaAuthentication
   | SendGainsightInfo
   | NavigateToCustomer
   | Login
