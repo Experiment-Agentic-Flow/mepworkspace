@@ -1,8 +1,20 @@
 <div id="drawing-tabs-container">
   <h4>Drawing Tabs</h4>
 </div>
-<div id="canvas-toolbar">
-  <h4>Canvas Toolbar</h4>
+<div id="canvas-toolbar" *transloco="let t; read: 'takeoff.footer'">
+<mep-canvas-toolbar
+  [activeDrawing]="activeDrawing"
+  [scales]="scales$ | async"
+  [isRunActive]="runActive$ | async"
+  [scaleDropDownPlaceholderText]="t('drawingScale.chooseAScale') "
+  [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0"
+  (rotationChangedEvent)="onRotationChangedEvent($event)"
+  (toolSelected)="onToolSelected($event)"
+  (scaleChanged)="onScaleChanged($event)"
+>
+
+</mep-canvas-toolbar>
+
 </div>
 <div class="container-fluid canvas-holder">
   <h2>CANVAS</h2>
@@ -15,7 +27,7 @@
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
-<hcworkspace-graphical-panel-bottom 
+<hcworkspace-graphical-panel-bottom
   [isPanelOpen]="isBottomPanelOpen"
   (close)="closeActiveBottomPanel()">
 </hcworkspace-graphical-panel-bottom>
