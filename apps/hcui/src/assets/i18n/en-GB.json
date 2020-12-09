@@ -537,6 +537,13 @@
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
+    },
+    "itemCatalogDescription": {
+      "itemDescription": "Item Description",
+      "itemDescriptionPlaceholder": "Enter Description",
+      "itemNameRequired": "Description is required",
+      "catalogNumber": "Catalogue Number",
+      "catalogNumberPlaceholder": "Enter catalogue number"
     }
   },
   "takeoff": {
@@ -884,12 +891,5 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "failedLoadSites": "Failed to load sites"
-  },
-  "customItemDescription": {
-    "itemDescription": "Item Description",
-    "itemDescriptionPlaceholder": "Enter Description",
-    "itemNameRequired": "Description is required",
-    "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number"
   }
 }

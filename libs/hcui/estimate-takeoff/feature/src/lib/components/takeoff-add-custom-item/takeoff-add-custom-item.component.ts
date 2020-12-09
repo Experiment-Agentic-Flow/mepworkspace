@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateCustomItemFormModel, CustomItemDescriptionComponent } from '@hcworkspace/hcui/shared/ui'; 
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -8,20 +8,20 @@ import { CreateCustomItemFormModel, CustomItemDescriptionComponent } from '@hcwo
   styleUrls: ['./takeoff-add-custom-item.component.scss']
 })
 export class TakeoffAddCustomItemComponent implements OnInit {
-  @ViewChild('customItemDescription') customItemDescription: CustomItemDescriptionComponent;
+  @ViewChild('itemCatalogDescription') itemCatalogDescription;
 
   @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closeEvent = new EventEmitter<boolean>();
 
   createCustomItemViewModel: CreateCustomItemFormModel;
-  itemForm: FormGroup;
+  itemCatalogDescriptionForm: FormGroup;
   isFormSubmitted: boolean;
 
   constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemForm = this.createFormObject(this.createCustomItemViewModel);
+    this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
   public static getEmptyCreateCustomItemViewModel() {
@@ -49,23 +49,21 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    console.log(<string>this.itemForm.value);
-    if (this.itemForm.valid) {
+    console.log(this.itemCatalogDescriptionForm.value);
+    if (this.itemCatalogDescriptionForm.valid) {
       this.clearForm();
     }
   }
 
   clearForm() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemForm.reset();
+    this.itemCatalogDescriptionForm.reset();
     this.isFormSubmitted = false;
-    this.customItemDescription.txtItemDescription.nativeElement.focus();
+    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
   }
 
   onOpen() {
-    if (this.customItemDescription.txtItemDescription) {
-      this.customItemDescription.txtItemDescription.nativeElement.focus();
-    }
-  }
+    this.clearForm();
+  } 
 
 }
