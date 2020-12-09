@@ -24,7 +24,9 @@ export interface Page {
     converted: boolean,
     drawingId: string,
     estimateId: string,
+    expectedPages: number;
     id: string,
+    uploaded: Date,
     modified: Date,
     pageNumber: number,
     storageName: string,
