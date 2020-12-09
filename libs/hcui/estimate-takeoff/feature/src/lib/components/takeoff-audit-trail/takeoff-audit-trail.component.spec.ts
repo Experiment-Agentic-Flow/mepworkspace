@@ -5,7 +5,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailComponent', () => {
@@ -91,10 +90,25 @@ describe('TakeoffAuditTrailComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let options = {};
-    options = component.onBeforeSend('', options, 'testToken');
+    const options = { headers: {} };
+    const result = component.onBeforeSend('', options, 'testToken');
 
-    expect(options['Authorization']).toEqual('testToken');
-    expect(options['Content-type']).toEqual('application/json');
+    expect(result.headers['Authorization']).toEqual('testToken');
+  });
+
+
+  it('onRowRemoved() should call refresh()', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.auditTrail = <any>{ reload() {} };
+    const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => Promise.resolve());
+
+    // Act
+    component.onRowRemoved();
+
+    // Assert
+    expect(refreshSpy).toHaveBeenCalled();
   });
 });

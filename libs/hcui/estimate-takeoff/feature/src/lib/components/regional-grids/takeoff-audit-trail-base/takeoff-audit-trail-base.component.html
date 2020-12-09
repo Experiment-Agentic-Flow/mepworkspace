@@ -15,7 +15,15 @@
     [remoteOperations]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
+    (onToolbarPreparing)="onToolbarPreparing($event)"
+    (onSelectionChanged)="onSelectionChanged($event)"
   >
+  <div *dxTemplate="let data of 'deleteButtonTemplate'">
+    <dx-button id='delete-selected-row'  class="t-button --small action-item delete-button" (click)="deleteSelectedRow()"  [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
+  </div>
+
+  <dxo-selection mode="single"></dxo-selection>
+
     <dxo-scrolling mode="virtual" rowRenderingMode="virtual" [useNative]="true"></dxo-scrolling>
     <dxo-paging [pageSize]="100"></dxo-paging>
     <dxo-filter-row [visible]="true" [resetOperationText]="t('grid.options.reset')">
