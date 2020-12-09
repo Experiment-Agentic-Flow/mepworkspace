@@ -14,8 +14,6 @@ import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/esti
 import { CreateCustomItemFormModel, QuantityType } from '../../models/create-custom-item-form.model';
 import { sizeType } from '../../models/size-type';
 import { sizeValidator } from '../../validators/size-validator';
-import { CustomItemDescriptionComponent } from '../custom-item-description/custom-item-description.component';
-
 @Component({
   selector: 'mep-create-custom-item',
   templateUrl: './create-custom-item.component.html',
@@ -23,7 +21,7 @@ import { CustomItemDescriptionComponent } from '../custom-item-description/custo
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateCustomItemComponent implements OnInit, OnDestroy {
-  @ViewChild('customItemDescription') customItemDescription: CustomItemDescriptionComponent;
+  @ViewChild('txtItemDescription') txtItemDescription;
 
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
@@ -51,7 +49,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
-      catalogNumber: '',
       price: null,
       pricePer: '1',
       labor: null,
@@ -88,13 +85,8 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return this.customItemForm.get('description') || null;
   }
 
-  public get catalogNumber() {
-    return this.customItemForm.get('catalogNumber') || null;
-  }
-
   onFormSubmit() {
     this.isFormSubmitted = true;
-    this.customItemDescription.isFormSubmitted = true;
     const { sizeOne, sizeTwo, sizeThree } = this.customItemForm.value;
     this.customItemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
     this.customItemForm.value.selectedSize = sizeOne;
@@ -124,20 +116,19 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   clearForm() {
     this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.isFormSubmitted = false;
-    this.customItemDescription.isFormSubmitted = false;
     this.customItemForm.reset({
       pricePer: this.createCustomItemViewModel.pricePer,
       quantityIs: this.createCustomItemViewModel.quantityIs
     });
     this.setSizeFieldsDisabled();
-    this.customItemDescription.txtItemDescription.nativeElement.focus();
+    this.txtItemDescription.nativeElement.focus();
     this.updateCreateItemFormState.emit(this.customItemForm.value);
     this.setClearForm.emit(false);
   }
 
   onOpen() {
-    if (this.customItemDescription.txtItemDescription) {
-      this.customItemDescription.txtItemDescription.nativeElement.focus();
+    if (this.txtItemDescription) {
+      this.txtItemDescription.nativeElement.focus();
     }
   }
 
@@ -195,7 +186,6 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
-      catalogNumber: viewModel.catalogNumber,
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],

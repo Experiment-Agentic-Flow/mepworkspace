@@ -43,26 +43,26 @@ describe('CustomItemDescriptionComponent', () => {
       const fixture: ComponentFixture<CustomItemDescriptionComponent> = TestBed.createComponent(CustomItemDescriptionComponent);
       const component: CustomItemDescriptionComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm = new FormBuilder().group({
+      component.attachToForm = new FormBuilder().group({
         description: 'description'
       });
 
       fixture.detectChanges();
 
-      expect(component.description).toBe(component.customItemForm.get('description'));
+      expect(component.description).toBe(component.attachToForm.get('description'));
     });
 
     it('should get catalogNumber if catalogNumber is defined', () => {
       const fixture: ComponentFixture<CustomItemDescriptionComponent> = TestBed.createComponent(CustomItemDescriptionComponent);
       const component: CustomItemDescriptionComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
-      component.customItemForm = new FormBuilder().group({
+      component.attachToForm = new FormBuilder().group({
         catalogNumber: 'catalogNumber'
       });
 
       fixture.detectChanges();
 
-      expect(component.catalogNumber).toBe(component.customItemForm.get('catalogNumber'));
+      expect(component.catalogNumber).toBe(component.attachToForm.get('catalogNumber'));
     });
 
     it('should return null if cannot find catalogNumber', () => {
@@ -71,7 +71,7 @@ describe('CustomItemDescriptionComponent', () => {
 
       component.txtItemDescription = mockTxtItemDescription;
 
-      component.customItemForm = new FormBuilder().group({});
+      component.attachToForm = new FormBuilder().group({});
       expect(component.catalogNumber).toBeNull();
     });
 
@@ -81,7 +81,7 @@ describe('CustomItemDescriptionComponent', () => {
 
       component.txtItemDescription = mockTxtItemDescription;
 
-      component.customItemForm = new FormBuilder().group({});
+      component.attachToForm = new FormBuilder().group({});
       expect(component.description).toBeNull();
     });
   });

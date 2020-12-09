@@ -4,12 +4,22 @@
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
   [showCloseBtn]="false"
-  (close)="this.closePanel()"
+  (close)="closePanel()"
+  (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'estimateTakeoff.customItem'">
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <mep-create-custom-item #createCustomItem [shouldClearForm]="true"></mep-create-custom-item>
+    <form autocomplete="off" [formGroup]="itemForm" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
+      <mep-custom-item-description
+        #customItemDescription
+        [attachToForm]="itemForm"
+        [isFormSubmitted]="isFormSubmitted">
+      </mep-custom-item-description>
+      <div class="panel-footer">
+        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> Submit </button>
+      </div>
+    </form>
   </ng-template>
 </mep-ui-slider-panel>
