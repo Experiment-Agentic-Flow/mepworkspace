@@ -12,6 +12,7 @@ import { ResultsGridComponent } from './default-components/search-results/result
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 
 @NgModule({
   imports: [
@@ -25,7 +26,7 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     NgbTooltipModule,
     NgSelectModule,
   ],
-  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]
+  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent],
+  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent]
 })
 export class SharedContentSearchUiModule { }
