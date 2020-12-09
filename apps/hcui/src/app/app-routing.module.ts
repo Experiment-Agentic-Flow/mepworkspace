@@ -83,7 +83,11 @@ const appRoutes: Routes = [
         path: 'mycontent',
         children: [...itemManagerRoutes],
         canActivate: [FeatureFlagGuard],
-        data: { featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' } }
+        //canActivateChild: [MyContentGuard],
+        data: { 
+            featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' },
+            myContentGuard: { redirectTo: 'estimates' } 
+        }
     },
     {
         path: 'takeofflists',
