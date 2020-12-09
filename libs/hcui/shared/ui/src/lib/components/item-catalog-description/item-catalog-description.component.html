@@ -1,6 +1,6 @@
-<div class="item-catalog-description" *transloco="let t; read: 'customItemDescription'">
+<div class="item-catalog-description" *transloco="let t; read: 'estimateTakeoff.itemCatalogDescription'">
   <!--Item Description-->
-  <div class="form-group" [formGroup]="attachToForm">
+  <div class="form-group" [formGroup]="parentForm">
     <label for="txtItemDescription"
       >{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
     >
@@ -13,8 +13,8 @@
       [placeholder]="t('itemDescriptionPlaceholder')"
       maxlength="100"
       type="search"
-      title="{{ description.value }}" 
-      [class.invalid]="(description.errors && isFormSubmitted)"
+      title="{{ description.value }}"
+      [class.invalid]="description.errors && isFormSubmitted"
     />
     <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
       {{ t('itemNameRequired') }}
@@ -22,7 +22,7 @@
   </div>
 
   <!--Catalog Number-->
-  <div class="form-group" [formGroup]="attachToForm">
+  <div class="form-group" [formGroup]="parentForm">
     <label for="txtCatalogNumber">{{ t('catalogNumber') }}</label>
     <input
       #txtCatalogNumber

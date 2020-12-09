@@ -1,11 +1,21 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';;
 
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
   let fixture: ComponentFixture<TakeoffAddCustomItemComponent>;
+
+  const mockTxtItemDescription = {
+    nativeElement: {
+      focus: () => {}
+    }
+  };
+
+  const mockItemCatalogDescriptionComponent = {
+    txtItemDescription: ''
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -40,5 +50,76 @@ describe('TakeoffAddCustomItemComponent', () => {
 
       expect(component.isPanelOpen).toBe(false);
     });
+
+    it('should call clearForm onOpen', () => {
+      component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+
+      spyOn(component, 'clearForm');
+      component.onOpen();
+
+      expect(component.clearForm).toHaveBeenCalled();
+    });
+  });
+
+  describe('Item Catalog Description section', () => {
+    it('createFormObject should return null if viewModel is undefined', () => {
+      component.itemCatalogDescriptionForm = component.createFormObject(undefined);
+
+      expect(component.itemCatalogDescriptionForm).toBeNull();
+    });
+
+    it('should create a form object based on the view model', () => {
+      const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
+
+      expect(component.itemCatalogDescriptionForm).toBeDefined();
+    });
+
+    it('should call clearForm when item is valid onFormSubmit', () => {
+      const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
+
+      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
+      component.itemCatalogDescriptionForm.setValue({
+        description: 'test',
+        catalogNumber: 'catNumber'
+      });
+      spyOn(component, 'clearForm');
+
+      component.onFormSubmit();
+
+      expect(component.clearForm).toHaveBeenCalled();
+    });
+
+    it('should not call clearForm() if the form is not valid on onFormSubmit()', () => {
+      const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
+
+      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
+      component.itemCatalogDescriptionForm.setValue({
+        description: null,
+        catalogNumber: ''
+      });
+
+      spyOn(component, 'clearForm');
+
+      component.onFormSubmit();
+
+      expect(component.clearForm).not.toHaveBeenCalled();
+    });
+
+    it('should set isFormSubmitted to false on clearForm', () => {
+      component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+      component.isFormSubmitted = true;
+      component.itemCatalogDescriptionForm = new FormBuilder().group({});
+      component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+
+      const formSpy = spyOn(component.itemCatalogDescriptionForm, 'reset');
+      component.clearForm();
+
+      fixture.detectChanges();
+
+      expect(component.isFormSubmitted).toBeFalsy();
+      expect(formSpy).toHaveBeenCalled();
+    });
+
   });
 });
