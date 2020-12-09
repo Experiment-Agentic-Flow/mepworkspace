@@ -1,0 +1,55 @@
+.canvas-toolbar-controls {
+  display: flex;
+  justify-content: flex-start;
+  margin-right: auto;
+  height: 39px;
+
+  &.control-section {
+    padding: 0;
+    &.control-section-title {
+      font-size: 10px;
+      font-weight: 600;
+    }
+    & button.btn.btn-light {
+      height: 36px;
+      width: 36px;
+    }
+    &.current-drawing-select .inner-container {
+      padding-right: 0;
+      display: flex;
+    }
+    &.footer-scales .footer-scale-display {
+      font-weight: bold;
+      height: calc(100% - 15px);
+      display: flex;
+      align-items: center;
+    }
+
+  }
+
+  &.inner-container {
+    padding: 2px;
+  }
+
+}
+
+.control-section-navigate {
+  display: flex;
+  padding-right: 5px;
+}
+
+.right-separator {
+  display: flex;
+  justify-content: center;
+
+  &::after{
+    content: "|";
+    float: right;
+    color: #6a6976;
+    padding: 5px;
+  }
+}
+
+.size-container{
+  padding-left: 5px;
+}
