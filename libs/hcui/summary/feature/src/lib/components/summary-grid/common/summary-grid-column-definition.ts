@@ -1,0 +1,95 @@
+import { Injectable } from '@angular/core';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class SummaryGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) { }
+
+  itemType = createColumnOptions({
+    dataField: 'itemType',
+    caption: this.translocoService.translate('summary.grid.itemType'),
+  });
+
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('summary.grid.catalogueNumber'),
+  });
+
+  itemDescription = createColumnOptions({
+    dataField: 'itemDescription',
+    caption: this.translocoService.translate('summary.grid.itemDescription'),
+  });
+
+  size = createColumnOptions({
+    dataField: 'size',
+    caption: this.translocoService.translate('summary.grid.size'),
+  });
+
+  manufacturer = createColumnOptions({
+    dataField: 'manufacturer',
+    caption: this.translocoService.translate('summary.grid.manufacturer'),
+  });
+
+  vendor = createColumnOptions({
+    dataField: 'vendor',
+    caption: this.translocoService.translate('summary.grid.vendor'),
+  });
+
+  quantity = createColumnOptions({
+    alignment: 'right',
+    dataField: 'quantity',
+    caption: this.translocoService.translate('summary.grid.quantity'),
+  });
+
+  price = createColumnOptions({
+    alignment: 'right',
+    dataField: 'price',
+    caption: this.translocoService.translate('summary.grid.price'),
+    headerCellTemplate: 'currencyHeaderCell'
+  });
+
+  discountMultiplier = createColumnOptions({
+    alignment: 'right',
+    dataField: 'discountMultiplier',
+    caption: this.translocoService.translate('summary.grid.discountMultiplier'),
+    customCellTemplate: { templateName: 'discountMultiplierTemplate', component: DiscountMultiplierCellTemplateComponent }
+  });
+
+  netPrice = createColumnOptions({
+    alignment: 'right',
+    dataField: 'netPrice',
+    caption: this.translocoService.translate('summary.grid.netPrice'),
+    headerCellTemplate: 'currencyHeaderCell'
+  });
+
+  labor = createColumnOptions({
+    alignment: 'right',
+    dataField: 'laborHours',
+    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    headerCellTemplate: 'defaultHeaderCell'
+  });
+
+  pricePerUnit = createColumnOptions({
+    alignment: 'right',
+    dataField: 'pricePerUnit',
+    caption: this.translocoService.translate('summary.grid.pricePer'),
+  });
+
+  totalPrice = createColumnOptions({
+    alignment: 'right',
+    dataField: 'totalPrice',
+    caption: this.translocoService.translate('summary.grid.totalPrice'),
+    headerCellTemplate: 'currencyHeaderCell'
+  });
+
+  totalLabor = createColumnOptions({
+    alignment: 'right',
+    dataField: 'totalLabor',
+    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    headerCellTemplate: 'defaultHeaderCell'
+  });
+}

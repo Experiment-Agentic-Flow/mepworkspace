@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable( )
 export class ItemManagerService {
@@ -26,7 +26,7 @@ export class ItemManagerService {
   constructor(@Inject(ItemManagerConfig) private config: ItemManagerConfig, private httpClient: HttpClient) { }
 
   loadFolder(parentId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${parentId}`;
+    const url = `${this.config.itemManagerFolderURI}/${discriminator}/${origin}/${parentId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
@@ -50,7 +50,7 @@ export class ItemManagerService {
   }
 
   loadItemList(listId: string, origin: Origin, discriminator: Discriminator): Observable<ItemManagerObject> {
-    const url = `${this.config.itemManagerFolderURI}/navigation/${discriminator}/${origin}/${listId}`;
+    const url = `${this.config.itemManagerFolderURI}/${discriminator}/${origin}/${listId}`;
     return this.httpClient.get<ItemManagerObject>(url);
   }
 
@@ -84,7 +84,7 @@ export class ItemManagerService {
     const url = `${this.config.itemManagerPartURI}/itemlistparts/${itemListId}`;
     return this.httpClient.get<PartViewModel[]>(url);
   }
-  
+
   deleteCustomItem(partId: string): Observable<any> {
     return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }

@@ -114,6 +114,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     }
     return 0;
   }
+
   setDataSource() {
     this.picklistsDataSource = new DataSource({
       store: new ArrayStore({
@@ -143,7 +144,7 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
       if (picklist) {
         const index = this.picklistsForSystem.findIndex(x => x.id === picklist.id);
         if (index !== -1) {
-          //remove picklist  that was deleted
+          //remove picklist that was deleted
           this.picklistsForSystem.splice(index, 1);
           this.setDataSource();
           //make removed picklist available for import
@@ -156,10 +157,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   selectParts(picklist: PickList) {
     picklist = this.allpicklists.find(x => x.name === picklist.name);
     this.allpicklists.forEach(x => {
-      if (x.id === picklist.id) {
-        if (picklist.parts.length > 0) {
-          picklist.parts = x.parts;
-        }
+      if (x.id === picklist.id && picklist.parts.length > 0) {
+        picklist.parts = x.parts;
       }
     });
 
@@ -238,7 +237,6 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
   }
 
   onCancelEditSystem(e) {
-    //this.system = this.systemCopy;
     this.systemCopy = this.system;
     this.isEditSystemPopupVisible = false;
   }

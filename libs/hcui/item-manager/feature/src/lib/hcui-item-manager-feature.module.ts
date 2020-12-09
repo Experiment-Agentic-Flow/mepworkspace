@@ -1,14 +1,26 @@
 import { NgModule } from '@angular/core';
 import { CommonModule, DecimalPipe } from '@angular/common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import {NgSelectModule} from '@ng-select/ng-select';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerComponent } from './containers/item-manager/item-manager.component';
 import { ContentPaneComponent } from './components/content-pane/content-pane.component';
 import { ShareModule } from '@hcworkspace/share';
-import { DxPopupModule, DxTreeListModule, DxTextBoxModule, DxFormModule, DxButtonModule, DxValidationSummaryModule, DxListModule, DxDataGridModule, DxSelectBoxModule, DxValidationGroupModule, DxValidatorModule } from 'devextreme-angular';
+import {
+  DxPopupModule,
+  DxTreeListModule,
+  DxTextBoxModule,
+  DxFormModule,
+  DxButtonModule,
+  DxValidationSummaryModule,
+  DxListModule,
+  DxDataGridModule,
+  DxSelectBoxModule,
+  DxValidationGroupModule,
+  DxValidatorModule
+} from 'devextreme-angular';
 import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
@@ -20,9 +32,10 @@ import { ItemManagerListComponent } from './components/item-list/item-list.compo
 import { TakeoffListsResolverService } from './services/takeofflist-resolver.service';
 import { UniqueItemNameDirective } from './components/item-manager-modal/unique-item-name.directive';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
-import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -61,7 +74,7 @@ export const itemManagerRoutes: Routes = [
         path: '',
         component: ItemLibraryComponent,
         data: { itemSelected: 'false' }
-      },
+      }
     ]
   }
 ];
@@ -91,11 +104,11 @@ export const itemManagerRoutes: Routes = [
     ReactiveFormsModule,
     UtilsCommonModule,
     UiCommonModule,
-    NgSelectModule
+    NgSelectModule,
+    HcuiSharedUiModule
   ],
   providers: [TakeoffListsResolverService, DecimalPipe],
   declarations: [
-    CreateCustomItemComponent,
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
@@ -104,7 +117,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListsComponent,
     TakeoffListComponent,
     UniqueItemNameDirective,
-    NoItemsComponent
+    NoItemsComponent,
+    NavigationSidebarComponent
   ]
 })
-export class HcuiItemManagerFeatureModule { }
+export class HcuiItemManagerFeatureModule {}

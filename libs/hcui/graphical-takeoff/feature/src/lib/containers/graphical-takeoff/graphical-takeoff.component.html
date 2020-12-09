@@ -1,0 +1,21 @@
+<div id="drawing-tabs-container">
+  <h4>Drawing Tabs</h4>
+</div>
+<div id="canvas-toolbar">
+  <h4>Canvas Toolbar</h4>
+</div>
+<div class="container-fluid canvas-holder">
+  <h2>CANVAS</h2>
+</div>
+<div id="takeoff-toolbar">
+  <mep-takeoff-toolbar #takeofftoolbar
+    defaultActiveItem='search'
+    (searchClicked)="onTakeOffToolbarSearch()"
+    (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
+    (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
+  ></mep-takeoff-toolbar>
+</div>
+<hcworkspace-graphical-panel-bottom 
+  [isPanelOpen]="isBottomPanelOpen"
+  (close)="closeActiveBottomPanel()">
+</hcworkspace-graphical-panel-bottom>

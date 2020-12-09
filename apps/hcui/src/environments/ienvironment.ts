@@ -44,7 +44,6 @@ export interface IEnvironment {
     readonly picklistURI: string,
     readonly pricingUpdateURI: string,
     readonly scheduleItemsURI: string,
-    readonly socketsURI: string,
     readonly summaryV2_URI: string,
     readonly systemURI: string,
     readonly takeoffV2_URI: string,
