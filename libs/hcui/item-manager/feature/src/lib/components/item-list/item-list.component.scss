@@ -17,7 +17,7 @@
   display: none;
 }
 
-:host ::ng-deep .dx-datagrid-nowrap .dx-header-row>td>.dx-datagrid-text-content {
+:host ::ng-deep .dx-datagrid-nowrap .dx-header-row > td > .dx-datagrid-text-content {
   white-space: pre-wrap !important;
 }
 

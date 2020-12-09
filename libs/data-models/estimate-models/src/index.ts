@@ -7,7 +7,6 @@ export * from './lib/models/featureToggle-model';
 export * from './lib/models/ticksheet/catalog';
 
 export * from './lib/models/authentication/authstate.model';
-export * from './lib/models/authentication/mcaa-auth-details.model';
 export * from './lib/models/authentication/sessionToken.model';
 
 export * from './lib/models/PersistConfig';
@@ -26,3 +25,5 @@ export * from './lib/models/canvas/canvasObjects';
 
 export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
+
+export * from './lib/models/quantity-is';

@@ -10,12 +10,12 @@ export const contentSearchTestData = {
         size: '100-75x50mm',
         quantity: 1.00,
         validateQuantity: '1.00',
-        price: '211.63',
+        price: '232.37',
         discountMultiplier: '1.000',
-        netPrice: '211.63',
+        netPrice: '232.37',
         pricePer: '1',
         labourHrs: '0.150',
-        totalPrice: '211.63',       // (quantity * netPrice * discountMultiplier) in take-off grid
+        totalPrice: '232.37',       // (quantity * netPrice * discountMultiplier) in take-off grid
         totalLabourHrs: '0.150',    // quantity * laborHrs
     },
     "ContentSearchData2": {

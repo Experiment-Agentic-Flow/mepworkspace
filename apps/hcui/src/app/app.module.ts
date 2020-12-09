@@ -3,8 +3,7 @@ import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
-import { HttpClientModule } from '@angular/common/http';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -19,7 +18,9 @@ import {
   initialStateLicense,
   initialState,
   LicenseEffects,
-  CustomerEffects
+  CustomerEffects,
+  authreducer,
+  AuthEffects
 } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -28,8 +29,6 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { SocketsModule } from '@hcworkspace/sockets';
-import { socketsConfig } from './module-configs/socketsConfig';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
@@ -39,13 +38,12 @@ import { utilsConfig } from './module-configs/utilsConfig';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
-import { StateService as SummaryStateServiceInterface} from '@hcworkspace/hcui/summary/feature';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
-import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/mep-auth-api.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
@@ -71,7 +69,7 @@ import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { AUTH_FEATURE_KEY, EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
@@ -79,7 +77,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
+import { HcuiItemManagerFeatureModule, ItemManagerStateService as ItemManagerStateServiceInterface } from '@hcworkspace/hcui/item-manager/feature';
 import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
@@ -108,7 +106,10 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contactsConfig';
+import { sitesConfig } from './module-configs/sitesConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -132,8 +133,15 @@ import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcwork
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
+import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+import { HttpinterceptService } from './services/httpintercept.service';
+import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
+import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
+import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
+import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -150,6 +158,7 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: MepLicenseApi, useExisting: MepLicenseApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
@@ -178,7 +187,16 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
     },
-    translocoLoader
+    translocoLoader,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpinterceptService,
+      multi: true
+    },
+    {
+      provide: McaaFeatureStateServiceInterface,
+      useExisting: McaaFeatureStateService
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -206,11 +224,9 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
-    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
-    AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
     IpaddressModule.forRoot(ipAddressConfig),
     HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
@@ -241,11 +257,17 @@ import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-acce
     DragDropModule,
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedSitesFeatureModule,
+    SharedSitesDataAccessModule.forRoot(sitesConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    FeatureToggleModule
+    FeatureToggleModule,
+    StoreModule.forFeature(AUTH_FEATURE_KEY, authreducer),
+    EffectsModule.forFeature([AuthEffects]),
+    HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
+    HcuiMcaaFeatureModule
   ],
   bootstrap: [AppComponent]
 })

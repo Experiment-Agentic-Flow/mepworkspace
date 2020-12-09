@@ -32,7 +32,8 @@ const getCurrentFolderInfo = createSelector(
       name: state.name,
       childFolders: state.childFolders,
       parentFolders: state.parentFolders,
-      isItemList: state.isItemList
+      isItemList: state.isItemList,
+      partList: state.partList
     }
   }
 );
@@ -60,7 +61,7 @@ export const getSelectedIsItemList = createSelector(getItemManagerState, getSele
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getActiveArea, (state, activeArea) => {
     const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea.id);
-  return activeArea.id && cachedForm ?
+  return activeArea?.id && cachedForm ?
       cachedForm.formState
       : null;
 });
@@ -90,6 +91,10 @@ export const getItemTypesList = createSelector(getItemManagerState, (state) => s
 
 export const getManufacturersList = createSelector(getItemManagerState, (state) => state.manufacturersList);
 
+export const getItemListPartsLoaded = createSelector(getItemManagerState, (state) => state.itemListPartsLoaded);
+
+export const getItemListLoaded = createSelector(getItemManagerState, (state) => state.itemListLoaded);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
@@ -112,6 +117,7 @@ export const itemManagerQuery = {
   getClearForm,
   getMaterialsList,
   getItemTypesList,
-  getManufacturersList
-
+  getManufacturersList,
+  getItemListPartsLoaded,
+  getItemListLoaded
 };

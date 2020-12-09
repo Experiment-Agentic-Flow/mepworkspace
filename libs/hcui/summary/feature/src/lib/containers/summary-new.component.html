@@ -1,1 +1,16 @@
-<p>summary-new works!</p>
+<span (click)="openGroupings()">
+  <u style="cursor: pointer;">Click here to open Item Groupings</u>
+</span>
+
+<mep-selection-grouping id="groupingTarget" positionTarget="#groupingTarget" title="Item Groupings"
+  addGroupingPlaceholder="Add grouping" [availableList]="groupingList" [selectedIds]="[]" [visible]="groupingVisible">
+</mep-selection-grouping>
+
+<mep-summary-grid></mep-summary-grid>
+
+<div class="footer" *transloco="let t; read:'summary.footer'">
+  <div class="pricing-button">
+    <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next"
+      [routerLink]="['../closeout']"> {{ t('nextCloseout') }}</a>
+  </div>
+</div>

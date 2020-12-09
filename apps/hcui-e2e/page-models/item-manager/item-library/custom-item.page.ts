@@ -13,7 +13,7 @@ export class CustomItemPage {
   CreateItemButton = element(by.id('btnCreateCustomItem'));
   ItemDescriptionDisplayed = element.all(by.css('[id*=description]')).get(0);
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
-  ItemLibraryBreadcrumb = element(by.css('[class="breadcrumb-inactive"]'));
+  ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
   ItemTypeDisplayed = element.all(by.css('[id*=itemType]')).get(0);
   ItemTypeTextbox = element(by.id('txtItemType')).element(by.tagName('input'));
   LaborDisplayed = element.all(by.css('[id*=labor]')).get(0);
@@ -29,7 +29,7 @@ export class CustomItemPage {
   PriceTextbox = element(by.id('txtPrice'));
   QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
   QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
-  SizeDisplayed = element.all(by.css('[id*=selectedSize]')).get(0);
+  SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
   SizeOneTextbox = element(by.id('txtSizeOne'));
   SizeThreeTextbox = element(by.id('txtSizeThree'));
   SizeTwoTextbox = element(by.id('txtSizeTwo'));
