@@ -6,7 +6,7 @@
     [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
 
       <!--Item Description-->
-      <!-- <div class="form-group">
+      <div class="form-group">
         <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
         <input #txtItemDescription id="txtItemDescription" class="t-input" name="description"
           formControlName="description" [placeholder]="t('itemDescriptionPlaceholder')" maxlength="100" type="search"
@@ -14,12 +14,7 @@
         <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted) && description.errors.required">
           {{t('itemNameRequired')}}
       </div>
-      </div> -->
-      <mep-custom-item-description
-        #customItemDescription
-        [customItemForm]="customItemForm">
-      </mep-custom-item-description>
-
+      </div>
 
       <!--Pricing And Labor-->
       <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>

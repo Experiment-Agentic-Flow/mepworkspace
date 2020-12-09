@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
@@ -8,7 +9,8 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [TakeoffAddCustomItemComponent]
+      declarations: [TakeoffAddCustomItemComponent],
+      imports: [ReactiveFormsModule]
     }).compileComponents();
   }));
 
