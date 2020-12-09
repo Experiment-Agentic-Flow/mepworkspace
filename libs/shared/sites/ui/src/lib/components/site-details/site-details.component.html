@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'sites'">
     <div class="row">
       <div class="d-flex justify-content-left col">
-        <a id="backToSites" class="btn btn-link" (click)="onCancel()">
+        <a id="backToSites" class="btn btn-link">
           <i class="fas fa-chevron-left"></i> {{ t('backToSites') }}
         </a>
       </div>
@@ -17,15 +17,24 @@
             [formGroup]="siteForm"
             id="siteForm"
             (ngSubmit)="onSubmit()"
+            #submitContactForm="ngForm"
           >
             <div class="site-form-group" formGroupName="siteDetails">
               <h4 class="site-form-group-name">{{ t('siteDetails') }}</h4>
               <div class="site-form-group-item">
                 <label class="t-input-label t-input-required-asterisk">{{ t('siteName') }}</label>
-                <input class="t-input" name="siteName" formControlName="siteName" />
+                <input class="t-input" name="name" formControlName="name" />
+                <div>
+                  <label
+                    class="t-input-error-message"
+                    *ngIf="siteForm.get('siteDetails.name').hasError('whitespace') && submitContactForm.submitted"
+                  >
+                    {{ 'Empty field' }}
+                  </label>
+                </div>
               </div>
             </div>
-            
+
             <div class="site-form-group" formGroupName="address">
               <h4 class="site-form-group-name">{{ t('address') }}</h4>
               <div class="site-form-group-item">
@@ -68,7 +77,6 @@
                   class="t-button secondary-color --small"
                   type="button"
                   id="cancelSiteButton"
-                  (click)="onCancel()"
                 >
                   {{ t('cancel') }}
                 </button>
@@ -86,4 +94,3 @@
       </div>
     </div>
   </div>
-  
