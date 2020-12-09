@@ -22,8 +22,8 @@ export class SiteDetailsComponent implements OnInit {
         addressLine1: '',
         addressLine2: '',
         city: '',
-        stateProvinceRegion: '',
-        zipPostalCode: '',
+        stateProvince: '',
+        postalCode: '',
         country: ''
       })
     });
@@ -40,8 +40,8 @@ export class SiteDetailsComponent implements OnInit {
       addressLine1: this.siteForm.get('address.addressLine1').value.trim(),
       addressLine2: this.siteForm.get('address.addressLine2').value.trim(),
       city: this.siteForm.get('address.city').value.trim(),
-      stateProvinceRegion: this.siteForm.get('address.stateProvinceRegion').value.trim(),
-      zipPostalCode: this.siteForm.get('address.zipPostalCode').value.trim(),
+      stateProvince: this.siteForm.get('address.stateProvince').value.trim(),
+      postalCode: this.siteForm.get('address.postalCode').value.trim(),
       country: this.siteForm.get('address.country').value.trim()
     };
 

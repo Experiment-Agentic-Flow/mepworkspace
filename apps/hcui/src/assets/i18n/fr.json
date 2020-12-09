@@ -866,7 +866,11 @@
     "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
   "sites": {
+    "title": "Sites",
+    "createNew": "Créer",
+    "noSite": "Il n'y a aucun site à afficher. Créez un site en cliquant sur le bouton \"Créer\".",
     "createNewSite": "Créer un Nouveau Site",
+    "siteNameColumn": "Nom",
     "backToSites": "Revenir aux sites",
     "create": "Créer",
     "cancel": "Annuler",
@@ -876,8 +880,9 @@
     "addressLine1": "Ligne d'adresse 1",
     "addressLine2": "Ligne d'adresse 2",
     "city": "Ville",
-    "stateProvinceRegion": "État / Province / Région",
-    "zipPostalCode": "CP / Code postal",
-    "country": "Pays"
+    "stateProvince": "État / Province / Région",
+    "postalCode": "CP / Code postal",
+    "country": "Pays",
+    "failedLoadSites": "[Failed to load sites]"
   }
 }
