@@ -1,7 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { Country } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { codes } from './country-list';
 
 @Component({
   selector: 'mep-country-select',
@@ -10,22 +8,18 @@ import { codes } from './country-list';
 })
 export class CountrySelectComponent implements OnInit {
 
-  @Output() selectedCountryChange = new EventEmitter<Country>();
+  @Output() selectedCountryChange = new EventEmitter<{ code:string, name:any }>();
 
-  countryCode: {code:string}[] = codes;
-  countries: Country[] = [];
+  countries: { code:string, name:any }[];
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    for(const element of this.countryCode) {
-      this.countries.push({name: this.translocoService.translate('countries.'+element.code), code: element.code})
-    }
-    this.countries.sort((a, b) => this.compareCountries(a, b));
+    this.countries = Object.entries(this.translocoService.translateObject("countries")).map(([key, value]) => ({code: key, name: value}));
   }
 
   onSelectionChanged(event) {
-    this.selectedCountryChange.emit(event);
+    this.selectedCountryChange.emit(event.code);
   }
 
   searchCountryFn(term: string, item:any) {
@@ -34,13 +28,4 @@ export class CountrySelectComponent implements OnInit {
     return translatedCountryName.indexOf(term) > -1;
   }
 
-  compareCountries(first: Country, second: Country)
-  {
-    if(first.name < second.name)
-    {
-      return -1;
-    } else {
-      return 1;
-    }
-  }
 }

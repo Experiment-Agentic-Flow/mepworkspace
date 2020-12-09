@@ -1,5 +1,4 @@
 import { using } from 'jasmine-test-cases';
-import { Country } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
@@ -13,14 +12,17 @@ describe('CountrySelectComponent', () => {
   let component: CountrySelectComponent;
   let fixture: ComponentFixture<CountrySelectComponent>;
 
-  const mockedCountryCodes: {code:string}[] = [
-    { code: "AF" },
-    { code: "AX" },
-    { code: "AL" },
+  const mockedCountries: {code:string, name}[] = [
+    { code: "AF", name: "test" },
+    { code: "AX", name: "test" },
+    { code: "AL", name: "test" },
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
     translate() {},
+    translateObject() {
+      return mockedCountries;
+    },
     getActiveLang() {
       return '';
     },
@@ -47,41 +49,23 @@ describe('CountrySelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
-    component.countryCode = mockedCountryCodes;
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+
   });
 
-  it('should give translated countries from country codes', () => {
-    const expectedCountries: Country[] =[
-      { name: "British Indian Ocean Territory", code: "IO" },
-    ]
-    const countryCodes: {code:string}[] = [
-      { code: "IO" },
-    ]
-    const resultCountries = "British Indian Ocean Territory";
 
-    const translocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate').and.returnValue(resultCountries);
-
-    fixture = TestBed.createComponent(CountrySelectComponent);
-    component = fixture.componentInstance;
-    component.countryCode = countryCodes;
-    fixture.detectChanges();
-
-    expect(translationSpy).toHaveBeenCalled();
-    expect(component.countries).toEqual(expectedCountries);
-  })
 
   it('should emit selected country', () => {
-    const country = { name: "Denmark", code: "DK" };
+    const country = { code: "DK", name: "Denmark" };
+    const expectedValue:string = "DK";
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
-    expect(spyCountryChanged).toHaveBeenCalledWith(country);
+    expect(spyCountryChanged).toHaveBeenCalledWith(expectedValue);
   });
 
   using
@@ -100,25 +84,6 @@ describe('CountrySelectComponent', () => {
     .it('searchcountryFn should match searched name within country list', (searchTerm, country, isMatch) => {
       const result = component.searchCountryFn(searchTerm, country);
       expect(result).toEqual(isMatch);
-    });
-
-  using
-    .cases(
-      [
-        { name: "British Indian Ocean Territory", code: "IO" },
-        { name: "Denmark", code: "DK" },
-        -1
-      ],
-      [
-        { name: "Denmark", code: "DK" },
-        { name: "British Indian Ocean Territory", code: "IO" },
-        1
-      ]
-    )
-    .it('compareCountry should compare two countries by their translated name', (first, second, expectedValue) => {
-      const result = component.compareCountries(first, second);
-
-      expect(result).toEqual(expectedValue);
     });
 
 });
