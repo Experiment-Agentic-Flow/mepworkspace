@@ -106,7 +106,10 @@ import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.co
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
 import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
 import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contactsConfig';
+import { sitesConfig } from './module-configs/sitesConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
@@ -138,6 +141,7 @@ import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
+
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -253,6 +257,8 @@ import { McaaFeatureStateService } from './module-services/mcaa-feature-state.se
     DragDropModule,
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedSitesFeatureModule,
+    SharedSitesDataAccessModule.forRoot(sitesConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
     HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
