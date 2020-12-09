@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 
 @Component({
@@ -9,8 +10,8 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
 })
 export class SiteDetailsComponent implements OnInit {
   siteForm: FormGroup;
-  
-  constructor(private formBuilder: FormBuilder) { }
+
+  constructor(private formBuilder: FormBuilder, private router: Router) {}
 
   ngOnInit() {
     this.siteForm = this.formBuilder.group({
@@ -29,11 +30,11 @@ export class SiteDetailsComponent implements OnInit {
     });
   }
 
-  onCancel(){
-
+  onCancel() {
+    this.router.navigate(['sites']);
   }
 
-  onSubmit(){
+  onSubmit() {
     const site: Site = {
       id: this.siteForm.get('id').value,
       name: this.siteForm.get('siteDetails.siteName').value.trim(),
