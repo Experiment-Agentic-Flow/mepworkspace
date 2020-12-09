@@ -17,7 +17,23 @@
     [allowColumnResizing]="true"
   >
     <dxo-scrolling mode="virtual" rowRenderingMode="virtual" [useNative]="true"></dxo-scrolling>
-    <dxo-paging [enabled]="false"></dxo-paging>
+    <dxo-paging [pageSize]="100"></dxo-paging>
+    <dxo-filter-row [visible]="true" [resetOperationText]="t('grid.options.reset')">
+      <dxo-operation-descriptions
+        [contains]="t('grid.options.contains')"
+        [notContains]="t('grid.options.notContains')"
+        [startsWith]="t('grid.options.startsWith')"
+        [endsWith]="t('grid.options.endsWith')"
+        [equal]="t('grid.options.equals')"
+        [notEqual]="t('grid.options.notEquals')"
+        [lessThan]="t('grid.options.lessThan')"
+        [greaterThan]="t('grid.options.greaterThan')"
+        [lessThanOrEqual]="t('grid.options.lessThanOrEqual')"
+        [greaterThanOrEqual]="t('grid.options.greaterThanOrEqual')"
+        [between]="t('grid.options.between')"
+      >
+      </dxo-operation-descriptions>
+    </dxo-filter-row>
     <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
       <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
     </dxo-editing>
@@ -32,6 +48,7 @@
         alignment="{{ column.cellTextAlign }}"
         allowHeaderFiltering="{{ column.allowFiltering }}"
         minWidth="{{ column.minWidth ? column.minWidth : '150' }}"
+        [width]="column.width ? column.width : ''"
       >
       </dxi-column>
     </ng-container>
