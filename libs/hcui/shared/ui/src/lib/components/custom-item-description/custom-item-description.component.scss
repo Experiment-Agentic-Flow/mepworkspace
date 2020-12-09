@@ -1,7 +1,8 @@
 @import 'theme.scss';
 
-#custom-item-description {
+.item-catalog-description {
   padding: 10px;
+  margin-bottom: 20px;
 }
 @media screen and (max-height: 450px) {
   .sidenav {
@@ -10,10 +11,6 @@
   .sidenav a {
     font-size: 18px;
   }
-}
-
-#custom-item-description {
-  margin-bottom: 20px;
 }
 
 ::ng-deep .dx-form-group-caption {
@@ -26,8 +23,6 @@ input::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-
-
 
 #txtItemDescription {
   text-overflow: ellipsis;
@@ -42,7 +37,3 @@ input::-webkit-inner-spin-button {
 .hidden {
   visibility: collapse;
 }
-
-
-
-
