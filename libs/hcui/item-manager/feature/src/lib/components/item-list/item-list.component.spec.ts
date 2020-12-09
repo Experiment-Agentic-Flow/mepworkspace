@@ -3,7 +3,7 @@ import * as dialog from 'devextreme/ui/dialog';
 import { ItemManagerListComponent } from './item-list.component';
 import { of } from 'rxjs';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { ItemManagerFacade, Origin, QuantityIs} from '@hcworkspace/hcui/item-manager/data-access';
+import { AreaType, ItemManagerFacade, Origin, PartViewModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import {
   DxDataGridModule,
@@ -17,23 +17,35 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { getTestScheduler } from 'jasmine-marbles';
-import { CreateCustomItemComponent } from '../../components/create-custom-item/create-custom-item.component';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { NoItemsComponent } from '../no-items/no-items.component'
+import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { FormBuilder } from '@angular/forms';
+import { DecimalPipe } from '@angular/common';
+import { NoItemsComponent } from '../no-items/no-items.component';
+import { Directive, Input } from '@angular/core';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
   let fixture: ComponentFixture<ItemManagerListComponent>;
+  let itemManagerFacadeStub;
 
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+    @Input() mepBusyPosition;
+  }
+  
+  
   const activatedRouteMock = <any>{
     snapshot:{
       paramMap: {
@@ -76,29 +88,49 @@ describe('ItemManagerListComponent', () => {
     region$: of('UK')
   }
 
-  const itemManagerFacadeStub = <any>{
-    childFolders$: of([]),
-    currentFolderInfo$: of(),
-    partList$: of([]),
-    selectedItemId$: of(),
-    selectedPartName$: of(),
-    activeArea$: of({}),
-    loadFolder() { },
-    saveFolder() { },
-    editFolder() { },
-    setSelectedArea() { },
-    setSelectedItem() { },
-    loadItemList() {},
-    loadItemListParts() {},
-    setHeader(header: string) {},
-    setBreadcrumbs(breadcrumbs: string) { }
-  };
+
 
   const appSettingsFacadeStub = <any>{
     companySettings$: of()
   };
 
+  const itemManagerStateServiceStub = <any>{
+    isSwissRegion$: of(),
+    isEUContent$: of(),
+    companyIndustry$: of()
+  };
+
   beforeEach(async(() => {
+
+    itemManagerFacadeStub = <any>{
+      childFolders$: of([]),
+      currentFolderInfo$: of(),
+      partList$: of([]),
+      selectedItemId$: of(),
+      selectedPartName$: of(),
+      activeArea$: of({}),
+      itemListLoaded$: of(false),
+      itemListPartsLoaded$: of(false),
+      loadFolder() { },
+      saveFolder() { },
+      editFolder() { },
+      setSelectedArea() { },
+      setSelectedItem() { },
+      loadItemList() {},
+      loadItemListParts() {},
+      setHeader(header: string) {},
+      setBreadcrumbs(breadcrumbs: string) { },
+      onOpen() {},
+      closeCreateCustomItemModal() {},
+      setClearForm(clearForm: boolean) {},
+      updateCreateItemFormState(event) {},
+      createCustomItem(customItem: CreateCustomItemFormModel) {},
+      loadManufacturersList(){},
+      loadItemTypesList(){},
+      loadMaterialsList(){},
+      resetFolderState() { }
+    };
+    
     TestBed.configureTestingModule({
       imports: [UiCommonTestDoublesModule,
         FormsModule,
@@ -118,21 +150,24 @@ describe('ItemManagerListComponent', () => {
       declarations: [
         ItemManagerListComponent,
         MockComponent(CreateCustomItemComponent),
-        NoItemsComponent
+        MockComponent(SliderPanelComponent),
+        NoItemsComponent,
+        BusyStubDirective
       ],
       providers: [
+        FormBuilder,
+        DecimalPipe,
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: MepFeatureApi, useFactory: () => regionServiceStub},
         { provide: ActivatedRoute, useValue: activatedRouteMock },
+        { provide: ItemManagerStateService, useValue: itemManagerStateServiceStub }
       ]
     })
-      .compileComponents();
+    .compileComponents();
   }));
 
   beforeEach(() => {
-
-
     fixture = TestBed.createComponent(ItemManagerListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -145,17 +180,105 @@ describe('ItemManagerListComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('NgOnInit', () => {
+
+    it('should initialize isDataLoaded to false', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      facadeStub.itemListLoaded$ = of(false);
+      facadeStub.itemListPartsLoaded$ = of(false);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      component.isDataLoaded = true;
+      fixture.detectChanges(); // ngOnInit
+
+      expect(component.isDataLoaded).toEqual(false);
+    });
+
+    it('should call loadItemList and loadItemListParts', () => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      facadeStub.itemListLoaded$ = of(false);
+      facadeStub.itemListPartsLoaded$ = of(false);
+      const listSpy = spyOn(facadeStub, 'loadItemList');
+      const partsSpy = spyOn(facadeStub, 'loadItemListParts');
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+
+      fixture.detectChanges(); // ngOnInit
+
+      expect(listSpy).toHaveBeenCalled();
+      expect(partsSpy).toHaveBeenCalled();
+    });
+
+    it('should call populateNavItems and set boolean if data is loaded', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      facadeStub.itemListLoaded$ = of(true);
+      facadeStub.itemListPartsLoaded$ = of(true);
+      facadeStub.currentFolderInfo$ = of(<ItemManagerObject>{});
+      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+
+      fixture.detectChanges(); // ngOnInit
+      flush();
+
+      expect(popSpy).toHaveBeenCalled();
+      expect(component.isDataLoaded).toEqual(true);
+    }));
+
+    it('should NOT set isDataLoaded if item list data is not loaded', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      facadeStub.itemListLoaded$ = of(false);
+      facadeStub.itemListPartsLoaded$ = of(true);
+      facadeStub.currentFolderInfo$ = of(<ItemManagerObject>{});
+      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+
+      fixture.detectChanges(); // ngOnInit
+      flush();
+
+      expect(popSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should NOT set isDataLoaded if part list data is not loaded', fakeAsync(() => {
+      const facadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      facadeStub.itemListLoaded$ = of(true);
+      facadeStub.itemListPartsLoaded$ = of(false);
+      facadeStub.partList$ = of([<PartViewModel>{ description: "abc123"}]);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const popSpy = spyOn(component, 'populateNavItems').and.callFake(()=>{});
+
+      fixture.detectChanges(); // ngOnInit
+      flush();
+
+      expect(popSpy).not.toHaveBeenCalled();
+    }));
+
+  });
+
   describe('Constructor', () => {
-    it('should set partListData$ to the list of items in the store', () => {
+
+    it('should reset the current folder state', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
+      TestBed.createComponent(ItemManagerListComponent);
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+
+
+    it('should set itemListParts$ with the item list parts', () => {
       const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.partList$ = of(<any>["part1", "part2", "part3"]);
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-
-      let result;
-      component.partListData$.subscribe((emit) => result = emit )
-
-      expect(result).toEqual(["part1", "part2", "part3"]);
+    
+      component.itemListParts$.subscribe((emit) => {
+        expect(emit).toEqual(<any>["part1", "part2", "part3"]);
+      });
     });
 
     describe('Region, Industry, Visible Columns', () => {
@@ -287,22 +410,6 @@ describe('ItemManagerListComponent', () => {
       expect(itemManagerFacadeStub.setSelectedArea).toHaveBeenCalledWith({ id: 'LIS_123456', isItemList: true, type: AreaType.ItemLists});
     });
 
-    it('should call populateNavItems with currentFolderInfo', fakeAsync(()  => {
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-
-      itemManagerFacadeStub.currentFolderInfo$ = <any>of(mockFolderInfo);
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.populateNavItems = jasmine.createSpy('populateNavItems');
-
-      fixture.detectChanges();
-      component.currentFolderInfo$.subscribe(() =>{
-        tick(1000);
-        expect(component.populateNavItems).toHaveBeenCalledWith(mockFolderInfo);
-      });
-    }));
-
     it('currentFolderInfo$ should only emit once if the current folder info stays the same', fakeAsync(()  => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const mockFolderInfo1 = <any>{
@@ -429,31 +536,6 @@ describe('ItemManagerListComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
       expect(component.selectedPartName).toEqual('Part 1');
-    });
-  });
-
-  describe('NgAfterViewInit', () => {
-    it('should call loaditemlist in the itemManagerFacade with the activeAreaId', () => {
-
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
-      const activatedRouteSub = <any>TestBed.inject(ActivatedRoute);
-      activatedRouteSub.snapshot.paramMap.get =
-      (param) => {
-        if (param === 'listId') {
-          return 'LIS_123456';
-        }
-        return '';
-      };
-
-      itemManagerFacadeStub.loadItemList = jasmine.createSpy('loadItemList',);
-
-      const fixture = TestBed.createComponent(ItemManagerListComponent);
-      const component = fixture.componentInstance;
-      component.region = "UK";
-
-      component.ngAfterViewInit();
-
-      expect(itemManagerFacadeStub.loadItemList).toHaveBeenCalledWith('LIS_123456', Origin.ItemManager, 'UK');
     });
   });
 
@@ -641,29 +723,29 @@ describe('ItemManagerListComponent', () => {
 
       expect(itemManagerFacadeStub.setHeader).toHaveBeenCalledWith('Mock Folder');
 
-      }));
+    }));
 
-      it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
-        const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+    it('should call itemManagerFacade.setBreadcrumbs passing in the breadcrumb array ', fakeAsync(() => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
 
-        itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
+      itemManagerFacadeStub.setBreadcrumbs = jasmine.createSpy('setBreadcrumbs');
 
-        const fixture = TestBed.createComponent(ItemManagerListComponent);
-        const component = fixture.componentInstance;
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
 
-        mockFolderInfo.isItemList = true;
-        component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
-        fixture.detectChanges();
-        flush();
-        component.populateNavItems(mockFolderInfo);
+      mockFolderInfo.isItemList = true;
+      component.activeArea = { id: 'mockitem1', isItemList: true, type: AreaType.ItemLists}
+      fixture.detectChanges();
+      flush();
+      component.populateNavItems(mockFolderInfo);
 
-        expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
-          { name: 'Mock Root', path: '/mycontent/' },
-          { name: 'Mock Parent', path: '/mycontent/mock parent' },
-          { name: 'Mock Folder', path: '/mycontent/mock' },
-          { name: 'Mock Item List 1', path: '' }
-        ]);
-      }));
+      expect(itemManagerFacadeStub.setBreadcrumbs).toHaveBeenCalledWith([
+        { name: 'Mock Root', path: '/mycontent/' },
+        { name: 'Mock Parent', path: '/mycontent/mock parent' },
+        { name: 'Mock Folder', path: '/mycontent/mock' },
+        { name: 'Mock Item List 1', path: '' }
+      ]);
+    }));
   });
 
   describe('editItem', () => {
@@ -716,7 +798,7 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.LengthBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.length-based');
+      expect(returnedString).toEqual('en.createCustomItem.length-based');
     });
 
     it('should return Count based if quantity is less than 1', () => {
@@ -726,8 +808,122 @@ describe('ItemManagerListComponent', () => {
       const returnedString = component.calculateQuantityIsValue({
         quantityIs: QuantityIs.CountBased
       })
-      expect(returnedString).toEqual('en.itemManager.createCustomItem.count-based');
+      expect(returnedString).toEqual('en.createCustomItem.count-based');
     });
+  });
+
+  describe('onCreateCustomItem', () => {
+    it('should call itemManagerFacade.createCustomItem passing in the custom item ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
+
+      const expected = <CreateCustomItemFormModel>{
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      component.onCreateCustomItem(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('closePanel', () => {
+    it('should call itemManagerFacade.closeCreateCustomItemModal', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.closePanel();
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onUpdateCreateItemFormState', () => {
+    it('should call itemManagerFacade.updateCreateItemFormState passing in the formState', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      component.activeArea.id = "selectedItemListId";
+
+      const spy = spyOn(itemManagerFacadeStub, 'updateCreateItemFormState');
+
+      const expected = 'customItemFormValue';
+
+      component.onUpdateCreateItemFormState(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected, component.activeArea.id);
+    });
+  });
+
+  describe('onSetClearForm', () => {
+    it('should call itemManagerFacade.setClearForm', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+
+      const spy = spyOn(itemManagerFacadeStub, 'setClearForm');
+
+      const expected = true;
+
+      component.onSetClearForm(expected);
+
+      expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onOpen', () => {
+    it('should call onOpen() from createCustomItem component', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.createCustomItem = TestBed.createComponent(CreateCustomItemComponent).componentInstance;
+      spyOn(component.createCustomItem, "onOpen");
+
+      component.onOpen();
+
+      expect(component.createCustomItem.onOpen).toHaveBeenCalled();
+    });
+  });
+  
+  describe('ngOnDestroy', () => {
+
+    it('should reset the current folder state', () => {
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const resetSpy = spyOn(itemManagerFacadeStub, 'resetFolderState');
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnDestroy();
+
+      expect(resetSpy).toHaveBeenCalled();
+    });
+
+    it('should set alive to false', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.alive = true;
+
+      component.ngOnDestroy();
+
+      expect(component.alive).toEqual(false);
+    });
+
   });
 
 });

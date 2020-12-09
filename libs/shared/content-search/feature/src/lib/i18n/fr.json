@@ -1,0 +1,21 @@
+{
+    "actionPanel": {
+        "addSearchItem": "Ajouter l'article",
+        "createNewItem": "Créer un nouvel article"
+    },
+    "defaultComponents": {
+        "searchBar": {
+            "searchTextPlaceHolder": "Tapez ici pour rechercher",
+            "search": "Rechercher",
+            "clear": "Supprimer",
+            "searchTermRequired": "Le terme recherché est requis"
+        },
+        "searchResults": {
+            "noResultsText": "Aucun résultat trouvé"
+        },
+        "beginYourSearch": {
+          "title": "Lancer votre recherche",
+          "message": "Utiliser les listes hiérarchiques de catégories ou un mot-clé pour lancer la recherche"
+        }
+    }
+}

@@ -10,21 +10,20 @@
     "downlevelIteration": true,
     "skipLibCheck": true,
     "target": "es2015",
-    "typeRoots": ["node_modules/@types"],
-    "lib": ["es2017", "dom", "esnext.intl", "es2018.promise"],
+    "typeRoots": [
+      "node_modules/@types"
+    ],
+    "lib": [
+      "es2017",
+      "dom",
+      "esnext.intl",
+      "es2018.promise"
+    ],
     "baseUrl": ".",
+    "module": "esnext",
     "paths": {
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
-      ],
-      "@hcworkspace/authenticate": [
-        "libs/authenticate/src/index.ts"
-      ],
-      "@hcworkspace/license": [
-        "libs/license/src/index.ts"
-      ],
-      "@hcworkspace/hcui-core": [
-        "libs/hcui-core/src/index.ts"
       ],
       "@hcworkspace/takeoff": [
         "libs/takeoff/src/index.ts"
@@ -34,9 +33,6 @@
       ],
       "@hcworkspace/devextreme-test-doubles": [
         "libs/devextreme-test-doubles/src/index.ts"
-      ],
-      "@hcworkspace/sockets": [
-        "libs/sockets/src/index.ts"
       ],
       "@hcworkspace/adminpicklist": [
         "libs/adminpicklist/src/index.ts"
@@ -170,12 +166,6 @@
       "@hcworkspace/shared/content-providers/luckins/feature": [
         "libs/shared/content-providers/luckins/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/content-providers/mock-content/data-access": [
-        "libs/shared/content-providers/mock-content/data-access/src/index.ts"
-      ],
-      "@hcworkspace/shared/content-providers/mock-content/feature": [
-        "libs/shared/content-providers/mock-content/feature/src/index.ts"
-      ],
       "@hcworkspace/application-settings": [
         "libs/application-settings/src/index.ts"
       ],
@@ -284,8 +274,33 @@
       "@hcworkspace/hcui-content-providers/item-library/data-access": [
         "libs/hcui-content-providers/item-library/data-access/src/index.ts"
       ],
-      "@hcworkspace/hcui/graphical-takeoff/feature": ["libs/hcui/graphical-takeoff/feature/src/index.ts"],
-      "@hcworkspace/hcui/graphical-takeoff/data-access": ["libs/hcui/graphical-takeoff/data-access/src/index.ts"]
+      "@hcworkspace/hcui/graphical-takeoff/feature": [
+        "libs/hcui/graphical-takeoff/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/graphical-takeoff/data-access": [
+        "libs/hcui/graphical-takeoff/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/sites/feature": [
+        "libs/shared/sites/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/sites/data-access": [
+        "libs/shared/sites/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/sites/ui": [
+        "libs/shared/sites/ui/src/index.ts"
+      ],
+      "@hcworkspace/shared/util": [
+        "libs/shared/util/src/index.ts"
+      ],
+      "@hcworkspace/hcui/shared/ui": [
+        "libs/hcui/shared/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/mcaa/data-access": [
+        "libs/hcui/mcaa/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/mcaa/feature": [
+        "libs/hcui/mcaa/feature/src/index.ts"
+      ]
     }
   },
   "exclude": [

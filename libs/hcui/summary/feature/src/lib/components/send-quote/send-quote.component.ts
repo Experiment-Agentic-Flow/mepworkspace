@@ -64,16 +64,23 @@ export class SendQuoteComponent implements OnInit {
     this.isTranslationNeeded = true;
   }
 
-  submitForm(form: NgForm){
-    this.isQuoteMessageInvalid = this.isTextAreaEmpty();
+  submitForm(form: NgForm) {
+    if (this.contactSelectComponent.validateSelectedContacts()) {
+      this.isQuoteMessageInvalid = this.isTextAreaEmpty();
 
-    if(this.isQuoteMessageInvalid) {
-      return false;
-    }
+      if (this.isQuoteMessageInvalid) {
+        return false;
+      }
 
-    if(form.valid && this.totalFileSizeMB < 25 && this.allFilesUnderLimit() && this.attachedFiles.length <= this.maxNumAttachments){
-      this.sendQuote();
-      return true;
+      if (
+        form.valid &&
+        this.totalFileSizeMB < 25 &&
+        this.allFilesUnderLimit() &&
+        this.attachedFiles.length <= this.maxNumAttachments
+      ) {
+        this.sendQuote();
+        return true;
+      }
     }
     return false; // Need to return false or else it submits anyways which leads to weird behavior
   }

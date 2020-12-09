@@ -16,6 +16,8 @@ export interface IFeatureToggle {
   TruEst_NewTakeoff: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Summary: boolean;
+  TruEst_Dev_BaseWBS: boolean;
+  TruEst_Contracts: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -39,6 +41,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_SetCountLength: boolean;
   TruEst_Hide_Systems: boolean;
   TruEst_Summary: boolean;
+  TruEst_Dev_BaseWBS: boolean;
+  TruEst_Contracts: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -61,5 +65,7 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_NewGraphicalTakeoff: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_Hide_Systems: false,
-  TruEst_Summary: false
+  TruEst_Summary: false,
+  TruEst_Dev_BaseWBS: false,
+  TruEst_Contracts: false
 };

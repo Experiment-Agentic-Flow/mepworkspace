@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import { ScheduleItemsNavigationService } from '../../application-services/schedule-items-navigation.service';
 import { Router } from '@angular/router';
 
+
 @Component({
   selector: 'mep-scheduleitems',
   templateUrl: './schedule-items.component.html',
