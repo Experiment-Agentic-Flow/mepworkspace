@@ -533,7 +533,21 @@
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
-      "noData": "Pas de données"
+      "noData": "Pas de données",
+      "options": {
+        "reset": "Réinitialiser",
+        "contains": "Contient",
+        "notContains": "Ne contient pas",
+        "startsWith": "Commence par",
+        "endsWith": "Finit par",
+        "equals": "Est égal à",
+        "notEquals": "N'est pas égal à",
+        "lessThan": "Inférieur à",
+        "greaterThan": "Supérieur à",
+        "lessThanOrEqual": "Inférieur ou égal à",
+        "greaterThanOrEqual": "Supérieur ou égal à",
+        "between": "Entre"
+      }
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article"
