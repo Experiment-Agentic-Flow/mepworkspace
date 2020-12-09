@@ -214,30 +214,6 @@ export class ToolsService {
         order: 0
       },
       {
-        // Pan Mode
-        id: 'canvasToolPan',
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleMode,
-        category: TOOL_CATEGORY.views,
-        executeImmediately: true,
-        name: this.translocoService.translate('takeoff.footer.pan'),
-        onName: this.translocoService.translate('takeoff.footer.pan'),
-        tool: { name: 'pan' },
-        state: false,
-        cssIcon: 'fas fa-arrows-alt',
-        onCssIcon: 'fas fa-arrows-alt',
-        offName: this.translocoService.translate('takeoff.footer.pan'),
-        offCssIcon: 'fas fa-arrows-alt',
-        offEnableTools: true,
-        svgIcon: null,
-        enabled: true,
-        default: false,
-        active: false,
-        allowAnnotations: false,
-        hotkey: KEY_BINDING_ACTION.pan,
-        order: 2
-      },
-      {
         // Zoom In
         id: 'canvasToolZoomIn',
         type: TOOL_TYPE.simple,
@@ -270,6 +246,30 @@ export class ToolsService {
         active: false,
         hotkey: null,
         order: 4
+      },
+      {
+        // Pan Mode
+        id: 'canvasToolPan',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.pan'),
+        onName: this.translocoService.translate('takeoff.footer.pan'),
+        tool: { name: 'pan' },
+        state: false,
+        cssIcon: 'fas fa-arrows-alt',
+        onCssIcon: 'fas fa-arrows-alt',
+        offName: this.translocoService.translate('takeoff.footer.pan'),
+        offCssIcon: 'fas fa-arrows-alt',
+        offEnableTools: true,
+        svgIcon: null,
+        enabled: true,
+        default: false,
+        active: false,
+        allowAnnotations: false,
+        hotkey: KEY_BINDING_ACTION.pan,
+        order: 2
       },
       {
         // Zoom Actual Size
