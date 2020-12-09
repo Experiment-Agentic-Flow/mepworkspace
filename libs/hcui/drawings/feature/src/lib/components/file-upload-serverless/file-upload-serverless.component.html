@@ -80,7 +80,7 @@
 
   <div *ngFor="let conversionResult of conversionResults">
     <div
-      *ngIf="(conversionResult.converted || selectedCloud === 'AWS') && conversionResult.conversionId === selectedConversionId.getValue()">
+      *ngIf="conversionResult.conversionId === selectedConversionId.getValue() && conversionResult.started !== undefined">
       File name: {{conversionResult.fileName}}<br />
       Job Started: {{conversionResult.started | date:'medium' }}<br />
       Pages: {{conversionResult.pageCount}} / {{conversionResult.expectedPageCount}}<br />

@@ -20,5 +20,6 @@
     pageNumber: number,
     storageName: string,
     userId: string,
-    customerId: string
+    customerId: string,
+    expectedPages: number
   }

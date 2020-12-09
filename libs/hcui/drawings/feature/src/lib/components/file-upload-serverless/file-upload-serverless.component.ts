@@ -73,54 +73,56 @@ export class FileUploadServerlessComponent implements OnInit {
 
       let conversionResult = this.conversionResults.find(x => x.conversionId === uploadResponse.conversionId);
       if (!conversionResult) {
-        conversionResult = new ConversionResult(uploadResponse.conversionId);
+        conversionResult = {
+          conversionId: uploadResponse.metadata.conversionId,
+          converted: false,
+          drawingId: uploadResponse.metadata.drawingId,
+          estimateId: uploadResponse.metadata.estimateId,
+          expectedPageCount: -1,
+          fileName: uploadResponse.metadata.fileName,
+          id: uploadResponse.metadata.conversionId,
+          modified: undefined,
+          pageCount: 0,
+          pages: [],
+          started: undefined,
+          storageName: uploadResponse.metadata.storageName,
+          totalConversionSeconds: -1,
+          userId: uploadResponse.metadata.userId
+        };
+
         this.conversionResults.push(conversionResult);
       }
 
       // set handlers
       this.hubConnection.on(uploadResponse.conversionId, (data) => {
         let page: Page = _.mapKeys(data, (v, k) => _.camelCase(k));
-        console.log(`Received page for conversion id ${uploadResponse.conversionId}: ${page.pageNumber}`);
 
         let conversionResult = this.conversionResults.find(x => x.conversionId === page.conversionId);
-        if (conversionResult.pages.findIndex(x => x.conversionId === page.conversionId) != -1) {
+        if (conversionResult.pages.findIndex(x => x.pageNumber === page.pageNumber) != -1) {
           return;
         }
 
+        console.log(`Received page for conversion id ${uploadResponse.conversionId}: ${page.pageNumber}`);
+
         conversionResult.pages.push(page);
         conversionResult.pages = this.sortBy("pageNumber", conversionResult.pages);
+        
+        conversionResult.pageCount++;
+        conversionResult.started = new Date(page.uploaded);
+        conversionResult.expectedPageCount = page.expectedPages;
 
-        this.conversionResults.push(conversionResult);
-        this.changeDetectorRef.detectChanges();
-      });
+        if (conversionResult.pages.length === conversionResult.expectedPageCount) {
+          this._pendingConversions.find(x => x.conversionId == conversionResult.conversionId).converted = true;
+          conversionResult.converted = true;
+          conversionResult.modified = new Date(page.modified);
 
-      this.hubConnection.on(`${uploadResponse.conversionId}-done`, (data) => {
-        let conversionResult: ConversionResult = _.mapKeys(data, (v, k) => _.camelCase(k));
-        let pages: Page[] = [];
-        conversionResult.pages.forEach(page => {
-          pages.push(_.mapKeys(page, (v, k) => _.camelCase(k)));
-        });
+          conversionResult.totalConversionSeconds = (conversionResult.modified.getTime() - conversionResult.started.getTime()) / 1000;
 
-        conversionResult.pages = this.sortBy("pageNumber", pages);
-
-        this.pendingConversions.find(x => x.conversionId === conversionResult.conversionId).converted = conversionResult.converted;
-
-        const index = this.conversionResults.findIndex((c) => c.conversionId === conversionResult.conversionId);
-        if (index === -1) {
-          this.conversionResults.push(conversionResult);
-        } else {
-          this.conversionResults[index] = conversionResult;
+          this.hubConnection.off(`${conversionResult.conversionId}`);
         }
 
-        // remove handlers
-        this.hubConnection.off(`${conversionResult.conversionId}-done`);
-        this.hubConnection.off(`${conversionResult.conversionId}`);
-
         this.changeDetectorRef.detectChanges();
-
       });
-
-      this.changeDetectorRef.detectChanges();
     });
   }
 
