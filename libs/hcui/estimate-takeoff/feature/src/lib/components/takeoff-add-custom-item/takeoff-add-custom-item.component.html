@@ -4,7 +4,8 @@
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
   [showCloseBtn]="false"
-  (close)="this.closePanel()"
+  (close)="closePanel()"
+  (open)="onOpen()"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
 >
