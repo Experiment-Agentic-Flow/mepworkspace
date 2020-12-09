@@ -14,6 +14,7 @@ export class SummaryToolbarComponent implements OnInit {
     { id: 'id-5', name: 'Supplier' }
   ];
   itemGroupingsVisible = false;
+  itemGroupingIds: string[] = [];
 
   constructor() { }
 
@@ -28,7 +29,8 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsChanged(e) {
-    console.dir(e); //!!!
+    //console.dir(e); //!!!
+    console.dir(this.itemGroupingIds); //!!!
   }
 
   onItemGroupingsHidden() {

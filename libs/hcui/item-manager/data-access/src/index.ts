@@ -4,6 +4,7 @@ export * from './lib/+state/item-manager.actions';
 export * from './lib/+state/item-manager.facade';
 export * from './lib/+state/item-manager.reducer';
 export * from './lib/+state/item-manager.selectors';
+export * from './lib/services/item-manager.service';
 
 export * from './lib/models/index';
 

@@ -1,2 +1,8 @@
 <mep-summary-toolbar></mep-summary-toolbar>
 <mep-summary-grid></mep-summary-grid>
+<div class="footer" *transloco="let t; read:'summary.footer'">
+  <div class="pricing-button">
+    <a class="btn btn-primary btn-lg btn-block" id="anchorQuotedItems" data-test="button-next"
+      [routerLink]="['../closeout']"> {{ t('nextCloseout') }}</a>
+  </div>
+</div>
