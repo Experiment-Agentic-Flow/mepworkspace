@@ -6,26 +6,21 @@ import { FormGroup } from '@angular/forms';
   templateUrl: './custom-item-description.component.html',
   styleUrls: ['./custom-item-description.component.scss']
 })
-export class CustomItemDescriptionComponent implements OnInit, OnDestroy {
+export class CustomItemDescriptionComponent implements OnInit {
   @ViewChild('txtItemDescription') txtItemDescription;
 
-  @Input() customItemForm: FormGroup;
-  alive = true;
-  isFormSubmitted = false;
-
-  public get description() {
-    return this.customItemForm.get('description') || null;
-  }
-
-  public get catalogNumber() {
-    return this.customItemForm.get('catalogNumber') || null;
-  }
+  @Input() attachToForm: FormGroup;
+  @Input() isFormSubmitted: boolean;
 
   constructor() {}
 
   ngOnInit() {}
 
-  public ngOnDestroy(): void {
-    this.alive = false;
+  public get description() {
+    return this.attachToForm.get('description') || null;
+  }
+
+  public get catalogNumber() {
+    return this.attachToForm.get('catalogNumber') || null;
   }
 }
