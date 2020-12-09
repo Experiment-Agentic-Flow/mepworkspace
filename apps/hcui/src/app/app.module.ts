@@ -129,6 +129,7 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
@@ -253,7 +254,7 @@ import { McaaFeatureStateService } from './module-services/mcaa-feature-state.se
     ContactsFeatureModule,
     ContactsDataAccessModule.forRoot(contactsConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
-    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,

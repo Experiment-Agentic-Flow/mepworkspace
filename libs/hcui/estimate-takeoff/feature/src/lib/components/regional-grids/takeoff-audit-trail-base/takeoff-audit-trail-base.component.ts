@@ -7,10 +7,11 @@ import { GridConfig } from '../../../models/grid-config';
 })
 export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
   alive = true;
+
   @Input() currencySymbol: string;
+  @Input() dataSource: any;
 
   gridConfig: GridConfig;
-  dataSource;
 
   constructor() {}
 

@@ -1,4 +1,5 @@
-import { NgModule } from '@angular/core';
+import { EstimateTakeoffConfig } from './config/estimate-takeoff.config';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
@@ -14,4 +15,11 @@ import { ESTIMATETAKEOFF_FEATURE_KEY, estimatesTakeoffReducer } from './+state/e
   ],
   providers: [EstimateTakeoffFacade]
 })
-export class HcuiEstimateTakeoffDataAccessModule {}
+export class HcuiEstimateTakeoffDataAccessModule {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffDataAccessModule> {
+    return {
+      ngModule: HcuiEstimateTakeoffDataAccessModule,
+      providers: [{ provide: EstimateTakeoffConfig, useValue: config }]
+    };
+  }
+}
