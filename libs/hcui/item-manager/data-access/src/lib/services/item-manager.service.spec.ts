@@ -214,5 +214,29 @@ describe('ItemManagerService', () => {
     });
   });
 
+  describe('checkUserPermission', () => {
+    it('should call the web service and emit the whether the user has access to the folder', () =>{
+      const folderId = 'folderId';
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager/folder';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      let result = null;
+
+      subject.checkUserPermission(folderId).subscribe(res => { result = res;});
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerFolderURI + '/checkUserPermission/' + folderId);
+      testRequest.flush("true");
+
+      subject.checkUserPermission(folderId).subscribe(res => { result = res;});
+
+      expect(testRequest.request.url).toEqual(config.itemManagerFolderURI + '/checkUserPermission/' + folderId);
+
+      expect(result).toEqual("true");
+      
+    });
+  });
 
 });
