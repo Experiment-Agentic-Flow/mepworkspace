@@ -537,6 +537,13 @@
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen"
+    },
+    "itemCatalogDescription": {
+      "itemDescription": "Artikel Bezeichnung",
+      "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
+      "itemNameRequired": "Die Bezeichnung ist erforderlich",
+      "catalogNumber": "Katalognummer",
+      "catalogNumberPlaceholder": "Katalognummer eingeben"
     }
   },
   "takeoff": {
@@ -885,12 +892,5 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "[Failed to load sites]"
-  },
-  "customItemDescription": {
-    "itemDescription": "Artikel Bezeichnung",
-    "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
-    "itemNameRequired": "Die Bezeichnung ist erforderlich",
-    "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben"
   }
 }
