@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -19,7 +19,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
 
-  constructor(@Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig, private stateService: StateService) {}
+  constructor(
+    @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
+    private stateService: StateService
+  ) {}
 
   ngOnInit() {
     this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
@@ -27,7 +30,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     });
 
     this.currencySymbol$ = this.stateService.currencySymbol$;
-
     this.loadTakeoff();
   }
 
@@ -35,10 +37,13 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
+
         const options: AspNetData.Options = {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-          loadUrl: `${this.env.estimateLineItemURI}/records`
+          loadUrl: `${this.env.estimateLineItemURI}/records`,
+          deleteUrl: `${this.env.estimateLineItemURI}/records`,
+          onRemoved: () => this.onRowRemoved()
         };
 
         this.auditTrail = new DataSource({
@@ -49,10 +54,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onBeforeSend(method: any, options: any, accessToken: string): any {
-    return (options.headers = {
-      Authorization: accessToken,
-      'Content-type': 'application/json'
-    });
+    options.headers = {
+      Authorization: accessToken
+    };
+    return options;
+  }
+
+
+  onRowRemoved() {
+    this.auditTrail.reload();
   }
 
   ngOnDestroy() {
