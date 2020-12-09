@@ -1,3 +1,4 @@
+import { gridStyle } from './../../models/grid-style';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -18,7 +19,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GridViewComponent implements OnInit {
-  @Input() gridStyle: string = 'card' || 'tile';
+  @Input() gridStyle: gridStyle;
   @Input() iconClass: string = 'placeholder' // any trimble icon suffix i.e ticons-folder = folder
   @Input() items: any[];
   @Input() selectedItemId: string;
