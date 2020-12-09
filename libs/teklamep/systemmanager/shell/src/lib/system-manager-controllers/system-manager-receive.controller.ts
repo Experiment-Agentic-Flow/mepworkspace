@@ -2,11 +2,13 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { DataManagerService } from "../data-manager/data-manager.service";
+
 // When making changes on this class, make sure they are synced with the controllers from the client project.
 export class SystemManagerReceiveController {
-  constructor() {}
+  constructor(private readonly dataService: DataManagerService) {}
 
   public requestSystemProperties(): string {
-    return ''; // TODO: return property when added
+    return this.dataService.getJSONDataAsString();
   }
 }
