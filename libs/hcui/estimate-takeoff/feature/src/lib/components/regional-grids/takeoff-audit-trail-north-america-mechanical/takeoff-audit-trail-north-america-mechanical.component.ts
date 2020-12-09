@@ -1,17 +1,15 @@
 import { DataGridConfigFactory } from '../../../regional-grid-configurations/data-grid-config-factory';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/takeoff-audit-trail-base.component';
-import { GridConfig } from '../../../models/grid-config';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-north-america-mechanical',
   templateUrl: '../takeoff-audit-trail-base/takeoff-audit-trail-base.component.html',
   styleUrls: ['../takeoff-audit-trail-base/takeoff-audit-trail-base.component.scss']
 })
-export class TakeoffAuditTrailNorthAmericaMechanicalComponent extends TakeoffAuditTrailBaseComponent implements OnInit {
-  gridConfig: GridConfig;
-
+export class TakeoffAuditTrailNorthAmericaMechanicalComponent extends TakeoffAuditTrailBaseComponent
+  implements OnInit, OnDestroy {
   constructor(private dataGridConfigFactory: DataGridConfigFactory) {
     super();
   }
@@ -19,5 +17,9 @@ export class TakeoffAuditTrailNorthAmericaMechanicalComponent extends TakeoffAud
   ngOnInit() {
     super.ngOnInit();
     this.gridConfig = this.dataGridConfigFactory.getGridConfig(DataGridRegion.NAMechanical);
+  }
+
+  ngOnDestroy() {
+    super.ngOnDestroy();
   }
 }
