@@ -3,15 +3,16 @@ import { EquipmentResolverService, GeneralExpenseResolverService, LaborResolverS
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
 import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estimates/feature';
+import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { MepCustomerComponent, AccessGuard, CustomerResolverService, LicenseExpiredComponent } from '@hcworkspace/meplicense';
-import { TheronGuard, McaaAuthenticationComponent } from '@hcworkspace/authenticate';
+import { TheronGuard } from '@hcworkspace/authenticate';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService } from '@hcworkspace/takeoff';
-import { drawingRoutes, DrawingsResolverService } from '@hcworkspace/hcui/drawings/feature';
+import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
 import { closeoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import { summaryRoutes } from '@hcworkspace/hcui/summary/feature';
-import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService } from '@hcworkspace/adminpicklist';
-import { SystemsResolverService, SystemsetupestimateResolveService, PicklistsetupestimateResolveService } from '@hcworkspace/share';
+import { adminpicklistRoutes, ManufacturersResolveService, AllpicklistsResolveService, SystemsResolver } from '@hcworkspace/adminpicklist';
+import { } from '@hcworkspace/share';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
@@ -21,11 +22,13 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/contacts/feature';
-import { picklistRoutes } from '@hcworkspace/hcui/picklist/feature';
+import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/contacts/feature';
+import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
+import { picklistRoutes, SystemSetupEstimateResolver, PicklistSetupEstimateResolver } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
+import { McaaAuthenticationComponent}  from '@hcworkspace/hcui/mcaa-authentication/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -43,16 +46,16 @@ const estimateSetupRoutes: Route[] = [
                 path: 'drawings',
                 children: [...drawingRoutes, estimateNameRoute],
                 canActivate: [EstimateSetupPhysicalDrawingGuard],
-                resolve: [DrawingsResolverService]
+                resolve: [DrawingsResolver]
             },
             {
                 path: 'systems', children: [...picklistRoutes, estimateNameRoute],
                 resolve: {
-                    systemsetupestimate: SystemsetupestimateResolveService,
-                    systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+                    systemsetupestimate: SystemSetupEstimateResolver,
+                    systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver
                 },
                 canActivate: [FeatureFlagGuard, HideSystemsGuard],
-                data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' }}
+                data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' } }
             },
             {
                 path: 'scheduleitems',
@@ -68,11 +71,11 @@ const appRoutes: Routes = [
     { path: '', children: [...estimatesRoutes] },
     { path: 'login', component: LoginComponent },
     {
-      path: 'eula',
-      loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m=> m.SharedTermsOfServiceFeatureModule)
+        path: 'eula',
+        loadChildren: () => import('@hcworkspace/shared/terms-of-service/feature').then(m => m.SharedTermsOfServiceFeatureModule)
     },
     { path: 'region', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
-    { path: 'companysettings', component: RegionSelectionComponent, canActivate:[MepAuthGuard]},
+    { path: 'companysettings', component: RegionSelectionComponent, canActivate: [MepAuthGuard] },
     { path: 'mcaaauthentication', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, AccessGuard] },
     { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthGuard, AccessGuard] },
     { path: 'apiError', component: ApierrorComponent },
@@ -82,7 +85,7 @@ const appRoutes: Routes = [
         path: 'mycontent',
         children: [...itemManagerRoutes],
         canActivate: [FeatureFlagGuard],
-        data: { featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' }}
+        data: { featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' } }
     },
     {
         path: 'takeofflists',
@@ -95,46 +98,52 @@ const appRoutes: Routes = [
         path: 'estimate-setup',
         children: [...estimateSetupRoutes, estimateNameRoute],
         canActivate: [AccessGuard, EstimatesGuard],
-        data: { estimatesGuard: { redirectTo: 'estimates' }}
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
         path: 'takeoff',
         children: [...takeoffRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService },
-        data: { estimatesGuard: { redirectTo: 'estimates' }}
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
         path: 'ticksheet',
         children: [...ticksheetRoutes, estimateNameRoute, estimateNameMenu],
         canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, UnassignedScheduleItemsGuard, ScheduleItemsSavingGuard],
         resolve: { TakeoffResolverService },
-        data: { estimatesGuard: { redirectTo: 'estimates' }}
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
-      path: 'estimate-takeoff',
-      children: [...estimateTakeoffRoutes],
-      canActivate: [FeatureFlagGuard, EstimatesGuard],
-      data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        path: 'estimate-takeoff',
+        children: [...estimateTakeoffRoutes],
+        canActivate: [FeatureFlagGuard, EstimatesGuard],
+        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' } }
     },
-    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' }} },
+    {
+        path: 'graphical-takeoff',
+        children: [...graphicalTakeoffRoutes],
+        canActivate: [FeatureFlagGuard, EstimatesGuard],
+        data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff', redirectTo: 'takeoff' }, estimatesGuard: { redirectTo: 'takeoff' } }
+    },
+    { path: 'summary', children: [...summaryRoutes, estimateNameRoute], canActivate: [AccessGuard, EstimatesGuard, ScheduleItemsSavingGuard], data: { estimatesGuard: { redirectTo: 'estimates' } } },
     newContactPopupRoute,
     {
         path: 'drawings',
         children: [...drawingRoutes, estimateNameRoute],
         canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, PhysicalDrawingsGuard],
-        resolve: [DrawingsResolverService],
-        data: { estimatesGuard: { redirectTo: 'estimates' }}
+        resolve: [DrawingsResolver],
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
     },
     { path: 'picklist', redirectTo: '/systems' },
     {
         path: 'systems', children: [...picklistRoutes, estimateNameRoute],
         canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard, FeatureFlagGuard, HideSystemsGuard],
         resolve: {
-            systemsetupestimate: SystemsetupestimateResolveService,
-            systemsetuppicklisttenantestimate: PicklistsetupestimateResolveService
+            systemsetupestimate: SystemSetupEstimateResolver,
+            systemsetuppicklisttenantestimate: PicklistSetupEstimateResolver
         },
-        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates'}, estimatesGuard: { redirectTo: 'estimates' }}
+        data: { context: 'TENANT', featureFlagGuard: { name: 'TruEst_Hide_Systems', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
         path: 'closeout', children: [...closeoutRoutes, estimateNameRoute],
@@ -145,25 +154,32 @@ const appRoutes: Routes = [
             labors: LaborResolverService,
             subs: SubResolverService
         },
-        data: { estimatesGuard: { redirectTo: 'estimates' }}
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
     },
     {
         path: 'adminpicklist', children: adminpicklistRoutes,
         canActivate: [MepAuthGuard, TheronGuard, AccessGuard],
         resolve: {
-            systems: SystemsResolverService,
+            systems: SystemsResolver,
             manufacturers: ManufacturersResolveService,
             allpicklists: AllpicklistsResolveService
         },
         data: { context: 'SEED' }
     },
     { path: 'licenseExpired', component: LicenseExpiredComponent },
-    { path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
-    canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard] ,
-    data: { estimatesGuard: { redirectTo: 'estimates' }} },
+    {
+        path: 'uicommon', children: [...uiCommonRoutes, estimateNameRoute],
+        canActivate: [MepAuthGuard, AccessGuard, EstimatesGuard],
+        data: { estimatesGuard: { redirectTo: 'estimates' } }
+    },
     {
         path: 'contacts',
         children: [...contactsFeatureRoutes],
+        canActivate: [MepAuthGuard, AccessGuard]
+    },
+    {
+        path: 'sites',
+        children: [...sharedSitesFeatureRoutes],
         canActivate: [MepAuthGuard, AccessGuard]
     }
 ];
@@ -175,4 +191,4 @@ const appRoutes: Routes = [
     exports: [RouterModule]
 })
 
-export class AppRoutingModule {}
+export class AppRoutingModule { }

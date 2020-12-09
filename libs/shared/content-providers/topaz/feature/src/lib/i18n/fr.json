@@ -1,0 +1,11 @@
+{
+  "providerName": "Trade Service",
+  "catalogueNumber": "Référence catalogue",
+  "description": "Description",
+  "size": "Taille",
+  "itemType": "Type d'article",
+  "manufacturer": "Fabricant",
+  "priceLaborUnit": "Prix / Main d'œuvre par",
+  "price": "Prix",
+  "laborHours": "Main d'oeuvre (Heures)"
+}

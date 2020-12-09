@@ -13,7 +13,7 @@ export class PicklistUpdateComponent implements OnInit, OnDestroy {
   @Input() allpicklists: PickList[];
   systempicklists: PickList[];
   alive = true;
-  constructor(private adminPicklistService: AdminPicklistService) {}
+  constructor(private adminPicklistService: AdminPicklistService) { }
 
   ngOnInit() {
     this.monitorAllPicklistsSentToUpdate();
@@ -35,7 +35,7 @@ export class PicklistUpdateComponent implements OnInit, OnDestroy {
     return 0;
   }
 
-   //Called from ngOnInit
+  //Called from ngOnInit
   monitorAllPicklistsSentToUpdate() {
     this.adminPicklistService.allPicklistsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(picklistsReverted => {
       if (picklistsReverted) {
