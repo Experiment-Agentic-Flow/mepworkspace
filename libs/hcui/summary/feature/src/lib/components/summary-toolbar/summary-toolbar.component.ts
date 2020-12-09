@@ -26,6 +26,7 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsChanged() {
+    console.log('Item grouping Ids...');
     console.dir(this.itemGroupingIds);
   }
 
