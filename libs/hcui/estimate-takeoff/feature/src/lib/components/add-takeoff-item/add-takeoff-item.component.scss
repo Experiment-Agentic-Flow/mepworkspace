@@ -1,6 +1,6 @@
 @import 'theme.scss';
 
-::ng-deep #addTakeoffItemSlider {
+:host ::ng-deep #addTakeoffItemSlider {
   .side-panel-right.open {
     width: 382px;
     min-height: 845px;

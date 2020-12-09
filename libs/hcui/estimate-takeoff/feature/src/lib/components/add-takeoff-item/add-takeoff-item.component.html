@@ -32,8 +32,8 @@
 
     <div class="quantity-form-container">
       <mep-takeoff-item-quantity
-        [submitButtonText]="submitButtonText"
-        [cancelButtonText]="cancelButtomText"
+        [submitButtonText]="t('commit')"
+        [cancelButtonText]="t('cancel')"
         (cancelFormEvent)="onCancelForm()"
         (quantityEdited)="onQuantityEdited($event)"
         (quantitySubmitted)="onQuantitySubmitted($event)"

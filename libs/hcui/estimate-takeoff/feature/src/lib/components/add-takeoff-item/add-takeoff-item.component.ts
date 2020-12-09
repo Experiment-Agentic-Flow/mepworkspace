@@ -5,7 +5,6 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { EstimateLineItem } from '../../models/estimate-line-item';
 import { PriceLabor } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { TranslocoService } from '@ngneat/transloco';
 import { DataGridRegion } from '../../regional-grid-configurations/data-grid-region';
 import { takeWhile } from 'rxjs/operators';
 
@@ -22,17 +21,13 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   quantity: number;
   region: DataGridRegion;
 
-  submitButtonText: string = this.translocoService.translate('estimateTakeoff.addItem.commit');
-  cancelButtomText: string = this.translocoService.translate('estimateTakeoff.addItem.cancel');
-
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
 
   constructor(
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private contentSearchService: ContentSearchService,
-    private stateService: StateService,
-    private translocoService: TranslocoService
+    private stateService: StateService
   ) {}
 
   ngOnInit() {
