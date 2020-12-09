@@ -55,7 +55,7 @@ export const environment: IEnvironment = {
   summaryV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary",
   systemURI: "https://stg-services.trimbleplatform.ninja/estimates/system",
   takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",
-  estimateLineItemURI: "",
+  estimateLineItemURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem",
   termsURI: "https://stg-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
   topazURI: "https://stg.mepwarehouse.trimble.com/v2.0",

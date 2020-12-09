@@ -1,24 +1,21 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { tap, take, takeWhile } from 'rxjs/operators';
+import { tap, take } from 'rxjs/operators';
 import {
   Logout,
   GetSession,
   ClearSession,
   SetToken,
-  AuthenticateMcaaToken,
   ClearToken,
   Login
 } from './actions/actions';
 import { authQuery } from './auth.selectors';
-import { AuthState, SessionToken, McaaAuthDetails } from '@hcworkspace/data-models/estimate-models';
+import { AuthState, SessionToken } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
-export class AuthFacade implements OnDestroy {
-  alive = true;
-
+export class AuthFacade {
   isAuthenticated$ = this.store.select(authQuery.getAuthenticated);
   userName$ = this.store.select(authQuery.getUserName);
   userEmail$ = this.store.select(authQuery.getUserEmail);
@@ -33,8 +30,6 @@ export class AuthFacade implements OnDestroy {
 
   expiration$ = this.store.select(authQuery.expiration);
   validAuthentication$ = this.store.select(authQuery.validAuthentication);
-  mcaaAuthDetails$ = this.store.select(authQuery.getMcaaAuthDetails);
-  existingMcaaAuthDetails: McaaAuthDetails;
 
   logout() {
     this.store
@@ -65,17 +60,6 @@ export class AuthFacade implements OnDestroy {
     this.store.dispatch(new Login(code, productId));
   }
 
-  authenticateMcaaToken(mcaaAuthDetails: McaaAuthDetails, authenticationCheck: boolean) {
-    this.store.dispatch(new AuthenticateMcaaToken(mcaaAuthDetails, authenticationCheck, this.existingMcaaAuthDetails));
-  }
-
   constructor(private store: Store<{ auth: AuthState }>) {
-    this.mcaaAuthDetails$.pipe(takeWhile(() => this.alive)).subscribe((existingMcaaAuthDetails: McaaAuthDetails) => {
-      this.existingMcaaAuthDetails = existingMcaaAuthDetails;
-    });
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
   }
 }

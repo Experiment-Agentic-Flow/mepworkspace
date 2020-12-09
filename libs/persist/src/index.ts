@@ -6,7 +6,6 @@ export * from './lib/+state/authenticate/effects/auth.effects';
 export * from './lib/+state/authenticate/reducers/auth.reducer';
 export * from './lib/+state/authenticate/actions/actions';
 export * from './lib/+state/authenticate/auth.facade';
-export * from './lib/authenticate/services/httpintercept.service';
 
 export * from './lib/+state/license/customer.actions';
 export * from './lib/+state/license/customer.effects';

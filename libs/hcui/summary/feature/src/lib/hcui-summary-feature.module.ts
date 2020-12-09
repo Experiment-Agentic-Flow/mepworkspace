@@ -29,6 +29,7 @@ import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridSwissComponent } from './components/summary-grid/summary-grid-swiss/summary-grid-swiss.component';
 import { SummaryGridNaElectricalComponent } from './components/summary-grid/summary-grid-na-electrical/summary-grid-na-electrical.component';
 import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summary-grid-na-mechanical/summary-grid-na-mechanical.component';
@@ -70,7 +71,8 @@ export const summaryRoutes: Route[] =
     FeatureToggleModule,
     ContactsUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    SharedUiModule
   ],
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,

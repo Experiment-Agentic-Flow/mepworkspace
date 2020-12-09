@@ -44,24 +44,42 @@ describe('Item Library Provider Config', () => {
     });
   });
 
-  it('should create', () => {
-    const subject = TestBed.inject(ItemLibraryProviderConfig);
+  describe('constructor()', () => {
+    let mockContentDataStateService;
+    let mockLicenseFacade;
 
-    expect(subject).toBeDefined();
-  });
+    beforeEach(() => {
+      mockContentDataStateService = TestBed.inject(ContentDataStateService);
+      mockLicenseFacade = TestBed.inject(LicenseFacade);
+    });
 
-  it('should configure the content name', () => {
+    it('should create', () => {
+      const subject = TestBed.inject(ItemLibraryProviderConfig);
 
-    const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
+      expect(subject).toBeDefined();
+    });
 
-    expect(subject.providerName).toEqual('itemLibraryProvider.providerName');
-  });
+    it('should configure the content name', () => {
 
-  it('should configure the content search provider', () => {
-    const mockSearchProvider = TestBed.inject(ItemLibrarySearchProvider);
-    const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
+      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockSearchProvider);
+      expect(subject.providerName).toEqual('itemLibraryProvider.providerName');
+    });
+
+    it('should configure the content search provider', () => {
+      const mockSearchProvider = TestBed.inject(ItemLibrarySearchProvider);
+      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
+
+      expect(subject.searchProvider).toBe(mockSearchProvider);
+    });
+
+    it('leave selectedEstimateIndustry as undefined if selectedEstimate is null', () => {
+      mockContentDataStateService.selectedEstimates$ = of(null); 
+
+      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
+
+      expect(subject.selectedEstimateIndustry).toBe(undefined);
+    });
   });
 
   describe('getGridColumns()', () => {
