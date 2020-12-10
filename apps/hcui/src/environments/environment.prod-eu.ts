@@ -53,7 +53,7 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
-  estimateLineItemURI: "https://euservices.trimbleplatform.ninja/estimatelineitem/",
+  estimateLineItemURI: "https://euservices.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
