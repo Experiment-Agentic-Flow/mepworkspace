@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { CreateCustomItemFormModel } from '../../models/create-custom-item-form.model';
-import { CustomItemDescriptionComponent } from '../custom-item-description/custom-item-description.component';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
@@ -517,8 +516,7 @@ describe('CreateCustomItemComponent', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
-      component.txtItemDescription = mockTxtItemDescription
-      ;
+      component.txtItemDescription = mockTxtItemDescription;
       component.customItemForm = component.createFormObject(viewModel);
       component.customItemForm.setValue({
         description: null,
@@ -550,7 +548,6 @@ describe('CreateCustomItemComponent', () => {
       const component: CreateCustomItemComponent = fixture.componentInstance;
 
       component.txtItemDescription = mockTxtItemDescription;
-
       component.customItemForm = component.createFormObject(viewModel);
 
       component.customItemForm.value.parentId = null;
