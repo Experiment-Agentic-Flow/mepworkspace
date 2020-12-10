@@ -25,7 +25,6 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onTakeOffToolbarAddCustomItem() {
     this.setActiveBottomPanel('addCustomItem');
-    window.alert('Implement the CUSTOM-ITEM functionality here..');
   }
 
   onTakeOffToolbarAuditTrail() {
