@@ -1,5 +1,5 @@
 import { browser, by, ElementArrayFinder, ElementFinder } from "protractor";
-import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
+import { browserWaitUntilElementIsClickable, browserWaitUntilInvisibilityOf } from "../../common/utils/browser-wait-helper.util";
 import { NavigationMenuPage } from "../../takeoff-ticksheet/pages/navigation-menu.page";
 
 export class FullscreenTakeoff {
@@ -12,6 +12,8 @@ export class FullscreenTakeoff {
     busyIndicator = browser.element(by.css('#searchSpinner [data-test="mep-busy-spinner"]'));
     itemsTable = browser.element(by.id('takeoffAuditTrailGrid')).element(by.css('[class^="dx-datagrid-headers dx-datagrid-nowrap"]')).element(by.tagName('table')).element(by.tagName('tbody'));
     allRowsInAuditTrailGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-column-lines dx-header-row"]'));
+    deleteButton = browser.element(by.id('delete-selected-row'));
+    rowInTheGrid = browser.element.all(by.css('tr[class^="dx-row dx-data-row dx-column-lines"]'));
 
     async searchIconDisplayed(): Promise<boolean> {
         return await this.searchIcon.isDisplayed().then(() => {
@@ -75,5 +77,39 @@ export class FullscreenTakeoff {
             allColumnValues.push(columnValue);
         }
         return allColumnValues;
+    }
+
+    getAllDataRowsInGrid(): ElementArrayFinder {
+        return this.rowInTheGrid;
+    }
+
+    getRequiredRow(rowNumber: number): ElementFinder {
+        const rowIndex = rowNumber - 1;
+        return this.getAllDataRowsInGrid().get(rowIndex);
+    }
+
+    async selectRow(rowNumber: number): Promise<void> {
+        await this.getRequiredRow(rowNumber).click();
+    }
+
+    async selectRowInAuditTrailGrid(selectRowNumber: number): Promise<void> {
+        await this.selectRow(selectRowNumber);
+    }
+
+    async deleteButtonDisplayed(): Promise<boolean> {
+        return await this.deleteButton.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
+    async clickDeleteButton(): Promise<void> {
+        const deleteButton = await this.deleteButtonDisplayed();
+        if (deleteButton === false) { } else {
+            await browserWaitUntilElementIsClickable(this.deleteButton, 120000);
+            await this.deleteButton.click();
+        }
+        await browserWaitUntilInvisibilityOf(this.deleteButton, 1500);
     }
 }
