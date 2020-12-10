@@ -869,6 +869,7 @@
     "cancel": "Abbrechen",
     "siteDetails": "Standortangaben",
     "siteName": "Name des Standorts",
+    "siteNameRequired":"Standortname muss angegeben werden",
     "address": "Adresse",
     "addressLine1": "Adresszeile 1",
     "addressLine2": "Adresszeile 2",
