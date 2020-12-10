@@ -66,8 +66,8 @@ describe('SiteDetailsComponent', () => {
         addressLine2: '',
         city: '',
         country: '',
-        stateProvinceRegion: '',
-        zipPostalCode: ''
+        stateProvince: '',
+        postalCode: ''
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
@@ -93,8 +93,8 @@ describe('SiteDetailsComponent', () => {
         addressLine2: '',
         city: '',
         country: '',
-        stateProvinceRegion: '',
-        zipPostalCode: ''
+        stateProvince: '',
+        postalCode: ''
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
@@ -115,8 +115,8 @@ describe('SiteDetailsComponent', () => {
         addressLine2: '',
         city: '',
         country: '',
-        stateProvinceRegion: '',
-        zipPostalCode: ''
+        stateProvince: '',
+        postalCode: ''
       };
       component.siteForm.get('siteDetails.name').setValue(site.name);
       fixture.detectChanges();
