@@ -25,15 +25,6 @@
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
       ],
-      "@hcworkspace/authenticate": [
-        "libs/authenticate/src/index.ts"
-      ],
-      "@hcworkspace/license": [
-        "libs/license/src/index.ts"
-      ],
-      "@hcworkspace/hcui-core": [
-        "libs/hcui-core/src/index.ts"
-      ],
       "@hcworkspace/takeoff": [
         "libs/takeoff/src/index.ts"
       ],
@@ -229,8 +220,11 @@
       "@hcworkspace/hcui/shared/ui": [
         "libs/hcui/shared/ui/src/index.ts"
       ],
-      "@hcworkspace/hcui/mcaa-authentication/feature": [
-        "libs/hcui/mcaa-authentication/feature/src/index.ts"
+      "@hcworkspace/hcui/mcaa/data-access": [
+        "libs/hcui/mcaa/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/mcaa/feature": [
+        "libs/hcui/mcaa/feature/src/index.ts"
       ]
     }
   },

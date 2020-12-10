@@ -8,9 +8,14 @@
   <h2>CANVAS</h2>
 </div>
 <div id="takeoff-toolbar">
-  <mep-takeoff-toolbar
+  <mep-takeoff-toolbar #takeofftoolbar
+    defaultActiveItem='search'
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
+<hcworkspace-graphical-panel-bottom 
+  [isPanelOpen]="isBottomPanelOpen"
+  (close)="closeActiveBottomPanel()">
+</hcworkspace-graphical-panel-bottom>

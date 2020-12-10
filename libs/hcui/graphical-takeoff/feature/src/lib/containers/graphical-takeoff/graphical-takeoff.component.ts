@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 
 @Component({
   selector: 'hcworkspace-graphical-takeoff',
@@ -9,19 +10,47 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   constructor() { }
 
+  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+
+  isBottomPanelOpen = true;
+  activeBottomPanel: string;
+  
   ngOnInit() {
+    this.onTakeOffToolbarSearch();
   }
 
   onTakeOffToolbarSearch() {
-    window.alert('Implement the SEARCH functionality here..');
+    this.setActiveBottomPanel('search');
   }
 
   onTakeOffToolbarAddCustomItem() {
-    window.alert('Implement the CUSTOM-ITEM functionality here..');
+    this.setActiveBottomPanel('addCustomItem');
   }
 
   onTakeOffToolbarAuditTrail() {
-    window.alert('Implement the AUDIT-TRAIL functionality here..');
+    this.setActiveBottomPanel('auditTrail');
+  }
+
+  setActiveBottomPanel(panel: string) {
+    if(!this.isBottomPanelOpen) {
+      this.isBottomPanelOpen = true;
+      this.activeBottomPanel = panel;
+      return;
+    }
+
+    if(this.activeBottomPanel === panel) {
+      this.isBottomPanelOpen = false;
+      this.activeBottomPanel = null;
+      return;
+    }
+
+    this.isBottomPanelOpen = true;
+    this.activeBottomPanel = panel;
+  }
+
+  closeActiveBottomPanel() {
+    this.isBottomPanelOpen = false;
+    this.toolbar.resetActiveElement();
   }
 
 }

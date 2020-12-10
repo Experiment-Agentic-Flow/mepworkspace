@@ -6,10 +6,8 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./summary-new.component.scss']
 })
 export class SummaryNewComponent implements OnInit {
-
   constructor() { }
 
   ngOnInit() {
   }
-
 }

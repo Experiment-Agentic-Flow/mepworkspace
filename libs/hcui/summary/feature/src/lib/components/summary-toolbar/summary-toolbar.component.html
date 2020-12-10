@@ -1,0 +1,24 @@
+<div class="summary-toolbar-container" *transloco="let t; read: 'summary'">
+  <dx-toolbar class="summary-toolbar" [height]="32">
+    <dxi-item id="itemsGroupingBtn" [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
+
+    <div *dxTemplate="let data of 'itemsGroupingTemplate'">
+      <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onItemGroupingsClick()">
+        <i class="ticons ticons-solid_view_list"></i>
+      </a>
+      <mep-selection-grouping
+        id="groupingTarget"
+        positionTarget="#itemGroupingBtn"
+        title="Item Groupings"
+        addGroupingPlaceholder="Add grouping"
+        clearAllButtonLabel="Clear All"
+        [availableList]="itemGroupingsList"
+        [selectedIds]="itemGroupingIds"
+        [visible]="itemGroupingsVisible"
+        (selectionChanged)="onItemGroupingsChanged()"
+        (dialogHidden)="onItemGroupingsHidden()"
+      >
+      </mep-selection-grouping>
+    </div>
+  </dx-toolbar>
+</div>

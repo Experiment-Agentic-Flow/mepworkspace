@@ -7,9 +7,8 @@ import { SummaryNewComponent } from './containers/summary-new.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import {
-  DxDataGridModule, DxCheckBoxModule,
-  DxPopupModule, DxButtonModule, DxTooltipModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule
+  DxDataGridModule, DxCheckBoxModule, DxPopupModule, DxButtonModule, DxTooltipModule, DxValidatorModule, DxValidationGroupModule,
+  DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule, DxToolbarModule
 } from 'devextreme-angular';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
@@ -29,12 +28,14 @@ import { ContactsUiModule } from '@hcworkspace/contacts/ui';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridSwissComponent } from './components/summary-grid/summary-grid-swiss/summary-grid-swiss.component';
 import { SummaryGridNaElectricalComponent } from './components/summary-grid/summary-grid-na-electrical/summary-grid-na-electrical.component';
 import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summary-grid-na-mechanical/summary-grid-na-mechanical.component';
 import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-uk/summary-grid-uk.component';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -65,18 +66,20 @@ export const summaryRoutes: Route[] =
     DxDropDownBoxModule,
     DxLookupModule,
     DxTooltipModule,
+    DxToolbarModule,
     NgSelectModule,
     DxListModule,
     FeatureToggleModule,
     ContactsUiModule,
     TranslocoModule,
-    TranslocoLocaleModule.init()
+    TranslocoLocaleModule.init(),
+    SharedUiModule
   ],
   declarations: [
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
     SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent, SummaryGridComponent, SummaryGridUkComponent, 
-    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent
+    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent, SummaryToolbarComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent

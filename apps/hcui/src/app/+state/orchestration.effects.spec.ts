@@ -70,6 +70,8 @@ import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction
 } from '@hcworkspace/hcui/summary/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { CookieService } from 'ngx-cookie-service';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 
@@ -78,13 +80,13 @@ describe('Orchestration effects', () => {
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {}
+      navigate() { }
     };
     const credentialsService = {
       get logoutUrl() {
         return '';
       },
-      loginAuthViaTpass() {}
+      loginAuthViaTpass() { }
     };
     const customerFacadeStub = <any>{
       get sku$() {
@@ -99,13 +101,21 @@ describe('Orchestration effects', () => {
     };
 
     const closeoutServiceStub: CloseoutService = <any>{
-      getFinalPricing: () => {}
+      getFinalPricing: () => { }
     };
 
     const estimateFacadeStub: EstimatesFacade = <any>{
-      setFinalPricingCheckInProgress: () => {}
+      setFinalPricingCheckInProgress: () => { }
     };
 
+    const mcaaFacadeStub = {
+      authenticateMcaaTokenWithExistingDetails() { },
+      clearMcaaToken() { }
+    }
+
+    const cookieServiceStub = {
+      get() { }
+    }
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any> {
       companySettings$: of()
     }
@@ -121,6 +131,8 @@ describe('Orchestration effects', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
+        { provide: CookieService, useFactory: () => cookieServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         provideMockActions(() => actions$)
       ]
@@ -253,6 +265,9 @@ describe('Orchestration effects', () => {
       const authFacade = TestBed.inject(AuthFacade);
       authFacade.isAuthenticated$ = of(false);
 
+      const mcaaFacade = TestBed.inject(McaaFacade);
+      spyOn(mcaaFacade, 'clearMcaaToken');
+
       const credentialsServiceStub = TestBed.inject(MepCredentialService);
       spyOnProperty(credentialsServiceStub, 'logoutUrl').and.returnValue('logout-url');
 
@@ -263,6 +278,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: new LogoutSuccess() });
 
       subject.loggedOut$.subscribe(() => {
+        expect(mcaaFacade.clearMcaaToken).toHaveBeenCalled();
         expect(routerSpy).toHaveBeenCalledWith(['externalRedirect', { externalUrl: 'logout-url' }]);
         done();
       });
@@ -748,4 +764,83 @@ describe('Orchestration effects', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
     expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
   });
+
+  describe('authenticateMCAAToken$', () => {
+    it('Should authenticate mcaa auth details from the cookie', done => {
+      const mcaaAuthDetails = {
+        mcaaTokenExpired: false,
+        mcaaLinkDate: new Date(),
+        mcaaToken: 'mcaaToken'
+      }
+      const mcaaFacade = TestBed.inject(McaaFacade);
+      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
+      const cookieService = TestBed.inject(CookieService);
+      spyOn(cookieService, 'get').and.returnValue(JSON.stringify(mcaaAuthDetails));
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      subject.authenticateMCAAToken$.subscribe(_=>{
+        expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).toHaveBeenCalledWith(JSON.parse(JSON.stringify(mcaaAuthDetails)), undefined, true);
+        done();
+      });
+      getTestScheduler().flush();
+    })
+
+    it('Should not authenticate mcaa auth details if mcaa cookie is empty', () => {
+      const mcaaFacade = TestBed.inject(McaaFacade);
+      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
+      const cookieService = TestBed.inject(CookieService);
+      spyOn(cookieService, 'get').and.returnValue('');
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      subject.authenticateMCAAToken$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
+    })
+
+    it('Should not authenticate mcaa auth details if mcaa details not valid', () => {
+      const mcaaAuthDetails = {
+        mcaaTokenExpired: undefined,
+        mcaaLinkDate: undefined,
+        mcaaToken: undefined
+      }
+      const mcaaFacade = TestBed.inject(McaaFacade);
+      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
+      const cookieService = TestBed.inject(CookieService);
+      spyOn(cookieService, 'get').and.returnValue(JSON.stringify(mcaaAuthDetails));
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(true);
+
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      subject.authenticateMCAAToken$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
+    })
+
+    it('Should not authenticate mcaa auth details if mcaa feature flag not set', () => {
+      const mcaaFacade = TestBed.inject(McaaFacade);
+      spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = of(false);
+
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      subject.authenticateMCAAToken$.subscribe();
+      getTestScheduler().flush();
+
+      expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
+    })
+  })
 });

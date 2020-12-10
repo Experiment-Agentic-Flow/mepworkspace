@@ -88,4 +88,9 @@ export class ItemManagerService {
   deleteCustomItem(partId: string): Observable<any> {
     return this.httpClient.delete(`${this.config.itemManagerPartURI}/${partId}`);
   }
+
+  checkUserPermission(folderId: string): Observable<boolean> {
+    const url = `${this.config.itemManagerFolderURI}/checkUserPermission/${folderId}`;
+    return this.httpClient.get<boolean>(url);
+  }
 }

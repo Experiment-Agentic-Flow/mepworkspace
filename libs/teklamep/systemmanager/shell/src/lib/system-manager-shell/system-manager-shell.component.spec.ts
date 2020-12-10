@@ -9,13 +9,10 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { SortingCriteria, TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from './system-manager-request.controller';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 import { By } from '@angular/platform-browser';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
@@ -58,9 +55,7 @@ describe('SystemManagerShellComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        },
-        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+        }
       ]
     }).compileComponents();
 
@@ -614,9 +609,7 @@ describe('SystemManagerShellComponent - IT', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        },
-        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+        }
       ]
     }).compileComponents();
 
