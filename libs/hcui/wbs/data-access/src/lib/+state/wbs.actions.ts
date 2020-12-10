@@ -7,6 +7,8 @@ export const createCustomerWbsForest = createAction('[Wbs] Create Customer Wbs F
   payload
 }));
 
+export const navigateToEstimates = createAction('[Wbs] Redirect to estimates');
+
 export const createCustomerForestWbsSuccess = createAction(
   '[Wbs] Create Customer Wbs Forest Success',
   (payload: WbsTreeResponse) => ({

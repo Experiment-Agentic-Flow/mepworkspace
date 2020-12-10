@@ -1,9 +1,9 @@
 import { WbsConfig } from './../config/wbsConfig';
-import { MepAuthApi } from '@hcworkspace/mepauthenticate';
 import { Inject, Injectable } from '@angular/core';
 import * as TC from 'trimble-connect-sdk';
 import { CreateTreeRequest } from 'trimble-connect-sdk';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import { WbsStateService } from '../application-services/wbs-state.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,17 +11,16 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 export class WbsOrganizerService {
   orgClient: TC.Organizer;
 
-  constructor(@Inject(WbsConfig) private wbsConfig: WbsConfig, private mepAuthService: MepAuthApi) {
-    //TODO: add token$ this using state service for data-access
+  constructor(@Inject(WbsConfig) private wbsConfig: WbsConfig, private stateService: WbsStateService) {
     //TODO: try pipe with filter instead of subscribe?
-    this.mepAuthService.token$.subscribe(token => {
+    this.stateService.accessToken$.subscribe(token => {
       const serviceCredentials = new TC.ServiceCredentials();
       serviceCredentials.token = token;
 
       this.orgClient = new TC.Organizer({
         credentials: serviceCredentials
       });
-
+      
       this.orgClient.config.credentials = { token: token };
       this.orgClient.config.serviceUri = this.wbsConfig.organizerURI;
     });

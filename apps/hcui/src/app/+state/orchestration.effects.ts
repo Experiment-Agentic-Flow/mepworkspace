@@ -21,7 +21,8 @@ import {
   RequestTrial,
   CustomerFacade,
   ClearCustomerState,
-  NavigateToCustomer
+  NavigateToCustomer,
+  FeatureFlagsByGroupSuccess
 } from '@hcworkspace/persist';
 import {
   EstimatesActionTypes,
@@ -289,37 +290,54 @@ export class OrchestrationEffects {
     ])
   );
 
- //TODO: new effect based on FeatureFlagSuccess -  to get it before /estimates
+  @Effect()
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(WbsActions.navigateToEstimates),
+    switchMap(() => of(new UpdateCompanySettingsLoading(false))),
+    tap(() => this.router.navigate(['estimates']))
+  );
 
   @Effect()
-  navigateToEstimate$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    mergeMap(() => {
-      return [
-        new UpdateCompanySettingsLoading(false),
-        WbsActions.checkforCustomerWbsForest()
-      ];
-    }),
-    tap(() => this.router.navigate(['estimates']))
+  checkforCustomerWbsForest$ = this.actions$.pipe(
+    ofType<FeatureFlagsByGroupSuccess>(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    map(action => {
+      debugger
+      if(action.payload.TruEst_Dev_BaseWBS) {
+        return WbsActions.checkforCustomerWbsForest();
+      }
+      else {
+        return WbsActions.navigateToEstimates();
+      }
+    })
   );
 
   @Effect()
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.checkforCustomerWbsForest),
     withLatestFrom(this.appSettingsFacade.companySettings$),
-    filter(([_, companySettings]) => companySettings.estimationSettings?.wbsForestId == null),
-    map(([_, companySettings]) => WbsActions.createCustomerWbsForest(companySettings.tenant))
+    map(([_, companySettings]) =>{
+      debugger
+      if( companySettings.estimationSettings?.wbsForestId == null ){
+        return WbsActions.createCustomerWbsForest(companySettings.tenant);
+      }
+      else {
+        return WbsActions.navigateToEstimates();
+      }
+    })
   );
 
   @Effect()
   updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.createCustomerForestWbsSuccess),
     withLatestFrom(this.appSettingsFacade.companySettings$),
-    map(([action, companySettings]) => {
+    mergeMap(([action, companySettings]) => {
       companySettings.estimationSettings = {
         wbsForestId :action.payload.forestId
       };
-      return new SaveCompanyWbsForest(companySettings);
+      debugger
+      return [new SaveCompanyWbsForest(companySettings), 
+        WbsActions.navigateToEstimates()
+      ];
     })
   );
 
