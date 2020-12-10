@@ -55,9 +55,10 @@
     border-radius: 0px;
     margin-top: 1px;
     margin-left: 5px;
-    display: flex; //needed to display a custom icon
+    display: flex; //needed to display a custom icon on the left hand side of the scale dropdown
   }
 
+  //to display an icon on the drop down
   dx-select-box::before {
     content: "\f10d";
     font-family: trimble-icons !important;
