@@ -1,55 +1,68 @@
+@import 'apps/hcui/src/styles/variables.scss';
+
 .canvas-toolbar-controls {
   display: flex;
   justify-content: flex-start;
   margin-right: auto;
   height: 39px;
 
-  &.control-section {
+  .control-section {
     padding: 0;
-    &.control-section-title {
-      font-size: 10px;
-      font-weight: 600;
-    }
-    & button.btn.btn-light {
-      height: 36px;
-      width: 36px;
-    }
-    &.current-drawing-select .inner-container {
-      padding-right: 0;
-      display: flex;
-    }
-    &.footer-scales .footer-scale-display {
-      font-weight: bold;
-      height: calc(100% - 15px);
-      display: flex;
-      align-items: center;
-    }
 
+    .inner-container {
+      padding: 2px;
+    }
   }
 
-  &.inner-container {
-    padding: 2px;
+  .control-section-navigate {
+    display: flex;
+    padding-right: 5px;
   }
 
-}
+  .right-separator {
+    display: flex;
+    justify-content: center;
 
-.control-section-navigate {
-  display: flex;
-  padding-right: 5px;
-}
+    &::after {
+      content: "|";
+      float: right;
+      color: $col_gray_2;
+      padding: 5px;
+    }
+  }
 
-.right-separator {
-  display: flex;
-  justify-content: center;
-
-  &::after{
-    content: "|";
-    float: right;
-    color: #6a6976;
-    padding: 5px;
+  .scale-container {
+    padding-left: 5px;
+    width: 180px;
   }
 }
 
-.size-container{
-  padding-left: 5px;
+::ng-deep {
+  //override the styles of all *buttons* within the mep-toolbar
+  button.btn.btn-light {
+    height: 36px !important;
+    width: 36px !important;
+  }
+
+  .dx-texteditor-input {
+    margin: 0;
+    padding: 3px 0 8px 10px !important;
+  }
+
+
+  dx-select-box.dx-selectbox.dx-textbox.dx-texteditor {
+    height: 30px;
+    border-radius: 0px;
+    margin-top: 1px;
+    margin-left: 5px;
+    display: flex; //needed to display a custom icon
+  }
+
+  dx-select-box::before {
+    content: "\f10d";
+    font-family: trimble-icons !important;
+    font-size: 24px;
+    padding-top: 0;
+    padding-left: 4px;
+  }
 }
