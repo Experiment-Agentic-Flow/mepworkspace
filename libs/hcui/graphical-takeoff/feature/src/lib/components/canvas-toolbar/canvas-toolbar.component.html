@@ -1,11 +1,11 @@
 <div class="canvas-toolbar-controls">
   <div class="control-section">
-    <div class="inner-container size-container right-separator" style="height:100%;">
-      <!-- Try ng-select-->
-      <dx-select-box #scaleSelectBox [dataSource]="scales" displayExpr="name" valueExpr="id" id="btnScaleSelector"
+    <div class="inner-container scale-container right-separator">
+      <dx-select-box displayExpr="name" valueExpr="id" id="btnScaleSelector" [dataSource]="scales"
                      [placeholder]="scaleDropDownPlaceholderText" [value]="activeDrawing?.scaleId" (onValueChanged)="onScaleChanged($event)">
+
       </dx-select-box>
-    </div>t
+    </div>
   </div>
   <div class="control-section">
     <div class="inner-container right-separator" style="padding-right:0;">
