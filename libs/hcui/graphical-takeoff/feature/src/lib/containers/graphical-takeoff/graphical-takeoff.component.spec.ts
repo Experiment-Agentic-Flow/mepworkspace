@@ -79,7 +79,7 @@ describe('GraphicalTakeoffComponent', () => {
     component.toolbar = <any>{
       resetActiveElement(){}
     };
-    const toolbarSpy = spyOn(component.toolbar, "resetActiveElement");
+    
     component.isBottomPanelOpen = true;
 
     component.closeActiveBottomPanel();
