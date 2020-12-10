@@ -9,14 +9,15 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
 })
 export class SiteDetailsComponent implements OnInit {
   siteForm: FormGroup;
+  @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
 
-  constructor(private formBuilder: FormBuilder) { }
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.siteForm = this.formBuilder.group({
       id: '',
       siteDetails: this.formBuilder.group({
-        name: ['',[this.whitespaceValidator]]
+        name: ['', [this.whitespaceValidator]]
       }),
       address: this.formBuilder.group({
         addressLine1: '',
@@ -29,7 +30,7 @@ export class SiteDetailsComponent implements OnInit {
     });
   }
 
-  onSubmit(){
+  onSubmit() {
     const site: Site = {
       id: this.siteForm.get('id').value,
       name: this.siteForm.get('siteDetails.name').value.trim(),
