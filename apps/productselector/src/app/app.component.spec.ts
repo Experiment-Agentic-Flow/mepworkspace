@@ -13,8 +13,6 @@ import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
-  let app: AppComponent;
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -44,9 +42,6 @@ describe('AppComponent', () => {
         }
       ]
     }).compileComponents();
-
-    const fixture = TestBed.createComponent(AppComponent);
-    app = fixture.debugElement.componentInstance;
   });
 
   afterEach(() => {
@@ -54,20 +49,14 @@ describe('AppComponent', () => {
   });
 
   it('should create the app', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
   });
 
   it(`should have as title 'productselector'`, () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('productselector');
-  });
-
-  it('should prevent right click', () => {
-    const event = {
-      preventDefault(){}
-    };
-    spyOn(event, "preventDefault").and.callThrough();
-
-    app.onRightClick(event);
-    expect(event.preventDefault).toHaveBeenCalledTimes(1);
   });
 });
