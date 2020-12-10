@@ -898,6 +898,6 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "failedLoadSites": "[Failed to load sites]"
+    "failedLoadSites": "Erreur lors du chargement des sites"
   }
 }
