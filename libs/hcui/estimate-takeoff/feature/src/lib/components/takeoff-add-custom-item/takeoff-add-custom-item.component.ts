@@ -17,18 +17,18 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   itemCatalogDescriptionForm: FormGroup;
   isFormSubmitted: boolean;
 
-  constructor(private formBuilder: FormBuilder) {}
-
-  ngOnInit() {
-    this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
-  }
-
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
       catalogNumber: ''
     };
+  }
+
+  constructor(private formBuilder: FormBuilder) {}
+
+  ngOnInit() {
+    this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
   closePanel() {
@@ -37,8 +37,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
-    if (!viewModel)
+    if (!viewModel) {
       return null;
+    }
 
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
@@ -64,6 +65,5 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   onOpen() {
     this.clearForm();
-  } 
-
+  }
 }
