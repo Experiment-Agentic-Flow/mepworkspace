@@ -55,7 +55,8 @@ import {
   SelectRegionForCompanySettings,
   CompanySettingsSaved,
   ApplicationSettingsError,
-  UpdateCompanySettingsLoading
+  UpdateCompanySettingsLoading,
+  ApplicationSettingsFacade
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
@@ -69,6 +70,8 @@ import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction
 } from '@hcworkspace/hcui/summary/data-access';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -103,6 +106,10 @@ describe('Orchestration effects', () => {
       setFinalPricingCheckInProgress: () => {}
     };
 
+    const appSettingsFacadeStub: ApplicationSettingsFacade = <any> {
+      companySettings$: of()
+    }
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -114,6 +121,7 @@ describe('Orchestration effects', () => {
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: CloseoutService, useFactory: () => closeoutServiceStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -597,15 +605,35 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should redirect to estimates page on FeatureFlagSuccess action', () => {
+  it('should redirect to estimates page on navigateToEstimates action', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
+    actions$ = hot('a', { a: WbsActions.navigateToEstimates() });
 
-    expect(subject.navigateToEstimate$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
+    expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
+  });
+
+  it('should dispatch [Wbs] Check for Customer Wbs Forest on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    
+    const featureFlags = new FeatureToggleData();
+    featureFlags.TruEst_Dev_BaseWBS = true;
+    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(featureFlags) });
+
+    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: WbsActions.checkforCustomerWbsForest()}));
+  });
+
+  it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is false', () => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    
+    const featureFlags = new FeatureToggleData();
+    featureFlags.TruEst_Dev_BaseWBS = false;
+    actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(featureFlags) });
+
+    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: WbsActions.navigateToEstimates()}));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
