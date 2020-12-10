@@ -48,7 +48,7 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists/:id',
         pathMatch: 'full',
         component: TakeoffListComponent,
-        canActivate: [FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard, MepAuthGuard],
         resolve: [TakeoffListsResolverService],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
@@ -56,7 +56,7 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists',
         component: TakeoffListsComponent,
         data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
-        canActivate: [FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard, MepAuthGuard],
         resolve: [TakeoffListsResolverService]
       },
 
