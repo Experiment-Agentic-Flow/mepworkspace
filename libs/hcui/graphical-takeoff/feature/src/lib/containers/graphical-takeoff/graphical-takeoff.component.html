@@ -1,8 +1,9 @@
 <div id="drawing-tabs-container">
   <h4>Drawing Tabs</h4>
 </div>
-<div id="canvas-toolbar" *transloco="let t; read: 'takeoff.footer'">
+<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
 <mep-canvas-toolbar
+  [tools]="tools"
   [activeDrawing]="activeDrawing"
   [scales]="scales$ | async"
   [isRunActive]="runActive$ | async"

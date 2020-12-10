@@ -8,25 +8,22 @@ import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-
   styleUrls: ['./canvas-toolbar.component.scss']
 })
 export class CanvasToolbarComponent implements OnInit {
-  tools: Array<CanvasCommand>;
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
-
+  @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
   @Input() scales: any;
   @Input() isRunActive: boolean;
   @Input() scaleDropDownPlaceholderText: string;
-  @Input() canRotate: boolean;
+  @Input() canRotate: boolean = true;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  constructor(private toolsService: ToolsService) {
-    this.tools = this.toolsService.getTools('pro', false);
-  }
+  constructor() { }
 
   onToolSelected($event) {
     this.toolSelected.emit($event);
