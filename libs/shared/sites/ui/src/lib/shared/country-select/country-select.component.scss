@@ -5,7 +5,7 @@
   & .ng-dropdown-panel {
     margin-top: 4px;
     border-radius: 0px;
-    box-shadow: 0px 0px 3px rgba(54, 53, 69, 0.4);
+    box-shadow: 0px 0px 3px #{$col_trimble_gray};
     z-index: 500;
 
     & .ng-dropdown-footer {
@@ -16,7 +16,7 @@
         padding-left: 8px;
         padding-bottom: 10px;
         padding-top: 10px;
-        box-shadow: 0px -2px 4px rgba(54, 53, 69, 0.1);
+        box-shadow: 0px -2px 4px #{$col_trimble_gray};
 
         &:hover {
           background-color: $col_blue_pale_2;
