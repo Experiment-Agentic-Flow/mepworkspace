@@ -1,4 +1,4 @@
-<div id="country-select-container" *transloco="let t; read: 'countries'">
+<div id="country-select-container" *transloco="let t; read: 'sites'">
   <ng-select
     class="country-select"
     [items]="countries"
@@ -6,7 +6,7 @@
     [clearable]="false"
     [searchFn]="searchCountryFn"
     placeholder=""
-    notFoundTest=""
+    notFoundText=""
     (change)="onSelectionChanged($event)"
   >
     <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
