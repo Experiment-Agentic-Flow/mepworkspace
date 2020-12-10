@@ -1,21 +1,25 @@
 <div class="takeoff-audit-trail-container">
   <mep-takeoff-audit-trail-north-america-mechanical
-    [currencySymbol]="currencySymbol$ | async"
     *ngIf="region === dataGridRegion.NAMechanical"
+    [currencySymbol]="currencySymbol$ | async"
+    [dataSource]="auditTrail"
   ></mep-takeoff-audit-trail-north-america-mechanical>
 
   <mep-takeoff-audit-trail-north-america-electrical
-    [currencySymbol]="currencySymbol$ | async"
     *ngIf="region === dataGridRegion.NAElectrical"
+    [currencySymbol]="currencySymbol$ | async"
+    [dataSource]="auditTrail"
   ></mep-takeoff-audit-trail-north-america-electrical>
 
   <mep-takeoff-audit-trail-uk
-    [currencySymbol]="currencySymbol$ | async"
     *ngIf="region === dataGridRegion.UK"
+    [currencySymbol]="currencySymbol$ | async"
+    [dataSource]="auditTrail"
   ></mep-takeoff-audit-trail-uk>
 
   <mep-takeoff-audit-trail-swiss
-    [currencySymbol]="currencySymbol$ | async"
     *ngIf="region === dataGridRegion.Swiss"
+    [currencySymbol]="currencySymbol$ | async"
+    [dataSource]="auditTrail"
   ></mep-takeoff-audit-trail-swiss>
 </div>

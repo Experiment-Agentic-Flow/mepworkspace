@@ -2,10 +2,10 @@
 @@@DaVinci               	adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com dragos_dumitriu@trimble.com catalinmihai_ezaru@trimble.com mariamagdalena_marin@trimble.com sorinaandreea_ocheana@trimble.com
 CODEOWNERS               	@@OwnersGroup
 *               			@@OwnersGroup
-apps/elementselector		@@DaVinci
-apps/elementselector-e2e	@@DaVinci
-apps/productselector		@@DaVinci
-apps/productselector-e2e	@@DaVinci
-apps/systemmanager			@@DaVinci
-apps/systemmanager-e2e		@@DaVinci
-libs/teklamep				@@DaVinci
+apps/elementselector/		@@DaVinci
+apps/elementselector-e2e/	@@DaVinci
+apps/productselector/		@@DaVinci
+apps/productselector-e2e/	@@DaVinci
+apps/systemmanager/			@@DaVinci
+apps/systemmanager-e2e/		@@DaVinci
+libs/teklamep/				@@DaVinci

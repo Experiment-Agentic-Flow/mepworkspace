@@ -55,8 +55,6 @@ export enum CloseoutActionTypes {
   UpdateGlobalFactorsModel = '[Closeout] Update Globla Factors Breakdown',
   UpdateSystemsBreakdownsModel = '[Closeout] Update Systems Breakdown',
   UpdateDrawingsBreakdownsModel = '[Closeout] Update Drawings Breakdown',
-  CloseoutDataInitialized = '[Closeout] CloseoutDataInitialized',
-  CloseoutDataInitializedError = "[Closeout] CloseoutDataInitializedError",
   StartLabor = "[Closeout] StartLabor",
   LaborStarted = "[Closeout]  LaborStarted",
   LaborStartedError = "[Closeout] LaborStartedError",
@@ -381,15 +379,6 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 
 //END BREAKDOWN
 
-export class CloseoutDataInitialized implements Action {
-  readonly type = CloseoutActionTypes.CloseoutDataInitialized;
-}
-
-export class CloseoutDataInitializedError implements Action {
-  readonly type = CloseoutActionTypes.CloseoutDataInitializedError;
-  constructor(public payload: any) { }
-}
-
 
 export type CloseoutAction =
   ApiErrorCloseout |
@@ -462,10 +451,8 @@ export type CloseoutAction =
   UpdateSystemsBreakdownsModel |
   UpdateDrawingsBreakdownsModel |
 
-  CloseoutDataInitialized |
   ResetFinalPricing |
-  FinalPricingTotalsUpdated |
-  CloseoutDataInitializedError;
+  FinalPricingTotalsUpdated ;
 
 
 export const fromCloseoutActions = {
@@ -539,7 +526,5 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
 
-  CloseoutDataInitialized,
-  CloseoutDataInitializedError,
   FinalPricingTotalsUpdated
 };

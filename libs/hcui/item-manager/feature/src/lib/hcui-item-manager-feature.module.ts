@@ -21,7 +21,6 @@ import {
   DxValidationGroupModule,
   DxValidatorModule
 } from 'devextreme-angular';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
@@ -34,8 +33,9 @@ import { UniqueItemNameDirective } from './components/item-manager-modal/unique-
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
-import { CreateCustomItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
+import { MyContentGuard } from './my-content.guard';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -62,12 +62,14 @@ export const itemManagerRoutes: Routes = [
       {
         path: ':folderId',
         pathMatch: 'full',
-        component: ItemLibraryComponent
+        component: ItemLibraryComponent,
+        canActivate: [MyContentGuard]
       },
       {
         path: 'lists/:listId',
         pathMatch: 'full',
-        component: ItemManagerListComponent
+        component: ItemManagerListComponent,
+        canActivate: [MyContentGuard]
       },
 
       {
@@ -82,7 +84,6 @@ export const itemManagerRoutes: Routes = [
   imports: [
     CommonModule,
     ShareModule,
-    AuthenticateModule,
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,
@@ -104,11 +105,11 @@ export const itemManagerRoutes: Routes = [
     ReactiveFormsModule,
     UtilsCommonModule,
     UiCommonModule,
-    NgSelectModule
+    NgSelectModule,
+    HcuiSharedUiModule
   ],
   providers: [TakeoffListsResolverService, DecimalPipe],
   declarations: [
-    CreateCustomItemComponent,
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,

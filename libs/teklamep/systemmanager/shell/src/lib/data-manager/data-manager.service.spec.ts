@@ -8,6 +8,9 @@ import { using } from 'jasmine-test-cases';
 
 import { DataManagerService } from './data-manager.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
+import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from '../system-manager-controllers/system-manager.controllers.mocks';
 
 describe('DataManagerService', () => {
   let service: DataManagerService;
@@ -73,7 +76,10 @@ describe('DataManagerService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ErrorHandlerService]
+      providers: [ErrorHandlerService,
+        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
+        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+      ],
     });
     service = TestBed.inject(DataManagerService);
   });
@@ -142,7 +148,7 @@ describe('DataManagerService', () => {
     spyOn(JSON, 'stringify').and.returnValue('');
     (service as any).systemProperties = mockListProperties;
 
-    service.sendData();
+    service.getJSONDataAsString();
     expect(JSON.stringify).toHaveBeenCalledTimes(1);
   });
 

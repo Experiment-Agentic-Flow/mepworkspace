@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -41,7 +41,7 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize
 } from '@hcworkspace/hcui/takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
 import {
@@ -59,6 +59,8 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
+import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { CookieService } from 'ngx-cookie-service';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -72,8 +74,10 @@ export class OrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
+    private mcaaFacade: McaaFacade,
+    private cookieService: CookieService,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) {}
+  ) { }
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
@@ -116,6 +120,7 @@ export class OrchestrationEffects {
     switchMapTo(this.authFacade.isAuthenticated$),
     filter(authenticated => !authenticated),
     tap(() => {
+      this.mcaaFacade.clearMcaaToken();
       this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
     })
   );
@@ -296,6 +301,31 @@ export class OrchestrationEffects {
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
+
+  @Effect({ dispatch: false })
+  authenticateMCAAToken$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    switchMapTo(this.licenseFacade.featureMCAALabor$),
+    filter(flag => flag === true),
+    take(1),
+    tap(() => {
+      const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
+
+      if (mcaaAuthDetailsAsCookieString) {
+        const mcaaAuthDetails = JSON.parse(mcaaAuthDetailsAsCookieString);
+
+        if (mcaaAuthDetails && this.isCookieMcaaAuthCookie(mcaaAuthDetails)) {
+          //Existing Auth details will be undefined otherwise would be passing the same value twice
+          this.mcaaFacade.authenticateMcaaTokenWithExistingDetails(mcaaAuthDetails, undefined, true);
+        }
+      }
+    })
+  );
+
+  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
+    const mcaa = cookie as McaaAuthDetails;
+    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
+  }
 
   @Effect()
   checkforCustomerWbsForest$ = this.actions$.pipe(

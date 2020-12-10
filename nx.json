@@ -14,9 +14,6 @@
     "hcui-e2e": {
       "tags": []
     },
-    "authenticate": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -335,7 +332,13 @@
         "type:ui"
       ]
     },
-    "hcui-mcaa-authentication-feature": {
+    "hcui-mcaa-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-mcaa-feature": {
       "tags": [
         "scope:hcui",
         "type:feature"

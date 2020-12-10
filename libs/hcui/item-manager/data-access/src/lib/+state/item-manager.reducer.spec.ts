@@ -2,7 +2,7 @@ import { AreaType } from '../models/area-type';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerState, itemManagerReducer } from './item-manager.reducer';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
+import { ItemManagerObject, Origin, Discriminator, PartViewModel, initFolderInfo } from '../models/item-manager.model';
 import { ActiveArea } from '../models/active-area';
 import { Breadcrumb } from '../models/breadcrumb.model';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
@@ -238,12 +238,22 @@ describe('Item Manager Reducer', () => {
         partList: []
       };
 
-
       const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
       const newState = itemManagerReducer(initialState, initialAction);
 
       expect(newState.isItemList).toBe(true);
       expect(newState.childFolders.length).toBe(testItemList.childFolders.length);
+    })
+
+    it('should load item list with child folders', () => {
+      let initialState: ItemManagerState = <any>{
+        itemListLoaded: false
+      };
+
+      const initialAction = ItemManagerActions.loadItemListSuccess(testItemList);
+      const newState = itemManagerReducer(initialState, initialAction);
+
+      expect(newState.itemListLoaded).toBe(true);
     })
   });
 
@@ -698,7 +708,8 @@ describe('Item Manager Reducer', () => {
   describe('Part List', () => {
     it('should set the part list', () =>{
       const initialState: ItemManagerState = <any> {
-        partList: []
+        partList: [],
+        itemListPartsLoaded: false
       };
       const mockData: PartViewModel[] = [
         {
@@ -732,6 +743,7 @@ describe('Item Manager Reducer', () => {
       const action = ItemManagerActions.getItemListPartsSuccess(mockData);
       const newState = itemManagerReducer(initialState, action);
       expect(newState.partList).toEqual(mockData);
+      expect(newState.itemListPartsLoaded).toEqual(true);
     })
   });
 
@@ -776,8 +788,6 @@ describe('Item Manager Reducer', () => {
     })
   });
 
-
-
   describe('Delete Custom Item', () => {
     it('should remove the deleted item from the list', () => {
       const part1 = <any>{
@@ -795,6 +805,33 @@ describe('Item Manager Reducer', () => {
       expect(newState.partList.length).toBe(0);
     });
   });
+
+  describe('resetFolderState', () => {
+    it('should reset the current folder state', () =>{
+      const initialState: ItemManagerState = <any>{
+        id: "a",
+        name: "b",
+        parentFolders: ["c"],
+        childFolders: ["d"],
+        partList: ["e"],
+        isItemList: true,
+        itemListLoaded: true,
+        itemListPartsLoaded: true
+      };
+
+      const expected: ItemManagerState = <any>{
+        ...initFolderInfo,
+        itemListLoaded: false,
+        itemListPartsLoaded: false
+      }
+
+      const action = ItemManagerActions.resetFolderState(initFolderInfo);
+
+      const newState = itemManagerReducer(initialState, action);
+      expect(newState).toEqual(expected);
+    })
+  });
+
 
   describe('Unknown Action', () => {
     it('should return the initial state', () => {

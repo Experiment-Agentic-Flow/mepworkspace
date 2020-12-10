@@ -5,9 +5,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
 import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
-import { SystemManagerReceiveController } from './system-manager-receive.controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from './system-manager-request.controller';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
 @Component({
@@ -46,12 +43,8 @@ export class SystemManagerShellComponent implements OnInit {
 
   constructor(
     private readonly dataManager: DataManagerService,
-    private readonly controller: SystemManagerRequestController,
     private cdr: ChangeDetectorRef,
-    receiveMessageService: ReceiveMessageHandler
   ) {
-    const recieveController = new SystemManagerReceiveController();
-    receiveMessageService.registerController(recieveController);
   }
 
   ngOnInit() {

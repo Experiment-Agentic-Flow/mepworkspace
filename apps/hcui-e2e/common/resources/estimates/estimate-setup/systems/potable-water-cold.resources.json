@@ -1,6 +1,7 @@
 { 
   "CopperTypeL955Solder": "Copper, Type L, 95/5 Solder-Potable Water, Cold",  
   "OneHalf": "1/2",
+  "MetricScale": "1cm : 10cm",
   "Scale": "1/4\" = 1'",
   "TypeLHardCopperTubePe": "Type L Hard Copper Tube PE"
 }

@@ -518,6 +518,7 @@
     "auditTrail": "Stückliste"
   },
   "estimateTakeoff": {
+    "deleteItemAuditTrailButton":"Löschen",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -532,7 +533,24 @@
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
-      "noData": "Keine Daten"
+      "noData": "Keine Daten",
+      "options": {
+        "reset": "Zurücksetzen",
+        "contains": "Enthält",
+        "notContains": "Enthält nicht",
+        "startsWith": "Beginnt mit",
+        "endsWith": "Endet mit",
+        "equals": "Ist gleich",
+        "notEquals": "Ist nicht gleich",
+        "lessThan": "Kleiner als",
+        "greaterThan": "Grösser als",
+        "lessThanOrEqual": "Kleiner oder gleich",
+        "greaterThanOrEqual": "Grösser oder gleich",
+        "between": "Zwischen"
+      }
+    },
+    "customItem": {
+      "customItemTitle": "Artikel erstellen und hinzufügen"
     }
   },
   "takeoff": {
@@ -863,7 +881,11 @@
     "priceLaborUnit": "Preis / Arbeitseinheit"
   },
   "sites": {
+    "title": "Standorte",
+    "createNew": "Neu Erstellen",
+    "noSite": "Es sind keine Baustellen zur Anzeige vorhanden. Legen Sie über die Schaltfläche \"Neu Erstellen\" eine Baustelle an.",
     "createNewSite": "Neuen Standort Anlegen",
+    "siteNameColumn": "Name",
     "backToSites": "Zurück zu Baustellen",
     "create": "Erstellen",
     "cancel": "Abbrechen",
@@ -873,8 +895,9 @@
     "addressLine1": "Adresszeile 1",
     "addressLine2": "Adresszeile 2",
     "city": "Stadt",
-    "stateProvinceRegion": "Bundesland / Landkreis / Region",
-    "zipPostalCode": "PLZ / Postleitzahl",
-    "country": "Land"
+    "stateProvince": "Bundesland / Landkreis / Region",
+    "postalCode": "PLZ / Postleitzahl",
+    "country": "Land",
+    "failedLoadSites": "[Failed to load sites]"
   }
 }
