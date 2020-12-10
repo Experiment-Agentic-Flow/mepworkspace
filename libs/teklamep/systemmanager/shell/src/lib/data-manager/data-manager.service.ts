@@ -38,8 +38,8 @@ export class DataManagerService {
       const dataString = this.controller.getSystemProperties() ?? JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
        for(let prop of this.systemProperties){
-         prop.systemCode = prop.systemCode ?? "-";
-         prop.systemName = prop.systemName ?? prop.systemType
+         prop.systemCode = prop.systemCode && prop.systemCode.trim()!== "" ? prop.systemCode : "-";
+         prop.systemName = prop.systemName && prop.systemName.trim()!== "" ? prop.systemName : prop.systemType;
        }
       this.mapData();
       return [...this.disciplineList];
