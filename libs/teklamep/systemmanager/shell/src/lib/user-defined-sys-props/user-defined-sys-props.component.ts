@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
-import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 
 @Component({
   selector: 'hcworkspace-user-defined-sys-props',
@@ -19,7 +19,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   @Input() shellNewButtonDisabled = false;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
-  @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
+  @Output() saveChanges: EventEmitter<SystemManagerItem> = new EventEmitter();
   @Output() cancelChanges = new EventEmitter<boolean>();
 
   @ViewChild('systemNameInput') systemNameInputElement: ElementRef;
