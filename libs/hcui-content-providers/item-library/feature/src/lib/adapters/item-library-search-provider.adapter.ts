@@ -25,7 +25,7 @@ export class ItemLibrarySearchProvider implements ContentSearchProvider {
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     if (searchParams.filters.length > 0){
-      return this.itemManagerService.getPartList(searchParams.filters[0].filterKey).pipe(
+      return this.itemManagerService.getPartList(searchParams.filters[searchParams.filters.length - 1].filterKey).pipe(
         mergeMap(r => r),
         toArray(),
         map(results => ({ data: results}))
