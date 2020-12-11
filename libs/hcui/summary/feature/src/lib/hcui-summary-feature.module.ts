@@ -7,9 +7,8 @@ import { SummaryNewComponent } from './containers/summary-new.component';
 import { PricedItemsComponent } from './components/priced-items/priced-items.component';
 import { SummaryNavigationComponent } from './components/summary-navigation/summary-navigation.component';
 import {
-  DxDataGridModule, DxCheckBoxModule,
-  DxPopupModule, DxButtonModule, DxTooltipModule,
-  DxValidatorModule, DxValidationGroupModule, DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule
+  DxDataGridModule, DxCheckBoxModule, DxPopupModule, DxButtonModule, DxTooltipModule, DxValidatorModule, DxValidationGroupModule,
+  DxNumberBoxModule, DxDropDownBoxModule, DxListModule, DxLookupModule, DxToolbarModule
 } from 'devextreme-angular';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
@@ -36,6 +35,7 @@ import { SummaryGridNaMechanicalComponent } from './components/summary-grid/summ
 import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-uk/summary-grid-uk.component';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -66,6 +66,7 @@ export const summaryRoutes: Route[] =
     DxDropDownBoxModule,
     DxLookupModule,
     DxTooltipModule,
+    DxToolbarModule,
     NgSelectModule,
     DxListModule,
     FeatureToggleModule,
@@ -78,7 +79,7 @@ export const summaryRoutes: Route[] =
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
     SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent, SummaryGridComponent, SummaryGridUkComponent, 
-    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent
+    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent, SummaryToolbarComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent

@@ -2,7 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter} from '@angular/core';
+import { compareSplitWords } from '@hcworkspace/teklamep/shared/utils/helpers';
 
 export enum KEY {
   DOWN_ARROW = 'ArrowDown',
@@ -32,6 +33,7 @@ export class SingleOptionListComponent implements OnInit {
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
   preselectedIndex = -1;
+  readonly whitespace = " ";
 
   private _objects: [];
   private _selectedIndex: number;
@@ -137,8 +139,10 @@ export class SingleOptionListComponent implements OnInit {
    * @param data The array that want to be sorted (in place)
    */
   private sortAndRefreshSelectedIndex(data: any[]) {
-    if (!data?.length) return;
-
+    if (!data?.length || !this.sortingProperty) {
+      return;
+    }
+    
     if (this._objects) {
       const valueToSelect = this.getValueToSelect(data);
       this.onSelect(this.selectedIndex);
@@ -157,9 +161,11 @@ export class SingleOptionListComponent implements OnInit {
    */
   private sortData(data: any[], byProperty: string, criteria: SortingCriteria) {
     const criteriaNumber = criteria === SortingCriteria.Ascending ? 1 : -1;
-    data.sort(function(first: any, second: any): number {
-      const result = String(first[byProperty]).toLowerCase() < String(second[byProperty]).toLowerCase() ? -1 : 1;
-      return result * criteriaNumber;
+    data.sort((first: any, second: any) => {
+      const firstSplit = (String(first[byProperty]).toLowerCase()).split(this.whitespace); 
+      const secondSplit = (String(second[byProperty]).toLowerCase()).split(this.whitespace);
+      
+      return compareSplitWords(firstSplit, secondSplit) * criteriaNumber;
     });
   }
 

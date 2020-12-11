@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 
 @Component({
@@ -11,7 +12,7 @@ export class SiteDetailsComponent implements OnInit {
   siteForm: FormGroup;
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private router: Router) {}
 
   ngOnInit() {
     this.siteForm = this.formBuilder.group({
@@ -28,6 +29,10 @@ export class SiteDetailsComponent implements OnInit {
         country: ''
       })
     });
+  }
+
+  onCancel() {
+    this.router.navigate(['sites']);
   }
 
   onSubmit() {

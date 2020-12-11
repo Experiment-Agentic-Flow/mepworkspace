@@ -4,6 +4,8 @@ import { By } from '@angular/platform-browser';
 import { Site } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
+import { Router } from '@angular/router';
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { SiteDetailsComponent } from './site-details.component';
 
@@ -13,7 +15,7 @@ describe('SiteDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, ReactiveFormsModule],
+      imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
       declarations: [SiteDetailsComponent],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
     }).compileComponents();
@@ -124,4 +126,12 @@ describe('SiteDetailsComponent', () => {
       expect(component.siteForm.invalid).toEqual(true);
     })
   );
+  it('should navigate back to sites overview on cancel', () => {
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+
+    component.onCancel();
+
+    expect(router.navigate).toHaveBeenCalledWith(['sites']);
+  });
 });
