@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -6,19 +8,21 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
-  itemGroupingsList = [
-    { id: 'id-1', name: 'Drawing' },
-    { id: 'id-2', name: 'System' },
-    { id: 'id-3', name: 'Item Type' },
-    { id: 'id-4', name: 'Manufacturer' },
-    { id: 'id-5', name: 'Supplier' }
-  ];
-  itemGroupingsVisible = false;
+  itemGroupingsList: SelectionGroupingModel[] = [];
   itemGroupingIds: string[] = [];
+  itemGroupingsVisible = false;
 
-  constructor() { }
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
+    this.itemGroupingsList = [
+      { id: 'drawing', name: this.translocoService.translate('newSummary.grouping.drawing') },
+      { id: 'itemType', name: this.translocoService.translate('newSummary.grouping.itemType') },
+      { id: 'manufacturer', name: this.translocoService.translate('newSummary.grouping.manufacturer') },
+      { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') },
+      { id: 'vendor', name: this.translocoService.translate('newSummary.grouping.vendor') },
+      { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
+    ];
   }
 
   onItemGroupingsClick() {
