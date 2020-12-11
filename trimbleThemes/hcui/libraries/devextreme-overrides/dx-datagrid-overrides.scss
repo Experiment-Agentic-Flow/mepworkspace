@@ -48,7 +48,7 @@
 }
 
 // Non-header row styling
-::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row{
+:host ::ng-deep .dx-datagrid .dx-datagrid-content tr.dx-data-row{
   & td {
     height: $tb_row_height;
     background-color: $tb_row_background_color;
