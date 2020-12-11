@@ -23,7 +23,7 @@ describe('GraphicalTakeoffComponent', () => {
     buildSimpleCommand: () => {},
     buildAddTakeoffCommand: () => {},
     buildDeleteTakeoffCommand: () => {},
-    getTools: (licenseType, detached) => {
+    getCanvasTools: (licenseType, detached) => {
       const tools: Array<CanvasCommand> = [
         // View Tools
         {
