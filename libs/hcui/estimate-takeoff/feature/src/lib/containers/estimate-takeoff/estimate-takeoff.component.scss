@@ -1,5 +1,10 @@
-@import '../../../../../../../../trimbleStyles/colors.scss';
+@import 'theme.scss';
 
 .estimate-takeoff {
   background-color: $col_white;
+
+  .col-12 {
+    padding-right: 0px;
+    padding-left: 0px !important;
+  }
 }
