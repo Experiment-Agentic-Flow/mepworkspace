@@ -57,6 +57,12 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
   }
 
   private findFilter(filterId: string, filters: FilterCategory[]) {
+    const rootFilter = filters.find(f => f.id === filterId);
+
+    if(rootFilter) {
+      return rootFilter;
+    }
+
     const stack: Array<FilterCategory> = [...filters];
     let parentFilter
     while (stack.length > 0) {
