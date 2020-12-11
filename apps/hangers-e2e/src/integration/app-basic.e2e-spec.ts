@@ -11,6 +11,7 @@ describe('Basic Hanger test: ', async () => {
   const page = new AppPage();
   const browserWaitHelper = new BrowserWaitHelper();
   const sleepTime = 500;
+  const sleepTime_1s = 1000;
   const localhost = 'http://localhost:4200/';
 
   beforeEach(async () => {
@@ -33,9 +34,6 @@ describe('Basic Hanger test: ', async () => {
   //Test if the labels are visible on page
 
   it('Check that all labels are visible on page', async () => {
-    // Check that the "Select system(s)" label is visible on page
-    const selectSelectSystems = page.getSelectSystems(0);
-    await browserWaitHelper.verifyElementVisibility(selectSelectSystems);
 
     // Check that the "Default preset" label is visible on page
     // const selectDefaultPreset= page.getDefaultPreset();
@@ -77,9 +75,9 @@ describe('Basic Hanger test: ', async () => {
 
   it('Check that all labels are correctly translated on page', async () => {
     // Check that the "Select system(s)" label is correctly translated on page
-    const checkSelectSystems = page.getSelectSystems(0);
+    const checkSelectSystems = page.getSelectSystemsText();
     const check_SelectSystems = 'Select system(s)';
-    expect(checkSelectSystems.getText()).toBe(check_SelectSystems);
+    expect(checkSelectSystems).toEqual(check_SelectSystems);
 
     // Check that the "Default preset" label is correctly translated on page
     // const checkDefaultPreset= page.getDefaultPreset();
@@ -122,6 +120,13 @@ describe('Basic Hanger test: ', async () => {
     expect(checkCancel.getText()).toBe(check_Cancel);
   });
 
+  it('Check that the Select systems(s) placeholder is present/not present on the DOM', async () => {
+    const checkSelectSystemsVisible = page.getSelectSystemsVisible();
+    const checkSelectSystemsInvisible = page.getSelectSystemsInvisible();
+    await browserWaitHelper.verifyElementPresence(checkSelectSystemsVisible);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsInvisible);
+  })
+
   //dropdown menus tests
   // "Select system(s)" dropdown tests
   it('Check that the "Select system(s)" dropdown icon is visible on page and clickable', async () => {
@@ -130,34 +135,31 @@ describe('Basic Hanger test: ', async () => {
     await browserWaitHelper.waitForElementToBeClickable(iconSelectSystems);
   });
 
-  // it('Check that when "Select system(s)" label is clicked, the dropdown does not appear', async () => {
-  //   const selectSelectSystems = page.getSelectSystems(0);
-  //   selectSelectSystems.click();
-  //   const checkSelectSystemsDropDown_notVisible = page.getSelectSystemsDropDownMenu_notVisible();
-  //   await browserWaitHelper.verifyElementInvisibility(checkSelectSystemsDropDown_notVisible);
-  // });
-
   it('Check that when "Select system(s)" icon is clicked repeatedly, the dropdown menu appears/disappears', async () => {
     const selectSelectSystems = page.getSelectSystemsDropDownIcon();
-    const checkSelectSystemsDropDown_notVisible = page.getSelectSystemsDropDownMenu_notVisible();
     const checkSelectSystemsDropDown_Visible = page.getSelectSystemsDropDownMenu_Visible();
-    await browserWaitHelper.verifyElementInvisibility(checkSelectSystemsDropDown_notVisible);
+    const checkSelectSystemsDropDown_Invisible = page.getSelectSystemsDropDownMenu_Invisible();
+    await browser.driver.sleep(sleepTime);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Visible);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementVisibility(checkSelectSystemsDropDown_Visible);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
-    await browser.driver.sleep(sleepTime);
-    await browserWaitHelper.verifyElementInvisibility(checkSelectSystemsDropDown_notVisible);
+    await browser.driver.sleep(sleepTime_1s);
+    await browserWaitHelper.verifyElementPresence(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
-    await browser.driver.sleep(sleepTime);
+    await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementVisibility(checkSelectSystemsDropDown_Visible);
+    await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
-    await browser.driver.sleep(sleepTime);
-    await browserWaitHelper.verifyElementInvisibility(checkSelectSystemsDropDown_notVisible);
+    await browser.driver.sleep(sleepTime_1s);
+    await browserWaitHelper.verifyElementPresence(checkSelectSystemsDropDown_Invisible);
   });
 
   it('Check that the "Select system(s)" dropdown menu has four options', async () => {
@@ -181,27 +183,27 @@ describe('Basic Hanger test: ', async () => {
     }
   });
 
-  it('Check that all "Select system(s)" dropdown menu options can be selected one by one', async () => {
-    const selectSelectSystems = page.getSelectSystemsDropDownIcon();
-    const countSelectSystemsDropDownMenu_Options = page.getSelectSystemsDropDownMenu_Options();
-    selectSelectSystems.click();
-    countSelectSystemsDropDownMenu_Options.first().click();
-    await browser.driver.sleep(sleepTime);
-    const checkSelectSystems = page.getSelectSystems(0);
-    //expect(checkSelectSystems.getText()).toBe('System(s) of selected elements');
+  // it('Check that all "Select system(s)" dropdown menu options can be selected one by one', async () => {
+  //   const selectSelectSystems = page.getSelectSystemsDropDownIcon();
+  //   const countSelectSystemsDropDownMenu_Options = page.getSelectSystemsDropDownMenu_Options();
+  //   selectSelectSystems.click();
+  //   countSelectSystemsDropDownMenu_Options.first().click();
+  //   await browser.driver.sleep(sleepTime);
+  //   const checkSelectSystems = page.getSelectSystems();
+  //   //expect(checkSelectSystems.getText()).toBe('System(s) of selected elements');
 
-    selectSelectSystems.click();
-    countSelectSystemsDropDownMenu_Options.get(1).click();
-    //expect(checkSelectSystems.getText()).toBe('Selected elements');
+  //   selectSelectSystems.click();
+  //   countSelectSystemsDropDownMenu_Options.get(1).click();
+  //   //expect(checkSelectSystems.getText()).toBe('Selected elements');
 
-    selectSelectSystems.click();
-    countSelectSystemsDropDownMenu_Options.get(2).click();
-    //expect(checkSelectSystems.getText()).toBe('Current view');
+  //   selectSelectSystems.click();
+  //   countSelectSystemsDropDownMenu_Options.get(2).click();
+  //   //expect(checkSelectSystems.getText()).toBe('Current view');
 
-    selectSelectSystems.click();
-    countSelectSystemsDropDownMenu_Options.last().click();
-    //expect(checkSelectSystems.getText()).toBe('Entire model');
-  });
+  //   selectSelectSystems.click();
+  //   countSelectSystemsDropDownMenu_Options.last().click();
+  //   //expect(checkSelectSystems.getText()).toBe('Entire model');
+  // });
 
   // "Random preset" dropdown tests
 
