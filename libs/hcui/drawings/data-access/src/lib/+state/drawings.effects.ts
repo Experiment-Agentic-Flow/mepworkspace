@@ -44,7 +44,7 @@ import { ScalesService } from '../services/scales.service';
 import { ToastService } from '@hcworkspace/utils-common';
 import { Store } from '@ngrx/store';
 import { StateService } from '../application-services/state.service';
-import { ConversionResult } from '../models/conversion-result';
+import { Page } from '../models/conversion-result';
 
 @Injectable({
   providedIn: 'root'
@@ -248,7 +248,7 @@ export class DrawingsEffects {
   queryUploadedDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.QueryUploadedDrawings, {
     run: (action: QueryUploadedDrawings, state: DrawingsState) => {
       return this.drawingService.queryUploadedDrawing(action.cloudUrl, action.conversionId, action.estimateId)
-        .pipe(map((data: ConversionResult) => new QueryUploadedDrawingsSuccess(data)))
+        .pipe(map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)))
     },
     onError: (action: QueryUploadedDrawings, error) => {
       this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));

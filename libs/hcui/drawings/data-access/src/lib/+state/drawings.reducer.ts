@@ -2,9 +2,10 @@ import { DrawingsAction, DrawingsActionTypes } from './drawings.actions';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
-import { ConversionResult } from '../models/conversion-result';
+import { ConversionResult, Page } from '../models/conversion-result';
 import { UploadRequest } from '../models/upload-request';
 import { UploadRequestResponse } from '../models/upload-request-response';
+import { findIndex } from 'rxjs/operators';
 
 export interface DrawingsState {
   convertingList: Drawing[];
@@ -187,7 +188,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       break;
     }
     case DrawingsActionTypes.CalibratedScaleSaved: {
-      const oldScales = state.scales.filter(d=>d.drawingId !== state.selectedId)
+      const oldScales = state.scales.filter(d => d.drawingId !== state.selectedId)
       const newScalesList = [...oldScales, action.calibratedScale];
       state = {
         ...state,
@@ -257,17 +258,44 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.QueryUploadedDrawingsSuccess: {
-      const data = action.drawingUploadStatus;
+      const pages: Page[] = action.drawingUploadStatus;
+      if (!pages || pages.length === 0) {
+        return;
+      }
+
+      let page = pages[0];
+      let conversionId = page.conversionId;
 
       if (!state.conversionResults) {
         state.conversionResults = [];
       }
 
-      const index = state.conversionResults.findIndex((c) => c.conversionId === data.conversionId);
+      let isConversionDone = pages.length === page.expectedPages;
+      let conversionDoneTime = isConversionDone ? getConversionFinishedTime(pages) : undefined;
+      let totalConversionSeconds = isConversionDone ? getTotalTimeSeconds(new Date(page.uploaded), new Date(conversionDoneTime)) : -1;
+
+      let conversionResult: ConversionResult = {
+        conversionId: page.conversionId,
+        converted: isConversionDone,
+        drawingId: page.drawingId,
+        estimateId: page.estimateId,
+        expectedPageCount: page.expectedPages,
+        fileName: page.fileName,
+        id: page.conversionId,
+        modified: conversionDoneTime,
+        pageCount: pages.length,
+        pages: pages,
+        started: page.uploaded,
+        storageName: page.storageName,
+        totalConversionSeconds: totalConversionSeconds,
+        userId: page.userId
+      };
+
+      const index = state.conversionResults.findIndex((c) => c.conversionId === conversionId);
       if (index === -1) {
-        state.conversionResults.push(data);
+        state.conversionResults.push(conversionResult);
       } else {
-        state.conversionResults[index] = data;
+        state.conversionResults[index] = conversionResult;
       }
 
       state = {
@@ -279,6 +307,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
 
   }
   return state;
+}
+
+function getConversionFinishedTime(pages: Page[]) {
+  return pages.sort((page1, page2) => { return new Date(page2.modified).getTime() - new Date(page1.modified).getTime() })[0].modified;
+}
+
+function getTotalTimeSeconds(uploaded: Date, finished: Date) {
+  return (finished.getTime() - uploaded.getTime()) / 1000;
 }
 
 function setProperty<k extends keyof Drawing>(items: Drawing[], id: string, property: k, value: Drawing[k]) {

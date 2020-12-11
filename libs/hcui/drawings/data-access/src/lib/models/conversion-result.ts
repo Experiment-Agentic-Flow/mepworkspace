@@ -30,5 +30,6 @@ export interface Page {
     modified: Date,
     pageNumber: number,
     storageName: string,
-    userId: string
+    userId: string,
+    fileName: string
 }
