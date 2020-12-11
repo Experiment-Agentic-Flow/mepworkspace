@@ -891,6 +891,7 @@
     "cancel": "Annuler",
     "siteDetails": "Détails du Site",
     "siteName": "Nom du Site",
+    "siteNameRequired":"Le nom du site est requis",
     "address": "Adresse",
     "addressLine1": "Ligne d'adresse 1",
     "addressLine2": "Ligne d'adresse 2",

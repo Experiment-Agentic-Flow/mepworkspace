@@ -890,6 +890,7 @@
     "cancel": "Cancel",
     "siteDetails": "Site Details",
     "siteName": "Site Name",
+    "siteNameRequired":"Site Name is required",
     "address": "Address",
     "addressLine1": "Adress Line 1",
     "addressLine2": "Adress Line 2",
