@@ -551,6 +551,13 @@
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen"
+    },
+    "itemCatalogDescription": {
+      "itemDescription": "Artikel Bezeichnung",
+      "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
+      "itemNameRequired": "Die Bezeichnung ist erforderlich",
+      "catalogNumber": "Katalognummer",
+      "catalogNumberPlaceholder": "Katalognummer eingeben"
     }
   },
   "takeoff": {
