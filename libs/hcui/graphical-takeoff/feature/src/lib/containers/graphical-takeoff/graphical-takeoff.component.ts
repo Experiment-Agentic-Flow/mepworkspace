@@ -32,7 +32,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   ){
 
     this.scales$ = drawingsFacade.allScales$;
-    this.tools = this.toolsService.getTools('pro', false);
+    this.tools = this.toolsService.getCanvasTools('pro', false);
   }
 
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
