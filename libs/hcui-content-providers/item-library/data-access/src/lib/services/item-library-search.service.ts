@@ -3,6 +3,8 @@ import { Observable} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ItemLibraryDataAccessConfig } from '../config/item-library-access.config';
 import { ItemLibrarySearchResultsViewModel } from '../models/item-library-search-results-view.model';
+import { FolderViewModel } from '../models/folder-view.model';
+
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +27,11 @@ export class ItemLibrarySearchService {
   getItemDetails(itemId: string): Observable<ItemLibrarySearchResultsViewModel> {
     const url = `${this.config.itemLibraryURI}/${itemId}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel>(url);
+  }
+
+  getChildFolders(parentId?: string): Observable<FolderViewModel[]> {
+    const url = `${this.config.itemManagerFolderURI}/childfolders/${parentId? parentId:""}`;
+    return this.httpClient.get<FolderViewModel[]>(url);
   }
 
 }
