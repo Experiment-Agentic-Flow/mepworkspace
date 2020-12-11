@@ -551,6 +551,13 @@
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
+    },
+    "itemCatalogDescription": {
+      "itemDescription": "Item Description",
+      "itemDescriptionPlaceholder": "Enter Description",
+      "itemNameRequired": "Description is required",
+      "catalogNumber": "Catalogue Number",
+      "catalogNumberPlaceholder": "Enter catalogue number"
     }
   },
   "takeoff": {
