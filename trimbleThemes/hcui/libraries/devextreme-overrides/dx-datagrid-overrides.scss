@@ -1,4 +1,4 @@
-::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
+:host ::ng-deep .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers{
   border: $tb_header_border_width $tb_header_border_style $tb_header_border_color;
   & .dx-datagrid-table .dx-row{
     > td{
@@ -17,7 +17,7 @@
 }
 
 
-::ng-deep tr.dx-row.dx-header-row td {
+:host ::ng-deep tr.dx-row.dx-header-row td {
   height: $tb_header_height;
   &.dx-editor-cell{
     background-color: $col_white;
@@ -117,7 +117,7 @@
     }
   }
 }
-::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused){
+:host::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused){
   & > td, & > tr > td, & > td, & > tr > td {
     background-color: $col_yellow_pale_darkened;
   }
