@@ -40,7 +40,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     this.dxGrid.dataSource = this.dataSource.gridData;
   }
 
-  loadCustomCellTemplates(columns: MEPColumnOptions[]) {
+  /**
+   * Dynamically load any custom templates defined in the specified column options and set 
+   * the appropriate cellTemplate name to match that of the custom template.
+   **/
+  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
     columns.forEach(column => {
       if (column.customCellTemplate) {
