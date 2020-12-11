@@ -8,6 +8,7 @@ import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 export class DrawingRotationComponent implements OnInit {
   @Input() activeDrawing: any;
   @Input() canRotate: boolean;
+  @Input() iconStyle: 'trimble' | 'fa'  = 'fa';
   @Output() rotationChangedEvent = new EventEmitter<number>();
   constructor(private drawingsFacade: DrawingsFacade) { }
 
