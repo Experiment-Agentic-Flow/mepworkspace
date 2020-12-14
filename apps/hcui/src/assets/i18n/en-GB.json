@@ -518,6 +518,7 @@
     "auditTrail": "Audit Trail"
   },
   "estimateTakeoff": {
+    "deleteItemAuditTrailButton":"Delete",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
@@ -532,7 +533,24 @@
       "pricePer": "Price per",
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
-      "noData": "No data"
+      "noData": "No data",
+      "options": {
+        "reset": "Reset",
+        "contains": "Contains",
+        "notContains": "Does not contain",
+        "startsWith": "Starts with",
+        "endsWith": "Ends with",
+        "equals": "Equals",
+        "notEquals": "Does not equal",
+        "lessThan": "Less than",
+        "greaterThan": "Greater than",
+        "lessThanOrEqual": "Less than or equal to",
+        "greaterThanOrEqual": "Greater than or equal to",
+        "between": "Between"
+      }
+    },
+    "customItem": {
+      "customItemTitle": "Create and Takeoff Item"
     }
   },
   "takeoff": {
@@ -862,18 +880,24 @@
     "priceLaborUnit": "Price / Labour Unit"
   },
   "sites": {
+    "title": "Sites",
+    "createNew": "Create New",
+    "noSite": "There are no sites to display. Create a site by pressing the \"Create New\" button.",
     "createNewSite": "Create New Site",
+    "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
     "create": "Create",
     "cancel": "Cancel",
     "siteDetails": "Site Details",
     "siteName": "Site Name",
+    "siteNameRequired":"Site Name is required",
     "address": "Address",
     "addressLine1": "Adress Line 1",
     "addressLine2": "Adress Line 2",
     "city": "City",
-    "stateProvinceRegion": "State / Province / Region",
-    "zipPostalCode": "ZIP / Postal Code",
-    "country": "Country"
+    "stateProvince": "State / Province / Region",
+    "postalCode": "ZIP / Postal Code",
+    "country": "Country",
+    "failedLoadSites": "Failed to load sites"
   }
 }

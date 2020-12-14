@@ -7,7 +7,7 @@ import {
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
+  CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
@@ -15,31 +15,13 @@ import {
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
 import { EMPTY } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
-
-  //BEGIN LABOR
-  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
-  @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
-    run: (action: EstimateCreated, state: any) => {
-      return this.closeoutService.initCloseData(state.estimates.selectedId).pipe(
-        map(() => {
-          return new CloseoutDataInitialized();
-        })
-      )
-    },
-    onError: (action: EstimateCreated, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'EstimateCreated');
-      return new CloseoutDataInitializedError(error);
-    }
-  });
 
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()

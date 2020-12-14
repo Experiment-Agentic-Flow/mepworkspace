@@ -8,5 +8,5 @@ export abstract class SummaryGridBaseComponent {
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent
   
-  constructor(protected gridOptions: MEPGridOptions) { }
+  constructor(public gridOptions: MEPGridOptions) { }
 }

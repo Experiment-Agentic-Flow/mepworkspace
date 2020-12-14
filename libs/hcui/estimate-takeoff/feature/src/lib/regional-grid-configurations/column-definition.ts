@@ -20,7 +20,7 @@ export class ColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowFiltering: true,
     allowEditing: false,
-    width: 300
+    width: 270
   };
 
   sizeId: GridColumn = {

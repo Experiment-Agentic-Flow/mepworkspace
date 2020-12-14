@@ -1,89 +1,81 @@
 <div *transloco="let t; read: 'sites'">
-    <div class="row">
-      <div class="d-flex justify-content-left col">
-        <a id="backToSites" class="btn btn-link" (click)="onCancel()">
-          <i class="fas fa-chevron-left"></i> {{ t('backToSites') }}
-        </a>
-      </div>
-      <div class="d-flex justify-content-center col">
-        <h1 id="sitePageTitle">{{ t('createNewSite') }}</h1>
-      </div>
-      <div class="col"></div>
+  <div class="row">
+    <div class="d-flex justify-content-left col">
+      <a id="backToSites" class="btn btn-link" (click)="onCancel()"> <i class="fas fa-chevron-left"></i> {{ t('backToSites') }} </a>
     </div>
-    <div id="siteContainer" class="container p-0">
-      <div class="container-fluid p-0 d-flex justify-content-center">
-        <div id="siteDetailsWrapper">
-          <form
-            [formGroup]="siteForm"
-            id="siteForm"
-            (ngSubmit)="onSubmit()"
-          >
-            <div class="site-form-group" formGroupName="siteDetails">
-              <h4 class="site-form-group-name">{{ t('siteDetails') }}</h4>
-              <div class="site-form-group-item">
-                <label class="t-input-label t-input-required-asterisk">{{ t('siteName') }}</label>
-                <input class="t-input" name="siteName" formControlName="siteName" />
+    <div class="d-flex justify-content-center col">
+      <h1 id="sitePageTitle">{{ t('createNewSite') }}</h1>
+    </div>
+    <div class="col"></div>
+  </div>
+  <div id="siteContainer" class="container p-0">
+    <div class="container-fluid p-0 d-flex justify-content-center">
+      <div id="siteDetailsWrapper">
+        <form [formGroup]="siteForm" id="siteForm" (ngSubmit)="onSubmit()" #submitSiteForm="ngForm" [ngClass]="{submitted:submitSiteForm.submitted}">
+          <div class="site-form-group" formGroupName="siteDetails">
+            <h4 class="site-form-group-name">{{ t('siteDetails') }}</h4>
+            <div class="site-form-group-item">
+              <label class="t-input-label t-input-required-asterisk">{{ t('siteName') }}</label>
+              <input class="t-input" name="name" formControlName="name" />
+              <div>
+                <label
+                  class="t-input-error-message"
+                  *ngIf="siteForm.get('siteDetails.name').hasError('whitespace') && submitSiteForm.submitted"
+                >
+                  {{ t('siteNameRequired') }}
+                </label>
               </div>
             </div>
-            
-            <div class="site-form-group" formGroupName="address">
-              <h4 class="site-form-group-name">{{ t('address') }}</h4>
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('addressLine1') }}</label>
-                <input class="t-input" name="addressLine1" formControlName="addressLine1" />
-              </div>
+          </div>
 
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('addressLine2') }}</label>
-                <input class="t-input" name="addressLine2" formControlName="addressLine2" />
-              </div>
-
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('city') }}</label>
-                <input class="t-input" name="city" formControlName="city" />
-              </div>
-
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('stateProvinceRegion') }}</label>
-                <input class="t-input" name="stateProvinceRegion" formControlName="stateProvinceRegion" />
-              </div>
-
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('zipPostalCode') }}</label>
-                <input class="t-input" name="zipPostalCode" formControlName="zipPostalCode" />
-              </div>
-
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('country') }}</label>
-                <input class="t-input" name="country" formControlName="country" />
-              </div>
-           </div>
-
-            <div class="site-buttons-spacing" >
-              <div class="left">
-                <!-- Delete site button placeholder -->
-              </div>
-              <div class="right">
-                <button
-                  class="t-button secondary-color --small"
-                  type="button"
-                  id="cancelSiteButton"
-                  (click)="onCancel()"
-                >
-                  {{ t('cancel') }}
-                </button>
-                <button
-                  class="t-button --small"
-                  type="submit"
-                  id="okSiteButton"
-                >
-                  {{ t('create') }}
-                </button>
-              </div>
+          <div class="site-form-group" formGroupName="address">
+            <h4 class="site-form-group-name">{{ t('address') }}</h4>
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('addressLine1') }}</label>
+              <input class="t-input" name="addressLine1" formControlName="addressLine1" />
             </div>
-          </form>
-        </div>
+
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('addressLine2') }}</label>
+              <input class="t-input" name="addressLine2" formControlName="addressLine2" />
+            </div>
+
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('city') }}</label>
+              <input class="t-input" name="city" formControlName="city" />
+            </div>
+
+              <div class="site-form-group-item">
+                <label class="t-input-label">{{ t('stateProvince') }}</label>
+                <input class="t-input" name="stateProvince" formControlName="stateProvince" />
+              </div>
+
+              <div class="site-form-group-item">
+                <label class="t-input-label">{{ t('postalCode') }}</label>
+                <input class="t-input" name="postalCode" formControlName="postalCode" />
+              </div>
+
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('country') }}</label>
+              <input class="t-input" name="country" formControlName="country" />
+            </div>
+          </div>
+
+          <div class="site-buttons-spacing">
+            <div class="left">
+              <!-- Delete site button placeholder -->
+            </div>
+            <div class="right">
+              <button class="t-button secondary-color --small" type="button" id="cancelSiteButton" (click)="onCancel()">
+                {{ t('cancel') }}
+              </button>
+              <button class="t-button --small" type="submit" id="okSiteButton" #okSiteButton>
+                {{ t('create') }}
+              </button>
+            </div>
+          </div>
+        </form>
       </div>
     </div>
   </div>
-  
+</div>
