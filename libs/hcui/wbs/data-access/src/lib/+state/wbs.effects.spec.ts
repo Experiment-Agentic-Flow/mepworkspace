@@ -1,25 +1,135 @@
+import { WbsConfig } from './../config/wbsConfig';
 import { TestBed } from '@angular/core/testing';
+import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable } from 'rxjs';
-
+import { Observable, of } from 'rxjs';
+import { WbsOrganizerService } from '../services/wbs.organizer.service';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
 import { WbsEffects } from './wbs.effects';
+import { cold, hot } from 'jasmine-marbles';
+import * as WbsActions from './wbs.actions';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import * as TC from 'trimble-connect-sdk';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
   let effects: WbsEffects;
+  let organizerServiceStub: WbsOrganizerService = <any>{
+    createCustomerForest() {}
+  };
+
+  const wbsConfig: WbsConfig = <any>{};
+
+  const toastServiceStub = <any>{
+    error(message: string) {}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
       providers: [
         WbsEffects,
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
+        { provide: WbsConfig, useFactory: () => wbsConfig },
         provideMockActions(() => actions$)
       ]
     });
-
-    effects = TestBed.inject(WbsEffects);
   });
 
   it('should be created', () => {
+    effects = TestBed.inject(WbsEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('createCustomerForest$', () => {
+    it('should dispatch createCustomerForestWbsSuccess action when serviceResponse is correct ', () => {
+      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId'
+      };
+      const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
+        data: treeResponse,
+        response: <any>{ ok: true, status: 200, statusText: 'OK' }
+      };
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(
+        Promise.resolve(serviceResponse)
+      );
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.createCustomerForestWbsSuccess(treeResponse));
+      });
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch wbsError action when response.ok is false ', () => {
+      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId'
+      };
+      const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
+        data: treeResponse,
+        response: <any>{ ok: false, status: 404, statusText: 'Not found' }
+      };
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(
+        Promise.resolve(serviceResponse)
+      );
+      const payloadError = { message: 'createCustomerWbsForest request failed. Status: 404', error: 'Not found' };
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.wbsError(payloadError));
+      });
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch wbsError action when there is an error from WbsOrganizerService', () => {
+      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(Promise.reject('error'));
+
+      const payloadError = { message: 'Failed', error: 'error' };
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.wbsError(payloadError));
+      });
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('wbsError$', () => {
+    it('should redirect to /apiError and show toast error when wbsError action is dispatched ', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
+      actions$ = hot('a', { a: WbsActions.wbsError(payloadError) });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.wbsError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+    });
   });
 });

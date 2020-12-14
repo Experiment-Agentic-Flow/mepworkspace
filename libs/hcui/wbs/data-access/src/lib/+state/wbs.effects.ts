@@ -7,7 +7,6 @@ import * as WbsActions from './wbs.actions';
 import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 @Injectable()
 export class WbsEffects {
@@ -25,8 +24,6 @@ export class WbsEffects {
       ofType(WbsActions.createCustomerWbsForest),
       switchMap(action =>
         this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.payload}`).then(result => {
-          console.log(result);
-          debugger;
           if (result.response.ok) {
             return WbsActions.createCustomerForestWbsSuccess(result.data);
           } else {
