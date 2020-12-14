@@ -1,6 +1,6 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import { Site } from '../models/site';
-import { loadSitesSuccess, loadSitesFailure } from './sites.actions';
+import { loadSitesSuccess, loadSitesFailure, saveSiteSuccess, saveSite, saveSiteFailure } from './sites.actions';
 
 export const SITES_FEATURE_KEY = 'sites';
 
@@ -26,8 +26,29 @@ export const reducer = createReducer(
   on(loadSitesFailure, state => ({
     ...state,
     loadedSitesStatus: false
+  })),
+  on(saveSite, state=>({
+    ...state,
+    isBusy: true
+  })),
+  on(saveSiteSuccess, (state, action) =>{
+    let updatesSites: Site[];
+    if(state.sites.findIndex(item=>item.id === action.payload.id) >-1){
+      updatesSites= state.sites.map(item=>(item.id === action.payload.id ? action.payload : item))
+    } else {
+      updatesSites= [...state.sites, action.payload]
+    }
+    return {
+      ...state,
+      sites:updatesSites,
+      isBusy: false
+    }
+  }),
+  on(saveSiteFailure, state=>({
+    ...state,
+    isBusy: false
   }))
-);
+  );
 
 export function sitesReducer(state: SitesState | undefined, action: Action) {
   return reducer(state, action);

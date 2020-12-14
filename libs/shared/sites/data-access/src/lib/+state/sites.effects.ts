@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { loadSitesFailure, loadSitesSuccess, SitesActionTypes } from './sites.actions';
-import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { loadSitesFailure, loadSitesSuccess, saveSite, saveSiteFailure, saveSiteSuccess, SitesActionTypes } from './sites.actions';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { SitesFacade } from './sites.facade';
 import { SitesService } from '../sites.service';
 import { Site } from '../models/site';
@@ -12,11 +12,11 @@ import { TranslocoService } from '@ngneat/transloco';
 @Injectable()
 export class SitesEffects {
   constructor(
-     private actions$: Actions,    
+     private actions$: Actions,
      private sitesFacade: SitesFacade,
      private sitesService: SitesService,
      private toastService: ToastService,
-     private translocoService: TranslocoService,        
+     private translocoService: TranslocoService,
   ) {}
 
   loadSites$ = createEffect(() =>
@@ -36,4 +36,20 @@ export class SitesEffects {
       )
     )
   );
+
+  saveSite$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(saveSite),
+      exhaustMap(action => {
+        return this.sitesService.saveSite(action.payload).pipe(
+          map((savedSite: Site) => saveSiteSuccess({ payload: savedSite })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('sites.failedSaveSite'));
+            return of(saveSiteFailure());
+          })
+        );
+      })
+    )
+  );
+
 }
