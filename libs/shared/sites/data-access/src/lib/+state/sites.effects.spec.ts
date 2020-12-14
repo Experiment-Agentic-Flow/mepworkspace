@@ -1,6 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
-import { TranslocoTestingModule, TranslocoService} from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
 import { Site } from '../models/site';
@@ -8,26 +8,31 @@ import { SitesFacade } from './sites.facade';
 import { SitesService } from '../sites.service';
 import * as SitesActions from './sites.actions';
 import { hot, cold } from 'jasmine-marbles';
-
+import { RouterTestingModule } from '@angular/router/testing';
 
 import { SitesEffects } from './sites.effects';
+import { Router } from '@angular/router';
 
 describe('SitesEffects', () => {
   let actions$: Observable<any>;
   let effects: SitesEffects;
 
   const toastServiceStub = <any>{
-    error(message: string) { }
+    error(message: string) {}
   };
 
   const sitesFacadeStub = <any>{
-    get sites$() { return of([]) },
-    get loadedSitesStatus$() { return of(false) }
+    get sites$() {
+      return of([]);
+    },
+    get loadedSitesStatus$() {
+      return of(false);
+    }
   };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
+      imports: [TranslocoTestingModule, RouterTestingModule],
       providers: [
         SitesEffects,
         { provide: ToastService, useFactory: () => toastServiceStub },
@@ -178,13 +183,36 @@ describe('SitesEffects', () => {
       const response = cold('-#|', {}, error);
       const expected = cold('--b', { b: outcome });
 
-
       sitesService.saveSite.and.returnValue(response);
 
       expect(effects.saveSite$).toBeObservable(expected);
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
-  }
-  );
+  });
+
+  describe('operationSuccess$', () => {
+    it('should redirect to sites overview after SaveSiteSuccess dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
+      effects = TestBed.inject(SitesEffects);
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+      const action = SitesActions.saveSiteSuccess({ payload: site });
+
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.operationSuccess$).toBeObservable(actions$);
+      expect(router.navigate).toHaveBeenCalledWith(['/sites']);
+    });
+  });
 });
