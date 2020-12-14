@@ -4,7 +4,7 @@ import { HcuiWbsDataAccessModule } from './hcui-wbs-data-access.module';
 describe('HcuiWbsDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiWbsDataAccessModule]
+      imports: [HcuiWbsDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
