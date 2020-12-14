@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { Site } from '../models/site';
 import { sitesQuery } from './sites.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadSites } from './sites.actions';
+import { loadSites, saveSite } from './sites.actions';
 
 describe('SitesFacade', () => {
   const initialState: SitesState = {
@@ -102,4 +102,23 @@ describe('SitesFacade', () => {
     expect(action).toEqual(loadSites());
   });
 
+  it('saveSite() should dispatch save site action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new SitesFacade(store);
+    const site:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+
+    facade.saveSite(site);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(saveSite({ payload: site }));
+  });
 });
