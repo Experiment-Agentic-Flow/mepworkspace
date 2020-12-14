@@ -1,0 +1,19 @@
+@import '../../../../../../../../trimbleThemes/hcui/core/colors.scss';
+
+.notification-box {
+  &.box-stripe-info {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_green;
+  }
+  &.box-stripe-warn {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: #F39F66;;
+  }
+  &.box-stripe-error {
+    border-left: 2px solid;
+    border-width: 4px;
+    border-left-color: $col_red_dark;
+  }
+}
