@@ -27,11 +27,4 @@ export class SystemManagerRequestController {
   public getSelectedDicipline(): string {
     return this.messageHandler.sendRequest('getSelectedDiscipline');
   }
-
-    /**
-   * Send the system properties
-   */
-  public sendSystemProperties(systemProperties: string): void {
-    this.messageHandler.sendRequest("sendSystemProperties", systemProperties);
-  }
 }

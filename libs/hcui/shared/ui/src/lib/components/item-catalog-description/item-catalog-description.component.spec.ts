@@ -43,26 +43,26 @@ describe('ItemCatalogDescriptionComponent', () => {
       const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
       const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
-      component.parentForm = new FormBuilder().group({
+      component.form = new FormBuilder().group({
         description: 'description'
       });
 
       fixture.detectChanges();
 
-      expect(component.description).toBe(component.parentForm.get('description'));
+      expect(component.description).toBe(component.form.get('description'));
     });
 
     it('should get catalogNumber if catalogNumber is defined', () => {
       const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
       const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
       component.txtItemDescription = mockTxtItemDescription;
-      component.parentForm = new FormBuilder().group({
+      component.form = new FormBuilder().group({
         catalogNumber: 'catalogNumber'
       });
 
       fixture.detectChanges();
 
-      expect(component.catalogNumber).toBe(component.parentForm.get('catalogNumber'));
+      expect(component.catalogNumber).toBe(component.form.get('catalogNumber'));
     });
 
     it('should return null if cannot find catalogNumber', () => {
@@ -71,7 +71,7 @@ describe('ItemCatalogDescriptionComponent', () => {
 
       component.txtItemDescription = mockTxtItemDescription;
 
-      component.parentForm = new FormBuilder().group({});
+      component.form = new FormBuilder().group({});
       expect(component.catalogNumber).toBeNull();
     });
 
@@ -81,7 +81,7 @@ describe('ItemCatalogDescriptionComponent', () => {
 
       component.txtItemDescription = mockTxtItemDescription;
 
-      component.parentForm = new FormBuilder().group({});
+      component.form = new FormBuilder().group({});
       expect(component.description).toBeNull();
     });
   });
