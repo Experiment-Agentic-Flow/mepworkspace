@@ -83,7 +83,7 @@ describe('WbsEffects', () => {
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(
         Promise.resolve(serviceResponse)
       );
-      const payloadError = { message: 'createCustomerWbsForest request failed. Status: 404', error: 'Not found' };
+      const payloadError = { message: 'Create Customer Wbs Forest request failed. Status: 404', error: 'Not found' };
 
       effects = TestBed.inject(WbsEffects);
 
@@ -101,7 +101,7 @@ describe('WbsEffects', () => {
 
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(Promise.reject('error'));
 
-      const payloadError = { message: 'Failed', error: 'error' };
+      const payloadError = { message: 'Create Customer Wbs Forest request failed!', error: 'error' };
 
       effects = TestBed.inject(WbsEffects);
 
