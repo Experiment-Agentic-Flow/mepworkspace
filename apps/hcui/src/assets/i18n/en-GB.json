@@ -444,7 +444,8 @@
       "equipment": "Prelims",
       "general": " ",
       "expenses": "Overheads",
-      "finalTotalMarkup": "Final Total Markups and Taxes"
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "estimateExportButton" : "Download Estimate"
     },
     "grid": {
       "noData": "No data"

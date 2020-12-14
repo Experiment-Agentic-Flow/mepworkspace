@@ -444,7 +444,8 @@
       "equipment": "Mietausrüstung",
       "general": "Allgemeine",
       "expenses": "Kosten",
-      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern"
+      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
+      "estimateExportButton": "Offerte herunterladen"
     },
     "grid": {
       "noData": "Keine Daten"

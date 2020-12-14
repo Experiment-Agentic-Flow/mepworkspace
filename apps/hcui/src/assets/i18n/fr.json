@@ -444,7 +444,8 @@
       "equipment": "de location",
       "general": "Frais",
       "expenses": "généraux",
-      "finalTotalMarkup": "Total final des suppléments et des taxes"
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "estimateExportButton": "Télécharger l'offre"
     },
     "grid": {
       "noData": "Pas de données"
