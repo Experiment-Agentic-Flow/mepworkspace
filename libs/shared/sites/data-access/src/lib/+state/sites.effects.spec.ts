@@ -10,7 +10,6 @@ import * as SitesActions from './sites.actions';
 import { hot, cold } from 'jasmine-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
 
-
 import { SitesEffects } from './sites.effects';
 import { Router } from '@angular/router';
 
@@ -19,7 +18,7 @@ describe('SitesEffects', () => {
   let effects: SitesEffects;
 
   const toastServiceStub = <any>{
-    error(message: string) { }
+    error(message: string) {}
   };
 
   const sitesFacadeStub = <any>{
@@ -272,6 +271,30 @@ describe('SitesEffects', () => {
       expect(toastSpy).toHaveBeenCalledTimes(1);
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
-  }
-  );
+  });
+
+  describe('operationSuccess$', () => {
+    it('should redirect to sites overview after SaveSiteSuccess dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
+      effects = TestBed.inject(SitesEffects);
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+      const action = SitesActions.saveSiteSuccess({ payload: site });
+
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.operationSuccess$).toBeObservable(actions$);
+      expect(router.navigate).toHaveBeenCalledWith(['/sites']);
+    });
+  });
 });
