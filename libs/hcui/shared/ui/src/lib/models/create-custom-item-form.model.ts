@@ -3,6 +3,7 @@
 export interface CreateCustomItemFormModel {
   parentId: string
   description: string,
+  catalogNumber: string,
   price: number,
   pricePer: string,
   labor: number
