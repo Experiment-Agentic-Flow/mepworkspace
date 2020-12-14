@@ -22,7 +22,7 @@ export class ItemLibrarySearchProvider implements ContentSearchProvider {
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     let filterKey = null;
     
-    if (searchParams?.filters.length > 0){
+    if (searchParams?.filters?.length > 0){
       filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
     }
    

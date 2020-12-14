@@ -33,14 +33,17 @@ describe('Content Search Effects', () => {
       const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of([]);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+
       subject.loadSearchResults$.subscribe(() => { }, () => { });
 
       // Act
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
 
       // Assert
-      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term' });
+      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term',filters:[] });
     });
 
     it('should dispatch an action containing the list of succesfully retrieved search results from the selected content provider', () => {
@@ -53,6 +56,8 @@ describe('Content Search Effects', () => {
         }
       };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of([]);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
       subject.loadSearchResults$.subscribe(action => emits.push(action), () => { });
@@ -63,6 +68,7 @@ describe('Content Search Effects', () => {
       // Assert
       expect(emits[0]).toEqual(ContentSearchActions.loadSearchResultsSuccess(['search-result-1', 'search-result-2']));
     });
+    
 
     it('should dispatch a failure action when there is an error while searching the selected content provider', () => {
       const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
@@ -73,7 +79,8 @@ describe('Content Search Effects', () => {
           }
         }
       };
-
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of([]);
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       const emits = [];
@@ -122,6 +129,7 @@ describe('Content Search Effects', () => {
 
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       searchFacade.pageSize$ = of(<any>50);
+      searchFacade.selectedFilterCategories$ = of([]);
 
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let dispatchedAction;
@@ -133,6 +141,50 @@ describe('Content Search Effects', () => {
       // Assert
       expect(mockProvider.searchProvider.runSearchQuery).not.toHaveBeenCalled();
       expect(dispatchedAction).toEqual(ContentSearchActions.loadPagedSearchResults({ pageNumber: 1, pageSize: 50 }));
+    });
+
+    it('should call the selected content provider, setting the filtercategories to the selected filter categories in the facade ', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of(<any>[{
+        filterId: 'filter-id',
+        filterKey: 'filter-key',
+        filterValue: 'filterValue',
+        parentFilters: <any>['parent-filter']
+      }]);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+
+      subject.loadSearchResults$.subscribe(() => { }, () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
+
+      // Assert
+      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term',filters:[{
+        filterId: 'filter-id',
+        filterKey: 'filter-key',
+        filterValue: 'filterValue',
+        parentFilters: <any>['parent-filter']
+      }] });
+    });
+
+    it('should call the selected content provider, setting the filtercategories to an empty array if selected filter categories is falsy ', () => {
+      const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
+      const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
+      providerFacade.selectedContentProvider$ = of(<any>mockProvider);
+      const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+      searchFacade.selectedFilterCategories$ = of(null);
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+
+      subject.loadSearchResults$.subscribe(() => { }, () => { });
+
+      // Act
+      actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
+
+      // Assert
+      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term',filters:[]});
     });
   });
 
@@ -738,7 +790,11 @@ describe('Content Search Effects', () => {
 
         actions$.next(ContentSearchActions.updatedSelectedFilters(['filter-with-no-children']));
 
-        expect(dispatchedActions[0]).toEqual(ContentSearchActions.loadFilterSearch(''));
+        expect(dispatchedActions[0])
+        .toEqual(ContentSearchActions.loadFilterSearch({
+          searchFilters: <any>[{ id: 'filter-with-no-children', filterKey: 'filter-key', filterValue: 'filter-value', hasChildren: false }]
+          ,searchTerm: ''
+        }));
       });
     });
   });

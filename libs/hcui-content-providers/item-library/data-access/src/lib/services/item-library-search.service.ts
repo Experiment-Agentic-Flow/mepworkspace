@@ -18,13 +18,15 @@ export class ItemLibrarySearchService {
 
   search(searchFilter: string, currentFolderId: string): Observable<ItemLibrarySearchResultsViewModel[]> {
     if (!searchFilter){
-      searchFilter = null;
+      searchFilter = undefined;
     }
     else
     {
-    //escape characters to pass in url
-    searchFilter = encodeURIComponent(searchFilter);
+      //escape characters to pass in url
+      searchFilter = encodeURIComponent(searchFilter);
     }
+
+    currentFolderId = currentFolderId || undefined;
 
     const url = `${this.config.itemLibraryURI}/parts/${searchFilter}/${currentFolderId}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel[]>(url);
@@ -36,7 +38,7 @@ export class ItemLibrarySearchService {
   }
 
   getChildFolders(parentId?: string): Observable<FolderViewModel[]> {
-    const url = `${this.config.itemManagerFolderURI}/childfolders/${parentId? parentId:""}`;
+    const url = `${this.config.itemManagerFolderURI}/childfolders/${parentId ? parentId : ""}`;
     return this.httpClient.get<FolderViewModel[]>(url);
   }
 
