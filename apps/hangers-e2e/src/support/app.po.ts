@@ -12,8 +12,16 @@ export class AppPage {
     return browser.get(browser.baseUrl) as Promise<any>;
   }
 
-  getSelectSystems(i: number) {
-    return element.all(by.className('btn')).get(i);
+  getSelectSystemsText() {
+    return  element(by.className('dx-placeholder')).getAttribute('data-dx_placeholder');
+  }
+
+  getSelectSystemsVisible() {
+    return  element(by.className('dx-placeholder'));
+  }
+
+  getSelectSystemsInvisible(){
+    return  element(by.className('dx-placeholder dx-state-invisible'));
   }
 
   getRandomPreset1(i: number) {
@@ -37,27 +45,31 @@ export class AppPage {
   }
 
   getPlace() {
-    return element(by.className('button place'));
+    return (element(by.className('ok_button dx-button dx-button-default dx-button-mode-contained dx-widget dx-button-has-text')).element(by.className('dx-button-text')));
   }
 
   getCancel() {
-    return element(by.className('button cancel'));
+    return (element(by.className('cancel_button dx-button dx-button-default dx-button-mode-contained dx-widget dx-button-has-text')).element(by.className('dx-button-text')));
   }
 
   getSelectSystemsDropDownIcon() {
-    return element(by.className('btn dropdown-toggle dropdown-toggle-split'));
+    return element(by.className('dx-dropdowneditor-icon'));
   }
 
   getSelectSystemsDropDownMenu_notVisible() {
-    return element(by.className('dropdown-menu'));
+    return element(by.className('dx-dropdowneditor-overlay dx-overlay dx-popup dx-widget dx-visibility-change-handler dx-selectbox-popup dx-state-invisible'));
   }
 
   getSelectSystemsDropDownMenu_Visible() {
-    return element(by.className('dropdown-menu show'));
+    return element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable'));
+  }
+
+  getSelectSystemsDropDownMenu_Invisible() {
+    return element(by.className('dx-overlay-content dx-popup-normal dx-popup-draggable dx-resizable dx-state-invisible'));
   }
 
   getSelectSystemsDropDownMenu_Options() {
-    return element.all(by.className('dropdown-item'));
+    return element.all(by.className('dx-item dx-list-item'));
   }
 
   getSelectCheckBox() {

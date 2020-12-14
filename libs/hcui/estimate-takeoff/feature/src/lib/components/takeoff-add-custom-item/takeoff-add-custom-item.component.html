@@ -5,16 +5,19 @@
   [isOpen]="isPanelOpen"
   [showCloseBtn]="false"
   (close)="closePanel()"
-  (open)="onOpen()"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
+  (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'estimateTakeoff.customItem'">
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
-      <mep-item-catalog-description #itemCatalogDescription [parentForm]="itemForm" [isFormSubmitted]="isFormSubmitted">
+      <mep-item-catalog-description
+        #itemCatalogDescription
+        [form]="itemForm"
+        [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
       <mep-item-details
         #itemDetails

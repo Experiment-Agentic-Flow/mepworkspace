@@ -71,6 +71,25 @@ describe('DataManagerService', () => {
     }
   ];
 
+  const mockListWithoutNamesAndCodes =[
+    {
+      localization: 'string',
+      discipline: 'Empty',
+      disciplineKey: '13',
+      systemKey: '13',
+      systemType: 'Empty',
+    },
+    {
+      localization: 'string',
+      discipline: 'Empty',
+      disciplineKey: '13',
+      systemKey: '13',
+      systemType: 'Empty',
+      systemName: ' ',
+      systemCode: ''
+    }
+  ];
+
   const expectedDiscipline = new Set();
   expectedDiscipline.addUnique({ key: '1', name: 'Heating' });
 
@@ -93,8 +112,12 @@ describe('DataManagerService', () => {
   });
 
   using
-    .cases(['', 1, 0], [JSON.stringify(mockListProperties), 0, 1])
-    .it('get Data', (returnValue, expectedHandleErrorCalls, expectedMapDataCalls) => {
+    .cases([undefined, '', 1, 0],
+    [JSON.stringify(mockListProperties), undefined, 0, 1],
+    [JSON.stringify(mockListWithoutNamesAndCodes), undefined, 0, 1],
+    [undefined, JSON.stringify(mockListProperties), 0, 1])
+    .it('get Data', (dataString, returnValue, expectedHandleErrorCalls, expectedMapDataCalls) => {
+      spyOn((service as any).controller, 'getSystemProperties').and.returnValue(dataString);
       spyOn(JSON, 'stringify').and.returnValue(returnValue);
       spyOn((service as any).errorHandlerService, 'handleError');
       spyOn(service as any, 'mapData').and.callFake(() => {});
@@ -103,7 +126,6 @@ describe('DataManagerService', () => {
 
       expect((service as any).mapData).toHaveBeenCalledTimes(expectedMapDataCalls);
       expect((service as any).errorHandlerService.handleError).toHaveBeenCalledTimes(expectedHandleErrorCalls);
-      expect(JSON.stringify).toHaveBeenCalledTimes(1);
     });
 
   using

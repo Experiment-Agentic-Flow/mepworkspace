@@ -2,11 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed, async, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { TeklamepSystemmanagerShellModule } from '@hcworkspace/teklamep/systemmanager/shell';
 
 describe('AppComponent', () => {
+  let app: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TeklamepSystemmanagerShellModule],
@@ -14,15 +17,25 @@ describe('AppComponent', () => {
     }).compileComponents();
   }));
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    app = fixture.debugElement.componentInstance;
+  });
+
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
   });
 
   it(`should have as title 'systemmanager'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('systemmanager');
+  });
+
+  it('test right click event', () => {
+    const event = { preventDefault: () => {} };
+    const spy = spyOn(event, 'preventDefault');
+
+    app.onRightClick(event);
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

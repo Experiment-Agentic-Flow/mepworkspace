@@ -898,6 +898,7 @@
     "cancel": "Abbrechen",
     "siteDetails": "Standortangaben",
     "siteName": "Name des Standorts",
+    "siteNameRequired":"Standortname muss angegeben werden",
     "address": "Adresse",
     "addressLine1": "Adresszeile 1",
     "addressLine2": "Adresszeile 2",
@@ -905,7 +906,7 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "failedLoadSites": "[Failed to load sites]"
+    "failedLoadSites": "Fehler beim Laden der Standorte"
   },
   "itemDetails":{
     "detailsSectionHeader": "Details",
@@ -921,6 +922,6 @@
     "itemTypeLabel": "Elementtyp",
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
-    "manufacturerPlaceholder": "Hersteller eingeben",
+    "manufacturerPlaceholder": "Hersteller eingeben"
   }
 }

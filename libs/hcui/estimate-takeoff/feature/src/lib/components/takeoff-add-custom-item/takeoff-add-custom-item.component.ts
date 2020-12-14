@@ -76,7 +76,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
     console.log(this.itemForm.value);
     if (this.itemForm.valid) {
-      this.clearForm();
+      if (this.itemForm.valid) {
+        this.clearForm();
+      }
     }
   }
 
