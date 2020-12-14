@@ -11,7 +11,7 @@ import { CompanysettingsPage } from "../../../company-settings/pages/company-set
 const browserLocale = browser.params.login.browserLocale;
 const locale = fullscreenTakeoffData[browserLocale];
 
-describe('Check grid header columns in audit trail for ' +browserLocale+' browser language - ' + browser.params.login.region, () => {
+describe('Spec01 - Check grid header columns in audit trail for ' + browserLocale + ' browser language - ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName("CheckGrigHeaderColumns");
     const fullscreenTakeoff = new FullscreenTakeoff();
     const honeycombIndexPage = new HoneycombIndexPage();
