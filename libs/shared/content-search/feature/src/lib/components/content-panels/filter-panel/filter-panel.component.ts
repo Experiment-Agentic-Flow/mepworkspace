@@ -33,8 +33,6 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         takeWhile(() => this.isAlive)
       )
       .subscribe(([filterCategories, isLoadingFilters]) => {
-              console.log(filterCategories);
-              console.log(isLoadingFilters);
                 if (!isLoadingFilters && filterCategories?.length === 0) {
                   contentSearchFacade.loadFilterCategories();
                 }
