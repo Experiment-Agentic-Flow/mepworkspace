@@ -898,6 +898,7 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "failedLoadSites": "[Failed to load sites]"
+    "failedLoadSites": "[Failed to load sites]",
+    "failedSaveSite" : "Fehler beim Speichern des Standorts"
   }
 }

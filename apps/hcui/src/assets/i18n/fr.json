@@ -898,6 +898,7 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "failedLoadSites": "[Failed to load sites]"
+    "failedLoadSites": "[Failed to load sites]",
+    "failedSaveSite" : "Erreur lors de l'enregistrement du site"
   }
 }
