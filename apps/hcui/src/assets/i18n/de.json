@@ -906,5 +906,21 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "[Failed to load sites]"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Erste Abmessung",
+    "sizeOnePlaceholder": "Abmessung eingeben",
+    "sizeTwoLabel": "Zweite Abmessung",
+    "sizeTwoPlaceholder": "Abmessung eingeben",
+    "sizeThreeLabel": "Dritte Abmessung",
+    "sizeThreePlaceholder": "Abmessung eingeben",
+    "sizeInvalidFormatError": "Ungültiges Format, vorherige Grössenwerte erforderlich",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Material eingeben",
+    "itemTypeLabel": "Elementtyp",
+    "itemTypePlaceholder": "Artikeltyp eingeben",
+    "manufacturerLabel": "Hersteller",
+    "manufacturerPlaceholder": "Hersteller eingeben",
   }
 }
