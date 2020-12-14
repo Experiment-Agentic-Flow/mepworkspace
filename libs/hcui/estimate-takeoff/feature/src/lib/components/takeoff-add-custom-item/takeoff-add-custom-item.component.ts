@@ -50,7 +50,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    console.log(this.itemCatalogDescriptionForm.value);
     if (this.itemCatalogDescriptionForm.valid) {
       this.clearForm();
     }

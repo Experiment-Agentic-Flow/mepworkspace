@@ -1,6 +1,6 @@
 <div class="item-catalog-description" *transloco="let t; read: 'estimateTakeoff.itemCatalogDescription'">
   <!--Item Description-->
-  <div class="form-group" [formGroup]="parentForm">
+  <div class="form-group" [formGroup]="form">
     <label for="txtItemDescription"
       >{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
     >
@@ -22,7 +22,7 @@
   </div>
 
   <!--Catalog Number-->
-  <div class="form-group" [formGroup]="parentForm">
+  <div class="form-group" [formGroup]="form">
     <label for="txtCatalogNumber">{{ t('catalogNumber') }}</label>
     <input
       #txtCatalogNumber
