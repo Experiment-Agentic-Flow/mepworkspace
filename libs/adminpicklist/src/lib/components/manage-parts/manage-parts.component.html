@@ -14,9 +14,12 @@
 
 <!--devnote: https://www.devexpress.com/Support/Center/Question/Details/T505555/dxlist-how-to-load-new-items-via-scrolling-button-in-angular-->
 <!-- <div [(mepBusy)]="sorting" mepBusySize="large" mepBusyPosition="top"> -->
+
+  <!-- HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2 -->
+  <!-- Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS -->
+  <!-- [allowItemReordering]="false" (onItemReordered)="itemReordered($event)" -->
   <dx-list id="part-list" [dataSource]="partsDataSource" [focusStateEnabled]="true" [activeStateEnabled]="true"
-    [hoverStateEnabled]="true" [allowItemReordering]="true" (onItemReordered)="itemReordered($event)"
-    [searchEnabled]="true" searchExpr="fittingMetaData.longDescription">
+    [hoverStateEnabled]="true" [searchEnabled]="true" searchExpr="fittingMetaData.longDescription">
 
     <dxo-search-editor-options placeholder="Search by part name" [elementAttr]="{ class: 'part-search'}">
     </dxo-search-editor-options>
