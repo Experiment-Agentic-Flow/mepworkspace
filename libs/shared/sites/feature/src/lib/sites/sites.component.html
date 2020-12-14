@@ -4,7 +4,9 @@
   </div>
 
   <div class="row sites-header-space">
-    <trimble-button className="btn-primary" id="createNewSite">{{ t('createNew') }}</trimble-button>
+    <trimble-button className="btn-primary" id="createNewSite" (onClick)="createNewSite()">{{
+      t('createNew')
+    }}</trimble-button>
   </div>
 
   <div class="row">

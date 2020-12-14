@@ -27,18 +27,6 @@ describe('CloseoutService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('initCloseData()', () => {
-    it('should initialize closeout data', () => {
-      const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
-      configStub.closeoutURI = "http://service/closeouts";
-
-      closeoutService.initCloseData('est1').subscribe();
-
-      const req = httpTestingController.expectOne("http://service/closeouts/estimate/est1");
-      expect(req.request.method).toEqual('GET');
-    });
-  });
-
   describe('duplicateCloseoutData()', () => {
     it('should duplicate closeout data', () => {
       const configStub: CloseoutConfig = TestBed.inject(CloseoutConfig);
