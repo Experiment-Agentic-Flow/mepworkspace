@@ -28,13 +28,13 @@ export class WbsEffects {
             return WbsActions.createCustomerForestWbsSuccess(result.data);
           } else {
             return WbsActions.wbsError({
-              message: `createCustomerWbsForest request failed. Status: ${result.response.status}`,
+              message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
               error: result.response.statusText
             });
           }
         })
       ),
-      catchError(async error => WbsActions.wbsError({ message: 'Failed', error }))
+      catchError(async error => WbsActions.wbsError({ message: 'Create Customer Wbs Forest request failed!', error }))
     )
   );
 
