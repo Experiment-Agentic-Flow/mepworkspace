@@ -65,6 +65,9 @@
 
 
 <div class="footer" *transloco="let t; read 'closeout'">
+  <div class="footer-export" *ngIf="showFinal && (featureFlagData$ | async).TruEst_Dev_EstimateExport">
+    <button class="t-button outlined --small" id="export-button">{{ t('finalPricingTab.estimateExportButton') }}</button>
+  </div>
 
   <div class="footer-markups" *ngIf="showFinal">
     <div class="footer-title"> {{ t('finalPricingTab.finalTotalMarkup') }}</div>
