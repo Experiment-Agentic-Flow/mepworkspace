@@ -10,7 +10,6 @@ import { EditStyleComponent } from './components/edit-object/edit-style/edit-sty
 import { EditTextComponent } from './components/edit-object/edit-text/edit-text.component';
 import { EditTakeoffComponent } from './components/edit-object/edit-takeoff/edit-takeoff.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { FilterTakeoffComponent } from './components/filter-takeoff/filter-takeoff.component';
 import { NotificationPanelComponent } from './components/notification-panel/notification-panel.component';
 import { SvgObjectsComponent } from './components/svg-objects/svg-objects.component';
 import {
@@ -60,7 +59,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     EditTextComponent,
     EditTakeoffComponent,
     HoverPanelComponent,
-    FilterTakeoffComponent,
     NotificationPanelComponent,
     SvgObjectsComponent
   ],
@@ -75,7 +73,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     EditTextComponent,
     EditTakeoffComponent,
     HoverPanelComponent,
-    FilterTakeoffComponent,
     NotificationPanelComponent,
     SvgObjectsComponent
   ],
