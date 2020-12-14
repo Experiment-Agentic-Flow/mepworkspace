@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';;
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
@@ -63,25 +63,31 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   describe('Item Catalog Description section', () => {
     it('createFormObject should return null if viewModel is undefined', () => {
-      component.itemCatalogDescriptionForm = component.createFormObject(undefined);
+      component.itemForm = component.createFormObject(undefined);
 
-      expect(component.itemCatalogDescriptionForm).toBeNull();
+      expect(component.itemForm).toBeNull();
     });
 
     it('should create a form object based on the view model', () => {
       const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
+      component.itemForm = component.createFormObject(viewModel);
 
-      expect(component.itemCatalogDescriptionForm).toBeDefined();
+      expect(component.itemForm).toBeDefined();
     });
 
     it('should call clearForm when item is valid onFormSubmit', () => {
       const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
 
-      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
-      component.itemCatalogDescriptionForm.setValue({
+      component.itemForm = component.createFormObject(viewModel);
+      component.itemForm.setValue({
         description: 'test',
-        catalogNumber: 'catNumber'
+        catalogNumber: 'catNumber',
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null
       });
       spyOn(component, 'clearForm');
 
@@ -93,10 +99,16 @@ describe('TakeoffAddCustomItemComponent', () => {
     it('should not call clearForm() if the form is not valid on onFormSubmit()', () => {
       const viewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
 
-      component.itemCatalogDescriptionForm = component.createFormObject(viewModel);
-      component.itemCatalogDescriptionForm.setValue({
+      component.itemForm = component.createFormObject(viewModel);
+      component.itemForm.setValue({
         description: null,
-        catalogNumber: ''
+        catalogNumber: '',
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null
       });
 
       spyOn(component, 'clearForm');
@@ -109,10 +121,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     it('should set isFormSubmitted to false on clearForm', () => {
       component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
       component.isFormSubmitted = true;
-      component.itemCatalogDescriptionForm = new FormBuilder().group({});
+      component.itemForm = new FormBuilder().group({});
       component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
-      const formSpy = spyOn(component.itemCatalogDescriptionForm, 'reset');
+      const formSpy = spyOn(component.itemForm, 'reset');
       component.clearForm();
 
       fixture.detectChanges();
@@ -120,6 +132,5 @@ describe('TakeoffAddCustomItemComponent', () => {
       expect(component.isFormSubmitted).toBeFalsy();
       expect(formSpy).toHaveBeenCalled();
     });
-
   });
 });
