@@ -905,6 +905,7 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
-    "failedLoadSites": "Failed to load sites"
+    "failedLoadSites": "Failed to load sites",
+    "failedSaveSite" : "Failed to save the site"
   }
 }
