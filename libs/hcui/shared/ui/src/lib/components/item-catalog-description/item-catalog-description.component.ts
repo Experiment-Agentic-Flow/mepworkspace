@@ -9,7 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class ItemCatalogDescriptionComponent implements OnInit {
   @ViewChild('txtItemDescription') txtItemDescription;
 
-  @Input() parentForm: FormGroup;
+  @Input() form: FormGroup;
   @Input() isFormSubmitted: boolean;
 
   constructor() {}
@@ -17,10 +17,10 @@ export class ItemCatalogDescriptionComponent implements OnInit {
   ngOnInit() {}
 
   public get description() {
-    return this.parentForm.get('description') || null;
+    return this.form.get('description') || null;
   }
 
   public get catalogNumber() {
-    return this.parentForm.get('catalogNumber') || null;
+    return this.form.get('catalogNumber') || null;
   }
 }
