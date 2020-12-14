@@ -26,8 +26,9 @@ export class ContentSearchEffects {
       ),
       withLatestFrom(
         this.contentProviderFacade.selectedContentProvider$, 
-        this.contentSearchFacade.pageSize$),
-      switchMap(([action, selectedContent, pageSize]) => {
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([action, selectedContent, pageSize, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
@@ -39,7 +40,7 @@ export class ContentSearchEffects {
             })
           );
         } else {
-          return this.runSearchQuery(selectedContent,action.payload);
+          return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
         }
       })
     )
@@ -69,9 +70,10 @@ export class ContentSearchEffects {
       ),
       withLatestFrom(
         this.contentProviderFacade.selectedContentProvider$, 
-        this.contentSearchFacade.pageSize$
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.searchTerm$
        ),
-      switchMap(([action, selectedContent, pageSize]) => {
+      switchMap(([action, selectedContent, pageSize,searchTerm]) => {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
@@ -83,7 +85,7 @@ export class ContentSearchEffects {
             })
           );
         } else {
-          return this.runSearchQuery(selectedContent,action.payload.searchTerm, action.payload.searchFilters);
+          return this.runSearchQuery(selectedContent,searchTerm, action.payload.searchFilters);
         }
       })
     )

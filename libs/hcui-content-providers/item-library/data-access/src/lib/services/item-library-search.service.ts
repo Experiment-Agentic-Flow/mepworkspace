@@ -16,11 +16,17 @@ export class ItemLibrarySearchService {
     private httpClient: HttpClient
   ) { }
 
-  search(searchFilter: string): Observable<ItemLibrarySearchResultsViewModel[]> {
+  search(searchFilter: string, currentFolderId: string): Observable<ItemLibrarySearchResultsViewModel[]> {
+    if (!searchFilter){
+      searchFilter = null;
+    }
+    else
+    {
     //escape characters to pass in url
     searchFilter = encodeURIComponent(searchFilter);
+    }
 
-    const url = `${this.config.itemLibraryURI}/parts/${searchFilter}`;
+    const url = `${this.config.itemLibraryURI}/parts/${searchFilter}/${currentFolderId}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel[]>(url);
   }
 

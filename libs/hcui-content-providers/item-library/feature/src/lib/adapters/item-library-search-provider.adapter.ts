@@ -9,7 +9,6 @@ import { Observable} from "rxjs";
 import { mergeMap } from "rxjs/internal/operators/mergeMap";
 import { map, toArray } from "rxjs/operators";
 import {ItemLibrarySearchService, FolderViewModel } from '@hcworkspace/hcui-content-providers/item-library/data-access';
-import { ItemManagerService} from '@hcworkspace/hcui/item-manager/data-access';
 import { Guid } from "guid-typescript";
 
 @Injectable({ providedIn: 'root' })
@@ -18,26 +17,20 @@ export class ItemLibrarySearchProvider implements ContentSearchProvider {
   filterCategoriesSupported = true;
   providerType = "ItemLibrarySearchProvider";
 
-  constructor(
-    private itemLibrarySearchService: ItemLibrarySearchService,
-    private itemManagerService: ItemManagerService,
-    ) { }
+  constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
-    if (searchParams.filters.length > 0){
-      return this.itemManagerService.getPartList(searchParams.filters[searchParams.filters.length - 1].filterKey).pipe(
+    let filterKey = null;
+    
+    if (searchParams?.filters.length > 0){
+      filterKey = searchParams.filters[searchParams.filters.length - 1].filterKey;
+    }
+   
+    return this.itemLibrarySearchService.search(searchParams.searchTerm,filterKey).pipe(
         mergeMap(r => r),
         toArray(),
         map(results => ({ data: results}))
-      );
-    }
-    else{
-      return this.itemLibrarySearchService.search(searchParams.searchTerm).pipe(
-          mergeMap(r => r),
-          toArray(),
-          map(results => ({ data: results}))
-      );
-    }
+    );
   }
 
 
