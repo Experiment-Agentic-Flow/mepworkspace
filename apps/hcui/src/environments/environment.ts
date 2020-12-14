@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment : IEnvironment = {
     production: false,
+    type: "dev",
     showToasts: true,
     tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl: "http://localhost:4200/login",
