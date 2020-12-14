@@ -14,6 +14,9 @@ export class FullscreenTakeoff {
     allRowsInAuditTrailGrid = this.itemsTable.all(by.css('tr[class^="dx-row dx-column-lines dx-header-row"]'));
     deleteButton = browser.element(by.id('delete-selected-row'));
     rowInTheGrid = browser.element.all(by.css('tr[class^="dx-row dx-data-row dx-column-lines"]'));
+    rowFilters = browser.element.all(by.css('tr[class^="dx-row dx-column-lines dx-datagrid-filter-row"]'));
+    columnFilters = this.rowFilters.all(by.tagName('td')).get(0).element(by.css('[class^="dx-texteditor-input-container"]')).element(by.tagName('input'));
+    noDataString = browser.element(by.css('[class^="dx-datagrid-nodata"]'));
 
     async searchIconDisplayed(): Promise<boolean> {
         return await this.searchIcon.isDisplayed().then(() => {
@@ -112,4 +115,19 @@ export class FullscreenTakeoff {
         }
         await browserWaitUntilInvisibilityOf(this.deleteButton, 1500);
     }
+
+    async selectCellAndEnterText(searchString: string): Promise<void> {
+        await this.columnFilters.click();
+        await this.columnFilters.sendKeys(searchString);
+        await browser.sleep(5000);
+    }
+
+    async noDataMessage(): Promise<Boolean> {
+        return await this.noDataString.isDisplayed().then(() => {
+            return true;
+        }, () => {
+            return false;
+        })
+    }
+
 }
