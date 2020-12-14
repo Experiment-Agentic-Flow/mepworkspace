@@ -65,4 +65,106 @@ describe('TakeoffToolbarComponent', () => {
     const quickTakeoffButton = fixture.debugElement.nativeElement.querySelector('#quickTakeoffBtn');
     expect(quickTakeoffButton).toBeNull();
   }));
+
+  describe('setDefaultActiveElement', () => {
+    it('should call setActiveElement if defaultActiveItem is quickTakeoff', () => {
+      component.defaultActiveItem = "quickTakeoff";
+      const setActiveSpy = spyOn(component, "setActiveElement");
+
+      component.setDefaultActiveElement();
+      
+      expect(setActiveSpy).toHaveBeenCalled();
+    });
+
+    it('should call setActiveElement if defaultActiveItem is search', () => {
+      component.defaultActiveItem = "search";
+      const setActiveSpy = spyOn(component, "setActiveElement");
+
+      component.setDefaultActiveElement();
+      
+      expect(setActiveSpy).toHaveBeenCalled();
+    });
+
+    it('should call setActiveElement if defaultActiveItem is addCustomItem', () => {
+      component.defaultActiveItem = "addCustomItem";
+      const setActiveSpy = spyOn(component, "setActiveElement");
+
+      component.setDefaultActiveElement();
+      
+      expect(setActiveSpy).toHaveBeenCalled();
+    });
+
+    it('should call setActiveElement if defaultActiveItem is auditTrail', () => {
+      component.defaultActiveItem = "auditTrail";
+      const setActiveSpy = spyOn(component, "setActiveElement");
+
+      component.setDefaultActiveElement();
+      
+      expect(setActiveSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT call setActiveElement if defaultActiveItem is invalid', () => {
+      component.defaultActiveItem = "invalid";
+      const setActiveSpy = spyOn(component, "setActiveElement");
+
+      component.setDefaultActiveElement();
+      
+      expect(setActiveSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setActiveElement', () => {
+    it('should set search to active if not currently active', () => {
+      let searchElement = document.getElementById("estimateTakeoffSearch");
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+
+      searchElement = document.getElementById("estimateTakeoffSearch");
+      expect(searchElement.classList).toContain('active');
+    });
+
+    it('should set search to not active if currently active', () => {
+      let searchElement = document.getElementById("estimateTakeoffSearch");
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+      searchElement = document.getElementById("estimateTakeoffSearch");
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+
+      searchElement = document.getElementById("estimateTakeoffSearch");
+      expect(searchElement.classList).not.toContain('active');
+    });
+
+    it('should change active element from auditTrail to search ', () => {
+      const auditElement = document.getElementById("estimateTakeoffAuditTrail");
+      let searchElement = document.getElementById("estimateTakeoffSearch");
+      component.setActiveElement(auditElement);
+      fixture.detectChanges();
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+
+      searchElement = document.getElementById("estimateTakeoffSearch");
+      expect(searchElement.classList).toContain('active');
+    });
+  });
+
+  describe('resetActiveElement', () => {
+    it('should set search to not active if currently active', () => {
+      let searchElement = document.getElementById("estimateTakeoffSearch");
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+      component.resetActiveElement();
+      fixture.detectChanges();
+
+      searchElement = document.getElementById("estimateTakeoffSearch");
+      expect(searchElement.classList).not.toContain('active');
+    });
+
+    it('should fail gracefully if there are no active states to remove', () => {
+      component.resetActiveElement();
+      fixture.detectChanges();
+
+      expect(component).toBeTruthy();
+    });
+  });
 });

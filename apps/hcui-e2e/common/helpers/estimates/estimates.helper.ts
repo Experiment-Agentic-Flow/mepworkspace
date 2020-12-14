@@ -7,6 +7,7 @@ import { ResultType } from '../../enums/result-type';
 import { StateHandler } from '../../handlers/state-handler';
 import { NavigationHelper } from '../../helpers/common/navigation.helper';
 import { EstimateValidation } from '../../validation/estimates/estimate.validation';
+import * as CompanySettingsResources from '../../../common/resources/company-settings/company-settings.resources.json';
 
 export class EstimatesHelper {
   constructor() {
@@ -35,9 +36,9 @@ export class EstimatesHelper {
     }
   }
 
-  public async CreateFirstEstimate(estimate: Estimate) {
+  public async CreateFirstEstimate(estimate: Estimate, company?: string) {
     await this.EstimatesPage.ClickCreateYourFirstEstimateButton();
-    await this.CreateEstimate(estimate);
+    await this.CreateEstimate(estimate, company);
   }
 
   public async CreateSubsequentEstimate(estimate: Estimate) {
@@ -45,12 +46,35 @@ export class EstimatesHelper {
     await this.CreateEstimate(estimate);
   }
 
-  public async CreateEstimate(estimate: Estimate) {
+  public async CreateEstimate(estimate: Estimate, company?: string) {
     await this.CreateEstimatePage.EnterValueInEstimateNameTextbox(estimate.EstimateName);
     await this.CreateEstimatePage.EnterValueInEstimateIdTextbox(estimate.EstimateId);
+    
+    switch (company) {      
+      case CompanySettingsResources.SwitzerlandCompanyMechanical:
+        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+        await this.CreateEstimatePage.ClickContentLanguageDropdown();
+        await this.CreateEstimatePage.ClickGermanContentLanguage();
+        break;
+      default:
+        break;
+    }
     await this.CreateEstimatePage.EnterValueInBidDateCombobox(estimate.BidDate);
-    await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
-    await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
+    
+    switch (company) {
+      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+      case CompanySettingsResources.SwitzerlandCompanyMechanical:
+      case CompanySettingsResources.SwitzerlandCompanyElectrical:
+        break;
+      default:
+        // Added company as optional param so as to not break other tests
+        // so US Mech, US Elec, CA Mech and CA Elec do not pass it
+        await this.CreateEstimatePage.SelectValueFromLaborUnitsCombobox(estimate.LaborUnits);
+        await this.CreateEstimatePage.SelectMeasurementUnitsRadioButton(estimate.MeasurementUnits);
+        break;
+    }
+    
     await this.CreateEstimatePage.ClickCreateEstimateButton();
   }
 

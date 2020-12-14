@@ -79,7 +79,7 @@
     "deep-object-diff": "1.1.0",
     "devextreme": "19.2.7",
     "devextreme-angular": "19.2.7",
-    "devextreme-aspnet-data-nojquery": "^2.7.2",
+    "devextreme-aspnet-data-nojquery": "^2.8.0",
     "exceljs": "1.14.0",
     "focus-trap": "^6.0.1",
     "font-awesome": "4.7.0",

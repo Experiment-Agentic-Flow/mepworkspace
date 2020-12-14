@@ -4,10 +4,13 @@
 
 import { Injectable } from '@angular/core';
 import * as List from './list.json';
-import { SystemProperties, ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemProperties, SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { __core_private_testing_placeholder__ } from '@angular/core/testing';
 import '@hcworkspace/teklamep/shared/set-extend';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
+import { SystemManagerReceiveController } from '../system-manager-controllers/system-manager-receive.controller';
 
 @Injectable({
   providedIn: 'root'
@@ -15,18 +18,29 @@ import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 export class DataManagerService {
   private readonly emptyString = '';
   private systemProperties: Array<SystemProperties>;
-  private readonly disciplineList: Set<ListProperty> = new Set<ListProperty>();
+  private readonly disciplineList: Set<SystemManagerItem> = new Set<SystemManagerItem>();
 
-  constructor(private readonly errorHandlerService: ErrorHandlerService) {}
+  constructor(
+    private readonly errorHandlerService: ErrorHandlerService,
+    private readonly controller: SystemManagerRequestController,
+    receiveMessageService: ReceiveMessageHandler
+    ) {
+    const recieveController = new SystemManagerReceiveController(this);
+    receiveMessageService.registerController(recieveController);
+  }
 
   /**
    * Retrives data from an outside source
    * @returns List of disciplines
    */
-  public getData(): Array<ListProperty> {
+  public getData(): Array<SystemManagerItem> {
     try {
-      const dataString = JSON.stringify(List);
-      this.systemProperties = JSON.parse(dataString).default;
+      const dataString = this.controller.getSystemProperties() ?? JSON.stringify(List);
+      this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
+       for(let prop of this.systemProperties){
+         prop.systemCode = prop.systemCode && prop.systemCode.trim()!== "" ? prop.systemCode : "-";
+         prop.systemName = prop.systemName && prop.systemName.trim()!== "" ? prop.systemName : prop.systemType;
+       }
       this.mapData();
       return [...this.disciplineList];
     } catch (ex) {
@@ -65,11 +79,11 @@ export class DataManagerService {
       this.systemProperties.forEach((element: SystemProperties) => {
         systemPropertiesArray.forEach(prop => {
           if (!element[prop] || !element[prop].trim()) {
-            throw new Error(this.emptyString);
+              throw new Error(this.emptyString);
           }
         });
 
-        this.disciplineList.addUnique<ListProperty>(
+        this.disciplineList.addUnique<SystemManagerItem>(
           { key: element.disciplineKey, name: element.discipline },
           (item1, item2) => item1.name === item2.name
         );
@@ -84,8 +98,8 @@ export class DataManagerService {
    * @param disciplineKey
    * @returns filtered system types list
    */
-  public filterSystemTypes(disciplineKey: string): Array<ListProperty> {
-    const filteredList = new Set<ListProperty>();
+  public filterSystemTypes(disciplineKey: string): Array<SystemManagerItem> {
+    const filteredList = new Set<SystemManagerItem>();
     this.systemProperties.forEach(systemProperty => {
       if (systemProperty.disciplineKey === disciplineKey) {
         filteredList.addUnique({ key: systemProperty.systemKey, name: systemProperty.systemType });
@@ -99,8 +113,8 @@ export class DataManagerService {
    * @param systemKey
    * @returns filtered system nameCodes list
    */
-  public filterSystemNameCodes(systemKey: string): Array<ListProperty> {
-    const filteredList = new Set<ListProperty>();
+  public filterSystemNameCodes(systemKey: string): Array<SystemManagerItem> {
+    const filteredList = new Set<SystemManagerItem>();
     this.systemProperties.forEach(systemProperty => {
       if (systemProperty.systemKey === systemKey) {
         filteredList.addUnique({ name: systemProperty.systemName, code: systemProperty.systemCode });
@@ -112,8 +126,8 @@ export class DataManagerService {
   /**
    * Sends data
    */
-  public sendData() {
-    const dataToSend = JSON.stringify(this.systemProperties);
+  public getJSONDataAsString(): string {
+    return JSON.stringify(this.systemProperties);
   }
 
   /**
@@ -122,7 +136,7 @@ export class DataManagerService {
    * @param systemKey
    * @param disciplineKey
    */
-  public createSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
+  public createSystemProperty(listProperty: SystemManagerItem, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
       sysProp => sysProp.disciplineKey === disciplineKey && sysProp.systemKey === systemKey
     );
@@ -148,8 +162,8 @@ export class DataManagerService {
    * @param disciplineKey
    */
   public updateSystemProperty(
-    oldListProperty: ListProperty,
-    listProperty: ListProperty,
+    oldListProperty: SystemManagerItem,
+    listProperty: SystemManagerItem,
     systemKey: string,
     disciplineKey: string
   ) {
@@ -175,7 +189,7 @@ export class DataManagerService {
    * @param systemKey
    * @param disciplineKey
    */
-  public deleteSystemProperty(listProperty: ListProperty, systemKey: string, disciplineKey: string) {
+  public deleteSystemProperty(listProperty: SystemManagerItem, systemKey: string, disciplineKey: string) {
     const systemProperty = this.systemProperties.find(
       sysProp =>
         sysProp.disciplineKey === disciplineKey &&

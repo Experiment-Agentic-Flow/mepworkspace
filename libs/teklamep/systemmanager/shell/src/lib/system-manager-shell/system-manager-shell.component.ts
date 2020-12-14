@@ -4,10 +4,7 @@
 
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { DataManagerService } from '../data-manager/data-manager.service';
-import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
-import { SystemManagerReceiveController } from './system-manager-receive.controller';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from './system-manager-request.controller';
+import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
 
 @Component({
@@ -22,10 +19,10 @@ export class SystemManagerShellComponent implements OnInit {
   itemToDelete: string;
   isDeleteWarningVisible = false;
   isCancelWarningVisible = false;
-  disciplineList: Array<ListProperty>;
+  disciplineList: Array<SystemManagerItem>;
   preselectedDiscipline: string;
-  systemTypeList: Array<ListProperty>;
-  systemNameCodeList: Array<ListProperty>;
+  systemTypeList: Array<SystemManagerItem>;
+  systemNameAndCodeList: Array<SystemManagerItem>;
   selectedDisciplineIndex = this.unselectIndex;
   selectedSystemTypeIndex = this.unselectIndex;
   selectedSystemNameCodeIndex = this.unselectIndex;
@@ -44,15 +41,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
 
-  constructor(
-    private readonly dataManager: DataManagerService,
-    private readonly controller: SystemManagerRequestController,
-    private cdr: ChangeDetectorRef,
-    receiveMessageService: ReceiveMessageHandler
-  ) {
-    const recieveController = new SystemManagerReceiveController();
-    receiveMessageService.registerController(recieveController);
-  }
+  constructor(private readonly dataManager: DataManagerService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.populateLists();
@@ -85,7 +74,7 @@ export class SystemManagerShellComponent implements OnInit {
     this.userInputTitleText = 'systemNameCode';
     this.systemTypeList = this.dataManager.filterSystemTypes(this.disciplineList[index].key);
     this.selectedSystemTypeIndex = this.unselectIndex;
-    this.systemNameCodeList = [];
+    this.systemNameAndCodeList = [];
   }
 
   /**
@@ -99,14 +88,14 @@ export class SystemManagerShellComponent implements OnInit {
     this.disableDeleteButtonAndNameCodeList(true, false);
     this.resetInputsTitleAndNameCodeIndex('systemNameCode');
     if (index === this.unselectIndex) {
-      this.systemNameCodeList = [];
+      this.systemNameAndCodeList = [];
       this.selectedSystemNameCodeIndex = index;
       this.newButtonDisabled = true;
       return;
     }
     this.newButtonDisabled = false;
-    this.systemNameCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
-    this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
+    this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(this.systemTypeList[index].key);
+    this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
   }
 
   /**
@@ -121,8 +110,14 @@ export class SystemManagerShellComponent implements OnInit {
       this.setUserInputs(undefined, undefined);
       return;
     }
-    this.setUserInputs(this.systemNameCodeList[index].name, this.systemNameCodeList[index].code, false, true, true);
-    this.setDisabledStateOnDeleteButtons(false, this.systemNameCodeList.length === 1);
+    this.setUserInputs(
+      this.systemNameAndCodeList[index].name,
+      this.systemNameAndCodeList[index].code,
+      false,
+      true,
+      true
+    );
+    this.setDisabledStateOnDeleteButtons(false, this.systemNameAndCodeList.length === 1);
     this.userInputTitleText = 'editSystemNameCode';
   }
 
@@ -134,15 +129,15 @@ export class SystemManagerShellComponent implements OnInit {
     this.isDeleteWarningVisible = false;
     if (confirmation) {
       this.dataManager.deleteSystemProperty(
-        this.systemNameCodeList[this.selectedSystemNameCodeIndex],
+        this.systemNameAndCodeList[this.selectedSystemNameCodeIndex],
         this.systemTypeList[this.selectedSystemTypeIndex].key,
         this.disciplineList[this.selectedDisciplineIndex].key
       );
-      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+      this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
       this.onSelectSystemNameCode(this.unselectIndex);
-      this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
+      this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
     }
   }
 
@@ -175,7 +170,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Method called when Delete button is pressed.
    */
   deleteButtonClicked() {
-    this.itemToDelete = this.systemNameCodeList[this.selectedSystemNameCodeIndex].name;
+    this.itemToDelete = this.systemNameAndCodeList[this.selectedSystemNameCodeIndex].name;
     this.isDeleteWarningVisible = true;
   }
 
@@ -184,7 +179,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Handles both new and edit events.
    * @param listProperty
    */
-  saveUserChanges(listProperty: ListProperty) {
+  saveUserChanges(listProperty: SystemManagerItem) {
     if (listProperty === undefined) {
       return;
     }
@@ -200,23 +195,23 @@ export class SystemManagerShellComponent implements OnInit {
         this.systemTypeList[this.selectedSystemTypeIndex].key,
         this.disciplineList[this.selectedDisciplineIndex].key
       );
-      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+      this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
-      this.onSelectSystemNameCode(this.systemNameCodeList.length - 1);
+      this.onSelectSystemNameCode(this.systemNameAndCodeList.length - 1);
     } else {
       //Edit mode
-      const oldListProperty = this.systemNameCodeList[this.selectedSystemNameCodeIndex];
+      const oldListProperty = this.systemNameAndCodeList[this.selectedSystemNameCodeIndex];
       this.dataManager.updateSystemProperty(
         oldListProperty,
         listProperty,
         this.systemTypeList[this.selectedSystemTypeIndex].key,
         this.disciplineList[this.selectedDisciplineIndex].key
       );
-      this.systemNameCodeList = this.dataManager.filterSystemNameCodes(
+      this.systemNameAndCodeList = this.dataManager.filterSystemNameCodes(
         this.systemTypeList[this.selectedSystemTypeIndex].key
       );
-      this.deleteButtonOnEditDisabled = this.systemNameCodeList.length === 1;
+      this.deleteButtonOnEditDisabled = this.systemNameAndCodeList.length === 1;
     }
   }
 
@@ -240,20 +235,20 @@ export class SystemManagerShellComponent implements OnInit {
    * Ensures that the system name of the list property that will be added or modified is unique
    * @param listProperty The list property that will be added or modified
    */
-  private setUniqueSystemName(listProperty: ListProperty) {
-    if (!this.systemNameCodeList) return;
+  private setUniqueSystemName(listProperty: SystemManagerItem) {
+    if (!this.systemNameAndCodeList) return;
 
     // verify if value already exists, if not leave it unchanged
-    const exists = this.systemNameCodeList.find(systemNameCode => {
+    const exists = this.systemNameAndCodeList.find(systemNameCode => {
       return systemNameCode.name === listProperty.name;
     });
     if (!exists) return;
 
     // else, ensure that the cloned systemNameCodeList is sorted in ascending order by name property
-    const systemNameCodeListClone = this.systemNameCodeList.slice();
+    const systemNameCodeListClone = this.systemNameAndCodeList.slice();
     const expectedSort = this.sortListsCriteria === SortingCriteria.Ascending && this.sortListsProperty === 'name';
     if (!expectedSort) {
-      systemNameCodeListClone.sort(function(first: ListProperty, second: ListProperty): number {
+      systemNameCodeListClone.sort(function(first: SystemManagerItem, second: SystemManagerItem): number {
         return first.name.toLowerCase() < second.name.toLowerCase() ? -1 : 1;
       });
     }
@@ -270,7 +265,7 @@ export class SystemManagerShellComponent implements OnInit {
    * @param list List in which it should look out for the index
    * @param target Target name and index of the listProperty that will be added or modified
    */
-  private findAvailableIndex(list: ListProperty[], target: { [key: string]: any }) {
+  private findAvailableIndex(list: SystemManagerItem[], target: { [key: string]: any }) {
     target.index = -1;
     const targetName = target.name.toLowerCase();
     for (const systemNameAndCode of list) {

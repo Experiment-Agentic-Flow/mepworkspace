@@ -601,4 +601,215 @@ export class ToolsService {
 
     return tools;
   }
+
+  //To be used within the new graphical takeoff
+  getCanvasTools(licenseType, detached) {
+    let tools: Array<CanvasCommand> = [
+      // View Tools
+      {
+        // Select Mode (default)
+        id: 'canvasToolSelect',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.changeMode,
+        category: TOOL_CATEGORY.modes,
+        name: 'Select',
+        tool: { name: 'select' },
+        cssIcon: 'fa fa-mouse-pointer',
+        svgIcon: null,
+        enabled: true,
+        default: true,
+        active: true,
+        allowAnnotations: true,
+        hotkey: KEY_BINDING_ACTION.select,
+        order: 0
+      },
+      {
+        // Zoom In
+        id: 'canvasToolZoomIn',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.views,
+        commandArgs: 1.25,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.zoomIn'),
+        tool: { step: 0.25, scalePage: false, scaleFull: false },
+        cssIcon: 'ticons ticons-zoom_in',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 3
+      },
+      {
+        // Zoom Out
+        id: 'canvasToolZoomOut',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.views,
+        commandArgs: -1.25,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.zoomOut'),
+        tool: { step: -0.25, scalePage: false, scaleFull: false },
+        cssIcon: 'ticons ticons-zoom_out',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 4
+      },
+      {
+        // Pan Mode
+        id: 'canvasToolPan',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.pan'),
+        onName: this.translocoService.translate('takeoff.footer.pan'),
+        tool: { name: 'pan' },
+        state: false,
+        cssIcon: 'ticons ticons-move',
+        onCssIcon: 'ticons ticons-move',
+        offName: this.translocoService.translate('takeoff.footer.pan'),
+        offCssIcon: 'ticons ticons-move',
+        offEnableTools: true,
+        svgIcon: null,
+        enabled: true,
+        default: false,
+        active: false,
+        allowAnnotations: false,
+        hotkey: KEY_BINDING_ACTION.pan,
+        order: 2
+      },
+      {
+        // Zoom Actual Size
+        id: 'canvasToolZoomActualSize',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        commandArgs: 0,
+        name: 'Actual Size',
+        tool: { step: null, scalePage: false, scaleFull: true },
+        cssIcon: 'far fa-image',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 5
+      },
+
+      {
+        // Rectangle Annotation Tool
+        id: 'canvasToolRectangle',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.rectangle'),
+        tool: { name: 'rectangle' },
+        cssIcon: 'far fa-square',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 14
+      },
+      {
+        // Circle Annotation Tool
+        id: 'canvasToolCircle',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.circle'),
+        tool: { name: 'circle' },
+        cssIcon: 'far fa-circle',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 15
+      },
+      {
+        // Arrow Annotation Tool
+        id: 'canvasToolArrow',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.arrow'),
+        tool: { name: 'arrowLine' },
+        cssIcon: 'ticons ticons-arrow_forward',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 16
+      },
+      {
+        // Note Annotation Tool
+        id: 'canvasToolNote',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.note'),
+        tool: { name: 'stickyNote' },
+        cssIcon: 'far fa-sticky-note',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 17
+      },
+      {
+        // Highlighter Annotation Tool
+        id: 'canvasToolHighlighter',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.highlighter'),
+        tool: { name: 'highlighter' },
+        cssIcon: 'fas fa-highlighter',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 18
+      },
+
+      {
+        // Show/Hide Annotations
+        id: 'canvasToolToggleAnnotations',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleAnnotations,
+        category: TOOL_CATEGORY.modes,
+        name: 'Hide Annotations',
+        cssIcon: 'far fa-eye-slash',
+        offName: 'Hide Annotations',
+        offCssIcon: 'far fa-eye-slash',
+        offEnableTools: true,
+        onName: 'Show Annotations',
+        onCssIcon: 'far fa-eye',
+        onEnableTools: false,
+        state: false,
+        active: false,
+        hotkey: null,
+        enabled: true,
+        order: 21
+      },
+    ];
+
+    if (detached) {
+      // need to remove takeoff Tools that require a signalR connection
+      tools = tools.filter(function(obj) {
+        return obj.takeoff !== true;
+      });
+    }
+
+    return tools;
+
+  }
 }
