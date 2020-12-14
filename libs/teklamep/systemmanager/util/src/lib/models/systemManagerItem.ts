@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export class ListProperty {
+export class SystemManagerItem {
   key?: string;
   name: string;
   code?: string;
