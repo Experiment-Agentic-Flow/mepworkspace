@@ -25,10 +25,6 @@ describe('Spec02 - Select a row from audit trail grid and delete it - ' + browse
                 await fullscreenTakeoff.clickAuditTrailIcon();
                 break;
             case "UK":
-                await estimatesPage.clickOnEstimate(4963);
-                await navigateToFullscreenTakeoffPage();
-                await fullscreenTakeoff.clickAuditTrailIcon();
-                break;
             case "CH":
                 await estimatesPage.clickOnEstimate(4963);
                 await navigateToFullscreenTakeoffPage();
@@ -40,6 +36,8 @@ describe('Spec02 - Select a row from audit trail grid and delete it - ' + browse
 
     it('Test01 ensure that the row is selected and deleted from the grid', async () => {
         await selectRowAndDeleteIt(1);
+        await fullscreenTakeoff.selectCellAndEnterText('ctxjdm2m6j');
+        expect(await fullscreenTakeoff.noDataMessage()).toBeTruthy();
     });
 
 });
