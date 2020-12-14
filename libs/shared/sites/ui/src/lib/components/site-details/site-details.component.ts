@@ -1,7 +1,8 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-site-details',
@@ -10,9 +11,10 @@ import { Site } from '@hcworkspace/shared/sites/data-access';
 })
 export class SiteDetailsComponent implements OnInit {
   siteForm: FormGroup;
+  isBusy$: Observable<boolean>;
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
 
-  constructor(private formBuilder: FormBuilder, private router: Router) {}
+  constructor(private formBuilder: FormBuilder, private router: Router, private sitesFacade: SitesFacade) {}
 
   ngOnInit() {
     this.siteForm = this.formBuilder.group({
@@ -29,6 +31,7 @@ export class SiteDetailsComponent implements OnInit {
         country: ''
       })
     });
+    this.isBusy$ = this.sitesFacade.isBusy$;
   }
 
   onCancel() {
@@ -36,6 +39,9 @@ export class SiteDetailsComponent implements OnInit {
   }
 
   onSubmit() {
+    if (this.siteForm.invalid) {
+      return;
+    }
     const site: Site = {
       id: this.siteForm.get('id').value,
       name: this.siteForm.get('siteDetails.name').value.trim(),
@@ -46,6 +52,7 @@ export class SiteDetailsComponent implements OnInit {
       postalCode: this.siteForm.get('address.postalCode').value.trim(),
       country: this.siteForm.get('address.country').value.trim()
     };
+    this.sitesFacade.saveSite(site);
   }
 
   whitespaceValidator(control: AbstractControl) {
