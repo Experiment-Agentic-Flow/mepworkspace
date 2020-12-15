@@ -545,6 +545,10 @@
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
+      "material": "Material",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "quantityIs": "Quantity Is",
       "size": "Size",
       "quantity": "Quantity",
       "price": "Price",
