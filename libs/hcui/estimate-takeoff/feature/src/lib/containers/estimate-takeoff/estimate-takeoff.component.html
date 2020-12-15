@@ -8,5 +8,12 @@
   </div>
   <div class="col-12">
     <router-outlet></router-outlet>
+    <mep-takeoff-add-custom-item
+      [isSwissRegion]="isSwissRegion$ | async"
+      [isEUContent]="isEUContent$ | async"
+      [industry]="companyIndustry$ | async"
+    >
+    </mep-takeoff-add-custom-item>
+    <mep-takeoff-grid></mep-takeoff-grid>
   </div>
 </div>
