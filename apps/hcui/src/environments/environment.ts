@@ -27,8 +27,8 @@ export const environment : IEnvironment = {
       return "https://ecom-stg.trimblepaas.com/account";
     },
     get applicationSettingsURI() {
-      //return "https://dev-services.trimbleplatform.ninja/applicationsettings";
-      return "http://localhost:49799/applicationsettings";
+      return "https://dev-services.trimbleplatform.ninja/applicationsettings";
+      //return "http://localhost:49799/applicationsettings";
     },
     get authenticationURI() {
       return "https://dev-services.trimbleplatform.ninja/authentications";
@@ -157,9 +157,7 @@ export const environment : IEnvironment = {
       return "https://topaz-dev.mepdevops.com/v2.0";
     },
     get organizerURI() {
-     //return 'https://org-api.us-east-1.connect.trimble.com/v1/'; 
-      return 'https://org-api.eu-west-1.connect.trimble.com/v1/';
-     // return 'https://org-api.connect.trimble.com/v1/';
+      return 'https://org-api.connect.trimble.com/v1/';
     },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
