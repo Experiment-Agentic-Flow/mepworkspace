@@ -4,7 +4,8 @@ import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { SettingsService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable, of } from 'rxjs';
+import { switchMap, takeWhile} from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-graphical-takeoff',
@@ -12,50 +13,112 @@ import { Observable } from 'rxjs';
   styleUrls: ['./graphical-takeoff.component.scss']
 })
 export class GraphicalTakeoffComponent implements OnInit {
-  alive = true;
+  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+  activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
+  activeCommandId: string = null;
   activeDrawing = null;
   activeScale = null;
-  calculatedScale = null;
-  scales$: Observable<Scale[]>;
-
-  tools: Array<CanvasCommand>;
-  currentRotation = 0;
-  auditTrail$ = this.takeoffFacade.auditTrail$;
+  alive = true;
   allTakeoffs$ = this.takeoffFacade.allTakeoff$;
+  auditTrail$ = this.takeoffFacade.auditTrail$;
+
+  calculatedScale = null;
+  currentRotation = 0;
+  defaultTakeoffToolbarActiveItem = '';
+  editActiveScale = false;
+  editRotation = false;
+  isBottomPanelOpen = false;
+  isScaleSet = false;
   runActive$ = this.takeoffFacade.runActive$;
+  scales$: Observable<Scale[]>;
+  scaleChangedReload = false;
+  tools: Array<CanvasCommand>;
+
+
+  showScaleInstructions$ = (enableOST) => combineLatest([
+    this.drawingsFacade.isDigitalDrawing$,
+    this.drawingsFacade.activeDrawingScale$,
+    this.takeoffFacade.isTicksheetCollapsed$
+  ]).pipe(
+    switchMap(([isDigitalDrawing, activeDrawingScale, isTicksheetCollapsed]) => {
+      return of(isDigitalDrawing && !activeDrawingScale && (enableOST && !isTicksheetCollapsed));
+    })
+  );
 
   constructor(private settingsService: SettingsService,
               private toolsService: ToolsService,
               private takeoffFacade: TakeoffFacade,
               private drawingsFacade: DrawingsFacade
   ){
-
     this.scales$ = drawingsFacade.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
+
+    this.showScaleInstructions$(true).pipe(takeWhile(_ => this.alive)).subscribe(showScaleInstructions => {
+      this.isScaleSet = !showScaleInstructions;
+    });
   }
 
-  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+  ngOnInit() {
+    if (this.isScaleSet) {
+      this.onTakeOffToolbarSearch();
+      this.defaultTakeoffToolbarActiveItem = 'search';
+    }
 
-  isBottomPanelOpen = true;
-  activeBottomPanel: string;
-
-  ngOnInit(){
-    this.onTakeOffToolbarSearch();
+    this.streamSelectedDrawing();
   }
+
+  //Canvas related
+  public streamSelectedDrawing() {
+    this.drawingsFacade.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
+      if (selectedDrawing) {
+        if (this.calculatedScale) {
+          this.calculatedScale = null;
+          //this.onCancelCalibrateScaleEvent();
+        }
+
+        this.editActiveScale = false;
+
+        if (!this.activeDrawing) {
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+        }
+        else if (this.activeDrawing.id !== selectedDrawing.id) {
+          //if the same drawing is reloaded dont reload annotations, only affects scale change, need a better way to orchestrate these
+          this.takeoffFacade.unloadTakeoff();
+          this.takeoffFacade.loadAll(selectedDrawing.id);
+          this.editRotation = false;
+        }
+
+        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+        this.activeCommandId = null;
+        //this.clearNotificationMessage();
+      } else {
+        this.takeoffFacade.unloadTakeoff();
+        //this.displayNotificationMessage('Select a drawing from the list to the left.');
+      }
+    });
+  }
+  //-------------------------------------------------------------
 
   //canvas toolbar related
-  onScaleChanged(event){
-    if (event.value !== '') {
-      this.drawingsFacade.selectDrawingScale(event.value);
+  onScaleChanged(selectedScale){
+    if (selectedScale) {
+      this.drawingsFacade.selectDrawingScale(selectedScale)
+      this.drawingsFacade.editDrawingScale(this.activeDrawing?.id, selectedScale.id, this.activeDrawing?.scaleId);
+      this.takeoffFacade.unloadTakeoff();
+      this.takeoffFacade.changeScale(this.activeDrawing?.id, selectedScale); //change scale on the backend
+      this.editActiveScale = false;
+      this.scaleChangedReload = true;
     }
   }
 
-  setActiveCommand(command: CanvasCommand, message){
+  setActiveCommand(command: CanvasCommand){
     if (!command) {
       return;
     }
-    if (message) command.instructions = message;
+
+
     if (command.executeImmediately) {
       this.activeCommand = command;
     } else {
@@ -64,7 +127,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   onToolSelected(command: CanvasCommand){
-    this.setActiveCommand(command, null);
+    this.setActiveCommand(command);
   }
 
   onRotationChangedEvent(event){

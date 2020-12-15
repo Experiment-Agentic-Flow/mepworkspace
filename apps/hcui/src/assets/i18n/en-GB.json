@@ -615,7 +615,9 @@
       "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance.",
-      "noScale": "No Scale"
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {

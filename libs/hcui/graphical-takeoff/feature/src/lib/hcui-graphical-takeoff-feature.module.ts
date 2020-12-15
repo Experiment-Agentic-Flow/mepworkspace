@@ -1,12 +1,13 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Route } from '@angular/router';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxSelectBoxModule } from 'devextreme-angular';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { GraphicalPanelBottomComponent } from './components/graphical-panel-bottom/graphical-panel-bottom.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -23,7 +24,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, HcuiEstimateTakeoffUiModule, UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, DxSelectBoxModule],
+  imports: [CommonModule, HcuiEstimateTakeoffUiModule, UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, NgSelectModule, FormsModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}

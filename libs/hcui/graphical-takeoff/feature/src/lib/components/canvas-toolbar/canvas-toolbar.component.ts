@@ -1,27 +1,45 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ToolsService } from '@hcworkspace/canvas';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input, OnChanges,
+  OnInit,
+  Output, SimpleChanges,
+  ViewChild
+} from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',
   templateUrl: './canvas-toolbar.component.html',
-  styleUrls: ['./canvas-toolbar.component.scss']
+  styleUrls: ['./canvas-toolbar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CanvasToolbarComponent implements OnInit {
+export class CanvasToolbarComponent implements OnInit, OnChanges {
+  _selectedScale: Scale;
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
   activeCommandId: string = null;
+
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
-  @Input() scales: any;
+  @Input() availableScales: Scale[];
   @Input() isRunActive: boolean;
+  @Input() isScaleSet: boolean = false;
   @Input() scaleDropDownPlaceholderText: string;
-  @Input() canRotate: boolean = true;
+  @Input() calibrateDrawingButtonText: string;
+  @Input() canRotate  = true;
+  @Input() set selectedScale(scale: Scale) {
+    this._selectedScale = scale;
+  }
 
-  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() scaleChanged: EventEmitter<Scale> = new EventEmitter<Scale>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
+
+  @ViewChild('scaleSelector') scaleSelector;
 
   constructor() { }
 
@@ -36,7 +54,11 @@ export class CanvasToolbarComponent implements OnInit {
   onScaleChanged($event) {
     this.scaleChanged.emit($event);
   }
-  ngOnInit() {
-  }
+  ngOnInit() { }
 
+  public ngOnChanges(changes: SimpleChanges): void {
+    if (!this.isScaleSet) {
+      this.scaleSelector.open();
+    }
+  }
 }
