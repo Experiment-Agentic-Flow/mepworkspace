@@ -55,4 +55,12 @@ describe('AppComponent', () => {
   it('should create the app', () => {
     expect(app).toBeTruthy();
   });
+
+  it('test right click event', () => {
+    const event = { preventDefault: () => {} };
+    const spy = spyOn(event, 'preventDefault');
+
+    app.onRightClick(event);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });

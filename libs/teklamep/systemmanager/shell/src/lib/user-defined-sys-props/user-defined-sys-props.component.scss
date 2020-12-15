@@ -28,7 +28,7 @@
   }
 
   .input-textbox:disabled {
-    opacity: 50%;
+    opacity: 0.5;
   }
 
   .input-textbox:hover:enabled:not(.empty-input) {
