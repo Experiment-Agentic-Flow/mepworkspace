@@ -27,6 +27,9 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
+import { TakeoffGridUkComponent } from './components/takeoff-grid/takeoff-grid-uk/takeoff-grid-uk.component';
+import { TakeoffGridSwissComponent } from './components/takeoff-grid/takeoff-grid-swiss/takeoff-grid-swiss.component';
+import { TakeoffGridComponent } from './components/takeoff-grid/takeoff-grid.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -109,7 +112,10 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    CustomItemGridComponent
+    CustomItemGridComponent,
+    TakeoffGridUkComponent,
+    TakeoffGridSwissComponent,
+    TakeoffGridComponent
   ],
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
