@@ -15,6 +15,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
+  readonly emptyItemPlaceholder = '-';
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -222,12 +223,6 @@ export class SystemManagerShellComponent implements OnInit {
   cancelUserChanges(areChanges: boolean) {
     if (areChanges) {
       this.isCancelWarningVisible = true;
-    } else {
-      this.setUserInputs(undefined, undefined);
-      this.setDisabledStateOnDeleteButtons(true, true);
-      this.newButtonDisabled = false;
-      this.resetInputsTitleAndNameCodeIndex('systemNameCode');
-      this.systemNameCodeListDisabled = false;
     }
   }
 
