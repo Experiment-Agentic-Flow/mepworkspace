@@ -146,7 +146,7 @@ describe('SitesService', () => {
       httpTestingController.verify();
     });
 
-    it('should receive an error on saving contact', () => {
+    it('should receive an error on saving site', () => {
       const site: Site = {
         id: '1232',
         name: 'site name',

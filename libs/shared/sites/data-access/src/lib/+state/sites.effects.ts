@@ -65,9 +65,7 @@ export class SitesEffects {
       this.actions$.pipe(
         ofType(saveSiteSuccess),
         tap(() => {
-          if (this.router.url.startsWith('/sites/details')) {
-            this.router.navigate(['/sites']);
-          }
+          this.router.navigate(['/sites']);
         })
       ),
     { dispatch: false }
