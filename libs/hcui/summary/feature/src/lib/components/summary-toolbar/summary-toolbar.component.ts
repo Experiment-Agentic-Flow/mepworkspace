@@ -14,6 +14,7 @@ export class SummaryToolbarComponent implements OnInit {
     { id: 'id-5', name: 'Supplier' }
   ];
   itemGroupingsVisible = false;
+  isNotificationsVisible = false;
   itemGroupingIds: string[] = [];
 
   constructor() { }
@@ -32,5 +33,8 @@ export class SummaryToolbarComponent implements OnInit {
 
   onItemGroupingsHidden() {
     this.itemGroupingsVisible = false;
+  }
+  onShowNotificationsClicked() {
+    this.isNotificationsVisible = !this.isNotificationsVisible;
   }
 }
