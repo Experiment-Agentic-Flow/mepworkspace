@@ -421,18 +421,10 @@ describe('SystemManagerShellComponent', () => {
   it('cancelUserChanges - areChanges is false', () => {
     const areChanges = false;
 
-    spyOn(component as any, 'setUserInputs');
-    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
-    spyOn(component as any, 'resetInputsTitleAndNameCodeIndex').and.callThrough();
-
     component.systemNameCodeListDisabled = true;
     component.cancelUserChanges(areChanges);
 
-    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
-    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(true, true);
-    expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
-    expect(component.userInputTitleText).toEqual('systemNameCode');
-    expect(component.systemNameCodeListDisabled).toEqual(false);
+    expect(component.isCancelWarningVisible).toEqual(false);
   });
 
   using

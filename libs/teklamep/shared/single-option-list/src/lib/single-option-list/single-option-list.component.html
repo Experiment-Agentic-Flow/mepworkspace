@@ -6,7 +6,7 @@
     (keydown)="onKeyDown($event)"
     (focusout)="onFocusLost($event)"
     [ngClass]="{
-      'empty': !objects || objects.length === 0,
+      empty: !objects || objects.length === 0,
       'focus-disabled': allItemsDisabled || !objects || objects.length === 0
     }"
   >
@@ -14,10 +14,12 @@
       class="list-item"
       *ngFor="let object of objects; let i = index"
       (click)="onSelect(i)"
-      [ngClass]="{ 'selected': isSelected(i), 'preselected': isPreselected(i), 'disabled': allItemsDisabled }"
+      [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i), disabled: allItemsDisabled }"
     >
       <div class="item-property" *ngFor="let property of properties">
-        {{ object[property] }}
+        <span [ngClass]="{ disabled: !object[property] }">
+          {{ object[property] ? object[property] : emptyItemPlaceholder }}
+        </span>
       </div>
     </div>
     <div *ngIf="!objects || objects.length === 0" class="empty-list-placeholder">{{ emptyListPlaceholder }}</div>
