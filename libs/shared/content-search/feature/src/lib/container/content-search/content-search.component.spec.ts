@@ -165,9 +165,8 @@ describe('ContentSearchComponent', () => {
 
     component.ngOnInit();
     
-    component.isSearchPerformed$.subscribe( search =>{
-      expect(search).toBe(false);
-    })
+    expect(component.isSearchPerformed).toBe(false);
+
     expect(beginYourSearchComponent).not.toBeNull();
     expect(resultsPanelComponent).toBeNull();
   });
@@ -182,9 +181,7 @@ describe('ContentSearchComponent', () => {
     const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
     const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
 
-    component.isSearchPerformed$.subscribe( search =>{
-      expect(search).toBe(true);
-    })
+    expect(component.isSearchPerformed).toBe(true);
     expect(resultsPanelComponent).not.toBeNull();
     expect(beginYourSearchComponent).toBeNull();
   });

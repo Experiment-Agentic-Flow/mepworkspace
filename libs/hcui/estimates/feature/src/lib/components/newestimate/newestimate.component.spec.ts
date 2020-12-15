@@ -431,48 +431,46 @@ describe('NewestimateComponent', () => {
     expect(callbackResult).toBeTruthy();
   }));
 
-  it('should pass content language validation when French is selected', async(() => {
+  it('should pass content language validation when French is selected', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const est = {
-      id: 'estimate-id',
-      contentLanguage: 'fr-CH'
-    };
-    component.estimateViewModel = <any>est;
+    const fakeEvent = { value: "fr-CH" };
 
-    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
-    fixture.detectChanges();
+    const callbackResult = component.validateCallBackContentLanguageSet(fakeEvent);
 
-    expect(callbackResult).toBeTruthy();
-  }));
+    expect(callbackResult).toEqual(true);
+  });
 
-  it('should pass content language validation when German is selected', async(() => {
+  it('should pass content language validation when German is selected', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const est = {
-      id: 'estimate-id',
-      contentLanguage: 'de-CH'
-    };
-    component.estimateViewModel = <any>est;
-    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
-    fixture.detectChanges();
+    const fakeEvent = { value: "de-CH" };
 
-    expect(callbackResult).toBeTruthy();
-  }));
+    const callbackResult = component.validateCallBackContentLanguageSet(fakeEvent);
 
-  it('should fail content language validation when English is selected ', async(() => {
+    expect(callbackResult).toEqual(true);
+  });
+
+  it('should fail content language validation when English is selected', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
     const component = fixture.componentInstance;
-    const est = {
-      id: 'estimate-id',
-      contentLanguage: 'en'
-    };
-    component.estimateViewModel = <any>est;
-    const callbackResult = component.validateCallBackContentLanguageSet({ isValid: true });
-    fixture.detectChanges();
+    const fakeEvent = { value: "en" };
 
-    expect(callbackResult).toBeFalsy();
-  }));
+    const callbackResult = component.validateCallBackContentLanguageSet(fakeEvent);
+
+    expect(callbackResult).toEqual(false);
+  });
+
+
+  it('should fail content language validation with invalid selection', () => {
+    const fixture = TestBed.createComponent(NewestimateComponent);
+    const component = fixture.componentInstance;
+    const fakeEvent = { value: null };
+
+    const callbackResult = component.validateCallBackContentLanguageSet(fakeEvent);
+
+    expect(callbackResult).toEqual(false);
+  });
 
   it('should Create and Edit estimate on Form Submit', () => {
     const fixture = TestBed.createComponent(NewestimateComponent);
