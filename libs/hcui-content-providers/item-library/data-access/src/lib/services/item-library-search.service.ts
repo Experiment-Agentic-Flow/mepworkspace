@@ -18,15 +18,16 @@ export class ItemLibrarySearchService {
 
   search(searchFilter: string, currentFolderId: string): Observable<ItemLibrarySearchResultsViewModel[]> {
     if (!searchFilter){
-      searchFilter = undefined;
+      //Set the searchfilter to "" if falsy
+      searchFilter = "%20%20";
     }
     else
     {
       //escape characters to pass in url
       searchFilter = encodeURIComponent(searchFilter);
     }
-
-    currentFolderId = currentFolderId || undefined;
+    //Set the currentFolderId to "" if falsy
+    currentFolderId = currentFolderId || "%20%20";
 
     const url = `${this.config.itemLibraryURI}/parts/${searchFilter}/${currentFolderId}`;
     return this.httpClient.get<ItemLibrarySearchResultsViewModel[]>(url);

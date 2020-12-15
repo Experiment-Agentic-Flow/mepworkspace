@@ -86,7 +86,7 @@ describe('ItemLibrarySearchService', () => {
         ];
 
       
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/undefined`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/%20%20`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
@@ -99,11 +99,11 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');     
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/undefined');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/%20%20');
 
     });
 
-    it('should set the search term to undefined if searchterm is falsy', () => {
+    it('should set the search term to %20%20 if searchterm is falsy', () => {
       const config = TestBed.inject(ItemLibraryDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
@@ -123,7 +123,7 @@ describe('ItemLibrarySearchService', () => {
           }
         ];
 
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/undefined/123456`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/%20%20/123456`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
@@ -136,11 +136,11 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/undefined/123456');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/%20%20/123456');
 
     });
 
-    it('should set the currentfolderId to undefined  if currentFolderId is falsy', () => {
+    it('should set the currentfolderId to %20%20  if currentFolderId is falsy', () => {
       const config = TestBed.inject(ItemLibraryDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
@@ -160,7 +160,7 @@ describe('ItemLibrarySearchService', () => {
         ];
 
       
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/undefined`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/%20%20`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
@@ -173,7 +173,7 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');     
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/undefined');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/%20%20');
 
     });
   });
