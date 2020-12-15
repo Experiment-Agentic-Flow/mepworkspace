@@ -110,7 +110,6 @@ export class ApplicationSettingsEffects {
   updateWbsForest$ = this.actions$.pipe(
     ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
     switchMap(action => {
-      debugger
       return this.companySettingsService.saveCompanySettings(action.payload).pipe(
         take(1),
         map(settings => {
