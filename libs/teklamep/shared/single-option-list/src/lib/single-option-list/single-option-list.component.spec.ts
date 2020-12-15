@@ -108,41 +108,52 @@ describe('SingleOptionListComponent', () => {
 
   using
     .cases(
-      [[], [], [], SortingCriteria.Ascending],
-      [undefined, undefined, undefined, SortingCriteria.Ascending],
-      [undefined, null, null, SortingCriteria.Ascending],
+      [[], [], [], SortingCriteria.Ascending, 'name'],
+      [undefined, undefined, undefined, SortingCriteria.Ascending, 'name'],
+      [undefined, null, null, SortingCriteria.Ascending, 'name'],
       [
         undefined,
         SingleOptionListComponentMocks.testUnsortedObjects,
         SingleOptionListComponentMocks.testSortedObjects,
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
+        'name'
+      ],
+      [
+        undefined,
+        SingleOptionListComponentMocks.testUnsortedObjects,
+        SingleOptionListComponentMocks.testUnsortedObjects,
+        SortingCriteria.Ascending,
+        undefined
       ],
       [
         SingleOptionListComponentMocks.testSortedObjects,
         SingleOptionListComponentMocks.testUnsortedObjectsEdited,
         SingleOptionListComponentMocks.testSortedObjectsEdited,
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
+        'name'
       ],
       [
         SingleOptionListComponentMocks.testSortedObjects,
         SingleOptionListComponentMocks.testUnsortedObjectsNew,
         SingleOptionListComponentMocks.testSortedObjectsNew,
-        SortingCriteria.Ascending
+        SortingCriteria.Ascending,
+        'name'
       ],
-      [[], [], [], SortingCriteria.Descending],
-      [undefined, undefined, undefined, SortingCriteria.Descending],
+      [[], [], [], SortingCriteria.Descending, 'name'],
+      [undefined, undefined, undefined, SortingCriteria.Descending, 'name'],
       [
         undefined,
         SingleOptionListComponentMocks.testUnsortedObjects,
         SingleOptionListComponentMocks.testSortedObjectsReverse,
-        SortingCriteria.Descending
+        SortingCriteria.Descending,
+        'name'
       ]
     )
     .it(
       'test if should sort objects on change',
-      (initialObjects, replacingObjects, resultedObjects, sortingCriteria: SortingCriteria) => {
+      (initialObjects, replacingObjects, resultedObjects, sortingCriteria: SortingCriteria, sortingProperty) => {
         component.properties = ['name', 'code'];
-        component.sortingProperty = 'name';
+        component.sortingProperty = sortingProperty;
         component.sortingCriteria = sortingCriteria;
 
         component.objects = initialObjects;
@@ -151,6 +162,38 @@ describe('SingleOptionListComponent', () => {
         expect(component.objects).toEqual(resultedObjects);
       }
     );
+
+  it('getValue to select - empty input', () => {
+    (component as any)._objects = [{}];
+    component.selectedIndex = 0;
+
+    const result = (component as any).getValueToSelect([]);
+
+    expect(result).toEqual({});
+  });
+
+  using
+    .cases(
+      [SingleOptionListComponentMocks.testSortedObjectsWithAddedElement, { name: 'Cool water 3', code: 'MS610' }],
+      [SingleOptionListComponentMocks.testUnsortedObjects, { name: 'hot water', code: 'MS611' }]
+    )
+    .it('getValue to select -  good input', (inputData, expectedResult) => {
+      (component as any)._objects = SingleOptionListComponentMocks.testUnsortedObjects;
+      component.selectedIndex = 2;
+      component.properties = ['name', 'code'];
+
+      console.log('aici incepe testul');
+      const result = (component as any).getValueToSelect(inputData);
+      console.log('aici se termina testul');
+
+      expect(result).toEqual(expectedResult);
+    });
+
+  it('stringify data - empty input', () => {
+    const result = (component as any).stringifyData(undefined, undefined);
+
+    expect(result).toEqual([]);
+  });
 });
 
 describe('SingleOptionListComponent - IT', () => {
