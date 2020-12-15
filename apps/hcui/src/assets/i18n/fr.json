@@ -545,6 +545,10 @@
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
+      "material": "Matériel",
+      "itemType": "Type d'article",
+      "manufacturer": "Fabricant",
+      "quantityIs": "La quantité est",
       "size": "Dimension",
       "quantity": "Quantité",
       "price": "Prix",

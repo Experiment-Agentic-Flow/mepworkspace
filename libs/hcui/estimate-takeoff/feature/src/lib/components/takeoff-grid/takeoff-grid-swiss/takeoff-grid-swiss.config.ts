@@ -25,8 +25,6 @@ export class TakeoffGridSwissConfig {
     return [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
-      this.columnDefinitions.itemType,
-      this.columnDefinitions.size,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
