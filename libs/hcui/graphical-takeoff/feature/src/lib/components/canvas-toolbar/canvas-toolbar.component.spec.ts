@@ -1,8 +1,10 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingRotationComponent, HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
+import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
 import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
@@ -56,8 +58,8 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ DxSelectBoxModule, CanvasModule, HcuiDrawingsFeatureModule ],
-      declarations: [ CanvasToolbarComponent, DxSelectBoxComponent, ToolbarComponent, DrawingRotationComponent  ],
+      imports: [ DxSelectBoxModule, CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule ],
+      declarations: [ CanvasToolbarComponent, DxSelectBoxComponent, ToolbarComponent, DrawingRotationComponent ],
       providers: [
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -71,6 +73,8 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
+    component.isScaleSet = true;
+    component.selectedScale = { id: ''};
     fixture.detectChanges();
   });
 
@@ -101,4 +105,20 @@ describe('CanvasToolbarComponent', () => {
 
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
+
+  it('should open the scale dropdown if the scale is not set', () => {
+
+    component.isScaleSet = false;
+
+    const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.scaleSelector;
+    const scaleElementSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'open').and.callThrough();
+
+    component.ngOnChanges({});
+
+    fixture.detectChanges();
+
+    expect(scaleElementSpy).toHaveBeenCalled();
+  });
+
+
 });

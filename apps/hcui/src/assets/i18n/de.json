@@ -615,7 +615,9 @@
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
-      "noScale": "Kein Masstab"
+      "noScale": "Kein Masstab",
+      "noScaleSet": "Kein Massstab gesetzt",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {

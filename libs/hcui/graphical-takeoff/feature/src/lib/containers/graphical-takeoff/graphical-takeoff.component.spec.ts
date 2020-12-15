@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import {ToolsService} from '@hcworkspace/canvas';
+import { ToolsService } from '@hcworkspace/canvas';
 import {
   CanvasCommand,
   COMMAND,
@@ -7,12 +7,15 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import {DrawingsFacade} from '@hcworkspace/hcui/drawings/data-access';
-import {StateService, TakeoffFacade} from '@hcworkspace/hcui/takeoff/data-access';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { StateService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import {Store} from '@ngrx/store';
-import {of} from 'rxjs';
-import {CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { Store } from '@ngrx/store';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
 
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 
@@ -67,6 +70,13 @@ describe('GraphicalTakeoffComponent', () => {
   const takeoffStateServiceStub = <any>{
     selectedEstimateId$: of(),
   }
+  const mockCommand: CanvasCommand = {
+    type: TOOL_TYPE.annotation,
+    id: 'mockEventId',
+    command: COMMAND.drawAnnotation,
+    category: TOOL_CATEGORY.annotations,
+    name: 'mockCommand'
+  };
 
   const drawingFacadeStub = <any>{
     loaded$: of([]),
@@ -101,20 +111,45 @@ describe('GraphicalTakeoffComponent', () => {
     selectedScale$: of({}),
     suggestedScale$: of({}),
     allDrawings$: of(),
+    isDigitalDrawing$: of(),
     loadAllScales() {},
     editDrawingScale() {},
     selectDrawingScale(){}
+  };
+  const takeoffFacadeStub = <any>{
+    loaded$: of([]),
+    allTakeoff$: of([]),
+    canvasMetrics$: of([]),
+    auditTrail$: of([]),
+    isTicksheetCollapsed$: of([]),
+    loadAll() {},
+    deleteTakeoff() {},
+    saveTakeoff() {},
+    unloadTakeoff() {},
+    canvasCommands$: of([mockCommand]),
+    activeCommand$: of(mockCommand),
+    addCanvasCommand() {},
+    changeScale() {},
+    clearCanvasCommand() {},
+    collapseTicksheetPanel() {},
+    runEnded() {},
+    runCancelled() {},
+    runStarted() {},
+    startRun() {},
+    updateRun(options, metrics) {},
+    endNewRun() {}
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent ],
+      declarations: [ GraphicalTakeoffComponent, MockComponent(CanvasToolbarComponent), MockComponent(GraphicalPanelBottomComponent), MockComponent(TakeoffToolbarComponent)],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
+        { provide: TakeoffFacade, useFactory: () => takeoffFacadeStub },
         { provide: StateService, useFactory: () => takeoffStateServiceStub }
       ]
     })
@@ -206,6 +241,61 @@ describe('GraphicalTakeoffComponent', () => {
     expect(toolbarSpy).toHaveBeenCalled();
   });
 
+  it('should stream selected drawing on ngOnInit()', ()=> {
+    const drawingsFacade = TestBed.inject(DrawingsFacade);
+    const selectedDrawingSpy = spyOn(drawingsFacade.selectedDrawing$, 'subscribe');
+    component.ngOnInit();
+    expect(selectedDrawingSpy).toHaveBeenCalled();
+  });
+
+  describe('streamSelectedDrawing', () => {
+    it('should call unloadTakeoff on takeoffFacade if drawing is not selected', ()=> {
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(null);
+
+      const unloadTakeoffSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+      component.ngOnInit();
+      expect(unloadTakeoffSpy).toHaveBeenCalled();
+    });
+
+    it('should unloadTakeoff and reload selected drawing if activeDrawing is not same as selected drawing', () => {
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ id: '1234'});
+
+      const unloadTakeoffSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+      const loadAllSpy = spyOn(takeoffFacade, 'loadAll');
+      component.activeDrawing = <any> { id: '999' };
+
+      component.ngOnInit();
+      expect(unloadTakeoffSpy).toHaveBeenCalled();
+      expect(loadAllSpy).toHaveBeenCalled();
+      expect(component.editRotation).toBe(false);
+    });
+
+    it('should set the calculated scale to null when drawing is selected', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ id: '1234'});
+
+      component.calculatedScale = <any> { };
+
+      component.ngOnInit();
+
+      expect(component.calculatedScale).toBe(null);
+    });
+
+    it('should set the active drawing as the selected drawing and activeCommandId to null when selected drawing is streamed', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.selectedDrawing$ = of(<any>{ id: '1234'});
+      component.ngOnInit();
+
+      expect(component.activeDrawing).toEqual(<any>{ id: '1234'});
+      expect(component.activeCommandId).toBe(null);
+    });
+  });
+
+
   describe('canvas toolbar', () => {
     it('onToolSelected should call setActiveCommand' , () => {
       const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
@@ -215,20 +305,29 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
 
-    it('onScaleChanged should call drawingsFacade.selectDrawingScale() method', () => {
+    it('onScaleChanged should call drawingsFacade and takeOffFacade methods', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
       const selectDrawingScaleSpy = spyOn(drawingsFacade, 'selectDrawingScale');
+      const editDrawingScaleSpy = spyOn(drawingsFacade, 'editDrawingScale');
+      const unloadTakeoffSpy = spyOn(takeoffFacade, 'unloadTakeoff');
+      const changeScaleSpy = spyOn(takeoffFacade, 'changeScale');
+
       component.onScaleChanged(<any>{ value: '1'});
       fixture.detectChanges();
       expect(selectDrawingScaleSpy).toHaveBeenCalled();
-
+      expect(editDrawingScaleSpy).toHaveBeenCalled();
+      expect(unloadTakeoffSpy).toHaveBeenCalled();
+      expect(changeScaleSpy).toHaveBeenCalled();
+      expect(component.editActiveScale).toBe(false);
+      expect(component.scaleChangedReload).toBe(true);
     });
 
     it('setActiveCommand should call addCanvasCommand() on the takeoffFacade', () => {
       const takeoffFacade = TestBed.inject(TakeoffFacade);
       const addCanvasCommandSpy = spyOn(takeoffFacade, 'addCanvasCommand');
 
-      component.setActiveCommand(<any>{},'');
+      component.setActiveCommand(<any>{});
       expect(addCanvasCommandSpy).toHaveBeenCalled();
     });
 
