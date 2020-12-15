@@ -58,7 +58,7 @@ export const environment: IEnvironment = {
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
-  organizerURI: 'https://org-api.connect.trimble.com/v1/',
+  organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com'
 };

@@ -201,7 +201,10 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService
     },
-    {provide: WbsStateServiceInterface, useExisting: WbsStateApiService }
+    { 
+      provide: WbsStateServiceInterface, 
+      useExisting: WbsStateApiService 
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -278,5 +281,5 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }

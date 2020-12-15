@@ -329,10 +329,10 @@ export class OrchestrationEffects {
 
   @Effect()
   checkforCustomerWbsForest$ = this.actions$.pipe(
-    ofType<FeatureFlagsByGroupSuccess>(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    map(action => {
-      debugger
-      if(action.payload.TruEst_Dev_BaseWBS) {
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    switchMapTo(this.licenseFacade.featureWBS$),
+    map(featureWBS => {
+      if(featureWBS) {
         return WbsActions.checkforCustomerWbsForest();
       }
       else {
@@ -346,7 +346,6 @@ export class OrchestrationEffects {
     ofType(WbsActions.checkforCustomerWbsForest),
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([_, companySettings]) =>{
-      debugger
       if( companySettings.estimationSettings?.wbsForestId == null ){
         return WbsActions.createCustomerWbsForest(companySettings.tenant);
       }
@@ -364,7 +363,6 @@ export class OrchestrationEffects {
       companySettings.estimationSettings = {
         wbsForestId :action.payload.forestId
       };
-      debugger
       return [new SaveCompanyWbsForest(companySettings), 
         WbsActions.navigateToEstimates()
       ];
