@@ -10,7 +10,7 @@ import { searchItem } from "../../utils/fullscreen-takeoff.util";
 import { CompanysettingsPage } from "../../../company-settings/pages/company-settings.page";
 import { HoneycombIndexPage } from "../../../../../src/app/pages/honeycomb-index.page";
 
-describe('Make search and retain keyword - ' + browser.params.login.region, () => {
+describe('Spec01 - Make search and retain keyword - ' + browser.params.login.region, () => {
     const estimateName = generateUniqueName("RetainKeyword");
     const fullscreenTakeoff = new FullscreenTakeoff();
     const honeycombIndexPage = new HoneycombIndexPage();

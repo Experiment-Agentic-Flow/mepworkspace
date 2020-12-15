@@ -16,14 +16,14 @@
     top: -300px;
 
     &.open{
-      top: 0px;
+      top: 0;
       opacity: 1;
     }
   }
 
   &-bottom {
-    height: 0px;
-    bottom: 52px;
+    height: 0;
+    bottom: 50px;
 
     &.open{
       height: 300px;

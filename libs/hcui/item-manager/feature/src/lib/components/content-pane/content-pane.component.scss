@@ -121,6 +121,7 @@
         height: 86px;
         width: 115px;
         margin: 11px 25px 18px 40px;
+        user-select: none;
         //filter to turn the .svg to the right color
         filter: invert(78%) sepia(7%) saturate(214%) hue-rotate(201deg) brightness(90%) contrast(87%);
       }

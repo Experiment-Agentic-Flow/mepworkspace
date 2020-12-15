@@ -80,3 +80,43 @@ export const sortObjectsArrayByProperties = (
     }
   });
 };
+
+/**
+ * Compares split words. Result is -1 if alphabetical and numerical order is met-, and 1 otherwise.
+ * @param firstArray
+ * @param secondArray
+ * @param [numberBase]
+ * @returns split words
+ */
+export const compareSplitWords = (firstArray: string[], secondArray: string[], numberBase = 10): number => {
+  let result = -1;
+  // we swap the arrays if they have different length
+  if (firstArray.length > secondArray.length) {
+    [firstArray, secondArray] = [secondArray, firstArray];
+    result = 1;
+  }
+
+  // we create a zip function that will create element pairs from both arrays
+  const zip = (array1, array2) => array2.map((element, i) => [element, array1[i] ? array1[i] : undefined]);
+
+  // we go on with the pairs and make comparisons
+  for (const [first, second] of zip(firstArray, secondArray)) {
+    // when we compare different size arrays last elements in larger arrays are compared with undefined values
+    if (first === undefined) {
+      result *= 1;
+    }
+    // we compare string values alphabetically and number values based on their numerical value
+    if (isNaN(parseInt(first, numberBase)) && isNaN(parseInt(second, numberBase))) {
+      if (first.toLowerCase() !== second.toLowerCase()) {
+        result *= first.toLowerCase() < second.toLowerCase() ? -1 : 1;
+        break;
+      } else {
+        // for identical strings we keep continue finding differences
+        continue;
+      }
+    }
+    result *= parseInt(first, 10) < parseInt(second, 10) ? -1 : 1;
+    break;
+  }
+  return result;
+};
