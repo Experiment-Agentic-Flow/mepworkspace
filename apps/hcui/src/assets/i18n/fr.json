@@ -549,6 +549,24 @@
         "between": "Entre"
       }
     },
+    "addItem": {
+      "takeoffItem": "Ajouter un article",
+      "commit": "Valider",
+      "cancel": "Annuler",
+      "itemDescription": "Description de l'article",
+      "size": "Dimension",
+      "catalogNumber": "Référence catalogue",
+      "quantity": "Quantité",
+      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+      "pricingAndLabor":"Prix et Main-d'œuvre",
+      "price":"Prix",
+      "priceLaborUnit" :"Unité Main d'œuvre / Prix",
+      "totalPrice":"Prix total",
+      "labor":"Main d'oeuvre",
+      "totalLabor": "Total de la main d'œuvre",
+      "hrs": "hrs",
+      "clear": "Supprimer"
+    },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article"
     },
