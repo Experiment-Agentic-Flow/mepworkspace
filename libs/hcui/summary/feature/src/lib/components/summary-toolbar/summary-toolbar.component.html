@@ -6,6 +6,9 @@
       <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onItemGroupingsClick()">
         <i class="ticons ticons-solid_view_list"></i>
       </a>
+      <a id="showNotificationsBtn" class="btn btn-light" (click)="onShowNotificationClicked()">
+        <i class="ticons ticons-solid_alert"></i>
+      </a>
       <mep-selection-grouping
         id="groupingTarget"
         positionTarget="#itemGroupingBtn"
@@ -19,6 +22,8 @@
         (dialogHidden)="onItemGroupingsHidden()"
       >
       </mep-selection-grouping>
+
+      <mep-notification-box></mep-notification-box>
     </div>
   </dx-toolbar>
 </div>
