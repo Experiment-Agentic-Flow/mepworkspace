@@ -23,6 +23,7 @@ export class SummaryToolbarComponent implements OnInit {
       { id: 'vendor', name: this.translocoService.translate('newSummary.grouping.vendor') },
       { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
     ];
+    this.itemGroupingsList.sort((a, b) => (a.name > b.name) ? 1 : -1);
   }
 
   onItemGroupingsClick() {
