@@ -118,7 +118,7 @@
     "rxjs-compat": "6.5.3",
     "superagent": "5.2.2",
     "three": "0.112.0",
-    "trimble-connect-sdk": "^1.2.17",
+    "trimble-connect-sdk": "^1.2.18",
     "ts-key-enum": "2.0.0",
     "tslib": "1.13.0",
     "webdriver-manager": "12.1.7",
