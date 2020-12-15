@@ -10,6 +10,7 @@ import { CreateCustomItemFormModel, sizeValidator } from '@hcworkspace/hcui/shar
 })
 export class TakeoffAddCustomItemComponent implements OnInit {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
+  @ViewChild('itemDetails') itemDetails;
 
   @Input('isPanelOpen') public isPanelOpen = false;
   @Input() isSwissRegion: boolean;
@@ -74,11 +75,8 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    console.log(this.itemForm.value);
     if (this.itemForm.valid) {
-      if (this.itemForm.valid) {
-        this.clearForm();
-      }
+      this.clearForm();
     }
   }
 
@@ -87,6 +85,7 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.itemForm.reset();
     this.isFormSubmitted = false;
     this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+    this.itemDetails.setSizeFieldsDisabled();
   }
 
   onOpen() {

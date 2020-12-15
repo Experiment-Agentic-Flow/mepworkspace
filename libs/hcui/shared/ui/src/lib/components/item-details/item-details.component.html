@@ -1,8 +1,8 @@
-<div class="item-details" *transloco="let t; read: 'itemDetails'">
-  <div [formGroup]="parentForm">
+<div class="item-details" *transloco="let t; read: 'estimateTakeoff.itemDetails'">
+  <div [formGroup]="form">
     <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
 
-    <!--Sizes:-->
+    <!-- Sizes -->
     <div class="row pl-3 mb-3" *ngIf="!isSwissRegion">
       <div class="size-container">
         <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
@@ -15,11 +15,11 @@
             autocomplete="false"
             [placeholder]="t('sizeOnePlaceholder')"
             (keyup)="setSizeFieldsDisabled()"
-            [ngClass]="{ invalid: parentForm.errors?.sizeFormatError }"
+            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
           />
           <button
             id="btnClearSizeOne"
-            *ngIf="!!parentForm.value.sizeOne"
+            *ngIf="!!form.value.sizeOne"
             class="t-input-icon clear ticons ticons-clear"
             (click)="resetSize('sizeOne')"
           ></button>
@@ -39,11 +39,11 @@
             autocomplete="false"
             [placeholder]="t('sizeTwoPlaceholder')"
             (keyup)="setSizeFieldsDisabled()"
-            [ngClass]="{ invalid: parentForm.errors?.sizeFormatError }"
+            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
           />
           <button
             id="btnClearsizeTwo"
-            *ngIf="!!parentForm.value.sizeTwo"
+            *ngIf="!!form.value.sizeTwo"
             class="t-input-icon clear ticons ticons-clear"
             (click)="resetSize('sizeTwo')"
           ></button>
@@ -62,18 +62,18 @@
             formControlName="sizeThree"
             autocomplete="false"
             [placeholder]="t('sizeThreePlaceholder')"
-            [ngClass]="{ invalid: parentForm.errors?.sizeFormatError }"
+            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
           />
           <button
             id="btnClearSizeThree"
-            *ngIf="!!parentForm.value.sizeThree"
+            *ngIf="!!form.value.sizeThree"
             class="t-input-icon clear ticons ticons-clear"
             (click)="resetSize('sizeThree')"
           ></button>
         </div>
       </div>
 
-      <div class="t-input-error-message" *ngIf="parentForm.errors?.sizeFormatError">
+      <div class="t-input-error-message" *ngIf="form.errors?.sizeFormatError">
         {{ t('sizeInvalidFormatError') }}
       </div>
     </div>

@@ -15,7 +15,7 @@ export class ItemDetailsComponent implements OnInit {
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
-  @Input() parentForm: FormGroup;
+  @Input() form: FormGroup;
   isElectricalIndustry = false;
   constructor() { }
 
@@ -24,13 +24,14 @@ export class ItemDetailsComponent implements OnInit {
   }
 
   resetSize(sizeId: sizeType) {
-    this.parentForm.controls[sizeId].reset();
+    this.form.controls[sizeId].reset();
     this.setSizeFieldsDisabled();
   }
+
   setSizeFieldsDisabled() {
-    const sizeOneControl = this.parentForm.controls['sizeOne'];
-    const sizeTwoControl = this.parentForm.controls['sizeTwo'];
-    const sizeThreeControl = this.parentForm.controls['sizeThree'];
+    const sizeOneControl = this.form.controls['sizeOne'];
+    const sizeTwoControl = this.form.controls['sizeTwo'];
+    const sizeThreeControl = this.form.controls['sizeThree'];
 
     if (!sizeOneControl?.value) {
       sizeTwoControl?.disable();

@@ -2,54 +2,47 @@
 
 .item-details {
   padding: 10px;
-}
 
-.sizes-container {
-  display: flex;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-right: -15px;
-  margin-left: -15px;
-}
-
-::ng-deep .dx-form-group-caption {
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.size-box {
-  max-width: 77px;
-
-  &.invalid {
-    // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
-    border-bottom: 2px solid $col_red;
+  :host .row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-right: -15px;
+    margin-left: -15px;
   }
-}
-.size-separator {
-  color: $col-gray_5;
-  display: flex;
-  align-items: flex-end;
-}
 
-.search-container {
-  position: relative;
+  .size-box {
+    max-width: 77px;
 
-  & button.t-input-icon.clear.ticons.ticons-clear {
-    top: 8px;
-    font-size: 16px;
+    &.invalid {
+      // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
+      border-bottom: 2px solid $col_red;
+    }
   }
-}
 
-.size-container {
-  max-width: 77px;
-}
+  .size-separator {
+    color: $col-gray_5;
+    display: flex;
+    align-items: flex-end;
+  }
 
-::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-  display: none;
-}
-::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-  display: none;
+  .search-container {
+    position: relative;
+
+    & button.t-input-icon.clear.ticons.ticons-clear {
+      top: 8px;
+      font-size: 16px;
+    }
+  }
+
+  .size-container {
+    max-width: 77px;
+  }
+
+  ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
+    display: none;
+  }
+
+  ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
+    display: none;
+  }
 }
