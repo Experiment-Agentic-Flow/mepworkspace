@@ -17,7 +17,7 @@ import { Scale } from '@hcworkspace/hcui/drawings/data-access';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CanvasToolbarComponent implements OnInit, OnChanges {
-  _selectedScale: Scale;
+  _selectedScaleId: string = '';
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
@@ -32,7 +32,7 @@ export class CanvasToolbarComponent implements OnInit, OnChanges {
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate  = true;
   @Input() set selectedScale(scale: Scale) {
-    this._selectedScale = scale;
+    this._selectedScaleId = scale?.id || '';
   }
 
   @Output() scaleChanged: EventEmitter<Scale> = new EventEmitter<Scale>();
@@ -57,7 +57,7 @@ export class CanvasToolbarComponent implements OnInit, OnChanges {
   ngOnInit() { }
 
   public ngOnChanges(changes: SimpleChanges): void {
-    if (!this.isScaleSet) {
+    if (!this.isScaleSet && this.scaleSelector) {
       this.scaleSelector.open();
     }
   }
