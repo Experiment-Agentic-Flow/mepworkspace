@@ -274,8 +274,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   }
 
   validateCallBackContentLanguageSet(e) {
-    const contentLanguage = this.estimateViewModel.contentLanguage;
-    e.isValid = contentLanguage === this.frenchContentLanguage.key || contentLanguage === this.germanContentLanguage.key;
+    e.isValid = e.value === this.frenchContentLanguage.key || e.value === this.germanContentLanguage.key;
     return e.isValid;
   }
 
