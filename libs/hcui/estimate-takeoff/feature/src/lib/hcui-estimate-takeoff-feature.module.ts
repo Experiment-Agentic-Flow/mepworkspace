@@ -28,6 +28,8 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffGridUkComponent } from './components/takeoff-grid/takeoff-grid-uk/takeoff-grid-uk.component';
 import { TakeoffGridSwissComponent } from './components/takeoff-grid/takeoff-grid-swiss/takeoff-grid-swiss.component';
 import { TakeoffGridComponent } from './components/takeoff-grid/takeoff-grid.component';
+import { TakeoffGridNaMechanicalComponent } from './components/takeoff-grid/takeoff-grid-na-mechanical/takeoff-grid-na-mechanical.component';
+import { TakeoffGridNaElectricalComponent } from './components/takeoff-grid/takeoff-grid-na-electrical/takeoff-grid-na-electrical.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -112,7 +114,9 @@ export const estimateTakeoffRoutes: Route[] = [
     CommonGridTemplatesComponent,
     TakeoffGridUkComponent,
     TakeoffGridSwissComponent,
-    TakeoffGridComponent
+    TakeoffGridComponent,
+    TakeoffGridNaMechanicalComponent,
+    TakeoffGridNaElectricalComponent
   ],
   providers: [DataGridConfigFactory]
 })
