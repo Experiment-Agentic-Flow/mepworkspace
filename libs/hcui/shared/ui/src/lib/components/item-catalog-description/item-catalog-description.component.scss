@@ -1,0 +1,16 @@
+@import 'theme.scss';
+
+.item-catalog-description {
+  padding: 10px;
+  margin-bottom: 20px;
+
+  #txtItemDescription {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .item-required-mark {
+    color: $col_red;
+  }
+}
