@@ -5,7 +5,7 @@ import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { SettingsService, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { combineLatest, Observable, of } from 'rxjs';
-import { switchMap, takeWhile} from 'rxjs/operators';
+import { switchMap, takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'hcworkspace-graphical-takeoff',
@@ -133,7 +133,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   onRotationChangedEvent(event){
     this.currentRotation = this.activeDrawing.rotation;
   }
-  //---------------------------------------------------------
+  //-------------------------------------------------------------
 
   //Takeoff toolbar related
   onTakeOffToolbarSearch(){
