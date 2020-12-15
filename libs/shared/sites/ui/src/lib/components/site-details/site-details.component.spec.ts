@@ -19,14 +19,14 @@ describe('SiteDetailsComponent', () => {
     @Input() mepBusyPosition;
   }
   const sitesFacadeStub: SitesFacade = <any>{
-    loadSites() {},
+    loadSites() { },
     get loadedSitesStatus$() {
       return of();
     },
     get sites$() {
       return of([]);
     },
-    saveSite(site) {}
+    saveSite(site) { }
   };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
@@ -196,7 +196,7 @@ describe('SiteDetailsComponent', () => {
       expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
     }));
 
-    it('should return on onSubmit() if invalid site form', () => {
+    it('should not save the site if the site form is not valid', () => {
       const sites: Site[] = [];
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
