@@ -17,6 +17,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     txtItemDescription: ''
   };
 
+  const mockItemDetailsComponent = {
+    setSizeFieldsDisabled() {}
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
@@ -120,6 +124,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     it('should set isFormSubmitted to false on clearForm', () => {
       component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+      component.itemDetails = mockItemDetailsComponent;
       component.isFormSubmitted = true;
       component.itemForm = new FormBuilder().group({});
       component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
