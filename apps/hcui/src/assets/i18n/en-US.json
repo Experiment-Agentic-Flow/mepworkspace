@@ -549,6 +549,24 @@
         "between": "Between"
       }
     },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalog Number",
+      "quantity": "Quantity",
+      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+      "pricingAndLabor":"Pricing and Labor",
+      "price":"Price",
+      "priceLaborUnit" :"Price / Labor Unit",
+      "totalPrice":"Total Price",
+      "labor":"Labor",
+      "totalLabor": "Total Labor",
+      "hrs": "Hrs",
+      "clear": "Clear"
+    },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
     },

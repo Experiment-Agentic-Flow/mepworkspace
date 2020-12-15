@@ -11,5 +11,13 @@ describe('EstimateTakeoff Selectors', () => {
       const result = estimateTakeoffQuery.getEstimateTakeoffActivated(storeState);
       expect(result).toBe(true);
     });
+
+    it("getEstimateTakeoffActivated() should return the current 'activated' status", () => {
+      const storeState = { estimateTakeoff: { isAddTakeoffSliderOpened: true } };
+
+      const result = estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened(storeState);
+
+      expect(result).toBe(true);
+    });
   });
 });
