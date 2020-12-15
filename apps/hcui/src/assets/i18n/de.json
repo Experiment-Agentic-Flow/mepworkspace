@@ -522,6 +522,10 @@
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
+      "material": "Material",
+      "itemType": "Artikeltyp",
+      "manufacturer": "Hersteller",
+      "quantityIs": "Menge ist",
       "size": "Abmessung",
       "quantity": "Menge",
       "price": "Preis",
