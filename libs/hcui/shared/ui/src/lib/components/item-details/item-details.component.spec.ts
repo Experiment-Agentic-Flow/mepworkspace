@@ -31,7 +31,7 @@ describe('ItemCatalogDetailsComponent', () => {
         const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
         const component: ItemDetailsComponent = fixture.componentInstance;
 
-        component.parentForm = new FormBuilder().group({
+        component.form = new FormBuilder().group({
           sizeOne: 'test',
           sizeTwo: '',
           sizeThree: ''
@@ -41,7 +41,7 @@ describe('ItemCatalogDetailsComponent', () => {
 
         component.resetSize('sizeOne');
 
-        expect(component.parentForm.controls['sizeOne'].value).toBeFalsy();
+        expect(component.form.controls['sizeOne'].value).toBeFalsy();
         expect(component.setSizeFieldsDisabled).toHaveBeenCalled();
       });
 
@@ -49,7 +49,7 @@ describe('ItemCatalogDetailsComponent', () => {
         const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
         const component: ItemDetailsComponent = fixture.componentInstance;
 
-        component.parentForm = new FormBuilder().group({
+        component.form = new FormBuilder().group({
           sizeOne: '',
           sizeTwo: '',
           sizeThree: ''
@@ -57,15 +57,15 @@ describe('ItemCatalogDetailsComponent', () => {
 
         component.setSizeFieldsDisabled();
 
-        expect(component.parentForm.controls['sizeTwo'].disabled).toBeTruthy();
-        expect(component.parentForm.controls['sizeThree'].disabled).toBeTruthy();
+        expect(component.form.controls['sizeTwo'].disabled).toBeTruthy();
+        expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
       });
 
       it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo has no value', () => {
         const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
         const component: ItemDetailsComponent = fixture.componentInstance;
 
-        component.parentForm = new FormBuilder().group({
+        component.form = new FormBuilder().group({
           sizeOne: 'test',
           sizeTwo: '',
           sizeThree: ''
@@ -73,8 +73,8 @@ describe('ItemCatalogDetailsComponent', () => {
 
         component.setSizeFieldsDisabled();
 
-        expect(component.parentForm.controls['sizeTwo'].disabled).toBeFalsy();
-        expect(component.parentForm.controls['sizeThree'].disabled).toBeTruthy();
+        expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
+        expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
       });
     });
 
@@ -82,38 +82,38 @@ describe('ItemCatalogDetailsComponent', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
 
-      component.parentForm = new FormBuilder().group({
+      component.form = new FormBuilder().group({
         sizeOne: 'test',
         sizeTwo: '',
         sizeThree: ''
       });
 
-      component.parentForm.controls['sizeTwo'].disable();
-      component.parentForm.controls['sizeThree'].disable();
+      component.form.controls['sizeTwo'].disable();
+      component.form.controls['sizeThree'].disable();
 
       component.setSizeFieldsDisabled();
 
-      expect(component.parentForm.controls['sizeTwo'].disabled).toBeFalsy();
-      expect(component.parentForm.controls['sizeThree'].disabled).toBeTruthy();
+      expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
     });
 
     it('setSizeFieldsDisabled should enable sizeTwo and sizeThree control if sizeOne and sizeTwo have values', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
 
-      component.parentForm = new FormBuilder().group({
+      component.form = new FormBuilder().group({
         sizeOne: 'test',
         sizeTwo: 'test also',
         sizeThree: ''
       });
 
-      component.parentForm.controls['sizeTwo'].disable();
-      component.parentForm.controls['sizeThree'].disable();
+      component.form.controls['sizeTwo'].disable();
+      component.form.controls['sizeThree'].disable();
 
       component.setSizeFieldsDisabled();
 
-      expect(component.parentForm.controls['sizeTwo'].disabled).toBeFalsy();
-      expect(component.parentForm.controls['sizeThree'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeThree'].disabled).toBeFalsy();
     });
   });
 });
