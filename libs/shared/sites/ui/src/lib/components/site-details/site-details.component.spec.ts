@@ -1,23 +1,44 @@
-import { async, ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { Site } from '@hcworkspace/shared/sites/data-access';
+import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { SiteDetailsComponent } from './site-details.component';
+import { of } from 'rxjs';
+import { Directive, Input } from '@angular/core';
 
 describe('SiteDetailsComponent', () => {
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+    @Input() mepBusyPosition;
+  }
+  const sitesFacadeStub: SitesFacade = <any>{
+    loadSites() {},
+    get loadedSitesStatus$() {
+      return of();
+    },
+    get sites$() {
+      return of([]);
+    },
+    saveSite(site) {}
+  };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
-      declarations: [SiteDetailsComponent],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }]
+      declarations: [SiteDetailsComponent, BusyStubDirective],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: SitesFacade, useFactory: () => sitesFacadeStub }
+      ]
     }).compileComponents();
   }));
 
@@ -133,5 +154,60 @@ describe('SiteDetailsComponent', () => {
     component.onCancel();
 
     expect(router.navigate).toHaveBeenCalledWith(['sites']);
+  });
+
+  describe('onSubmit', () => {
+    it('should call saveSite when onSubmit is pressed', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '5000',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'saveSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      tick();
+      component.siteForm.get('siteDetails.name').setValue(sites[0].name);
+      fixture.detectChanges();
+      tick();
+
+      component.onSubmit();
+
+      expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should return on onSubmit() if invalid site form', () => {
+      const sites: Site[] = [];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'saveSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(0);
+    });
   });
 });
