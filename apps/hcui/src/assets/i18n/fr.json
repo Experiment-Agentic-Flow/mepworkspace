@@ -632,7 +632,9 @@
       "meters": "Mètres",
       "feet": "Pieds",
       "drawNotificationMessage": "Cliquez pour dessiner deux points d'une distance connue.",
-      "noScale": "Aucune échelle"
+      "noScale": "Aucune échelle",
+      "noScaleSet": "Aucune échelle définie",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {
