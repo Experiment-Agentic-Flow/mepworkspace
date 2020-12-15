@@ -7,6 +7,10 @@
     </div>
   </div>
 
+
+  <!-- HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2 -->
+  <!-- Removed as acceptable change because drawing list functionality is migrating to new takeoff -->
+  <!-- [allowItemReordering]="allowReordering$ | async" (onItemReordered)="itemReordered($event)" -->
   <div [mepBusy]="showBusy$ | async" mepBusySize="large" *transloco="let t; read: 'drawings'">
     <dx-list
       *ngIf="drawingModels.length > 0"
@@ -15,8 +19,6 @@
       [focusStateEnabled]="false"
       [activeStateEnabled]="false"
       [hoverStateEnabled]="false"
-      [allowItemReordering]="allowReordering$ | async"
-      (onItemReordered)="itemReordered($event)"
       [noDataText]=""
       [searchEnabled]="true"
       [pageLoadMode]="scrollBottom"
