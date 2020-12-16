@@ -8,9 +8,8 @@ import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
   styleUrls: ['./estimate-takeoff.component.scss']
 })
 export class EstimateTakeoffComponent implements OnInit {
-  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;  
+  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
-  isCustomItemPanelOpen: boolean;
   activeSliderPanel: string;
   URL_ROOT = '/estimate-takeoff';
 
@@ -19,7 +18,6 @@ export class EstimateTakeoffComponent implements OnInit {
   ngOnInit() {}
 
   onTakeoffToolbarSearch() {
-    this.isCustomItemPanelOpen = false;
     this.router.navigateByUrl(`${this.URL_ROOT}/search`);
   }
 
@@ -29,25 +27,13 @@ export class EstimateTakeoffComponent implements OnInit {
   }
 
   onTakeoffToolbarAuditTrail() {
-    this.isCustomItemPanelOpen = false;
     this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
   }
 
   setActiveCustomItemPanel(panel: string) {
-      if (!this.isCustomItemPanelOpen) {
-        this.isCustomItemPanelOpen = true;
-        this.activeSliderPanel = panel;
-        return;
-      }
-  
-      if (this.activeSliderPanel === panel) {
-        this.isCustomItemPanelOpen = false;
-        this.activeSliderPanel = null;
-        return;
-      }
+    this.activeSliderPanel = panel;
+    return;
   }
 
-  closeActiveSliderPanel() {
-    this.isCustomItemPanelOpen = false;
-  }
+
 }

@@ -10,8 +10,6 @@ import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 export class TakeoffAddCustomItemComponent implements OnInit {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
 
-  @Input('isPanelOpen') public isPanelOpen = false;
-  @Output() public closeEvent = new EventEmitter<boolean>();
 
   createCustomItemViewModel: CreateCustomItemFormModel;
   itemCatalogDescriptionForm: FormGroup;
@@ -31,10 +29,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
-  closePanel() {
-    this.isPanelOpen = false;
-    this.closeEvent.emit(true);
-  }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
     if (!viewModel) {

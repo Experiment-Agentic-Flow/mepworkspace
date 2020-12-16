@@ -2,9 +2,8 @@
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]="isPanelOpen"
+  [isOpen]="true"
   [showCloseBtn]="false"
-  (close)="closePanel()"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   (open)="onOpen()"
@@ -17,11 +16,15 @@
       <mep-item-catalog-description
         #itemCatalogDescription
         [form]="itemCatalogDescriptionForm"
-        [isFormSubmitted]="isFormSubmitted">
+        [isFormSubmitted]="isFormSubmitted"
+      >
       </mep-item-catalog-description>
       <div class="panel-footer">
-        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> Submit </button>
+        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
+          Submit
+        </button>
       </div>
     </form>
   </ng-template>
 </mep-ui-slider-panel>
+<mep-takeoff-grid></mep-takeoff-grid>
