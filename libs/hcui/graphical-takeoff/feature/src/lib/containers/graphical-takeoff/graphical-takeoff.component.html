@@ -1,5 +1,9 @@
 <div id="drawing-tabs-container">
-  <h4>Drawing Tabs</h4>
+    <mep-drawing-tab 
+      *ngFor="let tab of tabs"
+      [drawings]="(drawings$ | async)" 
+    >
+    </mep-drawing-tab>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
 <mep-canvas-toolbar
@@ -17,8 +21,21 @@
 </mep-canvas-toolbar>
 
 </div>
-<div class="container-fluid canvas-holder">
-  <h2>CANVAS</h2>
+<div id="takeoffMasterContainer">
+  <!-- Canvas -->
+  <mep-canvas [activeDrawing]="activeDrawing"
+    [appSettings]="appSettings"
+    [isListExpanded]="false" 
+    [userSettings]="activeUserSettings" 
+    [activeAnnotations]="activeAnnotations">
+  </mep-canvas>
+
+  <!-- For reference, these are the inputs to canvas currently unused from old takeoff:
+  [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
+  [activeAnnotations]="activeAnnotations"  [rotationChange]="currentRotation"
+  (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
+  (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
+  [isListExpanded]="collapseVisible" -->
 </div>
 <div id="takeoff-toolbar">
   <mep-takeoff-toolbar #takeofftoolbar
