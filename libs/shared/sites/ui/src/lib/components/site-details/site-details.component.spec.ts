@@ -1,4 +1,4 @@
-import { async, ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Site } from '@hcworkspace/shared/sites/data-access';
@@ -6,12 +6,24 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-
+import * as dialog from 'devextreme/ui/dialog';
 import { SiteDetailsComponent } from './site-details.component';
 
 describe('SiteDetailsComponent', () => {
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
+
+  const customPopupTrueDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(true);
+    }
+  };
+
+  const customPopupFalseDialogResultSub = <any>{
+    show() {
+      return Promise.resolve(false);
+    }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -27,9 +39,16 @@ describe('SiteDetailsComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  describe('component cretion',()=>{
+    it('should create', () => {
+      expect(component).toBeTruthy();
+    });
+
+    it('should have safeForDeactivate as true', () => {
+      expect(component.safeForDeactivate).toEqual(true);
+    });
   });
+
 
   describe('validators', () => {
     using
@@ -133,5 +152,70 @@ describe('SiteDetailsComponent', () => {
     component.onCancel();
 
     expect(router.navigate).toHaveBeenCalledWith(['sites']);
+  });
+
+  describe('canDeactivate', () => {
+    it('should return true if the component was just created', () => {
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBeTruthy();
+    });
+
+    it('should return false if there are changes on the form and cancels discard changes', fakeAsync(() => {
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const siteFormValue: Site =
+      {
+        id: '',
+        name: '__Test__',
+        addressLine1:'',
+        addressLine2:'',
+        city:'',
+        country:'',
+        postalCode:'',
+        stateProvince:''
+      };
+      component.siteForm.get('siteDetails.name').setValue(siteFormValue.name);
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      const result = component.canDeactivate() as Promise<boolean>;
+      tick();
+
+      expect(component.siteForm.get('siteDetails.name').value).toEqual(siteFormValue.name);
+      result.then(value => expect(value).toBeFalsy());
+    }));
+
+    it('should return a promise of bool which contains true if there are changes on the form and discard changes is accepted', fakeAsync(() => {
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.siteForm.patchValue({
+        name: '__Test__'
+      });
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      const result = component.canDeactivate() as Promise<boolean>;
+      tick();
+
+      result.then(value => expect(value).toBeTruthy());
+    }));
+  });
+
+  it('should set safeForDeactivate to false when the form value is change', () => {
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.siteForm.patchValue({
+      name: '__Test__'
+    });
+    fixture.detectChanges();
+
+    expect(component.safeForDeactivate).toBeFalsy();
   });
 });

@@ -7,7 +7,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { ContactsFacade, Contact } from '@hcworkspace/shared/contacts/data-access';
-import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivate.guard';
+import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contact-details',
@@ -19,7 +19,7 @@ export class ContactDetailsComponent implements OnInit, AfterViewInit, OnDestroy
   @Output() onTheFlyContactCreated = new EventEmitter<any>();
   @Output() onTheFlyContactCancelled = new EventEmitter<any>();
   @Output() onContactDetailsChanged = new EventEmitter<any>();
-  
+
   contactForm: FormGroup;
   safeForDeactivate = true;
   alive = true;
