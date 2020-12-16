@@ -16,7 +16,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
   constructor() {}
 
   ngOnInit() {
-    
+
   }
 
   ngAfterViewInit() {
@@ -46,7 +46,6 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
     const active = document.getElementsByClassName('active')[0];
     if(active) {
       if(active.classList == element.classList) {
-        active.classList.remove('active');
         return;
       }
       active.classList.remove('active');
@@ -57,7 +56,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   setEventHandlers() {
     const elements = document.getElementsByClassName('trimble-icon-anchor');
-    Array.from(elements).forEach(function(element) { 
+    Array.from(elements).forEach(function(element) {
       element.addEventListener('click', () => {
         this.setActiveElement(element)
       });
