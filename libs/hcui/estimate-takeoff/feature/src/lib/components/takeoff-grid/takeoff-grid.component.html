@@ -1,6 +1,18 @@
 <div class="takeoff-grid-container">
-  <!-- <mep-takeoff-grid-na-mechanical *ngIf="currentViewType === viewType.NAMechanical"></mep-takeoff-grid-na-mechanical>
-  <mep-takeoff-grid-na-electrical *ngIf="currentViewType === viewType.NAElectrical"></mep-takeoff-grid-na-electrical> -->
-  <mep-takeoff-grid-swiss *ngIf="currentViewType === viewType.Swiss"></mep-takeoff-grid-swiss>
-  <mep-takeoff-grid-uk  *ngIf="currentViewType === viewType.UK"></mep-takeoff-grid-uk>
+  <mep-takeoff-grid-na-mechanical
+    *ngIf="currentViewType === viewType.NAMechanical"
+    [currencySymbol]="currencySymbol$ | async"
+  ></mep-takeoff-grid-na-mechanical>
+  <mep-takeoff-grid-na-electrical
+    *ngIf="currentViewType === viewType.NAElectrical"
+    [currencySymbol]="currencySymbol$ | async"
+  ></mep-takeoff-grid-na-electrical>
+  <mep-takeoff-grid-swiss
+    *ngIf="currentViewType === viewType.Swiss"
+    [currencySymbol]="currencySymbol$ | async"
+  ></mep-takeoff-grid-swiss>
+  <mep-takeoff-grid-uk
+    *ngIf="currentViewType === viewType.UK"
+    [currencySymbol]="currencySymbol$ | async"
+  ></mep-takeoff-grid-uk>
 </div>
