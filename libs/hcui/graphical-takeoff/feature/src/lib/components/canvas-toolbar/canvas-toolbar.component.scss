@@ -1,0 +1,74 @@
+@import 'apps/hcui/src/styles/variables.scss';
+
+.canvas-toolbar-controls {
+  display: flex;
+  justify-content: flex-start;
+  margin-right: auto;
+
+  .control-section {
+    padding: 0;
+  }
+
+  .control-section-navigate {
+    display: flex;
+    padding-right: 5px;
+  }
+
+  .right-separator {
+    display: flex;
+    justify-content: center;
+
+    &::after {
+      content: "|";
+      float: right;
+      color: $col_gray_2;
+      padding: 5px;
+    }
+  }
+
+  .scale-container {
+    padding-left: 5px;
+    width: 180px;
+  }
+}
+
+::ng-deep {
+  //override the styles of all *buttons* within the mep-toolbar
+  button.btn.btn-light {
+    height: 36px !important;
+    width: 36px !important;
+
+    //trimble icons are slightly smaller than the font awesome icons. 22px so they look just as big as fa icons which are at 16px.
+    i {
+      font-size: 22px;
+    }
+
+    //these icons were not present in the trimble icons pack so these are kept as before
+    i.far.fa-circle, i.far.fa-square, i.far.fa-sticky-note, i.fas.fa-highlighter {
+      font-size: 16px;
+    }
+  }
+
+  .dx-texteditor-input {
+    margin: 0;
+    padding: 3px 0 8px 10px !important;
+  }
+
+
+  dx-select-box.dx-selectbox.dx-textbox.dx-texteditor {
+    height: 30px;
+    border-radius: 0px;
+    margin-top: 1px;
+    margin-left: 5px;
+    display: flex; //needed to display a custom icon on the left hand side of the scale dropdown
+  }
+
+  //to display an icon on the drop down
+  dx-select-box::before {
+    content: "\f10d";
+    font-family: trimble-icons !important;
+    font-size: 24px;
+    padding-top: 0;
+    padding-left: 4px;
+  }
+}

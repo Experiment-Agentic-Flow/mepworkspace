@@ -8,7 +8,7 @@ describe('Logs Selectors', () => {
   let storeState;
 
   beforeEach(() => {
-    const createLogs = (id: string, error = '', occured= new Date()): Log => ({
+    const createLogs = (id: string, error = '', occured = new Date()): Log => ({
       id,
       type: '',
       message: error || `name-${id}`,
@@ -33,11 +33,38 @@ describe('Logs Selectors', () => {
       expect(selId).toBe('PRODUCT-BBB');
     });
 
+    it('getAllLogs() should return empty list of Logs when not loaded', () => {
+      storeState = {
+        ...storeState,
+        logs: {
+          ...storeState.logs,
+          loaded: false
+        }
+      };
+
+      const results = logsQuery.getAllLogs(storeState);
+
+      expect(results.length).toBe(0);
+    });
+
     it('getSelectedLogs() should return the selected Entity', () => {
       const result = logsQuery.getSelectedLogs(storeState);
       const selId = getLogsId(result);
 
       expect(selId).toBe('PRODUCT-BBB');
+    });
+
+    it('getSelectedLogs() should return undefined when invalid selectedId', () => {
+      storeState = {
+        ...storeState,
+        logs: {
+          ...storeState.logs,
+          selectedId: 'PRODUCT-DDD'
+        }
+      };
+      const result = logsQuery.getSelectedLogs(storeState);
+
+      expect(result).toBe(undefined);
     });
 
     it("getLoaded() should return the current 'loaded' status", () => {
