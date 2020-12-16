@@ -1,40 +1,50 @@
-import { async, TestBed } from "@angular/core/testing";
-import { By } from "@angular/platform-browser";
-import { MEPGridComponent } from "@hcworkspace/hcui/shared/ui";
-import { MockComponent } from "ng-mocks";
-import { TakeoffGridNaMechanicalComponent } from "./takeoff-grid-na-mechanical.component";
-import { TakeoffGridNaMechanicalConfig } from "./takeoff-grid-na-mechanical.config";
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockComponent } from 'ng-mocks';
+import { TakeoffGridConfigFactory } from '../common/takeoff-grid-config-factory';
+import { TakeoffGridNaMechanicalComponent } from './takeoff-grid-na-mechanical.component';
 
-describe('SummaryGridNaMechanicalComponent', () => {
+describe('TakeoffGridNaMechanicalComponent', () => {
+  let component: TakeoffGridNaMechanicalComponent;
+  let fixture: ComponentFixture<TakeoffGridNaMechanicalComponent>;
+
   beforeEach(async(() => {
-    const gridConfig = {};
-
+    const takeoffGridConfigFactoryStub = <any>{
+      getGridOptions() {
+        return {
+          columnDefinitions: []
+        };
+      }
+    };
     TestBed.configureTestingModule({
-      declarations: [ 
-        TakeoffGridNaMechanicalComponent,
-        MockComponent(MEPGridComponent)
-      ],
-      providers: [
-        { provide: TakeoffGridNaMechanicalConfig, useFactory: () => gridConfig }
-      ]
-    })
-    .compileComponents();
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
+      declarations: [TakeoffGridNaMechanicalComponent, MockComponent(MEPGridComponent)],
+      providers: [{ provide: TakeoffGridConfigFactory, useFactory: () => takeoffGridConfigFactoryStub }]
+    }).compileComponents();
   }));
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TakeoffGridNaMechanicalComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
   it('should create', () => {
-    const fixture = TestBed.createComponent(TakeoffGridNaMechanicalComponent);
-    const component = fixture.componentInstance;
     expect(component).toBeTruthy();
   });
 
-  it('should provide NA Mechanical grid configuration to the grid', () => {
-    const configService = TestBed.inject(TakeoffGridNaMechanicalConfig);
-    configService.options = <any>{ currencySymbol: "$m" };
+  it('should retrive the grid configuration', () => {
+    const takeoffGridConfigFactory: TakeoffGridConfigFactory = TestBed.inject(TakeoffGridConfigFactory);
+    const takeoffGridConfigFactorySpy = spyOn(takeoffGridConfigFactory, 'getGridOptions').and.returnValue(<any>{
+      options: []
+    });
 
-    const fixture = TestBed.createComponent(TakeoffGridNaMechanicalComponent);
+    fixture = TestBed.createComponent(TakeoffGridNaMechanicalComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: "$m" })
+    expect(takeoffGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.NAMechanical);
   });
 });
