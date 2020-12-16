@@ -58,7 +58,7 @@ export class HangersUiClientService {
 
   public getTicketFromSession(sessionId: string): Observable<Ticket> {
     const baseUrl = this.configservice.getURL();
-    const url = baseUrl + '/' + 'ui/' + sessionId;
+    const url = baseUrl + '/' + 'ui/' + sessionId + '/ticket';
     const request: HttpRequest = {
       httpMethod: HttpMethod.GET,
       path: url,

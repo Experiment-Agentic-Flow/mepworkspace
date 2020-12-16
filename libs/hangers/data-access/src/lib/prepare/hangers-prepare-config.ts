@@ -16,11 +16,11 @@ import { HangersState } from '../+state/hangers.reducer';
 export class HangersPrepareConfigurator {
   constructor(private readonly hangersStore: Store<HangersState>) {}
 
-  public onInit(): void {
-    this.hangersStore.dispatch(InitDistribution());
-  }
+  // public onInit(): void {
+  //   this.hangersStore.dispatch(InitDistribution());
+  // }
 
-  public cancel(): void {
-    this.hangersStore.dispatch(PollUploadModelStatusCanceled());
-  }
+  // public cancel(): void {
+  //   this.hangersStore.dispatch(PollUploadModelStatusCanceled());
+  // }
 }
