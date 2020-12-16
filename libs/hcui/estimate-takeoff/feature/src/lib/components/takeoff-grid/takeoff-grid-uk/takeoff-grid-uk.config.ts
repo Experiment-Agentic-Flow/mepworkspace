@@ -1,7 +1,6 @@
 import { TakeoffGridColumnDefinition } from './../common/takeoff-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { StateService } from '../../../application-services/state.service';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -12,12 +11,9 @@ import { StateService } from '../../../application-services/state.service';
 export class TakeoffGridUkConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffGridColumnDefinition, stateService: StateService) {
+  constructor(private columnDefinitions: TakeoffGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
-    });
-    stateService.currencySymbol$.subscribe(symbol => {
-      this.options.currencySymbol = symbol;
     });
   }
 
