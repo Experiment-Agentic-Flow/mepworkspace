@@ -36,6 +36,8 @@ export class DrawingListComponent implements OnInit {
       switchMap(drawings => of(drawings.findIndex(x => x.isConverting) >= 0))
     );
 
+    // This code doesn't run: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
+    // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
     this.allowReordering$ = combineLatest([isConverting$, this.currentlyEditingDrawing$]).pipe(
       switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
     );
@@ -102,6 +104,8 @@ export class DrawingListComponent implements OnInit {
     }
   }
 
+  // This code doesn't run: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
+  // Removed as because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
   itemReordered(e: { fromIndex: number, toIndex: number, itemData: DrawingListModel }) {
     // Get a reference point so we can determine where the drawing has moved in relation to the overall list of ordered drawings.
     const listDrawings: DrawingListModel[] = this.drawingsDataSource.items();
