@@ -51,9 +51,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
 
   @Injectable()
   class ControllerMock extends ClientController {
-    public applyModel(): void {}
+    // public applyModel(): void {}
 
-    public prepareControlCalculation(): void {}
+    // public prepareControlCalculation(): void {}
 
     public getTransferStatus(): TransferStatus {
       return status;
@@ -63,9 +63,9 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
       return '';
     }
 
-    public cancelApplyModel(): void {}
+    // public cancelApplyModel(): void {}
 
-    public cancelUpload(): void {}
+    // public cancelUpload(): void {}
 
     public isAvailable(): boolean {
       return true;
