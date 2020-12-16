@@ -37,7 +37,7 @@ export class DrawingListComponent implements OnInit {
     );
 
     // This code doesn't run: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
-    // Removed as because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
+    // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
     this.allowReordering$ = combineLatest([isConverting$, this.currentlyEditingDrawing$]).pipe(
       switchMap(([isConverting, editingDrawing]) => of(!isConverting && !editingDrawing))
     );
