@@ -1,4 +1,4 @@
-<div class="container-fluid h-100" *transloco="let t; read 'closeout.header'">
+<div class="container-fluid h-100" id="divnr1" *transloco="let t; read 'closeout.header'">
   <div class="row flex-x1-nowrap h-90 w-80 white-bg footer-margin-bottom closeout-container">
     <div class="col">
       <div class="row border-bottom">
@@ -65,8 +65,8 @@
 
 
 <div class="footer" *transloco="let t; read 'closeout'">
-  <div class="footer-export" *ngIf="showFinal && (featureFlagData$ | async).TruEst_Dev_EstimateExport">
-    <button class="t-button outlined --small" id="export-button">{{ t('finalPricingTab.estimateExportButton') }}</button>
+  <div class="footer-export"  *ngIf="showFinal && (featureFlagData$ | async).TruEst_Dev_EstimateExport">
+    <button class="t-button outlined --small" type="button" id="exportButton" >{{ t('finalPricingTab.estimateExportButton') }}</button>
   </div>
 
   <div class="footer-markups" *ngIf="showFinal">
