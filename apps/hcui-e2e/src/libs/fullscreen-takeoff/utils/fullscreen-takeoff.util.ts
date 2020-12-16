@@ -21,3 +21,9 @@ export async function searchItem(searchKey: string): Promise<void> {
     await browser.sleep(2000);
     await searchText(searchKey, true);
 }
+
+export async function selectRowAndDeleteIt(selectRowNumber: number): Promise<void> {
+    const fullscrenTakeoff = new FullscreenTakeoff();
+    await fullscrenTakeoff.selectRow(selectRowNumber);
+    await fullscrenTakeoff.clickDeleteButton();
+}

@@ -13,7 +13,7 @@ import { DxButtonModule, DxDataGridModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TakeoffAuditTrailBaseComponent } from './components/regional-grids/takeoff-audit-trail-base/takeoff-audit-trail-base.component';
 import { TakeoffAuditTrailNorthAmericaElectricalComponent } from './components/regional-grids/takeoff-audit-trail-north-america-electrical/takeoff-audit-trail-north-america-electrical.component';
@@ -83,6 +83,7 @@ export const estimateTakeoffRoutes: Route[] = [
     CommonModule,
     RouterModule,
     FormsModule,
+    ReactiveFormsModule,
     HcuiEstimateTakeoffUiModule,
     SharedContentSearchFeatureModule,
     DxDataGridModule,

@@ -20,7 +20,7 @@ import { PhysicalDrawingsGuard } from './services/guards/physical.drawings.guard
 import { RedirectGuard } from './services/guards/redirect.guard';
 import { itemManagerRoutes } from '@hcworkspace/hcui/item-manager/feature';
 import { RegionSelectionComponent } from '@hcworkspace/application-settings';
-import { contactsFeatureRoutes, newContactPopupRoute } from '@hcworkspace/contacts/feature';
+import { contactsFeatureRoutes, newContactPopupRoute} from '@hcworkspace/shared/contacts/feature';
 import { sharedSitesFeatureRoutes } from '@hcworkspace/shared/sites/feature';
 import { picklistRoutes, SystemSetupEstimateResolver, PicklistSetupEstimateResolver } from '@hcworkspace/hcui/picklist/feature';
 import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -82,7 +82,7 @@ const appRoutes: Routes = [
     {
         path: 'mycontent',
         children: [...itemManagerRoutes],
-        canActivate: [FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard, MepAuthGuard],
         //canActivateChild: [MyContentGuard],
         data: { 
             featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' },
