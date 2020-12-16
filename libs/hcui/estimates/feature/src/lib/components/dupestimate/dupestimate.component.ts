@@ -145,8 +145,7 @@ export class DupestimateComponent implements OnInit, OnDestroy {
         e.isValid = false;
         this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
       }
-      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) 
-      {
+      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) {
         e.isValid = false;
         this.dateInvalidMessage = dateTooLittle;
       }
