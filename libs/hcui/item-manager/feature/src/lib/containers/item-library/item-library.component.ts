@@ -89,7 +89,8 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
       this.itemManagerFacade.loadFolder(folderId, Origin.ItemManager, this.region);
     });
 
-    window.addEventListener("click", this.handleWindowClick)
+    window.addEventListener("click", this.handleWindowClick);
+    window.addEventListener("selectstart", this.preventTextSelection);
   }
 
   ngOnDestroy() {
@@ -97,6 +98,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     this.itemManagerFacade.resetFolderState();
     this.alive = false;
     window.removeEventListener("click", this.handleWindowClick);
+    window.removeEventListener("selectstart", this.preventTextSelection);
   }
 
   handleWindowClick = (event) => {
@@ -106,6 +108,19 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     }
     event.stopPropagation();
   };
+
+  preventTextSelection = (event) => {
+    if ( event && event.target && event.target.className ) {
+      const preventedClasses = ["list-image-container", "list-image", "list-item", "list-text", "folder-text"];
+      for ( const className of preventedClasses ) {
+        if ( event.target.className.includes(className) ) {
+          event.stopImmediatePropagation();
+          event.preventDefault();
+          break;
+        }
+      }
+    }
+  }
 
   isCustomModalVisible = () => !!document.querySelector('.dx-overlay-wrapper');
 

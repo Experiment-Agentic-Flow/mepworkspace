@@ -1,7 +1,9 @@
-<div *transloco="let t; read: 'sites'">
+<div [mepBusy]="isBusy$ | async" mepBusySize="large" mepBusyPosition="centre" *transloco="let t; read: 'sites'">
   <div class="row">
     <div class="d-flex justify-content-left col">
-      <a id="backToSites" class="btn btn-link" (click)="onCancel()"> <i class="fas fa-chevron-left"></i> {{ t('backToSites') }} </a>
+      <a id="backToSites" class="btn btn-link" (click)="onCancel()">
+        <i class="fas fa-chevron-left"></i> {{ t('backToSites') }}
+      </a>
     </div>
     <div class="d-flex justify-content-center col">
       <h1 id="sitePageTitle">{{ t('createNewSite') }}</h1>
@@ -11,7 +13,13 @@
   <div id="siteContainer" class="container p-0">
     <div class="container-fluid p-0 d-flex justify-content-center">
       <div id="siteDetailsWrapper">
-        <form [formGroup]="siteForm" id="siteForm" (ngSubmit)="onSubmit()" #submitSiteForm="ngForm" [ngClass]="{submitted:submitSiteForm.submitted}">
+        <form
+          [formGroup]="siteForm"
+          id="siteForm"
+          (ngSubmit)="onSubmit()"
+          #submitSiteForm="ngForm"
+          [ngClass]="{ submitted: submitSiteForm.submitted }"
+        >
           <div class="site-form-group" formGroupName="siteDetails">
             <h4 class="site-form-group-name">{{ t('siteDetails') }}</h4>
             <div class="site-form-group-item">
@@ -45,15 +53,15 @@
               <input class="t-input" name="city" formControlName="city" />
             </div>
 
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('stateProvince') }}</label>
-                <input class="t-input" name="stateProvince" formControlName="stateProvince" />
-              </div>
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('stateProvince') }}</label>
+              <input class="t-input" name="stateProvince" formControlName="stateProvince" />
+            </div>
 
-              <div class="site-form-group-item">
-                <label class="t-input-label">{{ t('postalCode') }}</label>
-                <input class="t-input" name="postalCode" formControlName="postalCode" />
-              </div>
+            <div class="site-form-group-item">
+              <label class="t-input-label">{{ t('postalCode') }}</label>
+              <input class="t-input" name="postalCode" formControlName="postalCode" />
+            </div>
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('country') }}</label>
