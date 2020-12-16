@@ -1,6 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Observable } from 'rxjs';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -12,10 +15,17 @@ export class EstimateTakeoffComponent implements OnInit {
 
   activeSliderPanel: string;
   URL_ROOT = '/estimate-takeoff';
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private stateService: StateService) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.isSwissRegion$ = this.stateService.isSwissRegion$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.companyIndustry$ = this.stateService.companyIndustry$;
+  }
 
   onTakeoffToolbarSearch() {
     this.router.navigateByUrl(`${this.URL_ROOT}/search`);

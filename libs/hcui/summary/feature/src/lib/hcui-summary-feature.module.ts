@@ -23,7 +23,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { UniqueQuoteNameValidatorDirective } from './components/send-quote/unique-quote-name.directive';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { ContactsUiModule } from '@hcworkspace/contacts/ui';
+import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
@@ -70,7 +70,7 @@ export const summaryRoutes: Route[] =
     NgSelectModule,
     DxListModule,
     FeatureToggleModule,
-    ContactsUiModule,
+    SharedContactsUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
     SharedUiModule
