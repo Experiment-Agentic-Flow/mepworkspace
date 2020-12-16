@@ -24,12 +24,12 @@ export class FooterComponent implements OnInit {
     this.cancelButtonEnableState = true;
   }
 
-  placeMethod() {
-    console.log('Placing hanger');
-  }
+  // placeMethod() {
+  //   console.log('Placing hanger');
+  // }
 
-  cancelMethod() {
-    console.log('Cancel');
-  }
+  // cancelMethod() {
+  //   console.log('Cancel');
+  // }
 
 }
