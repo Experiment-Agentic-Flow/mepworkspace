@@ -23,6 +23,9 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
+  isSwissRegion$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -75,6 +78,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
     this.contentViewType$ = contentViewTypeService.viewType$;
+
+    this.isEUContent$ = this.licenseFacade.isEUContent$;
+    this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
+    this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
   }
 
   ngOnDestroy() {

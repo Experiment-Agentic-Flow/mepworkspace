@@ -178,6 +178,8 @@ export class ManagePartsComponent implements OnInit, OnDestroy {
     this.searchVisible = false;
   }
 
+  // This code doesn't run: HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2
+  // Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS
   itemReordered(e: { fromIndex: number; toIndex: number }) {
     const originalParts = this.selectedPicklist.parts;
     this.selectedPicklist.parts = this.reorderPartsArray(e, originalParts);

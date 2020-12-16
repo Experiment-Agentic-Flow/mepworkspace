@@ -15,10 +15,20 @@
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
       <mep-item-catalog-description
         #itemCatalogDescription
-        [form]="itemCatalogDescriptionForm"
-        [isFormSubmitted]="isFormSubmitted"
-      >
+        [form]="itemForm"
+        [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
+      <mep-item-details
+        #itemDetails
+        [industry]="industry"
+        [isSwissRegion]="isSwissRegion"
+        [isEUContent]="isEUContent"
+        [materialsList]="materialsList"
+        [itemTypesList]="itemTypesList"
+        [manufacturersList]="manufacturersList"
+        [form]="itemForm"
+      >
+      </mep-item-details>
       <div class="panel-footer">
         <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
           Submit

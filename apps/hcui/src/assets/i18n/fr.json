@@ -555,13 +555,6 @@
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article"
-    },
-    "itemCatalogDescription": {
-      "itemDescription": "Description de l'article",
-      "itemDescriptionPlaceholder": "Entrer la description de l'article",
-      "itemNameRequired": "La description est requise",
-      "catalogNumber": "Numéro d'article",
-      "catalogNumberPlaceholder": "Saisir la référence catalogue"
     }
   },
   "takeoff": {
@@ -911,5 +904,28 @@
     "postalCode": "CP / Code postal",
     "country": "Pays",
     "failedLoadSites": "Erreur lors du chargement des sites"
+  },
+  "itemCatalogDescription": {
+    "itemDescription": "Description de l'article",
+    "itemDescriptionPlaceholder": "Entrer la description de l'article",
+    "itemNameRequired": "La description est requise",
+    "catalogNumber": "Numéro d'article",
+    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Détails",
+    "sizeOneLabel": "Première dimension",
+    "sizeOnePlaceholder": "Saisir la taille",
+    "sizeTwoLabel": "Deuxième dimenstion",
+    "sizeTwoPlaceholder": "Saisir la taille",
+    "sizeThreeLabel": "Troisième dimension",
+    "sizeThreePlaceholder": "Saisir la taille",
+    "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises",
+    "materialLabel": "Matériel",
+    "materialPlaceholder": "Saisir le matériel",
+    "itemTypeLabel": "Type d'article",
+    "itemTypePlaceholder": "Saisir le type d'article",
+    "manufacturerLabel": "Fabricant",
+    "manufacturerPlaceholder": "Saisir le fabricant"
   }
 }
