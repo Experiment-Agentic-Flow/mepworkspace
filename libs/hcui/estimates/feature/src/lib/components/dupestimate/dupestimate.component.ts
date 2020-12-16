@@ -8,6 +8,8 @@ import { BehaviorSubject, Observable, combineLatest } from 'rxjs';
 import { Estimate, LaborUnits, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { StateService } from '../../application-services/state.service';
+import { TranslocoService } from '@ngneat/transloco';
+import { DateutilsService } from '@hcworkspace/utils-common';
 
 @Component({
   selector: 'mep-dupestimate',
@@ -30,14 +32,20 @@ export class DupestimateComponent implements OnInit, OnDestroy {
   isMCaaAuthenticated = false;
   featureFlagData$ = this.estimateStateService.featureFlagData$;
   hideSystems: boolean;
+  translationEstimates: any;
+  dateInvalidMessage: string;
 
   constructor(
     private estimateFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
+    private dateUtilsService: DateutilsService,
+    private translocoService: TranslocoService,
     private estimateStateService: StateService
   ) {
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
+    this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
+    this.translationEstimates = this.translocoService.translateObject('estimates');
 
     this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
     this.mcaaAuthDetails$ = this.mcaaFacade.mcaaAuthDetails$;
@@ -116,6 +124,34 @@ export class DupestimateComponent implements OnInit, OnDestroy {
     if (selectedJobIndex !== -1 && e.value !== null) {
       e.isValid = false;
     }
+    return e.isValid;
+  }
+
+  addDays(date, daysToAdd) {
+    const _24HoursInMilliseconds = 86400000;
+    return new Date(date.getTime() + daysToAdd * _24HoursInMilliseconds);
+  }
+
+  validateCallBackDateRangeValid(e) {
+    e.isValid = true;
+    let mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    let maxdate = this.addDays(mindate, 365);
+    const dateTooLittle = this.translationEstimates.invalidDateTooLittle;
+    if (e.value) {
+      //verify biddate not greater than maxDate
+      if (this.dateUtilsService.compareDate(e.value, maxdate) === 1) {
+        e.isValid = false;
+        this.dateInvalidMessage = this.translationEstimates.invalidDateMessage;
+      }
+      else if (this.dateUtilsService.compareDate(e.value, mindate) === -1) 
+      {
+        e.isValid = false;
+        this.dateInvalidMessage = dateTooLittle;
+      }
+    }
+    this.model.dueDate = e.value;
     return e.isValid;
   }
 
