@@ -1,3 +1,4 @@
+import { TakeoffGridConfigFactory } from './components/takeoff-grid/common/takeoff-grid-config-factory';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
@@ -118,7 +119,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffGridNaMechanicalComponent,
     TakeoffGridNaElectricalComponent
   ],
-  providers: [DataGridConfigFactory]
+  providers: [DataGridConfigFactory, TakeoffGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
