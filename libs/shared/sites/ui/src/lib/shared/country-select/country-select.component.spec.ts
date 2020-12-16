@@ -61,7 +61,7 @@ describe('CountrySelectComponent', () => {
 
   it('should emit selected country', () => {
     const country = { code: "DK", name: "Denmark" };
-    const expectedValue:string = "DK";
+    const expectedValue = "DK";
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
