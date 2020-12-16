@@ -22,11 +22,6 @@ export class DistributionComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    //this.getTableData();
   }
 
-  getTableData() {
-    //HTTP GET ON SERVICE FOR THE TABLE DATA
-    //tableData = result;
-  }
 }

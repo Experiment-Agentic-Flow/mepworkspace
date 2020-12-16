@@ -18,14 +18,6 @@ export class HangersPrepareConfigurator {
 
   public onInit(): void {
     this.hangersStore.dispatch(InitDistribution());
-    // this.hangersStore
-    //   .pipe(
-    //     select(getHangersState),
-    //     map(() => getPrepareStatus)
-    //   )
-    //   .subscribe(result => {
-
-    //   });
   }
 
   public cancel(): void {
