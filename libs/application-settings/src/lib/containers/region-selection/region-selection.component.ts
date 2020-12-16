@@ -88,7 +88,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     });
 
     // Filter region options by SKU and Swiss region feature flag
-    combineLatest([this.appSettingsStateService.license$, this.appSettingsStateService.showSwissRegion$]).pipe(take(1)).subscribe(([license, showSwiss]) => {
+    combineLatest([this.appSettingsStateService.license$]).pipe(take(1)).subscribe(([license]) => {
       this.productSKU = license.productSku;
       // Restrict region options by product SKU
       const regionsMatched = this.skuRegionMappings[this.productSKU];
@@ -111,14 +111,6 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
         .map(([regionKey, regionValue]) => {
           return { region: regionKey, localisedRegion: regionValue };
         });
-      }
-
-      // Filter out swiss if the feature flag is not enabled
-      if (!showSwiss) {
-        const chRegionIndex = this.regions.findIndex(option => option.region === 'CH');
-        if (chRegionIndex !== -1) {
-          this.regions.splice(chRegionIndex, 1);
-        }
       }
     });
   }
