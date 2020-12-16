@@ -7,7 +7,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { ContactsFeatureCanDeactivateGuard } from './guards/contacts-feature-can-deactivate.guard';
+import { SharedCanDeactivateGuard } from '@hcworkspace/shared/ui';
 import { ContactDetailsComponent } from './contact-details/contact-details.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
@@ -19,7 +19,7 @@ export const newContactPopupRoute: Route = {
   component: ContactPopupComponent,
   resolve: [ContactsResolverService],
   canActivate: [FeatureFlagGuard],
-  canDeactivate: [ContactsFeatureCanDeactivateGuard],
+  canDeactivate: [SharedCanDeactivateGuard],
   data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
 };
 
@@ -37,7 +37,7 @@ export const contactsFeatureRoutes: Route[] = [
     resolve: [ContactsResolverService],
     pathMatch: 'full',
     canActivate: [FeatureFlagGuard],
-    canDeactivate: [ContactsFeatureCanDeactivateGuard],
+    canDeactivate: [SharedCanDeactivateGuard],
     data: { featureFlagGuard: { name: 'TruEst_Contacts', redirectTo: 'estimates' } }
   }
 ];
