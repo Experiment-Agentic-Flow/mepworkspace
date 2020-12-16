@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TakeoffGridBaseComponent } from '../common/takeoff-grid-base.component';
-import {TakeoffGridNaMechanicalConfig} from './takeoff-grid-na-mechanical.config';
+import { TakeoffGridConfigFactory } from './../common/takeoff-grid-config-factory';
 
 @Component({
   selector: 'mep-takeoff-grid-na-mechanical',
@@ -8,12 +9,11 @@ import {TakeoffGridNaMechanicalConfig} from './takeoff-grid-na-mechanical.config
   styleUrls: ['./takeoff-grid-na-mechanical.component.scss']
 })
 export class TakeoffGridNaMechanicalComponent extends TakeoffGridBaseComponent implements OnInit {
-
-  constructor(gridConfig: TakeoffGridNaMechanicalConfig) {
-    super(gridConfig.options);
+  constructor(private takeoffGridConfigFactory: TakeoffGridConfigFactory) {
+    super();
   }
-
   ngOnInit() {
+    this.gridOptions = this.takeoffGridConfigFactory.getGridOptions(ContentViewType.NAMechanical);
+    this.gridOptions.currencySymbol = this.currencySymbol;
   }
-
 }
