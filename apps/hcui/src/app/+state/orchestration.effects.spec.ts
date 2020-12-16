@@ -58,7 +58,7 @@ import {
   UpdateCompanySettingsLoading
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
-import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/contacts/data-access';
+import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
