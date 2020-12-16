@@ -70,7 +70,7 @@ describe('TakeoffToolbarComponent', () => {
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
-      
+
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
@@ -79,7 +79,7 @@ describe('TakeoffToolbarComponent', () => {
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
-      
+
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
@@ -88,7 +88,7 @@ describe('TakeoffToolbarComponent', () => {
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
-      
+
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
@@ -97,7 +97,7 @@ describe('TakeoffToolbarComponent', () => {
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
-      
+
       expect(setActiveSpy).toHaveBeenCalled();
     });
 
@@ -106,7 +106,7 @@ describe('TakeoffToolbarComponent', () => {
       const setActiveSpy = spyOn(component, "setActiveElement");
 
       component.setDefaultActiveElement();
-      
+
       expect(setActiveSpy).not.toHaveBeenCalled();
     });
   });
@@ -119,18 +119,6 @@ describe('TakeoffToolbarComponent', () => {
 
       searchElement = document.getElementById("estimateTakeoffSearch");
       expect(searchElement.classList).toContain('active');
-    });
-
-    it('should set search to not active if currently active', () => {
-      let searchElement = document.getElementById("estimateTakeoffSearch");
-      component.setActiveElement(searchElement);
-      fixture.detectChanges();
-      searchElement = document.getElementById("estimateTakeoffSearch");
-      component.setActiveElement(searchElement);
-      fixture.detectChanges();
-
-      searchElement = document.getElementById("estimateTakeoffSearch");
-      expect(searchElement.classList).not.toContain('active');
     });
 
     it('should change active element from auditTrail to search ', () => {
