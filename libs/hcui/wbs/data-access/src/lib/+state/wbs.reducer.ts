@@ -16,9 +16,6 @@ export const initialState: WbsState = {
 
 export const reducer = createReducer(
   initialState,
-  on(WbsActions.createCustomerWbsForest, (state, action) => ({
-    ...state
-  })),
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
     isCustomerWbsForestCreated: true

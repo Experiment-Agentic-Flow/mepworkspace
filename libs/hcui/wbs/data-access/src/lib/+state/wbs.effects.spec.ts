@@ -7,7 +7,7 @@ import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { WbsEffects } from './wbs.effects';
-import { cold, hot } from 'jasmine-marbles';
+import { hot } from 'jasmine-marbles';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as TC from 'trimble-connect-sdk';
@@ -45,7 +45,7 @@ describe('WbsEffects', () => {
 
   describe('createCustomerForest$', () => {
     it('should dispatch createCustomerForestWbsSuccess action when serviceResponse is correct ', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const treeResponse: WbsTreeResponse = <any>{
@@ -64,13 +64,13 @@ describe('WbsEffects', () => {
       const result = [];
       effects.createCustomerForest$.subscribe(res => {
         result.push(res);
-        expect(res).toEqual(WbsActions.createCustomerForestWbsSuccess(treeResponse));
+        expect(res).toEqual(WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse }));
       });
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch wbsError action when response.ok is false ', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const treeResponse: WbsTreeResponse = <any>{
@@ -96,7 +96,7 @@ describe('WbsEffects', () => {
     });
 
     it('should dispatch wbsError action when there is an error from WbsOrganizerService', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest('testForestId'));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(Promise.reject('error'));

@@ -4871,7 +4871,7 @@
       },
       "schematics": {
         "@nrwl/angular:component": {
-          "style": "less"
+          "style": "scss"
         }
       }
     },
