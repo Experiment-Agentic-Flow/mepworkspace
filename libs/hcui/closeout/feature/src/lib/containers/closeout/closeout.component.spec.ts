@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
+import { ComponentFixture, TestBed, async} from '@angular/core/testing';
 import { CloseoutComponent } from './closeout.component';
 import { Store } from '@ngrx/store';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -8,14 +8,15 @@ import { EquipmentPayloadModel, EquipmentViewModel, GeneralExpenseViewModel, Gen
   FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { Directive, Input, Component } from '@angular/core';
+import { Directive, Input, Component} from '@angular/core';
 import { of, Observable } from 'rxjs';
-import * as helper from '@angular/common';
 import * as _ from 'lodash';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { Currency } from '@hcworkspace/utils-common';
+import { By } from '@angular/platform-browser';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Directive({
   // tslint:disable-next-line:directive-selector
@@ -139,6 +140,14 @@ describe('CloseoutComponent', () => {
     NewName: "New Name"
   }
 
+  const featureToggleData: any = {
+    TruEst_Dev_EstimateExport: true
+  };
+
+  const closeoutStateServiceStub = {
+    featureFlagData$: of(featureToggleData)
+  }
+
   beforeEach(async(() => {
     const activatedRoute: ActivatedRoute = <any>{};
 
@@ -160,8 +169,8 @@ describe('CloseoutComponent', () => {
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useFactory: () => router },
         { provide: EstimatesFacade, useFactory: () => estimatesStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub}
+        { provide: AptrinsicService, useFactory: () => aptrinsicStub},
+        { provide: CloseoutStateService, useFactory: () => closeoutStateServiceStub}
       ]
     })
       .compileComponents();
@@ -1079,4 +1088,59 @@ describe('CloseoutComponent', () => {
     expect(setSpy).toHaveBeenCalled();
     expect(component.alive).toEqual(false);
   });
+
+  describe(" export estimate button ", () => {
+    it("should appear on TruEst_Dev_EstimateExport flag true ", () => {
+
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+
+      let model = { startTab: 'final', subSection: null };
+      spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+
+      fixture.detectChanges();
+      const exportButton = fixture.debugElement.query(By.css('#exportButton')).nativeElement;
+
+      expect(exportButton).not.toBeNull();
+    })
+
+    it("should be invisible on TruEst_Dev_EstimateExport flag false", () => {
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: false})
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+
+      let model = { startTab: 'final', subSection: null };
+      spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+
+      fixture.detectChanges();
+      const exportButton = fixture.debugElement.query(By.css('#exportButton'));
+
+      expect(exportButton).toBeNull();
+    })
+
+    it("should not exist on other pages than finalPricing", () => {
+      const closeoutStateService = TestBed.inject(CloseoutStateService);
+      closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
+      const closeoutFacade = TestBed.inject(CloseoutFacade);
+
+
+      let model = { startTab: 'labor', subSection: null };
+      spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
+
+      const fixture = TestBed.createComponent(CloseoutComponent);
+
+      fixture.detectChanges();
+      const exportButton = fixture.debugElement.query(By.css('#exportButton'));
+
+      expect(exportButton).toBeNull();
+    })
+  })
+
 });
