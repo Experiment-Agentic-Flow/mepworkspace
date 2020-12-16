@@ -26,4 +26,25 @@
       <mep-notification-box></mep-notification-box>
     </div>
   </dx-toolbar>
+
+  <div id="popupContainer">
+    <dx-popup id="toolbarPopup"
+      class="grouping-popup"
+      [width]="400"
+      [height]="'auto'"
+      [showTitle]="false"
+      [dragEnabled]="false"
+      [shading]="true"
+      [closeOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="visible"
+      (onContentReady)="onContentReady($event)"
+      (onHidden)="onDialogHidden($event)"
+    >
+      <dxo-position my="top left" at="left bottom" [of]=positionTarget></dxo-position>
+      
+      <div *dxTemplate="let data of 'content'">
+      </div>
+    </dx-popup>
+  </div>
 </div>
