@@ -14,4 +14,8 @@ export class SitesService {
   getSites(): Observable<Site[]> {
     return this.httpClient.get<Site[]>(this.env.sitesURI, this.headers);
   }
+
+  saveSite(site:Site): Observable<Site> {
+    return this.httpClient.put<Site>(this.env.sitesURI, site, this.headers)
+  }
 }

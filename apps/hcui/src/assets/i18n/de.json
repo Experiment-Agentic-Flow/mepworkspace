@@ -551,13 +551,6 @@
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen"
-    },
-    "itemCatalogDescription": {
-      "itemDescription": "Artikel Bezeichnung",
-      "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
-      "itemNameRequired": "Die Bezeichnung ist erforderlich",
-      "catalogNumber": "Katalognummer",
-      "catalogNumberPlaceholder": "Katalognummer eingeben"
     }
   },
   "takeoff": {
@@ -906,6 +899,30 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
-    "failedLoadSites": "Fehler beim Laden der Standorte"
+    "failedLoadSites": "Fehler beim Laden der Standorte",
+    "failedSaveSite" : "Fehler beim Speichern des Standorts"
+  },
+  "itemCatalogDescription": {
+    "itemDescription": "Artikel Bezeichnung",
+    "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
+    "itemNameRequired": "Die Bezeichnung ist erforderlich",
+    "catalogNumber": "Katalognummer",
+    "catalogNumberPlaceholder": "Katalognummer eingeben"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Erste Abmessung",
+    "sizeOnePlaceholder": "Abmessung eingeben",
+    "sizeTwoLabel": "Zweite Abmessung",
+    "sizeTwoPlaceholder": "Abmessung eingeben",
+    "sizeThreeLabel": "Dritte Abmessung",
+    "sizeThreePlaceholder": "Abmessung eingeben",
+    "sizeInvalidFormatError": "Ungültiges Format, vorherige Grössenwerte erforderlich",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Material eingeben",
+    "itemTypeLabel": "Elementtyp",
+    "itemTypePlaceholder": "Artikeltyp eingeben",
+    "manufacturerLabel": "Hersteller",
+    "manufacturerPlaceholder": "Hersteller eingeben"
   }
 }

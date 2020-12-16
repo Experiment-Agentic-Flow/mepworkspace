@@ -1,10 +1,15 @@
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProviderConfig[]>;
   abstract currencySymbol$: Observable<string>;
   abstract region$: Observable<DataGridRegion>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
+  abstract isEUContent$: Observable<boolean>;
+  abstract companyIndustry$: Observable<DiscriminatorIndustry>;
+  abstract isSwissRegion$: Observable<boolean>;
 }

@@ -248,6 +248,8 @@ export class ManagePicklistComponent implements OnInit, OnDestroy {
     this.editSingleSystem.emit(this.systemCopy);
   }
 
+  // This code doesn't run: HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2
+  // Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS
   itemReordered(e: { fromIndex: number; toIndex: number }) {
     this.picklistsForSystem = this.reorderPartsArray(e, this.picklistsForSystem); //these are the picklists from our dxlist as ordered..truth of ordering we want
     this.picklistsForSystem.forEach(y => {
