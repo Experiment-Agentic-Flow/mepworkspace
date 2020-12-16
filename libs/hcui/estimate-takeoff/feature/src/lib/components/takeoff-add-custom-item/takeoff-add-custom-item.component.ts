@@ -47,10 +47,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
-  closePanel() {
-    this.isPanelOpen = false;
-    this.closeEvent.emit(true);
-  }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
     if (!viewModel) {
