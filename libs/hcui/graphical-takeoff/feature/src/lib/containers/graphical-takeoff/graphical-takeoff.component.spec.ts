@@ -241,11 +241,89 @@ describe('GraphicalTakeoffComponent', () => {
     expect(toolbarSpy).toHaveBeenCalled();
   });
 
-  it('should stream selected drawing on ngOnInit()', ()=> {
-    const drawingsFacade = TestBed.inject(DrawingsFacade);
-    const selectedDrawingSpy = spyOn(drawingsFacade.selectedDrawing$, 'subscribe');
+  it('should open takeoff toolbar search panel when the scale is set on ngOnInit()', ()=> {
+    const onTakeOffToolbarSearchSpy = spyOn(component, 'onTakeOffToolbarSearch');
+
+    component.defaultTakeoffToolbarActiveItem = '';
+    component.isScaleSet = true;
+
     component.ngOnInit();
-    expect(selectedDrawingSpy).toHaveBeenCalled();
+
+    expect(onTakeOffToolbarSearchSpy).toHaveBeenCalled();
+    expect(component.defaultTakeoffToolbarActiveItem).toEqual('search');
+  });
+
+  it('should stream selected drawing on ngOnInit()', ()=> {
+    const streamSelectedDrawingSpy = spyOn(component, 'streamSelectedDrawing');
+    component.ngOnInit();
+    expect(streamSelectedDrawingSpy).toHaveBeenCalled();
+  });
+
+  it('should set isScaleSet to false when scale is not set', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of(null);
+    drawingFacade.isDigitalDrawing$ = of(true);
+
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+
+    expect(component.isScaleSet).toBe(false);
+  });
+
+  it('should set isScaleSet to true when scale is set', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of(null);
+    drawingFacade.isDigitalDrawing$ = of(false);
+
+
+    fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+    component = fixture.componentInstance;
+
+    expect(component.isScaleSet).toBe(true);
+  });
+
+  it('should show scale instructions when conditions true', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of(null);
+    drawingFacade.isDigitalDrawing$ = of(true);
+
+    const emits = [];
+    component.showScaleInstructions$(true).subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBe(true);
+  });
+
+  it('should not show scale instructions when conditions false', () => {
+    const takeoffFacade: TakeoffFacade = TestBed.inject(TakeoffFacade);
+    takeoffFacade.isTicksheetCollapsed$ = of(false);
+    takeoffFacade.allTakeoff$ = of([]);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.activeDrawingScale$ = of(null);
+    drawingFacade.isDigitalDrawing$ = of(false);
+
+    const emits = [];
+    component.showScaleInstructions$(true).subscribe(result => {
+      emits.push(result);
+    });
+
+    expect(emits[0]).toBe(false);
   });
 
   describe('streamSelectedDrawing', () => {
@@ -295,7 +373,6 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-
   describe('canvas toolbar', () => {
     it('onToolSelected should call setActiveCommand' , () => {
       const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
@@ -305,7 +382,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     });
 
-    it('onScaleChanged should call drawingsFacade and takeOffFacade methods', () => {
+    it('onScaleChanged should call drawingsFacade and takeOffFacade methods when selectedScale is not null', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const takeoffFacade = TestBed.inject(TakeoffFacade);
       const selectDrawingScaleSpy = spyOn(drawingsFacade, 'selectDrawingScale');
@@ -329,6 +406,27 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.setActiveCommand(<any>{});
       expect(addCanvasCommandSpy).toHaveBeenCalled();
+    });
+
+    it('setActiveCommand should set the activeCommand if executeImmediately', () => {
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const addCanvasCommandSpy = spyOn(takeoffFacade, 'addCanvasCommand');
+      const command = <any>{ executeImmediately: true};
+
+      component.setActiveCommand(command);
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(command);
+    });
+
+    it('setActiveCommand should do anything if command is null', () => {
+      const takeoffFacade = TestBed.inject(TakeoffFacade);
+      const addCanvasCommandSpy = spyOn(takeoffFacade, 'addCanvasCommand');
+      const oldActiveCommand = <any>{ executeImmediately: true};
+      component.activeCommand = oldActiveCommand;
+
+      component.setActiveCommand(null);
+      expect(addCanvasCommandSpy).not.toHaveBeenCalled();
+      expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
     });
 
     it('should set the currentRotation on onRotationChangedEvent', () => {
