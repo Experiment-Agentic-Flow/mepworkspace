@@ -6,7 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Router } from '@angular/router';
 
 describe('EstimateTakeoffComponent', () => {
   const estimateTakeoffStateServiceStub: StateService = <any>{
@@ -60,6 +60,32 @@ describe('EstimateTakeoffComponent', () => {
 
       expect(component.activeSliderPanel).toBe('addCustomItem');
     });
+    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
+      component.activeSliderPanel = null;
 
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+      component.onTakeoffToolbarCustomItem();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
+    });
+
+    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarSearch call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeoffToolbarSearch();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/search');
+    });
+
+    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarAuditTrail call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+
+      component.onTakeoffToolbarAuditTrail();
+
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
+    });
   });
 });
