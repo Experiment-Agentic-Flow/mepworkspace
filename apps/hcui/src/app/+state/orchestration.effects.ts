@@ -21,8 +21,7 @@ import {
   RequestTrial,
   CustomerFacade,
   ClearCustomerState,
-  NavigateToCustomer,
-  FeatureFlagsByGroupSuccess
+  NavigateToCustomer
 } from '@hcworkspace/persist';
 import {
   EstimatesActionTypes,
@@ -33,7 +32,6 @@ import {
   LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
-import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 import {
@@ -347,7 +345,7 @@ export class OrchestrationEffects {
     withLatestFrom(this.appSettingsFacade.companySettings$),
     map(([_, companySettings]) =>{
       if( companySettings.estimationSettings?.wbsForestId == null ){
-        return WbsActions.createCustomerWbsForest(companySettings.tenant);
+        return WbsActions.createCustomerWbsForest({customerId: companySettings.tenant});
       }
       else {
         return WbsActions.navigateToEstimates();
@@ -361,7 +359,7 @@ export class OrchestrationEffects {
     withLatestFrom(this.appSettingsFacade.companySettings$),
     mergeMap(([action, companySettings]) => {
       companySettings.estimationSettings = {
-        wbsForestId :action.payload.forestId
+        wbsForestId :action.wbsTreeResponse.forestId
       };
       return [new SaveCompanyWbsForest(companySettings), 
         WbsActions.navigateToEstimates()
