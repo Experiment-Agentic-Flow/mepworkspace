@@ -7,3 +7,4 @@ export * from './lib/components/mep-grid/options/column-options';
 export * from './lib/components/mep-grid/options/lookup-options';
 export * from './lib/models/content-view-type';
 export * from './lib/components/item-catalog-description/item-catalog-description.component';
+export * from './lib/validators/size-validator';

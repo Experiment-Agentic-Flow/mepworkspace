@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -9,18 +10,33 @@ import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 })
 export class TakeoffAddCustomItemComponent implements OnInit {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
+  @ViewChild('itemDetails') itemDetails;
 
   @Input('isPanelOpen') public isPanelOpen = false;
+  @Input() isSwissRegion: boolean;
+  @Input() isEUContent: boolean;
+  @Input() industry: DiscriminatorIndustry;
+  materialsList: string[] = [];
+  itemTypesList: string[] = [];
+  manufacturersList: string[] = [];
+
   @Output() public closeEvent = new EventEmitter<boolean>();
 
   createCustomItemViewModel: CreateCustomItemFormModel;
-  itemCatalogDescriptionForm: FormGroup;
+  itemForm: FormGroup;
   isFormSubmitted: boolean;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
-      catalogNumber: ''
+      catalogNumber: '',
+      sizeOne: '',
+      sizeTwo: '',
+      sizeThree: '',
+      sizes: [],
+      material: null,
+      itemType: null,
+      manufacturer: null
     };
   }
 
@@ -28,7 +44,7 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
+    this.itemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
   closePanel() {
@@ -41,25 +57,35 @@ export class TakeoffAddCustomItemComponent implements OnInit {
       return null;
     }
 
-    return this.formBuilder.group({
-      description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
-      catalogNumber: viewModel.catalogNumber
-    });
+    return this.formBuilder.group(
+      {
+        description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
+        catalogNumber: viewModel.catalogNumber,
+        sizeOne: viewModel.sizeOne,
+        sizeTwo: { value: viewModel.sizeTwo, disabled: !viewModel.sizeOne },
+        sizeThree: { value: viewModel.sizeThree, disabled: !viewModel.sizeTwo || !viewModel.sizeOne },
+        material: viewModel.material,
+        itemType: viewModel.itemType,
+        manufacturer: viewModel.manufacturer
+      },
+      { validators: sizeValidator }
+    );
   }
 
   onFormSubmit() {
     this.isFormSubmitted = true;
 
-    if (this.itemCatalogDescriptionForm.valid) {
+    if (this.itemForm.valid) {
       this.clearForm();
     }
   }
 
   clearForm() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemCatalogDescriptionForm.reset();
+    this.itemForm.reset();
     this.isFormSubmitted = false;
     this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+    this.itemDetails.setSizeFieldsDisabled();
   }
 
   onOpen() {

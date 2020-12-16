@@ -551,13 +551,6 @@
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
-    },
-    "itemCatalogDescription": {
-      "itemDescription": "Item Description",
-      "itemDescriptionPlaceholder": "Enter item description",
-      "itemNameRequired": "Description is required",
-      "catalogNumber": "Catalog Number",
-      "catalogNumberPlaceholder": "Enter catalog number"
     }
   },
   "takeoff": {
@@ -906,5 +899,28 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "failedLoadSites": "Failed to load sites"
+  },
+  "itemCatalogDescription": {
+    "itemDescription": "Item Description",
+    "itemDescriptionPlaceholder": "Enter item description",
+    "itemNameRequired": "Description is required",
+    "catalogNumber": "Catalog Number",
+    "catalogNumberPlaceholder": "Enter catalog number"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Size One",
+    "sizeOnePlaceholder": "Enter size",
+    "sizeTwoLabel": "Size Two",
+    "sizeTwoPlaceholder": "Enter size",
+    "sizeThreeLabel": "Size Three",
+    "sizeThreePlaceholder": "Enter size",
+    "sizeInvalidFormatError": "Invalid format, previous size values required",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Enter material",
+    "itemTypeLabel": "Item Type",
+    "itemTypePlaceholder": "Enter item type",
+    "manufacturerLabel": "Manufacturer",
+    "manufacturerPlaceholder": "Enter manufacturer"
   }
 }
