@@ -63,10 +63,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     });
   }
 
-  closePanel() {
-    this.isPanelOpen = false;
-    this.closeEvent.emit(true);
-  }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
     if (!viewModel) {

@@ -1,36 +1,50 @@
-import { By } from '@angular/platform-browser';
-import { TakeoffGridUkConfig } from './takeoff-grid-uk.config';
-import { async, TestBed } from '@angular/core/testing';
-import { MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
-
+import { TakeoffGridConfigFactory } from '../common/takeoff-grid-config-factory';
 import { TakeoffGridUkComponent } from './takeoff-grid-uk.component';
 
 describe('TakeoffGridUkComponent', () => {
-  beforeEach(async(() => {
-    const configService = {};
+  let component: TakeoffGridUkComponent;
+  let fixture: ComponentFixture<TakeoffGridUkComponent>;
 
+  beforeEach(async(() => {
+    const takeoffGridConfigFactoryStub = <any>{
+      getGridOptions() {
+        return {
+          columnDefinitions: []
+        };
+      }
+    };
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [TakeoffGridUkComponent, MockComponent(MEPGridComponent)],
-      providers: [{ provide: TakeoffGridUkConfig, useFactory: () => configService }]
+      providers: [{ provide: TakeoffGridConfigFactory, useFactory: () => takeoffGridConfigFactoryStub }]
     }).compileComponents();
   }));
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(TakeoffGridUkComponent);
-    const component = fixture.componentInstance;
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TakeoffGridUkComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  });
+
+  it('should create', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should provide UK grid configuration to the grid', () => {
-    const configService = TestBed.inject(TakeoffGridUkConfig);
-    configService.options = <any>{ currencySymbol: '£' };
+  it('should retrive the grid configuration', () => {
+    const takeoffGridConfigFactory: TakeoffGridConfigFactory = TestBed.inject(TakeoffGridConfigFactory);
+    const takeoffGridConfigFactorySpy = spyOn(takeoffGridConfigFactory, 'getGridOptions').and.returnValue(<any>{
+      options: []
+    });
 
-    const fixture = TestBed.createComponent(TakeoffGridUkComponent);
+    fixture = TestBed.createComponent(TakeoffGridUkComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-    expect(mepGrid.gridOptions).toEqual(<any>{ currencySymbol: '£' });
+    expect(takeoffGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.UK);
   });
 });

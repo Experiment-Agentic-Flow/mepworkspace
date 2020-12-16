@@ -59,42 +59,7 @@ describe('EstimateTakeoffComponent', () => {
       component.onTakeoffToolbarCustomItem();
 
       expect(component.activeSliderPanel).toBe('addCustomItem');
-      expect(component.isCustomItemPanelOpen).toBeTruthy();
     });
 
-    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
-      component.activeSliderPanel = null;
-
-      component.onTakeoffToolbarCustomItem();
-      fixture.detectChanges();
-      component.onTakeoffToolbarCustomItem();
-
-      expect(component.activeSliderPanel).toBeNull();
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
-
-    it('should set isCustomItemPanelOpen to false on closeActiveSliderPanel call', () => {
-      component.isCustomItemPanelOpen = true;
-
-      component.closeActiveSliderPanel();
-
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
-
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarSearch call', () => {
-      component.isCustomItemPanelOpen = true;
-
-      component.onTakeoffToolbarSearch();
-
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
-
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarAuditTrail call', () => {
-      component.isCustomItemPanelOpen = true;
-
-      component.onTakeoffToolbarAuditTrail();
-
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
   });
 });
