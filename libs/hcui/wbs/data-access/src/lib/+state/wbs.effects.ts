@@ -1,4 +1,4 @@
-import { switchMap, tap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
@@ -23,16 +23,18 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
       switchMap(action =>
-        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`).then(result => {
-          if (result.response.ok) {
-            return WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: result.data });
-          } else {
-            return WbsActions.wbsError({
-              message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
-              error: result.response.statusText
-            });
-          }
-        })
+        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`).pipe(
+          map(result => {
+            if (result.response.ok) {
+              return WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: result.data });
+            } else {
+              return WbsActions.wbsError({
+                message: `Create Customer Wbs Forest request failed. Status: ${result.response.status}`,
+                error: result.response.statusText
+              });
+            }
+          })
+        )
       ),
       catchError(async error => WbsActions.wbsError({ message: 'Create Customer Wbs Forest request failed!', error }))
     )

@@ -3,7 +3,6 @@ import { WbsConfig } from './../config/wbsConfig';
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import * as TC from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
