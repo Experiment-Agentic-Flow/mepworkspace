@@ -1,27 +1,21 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
-import { createAction, union } from '@ngrx/store';
+import { createAction, props, union } from '@ngrx/store';
 
 export const checkforCustomerWbsForest = createAction('[Wbs] Check for Customer Wbs Forest');
 
-export const createCustomerWbsForest = createAction('[Wbs] Create Customer Wbs Forest', (payload: string) => ({
-  payload
-}));
+export const createCustomerWbsForest = createAction(
+  '[Wbs] Create Customer Wbs Forest',
+  props<{ customerId: string }>()
+);
 
 export const navigateToEstimates = createAction('[Wbs] Redirect to estimates');
 
 export const createCustomerForestWbsSuccess = createAction(
   '[Wbs] Create Customer Wbs Forest Success',
-  (payload: WbsTreeResponse) => ({
-    payload
-  })
+  props<{ wbsTreeResponse: WbsTreeResponse }>()
 );
 
-export const wbsError = createAction(
-  '[Wbs] WorkBreakdownStructures Error',
-  (payload: { message: string; error: any }) => ({
-    payload
-  })
-);
+export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error', props<{ message: string; error: any }>());
 
 const wbsActions = union({
   createCustomerWbsForest,

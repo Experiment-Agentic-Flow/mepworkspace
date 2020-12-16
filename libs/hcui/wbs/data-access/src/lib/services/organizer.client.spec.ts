@@ -10,7 +10,7 @@ describe('OrganizerClient', () => {
     organizerURI: 'https://org-test.uri.com',
     environmentType: 'test'
   };
-  let wbsStateService: WbsStateService = <any>{
+  const wbsStateService: WbsStateService = <any>{
     accessToken$: EMPTY
   };
 
