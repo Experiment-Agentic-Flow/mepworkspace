@@ -65,10 +65,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   const stateServiceStub = {
     allScales$: of([]),
-    auditTrail$: of(),
-    allTakeoffs$: of(),
-    runActive$: of(),
-    addCanvasCommand: () =>{}
+    addCanvasCommand: () => {}
   }
 
   beforeEach(async(() => {

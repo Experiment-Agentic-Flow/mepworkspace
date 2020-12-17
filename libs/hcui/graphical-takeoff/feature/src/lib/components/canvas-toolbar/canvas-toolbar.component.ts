@@ -23,7 +23,6 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
   @Input() availableScales: any[];
-  @Input() isRunActive: boolean;
   @Input() isScaleSet: boolean = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
