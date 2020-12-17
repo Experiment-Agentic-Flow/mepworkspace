@@ -1097,7 +1097,7 @@ describe('CloseoutComponent', () => {
       const closeoutFacade = TestBed.inject(CloseoutFacade);
 
 
-      let model = { startTab: 'final', subSection: null };
+      const model = { startTab: 'final', subSection: null };
       spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
 
       const fixture = TestBed.createComponent(CloseoutComponent);
