@@ -18,10 +18,12 @@
                 id="btnAddSystem" hint="Add new system" icon="fa fa-plus-square">
               </dx-button>
             </div>
+            <!-- HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2 -->
+            <!-- Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS -->
+            <!-- [allowItemReordering]="true" (onItemReordered)="itemReordered($event)" -->
             <dx-list [dataSource]="systemsDataSource" itemTemplate="item" labelLocation="top" selectionMode="single"
               noDataText="No Systems Created" [focusStateEnabled]="false" [activeStateEnabled]="false"
-              (onItemRendered)="onItemRendered($event)" [allowItemReordering]="true" [searchEnabled]="true"
-              searchExpr="name" (onItemReordered)="itemReordered($event)">
+              [searchEnabled]="true" (onItemRendered)="onItemRendered($event)" searchExpr="name">
 
               <dxo-search-editor-options placeholder="Search by system name" [elementAttr]="{ class: 'system-search'}">
               </dxo-search-editor-options>

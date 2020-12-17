@@ -214,6 +214,19 @@
     "loadSummary": "Fehler beim Laden der Preiselemente",
     "applyPricingUpdate": "Fehler beim Anwenden der Preisaktualisierungen"
   },
+  "newSummary": {
+    "grouping": {
+      "itemsGrouping": "Artikel gruppieren",
+      "addGrouping": "Gruppierung hinzufügen",
+      "clearAll": "Alle löschen",
+      "drawing": "Zeichnung",
+      "system": "System",
+      "itemType": "Artikeltyp",
+      "manufacturer": "Hersteller",
+      "vendor": "Lieferant",
+      "material": "Material"
+    }
+  },
   "error": {
     "errorPageTitle": "Hoppla! Da ist etwas schiefgegangen.",
     "errorPageCardMessage": "In Ihrer Sitzung ist ein Fehler aufgetreten. Bitte melden Sie sich ab und wieder an, um Ihren Kostenvoranschlag weiter zu bearbeiten. Wir entschuldigen uns für die Unannehmlichkeiten!",
@@ -519,7 +532,7 @@
     "auditTrail": "Stückliste"
   },
   "estimateTakeoff": {
-    "deleteItemAuditTrailButton":"Löschen",
+    "deleteItemAuditTrailButton": "Löschen",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",

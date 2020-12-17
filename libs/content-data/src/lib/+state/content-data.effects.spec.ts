@@ -20,12 +20,19 @@ import {
   LoadDataSourceItems,
   DataSourceItemsLoaded,
   FetchPriceForLuckinsItems,
-  PriceForLuckinsItemsLoaded
+  PriceForLuckinsItemsLoaded,
+  ClearContentData,
+  CancelLoadItemDetails,
+  CancelLoadPaging
 } from './content-data.actions';
 import { ContentDataService } from '../services/content-data.service';
 import { SearchResultsViewModel } from '../models/search-view.model';
 import { DataFilter } from '../models/data-filter.model';
-import { LuckinsFittingViewModel, LuckinsSearchResultsViewModel, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  LuckinsFittingViewModel,
+  LuckinsSearchResultsViewModel,
+  LuckinsItemPriceViewModel
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 describe('ContentDataEffects', () => {
   let actions$: Observable<any>;
@@ -38,7 +45,8 @@ describe('ContentDataEffects', () => {
     getItemDetails(id): any {},
     getDataSourceItems: () => {},
     fetchDataPrice: () => {},
-    checkForPriceUpdate: () => {}
+    checkForPriceUpdate: () => {},
+    setError: error => {}
   };
 
   beforeEach(() => {
@@ -82,6 +90,15 @@ describe('ContentDataEffects', () => {
       expect(resultData.length).toEqual(1);
     });
 
+    it('should return nothing when ClearContentData', () => {
+      actions$ = of(new ClearContentData());
+
+      let resultData: any[] = [];
+      subject.loadContentData$.subscribe(data => resultData.push(data));
+
+      expect(resultData).toEqual([]);
+    });
+
     it('should emit a ContentDataLoadError when an error occurs', () => {
       const dataFilter: DataFilter = <any>{};
       actions$ = hot('a', { a: new LoadContentData(dataFilter) });
@@ -112,6 +129,15 @@ describe('ContentDataEffects', () => {
       expect(subject.loadContentData$).toBeObservable;
     });
 
+    it('should return nothing when CancelLoadItemDetails', () => {
+      actions$ = of(new CancelLoadItemDetails());
+
+      let resultData: any[] = [];
+      subject.loadItemDetails$.subscribe(data => resultData.push(data));
+
+      expect(resultData).toEqual([]);
+    });
+
     it('should emit a ContentDataLoadError when an error occurs', () => {
       const itemId: string = 'aaaa';
       actions$ = hot('a', { a: new LoadItemDetails(itemId) });
@@ -140,6 +166,15 @@ describe('ContentDataEffects', () => {
       expect(subject.loadDataSourceItems$).toBeDefined;
       expect(subject.loadDataSourceItems$).toBeObservable;
       expect(resultData.length).toEqual(1);
+    });
+
+    it('should return nothing when CancelLoadPaging', () => {
+      actions$ = of(new CancelLoadPaging());
+
+      let resultData: any[] = [];
+      subject.loadDataSourceItems$.subscribe(data => resultData.push(data));
+
+      expect(resultData).toEqual([]);
     });
 
     it('should emit a ContentDataLoadError when an error occurs', () => {
@@ -177,6 +212,19 @@ describe('ContentDataEffects', () => {
       spyOn(contentDataServiceStub, 'fetchDataPrice').and.returnValue(cold('#', {}, 'error!'));
 
       expect(subject.fetchPriceForLuckinsItems$).toBeObservable(hot('a', { a: new ContentDataLoadError('error!') }));
+    });
+  });
+
+  describe('loadError$', () => {
+    it('should set the error on ContentDataService when ContentDataLoadError action occurs', () => {
+      const error = 'Error message';
+      actions$ = of(new ContentDataLoadError(error));
+      const contentDataServiceStub = TestBed.inject(ContentDataService);
+      spyOn(contentDataServiceStub, 'setError');
+
+      subject.loadError$.subscribe();
+
+      expect(contentDataServiceStub.setError).toHaveBeenCalledWith(error);
     });
   });
 });
