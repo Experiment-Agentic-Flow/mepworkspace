@@ -951,6 +951,12 @@
     "manufacturerLabel": "Fabricant",
     "manufacturerPlaceholder": "Saisir le fabricant"
   },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Subdivision",
+      "workBreakdownPlaceholder": "Tapez pour filtrer ou entrer une nouvelle étiquette"
+    }
+  },
   "countries": {
     "AF": "Afghanistan",
     "ZA": "Afrique du Sud",
