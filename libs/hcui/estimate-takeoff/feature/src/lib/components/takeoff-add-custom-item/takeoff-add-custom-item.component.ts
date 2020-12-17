@@ -1,7 +1,10 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { CreateCustomItemFormModel, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { Observable } from 'rxjs';
+import { take } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -26,6 +29,8 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   itemForm: FormGroup;
   isFormSubmitted: boolean;
 
+  featureWBS$: Observable<boolean>;
+
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
@@ -40,11 +45,19 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     };
   }
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
+    this.featureWBS$ = this.stateService.featureWBS$;
+  }
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
+
+    this.featureWBS$.pipe(take(1)).subscribe(featureWBS => {
+      if (featureWBS) {
+        this.itemForm.addControl('workBreakdown', new FormControl(''));
+      }
+    });
   }
 
   closePanel() {

@@ -944,5 +944,11 @@
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
     "manufacturerPlaceholder": "Hersteller eingeben"
+  },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Gliederung",
+      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+    }
   }
 }
