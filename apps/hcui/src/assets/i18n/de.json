@@ -531,6 +531,9 @@
     },
     "auditTrail": "Stückliste"
   },
+  "graphicalTakeoff":{
+    "loading": "Laden"
+  },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
     "grid": {

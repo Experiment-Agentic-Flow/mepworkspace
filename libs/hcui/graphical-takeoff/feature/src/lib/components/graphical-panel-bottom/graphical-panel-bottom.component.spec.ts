@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphicalPanelBottomComponent } from './graphical-panel-bottom.component';
+import { UiCommonModule } from "@hcworkspace/ui-common";
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: GraphicalPanelBottomComponent;
@@ -8,6 +9,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [UiCommonModule],
       declarations: [ GraphicalPanelBottomComponent ]
     })
     .compileComponents();

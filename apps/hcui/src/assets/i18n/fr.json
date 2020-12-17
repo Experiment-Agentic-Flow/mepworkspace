@@ -531,6 +531,9 @@
     },
     "auditTrail": "Liste d'articles"
   },
+  "graphicalTakeoff":{
+    "loading": "Chargement"
+  },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
     "grid": {
