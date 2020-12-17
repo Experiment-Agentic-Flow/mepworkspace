@@ -112,7 +112,7 @@ describe('DataGridComponent', () => {
     const service = TestBed.inject(ContentDataService);
     const detailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
-    const noItemDetailsSpy = spyOn(service, "showNoItemDetails");
+    const noItemDetailsSpy = spyOn(service, 'showNoItemDetails');
 
     fixture = TestBed.createComponent(DataGridComponent);
     component = fixture.componentInstance;
@@ -272,6 +272,40 @@ describe('DataGridComponent', () => {
     expect(setNoDataGridTextSpy).toHaveBeenCalledWith('An error occurred with your search, please try again.');
   });
 
+  it('gridSpinner$ should NOT be set when trying to get the search results', () => {
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
+
+    const service = TestBed.inject(ContentDataService);
+    spyOnProperty(service, 'error$').and.returnValue(of(null));
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component.firstInit = true;
+    fixture.detectChanges();
+
+    expect(showGridSpinnerSpy).not.toHaveBeenCalled();
+  });
+
+  it('should NOT display null error message', () => {
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
+    spyOnProperty(facade, 'allContentData$').and.returnValue(of([<any>{}]));
+
+    const service = TestBed.inject(ContentDataService);
+    spyOnProperty(service, 'error$').and.returnValue(of(<any>{ message: null }));
+    const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
+    const isSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
+    const setNoDataGridTextSpy = spyOn(service, 'setNoDataGridText');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component.firstInit = true;
+    fixture.detectChanges();
+
+    expect(showGridSpinnerSpy).toHaveBeenCalledWith(false);
+    expect(isSearchingStatusSpy).not.toHaveBeenCalled();
+    expect(setNoDataGridTextSpy).not.toHaveBeenCalled();
+  });
+
   it('showDetailsSpinner should be hidden when an error happened when trying to get item details', () => {
     const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'itemDetails$').and.returnValue(of(undefined));
@@ -289,6 +323,24 @@ describe('DataGridComponent', () => {
     expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(2);
     expect(showDetailsSpinnerSpy.calls.all()[0].args[0]).toEqual(false);
     expect(showDetailsSpinnerSpy.calls.all()[1].args[0]).toEqual(false);
+  });
+
+  it('showDetailsSpinner should be hidden when no error happened when trying to get item details', () => {
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
+    spyOnProperty(facade, 'itemDetails$').and.returnValue(of(undefined));
+
+    const service = TestBed.inject(ContentDataService);
+    const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
+    const showItemDetailsSpy = spyOn(service, 'showItemDetails');
+    spyOnProperty(service, 'error$').and.returnValue(of(null));
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(showItemDetailsSpy).toHaveBeenCalledWith(false);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledTimes(1);
+    expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set showRowAndColumnLines on true and isSearchingStatus, showGridSpinner on false when there are search results', () => {
@@ -382,6 +434,22 @@ describe('DataGridComponent', () => {
     expect(clearSelectedIdSpy).toHaveBeenCalled();
     expect(loadDataSourceItemsSpy).toHaveBeenCalledTimes(0);
     expect(showDetailsSpinnerSpy).toHaveBeenCalledWith(false);
+  });
+
+  it('onOptionChanged should only deselect rows when there is not EU content', () => {
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isEUContent$').and.returnValue(of(false));
+    const contentDataFacade: ContentDataFacade = TestBed.inject(ContentDataFacade);
+    const loadDataSourceItemsSpy = spyOn(contentDataFacade, 'loadDataSourceItems');
+
+    fixture = TestBed.createComponent(DataGridComponent);
+    component = fixture.componentInstance;
+    component.firstInit = false;
+    fixture.detectChanges();
+
+    component.onOptionChanged({ fullName: 'paging.pageIndex', value: 1 });
+
+    expect(loadDataSourceItemsSpy).not.toHaveBeenCalled();
   });
 
   it('should disable filter, search and sorting on datagrid when there is a UK/CH license', () => {
