@@ -26,9 +26,10 @@
   ::ng-deep.dx-datagrid {
     .dx-datagrid-content {
       tr.dx-data-row td {
-        background: $col_gray_light;
+        height: 32px;
         div.dx-template-wrapper {
           background: $col_gray_light;
+          height: 32px;
         }
       }
       tr.dx-data-row.dx-state-hover{

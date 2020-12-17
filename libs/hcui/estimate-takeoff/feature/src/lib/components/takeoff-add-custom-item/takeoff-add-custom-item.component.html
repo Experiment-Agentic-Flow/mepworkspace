@@ -19,6 +19,8 @@
         [form]="itemCatalogDescriptionForm"
         [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
+      <mep-takeoff-pricing-labor  [priceLabor]="priceLabor" [currencySymbol]="currencySymbol$ | async">
+      </mep-takeoff-pricing-labor>
       <div class="panel-footer">
         <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> Submit </button>
       </div>
