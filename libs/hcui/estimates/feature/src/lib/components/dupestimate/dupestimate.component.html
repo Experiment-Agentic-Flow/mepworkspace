@@ -52,27 +52,27 @@
       </dxi-item>
 
       <dxi-item
-      dataField="dueDate"
-      cssClass="form-row"
-      editorType="dxDateBox"
-      [label]="{ text: t('dateAndTime') }"
-      [editorOptions]="{
-        placeholder: t('select'),
-        type: 'datetime',
-        width: '100%',
-        displayFormat: dateFormatter,
-        invalidDateMessage: t('invalidFormatDateAndTime'),
-        cancelButtonText: 'cancel' | transloco,
-        applyButtonText: 'ok' | transloco
-      }"
-    >
-      <dxi-validation-rule
-        type="custom"
-        [validationCallback]="validateCallBackDateRangeValid"
-        [(message)]="dateInvalidMessage"
+        dataField="dueDate"
+        cssClass="form-row"
+        editorType="dxDateBox"
+        [label]="{ text: t('dateAndTime') }"
+        [editorOptions]="{
+          placeholder: t('select'),
+          type: 'datetime',
+          width: '100%',
+          displayFormat: dateFormatter,
+          invalidDateMessage: t('invalidFormatDateAndTime'),
+          cancelButtonText: 'cancel' | transloco,
+          applyButtonText: 'ok' | transloco
+        }"
       >
-      </dxi-validation-rule>
-    </dxi-item>
+        <dxi-validation-rule
+          type="custom"
+          [validationCallback]="validateCallBackDateRangeValid"
+          [(message)]="dateInvalidMessage"
+        >
+        </dxi-validation-rule>
+      </dxi-item>
 
       <dxi-item
         *featureToggle="'TruEst_Schedule_Items'"

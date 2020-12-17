@@ -23,4 +23,9 @@ export class DateutilsService {
     // Check if the first is less than second
     if (d1 < d2) return -1;
   }
+
+  addDays(date, daysToAdd) {
+    const _24HoursInMilliseconds = 86400000;
+    return new Date(date.getTime() + daysToAdd * _24HoursInMilliseconds);
+  }
 }
