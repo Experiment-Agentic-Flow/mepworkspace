@@ -1,0 +1,44 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { TestBed } from '@angular/core/testing';
+import { DistributionRouter } from './distribution-router';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+import { DotNetRequestMessageService } from 'web-browser-bridge';
+
+describe('Hanger Distribution Router', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule]
+    })
+  );
+
+  it('should be created', () => {
+    const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
+    expect(distributionRouter).toBeTruthy();
+  });
+
+  it('should navigate to specific page', () => {
+    const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
+    const router: Router = TestBed.inject(Router);
+    const routerSpy = spyOn(router, 'navigate');
+    distributionRouter.navigate('dummy-page');
+
+    expect(distributionRouter).toBeTruthy();
+    expect(routerSpy).toHaveBeenCalled();
+  });
+
+  it('should send request on swiching selection', () => {
+    const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
+    const dotNetRequest: DotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
+    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequest');
+    const selection = 'dummy-selection';
+
+    distributionRouter.onSwitchingSelection(selection);
+
+    expect(dotNetRequestSpy).toHaveBeenCalled();
+    expect(dotNetRequestSpy).toHaveBeenCalledWith('OnSwitchingPage', [selection]);
+  });
+});

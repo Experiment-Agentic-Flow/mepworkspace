@@ -8,7 +8,7 @@ import { HangersDataAccessModule } from './hangers-data-access.module';
 describe('HangersDataAccesModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HangersDataAccessModule]
+      imports: [HangersDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
