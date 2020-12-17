@@ -1,5 +1,5 @@
 import { WbsConfig } from './../config/wbsConfig';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
@@ -44,7 +44,7 @@ describe('WbsEffects', () => {
   });
 
   describe('createCustomerForest$', () => {
-    it('should dispatch createCustomerForestWbsSuccess action when serviceResponse is correct ', () => {
+    it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess action when service result is Ok', fakeAsync(() => {
       actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
@@ -64,8 +64,10 @@ describe('WbsEffects', () => {
         result.push(res);
         expect(res).toEqual(WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse }));
       });
+      tick();
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
+    }));
 
     it('should dispatch wbsError action when response.ok is false ', () => {
       actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
