@@ -939,6 +939,7 @@
   },
   "countries": {
     "AF": "Afghanistan",
+    "AX": "Åland Islands",
     "AL": "Albania",
     "DZ": "Algeria",
     "AS": "American Samoa",
@@ -1095,8 +1096,8 @@
     "NA": "Namibia",
     "NR": "Nauru",
     "NP": "Nepal",
-    "AN": "Netherlands Antilles",
     "NL": "Netherlands",
+    "AN": "Netherlands Antilles",
     "NC": "New Caledonia",
     "NZ": "New Zealand",
     "NI": "Nicaragua",
