@@ -216,7 +216,7 @@ describe('SiteDetailsComponent', () => {
     });
   });
 
-  it('should change the country value in the form when contry selection changed', () => {
+  it('should change the country value in the form when country selection changed', () => {
     const expectedValue = "DE";
     const testValue = "DE";
 
