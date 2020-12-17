@@ -531,6 +531,9 @@
     },
     "auditTrail": "Audit Trail"
   },
+  "graphicalTakeoff":{
+    "loading": "Loading"
+  },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
     "grid": {
