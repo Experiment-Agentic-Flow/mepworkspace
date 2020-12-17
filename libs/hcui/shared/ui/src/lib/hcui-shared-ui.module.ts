@@ -16,6 +16,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
+import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 
 @NgModule({
   imports: [CommonModule, RouterModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
@@ -29,7 +30,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     CommonCellTemplatesComponent,
     ContentHostDirective,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ],
   exports: [
     CreateCustomItemComponent,
@@ -37,7 +39,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     MEPGridComponent,
     MEPCellTemplateDirective,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ]
 })
 export class HcuiSharedUiModule { }
