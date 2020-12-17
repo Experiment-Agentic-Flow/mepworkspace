@@ -42,7 +42,9 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui-content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/mep-auth-api.service';
@@ -144,7 +146,6 @@ import { McaaFeatureStateService } from './module-services/mcaa-feature-state.se
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 
-
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
@@ -153,6 +154,7 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
