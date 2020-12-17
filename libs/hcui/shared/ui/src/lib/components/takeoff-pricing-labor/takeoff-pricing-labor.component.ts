@@ -4,10 +4,8 @@ import {
   Component,
   EventEmitter,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
   ChangeDetectionStrategy
 } from '@angular/core';
 import { Price } from '../../models/price';
@@ -18,31 +16,30 @@ import { Price } from '../../models/price';
   styleUrls: ['./takeoff-pricing-labor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TakeoffPricingLaborComponent implements OnInit, OnChanges {
-  @Input() priceLabor: PriceLabor;
+export class TakeoffPricingLaborComponent implements OnInit {
+
   @Input() currencySymbol: string;
-  @Input() editable = false;
+  @Input() editable = true;
+  @Input()
+  get priceLabor() {
+    return this.customPriceLabor;
+  }
+  set priceLabor(value: PriceLabor) {
+    this.customPriceLabor = value;
+    this.priceDataSource = [this.customPriceLabor.price];
+    this.laborDataSource = [this.customPriceLabor.labor];
+    this.processPriceDataSource(this.priceDataSource);
+    this.processLaborDataSource(this.laborDataSource);
+  }
   @Output() priceDataEvent = new EventEmitter();
   @Output() laborDataEvent = new EventEmitter();
 
+  customPriceLabor: PriceLabor;
   priceDataSource: Price[];
   laborDataSource: Labor[];
   constructor() {}
 
   ngOnInit() {
-    if (this.priceLabor !== undefined) {
-      this.priceDataSource = [this.priceLabor.price];
-      this.laborDataSource = [this.priceLabor.labor];
-      this.processPriceDataSource(this.priceDataSource);
-      this.processLaborDataSource(this.laborDataSource);
-    }
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes?.priceLabor) {
-      this.priceLabor = changes.priceLabor.currentValue;
-      this.ngOnInit();
-    }
   }
 
   processPriceDataSource(dataSource) {
@@ -80,7 +77,7 @@ export class TakeoffPricingLaborComponent implements OnInit, OnChanges {
   }
 
   onPriceChanged(dataSource: any, newData: any): void {
-    dataSource.setValue(newData);
+    dataSource.data.price = newData;
     const priceObject = dataSource.data;
     priceObject.totalPrice = this.calculateTotal(
       priceObject.price,
@@ -91,7 +88,7 @@ export class TakeoffPricingLaborComponent implements OnInit, OnChanges {
   }
 
   onLaborChanged(dataSource: any, newData: any): void {
-    dataSource.setValue(newData);
+    dataSource.data.labor = newData;
     const laborObject = dataSource.data;
     laborObject.totalLabor = this.calculateTotal(
       laborObject.labor,
