@@ -1089,13 +1089,11 @@ describe('CloseoutComponent', () => {
     expect(component.alive).toEqual(false);
   });
 
-  describe(" export estimate button ", () => {
+  describe("export estimate button ", () => {
     it("should appear on TruEst_Dev_EstimateExport flag true ", () => {
-
       const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
       const closeoutFacade = TestBed.inject(CloseoutFacade);
-
 
       const model = { startTab: 'final', subSection: null };
       spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
@@ -1113,7 +1111,6 @@ describe('CloseoutComponent', () => {
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: false})
       const closeoutFacade = TestBed.inject(CloseoutFacade);
 
-
       const model = { startTab: 'final', subSection: null };
       spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
 
@@ -1129,7 +1126,6 @@ describe('CloseoutComponent', () => {
       const closeoutStateService = TestBed.inject(CloseoutStateService);
       closeoutStateService.featureFlagData$ = of(<any>{ TruEst_Dev_EstimateExport: true})
       const closeoutFacade = TestBed.inject(CloseoutFacade);
-
 
       const model = { startTab: 'labor', subSection: null };
       spyOnProperty(closeoutFacade, 'closeoutNavModel$').and.returnValue(of(model));
