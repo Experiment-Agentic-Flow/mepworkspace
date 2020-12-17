@@ -58,4 +58,12 @@ describe('OrganizerClient', () => {
     expect(orgClient.config.credentials).toBeUndefined();
     expect(orgClient.config.serviceUri).toBeDefined(); //serviceUri is always set with default value
   });
+
+  it('should set isAlive on false when ngOnDestroy is called', () => {
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    orgClient.ngOnDestroy();
+
+    expect(orgClient.isAlive).toEqual(false);
+  });
 });
