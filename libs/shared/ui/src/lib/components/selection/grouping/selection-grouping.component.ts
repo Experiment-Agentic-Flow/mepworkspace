@@ -10,7 +10,7 @@ import { GroupItemChange } from './group-item-selector/group-item-selector.compo
 })
 export class SelectionGroupingComponent implements OnInit {
   @Input() positionTarget: string;
-  @Input() title = 'Item Groupings';
+  @Input() title = 'Items Grouping';
   @Input() addGroupingPlaceholder = 'Add grouping';
   @Input() clearAllButtonLabel = 'Clear All';
   @Input() visible: boolean;
