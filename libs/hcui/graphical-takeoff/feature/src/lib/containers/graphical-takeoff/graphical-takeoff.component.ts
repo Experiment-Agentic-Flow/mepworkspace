@@ -20,9 +20,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   tools: Array<CanvasCommand>;
   currentRotation = 0;
 
-  auditTrail$ = this.graphicalTakeoffStateService.auditTrail$;
-  allTakeoffs$ = this.graphicalTakeoffStateService.allTakeoffs$;
-  runActive$ = this.graphicalTakeoffStateService.runActive$;
   scales$ = this.graphicalTakeoffStateService.allScales$;
 
   defaultTakeoffToolbarActiveItem = '';
