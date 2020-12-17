@@ -1,4 +1,4 @@
-<div class="summary-toolbar-container" *transloco="let t; read: 'summary'">
+<div class="summary-toolbar-container" *transloco="let t; read: 'newSummary.grouping'">
   <dx-toolbar class="summary-toolbar" [height]="32">
     <dxi-item id="itemsGroupingBtn" [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
 
@@ -12,9 +12,9 @@
       <mep-selection-grouping
         id="groupingTarget"
         positionTarget="#itemGroupingBtn"
-        title="Item Groupings"
-        addGroupingPlaceholder="Add grouping"
-        clearAllButtonLabel="Clear All"
+        title="{{t('itemsGrouping')}}"
+        addGroupingPlaceholder="{{t('addGrouping')}}"
+        clearAllButtonLabel="{{t('clearAll')}}"
         [availableList]="itemGroupingsList"
         [selectedIds]="itemGroupingIds"
         [visible]="itemGroupingsVisible"
