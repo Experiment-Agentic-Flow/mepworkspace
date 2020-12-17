@@ -6,7 +6,7 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
-  styles: ['./summary-grid.component.scss']
+  styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
   currentViewType: ContentViewType;

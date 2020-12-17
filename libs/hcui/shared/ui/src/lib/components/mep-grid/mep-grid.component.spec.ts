@@ -55,14 +55,6 @@ describe('MEPGridComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
-  it('should set the grid datasource', () => {
-    const fixture = TestBed.createComponent(MEPGridComponent);
-    fixture.componentInstance.gridOptions = <any>{ columns: [{}]};
-    fixture.componentInstance.dataSource = { gridData: [{}] };
-    fixture.detectChanges();
-    expect(fixture.componentInstance.dxGrid.dataSource).toEqual([{}]);
-  });
-
   it('should expose the underlying dxGrid', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{ columns: [{}]};
