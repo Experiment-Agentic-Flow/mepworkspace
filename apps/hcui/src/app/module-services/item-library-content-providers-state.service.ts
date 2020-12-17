@@ -6,7 +6,7 @@ import { StateService } from '@hcworkspace/content-data';
 import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-access";
 
 @Injectable({ providedIn: 'root' })
-export class ContentProvidersStateService extends StateService {
+export class ItemLibraryContentProvidersStateService extends StateService {
   selectedEstimates$: Observable<Estimate>;
   isUkLicense$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
