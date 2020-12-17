@@ -3,6 +3,7 @@ import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { Observable } from 'rxjs';
+import { CountrySelectComponent } from '../../shared/country-select/country-select.component';
 
 @Component({
   selector: 'mep-site-details',
@@ -13,6 +14,7 @@ export class SiteDetailsComponent implements OnInit {
   siteForm: FormGroup;
   isBusy$: Observable<boolean>;
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
+  @ViewChild(CountrySelectComponent) countrySelectComponent: CountrySelectComponent;
 
   constructor(private formBuilder: FormBuilder, private router: Router, private sitesFacade: SitesFacade) {}
 
@@ -58,5 +60,9 @@ export class SiteDetailsComponent implements OnInit {
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
     return isWhitespace ? { whitespace: true } : null;
+  }
+
+  onSelectedCountryChanged(event){
+    this.siteForm.get('address.country').setValue(event)
   }
 }
