@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, QuantityType } from '../../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel, QuantityType } from './create-custom-item-form.model';
 import { sizeType } from '../../models/size-type';
 import { sizeValidator } from '../../validators/size-validator';
 

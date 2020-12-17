@@ -7,3 +7,11 @@
   margin-top: -3px;
   height: 32px;
 }
+
+.toolbarPopup {
+  display: flex;
+  flex-direction: column;
+}
+:host ::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable {
+  padding: 0px !important;
+}

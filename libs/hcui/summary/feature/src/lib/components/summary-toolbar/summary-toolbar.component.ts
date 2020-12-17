@@ -11,7 +11,13 @@ export class SummaryToolbarComponent implements OnInit {
   itemGroupingsList: SelectionGroupingModel[] = [];
   itemGroupingIds: string[] = [];
   itemGroupingsVisible = false;
-  showNotifications = false;
+  toolbarPopupVisible = false;
+  activeToolbarTarget;
+  notifications = [
+    { heading: 'Pricing Update', message: '2 items have an updated price', type: 'info' }, 
+    { heading: 'Missing Labour', message: '1 item is missing labour', type: 'warning'}
+  ]
+
   constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
@@ -31,14 +37,14 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsChanged() {
-    console.log('Item grouping Ids...');
-    console.dir(this.itemGroupingIds);
   }
 
   onItemGroupingsHidden() {
     this.itemGroupingsVisible = false;
   }
-  onShowNotificationsClicked() {
-    this.showNotifications = !this.showNotifications;
+
+  onToolbarButtonClicked(toolbarItemClickEvent) {
+    this.activeToolbarTarget = toolbarItemClickEvent.target;
+    this.toolbarPopupVisible = !this.toolbarPopupVisible;
   }
 }
