@@ -57,7 +57,8 @@ import {
   ApplicationSettingsError,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest
+  SaveCompanyWbsForest,
+  NavigateToEstimates
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -628,7 +629,7 @@ describe('Orchestration effects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: WbsActions.navigateToEstimates() });
+    actions$ = hot('a', { a: new NavigateToEstimates() });
 
     expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
@@ -651,7 +652,7 @@ describe('Orchestration effects', () => {
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: WbsActions.navigateToEstimates()}));
+    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: new NavigateToEstimates() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -873,7 +874,7 @@ describe('Orchestration effects', () => {
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.createCustomerWbsForest$).toBeObservable(hot('a', { a: WbsActions.navigateToEstimates() }));
+      expect(subject.createCustomerWbsForest$).toBeObservable(hot('a', { a: new NavigateToEstimates() }));
     });
   });
 
@@ -894,7 +895,7 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
-        hot('(ab)', { a: new SaveCompanyWbsForest(companySettings), b: WbsActions.navigateToEstimates() })
+        hot('(ab)', { a: new SaveCompanyWbsForest(companySettings), b: new NavigateToEstimates() })
       );
     });
   });
