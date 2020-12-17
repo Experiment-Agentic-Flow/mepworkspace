@@ -1,4 +1,6 @@
 import { Component, OnInit } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -6,20 +8,22 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
-  itemGroupingsList = [
-    { id: 'id-1', name: 'Drawing' },
-    { id: 'id-2', name: 'System' },
-    { id: 'id-3', name: 'Item Type' },
-    { id: 'id-4', name: 'Manufacturer' },
-    { id: 'id-5', name: 'Supplier' }
-  ];
-  itemGroupingsVisible = false;
-  isNotificationsVisible = false;
+  itemGroupingsList: SelectionGroupingModel[] = [];
   itemGroupingIds: string[] = [];
-
-  constructor() { }
+  itemGroupingsVisible = false;
+  showNotifications = false;
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
+    this.itemGroupingsList = [
+      { id: 'drawing', name: this.translocoService.translate('newSummary.grouping.drawing') },
+      { id: 'itemType', name: this.translocoService.translate('newSummary.grouping.itemType') },
+      { id: 'manufacturer', name: this.translocoService.translate('newSummary.grouping.manufacturer') },
+      { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') },
+      { id: 'vendor', name: this.translocoService.translate('newSummary.grouping.vendor') },
+      { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
+    ];
+    this.itemGroupingsList.sort((a, b) => (a.name > b.name) ? 1 : -1);
   }
 
   onItemGroupingsClick() {
@@ -35,6 +39,6 @@ export class SummaryToolbarComponent implements OnInit {
     this.itemGroupingsVisible = false;
   }
   onShowNotificationsClicked() {
-    this.isNotificationsVisible = !this.isNotificationsVisible;
+    this.showNotifications = !this.showNotifications;
   }
 }
