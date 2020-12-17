@@ -1,22 +1,19 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   EventEmitter,
-  Input, OnChanges,
+  Input,
   OnInit,
-  Output, SimpleChanges,
+  Output,
   ViewChild
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
 
 @Component({
   selector: 'mep-canvas-toolbar',
   templateUrl: './canvas-toolbar.component.html',
-  styleUrls: ['./canvas-toolbar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./canvas-toolbar.component.scss']
 })
-export class CanvasToolbarComponent implements OnInit, OnChanges {
+export class CanvasToolbarComponent implements OnInit {
   _selectedScaleId: string = '';
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
@@ -25,21 +22,18 @@ export class CanvasToolbarComponent implements OnInit, OnChanges {
 
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
-  @Input() availableScales: Scale[];
+  @Input() availableScales: any[];
   @Input() isRunActive: boolean;
   @Input() isScaleSet: boolean = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate  = true;
-  @Input() set selectedScale(scale: Scale) {
-    this._selectedScaleId = scale?.id || '';
-  }
 
-  @Output() scaleChanged: EventEmitter<Scale> = new EventEmitter<Scale>();
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  @ViewChild('scaleSelector') scaleSelector;
+  @ViewChild('scaleSelector', { static: false }) scaleSelector;
 
   constructor() { }
 
@@ -54,11 +48,14 @@ export class CanvasToolbarComponent implements OnInit, OnChanges {
   onScaleChanged($event) {
     this.scaleChanged.emit($event);
   }
-  ngOnInit() { }
 
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (!this.isScaleSet && this.scaleSelector) {
-      this.scaleSelector.open();
-    }
+  public ngOnInit(): void {
+    //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
+    setTimeout(() => {
+      if (!this.isScaleSet && this.scaleSelector) {
+        this.scaleSelector.open();
+      }
+    }, 500)
   }
+
 }
