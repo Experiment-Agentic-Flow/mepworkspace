@@ -7,7 +7,7 @@ import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { WbsEffects } from './wbs.effects';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as TC from 'trimble-connect-sdk';
@@ -55,9 +55,7 @@ describe('WbsEffects', () => {
         data: treeResponse,
         response: <any>{ ok: true, status: 200, statusText: 'OK' }
       };
-      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(
-        of(serviceResponse)
-      );
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
 
       effects = TestBed.inject(WbsEffects);
 
@@ -80,9 +78,7 @@ describe('WbsEffects', () => {
         data: treeResponse,
         response: <any>{ ok: false, status: 404, statusText: 'Not found' }
       };
-      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(
-        of(serviceResponse)
-      );
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
       const payloadError = { message: 'Create Customer Wbs Forest request failed. Status: 404', error: 'Not found' };
 
       effects = TestBed.inject(WbsEffects);
@@ -99,7 +95,7 @@ describe('WbsEffects', () => {
       actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
-      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest');
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(cold('#', {}, 'error'));
 
       const payloadError = { message: 'Create Customer Wbs Forest request failed!', error: 'error' };
 
