@@ -8,8 +8,6 @@ export const createCustomerWbsForest = createAction(
   props<{ customerId: string }>()
 );
 
-export const navigateToEstimates = createAction('[Wbs] Redirect to estimates');
-
 export const createCustomerForestWbsSuccess = createAction(
   '[Wbs] Create Customer Wbs Forest Success',
   props<{ wbsTreeResponse: WbsTreeResponse }>()

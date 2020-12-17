@@ -22,7 +22,9 @@ export enum AppSettingsActionTypes {
   UserAppSettingsSaved = '[ApplicationSettings] User App Settings Saved',
   UserAppSettingsSaveError = '[ApplicationSettings] User App Settings Save Error',
 
-  UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading'
+  UpdateCompanySettingsLoading = '[ApplicationSettings] Update Company Settings Loading',
+  
+  NavigateToEstimates = '[ApplicationSettings] Navigate to estimates'
 }
 
 export class CompanySettingsLoaded implements Action {
@@ -111,6 +113,10 @@ export class UpdateCompanySettingsLoading implements Action {
   constructor(public payload: boolean) {}
 }
 
+export class NavigateToEstimates implements Action {
+  readonly type = AppSettingsActionTypes.NavigateToEstimates;
+}
+
 export type ApplicationSettingsAction =
   | LoadCompanySettings
   | SaveCompanySettings
@@ -129,4 +135,5 @@ export type ApplicationSettingsAction =
   | SaveCompanyWbsForest
   | SaveCompanyWbsForestSuccess
   | CompanySettingsSaved
-  | UpdateCompanySettingsLoading;
+  | UpdateCompanySettingsLoading
+  | NavigateToEstimates;

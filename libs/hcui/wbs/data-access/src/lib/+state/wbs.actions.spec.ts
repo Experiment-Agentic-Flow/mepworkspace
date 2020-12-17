@@ -12,10 +12,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.checkforCustomerWbsForest().type).toBe('[Wbs] Check for Customer Wbs Forest');
   });
 
-  it('should return navigateToEstimates action', () => {
-    expect(fromWbs.navigateToEstimates().type).toBe('[Wbs] Redirect to estimates');
-  });
-
   it('should return createCustomerForestWbsSuccess action', () => {
     const treeResponse: WbsTreeResponse = <any>{
       forestId: 'testForestId'

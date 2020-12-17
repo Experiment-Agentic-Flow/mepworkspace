@@ -50,7 +50,8 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest
+  SaveCompanyWbsForest,
+  NavigateToEstimates
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -295,7 +296,7 @@ export class OrchestrationEffects {
 
   @Effect()
   navigateToEstimates$ = this.actions$.pipe(
-    ofType(WbsActions.navigateToEstimates),
+    ofType(AppSettingsActionTypes.NavigateToEstimates),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
@@ -334,7 +335,7 @@ export class OrchestrationEffects {
         return WbsActions.checkforCustomerWbsForest();
       }
       else {
-        return WbsActions.navigateToEstimates();
+        return new NavigateToEstimates();
       }
     })
   );
@@ -348,7 +349,7 @@ export class OrchestrationEffects {
         return WbsActions.createCustomerWbsForest({customerId: companySettings.tenant});
       }
       else {
-        return WbsActions.navigateToEstimates();
+        return new NavigateToEstimates();
       }
     })
   );
@@ -362,7 +363,7 @@ export class OrchestrationEffects {
         wbsForestId :action.wbsTreeResponse.forestId
       };
       return [new SaveCompanyWbsForest(companySettings), 
-        WbsActions.navigateToEstimates()
+        new NavigateToEstimates()
       ];
     })
   );
