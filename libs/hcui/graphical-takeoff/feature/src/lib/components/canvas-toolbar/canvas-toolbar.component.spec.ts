@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
@@ -7,7 +7,6 @@ import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { NgSelectModule, NgSelectComponent } from '@ng-select/ng-select';
 import { Store } from '@ngrx/store';
 import { HotkeysService } from 'angular2-hotkeys';
-import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
 
@@ -58,8 +57,8 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ DxSelectBoxModule, CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule ],
-      declarations: [ CanvasToolbarComponent, DxSelectBoxComponent, ToolbarComponent, DrawingRotationComponent ],
+      imports: [ CanvasModule, HcuiDrawingsFeatureModule, FormsModule, NgSelectModule ],
+      declarations: [ CanvasToolbarComponent, ToolbarComponent, DrawingRotationComponent ],
       providers: [
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
@@ -73,8 +72,6 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
-    component.isScaleSet = true;
-    component.selectedScale = { id: ''};
     fixture.detectChanges();
   });
 
@@ -102,23 +99,28 @@ describe('CanvasToolbarComponent', () => {
     const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
     component.onScaleChanged(null);
     fixture.detectChanges();
-
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should open the scale dropdown if the scale is not set', () => {
-
+  it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
     component.isScaleSet = false;
-
-    const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.scaleSelector;
-    const scaleElementSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'open').and.callThrough();
-
-    component.ngOnChanges({});
-
+    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
+    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
+    component.ngOnInit();
+    flush();
     fixture.detectChanges();
-
     expect(scaleElementSpy).toHaveBeenCalled();
-  });
+  }));
+
+  it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
+    component.isScaleSet = true;
+    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
+    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
+    component.ngOnInit();
+    flush();
+    fixture.detectChanges();
+    expect(scaleElementSpy).not.toHaveBeenCalled();
+  }));
 
 
 });
