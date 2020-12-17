@@ -1,26 +1,35 @@
-import { TestBed } from "@angular/core/testing";
-import { DrawingsStateService } from "./drawings-state.service";
-import { AuthFacade, LicenseFacade } from "@hcworkspace/persist";
+import { TestBed } from '@angular/core/testing';
+import { DrawingsStateService } from './drawings-state.service';
+import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { of } from "rxjs";
-import { TakeoffView, TakeoffDataModel } from "@hcworkspace/data-models/estimate-models";
-import { TakeoffService } from "@hcworkspace/hcui/takeoff/data-access";
+import { of } from 'rxjs';
+import { TakeoffView, TakeoffDataModel } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
 
 describe('DrawingStateService', () => {
+  const authFacadeStub = <any>{
+    clearToken() {},
+    clearSession() {}
+  };
+
+  const estimatesFacadeStub = <any>{
+    editEstimate() {},
+    loadEstimate() {},
+    selectPhysicalDrawing() {}
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         DrawingsStateService,
-        { provide: EstimatesFacade, useValue: {} },
-        { provide: AuthFacade, useValue: {} },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: AuthFacade, useFactory: () => authFacadeStub },
         { provide: TakeoffService, useValue: {} },
-        { provide: LicenseFacade, useValue: {} },
+        { provide: LicenseFacade, useValue: {} }
       ]
     });
-  })
+  });
 
-  describe('canDeleteDrawing', ()=> {
-
+  describe('canDeleteDrawing', () => {
     class TakeoffViewStub implements TakeoffView {
       auditList: TakeoffDataModel[];
       takeoffRecords: string[];
@@ -28,12 +37,11 @@ describe('DrawingStateService', () => {
       totalPrice: number;
       totalLabor: number;
       message: string;
-}
+    }
 
     it('should emit false if there are drawings', () => {
-      const tv  = new TakeoffViewStub();
-      tv.auditList = [ { groupId: 'g', itemId: 'i', auditType: '', primaryPayload: '', secondaryPayload: ''} ];
-
+      const tv = new TakeoffViewStub();
+      tv.auditList = [{ groupId: 'g', itemId: 'i', auditType: '', primaryPayload: '', secondaryPayload: '' }];
 
       const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
       takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
@@ -41,13 +49,17 @@ describe('DrawingStateService', () => {
       const subject = TestBed.inject(DrawingsStateService);
 
       const emissions = [];
-      subject.canDeleteDrawing('drawing-id').subscribe({ next(v) { emissions.push(v); } });
+      subject.canDeleteDrawing('drawing-id').subscribe({
+        next(v) {
+          emissions.push(v);
+        }
+      });
 
-      expect(emissions).toEqual([false])
+      expect(emissions).toEqual([false]);
     });
 
     it('should emit true if there are NOT drawings', () => {
-      const tv  = new TakeoffViewStub();
+      const tv = new TakeoffViewStub();
       tv.auditList = [];
       const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
       takeoffService.getAllTakeoffRecordsByDrawingId = () => of(tv);
@@ -55,14 +67,20 @@ describe('DrawingStateService', () => {
       const subject = TestBed.inject(DrawingsStateService);
 
       const emissions = [];
-      subject.canDeleteDrawing('drawing-id').subscribe({ next(v) { emissions.push(v); } });
+      subject.canDeleteDrawing('drawing-id').subscribe({
+        next(v) {
+          emissions.push(v);
+        }
+      });
 
-      expect(emissions).toEqual([true])
+      expect(emissions).toEqual([true]);
     });
 
     it('should pass the drawing id to the takeoffService', () => {
       const takeoffService: TakeoffService = TestBed.inject(TakeoffService);
-      takeoffService.getAllTakeoffRecordsByDrawingId = jasmine.createSpy('getAllTakeoffRecordsByDrawingId').and.returnValue(of());
+      takeoffService.getAllTakeoffRecordsByDrawingId = jasmine
+        .createSpy('getAllTakeoffRecordsByDrawingId')
+        .and.returnValue(of());
 
       const subject = TestBed.inject(DrawingsStateService);
 
@@ -70,5 +88,67 @@ describe('DrawingStateService', () => {
 
       expect(takeoffService.getAllTakeoffRecordsByDrawingId).toHaveBeenCalledWith('drawing-id');
     });
-  })
+  });
+
+  it('should clearToken', () => {
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
+    const spy = spyOn(authFacade, 'clearToken');
+
+    const subject = TestBed.inject(DrawingsStateService);
+
+    subject.clearToken();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should clearSession', () => {
+    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
+    const spy = spyOn(authFacade, 'clearSession');
+
+    const subject = TestBed.inject(DrawingsStateService);
+
+    subject.clearSession();
+
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should saveEstimate', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const spy = spyOn(estimatesFacade, 'editEstimate');
+
+    const subject = TestBed.inject(DrawingsStateService);
+
+    const estimate = <any>{};
+    const featureScheduleItems = true;
+
+    subject.saveEstimate(estimate, featureScheduleItems);
+
+    expect(spy).toHaveBeenCalledWith(estimate, featureScheduleItems);
+  });
+
+  it('should loadEstimate', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const spy = spyOn(estimatesFacade, 'loadEstimate');
+
+    const subject = TestBed.inject(DrawingsStateService);
+
+    const id = 'id';
+
+    subject.loadEstimate(id);
+
+    expect(spy).toHaveBeenCalledWith(id);
+  });
+
+  it('should selectPhysicalDrawing', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const spy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
+
+    const subject = TestBed.inject(DrawingsStateService);
+
+    const drawingId = 'drawingId';
+
+    subject.selectPhysicalDrawing(drawingId);
+
+    expect(spy).toHaveBeenCalledWith(drawingId);
+  });
 });
