@@ -27,6 +27,7 @@ import {
   SystemsResolver,
   TheronGuard
 } from '@hcworkspace/adminpicklist';
+import { contractsRoutes } from '@hcworkspace/hcui/contracts/feature';
 import { uiCommonRoutes } from '@hcworkspace/ui-common';
 import { LoginComponent, MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { EstimateSetupComponent } from './estimate-setup/estimate-setup.component';
@@ -242,7 +243,13 @@ const appRoutes: Routes = [
     path: 'sites',
     children: [...sharedSitesFeatureRoutes],
     canActivate: [MepAuthGuard, AccessGuard]
-  }
+  },
+  {
+    path: 'contracts',
+    children: [...contractsRoutes],
+    data: { featureFlagGuard: { name: 'TruEst_Contracts', redirectTo: 'estimates' } },
+    canActivate: [FeatureFlagGuard]
+  },
 ];
 
 @NgModule({

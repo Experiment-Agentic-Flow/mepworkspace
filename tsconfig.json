@@ -300,6 +300,15 @@
       ],
       "@hcworkspace/hcui/mcaa/feature": [
         "libs/hcui/mcaa/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/contracts/data-access": [
+        "libs/hcui/contracts/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/contracts/ui": [
+        "libs/hcui/contracts/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/contracts/feature": [
+        "libs/hcui/contracts/feature/src/index.ts"
       ]
     }
   },
