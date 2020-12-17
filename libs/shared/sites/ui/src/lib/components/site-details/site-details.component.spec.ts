@@ -215,4 +215,18 @@ describe('SiteDetailsComponent', () => {
       expect(sitesFacadeStub.saveSite).toHaveBeenCalledTimes(0);
     });
   });
+
+  it('should change the country value in the form when contry selection changed', () => {
+    const expectedValue = "DE";
+    const testValue = "DE";
+
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onSelectedCountryChanged(testValue);
+    fixture.detectChanges();
+
+    expect(component.siteForm.get('address.country').value).toEqual(expectedValue);
+  })
 });
