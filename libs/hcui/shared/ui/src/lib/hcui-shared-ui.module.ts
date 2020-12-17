@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -13,9 +14,11 @@ import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templa
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
 import { DxDataGridModule } from 'devextreme-angular';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
+import { ItemDetailsComponent } from './components/item-details/item-details.component';
+import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 
 @NgModule({
-  imports: [CommonModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
+  imports: [CommonModule, RouterModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
   declarations: [
     CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
@@ -24,8 +27,17 @@ import { ItemCatalogDescriptionComponent } from './components/item-catalog-descr
     MEPCellTemplateDirective,
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
-    ContentHostDirective
+    ContentHostDirective,
+    ItemDetailsComponent,
+    MepEstimateFooterComponent
   ],
-  exports: [CreateCustomItemComponent, ItemCatalogDescriptionComponent, MEPGridComponent, MEPCellTemplateDirective]
+  exports: [
+    CreateCustomItemComponent,
+    ItemCatalogDescriptionComponent,
+    MEPGridComponent,
+    MEPCellTemplateDirective,
+    ItemDetailsComponent,
+    MepEstimateFooterComponent
+  ]
 })
-export class HcuiSharedUiModule {}
+export class HcuiSharedUiModule { }

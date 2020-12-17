@@ -169,12 +169,6 @@
       "@hcworkspace/application-settings": [
         "libs/application-settings/src/index.ts"
       ],
-      "@hcworkspace/contacts/data-access": [
-        "libs/contacts/data-access/src/index.ts"
-      ],
-      "@hcworkspace/contacts/feature": [
-        "libs/contacts/feature/src/index.ts"
-      ],
       "@hcworkspace/hcui/estimates/data-access": [
         "libs/hcui/estimates/data-access/src/index.ts"
       ],
@@ -238,9 +232,6 @@
       "@hcworkspace/shared/terms-of-service/ui": [
         "libs/shared/terms-of-service/ui/src/index.ts"
       ],
-      "@hcworkspace/contacts/ui": [
-        "libs/contacts/ui/src/index.ts"
-      ],
       "@hcworkspace/shared/content-providers/topaz/feature": [
         "libs/shared/content-providers/topaz/feature/src/index.ts"
       ],
@@ -294,6 +285,15 @@
       ],
       "@hcworkspace/shared/util": [
         "libs/shared/util/src/index.ts"
+      ],
+      "@hcworkspace/shared/contacts/data-access": [
+        "libs/shared/contacts/data-access/src/index.ts"
+      ],
+      "@hcworkspace/shared/contacts/feature": [
+        "libs/shared/contacts/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/contacts/ui": [
+        "libs/shared/contacts/ui/src/index.ts"
       ],
       "@hcworkspace/hcui/shared/ui": [
         "libs/hcui/shared/ui/src/index.ts"
