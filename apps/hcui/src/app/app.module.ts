@@ -42,7 +42,7 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { ContentProvidersStateService } from './module-services/content-providers-state.service';
+import { ContentProvidersStateService } from './module-services/item-library-content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui-content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
