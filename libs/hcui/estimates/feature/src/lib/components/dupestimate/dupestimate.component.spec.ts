@@ -49,7 +49,8 @@ describe('DupestimateComponent', () => {
     };
 
     const dateUtilsServiceStub = {
-      compareDate: () => 0
+      compareDate: () => 0,
+      addDays: () => 0
     };
 
     const estimateStateServiceStub = {
@@ -287,7 +288,7 @@ describe('DupestimateComponent', () => {
   }));
 
   it('should validate CallBack Estimate date is in range when duplicating an estimate', async(() => {
-    let mindate = new Date();
+    const mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 
     const minDate = mindate;
@@ -304,10 +305,11 @@ describe('DupestimateComponent', () => {
   }));
 
   it('should validate CallBack Estimate date is outside range when duplicating an estimate', async(() => {
-    let mindate = new Date();
+    const mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 
-    const maxdate = component.addDays(mindate, 365);
+    const _24HoursInMilliseconds = 86400000;
+    const maxdate = new Date(mindate.getTime() + 365 * _24HoursInMilliseconds);
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
     component.model.dueDate = maxdate;
 
@@ -317,7 +319,7 @@ describe('DupestimateComponent', () => {
 
     const dateUiltsStub: any = TestBed.inject(DateutilsService);
     const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
-    let args = { isValid: true, value: maxdate };
+    const args = { isValid: true, value: maxdate };
     const callbackResult = component.validateCallBackDateRangeValid(args);
 
     fixture.detectChanges();
