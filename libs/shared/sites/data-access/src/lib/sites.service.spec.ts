@@ -99,4 +99,85 @@ describe('SitesService', () => {
       expect(errors[0].statusText).toEqual(message);
     });
   });
+
+  describe('saveContact()', () => {
+    it('should return an Observable<Site>', () => {
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedSite;
+      sitesService.saveSite(site).subscribe(data => (receivedSite = data));
+
+      const request = httpTestingController.expectOne(uri);
+      request.flush(site);
+      expect(receivedSite).toEqual(site);
+      httpTestingController.verify();
+    });
+
+    it('should be a PUT call to save site uri with "No-Toast-On-Error" in headers', () => {
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      sitesService.saveSite(site).subscribe();
+
+      const saveSiteRequest = httpTestingController.expectOne(uri);
+      expect(saveSiteRequest.request.method).toEqual('PUT');
+      expect(saveSiteRequest.request.headers.get('No-Toast-On-Error')).toEqual('true')
+      httpTestingController.verify();
+    });
+
+    it('should receive an error on saving site', () => {
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const errors = [];
+
+      sitesService.saveSite(site).subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const siteSaveRequest = httpTestingController.expectOne(uri);
+      const message = 'Server Error';
+      const code = 401;
+      siteSaveRequest.flush(null, { status: code, statusText: message });
+
+      expect(siteSaveRequest.request.method).toEqual('PUT');
+      expect(siteSaveRequest.request.url).toEqual(uri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toEqual(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+  });
 });
