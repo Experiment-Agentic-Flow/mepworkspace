@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/persist';
-import { StateService } from '@hcworkspace/contacts/feature'
+import { StateService } from '@hcworkspace/shared/contacts/feature'
 
 @Injectable({
   providedIn: 'root'

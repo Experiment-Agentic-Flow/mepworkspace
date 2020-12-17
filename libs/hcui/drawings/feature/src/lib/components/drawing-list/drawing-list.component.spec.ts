@@ -303,7 +303,9 @@ describe('DrawingListComponent', () => {
         });
     });
 
-    describe('re-ordering', () => {
+    // xdescribe: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
+    // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
+    xdescribe('re-ordering', () => {
 
         it('should be disabled when editing a drawing', () => {
 
