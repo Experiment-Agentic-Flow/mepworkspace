@@ -936,5 +936,11 @@
     "itemTypePlaceholder": "Enter item type",
     "manufacturerLabel": "Manufacturer",
     "manufacturerPlaceholder": "Enter manufacturer"
+  },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Work Breakdown",
+      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+    }
   }
 }
