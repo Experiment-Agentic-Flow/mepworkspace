@@ -985,7 +985,7 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onCustomItemCreating({ text: 'vendor-name' });
+      (<any>subject.currentSelectBox)._options._optionManager._options.onCustomItemCreating({ text: 'vendor-name' });
 
       // Assert
       expect(subject.vendorList).toEqual([{ vendor: 'vendor-name' }]);
@@ -1003,7 +1003,7 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { items: [{ id: '123' }] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor' });
+      (<any>subject.currentSelectBox)._options._optionManager._options.onValueChanged({ value: 'updated-vendor' });
 
       // Assert
       expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(['123'], 'updated-vendor');
@@ -1022,7 +1022,7 @@ describe('Priced items component', () => {
       // Act
       const onCellPreparedArgs = { rowType: "group", cellElement: '', column: { dataField: "vendor" }, row: { data: { collapsedItems: [{ id: "123" }] } } };
       subject.onCellPrepared(onCellPreparedArgs);
-      (<any>subject.currentSelectBox)._options.onValueChanged({ value: 'updated-vendor' });
+      (<any>subject.currentSelectBox)._options._optionManager._options.onValueChanged({ value: 'updated-vendor' });
 
       // Assert
       expect(summaryFacade.updatePricedItemVendor).toHaveBeenCalledWith(['123'], 'updated-vendor');
