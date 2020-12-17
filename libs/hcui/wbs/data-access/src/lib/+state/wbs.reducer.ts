@@ -3,7 +3,7 @@ import * as WbsActions from './wbs.actions';
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
-  isCustomerWbsForestCreated: boolean;
+  customerHasWbsForest: boolean;
 }
 
 export interface WbsPartialState {
@@ -11,13 +11,13 @@ export interface WbsPartialState {
 }
 
 export const initialState: WbsState = {
-  isCustomerWbsForestCreated: false
+  customerHasWbsForest: false
 };
 
 export const reducer = createReducer(
   initialState,
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
-    isCustomerWbsForestCreated: true
+    customerHasWbsForest: true
   }))
 );

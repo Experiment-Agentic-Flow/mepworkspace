@@ -10,6 +10,6 @@ describe('Wbs Reducer', () => {
     const action = WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse });
     const newState = reducer(initialState, action);
 
-    expect(newState.isCustomerWbsForestCreated).toEqual(true);
+    expect(newState.customerHasWbsForest).toEqual(true);
   });
 });
