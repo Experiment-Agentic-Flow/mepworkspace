@@ -457,7 +457,8 @@
       "equipment": "Equipment",
       "general": "General",
       "expenses": "Expenses",
-      "finalTotalMarkup": "Final Total Markups and Taxes"
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "estimateExportButton": "Download Estimate"
     },
     "grid": {
       "noData": "No data"
