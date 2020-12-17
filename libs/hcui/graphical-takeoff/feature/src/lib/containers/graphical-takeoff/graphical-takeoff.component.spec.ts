@@ -22,6 +22,9 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
 import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.component';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
+import { UiCommonModule } from "@hcworkspace/ui-common";
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -175,8 +178,9 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent],
+      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule, DxSelectBoxModule, UiCommonModule],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent, 
+                      DxSelectBoxComponent, DrawingRotationComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },
