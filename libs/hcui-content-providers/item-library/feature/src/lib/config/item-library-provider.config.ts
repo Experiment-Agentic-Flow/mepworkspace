@@ -1,7 +1,7 @@
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
+import { StateService } from '../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
@@ -19,13 +19,13 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
   constructor(
     searchProvider: ItemLibrarySearchProvider,
     private translocoService: TranslocoService,
-    private contentDataStateService: ContentDataStateService,
+    private stateService: StateService,
     private licenseFacade: LicenseFacade
   ) {
     super();
 
     // Add this combineLatest with loaded$ in order to make sure we actually have the flags
-    combineLatest([this.licenseFacade.loaded$, this.licenseFacade.featureFlagData$, this.contentDataStateService.selectedEstimates$])
+    combineLatest([this.licenseFacade.loaded$, this.licenseFacade.featureFlagData$, this.stateService.selectedEstimates$])
       .subscribe(([loaded, featureFlags, selectedEstimate]) => {
         this.isUKLicence = featureFlags.TruEst_UKLicense;
         this.isCHLicence = featureFlags.TruEst_SwissLicense;
@@ -39,7 +39,6 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
           }
         }
       });
-
 
     this.searchProvider = searchProvider;
     this.translocoService.events$
@@ -64,8 +63,6 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
           }
         };
       });
-
-
   }
 
   //Todo
