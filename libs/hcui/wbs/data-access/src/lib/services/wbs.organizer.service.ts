@@ -11,10 +11,11 @@ import { CreateTreeRequest } from 'trimble-connect-sdk';
   providedIn: 'root'
 })
 export class WbsOrganizerService {
-  constructor(@Inject(WbsConfig) private wbsConfig: WbsConfig,
+  constructor(
+    @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private organizerClient: OrganizerClient,
-    private logsFacade: LogsFacade) {
-  }
+    private logsFacade: LogsFacade
+  ) {}
 
   createCustomerForest(forestId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
     this.validateConfiguration();

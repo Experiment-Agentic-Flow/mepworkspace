@@ -75,7 +75,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
-import { WbsTreeResponse } from 'libs/hcui/wbs/data-access/src/lib/models/wbsTreeResponse';
+import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
