@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 import { DrawingTabComponent } from './drawing-tab.component';
 
@@ -8,7 +9,11 @@ describe('DrawingTabComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DrawingTabComponent ]
+      imports:[ TranslocoTestingModule ],
+      declarations: [ DrawingTabComponent ],
+      providers: [
+        {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}}
+      ]
     })
     .compileComponents();
   }));
