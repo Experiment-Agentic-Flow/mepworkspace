@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -87,8 +87,8 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
       this.isIndustrySaved = !!companySettings.industry;
     });
 
-    // Filter region options by SKU and Swiss region feature flag
-    combineLatest([this.appSettingsStateService.license$]).pipe(take(1)).subscribe(([license]) => {
+    // Filter region options by SKU
+    this.appSettingsStateService.license$.pipe(take(1)).subscribe((license) => {
       this.productSKU = license.productSku;
       // Restrict region options by product SKU
       const regionsMatched = this.skuRegionMappings[this.productSKU];
