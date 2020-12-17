@@ -77,7 +77,7 @@ describe('SiteDetailsComponent', () => {
       });
   });
 
-  ['', ' ', null, undefined].forEach(name =>
+  ['', ' '].forEach(name =>
     it('should appear info about name required when the create button is pressed and required fields are not filled in', fakeAsync(() => {
       fixture = TestBed.createComponent(SiteDetailsComponent);
       component = fixture.componentInstance;
@@ -126,7 +126,7 @@ describe('SiteDetailsComponent', () => {
     })
   );
 
-  ['', ' ', null, undefined].forEach(name =>
+  ['', ' '].forEach(name =>
     it('should be able to click create button but do not submit a site when required fields are not filled in', () => {
       fixture = TestBed.createComponent(SiteDetailsComponent);
       component = fixture.componentInstance;
