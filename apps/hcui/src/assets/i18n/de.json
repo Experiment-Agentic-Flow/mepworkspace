@@ -951,6 +951,12 @@
     "manufacturerLabel": "Hersteller",
     "manufacturerPlaceholder": "Hersteller eingeben"
   },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Gliederung",
+      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+    }
+  },
   "countries": {
     "AF": "Afghanistan",
     "EG": "Ägypten",

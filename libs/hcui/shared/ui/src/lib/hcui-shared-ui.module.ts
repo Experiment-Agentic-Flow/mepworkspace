@@ -17,6 +17,7 @@ import { ItemCatalogDescriptionComponent } from './components/item-catalog-descr
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 
 @NgModule({
   imports: [
@@ -39,7 +40,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     CommonCellTemplatesComponent,
     ContentHostDirective,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ],
   exports: [
     CreateCustomItemComponent,
@@ -47,7 +49,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     MEPGridComponent,
     MEPCellTemplateDirective,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ]
 })
 export class HcuiSharedUiModule {}
