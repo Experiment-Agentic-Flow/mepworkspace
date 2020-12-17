@@ -1,20 +1,19 @@
 <div class="summary-toolbar-container" *transloco="let t; read: 'newSummary.grouping'">
   <dx-toolbar class="summary-toolbar" [height]="32">
-    <dxi-item id="itemsGroupingBtn" [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
+    <dxi-item [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
+    <dxi-item [template]="'showNotificationsTemplate'" location="before"></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'">
       <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onItemGroupingsClick()">
         <i class="ticons ticons-solid_view_list"></i>
       </a>
-      <a id="showNotificationsBtn" class="btn btn-light" (click)="onShowNotificationClicked()">
-        <i class="ticons ticons-solid_alert"></i>
-      </a>
+
       <mep-selection-grouping
         id="groupingTarget"
         positionTarget="#itemGroupingBtn"
-        title="{{t('itemsGrouping')}}"
-        addGroupingPlaceholder="{{t('addGrouping')}}"
-        clearAllButtonLabel="{{t('clearAll')}}"
+        title="{{ t('itemsGrouping') }}"
+        addGroupingPlaceholder="{{ t('addGrouping') }}"
+        clearAllButtonLabel="{{ t('clearAll') }}"
         [availableList]="itemGroupingsList"
         [selectedIds]="itemGroupingIds"
         [visible]="itemGroupingsVisible"
@@ -22,29 +21,48 @@
         (dialogHidden)="onItemGroupingsHidden()"
       >
       </mep-selection-grouping>
-
-      <mep-notification-box></mep-notification-box>
     </div>
+
+    <div *dxTemplate="let data of 'showNotificationsTemplate'">
+      <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onToolbarButtonClicked($event)">
+        <i class="ticons ticons-solid_view_list"></i>
+      </a>
+    </div>
+
+    <!-- <div *dxTemplate="let data of 'showNotificationsTemplate'">
+      <div style="height:100%">
+      <a id="showNotificationsBtn" class="btn btn-light" (click)="onToolbarButtonClicked($event)">
+        <i class="ticons ticons-solid_alert"></i>
+      </a>
+    </div>
+
+    
+
+    </div> -->
   </dx-toolbar>
 
-  <div id="popupContainer">
-    <dx-popup id="toolbarPopup"
-      class="grouping-popup"
-      [width]="400"
-      [height]="'auto'"
-      [showTitle]="false"
-      [dragEnabled]="false"
-      [shading]="true"
-      [closeOnOutsideClick]="true"
-      [showCloseButton]="false"
-      [(visible)]="visible"
-      (onContentReady)="onContentReady($event)"
-      (onHidden)="onDialogHidden($event)"
-    >
-      <dxo-position my="top left" at="left bottom" [of]=positionTarget></dxo-position>
-      
-      <div *dxTemplate="let data of 'content'">
-      </div>
-    </dx-popup>
-  </div>
+  <dx-popup
+    id="toolbarPopup"
+    [width]="auto"
+    [height]="auto"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="true"
+    [showCloseButton]="false"
+    [(visible)]="toolbarPopupVisible"
+  >
+    <dxo-position my="top left" at="left bottom" [of]="activeToolbarTarget"></dxo-position>
+    <div>Notifications</div>
+    <div *ngFor="let notification of notifications">
+      <mep-notification-box
+        [width]="'278px'"
+        [height]="'100px'"
+        [heading]="notification.heading"
+        [message]="notification.message"
+        [boxType]="notification.type"
+      >
+      </mep-notification-box>
+    </div>
+  </dx-popup>
 </div>

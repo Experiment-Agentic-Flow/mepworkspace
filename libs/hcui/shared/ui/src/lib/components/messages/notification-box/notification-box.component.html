@@ -1,16 +1,23 @@
-<div class="notification-box" [ngClass]="{
-    'box-stripe-info': notificationType === 'info',
-    'box-stripe-warn': notificationType === 'warning',
-    'box-stripe-error': notificationType === 'error'
-    }"
+<div
+  *ngIf="visible"
+  class="notification-box notification-stripe"
+  [style.width]="width"
+  [style.height]="height"
+  [ngClass]="{
+    'stripe-info': boxType === 'info',
+    'stripe-warn': boxType === 'warning',
+    'stripe-error': boxType === 'error'
+  }"
 >
-    <span class="notification-title">{{title}}</span>
-    <span class="notification-heading"
+  <div
+    class="notification-heading"
     [ngClass]="{
-        'heading-info': notificationType === 'info',
-        'heading-warn': notificationType === 'warning',
-        'heading-error': notificationType === 'error'
-        }"
-    >{{heading}}</span>
-    <span class="notification-message">{{message}}</span>
+      'heading-info': boxType === 'info',
+      'heading-warn': boxType === 'warning',
+      'heading-error': boxType === 'error'
+    }"
+  >
+    {{ heading }}
+  </div>
+  <div class="notification-message">{{ message }}</div>
 </div>

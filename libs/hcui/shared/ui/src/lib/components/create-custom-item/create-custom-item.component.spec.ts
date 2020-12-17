@@ -2,7 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel } from '../../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from './create-custom-item-form.model';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {

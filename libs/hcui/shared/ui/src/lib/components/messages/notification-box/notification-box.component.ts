@@ -6,10 +6,12 @@ import { Component, Input, EventEmitter, Output } from '@angular/core';
   styleUrls: ['./notification-box.component.scss']
 })
 export class NotificationBoxComponent {
-  @Input() title: string;
+  @Input() visible: boolean = true;
   @Input() heading: string;
   @Input() message: string;
-  @Input() notificationType: 'info' | 'warning' | 'error' = 'info';
+  @Input() boxType: 'info' | 'warning' | 'error' = 'info';
+  @Input() height = '100px';
+  @Input() width = '280px';
 
   constructor() {
   }

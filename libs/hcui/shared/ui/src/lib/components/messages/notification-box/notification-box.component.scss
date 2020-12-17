@@ -1,19 +1,42 @@
-@import '../../../../../../../../trimbleThemes/hcui/core/colors.scss';
+@import 'theme.scss';
 
 .notification-box {
-  &.box-stripe-info {
-    border-left: 2px solid;
-    border-width: 4px;
-    border-left-color: $col_green;
+  display: flex;
+  flex-direction: column;
+  font-family: $primary-font;
+  background: $col_white;
+  border-radius: 0px 4px 4px 0px;
+  padding: 8px;
+
+  &.notification-stripe {
+    border-left: 3px solid;
+    //border-left-width: 3px;
+    
+    &.stripe-info {
+      border-left-color: $col_green_dark;
+    }
+    &.stripe-warn {
+      border-left-color: $col_yellow_dark;
+    }
+    &.stripe-error {
+      border-left-color: $col_red_dark;
+    }
   }
-  &.box-stripe-warn {
-    border-left: 2px solid;
-    border-width: 4px;
-    border-left-color: #F39F66;;
+}
+
+.notification-heading { @extend .sub-title;
+  height: 21px;
+
+  &.heading-info {
+    color: $col_green_dark;
   }
-  &.box-stripe-error {
-    border-left: 2px solid;
-    border-width: 4px;
-    border-left-color: $col_red_dark;
+  &.heading-warn {
+    color: $col_yellow_dark;;
   }
+  &.heading-error {
+    color: $col_red_dark;
+  }
+}
+
+.notification-message { @extend .body-1;
 }
