@@ -25,7 +25,6 @@ export class AppComponent implements OnInit, OnDestroy {
   isMenuHidden = false;
   isLogoHidden = true;
   itemManager = false;
-  contracts = false;
   isGainsightIconHidden = true;
   isSettingsCogHidden = true;
   showTopNav = false;
@@ -83,7 +82,6 @@ export class AppComponent implements OnInit, OnDestroy {
       )
       .subscribe(([navEvent, sku]) => {
         this.itemManager = navEvent.url.startsWith('/mycontent');
-        this.contracts = navEvent.url.startsWith('/contracts');
         if (navEvent.url === '/customers' || navEvent.url === '/region' || navEvent.url === '/eula') {
           this.productSetup.setGenericPage();
         } else {
