@@ -247,7 +247,7 @@ describe('DrawingListItemComponent', () => {
 
     component.acceptEdit.emit = jasmine.createSpy('emit');
 
-    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    const editor = component.drawingEditor.nativeElement;
     editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
     fixture.detectChanges();
 
@@ -268,7 +268,7 @@ describe('DrawingListItemComponent', () => {
     nameInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    const editor = component.drawingEditor.nativeElement;
     editor.dispatchEvent(new FocusEvent("focusout"));
     fixture.detectChanges();
 
@@ -289,7 +289,7 @@ describe('DrawingListItemComponent', () => {
     nameInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    const editor = component.drawingEditor.nativeElement;
     editor.dispatchEvent(new FocusEvent("focusout"));
     fixture.detectChanges();
 
@@ -306,7 +306,7 @@ describe('DrawingListItemComponent', () => {
 
     component.cancelEdit.emit = jasmine.createSpy('emit');
 
-    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    const editor = component.drawingEditor.nativeElement;
     editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" }));
     fixture.detectChanges();
 
@@ -325,7 +325,7 @@ describe('DrawingListItemComponent', () => {
 
     component.isEditing = false;
 
-    const editor : HTMLElement = fixture.debugElement.query((de)=>de.nativeElement.id === "drawingEditor").nativeElement;
+    const editor = component.drawingEditor.nativeElement;
     editor.dispatchEvent(new FocusEvent("focusout"));
     editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter" }));
     editor.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" }));

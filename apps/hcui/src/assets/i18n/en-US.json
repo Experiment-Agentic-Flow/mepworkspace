@@ -214,6 +214,19 @@
     "loadSummary": "Error loading priced items",
     "applyPricingUpdate": "Error applying price updates"
   },
+  "newSummary": {
+    "grouping": {
+      "itemsGrouping": "Items Grouping",
+      "addGrouping": "Add grouping",
+      "clearAll": "Clear All",
+      "drawing": "Drawing",
+      "system": "System",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "material": "Material"
+    }
+  },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
@@ -519,7 +532,7 @@
     "auditTrail": "Audit Trail"
   },
   "estimateTakeoff": {
-    "deleteItemAuditTrailButton":"Delete",
+    "deleteItemAuditTrailButton": "Delete",
     "grid": {
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",

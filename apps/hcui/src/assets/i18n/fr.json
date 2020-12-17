@@ -214,6 +214,19 @@
     "loadSummary": "Erreur lors du chargement des articles avec prix",
     "applyPricingUpdate": "Erreur lors de l'application des mises à jour des prix"
   },
+  "newSummary": {
+    "grouping": {
+      "itemsGrouping": "Groupement d'articles",
+      "addGrouping": "Ajouter un groupement",
+      "clearAll": "Tout effacer",
+      "drawing": "Dessin",
+      "system": "Système",
+      "itemType": "Type d'article",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "material": "Matériel"
+    }
+  },
   "error": {
     "errorPageTitle": "Oups! Une erreur s'est produite.",
     "errorPageCardMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer à travailler sur votre offre. Nous nous excusons pour le désagrément occasionné !",
@@ -519,7 +532,7 @@
     "auditTrail": "Liste d'articles"
   },
   "estimateTakeoff": {
-    "deleteItemAuditTrailButton":"Supprimer",
+    "deleteItemAuditTrailButton": "Supprimer",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
