@@ -15,7 +15,7 @@ describe('SummaryGridColumnDefinition', () => {
       { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
       {
         propertyName: 'catalogNumber',
-        expected: { dataField: 'catalogNumber', alignment: 'left' }
+        expected: { dataField: 'catalogueNumber', alignment: 'left' }
       },
       {
         propertyName: 'itemDescription',

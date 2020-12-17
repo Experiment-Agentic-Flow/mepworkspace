@@ -215,6 +215,12 @@
     "applyPricingUpdate": "Erreur lors de l'application des mises à jour des prix"
   },
   "newSummary": {
+    "loadSummaryError": "Erreur lors du chargement des articles",
+    "grid": {
+      "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
+      "noDataTextNavigateLink": "Saisie",
+      "noDataText2": "pour ajouter des articles."
+    },
     "grouping": {
       "itemsGrouping": "Groupement d'articles",
       "addGrouping": "Ajouter un groupement",
@@ -911,7 +917,7 @@
     "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
     "siteDetails": "Détails du Site",
     "siteName": "Nom du Site",
-    "siteNameRequired":"Le nom du site est requis",
+    "siteNameRequired": "Le nom du site est requis",
     "address": "Adresse",
     "addressLine1": "Ligne d'adresse 1",
     "addressLine2": "Ligne d'adresse 2",
@@ -920,7 +926,7 @@
     "postalCode": "CP / Code postal",
     "country": "Pays",
     "failedLoadSites": "Erreur lors du chargement des sites",
-    "failedSaveSite" : "Erreur lors de l'enregistrement du site"
+    "failedSaveSite": "Erreur lors de l'enregistrement du site"
   },
   "itemCatalogDescription": {
     "itemDescription": "Description de l'article",
@@ -929,7 +935,7 @@
     "catalogNumber": "Numéro d'article",
     "catalogNumberPlaceholder": "Saisir la référence catalogue"
   },
-  "itemDetails":{
+  "itemDetails": {
     "detailsSectionHeader": "Détails",
     "sizeOneLabel": "Première dimension",
     "sizeOnePlaceholder": "Saisir la taille",

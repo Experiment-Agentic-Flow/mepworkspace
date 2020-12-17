@@ -32,7 +32,6 @@ import {
   LoadFinalPricingError
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
-import { environment } from '../../environments/environment';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 import {
@@ -40,7 +39,7 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize
 } from '@hcworkspace/hcui/takeoff/data-access';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import {
@@ -72,7 +71,7 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService
-  ) { }
+  ) {}
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(

@@ -215,6 +215,12 @@
     "applyPricingUpdate": "Error applying price updates"
   },
   "newSummary": {
+    "loadSummaryError": "Failed to load items",
+    "grid": {
+      "noDataText1": "There are no items to display. Go to",
+      "noDataTextNavigateLink": "Takeoff",
+      "noDataText2": "to add items."
+    },
     "grouping": {
       "itemsGrouping": "Items Grouping",
       "addGrouping": "Add grouping",
@@ -910,7 +916,7 @@
     "cancel": "Cancel",
     "siteDetails": "Site Details",
     "siteName": "Site Name",
-    "siteNameRequired":"Site Name is required",
+    "siteNameRequired": "Site Name is required",
     "address": "Address",
     "addressLine1": "Adress Line 1",
     "addressLine2": "Adress Line 2",
@@ -919,7 +925,7 @@
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
     "failedLoadSites": "Failed to load sites",
-    "failedSaveSite" : "Failed to save the site"
+    "failedSaveSite": "Failed to save the site"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -928,7 +934,7 @@
     "catalogNumber": "Catalogue Number",
     "catalogNumberPlaceholder": "Enter catalogue number"
   },
-  "itemDetails":{
+  "itemDetails": {
     "detailsSectionHeader": "Details",
     "sizeOneLabel": "Size One",
     "sizeOnePlaceholder": "Enter size",

@@ -1,22 +1,22 @@
 import { Injectable } from "@angular/core";
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { StateService } from "../../../application-services/state.service";
-import { SummaryGridColumnDefinition } from "../common/summary-grid-column-definition";
+import { StateService } from "../../../../application-services/state.service";
+import { SummaryGridColumnDefinition } from "../../common/summary-grid-column-definition";
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-    providedIn: 'root'
-  })
+  providedIn: 'root'
+})
 export class SummaryGridNaElectricalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: SummaryGridColumnDefinition, stateService: StateService) {
+  constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });
-    stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
     });
   }
