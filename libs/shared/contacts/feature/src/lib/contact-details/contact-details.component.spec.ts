@@ -745,7 +745,7 @@ describe('ContactDetailsComponent', () => {
       expect(component.safeForDeactivate).toBeTruthy();
     });
 
-    it('should emit an event which indicates contact details changed when fill the form', () => {
+    it('should emit an event which indicates contact details changed when fill the form', fakeAsync(() => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -755,7 +755,7 @@ describe('ContactDetailsComponent', () => {
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
-      spyOn(component.onContactDetailsChanged, 'emit');
+      spyOn(component.onContactDetailsChanged, 'emit').and.callThrough();
       fixture.detectChanges();
       const contact: Contact = {
         id: '',
@@ -767,9 +767,10 @@ describe('ContactDetailsComponent', () => {
 
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
+      tick();
 
       expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(true);
-    });
+    }));
 
     it('should emit an event which indicates contact created on the fly', () => {
       const contacts: Contact[] = [
