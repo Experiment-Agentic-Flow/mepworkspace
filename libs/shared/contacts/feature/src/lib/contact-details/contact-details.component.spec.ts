@@ -9,9 +9,8 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Directive, Input } from '@angular/core';
 import { ContactsFacade, Contact } from '@hcworkspace/shared/contacts/data-access';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { By } from '@angular/platform-browser';
-import { hot } from 'jasmine-marbles';
 
 import * as dialog from 'devextreme/ui/dialog';
 
@@ -32,7 +31,7 @@ describe('ContactDetailsComponent', () => {
     get loadedContactsStatus$() {
       return of();
     },
-    get isBusy$(){
+    get isBusy$() {
       return of();
     }
   };
@@ -560,15 +559,15 @@ describe('ContactDetailsComponent', () => {
       expect(router.navigate).toHaveBeenCalledWith(['contacts']);
     });
 
-    it('should emit a cancel output event when cancelling contact creation on the fly',() => {
+    it('should emit a cancel output event when cancelling contact creation on the fly', () => {
       spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of([]));
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
       component.onTheFlyContactCreate = true;
-      spyOn(component.onTheFlyContactCancelled,'emit');
+      spyOn(component.onTheFlyContactCancelled, 'emit');
       fixture.detectChanges();
-      
+
       component.onCancel();
 
       expect(component.onTheFlyContactCancelled.emit).toHaveBeenCalled();
@@ -746,7 +745,7 @@ describe('ContactDetailsComponent', () => {
       expect(component.safeForDeactivate).toBeTruthy();
     });
 
-    it('should emit an event which indicates contact details changed when fill the form',() => {
+    it('should emit an event which indicates contact details changed when fill the form', () => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
@@ -756,7 +755,7 @@ describe('ContactDetailsComponent', () => {
       spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
       fixture = TestBed.createComponent(ContactDetailsComponent);
       component = fixture.componentInstance;
-      spyOn(component.onContactDetailsChanged,'emit');
+      spyOn(component.onContactDetailsChanged, 'emit');
       fixture.detectChanges();
       const contact: Contact = {
         id: '',
@@ -768,25 +767,16 @@ describe('ContactDetailsComponent', () => {
 
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
-      
+
       expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(true);
     });
 
-    it('should emit an event which indicates contact created on the fly',() => {
+    it('should emit an event which indicates contact created on the fly', () => {
       const contacts: Contact[] = [
         { id: '1', firstName: 'Alin', lastName: 'Mihai', email: 'alin.mihai@yahoo.com', company: 'dev-rot' },
         { id: '2', firstName: 'Vlad', lastName: 'Alex', email: 'vlad.alex@yahoo.com', company: 'dev-x2s' },
         { id: '3', firstName: 'Ana', lastName: 'Roman', email: 'ana.roman@yahoo.com', company: 'dev-alt' }
       ];
-      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
-      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
-      spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(hot('--a--b--c',{ a: false, b: true, c: false }));
-      fixture = TestBed.createComponent(ContactDetailsComponent);
-      component = fixture.componentInstance;
-      component.onTheFlyContactCreate = true;
-      spyOn(component.onTheFlyContactCreated,'emit');
-      spyOn(component.onContactDetailsChanged,'emit');
-      fixture.detectChanges();
       const contact: Contact = {
         id: '',
         firstName: '',
@@ -794,15 +784,26 @@ describe('ContactDetailsComponent', () => {
         email: '',
         company: ''
       };
+      const isBusySubject = new BehaviorSubject<boolean>(true);
+      spyOnProperty(contactsFacadeStub, 'loadedContactsStatus$').and.returnValue(of(true));
+      spyOnProperty(contactsFacadeStub, 'contacts$').and.returnValue(of(contacts));
+      spyOnProperty(contactsFacadeStub, 'isBusy$').and.returnValue(isBusySubject.asObservable());
+      spyOn(contactsFacadeStub, 'saveContact').and.callFake(() => isBusySubject.next(false));
+
+      fixture = TestBed.createComponent(ContactDetailsComponent);
+      component = fixture.componentInstance;
+      component.onTheFlyContactCreate = true;
+      fixture.detectChanges();
+
+      spyOn(component.onTheFlyContactCreated, 'emit');
+      spyOn(component.onContactDetailsChanged, 'emit');
       component.contactForm.patchValue(contact);
       fixture.detectChanges();
 
       component.onSubmit();
 
-      fixture.whenStable().then(() => {
-        expect(component.onTheFlyContactCreated.emit).toHaveBeenCalled();
-        expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(false);
-      });
+      expect(component.onTheFlyContactCreated.emit).toHaveBeenCalled();
+      expect(component.onContactDetailsChanged.emit).toHaveBeenCalledWith(false);
     });
   });
 
