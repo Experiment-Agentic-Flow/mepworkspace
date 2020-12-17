@@ -3,7 +3,7 @@ import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { GraphicalTakeoffStateServiceInterface } from '../../application-services/state.service';
-import { SettingsService } from '@hcworkspace/hcui/takeoff/data-access';
+
 @Component({
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
@@ -26,8 +26,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isBottomPanelOpen = false;
   activeBottomPanel: string;
 
-  constructor(private settingsService: SettingsService,
-              private toolsService: ToolsService,
+  constructor(private toolsService: ToolsService,
               private graphicalTakeoffStateService: GraphicalTakeoffStateServiceInterface){
 
     this.tools = this.toolsService.getCanvasTools('pro', false);
