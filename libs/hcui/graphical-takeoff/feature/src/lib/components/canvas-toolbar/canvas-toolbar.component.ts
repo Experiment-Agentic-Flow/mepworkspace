@@ -7,8 +7,6 @@ import {
   ViewChild
 } from '@angular/core';
 import { CanvasCommand, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-canvas-toolbar',
@@ -16,7 +14,7 @@ import { Observable } from 'rxjs';
   styleUrls: ['./canvas-toolbar.component.scss']
 })
 export class CanvasToolbarComponent implements OnInit {
-  _selectedScaleId: string;
+  _selectedScaleId: string = '';
   keybindings = null;
   TOOL_CATEGORY = TOOL_CATEGORY;
   activeCommand: CanvasCommand = null;
@@ -24,21 +22,17 @@ export class CanvasToolbarComponent implements OnInit {
 
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
-  @Input() availableScales: Scale[];
-  @Input() isRunActive: boolean;
+  @Input() availableScales: any[];
   @Input() isScaleSet: boolean = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate  = true;
-  @Input() set selectedScale(scale: Scale) {
-    this._selectedScaleId = scale?.id;
-  }
 
-  @Output() scaleChanged: EventEmitter<Scale> = new EventEmitter<Scale>();
+  @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
 
-  @ViewChild('scaleSelector') scaleSelector;
+  @ViewChild('scaleSelector', { static: false }) scaleSelector;
 
   constructor() { }
 
@@ -54,12 +48,13 @@ export class CanvasToolbarComponent implements OnInit {
     this.scaleChanged.emit($event);
   }
 
-  ngOnInit() {
+  public ngOnInit(): void {
+    //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
     setTimeout(() => {
-      if (!this.isScaleSet) {
+      if (!this.isScaleSet && this.scaleSelector) {
         this.scaleSelector.open();
       }
-    }, 500);
-
+    }, 500)
   }
+
 }

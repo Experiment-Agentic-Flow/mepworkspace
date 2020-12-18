@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';

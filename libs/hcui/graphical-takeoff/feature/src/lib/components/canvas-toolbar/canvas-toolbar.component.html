@@ -31,19 +31,33 @@
   <div class="control-section">
     <div class="inner-container right-separator">
       <div class="control-section-navigate">
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-                     (toolSelectedEvent)="onToolSelected($event)" [activeCommand]="activeCommand">
+        <mep-toolbar
+          [tools]="tools"
+          [keybindings]="keybindings"
+          [filter]="TOOL_CATEGORY.views"
+          [activeCommand]="activeCommand"
+          (toolSelectedEvent)="onToolSelected($event)"
+        >
         </mep-toolbar>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChanged($event)"
-                              [canRotate]="canRotate" iconStyle="trimble">
+        <mep-drawing-rotation
+          iconStyle="trimble"
+          [activeDrawing]="activeDrawing"
+          (rotationChangedEvent)="onRotationChanged($event)"
+          [canRotate]="canRotate"
+        >
         </mep-drawing-rotation>
       </div>
     </div>
   </div>
   <div class="control-section">
     <div class="inner-container right-separator">
-      <mep-toolbar [readOnly]="isRunActive" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
-                   (toolSelectedEvent)="onToolSelected($event)">
+      <mep-toolbar
+        [readOnly]="isRunActive"
+        [tools]="tools"
+        [keybindings]="keybindings"
+        [filter]="TOOL_CATEGORY.annotations"
+        (toolSelectedEvent)="onToolSelected($event)"
+      >
       </mep-toolbar>
     </div>
   </div>
