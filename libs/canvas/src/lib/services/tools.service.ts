@@ -1,22 +1,18 @@
-import { HideSystemsService } from './../../../../../apps/hcui/src/app/services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
-  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
-
-
-
+import {
+  CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
+  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION
+} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ToolsService {
 
-  constructor(private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
     let command = null;
@@ -42,7 +38,7 @@ export class ToolsService {
   }
 
   // use this to create one off tool commands. move hard coded ones to here.
-  buildSingleUseCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName.toString(), cssIcon: 'far fa-meh'}) {
+  buildSingleUseCommand(commandName: COMMAND, commandArgs, options = { displayName: commandName.toString(), cssIcon: 'far fa-meh' }) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // single use commands need a guid so we can remove them easily after execution
       type: TOOL_TYPE.simple,
@@ -56,7 +52,7 @@ export class ToolsService {
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false}) {
+  buildSimpleCommand(commandName: COMMAND, commandArgs, options = { displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false }) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -72,27 +68,25 @@ export class ToolsService {
     return command;
   }
 
-
   // getAllTools(): Observable<CanvasCommand[]> {
   //   return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
   //     catchError(this.handleError('getAllTools', []))
   //   );
   // }
 
-
-  buildAddTakeoffCommand(data){
+  buildAddTakeoffCommand(data) {
     const styleArgs = this.createStyleArgs(data);
     const toolArgs = this.createTakeoffArgs(data, styleArgs);
     const command = this.buildSimpleCommand(
       COMMAND.changeTool,
       toolArgs,
-      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true}
+      { displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true }
     );
     command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
   }
 
-  buildEndTakeoffCommand(){
+  buildEndTakeoffCommand() {
     const command = this.buildSimpleCommand(COMMAND.endRun, false, {
       displayName: 'endRun',
       cssIcon: 'far fa-meh',
@@ -114,7 +108,7 @@ export class ToolsService {
   }
 
   buildDeleteTakeoffCommand(takeoffId) {
-   const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
+    const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
       displayName: 'Delete Takeoff',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -127,7 +121,7 @@ export class ToolsService {
     return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
   }
 
- createTakeoffArgs(data, style) {
+  createTakeoffArgs(data, style) {
     const args = {
       takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
       groupId: data.id ? data.id : Guid.create().toString(),
@@ -139,7 +133,7 @@ export class ToolsService {
     return args;
   }
 
- createStyleArgs(data) {
+  createStyleArgs(data) {
     const args = {
       fill: data.systemColor,
       stroke: data.systemColor,
@@ -594,7 +588,7 @@ export class ToolsService {
 
     if (detached) {
       // need to remove takeoff Tools that require a signalR connection
-      tools = tools.filter(function(obj) {
+      tools = tools.filter(function (obj) {
         return obj.takeoff !== true;
       });
     }
@@ -698,7 +692,6 @@ export class ToolsService {
         hotkey: null,
         order: 5
       },
-
       {
         // Rectangle Annotation Tool
         id: 'canvasToolRectangle',
@@ -779,7 +772,6 @@ export class ToolsService {
         hotkey: null,
         order: 18
       },
-
       {
         // Show/Hide Annotations
         id: 'canvasToolToggleAnnotations',
@@ -804,12 +796,11 @@ export class ToolsService {
 
     if (detached) {
       // need to remove takeoff Tools that require a signalR connection
-      tools = tools.filter(function(obj) {
+      tools = tools.filter(function (obj) {
         return obj.takeoff !== true;
       });
     }
 
     return tools;
-
   }
 }

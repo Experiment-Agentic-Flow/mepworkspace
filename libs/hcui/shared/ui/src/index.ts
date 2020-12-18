@@ -10,3 +10,5 @@ export * from './lib/components/item-catalog-description/item-catalog-descriptio
 export * from './lib/components/takeoff-item-quantity/takeoff-item-quantity.component';
 export * from './lib/components/takeoff-pricing-labor/takeoff-pricing-labor.component';
 export * from './lib/models/price-labor-quantity';
+export * from './lib/validators/size-validator';
+export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';

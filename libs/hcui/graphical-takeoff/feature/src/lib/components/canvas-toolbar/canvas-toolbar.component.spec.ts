@@ -8,6 +8,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CanvasToolbarComponent } from './canvas-toolbar.component';
+import { UiCommonModule } from "@hcworkspace/ui-common";
 
 const takeoffStateServiceStub = <any>{
   selectedEstimateId$: of(),
@@ -56,8 +57,8 @@ describe('CanvasToolbarComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [ DxSelectBoxModule, CanvasModule, HcuiDrawingsFeatureModule ],
-      declarations: [ CanvasToolbarComponent, DxSelectBoxComponent, ToolbarComponent, DrawingRotationComponent  ],
+      imports: [ DxSelectBoxModule, CanvasModule, HcuiDrawingsFeatureModule, UiCommonModule ],
+      declarations: [ CanvasToolbarComponent, DxSelectBoxComponent, ToolbarComponent, DrawingRotationComponent],
       providers: [
         { provide: HotkeysService, useFactory: () => ({ add: () => { } }) },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },

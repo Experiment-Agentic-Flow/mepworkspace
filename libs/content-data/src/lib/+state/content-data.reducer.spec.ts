@@ -10,7 +10,11 @@ import {
   UnloadPricing
 } from './content-data.actions';
 import { ContentDataState, initialState, contentDataReducer } from './content-data.reducer';
-import { LuckinsFittingViewModel, LuckinsItemPriceViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  LuckinsFittingViewModel,
+  LuckinsItemPriceViewModel
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('ContentData Reducer', () => {
   describe('valid ContentData actions ', () => {
@@ -87,6 +91,19 @@ describe('ContentData Reducer', () => {
       expect(result.list[1]).toEqual(items[0]);
     });
 
+    it('should not return the list of items updated with the current page items from DataSourceItemsLoaded', () => {
+      const previousState: ContentDataState = <any>{
+        list: [{}]
+      };
+
+      const items = [<any>{ tsiItemCode: '12', catalogueNumber: 'c2' }];
+
+      const action = new DataSourceItemsLoaded(items);
+      const result: ContentDataState = contentDataReducer(previousState, action);
+
+      expect(result).toEqual(previousState);
+    });
+
     it('should return the price from PriceForLuckinsItemsLoaded', () => {
       const previousState: ContentDataState = <any>{
         price: null
@@ -133,9 +150,9 @@ describe('ContentData Reducer', () => {
   });
 
   describe('unknown action', () => {
-    it('should return the previous state', () => {
+    using.cases([undefined, initialState]).it('should return the previous state', state => {
       const action = {} as any;
-      const result = contentDataReducer(initialState, action);
+      const result = contentDataReducer(state, action);
 
       expect(result).toBe(initialState);
     });

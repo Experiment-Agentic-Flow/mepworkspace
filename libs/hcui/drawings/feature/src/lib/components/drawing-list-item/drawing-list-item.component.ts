@@ -30,7 +30,10 @@ export class DrawingListItemComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit(): void {
 
-    if(!this.isEditing) return;
+    // Note: with the removal of "allowItemReordering" the drawinglistitems list is not re-rendered every time there's a change,
+    // therefore this ngafterviewinit only runs once when the list first renders and never again. Disabled this check for isEditing and moved
+    // to filter on it in the merge below
+    // if(!this.isEditing) return;
 
     const escapeKeyPress$ = fromEvent(this.drawingEditor.nativeElement, 'keyup').pipe(
       filter((event: KeyboardEvent) => event.key === 'Escape'),
@@ -47,6 +50,7 @@ export class DrawingListItemComponent implements OnInit, AfterViewInit {
     );
     
     merge(escapeKeyPress$, enterKeyPress$, focusLost$).pipe(
+      filter(_ => this.isEditing), // this prevents additional focusLost$ events after a keypress event
       takeWhile(()=> this.isEditing)
     )
     .subscribe((commitChanges) => { 

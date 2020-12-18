@@ -1,6 +1,7 @@
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -17,7 +18,8 @@ import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
 import { TakeoffItemQuantityComponent } from './components/takeoff-item-quantity/takeoff-item-quantity.component';
 import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor/takeoff-pricing-labor.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-
+import { ItemDetailsComponent } from './components/item-details/item-details.component';
+import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -28,8 +30,17 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    CommonModule,
+    RouterModule,
+    UiCommonModule,
+    TranslocoModule,
+    NgSelectModule,
+    ReactiveFormsModule,
+    DxDataGridModule
   ],
+
+
   declarations: [
     CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
@@ -40,7 +51,8 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     CommonCellTemplatesComponent,
     ContentHostDirective,
     TakeoffItemQuantityComponent,
-    TakeoffPricingLaborComponent
+    TakeoffPricingLaborComponent,
+    ItemDetailsComponent
   ],
 
   exports: [
@@ -49,7 +61,9 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
     MEPCellTemplateDirective,
     TakeoffItemQuantityComponent,
     TakeoffPricingLaborComponent,
-    ItemCatalogDescriptionComponent
+    ItemCatalogDescriptionComponent,
+    ItemDetailsComponent,
+    MepEstimateFooterComponent
   ]
 })
-export class HcuiSharedUiModule {}
+export class HcuiSharedUiModule { }
