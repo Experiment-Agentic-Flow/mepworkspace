@@ -5,12 +5,13 @@
       #workBreakdownSelection
       class="wbs-select"
       formControlName="workBreakdown"
-      [items]="items$ | async"
+      [items]="items"
       bindLabel="nodeName"
       [placeholder]="t('workBreakdownPlaceholder')"
-      [addTag]="true"
+      [addTag]="onCreateNewWbs"
       addTagText=""
-      [selectOnTab]="true">
+      [selectOnTab]="true"
+      (change)="onChanges($event)">
     </ng-select>
   </div>
 </div>

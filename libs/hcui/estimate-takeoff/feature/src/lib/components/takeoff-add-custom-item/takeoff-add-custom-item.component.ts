@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -11,7 +11,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './takeoff-add-custom-item.component.html',
   styleUrls: ['./takeoff-add-custom-item.component.scss']
 })
-export class TakeoffAddCustomItemComponent implements OnInit {
+export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
@@ -30,6 +30,8 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   isFormSubmitted: boolean;
 
   featureWBS$: Observable<boolean>;
+  alive = true;
+  wbsSetItems$: Observable<WbsSet[]>;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
@@ -53,8 +55,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
 
-    this.featureWBS$.pipe(take(1)).subscribe(featureWBS => {
+    this.stateService.featureWBS$.pipe(takeWhile(()=>this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
+        this.wbsSetItems$ = wbsSetMockItems$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });
@@ -103,5 +106,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   onOpen() {
     this.clearForm();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }
