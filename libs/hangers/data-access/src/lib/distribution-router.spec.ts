@@ -36,9 +36,9 @@ describe('Hanger Distribution Router', () => {
     const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequest');
     const selection = 'dummy-selection';
 
-    distributionRouter.onSwitchingSelection(selection);
+    distributionRouter.onSelectionCommand(selection);
 
     expect(dotNetRequestSpy).toHaveBeenCalled();
-    expect(dotNetRequestSpy).toHaveBeenCalledWith('OnSwitchingPage', [selection]);
+    expect(dotNetRequestSpy).toHaveBeenCalledWith('OnSelectionCommand', [selection]);
   });
 });
