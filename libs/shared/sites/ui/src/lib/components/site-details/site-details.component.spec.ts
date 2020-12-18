@@ -1,4 +1,6 @@
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Component } from '@angular/core';
+
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
@@ -43,10 +45,13 @@ describe('SiteDetailsComponent', () => {
     }
   };
 
+  @Component({ selector: 'mep-country-select', template: '' })
+  class CountrySelectStubComponent {}
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, ReactiveFormsModule, RouterTestingModule],
-      declarations: [SiteDetailsComponent, BusyStubDirective],
+      declarations: [SiteDetailsComponent, BusyStubDirective, CountrySelectStubComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: SitesFacade, useFactory: () => sitesFacadeStub }
@@ -295,4 +300,18 @@ describe('SiteDetailsComponent', () => {
 
     expect(component.safeForDeactivate).toBeFalsy();
   });
+
+  it('should change the country value in the form when country selection changed', () => {
+    const expectedValue = "DE";
+    const testValue = "DE";
+
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onSelectedCountryChanged(testValue);
+    fixture.detectChanges();
+
+    expect(component.siteForm.get('address.country').value).toEqual(expectedValue);
+  })
 });
