@@ -1,11 +1,11 @@
-<div class="takeoff-pricing-labor-container" *transloco="let t; read: 'estimateTakeoff'">
+<div class="takeoff-pricing-labor-container" *transloco="let t; read: 'pricingLabor'">
   <div class="panel-group">
     <div class="panel panel-default">
-      <div class="panel-heading">{{ t('addItem.pricingAndLabor') }}</div>
+      <div class="panel-heading">{{ t('pricingAndLabor') }}</div>
     </div>
 
     <div class="panel panel-default panel-body-container">
-      <div class="panel-body">{{ t('addItem.price') }}</div>
+      <div class="panel-body">{{ t('price') }}</div>
       <dx-data-grid
         #takeoffPricingGrid
         id="takeoffPricingGrid"
@@ -13,7 +13,7 @@
         [showBorders]="true"
         [hoverStateEnabled]="true"
         [height]="'100%'"
-        [noDataText]="t('grid.noData')"
+        [noDataText]="t('noData')"
         [dataSource]="priceDataSource"
         [allowColumnResizing]="true"
       >
@@ -31,7 +31,7 @@
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
           editCellTemplate="priceLaborUnitEditTemplate"
-          [caption]="t('addItem.priceLaborUnit')"
+          [caption]="t('priceLaborUnit')"
         ></dxi-column>
         <dxi-column
           width="33%"
@@ -43,11 +43,11 @@
         ></dxi-column>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('addItem.price') }} ({{ currencySymbol }})
+          {{ t('price') }} ({{ currencySymbol }})
         </div>
 
         <div *dxTemplate="let cell of 'totalPriceHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('addItem.totalPrice') }} ({{ currencySymbol }})
+          {{ t('totalPrice') }} ({{ currencySymbol }})
         </div>
         <div
           *dxTemplate="let cell of 'precisionTwoCellBold'"
@@ -84,7 +84,7 @@
     </div>
 
     <div class="panel panel-default panel-body-container">
-      <div class="panel-body">{{ t('addItem.labor') }}</div>
+      <div class="panel-body">{{ t('labor') }}</div>
       <dx-data-grid
         #takeoffLaborGrid
         id="takeoffLaborGrid"
@@ -92,7 +92,7 @@
         [showBorders]="true"
         [hoverStateEnabled]="true"
         [height]="'100%'"
-        [noDataText]="t('grid.noData')"
+        [noDataText]="t('noData')"
         [dataSource]="laborDataSource"
         [allowColumnResizing]="true"
       >
@@ -110,7 +110,7 @@
           [allowEditing]="editable"
           dataField="priceLaborUnitDisplayValue"
           editCellTemplate="priceLaborUnitEditTemplate"
-          [caption]="t('addItem.priceLaborUnit')"
+          [caption]="t('priceLaborUnit')"
         ></dxi-column>
         <dxi-column
           width="33%"
@@ -150,11 +150,11 @@
         </div>
 
         <div *dxTemplate="let cell of 'laborHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('addItem.labor') }} ({{ t('addItem.hrs') }})
+          {{ t('labor') }} ({{ t('hrs') }})
         </div>
 
         <div *dxTemplate="let cell of 'totalLaborHeader'" [attr.data-test-header]="cell.column.dataField">
-          {{ t('addItem.totalLabor') }} ({{ t('addItem.hrs') }})
+          {{ t('totalLabor') }} ({{ t('hrs') }})
         </div>
       </dx-data-grid>
     </div>

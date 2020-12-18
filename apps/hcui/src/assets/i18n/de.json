@@ -572,17 +572,7 @@
       "cancel": "Abbrechen",
       "itemDescription": "Artikel Bezeichnung",
       "size": "Abmessung",
-      "catalogNumber": "Katalognummer",
-      "quantity": "Menge",
-      "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-      "pricingAndLabor":"Preisgestaltung und Arbeit",
-      "price":"Preis",
-      "priceLaborUnit" :"Preis / Arbeitseinheit",
-      "totalPrice":"Gesamtpreis",
-      "labor":"Arbeit",
-      "totalLabor": "Gesamtarbeit",
-      "hrs": "Std",
-      "clear": "Löschen"
+      "catalogNumber": "Katalognummer"
     },
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen"
@@ -962,5 +952,20 @@
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
     "manufacturerPlaceholder": "Hersteller eingeben"
+  },
+  "itemQuantity": {
+    "quantity": "Menge",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "clear": "Löschen"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "totalPrice": "Gesamtpreis",
+    "labor": "Arbeit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "noData": "Keine Daten"
   }
 }
