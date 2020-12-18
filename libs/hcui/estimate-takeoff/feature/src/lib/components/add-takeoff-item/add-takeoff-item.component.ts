@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { EstimateLineItem } from '../../models/estimate-line-item';
-import { PriceLabor } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { DataGridRegion } from '../../regional-grid-configurations/data-grid-region';
 import { takeWhile } from 'rxjs/operators';
@@ -17,9 +17,9 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   alive = true;
 
   estimateLineItem: EstimateLineItem;
-  priceLabor: PriceLabor;
-  quantity: number;
+  priceLaborQuantity: PriceLaborQuantity;
   region: DataGridRegion;
+
 
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
@@ -60,25 +60,24 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       unitPrice: 0
     };
 
-    this.priceLabor = {
+    this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.netPrice,
-        priceLaborUnit: this.estimateLineItem.unitLabor,
-        quantity: this.estimateLineItem.quantity
+        priceLaborUnit: this.estimateLineItem.unitLabor
       },
       labor: {
         labor: this.estimateLineItem.labor,
-        priceLaborUnit: this.estimateLineItem.laborUnits,
-        quantity: this.estimateLineItem.quantity
-      }
+        priceLaborUnit: this.estimateLineItem.laborUnits
+      },
+      quantity: this.estimateLineItem.quantity
     };
   }
 
   onQuantityEdited(quantity: number) {
-    const price = { ...this.priceLabor.price, quantity };
-    const labor = { ...this.priceLabor.labor, quantity };
+    const price = { ...this.priceLaborQuantity.price };
+    const labor = { ...this.priceLaborQuantity.labor };
 
-    this.priceLabor = { price, labor };
+    this.priceLaborQuantity = { price, labor, quantity };
   }
 
   onQuantitySubmitted(quantity: number) {

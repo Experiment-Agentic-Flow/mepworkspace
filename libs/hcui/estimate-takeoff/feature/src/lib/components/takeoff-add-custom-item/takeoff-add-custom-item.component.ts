@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateCustomItemFormModel, PriceLabor } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '../../models/estimate-line-item';
 
@@ -18,7 +18,7 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   createCustomItemViewModel: CreateCustomItemFormModel;
   itemCatalogDescriptionForm: FormGroup;
   isFormSubmitted: boolean;
-  priceLabor: PriceLabor;
+  priceLaborQuantity: PriceLaborQuantity;
   estimateLineItem: EstimateLineItem;
 
   currencySymbol$ = this.stateService.currencySymbol$;
@@ -36,7 +36,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
 
-
     // this is used for testing purposed so QA can be done on develop
     // once the task to integrate the value from search is done, this can be removed
     this.estimateLineItem = <EstimateLineItem>{
@@ -46,10 +45,10 @@ export class TakeoffAddCustomItemComponent implements OnInit {
       catalogueNumber: 'WA180',
       itemName: 'test',
       discountMultiplier: 0,
-      labor: 5,
+      labor: 0,
       laborTotal: 0,
       laborUnits: 'test',
-      netPrice: 10,
+      netPrice: 0,
       pricePerUnit: 'Ft',
       quantity: 1,
       sizeId: '6',
@@ -57,17 +56,16 @@ export class TakeoffAddCustomItemComponent implements OnInit {
       unitPrice: 0
     };
 
-    this.priceLabor = {
+    this.priceLaborQuantity = {
       price: {
         price: this.estimateLineItem.netPrice,
-        priceLaborUnit: this.estimateLineItem.unitLabor,
-        quantity: this.estimateLineItem.quantity
+        priceLaborUnit: this.estimateLineItem.unitLabor
       },
       labor: {
         labor: this.estimateLineItem.labor,
-        priceLaborUnit: this.estimateLineItem.laborUnits,
-        quantity: this.estimateLineItem.quantity
-      }
+        priceLaborUnit: this.estimateLineItem.laborUnits
+      },
+      quantity: this.estimateLineItem.quantity
     };
   }
 
