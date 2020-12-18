@@ -1,3 +1,4 @@
+<mep-takeoff-grid></mep-takeoff-grid>
 <mep-ui-slider-panel
   id="customItemSidePanel"
   direction="right"
@@ -14,9 +15,9 @@
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
       <mep-item-catalog-description
-        #itemCatalogDescription
-        [form]="itemForm"
-        [isFormSubmitted]="isFormSubmitted">
+      #itemCatalogDescription
+      [form]="itemForm"
+      [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
       <mep-item-details
         #itemDetails
@@ -44,4 +45,3 @@
     </form>
   </ng-template>
 </mep-ui-slider-panel>
-<mep-takeoff-grid></mep-takeoff-grid>
