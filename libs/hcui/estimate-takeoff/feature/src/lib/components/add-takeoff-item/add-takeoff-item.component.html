@@ -31,13 +31,13 @@
     </div>
 
     <div class="quantity-form-container">
-      <mep-takeoff-item-quantity
+      <mep-item-quantity
         [submitButtonText]="t('commit')"
         [cancelButtonText]="t('cancel')"
         (cancelFormEvent)="onCancelForm()"
         (quantityEdited)="onQuantityEdited($event)"
         (quantitySubmitted)="onQuantitySubmitted($event)"
-      ></mep-takeoff-item-quantity>
+      ></mep-item-quantity>
     </div>
     <mep-takeoff-pricing-labor
       [priceLaborQuantity]="priceLaborQuantity"
