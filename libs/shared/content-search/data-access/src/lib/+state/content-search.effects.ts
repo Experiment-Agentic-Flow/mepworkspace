@@ -47,7 +47,7 @@ export class ContentSearchEffects {
   );
 
 
-  runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+  private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
     return contentProvider.searchProvider.runSearchQuery({ 
       searchTerm: searchTerm,
       filters: searchFilters         
