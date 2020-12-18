@@ -3,11 +3,11 @@ import { DecimalPipe } from '@angular/common';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 
-import { TakeoffItemQuantityComponent } from './takeoff-item-quantity.component';
+import { ItemQuantityComponent } from './item-quantity.component';
 
-describe('TakeofitemQuantityComponent', () => {
-  let component: TakeoffItemQuantityComponent;
-  let fixture: ComponentFixture<TakeoffItemQuantityComponent>;
+describe('ItemQuantityComponent', () => {
+  let component: ItemQuantityComponent;
+  let fixture: ComponentFixture<ItemQuantityComponent>;
 
   // create new instance of FormBuilder
   const formBuilder: FormBuilder = new FormBuilder();
@@ -15,13 +15,13 @@ describe('TakeofitemQuantityComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
-      declarations: [TakeoffItemQuantityComponent],
+      declarations: [ItemQuantityComponent],
       providers: [DecimalPipe, FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }]
     }).compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(TakeoffItemQuantityComponent);
+    fixture = TestBed.createComponent(ItemQuantityComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

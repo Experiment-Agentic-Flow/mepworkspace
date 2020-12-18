@@ -1,16 +1,16 @@
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { Price } from '../../models/price';
-import { Labor } from './../../models/labor';
+import { Labor } from '../../models/labor';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 
 @Component({
   selector: 'mep-takeoff-pricing-labor',
-  templateUrl: './takeoff-pricing-labor.component.html',
-  styleUrls: ['./takeoff-pricing-labor.component.scss'],
+  templateUrl: './pricing-labor.component.html',
+  styleUrls: ['./pricing-labor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TakeoffPricingLaborComponent implements OnInit {
+export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
   @Input() editable = false;
   @Input() priceLaborQuantity: PriceLaborQuantity;

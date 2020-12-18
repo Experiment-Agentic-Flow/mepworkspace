@@ -3,11 +3,11 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
-  selector: 'mep-takeoff-item-quantity',
-  templateUrl: './takeoff-item-quantity.component.html',
-  styleUrls: ['./takeoff-item-quantity.component.scss']
+  selector: 'mep-item-quantity',
+  templateUrl: './item-quantity.component.html',
+  styleUrls: ['./item-quantity.component.scss']
 })
-export class TakeoffItemQuantityComponent implements OnInit {
+export class ItemQuantityComponent implements OnInit {
   quantityForm: FormGroup;
   quantityNumericRepresentation: number;
 

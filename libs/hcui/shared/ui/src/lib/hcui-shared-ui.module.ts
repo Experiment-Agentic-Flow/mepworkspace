@@ -15,8 +15,8 @@ import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templa
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
-import { TakeoffItemQuantityComponent } from './components/takeoff-item-quantity/takeoff-item-quantity.component';
-import { TakeoffPricingLaborComponent } from './components/takeoff-pricing-labor/takeoff-pricing-labor.component';
+import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
+import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
@@ -50,8 +50,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
-    TakeoffItemQuantityComponent,
-    TakeoffPricingLaborComponent,
+    ItemQuantityComponent,
+    PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent
   ],
@@ -60,8 +60,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     CreateCustomItemComponent,
     MEPGridComponent,
     MEPCellTemplateDirective,
-    TakeoffItemQuantityComponent,
-    TakeoffPricingLaborComponent,
+    ItemQuantityComponent,
+    PricingLaborComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent
