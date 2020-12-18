@@ -50,8 +50,7 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
-  NavigateToEstimates
+  SaveCompanyWbsForest
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -60,6 +59,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
+import * as OrchestrationActions from './orchestration.actions';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -296,7 +296,7 @@ export class OrchestrationEffects {
 
   @Effect()
   navigateToEstimates$ = this.actions$.pipe(
-    ofType(AppSettingsActionTypes.NavigateToEstimates),
+    ofType(OrchestrationActions.navigateToEstimates),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
@@ -335,7 +335,7 @@ export class OrchestrationEffects {
         return WbsActions.checkforCustomerWbsForest();
       }
       else {
-        return new NavigateToEstimates();
+        return OrchestrationActions.navigateToEstimates();
       }
     })
   );
@@ -349,7 +349,7 @@ export class OrchestrationEffects {
         return WbsActions.createCustomerWbsForest({customerId: companySettings.tenant});
       }
       else {
-        return new NavigateToEstimates();
+        return OrchestrationActions.navigateToEstimates();
       }
     })
   );
@@ -363,7 +363,7 @@ export class OrchestrationEffects {
         wbsForestId :action.wbsTreeResponse.forestId
       };
       return [new SaveCompanyWbsForest(companySettings), 
-        new NavigateToEstimates()
+        OrchestrationActions.navigateToEstimates()
       ];
     })
   );
