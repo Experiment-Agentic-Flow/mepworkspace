@@ -16,9 +16,19 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @NgModule({
-  imports: [CommonModule, RouterModule, UiCommonModule, TranslocoModule, NgSelectModule, ReactiveFormsModule, DxDataGridModule],
+  imports: [
+    CommonModule,
+    RouterModule,
+    UiCommonModule,
+    TranslocoModule,
+    TranslocoLocaleModule.init(),
+    NgSelectModule,
+    ReactiveFormsModule,
+    DxDataGridModule
+  ],
   declarations: [
     CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
@@ -40,4 +50,4 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     MepEstimateFooterComponent
   ]
 })
-export class HcuiSharedUiModule { }
+export class HcuiSharedUiModule {}
