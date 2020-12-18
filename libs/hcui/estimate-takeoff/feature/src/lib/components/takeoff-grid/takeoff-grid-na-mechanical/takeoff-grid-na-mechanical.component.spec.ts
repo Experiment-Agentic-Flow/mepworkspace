@@ -1,4 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -35,7 +36,7 @@ describe('TakeoffGridNaMechanicalComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should retrive the grid configuration', () => {
+  it('should retrieve the grid configuration', () => {
     const takeoffGridConfigFactory: TakeoffGridConfigFactory = TestBed.inject(TakeoffGridConfigFactory);
     const takeoffGridConfigFactorySpy = spyOn(takeoffGridConfigFactory, 'getGridOptions').and.returnValue(<any>{
       options: []
@@ -46,5 +47,15 @@ describe('TakeoffGridNaMechanicalComponent', () => {
     fixture.detectChanges();
 
     expect(takeoffGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.NAMechanical);
+  });
+
+  it('should check the currency symbol', () => {
+    fixture = TestBed.createComponent(TakeoffGridNaMechanicalComponent);
+    component = fixture.componentInstance;
+    component.currencySymbol = '$';
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    expect(mepGrid.gridOptions.currencySymbol).toEqual('$');
   });
 });
