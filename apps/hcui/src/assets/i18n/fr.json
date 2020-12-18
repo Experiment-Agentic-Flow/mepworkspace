@@ -572,17 +572,7 @@
       "cancel": "Annuler",
       "itemDescription": "Description de l'article",
       "size": "Dimension",
-      "catalogNumber": "Référence catalogue",
-      "quantity": "Quantité",
-      "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-      "pricingAndLabor":"Prix et Main-d'œuvre",
-      "price":"Prix",
-      "priceLaborUnit" :"Unité Main d'œuvre / Prix",
-      "totalPrice":"Prix total",
-      "labor":"Main d'oeuvre",
-      "totalLabor": "Total de la main d'œuvre",
-      "hrs": "hrs",
-      "clear": "Supprimer"
+      "catalogNumber": "Référence catalogue"
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article"
@@ -962,5 +952,20 @@
     "itemTypePlaceholder": "Saisir le type d'article",
     "manufacturerLabel": "Fabricant",
     "manufacturerPlaceholder": "Saisir le fabricant"
+  },
+  "itemQuantity": {
+    "quantity": "Quantité",
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+    "clear": "Supprimer"
+  },
+  "pricingLabor": {
+    "pricingAndLabor":"Prix et Main-d'œuvre",
+    "price":"Prix",
+    "priceLaborUnit" :"Unité Main d'œuvre / Prix",
+    "totalPrice":"Prix total",
+    "labor":"Main d'oeuvre",
+    "totalLabor": "Total de la main d'œuvre",
+    "hrs": "hrs",
+    "noData": "Pas de données"
   }
 }

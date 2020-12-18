@@ -572,17 +572,8 @@
       "cancel": "Cancel",
       "itemDescription": "Item Description",
       "size": "Size",
-      "catalogNumber": "Catalog Number",
-      "quantity": "Quantity",
-      "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-      "pricingAndLabor":"Pricing and Labor",
-      "price":"Price",
-      "priceLaborUnit" :"Price / Labor Unit",
-      "totalPrice":"Total Price",
-      "labor":"Labor",
-      "totalLabor": "Total Labor",
-      "hrs": "Hrs",
-      "clear": "Clear"
+      "catalogNumber": "Catalog Number"
+
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
@@ -961,5 +952,20 @@
     "itemTypePlaceholder": "Enter item type",
     "manufacturerLabel": "Manufacturer",
     "manufacturerPlaceholder": "Enter manufacturer"
+  },
+  "itemQuantity": {
+    "quantity": "Quantity",
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "clear": "Clear"
+  },
+  "pricingLabor": {
+    "pricingAndLabor":"Pricing and Labor",
+    "price":"Price",
+    "priceLaborUnit" :"Price / Labor Unit",
+    "totalPrice":"Total Price",
+    "labor":"Labor",
+    "totalLabor": "Total Labor",
+    "hrs": "Hrs",
+    "noData": "No data"
   }
 }

@@ -61,7 +61,6 @@ export class TakeoffPricingLaborComponent implements OnInit {
       rowData.priceLaborUnitDisplayValue
     );
     this.priceDataEvent.emit({ priceObject });
-    debugger;
     return priceObject.totalPrice;
   };
 
@@ -73,7 +72,6 @@ export class TakeoffPricingLaborComponent implements OnInit {
       rowData.priceLaborUnitDisplayValue
     );
     this.laborDataEvent.emit({ laborObject });
-    debugger;
     return laborObject.totalLabor;
   };
 }
