@@ -148,12 +148,14 @@ describe('Content Search Effects', () => {
       const mockProvider = { searchProvider: { runSearchQuery: jasmine.createSpy('runSearchQuery') } };
       providerFacade.selectedContentProvider$ = of(<any>mockProvider);
       const searchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
-      searchFacade.selectedFilterCategories$ = of(<any>[{
+      const selectedFilterCategories = {
         filterId: 'filter-id',
         filterKey: 'filter-key',
         filterValue: 'filterValue',
         parentFilters: <any>['parent-filter']
-      }]);
+      }
+      
+      searchFacade.selectedFilterCategories$ = of(<any>[selectedFilterCategories]);
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
 
       subject.loadSearchResults$.subscribe(() => { }, () => { });
@@ -162,12 +164,7 @@ describe('Content Search Effects', () => {
       actions$.next(ContentSearchActions.updateSearchTerm('search-term'));
 
       // Assert
-      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term',filters:[{
-        filterId: 'filter-id',
-        filterKey: 'filter-key',
-        filterValue: 'filterValue',
-        parentFilters: <any>['parent-filter']
-      }] });
+      expect(mockProvider.searchProvider.runSearchQuery).toHaveBeenCalledWith({ searchTerm: 'search-term',filters:[selectedFilterCategories] });
     });
 
     it('should call the selected content provider, setting the filtercategories to an empty array if selected filter categories is falsy ', () => {
