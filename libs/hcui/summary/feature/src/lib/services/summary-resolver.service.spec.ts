@@ -84,7 +84,7 @@ describe('Summary Resolver Service', () => {
     expect(logsFacade.saveLog).toHaveBeenCalledWith('loadSummary', 'error');
   });
 
-  it('should show error toaster if featureNewSummary$ is true and there is an error loading the summary', () => {
+  it('should display toast if featureNewSummary$ is true and there is an error loading the summary', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const toastService = TestBed.inject(ToastService);
     const stateService = TestBed.inject(StateService);

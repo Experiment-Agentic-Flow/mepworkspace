@@ -1,4 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  PricePerUnitTemplateComponent
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 
@@ -12,29 +16,149 @@ describe('SummaryGridColumnDefinition', () => {
 
   describe('configure summary columns', () => {
     const cases = [
-      { propertyName: 'itemType', expected: { dataField: 'itemType', alignment: 'left' } },
+      {
+        propertyName: 'itemType',
+        expected: {
+          dataField: 'itemType',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
       {
         propertyName: 'catalogNumber',
-        expected: { dataField: 'catalogueNumber', alignment: 'left' }
+        expected: {
+          dataField: 'catalogueNumber',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
       },
       {
         propertyName: 'itemDescription',
-        expected: { dataField: 'itemDescription', alignment: 'left' }
+        expected: {
+          dataField: 'itemDescription',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
       },
-      { propertyName: 'size', expected: { dataField: 'size', alignment: 'left' } },
-      { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
-      { propertyName: 'vendor', expected: { dataField: 'vendor', alignment: 'left' } },
-      { propertyName: 'quantity', expected: { dataField: 'quantity', alignment: 'right' } },
-      { propertyName: 'price', expected: { dataField: 'price', alignment: 'right' } },
+      {
+        propertyName: 'size',
+        expected: {
+          dataField: 'size',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'manufacturer',
+        expected: {
+          dataField: 'manufacturer',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'vendor',
+        expected: {
+          dataField: 'vendor',
+          alignment: 'left',
+          cellTemplate: 'defaultCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'quantity',
+        expected: {
+          dataField: 'quantity',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'price',
+        expected: {
+          dataField: 'price',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          headerCellTemplate: 'currencyHeaderCell',
+          allowSorting: false
+        }
+      },
       {
         propertyName: 'discountMultiplier',
-        expected: { dataField: 'discountMultiplier', alignment: 'right' }
+        expected: {
+          dataField: 'discountMultiplier',
+          alignment: 'right',
+          customCellTemplate: {
+            templateName: 'discountMultiplierTemplate',
+            component: DiscountMultiplierCellTemplateComponent
+          },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
       },
-      { propertyName: 'netPrice', expected: { dataField: 'netPrice', alignment: 'right' } },
-      { propertyName: 'labor', expected: { dataField: 'laborHours', alignment: 'right' } },
-      { propertyName: 'pricePerUnit', expected: { dataField: 'pricePerUnit', alignment: 'right' } },
-      { propertyName: 'totalPrice', expected: { dataField: 'totalPrice', alignment: 'right' } },
-      { propertyName: 'totalLabor', expected: { dataField: 'totalLabor', alignment: 'right' } }
+      {
+        propertyName: 'netPrice',
+        expected: {
+          dataField: 'netPrice',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          headerCellTemplate: 'currencyHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'labor',
+        expected: {
+          dataField: 'laborHours',
+          alignment: 'right',
+          cellTemplate: 'precisionThreeCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'pricePerUnit',
+        expected: {
+          dataField: 'pricePerUnit',
+          alignment: 'right',
+          customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitTemplateComponent },
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'totalPrice',
+        expected: {
+          dataField: 'totalPrice',
+          alignment: 'right',
+          cellTemplate: 'precisionTwoCell',
+          headerCellTemplate: 'currencyHeaderCell',
+          allowSorting: false
+        }
+      },
+      {
+        propertyName: 'totalLabor',
+        expected: {
+          dataField: 'totalLabor',
+          alignment: 'right',
+          cellTemplate: 'precisionThreeCell',
+          headerCellTemplate: 'defaultHeaderCell',
+          allowSorting: false
+        }
+      }
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -45,9 +169,9 @@ describe('SummaryGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
 
-        expect(definitions[testData.propertyName].dataField).toEqual(testData.expected.dataField);
-        expect(definitions[testData.propertyName].caption).toBeDefined();
-        expect(definitions[testData.propertyName].alignment).toEqual(testData.expected.alignment);
+        Object.keys(testData.expected).forEach(key => {
+          expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
+        });
       });
     });
   });

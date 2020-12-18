@@ -55,9 +55,22 @@ describe('MEPGridComponent', () => {
     expect(fixture.componentInstance).toBeTruthy();
   });
 
+  it('should set the grid datasource', () => {
+    const fixture = TestBed.createComponent(MEPGridComponent);
+    fixture.componentInstance.gridOptions = <any>{
+      columns: [{}],
+      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }]
+    };
+    fixture.detectChanges();
+    expect(fixture.componentInstance.dxGrid.dataSource).toEqual([
+      { itemDescription: 'item description 1' },
+      { itemDescription: 'item description 2' }
+    ]);
+  });
+
   it('should expose the underlying dxGrid', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
-    fixture.componentInstance.gridOptions = <any>{ columns: [{}]};
+    fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
     fixture.detectChanges();
 
     expect(fixture.componentInstance.dxGrid).toBeDefined();
@@ -72,34 +85,36 @@ describe('MEPGridComponent', () => {
     describe('common templates', () => {
       it(`should load common cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{ columns: [{ }]};
+        fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
         fixture.detectChanges();
-  
+
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
         expect(commonCellTemplates).toBeTruthy();
       });
-  
+
       it(`should load common header cell templates`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        
-        fixture.componentInstance.gridOptions = <any>{ columns: [{ }]};
+
+        fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
         fixture.detectChanges();
-  
+
         const commonCellTemplates = fixture.debugElement.query(By.directive(CommonCellTemplatesComponent));
         expect(commonCellTemplates).toBeTruthy();
       });
-  
+
       it(`should configure the common cell header templates with the specified currency symbol`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
-        
-        fixture.componentInstance.gridOptions = <any>{ currencySymbol: '$', columns: [{ }]};
+
+        fixture.componentInstance.gridOptions = <any>{ currencySymbol: '$', columns: [{}] };
         fixture.detectChanges();
-  
-        const commonHeaderCellTemplates = fixture.debugElement.query(By.directive(CommonHeaderCellTemplatesComponent)).injector.get(CommonHeaderCellTemplatesComponent);
-        expect(commonHeaderCellTemplates.currencySymbol).toBe("$");
+
+        const commonHeaderCellTemplates = fixture.debugElement
+          .query(By.directive(CommonHeaderCellTemplatesComponent))
+          .injector.get(CommonHeaderCellTemplatesComponent);
+        expect(commonHeaderCellTemplates.currencySymbol).toBe('$');
       });
     });
-    
+
     describe('custom templates', () => {
       it(`should create the cell template and configure the cellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
@@ -107,12 +122,12 @@ describe('MEPGridComponent', () => {
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }]
         };
         fixture.detectChanges();
-  
+
         const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].cellTemplate).toEqual('cell-template');
       });
-  
+
       it(`should create the editCellTemplate and configure the editCellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
@@ -121,12 +136,12 @@ describe('MEPGridComponent', () => {
           ]
         };
         fixture.detectChanges();
-  
+
         const templateElement = fixture.debugElement.query(By.directive(MockEditCellTemplateComponent));
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].editCellTemplate).toEqual('edit-cell-template');
       });
-  
+
       it(`should create the headerCellTemplate and configure the headerCellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
@@ -140,12 +155,11 @@ describe('MEPGridComponent', () => {
           ]
         };
         fixture.detectChanges();
-  
+
         const templateElement = fixture.debugElement.query(By.directive(MockHeaderCellTemplateComponent));
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].headerCellTemplate).toEqual('header-cell-template');
       });
     });
   });
-
 });
