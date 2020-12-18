@@ -49,6 +49,6 @@ export class HangersModelChecksService {
       body: {}
     };
 
-    return this.httpService.executeRequest<IssueDefinition>(request);
+    return this.httpService.executeRequest<IssueDefinition[]>(request);
   }
 }
