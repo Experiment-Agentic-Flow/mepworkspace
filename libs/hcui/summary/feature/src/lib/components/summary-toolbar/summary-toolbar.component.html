@@ -1,10 +1,10 @@
-<div class="summary-toolbar-container" *transloco="let t; read: 'newSummary.grouping'">
-  <dx-toolbar class="summary-toolbar" [height]="32">
+<div class="summary-toolbar-container" >
+  <dx-toolbar class="summary-toolbar" [height]="32" *transloco="let t; read: 'newSummary.grouping'">
     <dxi-item [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
     <dxi-item [template]="'showNotificationsTemplate'" location="before"></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'">
-      <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onItemGroupingsClick()">
+      <a id="itemGroupingBtn" class="btn btn-light toolbar-button" (click)="onItemGroupingsClick()">
         <i class="ticons ticons-solid_view_list"></i>
       </a>
 
@@ -23,22 +23,15 @@
       </mep-selection-grouping>
     </div>
 
-    <div *dxTemplate="let data of 'showNotificationsTemplate'">
-      <a id="itemGroupingBtn" class="btn btn-light trimble-icon-list" (click)="onToolbarButtonClicked($event)">
-        <i class="ticons ticons-solid_view_list"></i>
-      </a>
-    </div>
-
-    <!-- <div *dxTemplate="let data of 'showNotificationsTemplate'">
-      <div style="height:100%">
-      <a id="showNotificationsBtn" class="btn btn-light" (click)="onToolbarButtonClicked($event)">
+    <div style="padding: 0px !important"*dxTemplate="let data of 'showNotificationsTemplate'">
+      <a
+        id="notificationsBtn"
+        class="btn btn-light toolbar-button"
+        (click)="onToolbarButtonClicked($event, 'notificationsBtn')"
+      >
         <i class="ticons ticons-solid_alert"></i>
       </a>
     </div>
-
-    
-
-    </div> -->
   </dx-toolbar>
 
   <dx-popup
@@ -51,18 +44,16 @@
     [closeOnOutsideClick]="true"
     [showCloseButton]="false"
     [(visible)]="toolbarPopupVisible"
+    (onShown)="onShown($event)"
+    (onContentReady)="onContentReady($event)"
   >
     <dxo-position my="top left" at="left bottom" [of]="activeToolbarTarget"></dxo-position>
-    <div>Notifications</div>
-    <div *ngFor="let notification of notifications">
-      <mep-notification-box
-        [width]="'278px'"
-        [height]="'100px'"
-        [heading]="notification.heading"
-        [message]="notification.message"
-        [boxType]="notification.type"
-      >
-      </mep-notification-box>
-    </div>
+    <ng-container [ngSwitch]="activeToolbarButton">
+      <ng-container *ngSwitchCase="'notificationsBtn'" [ngTemplateOutlet]="notificationsTemplate"></ng-container>
+    </ng-container>
   </dx-popup>
+
+  <ng-template #notificationsTemplate>
+    <mep-summary-notifications></mep-summary-notifications>
+  </ng-template>
 </div>

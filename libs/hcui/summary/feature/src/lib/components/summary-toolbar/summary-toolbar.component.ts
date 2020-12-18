@@ -1,6 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
+import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -13,10 +14,7 @@ export class SummaryToolbarComponent implements OnInit {
   itemGroupingsVisible = false;
   toolbarPopupVisible = false;
   activeToolbarTarget;
-  notifications = [
-    { heading: 'Pricing Update', message: '2 items have an updated price', type: 'info' }, 
-    { heading: 'Missing Labour', message: '1 item is missing labour', type: 'warning'}
-  ]
+  activeToolbarButton;
 
   constructor(private translocoService: TranslocoService) { }
 
@@ -43,8 +41,19 @@ export class SummaryToolbarComponent implements OnInit {
     this.itemGroupingsVisible = false;
   }
 
-  onToolbarButtonClicked(toolbarItemClickEvent) {
+  onToolbarButtonClicked =(toolbarItemClickEvent, toolbarButton) => {
+    this.activeToolbarButton = toolbarButton;
     this.activeToolbarTarget = toolbarItemClickEvent.target;
     this.toolbarPopupVisible = !this.toolbarPopupVisible;
   }
+
+  onShown(event) {
+    setTimeout(_ => event.component.repaint()); // immediately re-draw popup in order to resize to contents.
+  }
+
+  onContentReady(e) { 
+    // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component.
+    const contentElement = e.component.content();
+    e.component["_$content"][0].style.padding = contentElement.style.padding = '0px';  
+  }  
 }

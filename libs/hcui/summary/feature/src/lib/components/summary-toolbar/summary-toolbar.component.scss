@@ -3,15 +3,19 @@
   margin-right: 1px;
 }
 
-#itemGroupingBtn {
+.toolbar-button {
   margin-top: -3px;
   height: 32px;
+  border-radius: 4px;
 }
 
-.toolbarPopup {
-  display: flex;
-  flex-direction: column;
-}
-:host ::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable {
-  padding: 0px !important;
-}
+// Unable to remove popup padding without removing :host which will cause style to bleed.
+// For now padding has been removed within onContentReady().
+// :host ::ng-deep .dx-popup-content {
+//   padding: 0px !important;
+// }
+
+// :host ::ng-deep .dx-overlay-content.dx-popup-normal.dx-resizable {
+//   padding: 0px !important;
+// }
+
