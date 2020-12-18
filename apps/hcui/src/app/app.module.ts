@@ -4,6 +4,7 @@ import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
+import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -143,8 +144,7 @@ import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
-import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
-import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { StateService as GraphicalTakeOffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -167,7 +167,7 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
-    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
+    { provide: GraphicalTakeOffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
