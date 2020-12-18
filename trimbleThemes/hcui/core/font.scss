@@ -2,19 +2,23 @@
 
 $sans-serif: "Open Sans", Arial, sans-serif;
 
+h3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 0px;
+}
 .sub-title {
     font-family: $sans-serif;
     color: $col_trimble_gray;
     font-weight: 600;
-    size: 14px;
-    // line-height: 1.3125;
-    // letter-spacing: 0.009;
+    font-size: 14px;
+    line-height: 1.3125;
 }
 .body-1 {
     font-family: $sans-serif;
     color: $col_trimble_gray;
     font-weight: 400;
-    size: 14px;
-    // line-height: 1.3125;
-    // letter-spacing: 0.009;
+    font-size: 14px;
+    line-height: 1.3125;
 }

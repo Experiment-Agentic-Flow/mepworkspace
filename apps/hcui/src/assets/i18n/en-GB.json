@@ -225,6 +225,15 @@
       "manufacturer": "Manufacturer",
       "vendor": "Supplier",
       "material": "Material"
+    },
+    "notifications": {
+      "notificationsHeading" : "Notifications",
+      "pricingUpdateHeading": "Pricing Update",
+      "pricingUpdateMessage": "item(s) with an updated price",
+      "missingLaborHeading": "Missing Labour",
+      "missingLaborMessage": "item(s) without labour",
+      "missingPriceHeading": "Missing Price",
+      "missingPriceMessage": "item(s) without price"
     }
   },
   "error": {

@@ -36,6 +36,7 @@ import { SummaryGridUkComponent } from './components/summary-grid/summary-grid-u
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
+import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 
 export const summaryRoutes: Route[] =
   [
@@ -79,7 +80,7 @@ export const summaryRoutes: Route[] =
     SummaryComponent, SummaryNavigationComponent, PricedItemsComponent, ApplyDiscountComponent,
     MissingInformationWarningBoxComponent, GroupingComponent, PriceUpdateInformationBoxComponent,
     SendQuoteComponent, UniqueQuoteNameValidatorDirective, SummaryNewComponent, SummaryGridComponent, SummaryGridUkComponent, 
-    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent, SummaryToolbarComponent
+    SummaryGridSwissComponent, SummaryGridNaElectricalComponent, SummaryGridNaMechanicalComponent, SummaryToolbarComponent, SummaryNotificationsComponent
   ],
   exports: [
     SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent

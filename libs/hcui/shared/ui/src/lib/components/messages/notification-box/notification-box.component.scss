@@ -6,11 +6,10 @@
   font-family: $primary-font;
   background: $col_white;
   border-radius: 0px 4px 4px 0px;
-  padding: 8px;
+  padding: 8px 10px 8px 10px;
 
   &.notification-stripe {
     border-left: 3px solid;
-    //border-left-width: 3px;
     
     &.stripe-info {
       border-left-color: $col_green_dark;
@@ -39,4 +38,5 @@
 }
 
 .notification-message { @extend .body-1;
+  margin-top: 4px;
 }
