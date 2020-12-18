@@ -19,5 +19,4 @@ export class ContentDataStateService extends StateService {
     this.isCHLicense$ = licenseFacade.isCHLicenseFlag$;
     this.selectedEstimates$ = estimateFacade.selectedEstimates$;
   }
-
 }
