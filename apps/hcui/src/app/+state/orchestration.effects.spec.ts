@@ -58,7 +58,6 @@ import {
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
   SaveCompanyWbsForest,
-  NavigateToEstimates
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -77,6 +76,7 @@ import { CookieService } from 'ngx-cookie-service';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
+import * as OrchestrationActions from './orchestration.actions';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -629,7 +629,7 @@ describe('Orchestration effects', () => {
     const routerSpy = spyOn(router, 'navigate');
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    actions$ = hot('a', { a: new NavigateToEstimates() });
+    actions$ = hot('a', { a: OrchestrationActions.navigateToEstimates() });
 
     expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
@@ -652,7 +652,7 @@ describe('Orchestration effects', () => {
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: new NavigateToEstimates() }));
+    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -874,7 +874,7 @@ describe('Orchestration effects', () => {
 
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      expect(subject.createCustomerWbsForest$).toBeObservable(hot('a', { a: new NavigateToEstimates() }));
+      expect(subject.createCustomerWbsForest$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
 
@@ -895,7 +895,7 @@ describe('Orchestration effects', () => {
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
-        hot('(ab)', { a: new SaveCompanyWbsForest(companySettings), b: new NavigateToEstimates() })
+        hot('(ab)', { a: new SaveCompanyWbsForest(companySettings), b: OrchestrationActions.navigateToEstimates() })
       );
     });
   });
