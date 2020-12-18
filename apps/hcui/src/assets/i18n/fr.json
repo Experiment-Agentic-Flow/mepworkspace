@@ -466,7 +466,8 @@
       "equipment": "de location",
       "general": "Frais",
       "expenses": "généraux",
-      "finalTotalMarkup": "Total final des suppléments et des taxes"
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "estimateExportButton": "Télécharger l'offre"
     },
     "grid": {
       "noData": "Pas de données"
@@ -538,6 +539,9 @@
       "cancelSearch": "Annuler"
     },
     "auditTrail": "Liste d'articles"
+  },
+  "graphicalTakeoff":{
+    "loading": "Chargement"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
@@ -911,6 +915,9 @@
     "backToSites": "Revenir aux sites",
     "create": "Créer",
     "cancel": "Annuler",
+    "discard": "Ignorer",
+    "discardChanges": "Ignorer les modifications",
+    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
     "siteDetails": "Détails du Site",
     "siteName": "Nom du Site",
     "siteNameRequired":"Le nom du site est requis",

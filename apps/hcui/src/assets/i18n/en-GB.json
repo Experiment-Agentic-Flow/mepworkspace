@@ -466,7 +466,8 @@
       "equipment": "Prelims",
       "general": " ",
       "expenses": "Overheads",
-      "finalTotalMarkup": "Final Total Markups and Taxes"
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "estimateExportButton" : "Download Estimate"
     },
     "grid": {
       "noData": "No data"
@@ -538,6 +539,9 @@
       "cancelSearch": "Cancel"
     },
     "auditTrail": "Audit Trail"
+  },
+  "graphicalTakeoff":{
+    "loading": "Loading"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
@@ -909,6 +913,9 @@
     "siteNameColumn": "Name",
     "backToSites": "Back to Sites",
     "create": "Create",
+    "discard": "Discard",
+    "discardChanges": "Discard Changes",
+    "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
     "cancel": "Cancel",
     "siteDetails": "Site Details",
     "siteName": "Site Name",

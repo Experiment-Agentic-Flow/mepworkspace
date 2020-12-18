@@ -9,7 +9,7 @@ export interface CanComponentDeactivate {
 @Injectable({
   providedIn: 'root'
 })
-export class ContactsFeatureCanDeactivateGuard implements CanDeactivate<CanComponentDeactivate> {
+export class SharedCanDeactivateGuard implements CanDeactivate<CanComponentDeactivate> {
   canDeactivate(
     component: CanComponentDeactivate,
     currentRoute: ActivatedRouteSnapshot,
