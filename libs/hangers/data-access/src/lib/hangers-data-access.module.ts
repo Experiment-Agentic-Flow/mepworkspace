@@ -28,6 +28,7 @@ import { HangersConfigServiceProvider } from './services/hangers-config-service-
 import { BrowserModule } from '@angular/platform-browser';
 import { DxSelectBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
+import { WebBrowserBridgeModule } from '@mep/web-browser-bridge'
 
 @NgModule({
   imports: [
@@ -43,7 +44,8 @@ import { TranslocoModule } from '@ngneat/transloco';
     DxTextBoxModule,
     DxTemplateModule,
     DxButtonModule,
-    TranslocoModule
+    TranslocoModule,
+    WebBrowserBridgeModule
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
     // EffectsModule.forRoot([HangersPrepareEffects])
   ],
