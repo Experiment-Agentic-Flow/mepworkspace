@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffGridConfigFactory } from '../common/takeoff-grid-config-factory';
+import { By } from '@angular/platform-browser';
 
 describe('TakeoffGridSwissComponent', () => {
   let component: TakeoffGridSwissComponent;
@@ -35,7 +36,7 @@ describe('TakeoffGridSwissComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should retrive the grid configuration', () => {
+  it('should retrieve the grid configuration', () => {
     const takeoffGridConfigFactory: TakeoffGridConfigFactory = TestBed.inject(TakeoffGridConfigFactory);
     const takeoffGridConfigFactorySpy = spyOn(takeoffGridConfigFactory, 'getGridOptions').and.returnValue(<any>{
       options: []
@@ -46,5 +47,15 @@ describe('TakeoffGridSwissComponent', () => {
     fixture.detectChanges();
 
     expect(takeoffGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.Swiss);
+  });
+
+  it('should check the currency symbol', () => {
+    fixture = TestBed.createComponent(TakeoffGridSwissComponent);
+    component = fixture.componentInstance;
+    component.currencySymbol = '$';
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    expect(mepGrid.gridOptions.currencySymbol).toEqual('$');
   });
 });
