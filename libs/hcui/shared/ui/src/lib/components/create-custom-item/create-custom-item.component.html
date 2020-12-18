@@ -13,7 +13,6 @@
           id="txtItemDescription" 
           class="t-input input-with-clear" 
           name="description"
-          [ngModel]="description.value"
           formControlName="description" 
           [placeholder]="t('itemDescriptionPlaceholder')" 
           maxlength="100" 
@@ -26,6 +25,7 @@
                   class="t-input-icon clear ticons ticons-clear"
                   (click)="clearDescription()"
                   placement="top" 
+                  tabindex="-1"
                   ngbTooltip="{{ t('clearButtonText') }}"
           ></button>
         </div>
