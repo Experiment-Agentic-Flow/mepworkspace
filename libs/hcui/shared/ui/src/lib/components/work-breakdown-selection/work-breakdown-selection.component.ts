@@ -1,5 +1,3 @@
-import { tap } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { WbsSet } from '../../models/wbs-set.model';
@@ -11,39 +9,31 @@ import { WbsSet } from '../../models/wbs-set.model';
 })
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
+  @Input() items: WbsSet[];
 
-  initialItems$: Observable<WbsSet[]> = of([
-    {
-      forestId: 'customer_forest',
-      nodeId: 'node1',
-      nodeName: 'System 3',
-      treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure',
-      context: 'customer'
-    },
-    {
-      forestId: 'customer_forest',
-      nodeId: 'node2',
-      nodeName: 'Office Area',
-      treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure',
-      context: 'customer'
-    },
-    {
-      forestId: 'customer_forest',
-      nodeId: 'node3',
-      nodeName: 'Level 1',
-      treeId: 'wbs_1',
-      treeName: 'Work Breakdown Structure',
-      context: 'customer'
-    }
-  ]);
+  constructor() {}
 
-  items$: Observable<WbsSet[]>;
-
-  constructor() {
-    this.items$ = this.initialItems$.pipe(tap(items => items.sort((a, b) => (a.nodeName < b.nodeName ? -1 : 1))));
+  ngOnInit() {
+    this.items = this.items.sort((a, b) => (a.nodeName < b.nodeName ? -1 : 1));
   }
 
-  ngOnInit() {}
+  onCreateNewWbs(name: string) {
+    const wbsSet: WbsSet = {
+      nodeId: '',
+      nodeName: name,
+      treeId: '',
+      treeName: '',
+      forestId: '',
+      context: ''
+    }
+    return wbsSet;
+  }
+
+  onChanges(event: WbsSet) {
+    //when a new wbs is created, the items list is sorted alphabetically
+    if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
+      this.items = [...this.items, event];
+      this.items = this.items.sort((a, b) => (a.nodeName.toLowerCase() < b.nodeName.toLowerCase() ? -1 : 1));
+    }
+  }
 }
