@@ -37,7 +37,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   cellTemplate : 'defaultCell',
   dataField: undefined,
   headerCellTemplate: 'defaultHeaderCell',
-  visible: true
+  visible: true,
+  allowSorting: false
 }
 
 /**
