@@ -25,7 +25,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   @Output() public closeEvent = new EventEmitter<boolean>();
 
   createCustomItemViewModel: CreateCustomItemFormModel;
-  itemCatalogDescriptionForm: FormGroup;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -51,7 +50,7 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemCatalogDescriptionForm = this.createFormObject(this.createCustomItemViewModel);
+    this.itemForm = this.createFormObject(this.createCustomItemViewModel);
 
     // this is used for testing purposed so QA can be done on develop
     // once the task to integrate the value from search is done, this can be removed

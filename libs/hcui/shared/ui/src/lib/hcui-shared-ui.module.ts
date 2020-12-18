@@ -52,7 +52,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     ContentHostDirective,
     TakeoffItemQuantityComponent,
     TakeoffPricingLaborComponent,
-    ItemDetailsComponent
+    ItemDetailsComponent,
+    MepEstimateFooterComponent
   ],
 
   exports: [
