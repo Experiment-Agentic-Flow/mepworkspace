@@ -12,7 +12,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
-  @Input('isPanelOpen') public isPanelOpen = false;
   @Input() isSwissRegion: boolean;
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
@@ -47,7 +46,6 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
   }
 
-
   public createFormObject(viewModel: CreateCustomItemFormModel) {
     if (!viewModel) {
       return null;
@@ -80,8 +78,10 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm.reset();
     this.isFormSubmitted = false;
-    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
-    this.itemDetails.setSizeFieldsDisabled();
+    setTimeout(() => {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+      this.itemDetails.setSizeFieldsDisabled();
+    });
   }
 
   onOpen() {
