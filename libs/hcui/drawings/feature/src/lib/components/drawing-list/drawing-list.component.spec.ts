@@ -237,11 +237,12 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should ask for confirmation before deleting a drawing', fakeAsync(() => {
+            const stateService: StateService = TestBed.inject(StateService);
+            stateService.canDeleteDrawing = () => of(true);
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
-
             const confirmSpy = spyOn(dialog, "custom").and.callThrough();
-            subject.deleteDrawing(drawingModel);
 
+            subject.deleteDrawing(drawingModel);
             flush();
 
             expect(confirmSpy).toHaveBeenCalled();

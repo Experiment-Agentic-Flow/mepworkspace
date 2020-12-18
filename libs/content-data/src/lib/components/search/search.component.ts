@@ -78,6 +78,7 @@ export class SearchComponent implements OnInit {
   triggerClickOnSearchBtn() {
     //we need to trigger the click on the search btn because a direct call to onSearch() is not supported
     let searchBtn = document.getElementById('btnSearchItemDB');
+    /* istanbul ignore else */
     if (searchBtn) {
       searchBtn.click();
     }
