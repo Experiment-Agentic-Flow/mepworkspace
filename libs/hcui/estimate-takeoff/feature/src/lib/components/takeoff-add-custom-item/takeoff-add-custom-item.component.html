@@ -33,7 +33,8 @@
       <div *ngIf="featureWBS$ | async">
         <mep-work-breakdown-selection
           #workBreakdownSelection
-          [form]="itemForm">
+          [form]="itemForm"
+          [items]="wbsSetItems$ | async">
         </mep-work-breakdown-selection>
       </div>
       <div class="panel-footer">
