@@ -33,14 +33,10 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         takeWhile(() => this.isAlive)
       )
       .subscribe(([filterCategories, isLoadingFilters]) => {
-                if (!isLoadingFilters && filterCategories?.length === 0) {
-                  contentSearchFacade.loadFilterCategories();
-                }
-            }
-      );
-
-
-
+        if (!isLoadingFilters && filterCategories?.length === 0) {
+          contentSearchFacade.loadFilterCategories();
+        }
+      });
   }
 
   get contentComponentKey(): ContentPanelComponentKey {

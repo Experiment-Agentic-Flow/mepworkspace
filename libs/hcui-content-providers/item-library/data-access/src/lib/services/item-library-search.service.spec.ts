@@ -42,7 +42,7 @@ describe('ItemLibrarySearchService', () => {
       subject.search(searchWords,"123456").subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
@@ -54,7 +54,7 @@ describe('ItemLibrarySearchService', () => {
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -78,7 +78,7 @@ describe('ItemLibrarySearchService', () => {
       subject.search(searchWords).subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
@@ -91,7 +91,7 @@ describe('ItemLibrarySearchService', () => {
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -112,11 +112,10 @@ describe('ItemLibrarySearchService', () => {
 
 
       let searchData: any;
-      const searchWords = "search words to use";
       subject.search("","123456").subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
@@ -128,7 +127,7 @@ describe('ItemLibrarySearchService', () => {
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -152,7 +151,7 @@ describe('ItemLibrarySearchService', () => {
       subject.search(searchWords).subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
@@ -165,7 +164,7 @@ describe('ItemLibrarySearchService', () => {
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -247,7 +246,7 @@ describe('ItemLibrarySearchService', () => {
 
     });
 
-    it('should set tehe parentId to an empty string if parentId is falsy', () => {
+    it('should set the parentId to an empty string if parentId is falsy', () => {
       const config = TestBed.inject(ItemLibraryDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);

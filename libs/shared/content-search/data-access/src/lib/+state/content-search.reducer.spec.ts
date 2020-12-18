@@ -47,27 +47,16 @@ describe('Content Search Reducer', () => {
       expect(newState.selectedProviderId).toEqual('provider-id');
     });
 
-    it('should set filterCategories to an empty array', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: ['1'] };
+    it('should set filterCategories and searchresults to an empty array and isloadingFilters to false', () => {
+      const initialState: ContentSearchState = <any>{ 
+        filterCategories: ['1'], 
+        searchResults: ['1'], 
+        isLoadingFilters: true };
       const action = ContentSearchActions.selectContentProvider('provider-id');
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.filterCategories).toEqual([]);
-    });
-
-    it('should set searchResults to an empty array', () => {
-      const initialState: ContentSearchState = <any>{ searchResults: ['1'] };
-      const action = ContentSearchActions.selectContentProvider('provider-id');
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
       expect(newState.searchResults).toEqual([]);
-    });
-
-    it('should set isLoadingFilters to false', () => {
-      const initialState: ContentSearchState = <any>{ isLoadingFilters: true };
-      const action = ContentSearchActions.selectContentProvider('provider-id');
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
       expect(newState.isLoadingFilters).toEqual(false);
     });
   });

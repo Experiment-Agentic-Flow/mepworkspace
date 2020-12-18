@@ -64,7 +64,7 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
     }
 
     const stack: Array<FilterCategory> = [...filters];
-    let parentFilter
+    let parentFilter;
     while (stack.length > 0) {
       const filter = stack.pop();
       if (filter.id === filterId) {

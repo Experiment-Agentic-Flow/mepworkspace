@@ -70,7 +70,7 @@ export const updateFilterLoading = createAction(
   (payload: boolean) => ({ payload })
 );
 
-export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH', (payload: {searchFilters: SearchFilterCategory[],searchTerm: string}) => ({
+export const loadFilterSearch = createAction('[Content Search] LOAD_FILTERED_SEARCH', (payload: {searchFilters: SearchFilterCategory[], searchTerm: string}) => ({
   payload
 }));
 
