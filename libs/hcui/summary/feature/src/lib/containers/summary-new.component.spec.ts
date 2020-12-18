@@ -4,12 +4,13 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent } from 'ng-mocks';
 import { SummaryGridComponent } from '../components/summary-grid/summary-grid.component';
+import { SummaryToolbarComponent } from '../components/summary-toolbar/summary-toolbar.component';
 import { SummaryNewComponent } from './summary-new.component';
 
 describe('SummaryNewComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent)],
+      declarations: [SummaryNewComponent, MockComponent(SummaryGridComponent), MockComponent(SummaryToolbarComponent)],
       imports: [
         TranslocoTestingModule,
         TranslocoLocaleModule.init()
@@ -28,6 +29,8 @@ describe('SummaryNewComponent', () => {
 
   it('should display the summary grid component', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+    
     const summaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent));
     expect(summaryGrid).toBeTruthy();
   });

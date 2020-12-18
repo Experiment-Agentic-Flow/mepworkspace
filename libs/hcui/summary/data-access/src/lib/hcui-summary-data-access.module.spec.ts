@@ -4,7 +4,7 @@ import { HcuiSummaryDataAccessModule } from './hcui-summary-data-access.module';
 describe('HcuiSummaryDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiSummaryDataAccessModule]
+      imports: [HcuiSummaryDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
