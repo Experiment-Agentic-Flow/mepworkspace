@@ -5,5 +5,5 @@
 import { Issue } from './issue.model';
 
 export class IssuePage {
-    public issues: Issue[];
+  public issues: Issue[];
 }

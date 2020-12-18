@@ -8,9 +8,11 @@ import { HttpInterceptorService } from './http-interceptor.service';
 import { TokenProvider } from './token.provider';
 
 describe('HttpInterceptorService', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [TokenProvider]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [TokenProvider]
+    })
+  );
 
   it('should be created', () => {
     const service: HttpInterceptorService = TestBed.inject(HttpInterceptorService);

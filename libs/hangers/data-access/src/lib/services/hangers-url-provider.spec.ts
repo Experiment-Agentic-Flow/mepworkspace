@@ -7,16 +7,17 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { HangerURLProvider } from './hangers-url-provider';
 
 describe('HangerURLProvider', () => {
-
   const initialState = {
     hangers: {
-      platformURL: 'dummy-url',
+      platformURL: 'dummy-url'
     }
   };
 
-  beforeEach(() => TestBed.configureTestingModule({
-    providers: [HangerURLProvider, provideMockStore({initialState})]
-  }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [HangerURLProvider, provideMockStore({ initialState })]
+    })
+  );
 
   it('should be created', () => {
     const service: HangerURLProvider = TestBed.inject(HangerURLProvider);
