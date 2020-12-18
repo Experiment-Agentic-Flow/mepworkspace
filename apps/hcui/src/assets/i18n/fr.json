@@ -214,6 +214,19 @@
     "loadSummary": "Erreur lors du chargement des articles avec prix",
     "applyPricingUpdate": "Erreur lors de l'application des mises à jour des prix"
   },
+  "newSummary": {
+    "grouping": {
+      "itemsGrouping": "Groupement d'articles",
+      "addGrouping": "Ajouter un groupement",
+      "clearAll": "Tout effacer",
+      "drawing": "Dessin",
+      "system": "Système",
+      "itemType": "Type d'article",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "material": "Matériel"
+    }
+  },
   "error": {
     "errorPageTitle": "Oups! Une erreur s'est produite.",
     "errorPageCardMessage": "Une erreur s'est produite dans votre session. Veuillez vous déconnecter et vous reconnecter pour continuer à travailler sur votre offre. Nous nous excusons pour le désagrément occasionné !",
@@ -444,7 +457,8 @@
       "equipment": "de location",
       "general": "Frais",
       "expenses": "généraux",
-      "finalTotalMarkup": "Total final des suppléments et des taxes"
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "estimateExportButton": "Télécharger l'offre"
     },
     "grid": {
       "noData": "Pas de données"
@@ -517,8 +531,11 @@
     },
     "auditTrail": "Liste d'articles"
   },
+  "graphicalTakeoff":{
+    "loading": "Chargement"
+  },
   "estimateTakeoff": {
-    "deleteItemAuditTrailButton":"Supprimer",
+    "deleteItemAuditTrailButton": "Supprimer",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -569,13 +586,6 @@
     },
     "customItem": {
       "customItemTitle": "Créer et ajouter un article"
-    },
-    "itemCatalogDescription": {
-      "itemDescription": "Description de l'article",
-      "itemDescriptionPlaceholder": "Entrer la description de l'article",
-      "itemNameRequired": "La description est requise",
-      "catalogNumber": "Numéro d'article",
-      "catalogNumberPlaceholder": "Saisir la référence catalogue"
     }
   },
   "takeoff": {
@@ -914,6 +924,9 @@
     "backToSites": "Revenir aux sites",
     "create": "Créer",
     "cancel": "Annuler",
+    "discard": "Ignorer",
+    "discardChanges": "Ignorer les modifications",
+    "discardChangesWarningMessage": "Voulez-vous vraiment annuler les modifications ?",
     "siteDetails": "Détails du Site",
     "siteName": "Nom du Site",
     "siteNameRequired":"Le nom du site est requis",
@@ -924,6 +937,30 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
-    "failedLoadSites": "Erreur lors du chargement des sites"
+    "failedLoadSites": "Erreur lors du chargement des sites",
+    "failedSaveSite" : "Erreur lors de l'enregistrement du site"
+  },
+  "itemCatalogDescription": {
+    "itemDescription": "Description de l'article",
+    "itemDescriptionPlaceholder": "Entrer la description de l'article",
+    "itemNameRequired": "La description est requise",
+    "catalogNumber": "Numéro d'article",
+    "catalogNumberPlaceholder": "Saisir la référence catalogue"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Détails",
+    "sizeOneLabel": "Première dimension",
+    "sizeOnePlaceholder": "Saisir la taille",
+    "sizeTwoLabel": "Deuxième dimenstion",
+    "sizeTwoPlaceholder": "Saisir la taille",
+    "sizeThreeLabel": "Troisième dimension",
+    "sizeThreePlaceholder": "Saisir la taille",
+    "sizeInvalidFormatError": "Format non valide, valeurs de taille précédentes requises",
+    "materialLabel": "Matériel",
+    "materialPlaceholder": "Saisir le matériel",
+    "itemTypeLabel": "Type d'article",
+    "itemTypePlaceholder": "Saisir le type d'article",
+    "manufacturerLabel": "Fabricant",
+    "manufacturerPlaceholder": "Saisir le fabricant"
   }
 }

@@ -214,6 +214,19 @@
     "loadSummary": "Error loading priced items",
     "applyPricingUpdate": "Error applying price updates"
   },
+  "newSummary": {
+    "grouping": {
+      "itemsGrouping": "Items Grouping",
+      "addGrouping": "Add grouping",
+      "clearAll": "Clear All",
+      "drawing": "Drawing",
+      "system": "System",
+      "itemType": "Item Type",
+      "manufacturer": "Manufacturer",
+      "vendor": "Supplier",
+      "material": "Material"
+    }
+  },
   "error": {
     "errorPageTitle": "Oops! Something went wrong.",
     "errorPageCardMessage": "There was an error with your session. Please log out and sign in again to continue your estimate. We're very sorry for the inconvenience!",
@@ -444,7 +457,8 @@
       "equipment": "Equipment",
       "general": "General",
       "expenses": "Expenses",
-      "finalTotalMarkup": "Final Total Markups and Taxes"
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "estimateExportButton": "Download Estimate"
     },
     "grid": {
       "noData": "No data"
@@ -517,8 +531,11 @@
     },
     "auditTrail": "Audit Trail"
   },
+  "graphicalTakeoff":{
+    "loading": "Loading"
+  },
   "estimateTakeoff": {
-    "deleteItemAuditTrailButton":"Delete",
+    "deleteItemAuditTrailButton": "Delete",
     "grid": {
       "catalogueNumber": "Catalog Number",
       "itemDescription": "Item Description",
@@ -569,13 +586,6 @@
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
-    },
-    "itemCatalogDescription": {
-      "itemDescription": "Item Description",
-      "itemDescriptionPlaceholder": "Enter item description",
-      "itemNameRequired": "Description is required",
-      "catalogNumber": "Catalog Number",
-      "catalogNumberPlaceholder": "Enter catalog number"
     }
   },
   "takeoff": {
@@ -913,6 +923,9 @@
     "backToSites": "Back to Sites",
     "create": "Create",
     "cancel": "Cancel",
+    "discard": "Discard",
+    "discardChanges": "Discard Changes",
+    "discardChangesWarningMessage": "Are you sure you want to discard the changes?",
     "siteDetails": "Site Details",
     "siteName": "Site Name",
     "siteNameRequired":"Site Name is required",
@@ -923,6 +936,30 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
-    "failedLoadSites": "Failed to load sites"
+    "failedLoadSites": "Failed to load sites",
+    "failedSaveSite" : "Failed to save the site"
+  },
+  "itemCatalogDescription": {
+    "itemDescription": "Item Description",
+    "itemDescriptionPlaceholder": "Enter item description",
+    "itemNameRequired": "Description is required",
+    "catalogNumber": "Catalog Number",
+    "catalogNumberPlaceholder": "Enter catalog number"
+  },
+  "itemDetails":{
+    "detailsSectionHeader": "Details",
+    "sizeOneLabel": "Size One",
+    "sizeOnePlaceholder": "Enter size",
+    "sizeTwoLabel": "Size Two",
+    "sizeTwoPlaceholder": "Enter size",
+    "sizeThreeLabel": "Size Three",
+    "sizeThreePlaceholder": "Enter size",
+    "sizeInvalidFormatError": "Invalid format, previous size values required",
+    "materialLabel": "Material",
+    "materialPlaceholder": "Enter material",
+    "itemTypeLabel": "Item Type",
+    "itemTypePlaceholder": "Enter item type",
+    "manufacturerLabel": "Manufacturer",
+    "manufacturerPlaceholder": "Enter manufacturer"
   }
 }

@@ -28,9 +28,12 @@
   style="padding-bottom:15px;padding-top:15px;white-space: nowrap">No
   Picklists Created</p>
 <div *ngIf="picklistsForSystem" style="background-color:white;">
+  <!-- HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2 -->
+  <!-- Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS -->
+  <!-- [allowItemReordering]="false" (onItemReordered)="itemReordered($event)" -->
   <dx-list [dataSource]="picklistsDataSource" itemTemplate="item" labelLocation="top" selectionMode="single" noDataText=""
     [focusStateEnabled]="false" [activeStateEnabled]="false" [visible]="picklistsForSystem.length > 0"
-    [allowItemReordering]="false" (onItemReordered)="itemReordered($event)" [searchEnabled]="true" searchExpr="name">
+    [searchEnabled]="true" searchExpr="name">
     <dxo-search-editor-options placeholder="Search by picklist name" [elementAttr]="{ class: 'part-search'}">
       </dxo-search-editor-options>
     <div *dxTemplate="let item of 'item'; let i = index">
