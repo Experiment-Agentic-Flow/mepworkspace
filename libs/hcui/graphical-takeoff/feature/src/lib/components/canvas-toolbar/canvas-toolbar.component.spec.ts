@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolbarComponent } from '@hcworkspace/canvas';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
@@ -74,7 +74,6 @@ describe('CanvasToolbarComponent', () => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
     component.isScaleSet = true;
-    component.selectedScale = { id: ''};
     fixture.detectChanges();
   });
 
@@ -106,19 +105,24 @@ describe('CanvasToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should open the scale dropdown if the scale is not set', () => {
-
+  it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
     component.isScaleSet = false;
-
-    const sizesSelectBoxNgNewTakeoff: NgSelectComponent = component.scaleSelector;
-    const scaleElementSpy = spyOn(sizesSelectBoxNgNewTakeoff, 'open').and.callThrough();
-
-    component.ngOnChanges({});
-
+    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
+    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
+    component.ngOnInit();
+    flush();
     fixture.detectChanges();
-
     expect(scaleElementSpy).toHaveBeenCalled();
-  });
+  }));
 
+  it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
+    component.isScaleSet = true;
+    const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
+    const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
+    component.ngOnInit();
+    flush();
+    fixture.detectChanges();
+    expect(scaleElementSpy).not.toHaveBeenCalled();
+  }));
 
 });
