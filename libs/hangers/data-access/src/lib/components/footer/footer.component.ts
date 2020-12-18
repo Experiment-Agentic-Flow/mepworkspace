@@ -23,13 +23,4 @@ export class FooterComponent implements OnInit {
     this.cancelButtonTextName = 'Cancel';
     this.cancelButtonEnableState = true;
   }
-
-  // placeMethod() {
-  //   console.log('Placing hanger');
-  // }
-
-  // cancelMethod() {
-  //   console.log('Cancel');
-  // }
-
 }

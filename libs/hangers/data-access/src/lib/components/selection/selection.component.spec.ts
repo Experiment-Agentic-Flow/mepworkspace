@@ -33,11 +33,11 @@ describe('SelectionComponent', () => {
 
   it('should send selection', () => {
     const event = {
-        value: "dummy"
+      value: 'dummy'
     };
 
     const expectedNumberOfSelectedElement = 1;
-    const router = TestBed.inject<DistributionRouter>(DistributionRouter)
+    const router = TestBed.inject<DistributionRouter>(DistributionRouter);
     const routerSpy = spyOn(router, 'onSwitchingSelection').and.returnValue(expectedNumberOfSelectedElement);
 
     component.sendSelectionMethod(event);
@@ -48,11 +48,11 @@ describe('SelectionComponent', () => {
 
   it('should send selection', () => {
     const event = {
-        value: null
+      value: null
     };
 
     const expectedNumberOfSelectedElement = 1;
-    const router = TestBed.inject<DistributionRouter>(DistributionRouter)
+    const router = TestBed.inject<DistributionRouter>(DistributionRouter);
     const routerSpy = spyOn(router, 'onSwitchingSelection');
 
     component.sendSelectionMethod(event);

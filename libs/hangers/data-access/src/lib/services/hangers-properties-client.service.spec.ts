@@ -5,7 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { HangersPropertiesClientService } from './hangers-properties-client.service';
-import { HttpHandler, HttpClient,  } from '@angular/common/http';
+import { HttpHandler, HttpClient } from '@angular/common/http';
 import { HttpService } from './http.service';
 import { HttpMethod, HttpRequest } from '../models/http-request.model';
 import { URLProvider } from './url.provider';
@@ -14,12 +14,7 @@ import { of } from 'rxjs';
 describe('HangersPropertiesClientService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        {provide: URLProvider, useClass: UrlProviderMock},
-        HttpHandler,
-        HttpClient,
-        HttpService,
-      ]
+      providers: [{ provide: URLProvider, useClass: UrlProviderMock }, HttpHandler, HttpClient, HttpService]
     });
   });
 
@@ -28,9 +23,8 @@ describe('HangersPropertiesClientService', () => {
     expect(service).toBeTruthy();
   });
 
-
   it('startReportCreation should send request', async () => {
-   // Arrange
+    // Arrange
     const httpService = TestBed.inject(HttpService);
     const urlService = TestBed.inject(URLProvider);
     const sessionId = '1234-1234-1234-1234';
@@ -49,9 +43,7 @@ describe('HangersPropertiesClientService', () => {
     const clientService = new HangersPropertiesClientService(httpService, urlService);
 
     // Act
-    const resultProperties$ = clientService.getProperties(
-      sessionId
-    );
+    const resultProperties$ = clientService.getProperties(sessionId);
 
     // Assert
     resultProperties$.subscribe(resultProps => {

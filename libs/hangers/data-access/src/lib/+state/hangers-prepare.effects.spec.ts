@@ -105,20 +105,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     );
   });
 
-  // it('LoadUserPreferences should dispatch LoadUserPreferencesSuccess no properties', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const propertyClientService = TestBed.inject<HangersPropertiesClientService>(HangersPropertiesClientService);
-
-  //   spyOn(propertyClientService, 'getProperties').and.throwError('Error');
-
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
-
-  //   // Assert
-  //   expect(effects.loadUserPreferences).toBeObservable(hot('-a', { a: prepareActions.LoadUserPreferencesFailure() }));
-  // });
-
   it('LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore', () => {
     // Arrange
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
