@@ -57,7 +57,7 @@ import {
   ApplicationSettingsError,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest,
+  SaveCompanyWbsForest
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
