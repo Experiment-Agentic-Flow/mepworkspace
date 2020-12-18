@@ -1,7 +1,8 @@
 import { Labor } from './labor';
 import { Price } from "./price";
 
-export interface PriceLabor {
+export interface PriceLaborQuantity {
   price: Price;
   labor: Labor;
+  quantity: number;
 }

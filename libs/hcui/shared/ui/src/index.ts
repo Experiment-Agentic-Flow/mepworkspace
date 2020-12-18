@@ -9,4 +9,4 @@ export * from './lib/models/content-view-type';
 export * from './lib/components/item-catalog-description/item-catalog-description.component';
 export * from './lib/components/takeoff-item-quantity/takeoff-item-quantity.component';
 export * from './lib/components/takeoff-pricing-labor/takeoff-pricing-labor.component';
-export * from './lib/models/pricing-labor';
+export * from './lib/models/price-labor-quantity';

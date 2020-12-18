@@ -3,5 +3,4 @@ export interface Price {
   priceLaborUnit: string;
   priceLaborUnitDisplayValue?: number;
   totalPrice?: number;
-  quantity: number;
 }

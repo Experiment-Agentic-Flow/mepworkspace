@@ -39,6 +39,7 @@
           cellTemplate="precisionTwoCellBold"
           [allowEditing]="false"
           headerCellTemplate="totalPriceHeader"
+          [calculateCellValue]="calculateTotalPrice"
         ></dxi-column>
 
         <div *dxTemplate="let cell of 'priceHeader'" [attr.data-test-header]="cell.column.dataField">
@@ -61,7 +62,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onPriceChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onPriceLaborUnitChanged(data, this.tbPriceLaborUnit.value)"
             dataType="number"
           >
           </dx-number-box>
@@ -117,6 +118,7 @@
           cellTemplate="precisionThreeCellBold"
           [allowEditing]="false"
           headerCellTemplate="totalLaborHeader"
+          [calculateCellValue]="calculateTotalLabor"
         ></dxi-column>
         <div *dxTemplate="let data of 'laborEditTemplate'">
           <dx-number-box
@@ -134,7 +136,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onLaborChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onPriceLaborUnitChanged(data, this.tbPriceLaborUnit.value)"
             dataType="number"
           >
           </dx-number-box>
