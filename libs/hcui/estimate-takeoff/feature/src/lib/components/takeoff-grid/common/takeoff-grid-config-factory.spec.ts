@@ -21,7 +21,7 @@ describe('TakeoffGridConfigFactory', () => {
     expect(factory).toBeTruthy();
   });
 
-  it('should get Na Mechanical column config', () => {
+  it('should get NA Mechanical column config', () => {
     const factory = TestBed.inject(TakeoffGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.NAMechanical);
@@ -29,7 +29,7 @@ describe('TakeoffGridConfigFactory', () => {
     expect(config.columns.length).toEqual(10);
   });
 
-  it('should get Na Electrical column config', () => {
+  it('should get NA Electrical column config', () => {
     const factory = TestBed.inject(TakeoffGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.NAElectrical);
