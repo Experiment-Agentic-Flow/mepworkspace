@@ -109,7 +109,7 @@
   margin-right: 8px;
 }
 
-.item-manager-navigation-bar, .contracts-navigation-bar {
+.item-manager-navigation-bar {
   height: 48px;
   width: 100%;
   display: flex;
@@ -151,7 +151,7 @@
   top: -36px;
 }
 
-.item-manager-title, .contracts-title {
+.item-manager-title {
   height: 100%;
   width: 350px;
   color: $col_white;
@@ -168,7 +168,7 @@
   padding: 4px;
 }
 
-.item-manager-title .header-logo, .contracts-title .header-logo{
+.item-manager-title .header-logo {
   height:30px;
   padding: 0px 16px;
 }
