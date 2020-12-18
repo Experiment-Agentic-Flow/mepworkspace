@@ -10,7 +10,6 @@ export interface IFeatureToggle {
   TRUEST_ITEMMANAGER: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
-  TruEst_Dev_ShowSwissRegion: boolean;
   TruEst_Contacts: boolean;
   TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
@@ -18,6 +17,7 @@ export interface IFeatureToggle {
   TruEst_Summary: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Contracts: boolean;
+  TruEst_Dev_EstimateExport: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -33,7 +33,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TRUEST_ITEMMANAGER: boolean;
   TruEst_TakeoffListMgmt: boolean;
   TruEst_Application_Settings: boolean;
-  TruEst_Dev_ShowSwissRegion: boolean;
   TruEst_Contacts: boolean;
   TruEst_Sites: boolean;
   TruEst_NewTakeoff: boolean;
@@ -43,6 +42,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Summary: boolean;
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Contracts: boolean;
+  TruEst_Dev_EstimateExport: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -58,7 +58,6 @@ export const initialFeatureData: FeatureToggleData = {
   TRUEST_ITEMMANAGER: false,
   TruEst_TakeoffListMgmt: false,
   TruEst_Application_Settings: false,
-  TruEst_Dev_ShowSwissRegion: false,
   TruEst_Contacts: false,
   TruEst_Sites: false,
   TruEst_NewTakeoff: false,
@@ -67,5 +66,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Hide_Systems: false,
   TruEst_Summary: false,
   TruEst_Dev_BaseWBS: false,
-  TruEst_Contracts: false
+  TruEst_Contracts: false,
+  TruEst_Dev_EstimateExport: false
 };

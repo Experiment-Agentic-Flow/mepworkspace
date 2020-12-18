@@ -9,6 +9,7 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 import { SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { SitesResolverService } from '@hcworkspace/shared/sites/data-access';
+import { SharedCanDeactivateGuard } from '@hcworkspace/shared/ui';
 
 export const sharedSitesFeatureRoutes: Route[] = [
   {
@@ -24,6 +25,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     component: SiteDetailsComponent,
     pathMatch: 'full',
     canActivate: [FeatureFlagGuard],
+    canDeactivate: [SharedCanDeactivateGuard],
     data: { featureFlagGuard: { name: 'TruEst_Sites', redirectTo: 'estimates' } }
   }
 ];
