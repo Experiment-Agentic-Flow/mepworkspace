@@ -142,6 +142,8 @@ import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
+import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbsConfig';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
@@ -167,6 +169,7 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
 
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },

@@ -117,3 +117,14 @@
     padding-bottom: 6px
   }
 }
+
+:host ::ng-deep #export-button {
+  height: 36px;
+  width: 230px;
+}
+
+.footer-export {
+  display: flex;
+  align-items: center;
+  padding-left:16px;
+}

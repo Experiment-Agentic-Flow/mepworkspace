@@ -26,7 +26,6 @@ describe('LicenseFacade', () => {
         'TRUEST_ITEMMANAGER',
         'TruEst_TakeoffListMgmt',
         'TruEst_Application_Settings',
-        'TruEst_Dev_ShowSwissRegion',
         'TruEst_IndustrySetting',
         'TruEst_Contacts',
         'TruEst_CompanySetting',
@@ -78,24 +77,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.isCHLicenseFlag$.subscribe(data => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('showSwissRegion$ should return whether the current user has the TruEst_Dev_ShowSwissRegion feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
-      if (selector === licenseQuery.featureFlagsAcquired) {
-        return of(true);
-      }
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>(<unknown>{ TruEst_Dev_ShowSwissRegion: true }));
-      }
-    });
-    const facade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.showSwissRegion$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

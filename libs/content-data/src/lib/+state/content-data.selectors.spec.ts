@@ -1,6 +1,10 @@
 import { contentDataQuery } from './content-data.selectors';
 import { SearchResultsViewModel } from '../models/search-view.model';
-import { LuckinsFittingViewModel, LuckinsItemPriceViewModel, LuckinsSearchResultsViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import {
+  LuckinsFittingViewModel,
+  LuckinsItemPriceViewModel,
+  LuckinsSearchResultsViewModel
+} from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { LuckinsItemPriceUpdate } from '@hcworkspace/luckinsmodule';
 
 describe('ContentData Selectors', () => {
@@ -24,10 +28,10 @@ describe('ContentData Selectors', () => {
         price: price
       };
     createItemPriceUpdates = (price: number, priceEffectiveDate: Date): LuckinsItemPriceUpdate =>
-    <any>{
-      price: price,
-      priceEffectiveDate: priceEffectiveDate
-    };
+      <any>{
+        price: price,
+        priceEffectiveDate: priceEffectiveDate
+      };
 
     storeState = {
       contentData: {
@@ -134,6 +138,12 @@ describe('ContentData Selectors', () => {
       const selectedTSICode = (result as LuckinsFittingViewModel).tsiItemCode;
 
       expect(selectedTSICode).toBe('123');
+    });
+
+    it('getItemDetails() should return null', () => {
+      const result = contentDataQuery.getItemDetails(storeStateNotLoaded);
+
+      expect(result).toBe(null);
     });
 
     it('getLuckinsItemPrice() should return the price', () => {

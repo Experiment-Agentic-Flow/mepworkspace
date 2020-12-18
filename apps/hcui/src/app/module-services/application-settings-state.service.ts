@@ -12,7 +12,6 @@ import { TrimbleLicense } from '@hcworkspace/meplicense';
 export class ApplicationSettingsApiService extends AppSettingsStateService {
   featureFlagsLoaded$: Observable<boolean>;
   featureAppSettings$: Observable<boolean>;
-  showSwissRegion$: Observable<boolean>;
   selectedCustomer$: Observable<Customer>;
   license$: Observable<TrimbleLicense>;
   isEUContent$: Observable<boolean>;
@@ -28,7 +27,6 @@ export class ApplicationSettingsApiService extends AppSettingsStateService {
     super();
     this.selectedCustomer$ = this.customerFacade.selectedCustomer$;
     this.featureAppSettings$ = this.licenseFacade.featureAppSettings$;
-    this.showSwissRegion$ = this.licenseFacade.showSwissRegion$;
     this.featureFlagsLoaded$ = this.licenseFacade.flagsLoaded$;
     this.license$ = this.licenseFacade.license$;
     this.isEUContent$ = this.licenseFacade.isEUContent$;

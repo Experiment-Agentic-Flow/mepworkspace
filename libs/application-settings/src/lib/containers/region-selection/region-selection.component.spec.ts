@@ -46,7 +46,6 @@ describe('RegionSelectionComponent', () => {
 
     const appSettingsStateServiceStub: AppSettingsStateService = <any>{
       selectedCustomer$: of(<any>{ accountId: 'testId123' }),
-      showSwissRegion$: of(true),
       isIndustryRequired$: of(true),
       license$: of({
         productSku: '' // Empty productSku should not restrict the region options at all
@@ -181,19 +180,6 @@ describe('RegionSelectionComponent', () => {
       component.onSelectClicked(event);
 
       expect(eventSpy).not.toHaveBeenCalled();
-    });
-
-    it('should remove Switzerland option from dropdown when showSwissRegion$ is false', () => {
-      const appSettingsStateService = TestBed.inject(AppSettingsStateService);
-      appSettingsStateService.showSwissRegion$ = of(false);
-
-      fixture = TestBed.createComponent(RegionSelectionComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.regions).toBeDefined();
-      const chRegionIndex = component.regions.findIndex(option => option.region === 'CH');
-      expect(chRegionIndex).toEqual(-1);
     });
 
     it('onRegionSelectionFormSubmit should call facade.buildCompanySettingsByRegion() ', () => {
