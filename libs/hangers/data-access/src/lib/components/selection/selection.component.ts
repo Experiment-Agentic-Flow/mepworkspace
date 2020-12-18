@@ -26,6 +26,6 @@ export class SelectionComponent implements OnInit {
       return;
     }
 
-    this.numberOfSelectedElements = this.router.onSwitchingSelection(event.value.toUpperCase());
+    this.numberOfSelectedElements = this.router.onSwitchingSelection(event.value.toUpperCase()); //todo gfo - uppercase
   }
 }
