@@ -9,3 +9,4 @@ export * from './lib/models/content-view-type';
 export * from './lib/components/item-catalog-description/item-catalog-description.component';
 export * from './lib/validators/size-validator';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
+export * from './lib/models/wbs-set.model';
