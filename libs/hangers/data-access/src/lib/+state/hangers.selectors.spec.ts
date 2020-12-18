@@ -2,8 +2,26 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { HANGERS_FEATURE_KEY, initialHangersState } from "./hangers.reducer";
+import { initialHangersState } from "./hangers.reducer";
 import { getAccessToken, getDistributionKey, getHangersOptions, getHangersOptionsLoaded, getIssues, getPlatformURL, getPrepareStatus, getProgressStatus, getSessionId } from "./hangers.selectors";
+
+const createState = {
+  hangers: {
+      accessToken: '',
+      sessionId: '',
+      distributionKey: '',
+      progressStatus: '',
+      prepareStatus: '',
+      issues: [],
+      platformURL: '',
+      hangersOptions: {
+      TableName: '',
+      EqualDistances: false,
+      DistanceFromFitting: 0.0
+      },
+      hangersOptionsLoaded: false
+  }
+};
 
 describe('HangersSelectorTest', () => {
   it('Should select accessToken ', () => {
@@ -52,20 +70,3 @@ describe('HangersSelectorTest', () => {
   });
 });
 
-const createState = {
-    hangers: {
-        accessToken: '',
-        sessionId: '',
-        distributionKey: '',
-        progressStatus: '',
-        prepareStatus: '',
-        issues: [],
-        platformURL: '',
-        hangersOptions: {
-        TableName: '',
-        EqualDistances: false,
-        DistanceFromFitting: 0.0
-        },
-        hangersOptionsLoaded: false
-    }
-};
