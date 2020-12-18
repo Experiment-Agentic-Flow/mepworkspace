@@ -466,7 +466,8 @@
       "equipment": "Mietausrüstung",
       "general": "Allgemeine",
       "expenses": "Kosten",
-      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern"
+      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
+      "estimateExportButton": "Offerte herunterladen"
     },
     "grid": {
       "noData": "Keine Daten"
@@ -538,6 +539,9 @@
       "cancelSearch": "Abbrechen"
     },
     "auditTrail": "Stückliste"
+  },
+  "graphicalTakeoff":{
+    "loading": "Laden"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -911,6 +915,9 @@
     "backToSites": "Zurück zu Baustellen",
     "create": "Erstellen",
     "cancel": "Abbrechen",
+    "discard": "Verwerfen",
+    "discardChanges": "Änderungen verwerfen",
+    "discardChangesWarningMessage": "Wollen Sie die Änderungen wirklich verwerfen?",
     "siteDetails": "Standortangaben",
     "siteName": "Name des Standorts",
     "siteNameRequired":"Standortname muss angegeben werden",
