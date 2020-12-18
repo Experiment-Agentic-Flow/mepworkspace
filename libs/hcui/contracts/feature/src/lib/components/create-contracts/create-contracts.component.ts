@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-create-contracts',
+  selector: 'mep-create-contracts',
   templateUrl: './create-contracts.component.html',
   styleUrls: ['./create-contracts.component.scss']
 })
