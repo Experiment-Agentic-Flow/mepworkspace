@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffGridNaElectricalConfig } from '../takeoff-grid-na-electrical/takeoff-grid-na-electrical.config';
-import { TakeoffGridNaMechanicalConfig } from '../takeoff-grid-na-mechanical/takeoff-grid-na-mechanical.config';
-import { TakeoffGridSwissConfig } from '../takeoff-grid-swiss/takeoff-grid-swiss.config';
-import { TakeoffGridUkConfig } from '../takeoff-grid-uk/takeoff-grid-uk.config';
+import { TakeoffGridNaElectricalConfig } from './takeoff-grid-na-electrical.config';
+import { TakeoffGridNaMechanicalConfig } from './takeoff-grid-na-mechanical.config';
+import { TakeoffGridSwissConfig } from './takeoff-grid-swiss.config';
+import { TakeoffGridUkConfig } from './takeoff-grid-uk.config';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffGridConfigFactory {

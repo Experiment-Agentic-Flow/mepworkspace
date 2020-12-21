@@ -1,4 +1,4 @@
-import { TakeoffGridConfigFactory } from './components/takeoff-grid/common/takeoff-grid-config-factory';
+import { TakeoffGridConfigFactory } from './components/custom-item-grid/configuration/takeoff-grid-config-factory';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
@@ -26,11 +26,7 @@ import { CommonGridTemplatesComponent } from './components/regional-grids/shared
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffGridUkComponent } from './components/takeoff-grid/takeoff-grid-uk/takeoff-grid-uk.component';
-import { TakeoffGridSwissComponent } from './components/takeoff-grid/takeoff-grid-swiss/takeoff-grid-swiss.component';
-import { TakeoffGridComponent } from './components/takeoff-grid/takeoff-grid.component';
-import { TakeoffGridNaMechanicalComponent } from './components/takeoff-grid/takeoff-grid-na-mechanical/takeoff-grid-na-mechanical.component';
-import { TakeoffGridNaElectricalComponent } from './components/takeoff-grid/takeoff-grid-na-electrical/takeoff-grid-na-electrical.component';
+import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -90,7 +86,7 @@ export const estimateTakeoffRoutes: Route[] = [
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    HcuiEstimateTakeoffUiModule,
+    HcuiEstimateTakeoffUiModule.forRoot(),
     SharedContentSearchFeatureModule,
     DxDataGridModule,
     NgSelectModule,
@@ -113,11 +109,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    TakeoffGridUkComponent,
-    TakeoffGridSwissComponent,
-    TakeoffGridComponent,
-    TakeoffGridNaMechanicalComponent,
-    TakeoffGridNaElectricalComponent
+    CustomItemGridComponent
   ],
   providers: [DataGridConfigFactory, TakeoffGridConfigFactory]
 })

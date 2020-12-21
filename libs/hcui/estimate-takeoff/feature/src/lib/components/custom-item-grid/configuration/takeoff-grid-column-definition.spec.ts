@@ -27,7 +27,7 @@ describe('TakeoffGridColumnDefinition', () => {
       { propertyName: 'price', expected: { dataField: 'price', alignment: 'right' } },
       { propertyName: 'labor', expected: { dataField: 'laborHours', alignment: 'right' } },
       { propertyName: 'pricePerUnit', expected: { dataField: 'pricePerUnit', alignment: 'right' } },
-      { propertyName: 'quantityIs', expected: { dataField: 'quantityIs', alignment: 'left' } },
+      { propertyName: 'quantityIs', expected: { dataField: 'quantityIs', alignment: 'left' } }
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
