@@ -1,4 +1,4 @@
-import { TakeoffGridColumnDefinition } from './../common/takeoff-grid-column-definition';
+import { TakeoffGridColumnDefinition } from './takeoff-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 
@@ -8,7 +8,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 @Injectable({
   providedIn: 'root'
 })
-export class TakeoffGridUkConfig {
+export class TakeoffGridSwissConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: TakeoffGridColumnDefinition) {
@@ -21,8 +21,6 @@ export class TakeoffGridUkConfig {
     return [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
-      this.columnDefinitions.itemType,
-      this.columnDefinitions.size,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
