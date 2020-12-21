@@ -29,7 +29,7 @@ describe('ItemLibrarySearchService', () => {
   });
 
   describe('search', () => {
-    it('should return items from the item library API matching the provided search term', () => {
+    it('should return items from the item library API matching the provided search term and folderId', () => {
       const config = TestBed.inject(ItemLibraryDataAccessConfig);
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject: any = TestBed.inject(ItemLibrarySearchService);
@@ -39,22 +39,22 @@ describe('ItemLibrarySearchService', () => {
 
       let searchData: any;
       const searchWords = "search words to use";
-      subject.search(searchWords).subscribe(result => (searchData = result));
+      subject.search(searchWords,"123456").subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
           }
         ];
 
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%20words%20to%20use`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%20words%20to%20use/123456`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -62,7 +62,7 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%20words%20to%20use');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%20words%20to%20use/123456');
 
     });
 
@@ -78,7 +78,7 @@ describe('ItemLibrarySearchService', () => {
       subject.search(searchWords).subscribe(result => (searchData = result));
       const resultToReturn = <any> [
           {
-            desciption: "test"
+            description: "test"
           },
           {
             description: "test2"
@@ -86,12 +86,12 @@ describe('ItemLibrarySearchService', () => {
         ];
 
       
-      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use`);
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/%20%20`);
       testRequest.flush(resultToReturn);
 
       expect(searchData).toEqual([
         {
-          desciption: "test"
+          description: "test"
         },
         {
           description: "test2"
@@ -99,7 +99,80 @@ describe('ItemLibrarySearchService', () => {
       ]);
 
       expect(testRequest.request.method).toEqual('GET');     
-      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/%20%20');
+
+    });
+
+    it('should set the search term to %20%20 if searchterm is falsy', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+
+
+      let searchData: any;
+      subject.search("","123456").subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            description: "test"
+          },
+          {
+            description: "test2"
+          }
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/%20%20/123456`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          description: "test"
+        },
+        {
+          description: "test2"
+        }
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/%20%20/123456');
+
+    });
+
+    it('should set the currentfolderId to %20%20  if currentFolderId is falsy', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemLibraryURI = 'https://dev-itemLibraryserviceTest/part';      
+      
+      let searchData: any;
+      const searchWords = "search\\ words\\ \/to use";
+      subject.search(searchWords).subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            description: "test"
+          },
+          {
+            description: "test2"
+          }
+        ];
+
+      
+      const testRequest = httpTestingController.expectOne(`${config.itemLibraryURI}/parts/search%5C%20words%5C%20%2Fto%20use/%20%20`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          description: "test"
+        },
+        {
+          description: "test2"
+        }
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');     
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/parts/search%5C%20words%5C%20%2Fto%20use/%20%20');
 
     });
   });
@@ -137,11 +210,74 @@ describe('ItemLibrarySearchService', () => {
       expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/part/123456');
 
     });
-
-    
   });
 
+  describe('getChildFolders', () => {
+    it('should return a list of folders from the item library API matching the provided parentid', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
 
-  
+      config.itemManagerFolderURI = 'https://dev-itemLibraryserviceTest/folders';      
+
+
+      let searchData: any;    
+      subject.getChildFolders("123456").subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            id: "123456",
+            description: "test"
+          },
+          
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemManagerFolderURI}/childfolders/123456`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          id: "123456",
+          description: "test"
+        },
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/folders/childfolders/123456');
+
+    });
+
+    it('should set the parentId to an empty string if parentId is falsy', () => {
+      const config = TestBed.inject(ItemLibraryDataAccessConfig);
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject: any = TestBed.inject(ItemLibrarySearchService);
+
+      config.itemManagerFolderURI = 'https://dev-itemLibraryserviceTest/folders';      
+
+
+      let searchData: any;    
+      subject.getChildFolders().subscribe(result => (searchData = result));
+      const resultToReturn = <any> [
+          {
+            id: "123456",
+            description: "test"
+          },
+          
+        ];
+
+      const testRequest = httpTestingController.expectOne(`${config.itemManagerFolderURI}/childfolders/`);
+      testRequest.flush(resultToReturn);
+
+      expect(searchData).toEqual([
+        {
+          id: "123456",
+          description: "test"
+        },
+      ]);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual('https://dev-itemLibraryserviceTest/folders/childfolders/');
+
+    });
+  });
 });
 
