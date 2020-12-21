@@ -6,7 +6,8 @@ import { WbsPartialState, WbsState } from './wbs.reducer';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
-    customerHasWbsForest : false
+    customerHasWbsForest : false,
+    wbsReferenceData: null
   };
 
   let store: MockStore<WbsPartialState>;
