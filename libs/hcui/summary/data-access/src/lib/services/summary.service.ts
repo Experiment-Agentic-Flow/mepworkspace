@@ -27,7 +27,7 @@ export class SummaryService {
     const compositeObject: CompositeObjectGetModel = new CompositeObjectGetModel();
     compositeObject.estimate = estimate;
     compositeObject.drawingList = drawingList;
-    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/summaryget`, compositeObject);
+    return this.httpClient.post<TakeoffSummary>(`${this.summaryConfig.summaryV2_URI}/summaryget`, compositeObject,  { headers: { "No-Toast-On-Error" : "true" }});
   }
 
   putSummaryWithDrawings(summary: TakeoffSummary, drawingList: Drawing[], estmate: Estimate): Observable<TakeoffSummary> {

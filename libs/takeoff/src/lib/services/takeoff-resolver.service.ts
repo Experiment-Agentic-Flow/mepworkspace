@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 import { Resolve, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { Observable, merge } from 'rxjs';
-import { take, filter, tap } from 'rxjs/operators';
+import { take, filter } from 'rxjs/operators';
 import { PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 

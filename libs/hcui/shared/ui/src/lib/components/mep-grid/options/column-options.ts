@@ -10,6 +10,7 @@ export interface DxColumnOptions {
   allowHeaderFiltering?: boolean;
   allowReordering?: boolean;
   allowResizing?: boolean;
+  allowSorting?: boolean;
   caption: string;
   cellTemplate?: MEPCellTemplate
   cssClass?: string;
@@ -36,7 +37,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   cellTemplate : 'defaultCell',
   dataField: undefined,
   headerCellTemplate: 'defaultHeaderCell',
-  visible: true
+  visible: true,
+  allowSorting: false
 }
 
 /**

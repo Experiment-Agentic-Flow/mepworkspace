@@ -2,6 +2,7 @@ import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models
 
 export interface IEnvironment {
     readonly production: boolean,
+    readonly type: string,
     readonly showToasts: boolean,
     readonly tpassUrl: string,
     readonly redirectUrl: string,
@@ -51,5 +52,6 @@ export interface IEnvironment {
     readonly termsURI: string,
     readonly toolsURI: string,
     readonly topazURI: string,
+    readonly organizerURI: string,
     readonly trimbleEcom: string
 }
