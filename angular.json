@@ -5184,7 +5184,15 @@
             "options": {
               "main": "libs/hcui/contracts/feature/src/test.ts",
               "tsConfig": "libs/hcui/contracts/feature/tsconfig.spec.json",
-              "karmaConfig": "libs/hcui/contracts/feature/karma.conf.js"
+              "karmaConfig": "libs/hcui/contracts/feature/karma.conf.js",
+              "styles": [
+                "apps/hcui/src/styles.scss"
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "apps/hcui/src/styles"
+                ]
+              }
             }
           }
         },
