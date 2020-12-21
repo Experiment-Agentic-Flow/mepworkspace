@@ -11,13 +11,13 @@ export class ClientController {
   constructor() //private messageHandler: DotNetRequestMessageService
   {}
 
-  public applyModel(): void {
-    // this.messageHandler.sendRequest('ApplyModel');
-  }
+  // public applyModel(): void {
+  //   // this.messageHandler.sendRequest('ApplyModel');
+  // }
 
-  public prepareControlCalculation(): void {
-    // this.messageHandler.sendRequest('PrepareControlCalculation');
-  }
+  // public prepareControlCalculation(): void {
+  //   // this.messageHandler.sendRequest('PrepareControlCalculation');
+  // }
 
   public getTransferStatus(): TransferStatus {
     // return this.messageHandler.sendRequest('GetTransferStatus');
@@ -29,13 +29,13 @@ export class ClientController {
     return null;
   }
 
-  public cancelApplyModel(): void {
-    // this.messageHandler.sendRequest('CancelApplyModel');
-  }
+  // public cancelApplyModel(): void {
+  //   // this.messageHandler.sendRequest('CancelApplyModel');
+  // }
 
-  public cancelUpload(): void {
-    //  this.messageHandler.sendRequest('CancelUpload');
-  }
+  // public cancelUpload(): void {
+  //   //  this.messageHandler.sendRequest('CancelUpload');
+  // }
 
   public isAvailable(): boolean {
     //  return this.messageHandler.messageHandlerAvailable();

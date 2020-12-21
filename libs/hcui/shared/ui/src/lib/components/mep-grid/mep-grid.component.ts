@@ -20,13 +20,12 @@ import { MEPGridOptions } from './options/grid-options';
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss']
 })
-export class MEPGridComponent implements OnInit, AfterViewInit {
+export class MEPGridComponent implements OnInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
-  @Input() dataSource: any = [];
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {}
 
@@ -34,10 +33,6 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
     if(!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
-  }
-
-  ngAfterViewInit() {
-    this.dxGrid.dataSource = this.dataSource.gridData;
   }
 
   loadCustomCellTemplates(columns: MEPColumnOptions[]) {

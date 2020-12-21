@@ -6,7 +6,6 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Component } from '@angular/core';
-import { Location } from '@angular/common';
 
 
 @Component({ template: '' })
@@ -15,7 +14,6 @@ class StubComponent {}
 describe('TakeoffToolbarComponent', () => {
   let component: TakeoffToolbarComponent;
   let fixture: ComponentFixture<TakeoffToolbarComponent>;
-  let location: Location;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({

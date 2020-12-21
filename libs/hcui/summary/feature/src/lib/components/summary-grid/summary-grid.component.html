@@ -1,6 +1,3 @@
-  <div class="summary-grid-container">
-    <mep-summary-grid-na-mechanical *ngIf="currentViewType === viewType.NAMechanical"></mep-summary-grid-na-mechanical>
-    <mep-summary-grid-na-electrical *ngIf="currentViewType === viewType.NAElectrical"></mep-summary-grid-na-electrical>
-    <mep-summary-grid-swiss *ngIf="currentViewType === viewType.Swiss"></mep-summary-grid-swiss>
-    <mep-summary-grid-uk  *ngIf="currentViewType === viewType.UK"></mep-summary-grid-uk>
-  </div>
+<div class="summary-grid-container">
+  <mep-grid id="summaryGrid" [gridOptions]="gridOptions"> </mep-grid>
+</div>
