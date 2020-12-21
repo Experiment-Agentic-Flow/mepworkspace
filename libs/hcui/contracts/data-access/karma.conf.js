@@ -10,7 +10,16 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui/contracts/data-access')
+      dir: join(__dirname, '../../../../coverage/libs/hcui/contracts/data-access'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        }
+      }
     }
   });
 };
