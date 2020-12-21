@@ -30,6 +30,14 @@
   margin-top: -1px;
 }
 
+.button-divider-1 {
+  margin-top: 14px;
+}
+
+.button-divider-2 {
+  margin-top: 0;
+}
+
 #addGroupingSelector {
   margin-top: -4px;
   height: 32px;
@@ -40,6 +48,8 @@
 }
 
 #addGroupingContainer {
+  margin-top: -4px;
+  margin-bottom: -4px;
   padding-left: 8px;
   padding-right: 8px;
 }
@@ -51,7 +61,8 @@
 
 // DX overrides...
 
-::ng-deep .dx-list-item {  // Setting cursor doesn't work when :host used for some reason
+// Setting cursor doesn't work when :host used for some reason
+::ng-deep .dx-list-item {
   cursor: default;
 }
 

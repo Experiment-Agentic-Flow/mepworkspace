@@ -62,7 +62,8 @@
           </dx-select-box>
         </div>
 
-        <hr class="button-divider" *ngIf="selectedIds.length > 0" />
+        <hr class="button-divider-1" *ngIf="addGroupingList.length > 0 && selectedIds.length > 0" />
+        <hr class="button-divider-2" *ngIf="addGroupingList.length === 0 && selectedIds.length > 0" />
         <div id="buttonContainer" *ngIf="selectedIds.length > 0">
           <button id="clearAllButton" class="btn t-button delete-button --small" data-test="clear-all-button" (click)="onClearAll()">
             {{clearAllButtonLabel}}
