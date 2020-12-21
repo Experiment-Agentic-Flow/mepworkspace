@@ -1,28 +1,63 @@
 <div class="canvas-toolbar-controls">
   <div class="control-section">
     <div class="inner-container scale-container right-separator">
-      <dx-select-box displayExpr="name" valueExpr="id" id="btnScaleSelector" [dataSource]="scales"
-                     [placeholder]="scaleDropDownPlaceholderText" [value]="activeDrawing?.scaleId" (onValueChanged)="onScaleChanged($event)">
-
-      </dx-select-box>
+      <ng-select
+        #scaleSelector
+        id="scale-selector"
+        [clearable]="false"
+        [searchable]="false"
+        [items]="availableScales"
+        [(ngModel)]="_selectedScaleId"
+        (change)="onScaleChanged($event)"
+        bindLabel="name"
+        bindValue="id"
+        [loading]="true"
+        [placeholder]="scaleDropDownPlaceholderText"
+        [closeOnSelect]="true"
+        [class.no-scale-set]="!isScaleSet"
+      >
+        <ng-template ng-loadingspinner-tmp>
+          <span class="compass-icon-x"></span>
+        </ng-template>
+        <ng-template ng-footer-tmp>
+          <button id="btnCalibrateDrawingButton" class="t-button ghost-button">
+            <i class="ticons ticons-create small-icon"></i>
+            <span>{{calibrateDrawingButtonText}}</span>
+          </button>
+        </ng-template>
+      </ng-select>
     </div>
   </div>
   <div class="control-section">
-    <div class="inner-container right-separator" style="padding-right:0;">
+    <div class="inner-container right-separator">
       <div class="control-section-navigate">
-        <mep-toolbar [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.views"
-                     (toolSelectedEvent)="onToolSelected($event)" [activeCommand]="activeCommand">
+        <mep-toolbar
+          [tools]="tools"
+          [keybindings]="keybindings"
+          [filter]="TOOL_CATEGORY.views"
+          [activeCommand]="activeCommand"
+          (toolSelectedEvent)="onToolSelected($event)"
+        >
         </mep-toolbar>
-        <mep-drawing-rotation [activeDrawing]="activeDrawing" (rotationChangedEvent)="onRotationChanged($event)"
-                              [canRotate]="canRotate" iconStyle="trimble">
+        <mep-drawing-rotation
+          iconStyle="trimble"
+          [activeDrawing]="activeDrawing"
+          (rotationChangedEvent)="onRotationChanged($event)"
+          [canRotate]="canRotate"
+        >
         </mep-drawing-rotation>
       </div>
     </div>
   </div>
   <div class="control-section">
     <div class="inner-container right-separator">
-      <mep-toolbar [readOnly]="isRunActive" [tools]="tools" [keybindings]="keybindings" [filter]="TOOL_CATEGORY.annotations"
-                   (toolSelectedEvent)="onToolSelected($event)">
+      <mep-toolbar
+        [readOnly]="isRunActive"
+        [tools]="tools"
+        [keybindings]="keybindings"
+        [filter]="TOOL_CATEGORY.annotations"
+        (toolSelectedEvent)="onToolSelected($event)"
+      >
       </mep-toolbar>
     </div>
   </div>
