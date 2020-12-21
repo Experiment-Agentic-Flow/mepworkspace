@@ -6,7 +6,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { Component } from '@angular/core';
-
+import { WindowToken } from '../../window';
 
 @Component({ template: '' })
 class StubComponent {}
@@ -16,8 +16,23 @@ describe('TakeoffToolbarComponent', () => {
   let fixture: ComponentFixture<TakeoffToolbarComponent>;
 
   beforeEach(async(() => {
+    const mockWindow = {
+      location: {
+        _href: '',
+        set href(url: string) {
+          this._href = url;
+        },
+        get href() {
+          return this._href;
+        }
+      }
+    };
     TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent, StubComponent],
+      providers: [
+        { provide: WindowToken, useFactory: () => mockWindow },
+        { provide: Window, useFactory: () => mockWindow }
+      ],
       imports: [
         TranslocoLocaleModule.init(),
         DxToolbarModule,
@@ -118,6 +133,34 @@ describe('TakeoffToolbarComponent', () => {
       fixture.detectChanges();
 
       searchElement = document.getElementById("estimateTakeoffSearch");
+      expect(searchElement.classList).toContain('active');
+    });
+
+    it('should set search to not active if currently active on graphical takeoff', () => {
+      let searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+      searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+
+      searchElement = document.getElementById('estimateTakeoffSearch');
+      expect(searchElement.classList).not.toContain('active');
+    });
+
+    it('search should stay active if currently active on estimate takeoff', () => {
+      const ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+      const window: Window = TestBed.inject(Window);
+      spyOnProperty(window.location, "href").and.returnValue(window.location.href + ESTIMATE_TAKEOFF_URL);
+
+      let searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+      searchElement = document.getElementById('estimateTakeoffSearch');
+      component.setActiveElement(searchElement);
+      fixture.detectChanges();
+
+      searchElement = document.getElementById('estimateTakeoffSearch');
       expect(searchElement.classList).toContain('active');
     });
 
