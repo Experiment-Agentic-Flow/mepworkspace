@@ -1,9 +1,9 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
-import { takeWhile, map, debounceTime } from 'rxjs/operators';
+import { takeWhile, map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ContentPanelBase } from '../content-panel-base.component';
 import { ComponentCreatorService } from '../../../services/component-creator.service';
 import { ContentPanelComponentKey } from '../content-panel-component-keys';
-import { ContentProviderFacade, ContentSearchFacade } from '@hcworkspace/shared/content-search/data-access';
+import { ContentProviderFacade, ContentSearchFacade, loadFilterSubCategoriesSuccess } from '@hcworkspace/shared/content-search/data-access';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { Observable, combineLatest } from 'rxjs';
 
@@ -25,23 +25,18 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
     this.isLoadingFilters$ = this.contentSearchFacade.isLoadingfilters$
       .pipe(
-        debounceTime(500)  // Wait half a second before showing spinner
+        debounceTime(200)  // Wait half a second before showing spinner
       );
 
-      this.contentSearchFacade.filterCategories$
+      combineLatest([this.contentSearchFacade.filterCategories$, this.contentSearchFacade.isLoadingfilters$])
       .pipe(
         takeWhile(() => this.isAlive)
       )
-      .subscribe(
-            (data) => {
-                if (data && data.length === 0) {
-                  contentSearchFacade.loadFilterCategories();
-                }
-            }
-      );
-
-
-
+      .subscribe(([filterCategories, isLoadingFilters]) => {
+        if (!isLoadingFilters && filterCategories?.length === 0) {
+          contentSearchFacade.loadFilterCategories();
+        }
+      });
   }
 
   get contentComponentKey(): ContentPanelComponentKey {

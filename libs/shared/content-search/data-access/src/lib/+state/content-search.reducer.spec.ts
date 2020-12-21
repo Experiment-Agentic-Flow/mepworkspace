@@ -46,6 +46,19 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedProviderId).toEqual('provider-id');
     });
+
+    it('should set filterCategories and searchresults to an empty array and isloadingFilters to false', () => {
+      const initialState: ContentSearchState = <any>{ 
+        filterCategories: ['1'], 
+        searchResults: ['1'], 
+        isLoadingFilters: true };
+      const action = ContentSearchActions.selectContentProvider('provider-id');
+      const newState: ContentSearchState = contentSearchReducer(initialState, action);
+
+      expect(newState.filterCategories).toEqual([]);
+      expect(newState.searchResults).toEqual([]);
+      expect(newState.isLoadingFilters).toEqual(false);
+    });
   });
 
   describe('loadSearchResultsSuccess', () => {
@@ -271,29 +284,16 @@ describe('Content Search Reducer', () => {
   });
 
   describe('loadFilterCategories', () => {
-    it('should NOT clear the existing filter categories so that the categories are maintained', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: ['1'] };
-      const action = ContentSearchActions.loadFilterCategories();
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.filterCategories).toEqual(<any>['1']);
-    });
-
-    it('should create a new list of filter categories that contains the existing filter categories', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: ['1'] };
-      const action = ContentSearchActions.loadFilterCategories();
-      const newState: ContentSearchState = contentSearchReducer(initialState, action);
-
-      expect(newState.filterCategories).not.toBe(initialState.filterCategories);
-    });
-
-    it('should update the filter loading flag as loading', () => {
-      const initialState: ContentSearchState = <any>{ filterCategories: [], isLoadingFilters: false };
+    it('should set isLoadingFilters to true', () => {
+      const initialState: ContentSearchState = <any>{       
+        isLoadingFilters: false
+       };
       const action = ContentSearchActions.loadFilterCategories();
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isLoadingFilters).toEqual(true);
     });
+   
   });
 
   describe('loadFilterCategoriesSuccess', () => {
@@ -416,7 +416,7 @@ describe('Content Search Reducer', () => {
   describe('loadFilterSearch', () => {
     it('should update the search flag as loading', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], isSearching: false };
-      const action = ContentSearchActions.loadFilterSearch('');
+      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
@@ -424,7 +424,7 @@ describe('Content Search Reducer', () => {
 
     it('should clear existing search results', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], searchResults: ['existing-result'] };
-      const action = ContentSearchActions.loadFilterSearch('');
+      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.searchResults).toEqual([]);
@@ -432,7 +432,7 @@ describe('Content Search Reducer', () => {
 
     it('should reset previous searches paging information', () => {
       const initialState: ContentSearchState = <any>{ filterCategories: [], totalResultsCount: 100, pageNumber: 20 };
-      const action = ContentSearchActions.loadFilterSearch('');
+      const action = ContentSearchActions.loadFilterSearch({searchFilters: [],searchTerm: ''});
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.totalResultsCount).toEqual(0);
