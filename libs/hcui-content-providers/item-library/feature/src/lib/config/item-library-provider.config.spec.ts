@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, of } from 'rxjs';
-import { ContentDataStateService } from '../../../../../../../apps/hcui/src/app/module-services/content-data-state.service';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
 import { ItemLibraryProviderConfig } from './item-library-provider.config';
 
@@ -17,7 +17,7 @@ describe('Item Library Provider Config', () => {
       translate(item) { return item; }
     };
 
-    const contentDataStateServiceStub = {
+    const stateServiceStub = {
       selectedEstimates$: of(<any>{ industry: DiscriminatorIndustry.Mechanical })
     };
 
@@ -38,18 +38,18 @@ describe('Item Library Provider Config', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         ItemLibraryProviderConfig,
         { provide: ItemLibrarySearchProvider, useFactory: () => itemLibrarySearchProviderStub },
-        { provide: ContentDataStateService, useFactory: () => contentDataStateServiceStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
       ]
     });
   });
 
   describe('constructor()', () => {
-    let mockContentDataStateService;
+    let mockStateService;
     let mockLicenseFacade;
 
     beforeEach(() => {
-      mockContentDataStateService = TestBed.inject(ContentDataStateService);
+      mockStateService = TestBed.inject(StateService);
       mockLicenseFacade = TestBed.inject(LicenseFacade);
     });
 
@@ -60,7 +60,6 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should configure the content name', () => {
-
       const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
       expect(subject.providerName).toEqual('itemLibraryProvider.providerName');
@@ -74,7 +73,7 @@ describe('Item Library Provider Config', () => {
     });
 
     it('leave selectedEstimateIndustry as undefined if selectedEstimate is null', () => {
-      mockContentDataStateService.selectedEstimates$ = of(null); 
+      mockStateService.selectedEstimates$ = of(null);
 
       const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
@@ -83,11 +82,11 @@ describe('Item Library Provider Config', () => {
   });
 
   describe('getGridColumns()', () => {
-    let mockContentDataStateService;
+    let mockStateService;
     let mockLicenseFacade;
 
     beforeEach(() => {
-      mockContentDataStateService = TestBed.inject(ContentDataStateService);
+      mockStateService = TestBed.inject(StateService);
       mockLicenseFacade = TestBed.inject(LicenseFacade);
     });
 
@@ -118,7 +117,7 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should not return \'material\' column if the estimate industry is Electrical', () => {
-      mockContentDataStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+      mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const subject = TestBed.inject(ItemLibraryProviderConfig);
       const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;

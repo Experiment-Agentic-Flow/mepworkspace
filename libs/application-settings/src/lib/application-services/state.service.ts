@@ -6,7 +6,6 @@ export abstract class AppSettingsStateService {
   abstract selectedCustomer$: Observable<Customer>;
   abstract featureAppSettings$: Observable<boolean>;
   abstract featureFlagsLoaded$: Observable<boolean>;
-  abstract showSwissRegion$: Observable<boolean>;
   abstract license$: Observable<TrimbleLicense>;
 
   abstract createLuckinsCustomer(name: string, region: Region | RegionLanguage): Observable<string>;

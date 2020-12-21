@@ -1,4 +1,4 @@
-<dx-data-grid #grid [mepGridOptions]="gridOptions">
+<dx-data-grid #grid [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
   <mep-common-cell-templates></mep-common-cell-templates>
 

@@ -65,7 +65,9 @@
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('country') }}</label>
-              <input class="t-input" name="country" formControlName="country" />
+              <mep-country-select
+                (selectedCountryChange)="onSelectedCountryChanged($event)"
+              ></mep-country-select>
             </div>
           </div>
 

@@ -8,6 +8,7 @@ import { DxDataGridModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { windowProvider, WindowToken } from './window';
+import { PricePerUnitTemplateComponent } from './components/templates/price-per-unit-cell-template.component';
 
 @NgModule({
   imports: [
@@ -19,8 +20,8 @@ import { windowProvider, WindowToken } from './window';
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent]
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitTemplateComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitTemplateComponent]
 })
 export class HcuiEstimateTakeoffUiModule {
   public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {

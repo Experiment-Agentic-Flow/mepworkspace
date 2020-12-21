@@ -2,7 +2,7 @@ import { Component, OnInit} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { custom } from 'devextreme/ui/dialog';
-import { CanComponentDeactivate } from '../guards/contacts-feature-can-deactivate.guard';
+import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 
 @Component({
   selector: 'mep-contact-popup',
