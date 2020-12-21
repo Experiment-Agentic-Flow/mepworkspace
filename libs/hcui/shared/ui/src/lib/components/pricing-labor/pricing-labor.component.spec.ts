@@ -1,153 +1,139 @@
-// import { SimpleChange } from '@angular/core';
-// import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { PricingLaborComponent } from './pricing-labor.component';
 
-// import { TakeoffPricingLaborComponent } from './takeoff-pricing-labor.component';
+describe('PricingLaborComponent', () => {
+  let component: PricingLaborComponent;
+  let fixture: ComponentFixture<PricingLaborComponent>;
 
-// describe('TakeoffPricingLaborComponent', () => {
-//   let component: TakeoffPricingLaborComponent;
-//   let fixture: ComponentFixture<TakeoffPricingLaborComponent>;
+  beforeEach(async(() => {
+    TestBed.configureTestingModule({
+      declarations: [PricingLaborComponent]
+    }).compileComponents();
+  }));
 
-//   beforeEach(async(() => {
-//     TestBed.configureTestingModule({
-//       declarations: [TakeoffPricingLaborComponent]
-//     }).compileComponents();
-//   }));
+  beforeEach(() => {
+    fixture = TestBed.createComponent(PricingLaborComponent);
+    component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 12, priceLaborUnit: '100', totalPrice: 11111 },
+      labor: { labor: 45, priceLaborUnit: 'Ft', totalLabor: 200 },
+      quantity: 1
+    };
+    fixture.detectChanges();
+  });
 
-//   beforeEach(() => {
-//     fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     component = fixture.componentInstance;
-//     component.priceLabor = {
-//       price: { price: 12, priceLaborUnit: '100', totalPrice: 11111, quantity: 1 },
-//       labor: { labor: 45, priceLaborUnit: 'Ft', totalLabor: 200, quantity: 1 }
-//     };
-//     fixture.detectChanges();
-//   });
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
 
-//   it('should create', () => {
-//     expect(component).toBeTruthy();
-//   });
+  it('processDataSource() should return priceLaborUnitDisplayValue = priceLaborUnit when priceLaborUnit is a number', () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const dataSource = [
+      { priceLaborUnit: '2', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
+    ];
 
-//   it('processLaborDataSource() should calculate totalLabor  based on formula (labor * quantity)/priceLaborUnit', () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
-//     const laborDataSource = [
-//       { labor: 10, priceLaborUnit: '1', totalLabor: 200, quantity: 1, priceLaborUnitDisplayValue: 1 }
-//     ];
+    component.processDataSource(dataSource);
+    expect(dataSource[0].priceLaborUnitDisplayValue).toEqual(2);
+  });
 
-//     component.processLaborDataSource(laborDataSource);
-//     expect(laborDataSource[0].totalLabor).toEqual(10);
-//   });
+  it('processDataSource() should return priceLaborUnitDisplayValue = 1 when priceLaborUnit is not numeric ', () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const dataSource = [
+      { price: 10, priceLaborUnit: 'EACH', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 3 }
+    ];
 
-//   it('processPriceDataSource() should calculate totalPrice  based on formula (price * quantity)/priceLaborUnit when priceLaborUnit is a number', () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
-//     const priceDataSource = [
-//       { price: 10, priceLaborUnit: '2', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
-//     ];
+    component.processDataSource(dataSource);
+    expect(dataSource[0].priceLaborUnitDisplayValue).toEqual(1);
+  });
 
-//     component.processPriceDataSource(priceDataSource);
-//     expect(priceDataSource[0].totalPrice).toEqual(10);
-//   });
+  it('onPriceChanged() should update the price', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
 
-//   it('processPriceDataSource() should calculate totalPrice = price * quantity when priceLaborUnit is not numeric ', () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
-//     const priceDataSource = [
-//       { price: 10, priceLaborUnit: 'EACH', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
-//     ];
+    const data = { data: { price: 34.162, priceLaborUnit: '100', totalPrice: 3, quantity: 1 }, setValue: () => {} };
+    const newPrice = 123.162;
+    component.onPriceChanged(data, newPrice);
 
-//     component.processPriceDataSource(priceDataSource);
-//     expect(priceDataSource[0].totalPrice).toEqual(20);
-//   });
+    expect(data.data.price).toEqual(newPrice);
+  });
 
-//   it('processLaborDataSource() should calculate totalLabor = price * quantity when priceLaborUnit is not numeric', () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
-//     const laborDataSource = [
-//       { labor: 10, priceLaborUnit: 'EACH', totalLabor: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
-//     ];
+  it('onLaborChanged() should update the labor', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
 
-//     component.processLaborDataSource(laborDataSource);
-//     expect(laborDataSource[0].totalLabor).toEqual(20);
-//   });
+    const data = { data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1 }, setValue: () => {} };
+    const newLabor = 34.162;
 
-//   it('onPriceChanged() should call setValue() and emit the data', async () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
+    component.onLaborChanged(data, newLabor);
 
-//     const data = { data: { price: 34.162, priceLaborUnit: '100', totalPrice: 3, quantity: 1 }, setValue: () => {} };
-//     const data2 = { price: 123.162, priceLaborUnit: '100', totalPrice: 4, quantity: 1 };
-//     const setSpy = spyOn(data, 'setValue');
+    expect(data.data.labor).toEqual(newLabor);
+  });
 
-//     component.onPriceChanged(data, data2);
-//     fixture.detectChanges();
+  it('onPriceLaborUnitChanged() should update the priceLaborUnitDisplayValue', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
 
-//     expect(setSpy).toHaveBeenCalledWith(data2);
-//     component.priceDataEvent.subscribe(data => {
-//       expect(data.price.price).toEqual(data2.price);
-//     });
-//   });
+    const data = { data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1, priceLaborUnitDisplayValue: 10 }, setValue: () => {} };
+    const newPriceLaborUnitDisplayValue = 100;
 
-//   it('onLaborChanged() should call setValue() and emit  the data', async () => {
-//     const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//     const component = fixture.componentInstance;
+    component.onPriceLaborUnitChanged(data, newPriceLaborUnitDisplayValue);
 
-//     const data = { data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1 }, setValue: () => {} };
-//     const data2 = { labor: 34.162, priceLaborUnit: '100', totalLabor: 11111, quantity: 1 };
-//     const setSpy = spyOn(data, 'setValue');
+    expect(data.data.priceLaborUnitDisplayValue).toEqual(newPriceLaborUnitDisplayValue);
+  });
 
-//     component.onLaborChanged(data, data2);
-//     fixture.detectChanges();
+  it('calculateTotal() should calculate total price/labor', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const price = 30;
+    const quantity = 4;
+    const priceLaborUnit = 6;
 
-//     expect(setSpy).toHaveBeenCalledWith(data2);
-//     component.laborDataEvent.subscribe(data => {
-//       expect(data.price.labor).toEqual(data2.labor);
-//     });
-//   });
+    const result = component.calculateTotal(price, quantity, priceLaborUnit);
 
-//   // it('ngOnChanges() will rehydrate the model and recalculate the totals', async () => {
-//   //   const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//   //   const component = fixture.componentInstance;
-//   //   spyOn(component, 'ngOnInit').and.callThrough();
+    expect(20).toEqual(result);
+  });
 
-//   //   const updatedPriceLabor = {
-//   //     price: { price: 12, priceLaborUnit: '100', totalPrice: 11111, quantity: 2 },
-//   //     labor: { labor: 45, priceLaborUnit: 'Ft', totalLabor: 200, quantity: 2 }
-//   //   };
+  it('calculateTotalPrice() should calculate total price', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
 
-//   //   component.ngOnChanges({
-//   //     priceLabor: new SimpleChange(null, updatedPriceLabor, true)
-//   //   });
+    const rowData = { price: 30, priceLaborUnitDisplayValue: 6 };
+    const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
-//   //   fixture.detectChanges();
-//   //   expect(component.priceLabor.price.quantity).toEqual(updatedPriceLabor.price.quantity);
-//   //   expect(component.priceLabor.labor.quantity).toEqual(updatedPriceLabor.labor.quantity);
-//   //   expect(component.ngOnInit).toHaveBeenCalled();
-//   // });
+    component.priceLaborQuantity = {
+        price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
+        labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 200 },
+        quantity: 4
+      };
 
-//   // it('ngOnChanges() will not rehydrate the model and recalculate the totals if the change is not related to the laborPrice input', async () => {
-//   //   const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//   //   const component = fixture.componentInstance;
-//   //   spyOn(component, 'ngOnInit').and.callThrough();
+    component.calculateTotalPrice(rowData)
 
-//   //   const other = {};
+    expect(calculateTotalSpy).toHaveBeenCalled();
+    component.priceDataEvent.subscribe(data => {
+      expect(data.totalPrice).toEqual(20);
+    });
+  });
 
-//   //   component.ngOnChanges({
-//   //     otherInput: new SimpleChange(null, other, true)
-//   //   });
+  it('calculateTotalPrice() should calculate total labor', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
 
-//   //   fixture.detectChanges();
-//   //   expect(component.ngOnInit).not.toHaveBeenCalled();
-//   // });
+    const rowData = { labor: 40, priceLaborUnitDisplayValue: 5 };
+    const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
-//   // it('ngOnChanges() will not rehydrate the model and recalculate the totals if the simple changes is undefined', async () => {
-//   //   const fixture = TestBed.createComponent(TakeoffPricingLaborComponent);
-//   //   const component = fixture.componentInstance;
-//   //   spyOn(component, 'ngOnInit').and.callThrough();
+    component.priceLaborQuantity = {
+        price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
+        labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 80 },
+        quantity: 10
+      };
 
-//   //   component.ngOnChanges(undefined);
+    component.calculateTotalLabor(rowData)
 
-//   //   fixture.detectChanges();
-//   //   expect(component.ngOnInit).not.toHaveBeenCalled();
-//   // });
-// });
+    expect(calculateTotalSpy).toHaveBeenCalled();
+    component.laborDataEvent.subscribe(data => {
+      expect(data.totalLabor).toEqual(80);
+    });
+  });
+});
