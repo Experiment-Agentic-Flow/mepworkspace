@@ -3,5 +3,6 @@ import { environment } from '../../environments/environment';
 
 export const wbsConfig: WbsConfig = {
   organizerURI: environment.organizerURI,
-  environmentType: environment.type
+  environmentType: environment.type,
+  dataReferenceURI: environment.wbsReferenceDataURI
 };
