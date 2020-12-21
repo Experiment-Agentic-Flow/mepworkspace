@@ -2,7 +2,7 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
 import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { DxDataGridModule } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
 import { of } from 'rxjs';
@@ -33,12 +33,28 @@ describe('SitesComponent', () => {
     }
   };
 
+  const translocoServiceStub: TranslocoService = <any>{
+    translate() {
+      return 'Countryity';
+    },
+    getActiveLang() {
+      return '';
+    },
+    config: {
+      availableLangs: ['ro-ro'],
+      defaultLang: 'ro-ro',
+      reRenderOnLangChange: false
+    },
+    langChanges$: of()
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DxDataGridModule, UiCommonTestDoublesModule, TranslocoTestingModule, RouterTestingModule],
       declarations: [SitesComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: SitesFacade, useValue: sitesFacadeStub }
       ]
     }).compileComponents();
@@ -125,4 +141,98 @@ describe('SitesComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['sites/details']);
   });
+
+  using
+    .cases(
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'DE', 'Germany'],
+      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'DE', 'Germany'],
+      [null, 'AddLine2', 'City', 'Region', 'Zip', 'DE', 'Germany']
+    )
+    .it(
+      'should compose site address from all address details and translate country code',
+      (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
+        const site = {
+          addressLine1: addressLine1,
+          addressLine2: addressLine2,
+          city: city,
+          stateProvince: stateProvince,
+          postalCode: postalCode,
+          country: country
+        };
+        const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
+          .filter(Boolean)
+          .join(', ');
+
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate').and.returnValue("Germany");
+
+        const name = component.composeSiteAddress(site as any);
+
+        expect(name).toEqual(expectedAddress);
+        expect(translationSpy).toHaveBeenCalledTimes(1);
+      }
+    );
+
+    using
+    .cases(
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', '', ''],
+      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', '', ''],
+      [null, 'AddLine2', 'City', 'Region', 'Zip', '', '']
+    )
+    .it(
+      'should not translate country value if it is an empty string',
+      (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
+        const site = {
+          addressLine1: addressLine1,
+          addressLine2: addressLine2,
+          city: city,
+          stateProvince: stateProvince,
+          postalCode: postalCode,
+          country: country
+        };
+        const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
+          .filter(Boolean)
+          .join(', ');
+
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate');
+
+        const name = component.composeSiteAddress(site as any);
+
+        expect(name).toEqual(expectedAddress);
+        expect(translationSpy).toHaveBeenCalledTimes(0);
+      }
+    );
+
+    using
+    .cases(
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'France', ''],
+      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'France', ''],
+      [null, 'AddLine2', 'City', 'Region', 'Zip', 'France', '']
+    )
+    .it(
+      'should not translate country value if it is not a country code and should return empty string',
+      (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
+        const site = {
+          addressLine1: addressLine1,
+          addressLine2: addressLine2,
+          city: city,
+          stateProvince: stateProvince,
+          postalCode: postalCode,
+          country: country
+        };
+        const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
+          .filter(Boolean)
+          .join(', ');
+
+        const translocoService = TestBed.inject(TranslocoService);
+        const translationSpy = spyOn(translocoService, 'translate');
+
+        const name = component.composeSiteAddress(site as any);
+
+        expect(name).toEqual(expectedAddress);
+        expect(translationSpy).toHaveBeenCalledTimes(1);
+      }
+    );
+
 });
