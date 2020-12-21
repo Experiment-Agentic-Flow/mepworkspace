@@ -25,7 +25,9 @@
           [allowEditing]="editable"
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
-        ></dxi-column>
+        >
+          <dxi-validation-rule type="range" min="0.00"  message="{{ t('priceValidationRangeMessage') }}"></dxi-validation-rule>
+        </dxi-column>
         <dxi-column
           width="33%"
           [allowEditing]="editable"
@@ -104,7 +106,9 @@
           [allowEditing]="editable"
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
-        ></dxi-column>
+        >
+        <dxi-validation-rule type="range" min="0.00" max="999999.00" message="{{ t('laborValidationRangeMessage') }}"></dxi-validation-rule>
+      </dxi-column>
         <dxi-column
           width="33%"
           [allowEditing]="editable"

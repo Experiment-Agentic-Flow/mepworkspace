@@ -966,6 +966,8 @@
     "labor":"Labour",
     "totalLabor": "Total Labour",
     "hrs": "Hrs",
-    "noData": "No data"
+    "noData": "No data",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater"
   }
 }
