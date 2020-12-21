@@ -13,7 +13,6 @@ import { StateService } from '../../application-services/state.service';
 export class EstimateTakeoffComponent implements OnInit {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
 
-  activeSliderPanel: string;
   URL_ROOT = '/estimate-takeoff';
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -33,17 +32,9 @@ export class EstimateTakeoffComponent implements OnInit {
 
   onTakeoffToolbarCustomItem() {
     this.router.navigateByUrl(`${this.URL_ROOT}/custom-item`);
-    this.setActiveCustomItemPanel('addCustomItem');
   }
 
   onTakeoffToolbarAuditTrail() {
     this.router.navigateByUrl(`${this.URL_ROOT}/audit-trail`);
   }
-
-  setActiveCustomItemPanel(panel: string) {
-    this.activeSliderPanel = panel;
-    return;
-  }
-
-
 }

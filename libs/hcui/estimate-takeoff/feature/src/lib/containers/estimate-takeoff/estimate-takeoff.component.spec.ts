@@ -58,16 +58,7 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('custom item side panel', () => {
-    it('should set activeSliderPanel to addCustomItem on onTakeOffToolbarCustomItem call', () => {
-      component.activeSliderPanel = null;
-
-      component.onTakeoffToolbarCustomItem();
-
-      expect(component.activeSliderPanel).toBe('addCustomItem');
-    });
     it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
-      component.activeSliderPanel = null;
-
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
       component.onTakeoffToolbarCustomItem();
