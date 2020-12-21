@@ -51,7 +51,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
       if(active.classList == element.classList) {
         if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL))
           active.classList.remove('active');
-        return;
+          return;
       }
       active.classList.remove('active');
     }
