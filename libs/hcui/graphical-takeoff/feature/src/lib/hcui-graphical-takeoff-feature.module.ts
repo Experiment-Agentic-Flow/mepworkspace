@@ -23,7 +23,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, HcuiEstimateTakeoffUiModule, UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, DxSelectBoxModule],
+  imports: [CommonModule, HcuiEstimateTakeoffUiModule.forRoot(), UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, DxSelectBoxModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
