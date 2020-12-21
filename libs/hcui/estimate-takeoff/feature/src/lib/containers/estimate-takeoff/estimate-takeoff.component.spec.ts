@@ -36,7 +36,12 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule, RouterTestingModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule],
+      imports: [
+        UiCommonTestDoublesModule,
+        RouterTestingModule,
+        HcuiEstimateTakeoffUiModule.forRoot(),
+        HttpClientTestingModule
+      ],
       declarations: [EstimateTakeoffComponent],
       providers: [{ provide: StateService, useValue: estimateTakeoffStateServiceStub }]
     }).compileComponents();
