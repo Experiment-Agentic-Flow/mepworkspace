@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "pocbd",
+  topazTag: "",
   honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
