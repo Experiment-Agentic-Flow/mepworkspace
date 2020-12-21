@@ -1,0 +1,34 @@
+@import 'theme.scss';
+
+.summary-grid-container {
+  height: calc(100% - 84px) !important;
+}
+
+:host ::ng-deep .summary-grid-container .dx-datagrid .dx-datagrid-content {
+  tr.dx-data-row {
+    background-color: $col_white;
+
+    &:hover {
+      background-color: $col_yellow_pale_darkened;
+    }
+
+    td,
+    td div.dx-template-wrapper {
+      background-color: transparent;
+    }
+  }
+
+  tr.dx-freespace-row > td {
+    border: 0;
+  }
+}
+
+:host
+  ::ng-deep
+  .summary-grid-container
+  .dx-datagrid
+  .dx-datagrid-content
+  tr.dx-data-row.dx-selection.dx-row:not(.dx-row-focused)
+  > td {
+  background-color: $col_blue_pale;
+}

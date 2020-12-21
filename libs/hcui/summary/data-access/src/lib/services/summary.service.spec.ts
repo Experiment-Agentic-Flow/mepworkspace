@@ -1,21 +1,16 @@
 import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
-import { TestBed } from "@angular/core/testing";
-import { SummaryService } from "./summary.service";
+import { TestBed } from '@angular/core/testing';
+import { SummaryService } from './summary.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TakeoffSummary, TakeoffSummaryModel } from "../models/takeoff-summary.model";
+import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { DrawingViewModel } from '@hcworkspace/hcui/drawings/data-access';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 
 describe('Summary Service', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule
-      ],
-      providers: [
-        SummaryService,
-        { provide: SummaryDataAccessConfig, useValue: {} }
-      ]
+      imports: [HttpClientTestingModule],
+      providers: [SummaryService, { provide: SummaryDataAccessConfig, useValue: {} }]
     });
   });
 
@@ -33,7 +28,7 @@ describe('Summary Service', () => {
 
       const subject: SummaryService = TestBed.inject(SummaryService);
 
-      subject.applyPricingUpdate("estimate-id").subscribe();
+      subject.applyPricingUpdate('estimate-id').subscribe();
 
       const estimateId = 'estimate-id';
       const expectedUrl = config.pricingUpdateURI + '/PriceUpdate/' + estimateId;
@@ -53,18 +48,21 @@ describe('Summary Service', () => {
 
       const subject: SummaryService = TestBed.inject(SummaryService);
       const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel;
-      singleDrawing.id = "123";
-      singleDrawing.name = "smokeyDrawing";
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
       drawings[0] = singleDrawing;
-      const estimate: Estimate = new EstimateViewModel("test");
-      estimate.id = "456";
-      estimate.name = "smokeyEstimate";
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
 
       subject.getSummaryWithDrawings(drawings, estimate).subscribe();
 
       const req = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
       expect(req.request.method).toEqual('POST');
+      expect(req.request.body.estimate).toEqual(estimate);
+      expect(req.request.body.drawingList).toEqual(drawings);
+      expect(req.request.headers.get('No-Toast-On-Error')).toBeTruthy();
     });
 
     it('should return an observable that emits the result.', () => {
@@ -78,14 +76,14 @@ describe('Summary Service', () => {
       let data: TakeoffSummary;
 
       const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel;
-      singleDrawing.id = "123";
-      singleDrawing.name = "smokeyDrawing";
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
       drawings[0] = singleDrawing;
-      const estimate: Estimate = new EstimateViewModel("test");
-      estimate.id = "summary-item-id";
-      estimate.name = "smokeyEstimate";
-      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe(summary => data = summary);
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = 'summary-item-id';
+      estimate.name = 'smokeyEstimate';
+      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe(summary => (data = summary));
 
       const resultToReturn = <any>{ id: 'summary-item-id' };
 
@@ -106,15 +104,15 @@ describe('Summary Service', () => {
       const subject: SummaryService = TestBed.inject(SummaryService);
 
       const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel;
-      singleDrawing.id = "123";
-      singleDrawing.name = "smokeyDrawing";
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
       drawings[0] = singleDrawing;
-      const estimate: Estimate = new EstimateViewModel("test");
-      estimate.id = "456";
-      estimate.name = "smokeyEstimate";
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
       const summary: TakeoffSummary = new TakeoffSummaryModel();
-      summary.id = "789";
+      summary.id = '789';
 
       subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
 
@@ -133,16 +131,16 @@ describe('Summary Service', () => {
       let hasEmitted = false;
 
       const drawings: any = new Array<DrawingViewModel>();
-      const singleDrawing: DrawingViewModel = new DrawingViewModel;
-      singleDrawing.id = "123";
-      singleDrawing.name = "smokeyDrawing";
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
       drawings[0] = singleDrawing;
-      const estimate: Estimate = new EstimateViewModel("test");
-      estimate.id = "456";
-      estimate.name = "smokeyEstimate";
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
       const summary: TakeoffSummary = new TakeoffSummaryModel();
-      summary.id = "789";
-      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe(_ => hasEmitted = true);
+      summary.id = '789';
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe(_ => (hasEmitted = true));
 
       const req = httpTestingController.expectOne(config.summaryV2_URI);
       req.flush('');

@@ -213,11 +213,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     }
   }
 
-  addDays(date, daysToAdd) {
-    const _24HoursInMilliseconds = 86400000;
-    return new Date(date.getTime() + daysToAdd * _24HoursInMilliseconds);
-  }
-
   validateCallBackEstimateIdNotTaken(e) {
     e.isValid = true;
     if (e.value) {
@@ -245,7 +240,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     let mindate = new Date();
     mindate.setHours(0, 0, 0, 0); // last midnight
 
-    let maxdate = this.addDays(mindate, 365);
+    let maxdate = this.dateUtilsService.addDays(mindate, 365);
     const dateTooLittle = this.translationEstimates.invalidDateTooLittle;
     if (e.value) {
       //verify biddate not greater than maxDate

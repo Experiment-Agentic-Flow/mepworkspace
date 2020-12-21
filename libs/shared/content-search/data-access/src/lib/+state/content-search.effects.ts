@@ -6,6 +6,8 @@ import * as ContentSearchActions from './content-search.actions';
 import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
+import { SearchFilterCategory } from '../models/search-filter-category';
+import { ContentProvider } from '../models/content-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
@@ -18,13 +20,15 @@ export class ContentSearchEffects {
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ContentSearchActions.updateSearchTerm,
-        ContentSearchActions.loadFilterSearch,
+        ContentSearchActions.updateSearchTerm,       
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$),
-      switchMap(([action, selectedContent, pageSize]) => {
+      withLatestFrom(
+        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([action, selectedContent, pageSize, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
@@ -36,18 +40,57 @@ export class ContentSearchEffects {
             })
           );
         } else {
-          return selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
-            map(results => {
-              return ContentSearchActions.loadSearchResultsSuccess(results.data);
-            }),
-            catchError(() => {
-              return of(ContentSearchActions.loadSearchResultsFailed());
-            })
-          );
+          return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
         }
       })
     )
   );
+
+
+  private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+    return contentProvider.searchProvider.runSearchQuery({ 
+      searchTerm: searchTerm,
+      filters: searchFilters         
+    }).pipe(
+      map(results => {
+        return ContentSearchActions.loadSearchResultsSuccess(results.data);
+      }),
+      catchError(() => {
+        return of(ContentSearchActions.loadSearchResultsFailed());
+      })
+    );
+  }
+
+  loadFilterSearchResults$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(    
+        ContentSearchActions.loadFilterSearch,
+        ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState
+      ),
+      withLatestFrom(
+        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.searchTerm$
+       ),
+      switchMap(([action, selectedContent, pageSize,searchTerm]) => {
+        if (action.type === ContentSearchActions.cancelSearch.type
+          || action.type === ContentSearchActions.clearState.type) {
+          return EMPTY;
+        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+          return of(
+            ContentSearchActions.loadPagedSearchResults({
+              pageNumber: 1,
+              pageSize: pageSize
+            })
+          );
+        } else {
+          return this.runSearchQuery(selectedContent,searchTerm, action.payload.searchFilters);
+        }
+      })
+    )
+  );
+
 
   loadPagedResults$ = createEffect(() =>
     this.actions$.pipe(
@@ -143,7 +186,7 @@ export class ContentSearchEffects {
             })
           ];
         } else {
-          return [ContentSearchActions.loadFilterSearch('')];
+          return [ContentSearchActions.loadFilterSearch({searchTerm: '', searchFilters:selectedFilters})];
         }
       })
     )

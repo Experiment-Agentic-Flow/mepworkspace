@@ -1,3 +1,4 @@
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
@@ -11,6 +12,7 @@ import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
 import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
+import { CloseoutStateService } from '../../application-services/closeout-state.service';
 
 @Component({
   selector: 'mep-closeout',
@@ -37,7 +39,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   laborAsync = this.closeoutFacade.labor$;
   breakdownAsync = this.closeoutFacade.breakdown$;
   finalPricingState: FinalPricingPayloadModel;
-
+  featureFlagData$: Observable<FeatureToggleData>;
 
   paramObj = {};
   currency$ = this.estimatesFacade.currency$;
@@ -59,7 +61,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this._finalPricingPayloadModel = value;
     }
     else {
-      if (this._finalPricingPayloadModel){    
+      if (this._finalPricingPayloadModel){
         this._finalPricingPayloadModel.id = value.id;
         this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
       }
@@ -72,7 +74,15 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;
 
-  constructor(private closeoutFacade: CloseoutFacade, private route: ActivatedRoute, private estimatesFacade: EstimatesFacade, private translocoService: TranslocoService, private aptrinsic: AptrinsicService ) { }
+
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private route: ActivatedRoute,
+    private estimatesFacade: EstimatesFacade,
+    private translocoService: TranslocoService,
+    private aptrinsic: AptrinsicService,
+    private closeoutStateService: CloseoutStateService
+  ) {}
 
   ngOnInit() {
     this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive),
@@ -113,7 +123,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       }
       ));
 
-    this.closeoutFacade.finalPricing$.pipe( 
+    this.closeoutFacade.finalPricing$.pipe(
         filter(data => !!data),
         takeWhile(() => this.alive)
       )
@@ -123,6 +133,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       })
 
     this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
+    this.featureFlagData$ =  this.closeoutStateService.featureFlagData$;
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

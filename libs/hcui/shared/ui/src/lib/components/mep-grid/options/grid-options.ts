@@ -26,6 +26,7 @@ export interface DxGridOptions {
   sorting: {};
   visible: boolean;
   width: number | string;
+  onContentReady: (event) => void;
 }
 
 export interface MEPGridOptions extends DxGridOptions {
@@ -34,24 +35,25 @@ export interface MEPGridOptions extends DxGridOptions {
 
 export const defaultMEPGridOptions: MEPGridOptions = {
   dataSource: [],
-  allowColumnReordering : true,
-  allowColumnResizing : false,
-  columnAutoWidth : true,
-  columns : [],
-  editing : createEditingOptions(),
-  height:"'100%'",
-  hoverStateEnabled : true,
-  keyExpr : 'id',
-  noDataText : undefined,
-  paging : createPagingOptions(),
-  remoteOperations : false,
+  allowColumnReordering: true,
+  allowColumnResizing: false,
+  columnAutoWidth: true,
+  columns: [],
+  editing: createEditingOptions(),
+  height: "100%",
+  hoverStateEnabled: true,
+  keyExpr: 'id',
+  noDataText: undefined,
+  paging: createPagingOptions(),
+  remoteOperations: false,
   selection: createSelectionOptions(),
-  showBorders : true,
-  showColumnHeaders : true,
-  scrolling : createScrollOptions(),
-  sorting : {},
-  visible : true,
-  width : undefined
+  showBorders: true,
+  showColumnHeaders: true,
+  scrolling: createScrollOptions(),
+  sorting: {},
+  visible: true,
+  width: undefined,
+  onContentReady: undefined
 }
 
 /**
