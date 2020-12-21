@@ -54,7 +54,10 @@ export function contentSearchReducer(
     case ContentSearchActions.selectContentProvider.type: {
       state = {
         ...state,
-        selectedProviderId: action.payload
+        filterCategories: [],
+        searchResults: [],
+        selectedProviderId: action.payload,
+        isLoadingFilters: false
       };
       break;
     }
@@ -150,7 +153,6 @@ export function contentSearchReducer(
     case ContentSearchActions.loadFilterCategories.type: {
       state = {
         ...state,
-        filterCategories: [...state.filterCategories],
         isLoadingFilters: true
       };
       break;

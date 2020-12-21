@@ -136,6 +136,24 @@ describe('SearchFilterComponent', () => {
       expect(filterCategories.length).toEqual(1);
       expect(filterCategories[0].category.id).toEqual('parent-filter-id-a');
     });
+
+    it('should set filterCategories to the root item if the selectedFilter id is already in the filterCategories list, this is to allow for root items that have no children', () => {
+      fixture = TestBed.createComponent(SearchFilterComponent);
+      component = fixture.componentInstance;
+      component.selectedFilterIds = ['root-filter'];
+      component.filters = <any>[
+        {
+          id: 'root-filter',
+          filterHeading: 'root-filter',
+         
+        }];
+      fixture.detectChanges();
+
+      const filterCategories = fixture.debugElement.queryAll(By.directive(CategorySelectorComponent)).map(e => e.componentInstance as CategorySelectorComponent);
+
+      expect(filterCategories.length).toEqual(1);
+      expect(filterCategories[0].category.id).toEqual('root-filter');
+    });
   });
 
   describe('Filter Selected', () => {

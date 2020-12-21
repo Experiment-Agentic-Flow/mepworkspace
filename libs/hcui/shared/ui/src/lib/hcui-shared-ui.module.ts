@@ -23,6 +23,7 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 @NgModule({
   imports: [
     CommonModule,
+    RouterModule,
     UiCommonModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
@@ -30,17 +31,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgbTooltipModule,
-    CommonModule,
-    RouterModule,
-    UiCommonModule,
-    TranslocoModule,
-    NgSelectModule,
-    ReactiveFormsModule,
-    DxDataGridModule
+    NgbTooltipModule
   ],
-
-
   declarations: [
     CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
@@ -67,4 +59,4 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     MepEstimateFooterComponent
   ]
 })
-export class HcuiSharedUiModule { }
+export class HcuiSharedUiModule {}

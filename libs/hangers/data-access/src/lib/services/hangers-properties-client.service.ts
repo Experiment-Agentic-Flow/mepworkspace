@@ -25,15 +25,15 @@ export class HangersPropertiesClientService {
     return this.httpService.executeRequest<any>(request);
   }
 
-  public uploadProperties(sessionId: string, properties: any): Observable<any> {
-    const baseUrl = this.configservice.getURL();
-    const url = baseUrl + '/sessions/' + sessionId + '/properties/model'; //todo use tables microservice
-    const request: HttpRequest = {
-      httpMethod: HttpMethod.POST,
-      path: url,
-      body: properties
-    };
+  // public uploadProperties(sessionId: string, properties: any): Observable<any> {
+  //   const baseUrl = this.configservice.getURL();
+  //   const url = baseUrl + '/sessions/' + sessionId + '/properties/model'; //todo use tables microservice
+  //   const request: HttpRequest = {
+  //     httpMethod: HttpMethod.POST,
+  //     path: url,
+  //     body: properties
+  //   };
 
-    return this.httpService.executeRequest<any>(request);
-  }
+  //   return this.httpService.executeRequest<any>(request);
+  // }
 }
