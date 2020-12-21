@@ -1,6 +1,7 @@
-import { HttpClientTestingModule} from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { CanvasModule, ToolsService} from '@hcworkspace/canvas';
+import { FormsModule } from '@angular/forms';
+import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import {
   CanvasCommand,
   COMMAND,
@@ -9,12 +10,13 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { StateService} from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
-import { Store} from '@ngrx/store';
-import { of} from 'rxjs';
-import { CanvasToolbarComponent} from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
@@ -27,7 +29,6 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
-
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -163,8 +164,45 @@ describe('GraphicalTakeoffComponent', () => {
       svgExport: () => null
     };
 
+    const drawingFacadeStub = <any>{
+      loaded$: of([]),
+      loadAll() {},
+      allDrawingScales$: of([]),
+      activeDrawingScale$: of({}),
+      selectedDrawing$: of({
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        src: '../../assets/testDrawings/testPlan.svg',
+        scale: {
+          id: 'scale1',
+          name: "1' = 10 feet",
+          screenLength: 1.0,
+          scaleType: 'Engineering',
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false
+          },
+          order: 200
+        }
+      }),
+      selectedScale$: of({}),
+      suggestedScale$: of({}),
+      allDrawings$: of(),
+      loadAllScales() {},
+      editDrawingScale() {}
+    };
+
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule,  UiCommonModule],
+      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule,  UiCommonModule, NgSelectModule, FormsModule],
       declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
                       DrawingRotationComponent],
       providers:[
@@ -172,6 +210,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: ToolsService, useFactory: () => toolsServiceStub },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: MEPCanvas, useFactory: () => MEPCanvasStub }
       ]
@@ -287,7 +326,6 @@ describe('GraphicalTakeoffComponent', () => {
         component.setActiveCommand(command);
         expect(addCanvasCommandSpy).not.toHaveBeenCalled();
         expect(component.activeCommand).toEqual(command);
-        expect(component.activeCommand.instructions).toEqual('instructions');
       });
 
       it('setActiveCommand should do anything if command is null', () => {
@@ -331,24 +369,24 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should call stateService selectDrawing with first drawing if no drawing selected', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const stateService = TestBed.inject(StateService);
 
-      spyOn(drawingsFacade, 'selectDrawing');
+      spyOn(stateService, 'selectDrawing');
 
-      drawingsFacade.selectedDrawing$ = of(null);
+      stateService.selectedDrawing$ = of(null);
 
       // Now create component
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
+      expect(stateService.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
     });
 
     it('should not break if allDrawings$ emits null', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const stateService = TestBed.inject(StateService);
 
-      drawingsFacade.allDrawings$ = of(null);
+      stateService.allDrawings$ = of(null);
 
       // Now create component
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
