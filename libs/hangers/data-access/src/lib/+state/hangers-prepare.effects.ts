@@ -34,6 +34,9 @@ export class HangersPrepareEffects {
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map(properties => {
+            // if (properties == null) {
+            //   throw new Error('Client properties are null');
+            // }
             return prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties
             });
@@ -207,7 +210,7 @@ export class HangersPrepareEffects {
         this.uiClient.getTicketFromSession(storeState.sessionId).subscribe(ticket => {
           this.modelChecksService.getCheckIssues(ticket.id, 0).subscribe(issues => {
             this.modelChecksService.getCheckIssueDefinitions(ticket.id, 0).subscribe(issueDefinition => {
-              const issueDefinitionsResponse: IssueDefinition[] = issueDefinition.definitions;
+              const issueDefinitionsResponse: IssueDefinition[] = issueDefinition;
               const issueDefinitions: IssueDefinition[] = issueDefinitionsResponse;
 
               if (issues == null) {

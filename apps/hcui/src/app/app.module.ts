@@ -1,10 +1,10 @@
+import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
-import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -144,7 +144,11 @@ import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
 import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
-import { StateService as GraphicalTakeOffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { wbsConfig } from './module-configs/wbsConfig';
+import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -167,8 +171,7 @@ import { StateService as GraphicalTakeOffStateServiceInterface } from '@hcworksp
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
-    { provide: GraphicalTakeOffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -201,6 +204,10 @@ import { StateService as GraphicalTakeOffStateServiceInterface } from '@hcworksp
     {
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService
+    },
+    {
+      provide: WbsStateServiceInterface,
+      useExisting: WbsStateApiService
     }
   ],
   imports: [
@@ -272,10 +279,11 @@ import { StateService as GraphicalTakeOffStateServiceInterface } from '@hcworksp
     StoreModule.forFeature(AUTH_FEATURE_KEY, authreducer),
     EffectsModule.forFeature([AuthEffects]),
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
-    HcuiMcaaFeatureModule
+    HcuiMcaaFeatureModule,
+    HcuiWbsDataAccessModule.forRoot(wbsConfig)
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }

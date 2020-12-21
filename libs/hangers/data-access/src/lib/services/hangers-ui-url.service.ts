@@ -10,15 +10,15 @@ import { Injectable } from '@angular/core';
 export class HangersUiUrlService {
   constructor() {}
 
-  public createElementsUrl(sessionId: string, offset: number, limit: number): string {
-    return this.createBaseUrl(sessionId) + '?offset=' + offset + '&limit=' + limit;
-  }
+  // public createElementsUrl(sessionId: string, offset: number, limit: number): string {
+  //   return this.createBaseUrl(sessionId) + '?offset=' + offset + '&limit=' + limit;
+  // }
 
-  public createElementUrl(sessionId: string, elementId: number): string {
-    return this.createBaseUrl(sessionId) + elementId;
-  }
+  // public createElementUrl(sessionId: string, elementId: number): string {
+  //   return this.createBaseUrl(sessionId) + elementId;
+  // }
 
-  private createBaseUrl(sessionId: string): string {
-    return 'sessions/' + sessionId + '/elements/';
-  }
+  // private createBaseUrl(sessionId: string): string {
+  //   return 'sessions/' + sessionId + '/elements/';
+  // }
 }
