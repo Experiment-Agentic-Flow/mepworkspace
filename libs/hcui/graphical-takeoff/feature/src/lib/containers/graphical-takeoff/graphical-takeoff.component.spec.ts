@@ -29,7 +29,7 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
-  
+
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -77,7 +77,7 @@ describe('GraphicalTakeoffComponent', () => {
         return tools;
       }
     };
-  
+
     const drawingFacadeStub = <any>{
       loaded$: of([]),
       loadAll() {},
@@ -178,8 +178,8 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule, DxSelectBoxModule, UiCommonModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent, 
+      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, DxSelectBoxModule, UiCommonModule],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
                       DxSelectBoxComponent, DrawingRotationComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
@@ -316,17 +316,17 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
       })
     });
-  
+
   });
 
   describe('test defaults overwritten', () => {
-    
+
     it('should call the takeoffFacade and update activeDrawing when drawingsFacade emits new selectedDrawing$', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       const takeoffFacade = TestBed.inject(TakeoffFacade);
 
       spyOn(takeoffFacade, 'unloadTakeoff');
-      spyOn(takeoffFacade, 'loadAll'); 
+      spyOn(takeoffFacade, 'loadAll');
 
       const newDrawing = <any>{
         id: 'mockDrawingId2',
@@ -355,7 +355,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       // Now create component
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance; 
+      component = fixture.componentInstance;
       fixture.detectChanges();
 
       expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('mockDrawingId1');
@@ -371,7 +371,7 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component).toBeTruthy(); 
+      expect(component).toBeTruthy();
     });
 
   });
