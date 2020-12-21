@@ -264,9 +264,16 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAppSettings$ = this.actions$.pipe(
+  loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    map(() => new LoadCompanySettings())
+    withLatestFrom(this.licenseFacade.featureFlagData$),
+    mergeMap(([_, featureData]) => {
+      if (featureData.TruEst_Dev_BaseWBS) {
+        return [new LoadCompanySettings(), WbsActions.loadWbsReferenceData()];
+      } else {
+        return [new LoadCompanySettings()];
+      }
+    })
   );
 
   @Effect({ dispatch: false })
@@ -344,11 +351,10 @@ export class OrchestrationEffects {
   createCustomerWbsForest$ = this.actions$.pipe(
     ofType(WbsActions.checkforCustomerWbsForest),
     withLatestFrom(this.appSettingsFacade.companySettings$),
-    map(([_, companySettings]) =>{
-      if( companySettings.estimationSettings?.wbsForestId == null ){
-        return WbsActions.createCustomerWbsForest({customerId: companySettings.tenant});
-      }
-      else {
+    map(([_, companySettings]) => {
+      if (companySettings.estimationSettings?.wbsForestId == null) {
+        return WbsActions.createCustomerWbsForest({ customerId: companySettings.tenant });
+      } else {
         return OrchestrationActions.navigateToEstimates();
       }
     })
@@ -360,7 +366,7 @@ export class OrchestrationEffects {
     withLatestFrom(this.appSettingsFacade.companySettings$),
     mergeMap(([action, companySettings]) => {
       companySettings.estimationSettings = {
-        wbsForestId :action.wbsTreeResponse.forestId
+        wbsForestId: action.wbsTreeResponse.forestId
       };
       return [new SaveCompanyWbsForest(companySettings),
         OrchestrationActions.navigateToEstimates()

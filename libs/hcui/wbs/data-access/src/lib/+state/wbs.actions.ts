@@ -1,6 +1,6 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
-
+import { WbsReferenceData } from '../models/wbsReferenceData';
 export const checkforCustomerWbsForest = createAction('[Wbs] Check for Customer Wbs Forest');
 
 export const createCustomerWbsForest = createAction(
@@ -15,10 +15,16 @@ export const createCustomerForestWbsSuccess = createAction(
 
 export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error', props<{ message: string; error: any }>());
 
+export const loadWbsReferenceData = createAction('[Wbs] Load Reference Data');
+
+export const loadReferenceDataSuccess = createAction('[Wbs] Load Reference Data Success', (payload: WbsReferenceData[]) => ({ payload }));
+
 const wbsActions = union({
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
-  wbsError
+  wbsError,
+  loadWbsReferenceData,
+  loadReferenceDataSuccess
 });
 
 export type WbsActionsUnion = typeof wbsActions;

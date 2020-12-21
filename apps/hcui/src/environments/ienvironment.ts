@@ -53,5 +53,6 @@ export interface IEnvironment {
     readonly toolsURI: string,
     readonly topazURI: string,
     readonly organizerURI: string,
-    readonly trimbleEcom: string
+    readonly trimbleEcom: string,
+    readonly wbsReferenceDataURI: string
 }

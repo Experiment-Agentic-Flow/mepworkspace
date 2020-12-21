@@ -673,15 +673,28 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
-    const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
-    spyOnProperty(customerFacade, 'sku$').and.returnValue(of('sku'));
+  it('should dispatch LoadCompanySettings and loadWbsReferenceData on InitialFeatureFlagSuccess action when TruEst_Dev_BaseWBS is true', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = <any>of({ TruEst_Dev_BaseWBS: true });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
 
-    expect(subject.loadAppSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
+    expect(subject.loadSettings$).toBeObservable(
+      hot('(ab)', { a: new LoadCompanySettings(), b: WbsActions.loadWbsReferenceData() })
+    );
+  });
+
+  it('should dispatch only LoadCompanySettings on InitialFeatureFlagSuccess action when TruEst_Dev_BaseWBS is false', () => {
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureFlagData$ = <any>of({ TruEst_Dev_BaseWBS: false });
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
+
+    expect(subject.loadSettings$).toBeObservable(hot('a', { a: new LoadCompanySettings() }));
   });
 
   it('should redirect to eula page on TermsActions.userNeedToAcceptTerms action', () => {
