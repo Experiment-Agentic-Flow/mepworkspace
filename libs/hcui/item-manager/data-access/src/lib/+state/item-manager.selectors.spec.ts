@@ -77,6 +77,16 @@ describe('ItemManager Selectors', () => {
     expect(results[2]).toEqual(<any>  { id: '1003', name: 'List3' });
   });
 
+  it('should return state id', () => {
+    let storeState = {
+      itemManager: {
+        id: "id"
+      }
+    };
+    const results = itemManagerQuery.getId(storeState);
+    expect(results).toEqual("id");
+  });
+
   it('should return selected id', () => {
     let storeState = {
       itemManager: {
@@ -235,11 +245,134 @@ describe('ItemManager Selectors', () => {
             description: 'PartName'
           }
         ],
-        selectedItemId: "123"
+        selectedItemId: "123",
+
       }
     };
-    const result = itemManagerQuery.getSelectedItemId(storeState);
-    expect(result).toEqual("123");
+    const result = itemManagerQuery.getSelectedPartName(storeState);
+    expect(result).toEqual('PartName');
+  });
+
+  it('should return blank if no selected part name', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123'
+          }
+        ],
+        selectedItemId: "123",
+
+      }
+    };
+    const result = itemManagerQuery.getSelectedPartName(storeState);
+    expect(result).toEqual('');
+  });
+
+  it('should return blank if no selected part', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123'
+          }
+        ],
+        selectedItemId: "none",
+
+      }
+    };
+    const result = itemManagerQuery.getSelectedPartName(storeState);
+    expect(result).toEqual('');
+  });
+
+  it('should return selected item name', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "abc123",
+        childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
+      }
+    };
+    const result = itemManagerQuery.getSelectedItemName(storeState);
+    expect(result).toEqual('name');
+  });
+
+  it('should return blank if no selected item', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "none",
+        childFolders: [{id: 'abc123', sortOrder: 1, parentId: null, isItemList: false}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
+      }
+    };
+    const result = itemManagerQuery.getSelectedItemName(storeState);
+    expect(result).toEqual('');
+  });
+
+  it('should return selected item is item list', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "abc123",
+        childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: true}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
+      }
+    };
+    const result = itemManagerQuery.getSelectedIsItemList(storeState);
+    expect(result).toEqual(true);
+  });
+
+  it('should return selected item is not item list', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "abc123",
+        childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
+      }
+    };
+    const result = itemManagerQuery.getSelectedIsItemList(storeState);
+    expect(result).toEqual(false);
+  });
+
+  it('should return false if selected item cannot be found', () => {
+    let storeState = {
+      itemManager: {
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "none",
+        childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
+      }
+    };
+    const result = itemManagerQuery.getSelectedIsItemList(storeState);
+    expect(result).toEqual(false);
   });
 
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
@@ -266,6 +399,31 @@ describe('ItemManager Selectors', () => {
     };
     const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result.description).toEqual("selected description");
+  });
+
+  it('should return null if no activeArea id', () => {
+    let storeState = {
+      itemManager: {
+        activeArea: {
+        },
+        createCustomItemFormState: [
+          {
+            itemListId: "notselected123",
+            formState: {
+              description: "Not selected"
+            }
+          },
+          {
+            itemListId: "selecteditem123",
+            formState: {
+              description: "selected description"
+            }
+          }
+        ]
+      }
+    };
+    const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
+    expect(result).toEqual(null);
   });
 
   it('should return clearForm', () => {
