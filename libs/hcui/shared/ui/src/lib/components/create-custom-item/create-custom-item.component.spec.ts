@@ -188,6 +188,19 @@ describe('CreateCustomItemComponent', () => {
       expect(component.labor.value).toBeNull();
     });
 
+    it('clearDescription should reset the description control', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.customItemForm = component.createFormObject(viewModel);
+      const clearValue = component.customItemForm.controls['description'].value;
+      component.description.setValue('test');
+      expect(component.description.value).not.toEqual(clearValue);
+      component.clearDescription();
+      expect(component.description.value).toBeNull();
+    });
+
     it('should set the price per labor unit to 1 on formatPricePer()', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
