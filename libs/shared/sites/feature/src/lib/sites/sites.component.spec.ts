@@ -142,45 +142,60 @@ describe('SitesComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['sites/details']);
   });
 
+  it('should compose site address from all address details and translate country code', () => {
+    const translatedCountry = 'Germany';
+    const site = {
+      addressLine1: 'AddLine1',
+      addressLine2: 'AddLine2',
+      city: 'City',
+      stateProvince: 'Region',
+      postalCode: 'Zip',
+      country: 'DE'
+    };
+    const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
+      .filter(Boolean)
+      .join(', ');
+
+    const translocoService = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
+
+    const name = component.composeSiteAddress(site as any);
+
+    expect(name).toEqual(expectedAddress);
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('should return an empty string if country value is not a country code', () => {
+    const translatedCountry = '';
+    const site = {
+      addressLine1: 'AddLine1',
+      addressLine2: 'AddLine2',
+      city: 'City',
+      stateProvince: 'Region',
+      postalCode: 'Zip',
+      country: 'France'
+    };
+    const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
+      .filter(Boolean)
+      .join(', ');
+
+    const translocoService = TestBed.inject(TranslocoService);
+    const translationSpy = spyOn(translocoService, 'translate');
+
+    const name = component.composeSiteAddress(site as any);
+
+    expect(name).toEqual(expectedAddress);
+    expect(translationSpy).toHaveBeenCalledTimes(1);
+  });
+
   using
     .cases(
-      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'DE', 'Germany'],
-      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'DE', 'Germany'],
-      [null, 'AddLine2', 'City', 'Region', 'Zip', 'DE', 'Germany']
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', undefined, ''],
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', null, ''],
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', '', '']
     )
     .it(
-      'should compose site address from all address details and translate country code',
-      (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
-        const site = {
-          addressLine1: addressLine1,
-          addressLine2: addressLine2,
-          city: city,
-          stateProvince: stateProvince,
-          postalCode: postalCode,
-          country: country
-        };
-        const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
-          .filter(Boolean)
-          .join(', ');
-
-        const translocoService = TestBed.inject(TranslocoService);
-        const translationSpy = spyOn(translocoService, 'translate').and.returnValue("Germany");
-
-        const name = component.composeSiteAddress(site as any);
-
-        expect(name).toEqual(expectedAddress);
-        expect(translationSpy).toHaveBeenCalledTimes(1);
-      }
-    );
-
-    using
-    .cases(
-      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', '', ''],
-      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', '', ''],
-      [null, 'AddLine2', 'City', 'Region', 'Zip', '', '']
-    )
-    .it(
-      'should not translate country value if it is an empty string',
+      'should not translate country value if it is null, undefined or empty',
       (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
         const site = {
           addressLine1: addressLine1,
@@ -203,36 +218,4 @@ describe('SitesComponent', () => {
         expect(translationSpy).toHaveBeenCalledTimes(0);
       }
     );
-
-    using
-    .cases(
-      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'France', ''],
-      ['AddLine1', 'AddLine2', '', 'Region', 'Zip', 'France', ''],
-      [null, 'AddLine2', 'City', 'Region', 'Zip', 'France', '']
-    )
-    .it(
-      'should not translate country value if it is not a country code and should return empty string',
-      (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
-        const site = {
-          addressLine1: addressLine1,
-          addressLine2: addressLine2,
-          city: city,
-          stateProvince: stateProvince,
-          postalCode: postalCode,
-          country: country
-        };
-        const expectedAddress = [addressLine1, addressLine2, city, stateProvince, postalCode, translatedCountry]
-          .filter(Boolean)
-          .join(', ');
-
-        const translocoService = TestBed.inject(TranslocoService);
-        const translationSpy = spyOn(translocoService, 'translate');
-
-        const name = component.composeSiteAddress(site as any);
-
-        expect(name).toEqual(expectedAddress);
-        expect(translationSpy).toHaveBeenCalledTimes(1);
-      }
-    );
-
 });
