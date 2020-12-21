@@ -1,4 +1,4 @@
-import { TakeoffGridConfigFactory } from './components/takeoff-grid/common/takeoff-grid-config-factory';
+import { TakeoffGridConfigFactory } from './components/custom-item-grid/configuration/takeoff-grid-config-factory';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
@@ -28,11 +28,6 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
-import { TakeoffGridUkComponent } from './components/takeoff-grid/takeoff-grid-uk/takeoff-grid-uk.component';
-import { TakeoffGridSwissComponent } from './components/takeoff-grid/takeoff-grid-swiss/takeoff-grid-swiss.component';
-import { TakeoffGridComponent } from './components/takeoff-grid/takeoff-grid.component';
-import { TakeoffGridNaMechanicalComponent } from './components/takeoff-grid/takeoff-grid-na-mechanical/takeoff-grid-na-mechanical.component';
-import { TakeoffGridNaElectricalComponent } from './components/takeoff-grid/takeoff-grid-na-electrical/takeoff-grid-na-electrical.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -115,12 +110,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    CustomItemGridComponent,
-    TakeoffGridUkComponent,
-    TakeoffGridSwissComponent,
-    TakeoffGridComponent,
-    TakeoffGridNaMechanicalComponent,
-    TakeoffGridNaElectricalComponent
+    CustomItemGridComponent
   ],
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
