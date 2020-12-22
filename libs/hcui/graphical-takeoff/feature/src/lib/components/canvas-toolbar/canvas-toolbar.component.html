@@ -14,7 +14,7 @@
         [loading]="true"
         [placeholder]="scaleDropDownPlaceholderText"
         [closeOnSelect]="true"
-        [class.no-scale-set]="!isScaleSet"
+        [class.no-scale-set]="!_selectedScaleId"
       >
         <ng-template ng-loadingspinner-tmp>
           <span class="compass-icon-x"></span>
