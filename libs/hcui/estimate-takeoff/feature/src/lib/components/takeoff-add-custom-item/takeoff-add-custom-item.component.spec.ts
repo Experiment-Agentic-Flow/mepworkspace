@@ -26,6 +26,15 @@ describe('TakeoffAddCustomItemComponent', () => {
   const stateServiceStub: StateService = <any>{
     get featureWBS$() {
       return of(false);
+    },
+    get isEUContent$() {
+      return of();
+    },
+    get companyIndustry$() {
+      return of();
+    },
+    get isSwissRegion$() {
+      return of();
     }
   };
 

@@ -4,33 +4,9 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 import { Router } from '@angular/router';
 
 describe('EstimateTakeoffComponent', () => {
-  const estimateTakeoffStateServiceStub: StateService = <any>{
-    get currency$() {
-      return of();
-    },
-    get selectedEstimateId$() {
-      return of();
-    },
-    get accessToken$() {
-      return of('testToken');
-    },
-    region$: of(),
-    get isEUContent$() {
-      return of();
-    },
-    get companyIndustry$() {
-      return of();
-    },
-    get isSwissRegion$() {
-      return of();
-    }
-  };
-
   let component: EstimateTakeoffComponent;
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
 
@@ -42,8 +18,7 @@ describe('EstimateTakeoffComponent', () => {
         HcuiEstimateTakeoffUiModule.forRoot(),
         HttpClientTestingModule
       ],
-      declarations: [EstimateTakeoffComponent],
-      providers: [{ provide: StateService, useValue: estimateTakeoffStateServiceStub }]
+      declarations: [EstimateTakeoffComponent]
     }).compileComponents();
   }));
 
