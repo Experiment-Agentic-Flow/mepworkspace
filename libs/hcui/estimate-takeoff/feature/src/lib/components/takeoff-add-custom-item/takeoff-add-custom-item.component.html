@@ -23,9 +23,9 @@
       </mep-item-catalog-description>
       <mep-item-details
         #itemDetails
-        [industry]="industry"
-        [isSwissRegion]="isSwissRegion"
-        [isEUContent]="isEUContent"
+        [industry]="companyIndustry$ | async"
+        [isSwissRegion]="isSwissRegion$ | async"
+        [isEUContent]="isEUContent$ | async"
         [materialsList]="materialsList"
         [itemTypesList]="itemTypesList"
         [manufacturersList]="manufacturersList"
