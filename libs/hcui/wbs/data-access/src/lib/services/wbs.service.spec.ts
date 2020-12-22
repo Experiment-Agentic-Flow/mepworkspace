@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { WbsConfig } from '../config/wbsConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WbsService } from './wbs.service';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsService', () => {
   const wbsConfig: WbsConfig = <any>{
@@ -28,7 +30,21 @@ describe('WbsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: WbsService = TestBed.inject(WbsService);
 
-    subject.loadReferenceData().subscribe();
+    const wbsReferenceDataResponse: WbsReferenceData[] = [
+      {
+        forestId: 'testForestId',
+        id: 'testId',
+        industry: DiscriminatorIndustry.Electrical,
+        region: 'US',
+        treeId: 'testTreeId',
+        treeName: 'testTreeName'
+      }
+    ];
+
+    subject.loadReferenceData().subscribe(response => {
+      expect(response).toBeDefined();
+      expect(response).toEqual(wbsReferenceDataResponse);
+    });
 
     const req = httpTestingController.expectOne('http://wbsConfig.service/referencedata');
     expect(req.request.method).toEqual('GET');
