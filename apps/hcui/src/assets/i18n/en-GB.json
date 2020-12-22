@@ -464,7 +464,7 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton" : "Download Estimate"
+      "estimateExportButton": "Download Estimate"
     },
     "grid": {
       "noData": "No data"
@@ -537,7 +537,7 @@
     },
     "auditTrail": "Audit Trail"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "loading": "Loading"
   },
   "estimateTakeoff": {
@@ -579,7 +579,6 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "catalogNumber": "Catalogue Number"
-
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
@@ -1219,11 +1218,11 @@
     "clear": "Clear"
   },
   "pricingLabor": {
-    "pricingAndLabor":"Pricing and Labour",
-    "price":"Price",
-    "priceLaborUnit":"Price / Labour Unit",
-    "totalPrice":"Total Price",
-    "labor":"Labour",
+    "pricingAndLabor": "Pricing and Labour",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labour Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labour",
     "totalLabor": "Total Labour",
     "hrs": "Hrs",
     "noData": "No data",

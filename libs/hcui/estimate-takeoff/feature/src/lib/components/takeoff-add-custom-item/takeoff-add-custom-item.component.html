@@ -30,12 +30,12 @@
         [form]="itemForm"
       >
       </mep-item-details>
-      <mep-takeoff-pricing-labor
-      [currencySymbol]="currencySymbol$ | async"
-      [editable]="true"
-      [priceLaborQuantity]="priceLaborQuantity"
+      <mep-pricing-labor
+        [currencySymbol]="currencySymbol$ | async"
+        [editable]="true"
+        [priceLaborQuantity]="priceLaborQuantity"
       >
-    </mep-takeoff-pricing-labor>
+      </mep-pricing-labor>
       <div class="panel-footer">
         <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
           Submit

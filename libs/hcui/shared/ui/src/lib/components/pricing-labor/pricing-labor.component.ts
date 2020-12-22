@@ -5,7 +5,7 @@ import { Labor } from '../../models/labor';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 
 @Component({
-  selector: 'mep-takeoff-pricing-labor',
+  selector: 'mep-pricing-labor',
   templateUrl: './pricing-labor.component.html',
   styleUrls: ['./pricing-labor.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

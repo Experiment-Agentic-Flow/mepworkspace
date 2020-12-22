@@ -29,9 +29,7 @@ describe('PricingLaborComponent', () => {
   it('processDataSource() should return priceLaborUnitDisplayValue = priceLaborUnit when priceLaborUnit is a number', () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
-    const dataSource = [
-      { priceLaborUnit: '2', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }
-    ];
+    const dataSource = [{ priceLaborUnit: '2', totalPrice: 200, quantity: 2, priceLaborUnitDisplayValue: 1 }];
 
     component.processDataSource(dataSource);
     expect(dataSource[0].priceLaborUnitDisplayValue).toEqual(2);
@@ -75,7 +73,10 @@ describe('PricingLaborComponent', () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
 
-    const data = { data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1, priceLaborUnitDisplayValue: 10 }, setValue: () => {} };
+    const data = {
+      data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1, priceLaborUnitDisplayValue: 10 },
+      setValue: () => {}
+    };
     const newPriceLaborUnitDisplayValue = 100;
 
     component.onPriceLaborUnitChanged(data, newPriceLaborUnitDisplayValue);
@@ -103,12 +104,12 @@ describe('PricingLaborComponent', () => {
     const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
     component.priceLaborQuantity = {
-        price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
-        labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 200 },
-        quantity: 4
-      };
+      price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
+      labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 200 },
+      quantity: 4
+    };
 
-    component.calculateTotalPrice(rowData)
+    component.calculateTotalPrice(rowData);
 
     expect(calculateTotalSpy).toHaveBeenCalled();
     component.priceDataEvent.subscribe(data => {
@@ -124,12 +125,12 @@ describe('PricingLaborComponent', () => {
     const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
     component.priceLaborQuantity = {
-        price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
-        labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 80 },
-        quantity: 10
-      };
+      price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
+      labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 80 },
+      quantity: 10
+    };
 
-    component.calculateTotalLabor(rowData)
+    component.calculateTotalLabor(rowData);
 
     expect(calculateTotalSpy).toHaveBeenCalled();
     component.laborDataEvent.subscribe(data => {
