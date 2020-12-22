@@ -1,4 +1,3 @@
-import { TakeoffGridConfigFactory } from './components/custom-item-grid/configuration/takeoff-grid-config-factory';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
