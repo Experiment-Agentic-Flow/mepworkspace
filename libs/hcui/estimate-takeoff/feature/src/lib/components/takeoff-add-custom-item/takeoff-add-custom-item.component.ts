@@ -1,16 +1,19 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreateCustomItemFormModel, PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '../../models/estimate-line-item';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CreateCustomItemFormModel, PriceLaborQuantity, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
   templateUrl: './takeoff-add-custom-item.component.html',
   styleUrls: ['./takeoff-add-custom-item.component.scss']
 })
-export class TakeoffAddCustomItemComponent implements OnInit {
+export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
@@ -32,6 +35,10 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   currencySymbol$ = this.stateService.currencySymbol$;
 
+  featureWBS$: Observable<boolean>;
+  alive = true;
+  wbsSetItems$: Observable<WbsSet[]>;
+
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
@@ -46,7 +53,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     };
   }
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService) {}
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
+    this.featureWBS$ = this.stateService.featureWBS$;
+  }
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
@@ -83,6 +92,12 @@ export class TakeoffAddCustomItemComponent implements OnInit {
       },
       quantity: this.estimateLineItem.quantity
     };
+    this.stateService.featureWBS$.pipe(takeWhile(()=>this.alive)).subscribe(featureWBS => {
+      if (featureWBS) {
+        this.wbsSetItems$ = wbsSetMockItems$;
+        this.itemForm.addControl('workBreakdown', new FormControl(''));
+      }
+    });
   }
 
   closePanel() {
@@ -128,5 +143,9 @@ export class TakeoffAddCustomItemComponent implements OnInit {
 
   onOpen() {
     this.clearForm();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

@@ -1,9 +1,9 @@
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { of } from 'rxjs';
-import { StateService } from '../../..';
-
+import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
+import { wbsSetMockItems$ } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -23,9 +23,12 @@ describe('TakeoffAddCustomItemComponent', () => {
     setSizeFieldsDisabled() {}
   };
 
-  const stateServiceStub: StateService = <any> {
+  const stateServiceStub: StateService = <any>{
+    get featureWBS$() {
+      return of(false);
+    },
     currencySymbol$: of()
-  }
+  };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -146,5 +149,36 @@ describe('TakeoffAddCustomItemComponent', () => {
       expect(component.isFormSubmitted).toBeFalsy();
       expect(formSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should set wbsSetItems$ with mock items and add wbs control when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    let wbsSetMockItems;
+    wbsSetMockItems$.subscribe(result => wbsSetMockItems = result);
+    let result;
+    component.wbsSetItems$.subscribe(res => result = res);
+
+    expect(result).toEqual(wbsSetMockItems);
+    expect(component.itemForm.controls.workBreakdown).toBeTruthy();
+  });
+
+  it('should not set wbsSetItems$ with mock items and not add wbs control when featureWBS is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.wbsSetItems$).toEqual(undefined);
+    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 });

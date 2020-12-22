@@ -86,7 +86,8 @@
     "myContent": "Mes catalogues",
     "menu": "Menu",
     "estimateSetup": "Créer une offre",
-    "scheduleItems": "Éléments du schéma"
+    "scheduleItems": "Éléments du schéma",
+    "contracts": "Contrats"
   },
   "summary": {
     "hrs": "hrs",
@@ -646,7 +647,9 @@
       "meters": "Mètres",
       "feet": "Pieds",
       "drawNotificationMessage": "Cliquez pour dessiner deux points d'une distance connue.",
-      "noScale": "Aucune échelle"
+      "noScale": "Aucune échelle",
+      "noScaleSet": "Aucune échelle définie",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {
@@ -958,6 +961,12 @@
     "itemTypePlaceholder": "Saisir le type d'article",
     "manufacturerLabel": "Fabricant",
     "manufacturerPlaceholder": "Saisir le fabricant"
+  },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Subdivision",
+      "workBreakdownPlaceholder": "Tapez pour filtrer ou entrer une nouvelle étiquette"
+    }
   },
   "countries": {
     "AF": "Afghanistan",

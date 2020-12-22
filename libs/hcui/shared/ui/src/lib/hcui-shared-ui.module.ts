@@ -17,9 +17,11 @@ import { ItemCatalogDescriptionComponent } from './components/item-catalog-descr
 import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -45,7 +47,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     ItemQuantityComponent,
     PricingLaborComponent,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ],
 
   exports: [
@@ -56,7 +59,8 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
     PricingLaborComponent,
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
-    MepEstimateFooterComponent
+    MepEstimateFooterComponent,
+    WorkBreakdownSelectionComponent
   ]
 })
 export class HcuiSharedUiModule {}

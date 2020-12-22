@@ -30,6 +30,13 @@
         [form]="itemForm"
       >
       </mep-item-details>
+      <div *ngIf="featureWBS$ | async">
+        <mep-work-breakdown-selection
+          #workBreakdownSelection
+          [form]="itemForm"
+          [items]="wbsSetItems$ | async">
+        </mep-work-breakdown-selection>
+      </div>
       <mep-pricing-labor
         [currencySymbol]="currencySymbol$ | async"
         [editable]="true"

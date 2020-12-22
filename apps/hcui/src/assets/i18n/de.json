@@ -86,7 +86,8 @@
     "myContent": "Meine Kataloge",
     "menu": "Menü",
     "estimateSetup": "Offerte einrichten",
-    "scheduleItems": "Zeitplanelemente"
+    "scheduleItems": "Zeitplanelemente",
+    "contracts": "Aufträge"
   },
   "summary": {
     "hrs": "Std",
@@ -646,7 +647,9 @@
       "meters": "Meter",
       "feet": "Füße",
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
-      "noScale": "Kein Masstab"
+      "noScale": "Kein Masstab",
+      "noScaleSet": "Kein Massstab gesetzt",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {
@@ -958,6 +961,12 @@
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
     "manufacturerPlaceholder": "Hersteller eingeben"
+  },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Gliederung",
+      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+    }
   },
   "countries": {
     "AF": "Afghanistan",

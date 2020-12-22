@@ -12,3 +12,4 @@ export * from './lib/components/pricing-labor/pricing-labor.component';
 export * from './lib/models/price-labor-quantity';
 export * from './lib/validators/size-validator';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
+export * from './lib/models/wbs-set.model';
