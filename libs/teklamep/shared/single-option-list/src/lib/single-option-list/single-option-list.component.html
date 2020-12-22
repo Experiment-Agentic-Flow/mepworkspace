@@ -6,7 +6,7 @@
     (keydown)="onKeyDown($event)"
     (focusout)="onFocusLost($event)"
     [ngClass]="{
-      empty: !objects || objects.length === 0,
+      'empty': !objects || objects.length === 0,
       'focus-disabled': allItemsDisabled || !objects || objects.length === 0
     }"
   >
@@ -17,7 +17,7 @@
       [ngClass]="{ selected: isSelected(i), preselected: isPreselected(i), disabled: allItemsDisabled }"
     >
       <div class="item-property" *ngFor="let property of properties">
-        <span [ngClass]="{ disabled: !object[property] }">
+        <span [ngClass]="{ 'disabled': !object[property] }">
           {{ object[property] ? object[property] : emptyItemPlaceholder }}
         </span>
       </div>
