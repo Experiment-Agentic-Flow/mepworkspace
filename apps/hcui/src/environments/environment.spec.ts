@@ -1,4 +1,7 @@
 import { environment } from './environment';
+import { environment as stg } from './environment.stg';
+import { environment as prod } from './environment.prod';
+import { environment as prodEu } from './environment.prod-eu';
 
 describe('environment', () => {
   it('should get ampURI', () => {
@@ -192,5 +195,21 @@ describe('environment', () => {
     const expectedUri =
       'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
     expect(environment.trimbleEcom).toEqual(expectedUri);
+  });
+});
+
+describe('check environments for undefined and null values', () => {
+  [stg, prod, prodEu].forEach(env => {
+    it('should check if all properties are defined', () => {
+      let ok = true;
+      const values: Array<string> = Object.values(env).map(val => {
+        return val;
+      });
+      values.forEach(value => {
+        if (value == null) ok = false;
+      });
+
+      expect(ok).toBeTruthy();
+    });
   });
 });
