@@ -5,7 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 @Injectable({
   providedIn: 'root'
 })
-export class TakeoffGridColumnDefinition {
+export class CustomItemGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
@@ -40,23 +40,19 @@ export class TakeoffGridColumnDefinition {
   price = createColumnOptions({
     alignment: 'right',
     dataField: 'price',
-    caption: this.translocoService.translate('estimateTakeoff.grid.price'),
-    headerCellTemplate: 'currencyHeaderCell'
+    caption: this.translocoService.translate('estimateTakeoff.grid.price')
   });
 
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'laborHours',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
-      'estimateTakeoff.grid.hrs'
-    )})`,
-    headerCellTemplate: 'defaultHeaderCell'
+    caption: this.translocoService.translate('estimateTakeoff.grid.labor')
   });
 
   pricePerUnit = createColumnOptions({
     alignment: 'right',
     dataField: 'pricePerUnit',
-    caption: this.translocoService.translate('estimateTakeoff.grid.pricePer')
+    caption: this.translocoService.translate('estimateTakeoff.grid.pricePerUnit')
   });
 
   quantityIs = createColumnOptions({
