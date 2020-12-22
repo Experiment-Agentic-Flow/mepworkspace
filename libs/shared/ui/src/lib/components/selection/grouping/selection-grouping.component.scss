@@ -1,13 +1,18 @@
-@import '../../../../../../../../trimbleStyles/colors.scss';
+@import 'trimbleThemes/hcui/theme.scss';
+@import 'trimbleStyles/buttons.scss';
 
 .grouping-heading {
-  color: $col_gray_8;
-  background-color: $col_gray_half;
   margin-top: -16px;
   margin-left: -10px;
   margin-right: -10px;
   padding: 12px;
   padding-left: 22px;
+  height: 44px;
+
+  color: $col_gray_8;
+  background-color: $col_gray_light;
+  font-weight: 600;
+  font-size: 16px;
 }
 
 #groupingPopup {
@@ -25,26 +30,41 @@
   margin-top: -1px;
 }
 
+.button-divider-1 {
+  margin-top: 14px;
+}
+
+.button-divider-2 {
+  margin-top: 0;
+}
+
 #addGroupingSelector {
   margin-top: -4px;
+  height: 32px;
 }
 
 #clearAllButton {
   float: right;
-  min-width: 120px;
 }
 
 #addGroupingContainer {
-  padding-left: 10px;
-  padding-right: 10px;
+  margin-top: -4px;
+  margin-bottom: -4px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 #buttonContainer {
-  padding-left: 10px;
-  padding-right: 10px;
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 // DX overrides...
+
+// Setting cursor doesn't work when :host used for some reason
+::ng-deep .dx-list-item {
+  cursor: default;
+}
 
 :host ::ng-deep .dx-list .dx-empty-message,
 .dx-list-item-content {
