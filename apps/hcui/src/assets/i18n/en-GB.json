@@ -952,6 +952,12 @@
     "manufacturerLabel": "Manufacturer",
     "manufacturerPlaceholder": "Enter manufacturer"
   },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Work Breakdown",
+      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+    }
+  },
   "countries": {
     "AF": "Afghanistan",
     "AX": "Åland Islands",
