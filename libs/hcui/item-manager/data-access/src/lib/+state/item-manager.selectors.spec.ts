@@ -7,7 +7,7 @@ import { AreaType } from '../models/area-type';
 describe('ItemManager Selectors', () => {
 
   it('should return the current child folders', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false}]
       }
@@ -18,7 +18,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the breadcrumbs', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
        breadCrumbs: [{name: "bread1", path: "mockpath1"},{name: "bread2", path: "mockpath2"} ]
       }
@@ -31,7 +31,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the header', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         header: "Mock Header"
       }
@@ -41,7 +41,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return takeofflistsLoaded', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         takeoffListsLoaded: true
       }
@@ -51,7 +51,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the takeoff lists', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         takeoffLists : [
           {
@@ -78,7 +78,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return state id', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         id: "id"
       }
@@ -88,7 +88,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected id', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         id: "selectedId"
       }
@@ -104,7 +104,7 @@ describe('ItemManager Selectors', () => {
       type: AreaType.ItemLibrary
     };
 
-    let storeState = {
+    const storeState = {
       itemManager: {
         activeArea: mockActiveArea
       }
@@ -138,7 +138,7 @@ describe('ItemManager Selectors', () => {
       }
     ];
 
-    let storeState = {
+    const storeState = {
       itemManager: {
         parentFolders: mockParentFolders
       }
@@ -217,7 +217,7 @@ describe('ItemManager Selectors', () => {
       }
     ]
 
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: mockPartList
       }
@@ -227,7 +227,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected item id', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         selectedItemId: "Selected Item Id"
       }
@@ -237,7 +237,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected part name', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -254,7 +254,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return blank if no selected part name', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -270,7 +270,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return blank if no selected part', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -286,7 +286,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected item name', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -304,7 +304,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return blank if no selected item', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -322,7 +322,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected item is item list', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -340,7 +340,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return selected item is not item list', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -358,7 +358,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return false if selected item cannot be found', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         partList: [
           {
@@ -376,7 +376,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return the Cached CreateCustomItem Data from an array of items based on the currently selected item', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         activeArea: {
           id: "selecteditem123"
@@ -402,7 +402,7 @@ describe('ItemManager Selectors', () => {
   });
 
   it('should return null if no activeArea id', () => {
-    let storeState = {
+    const storeState = {
       itemManager: {
         activeArea: {
         },
@@ -438,7 +438,7 @@ describe('ItemManager Selectors', () => {
 
   describe('getMaterialsList', () => {
     it('should return the material lists', () => {
-      let storeState = {
+      const storeState = {
         itemManager: {
           materialsList :  ["copper", "steel", "plastic","iron"]
         }
@@ -452,7 +452,7 @@ describe('ItemManager Selectors', () => {
 
   describe('getItemTypesList', () => {
     it('should return the item types lists', () => {
-      let storeState = {
+      const storeState = {
         itemManager: {
           itemTypesList :  ["Pipe", "sheet", "conduit","switches"]
         }
@@ -466,7 +466,7 @@ describe('ItemManager Selectors', () => {
 
   describe('getManufacturersList', () => {
     it('should return the manufacturers lists', () => {
-      let storeState = {
+      const storeState = {
         itemManager: {
           manufacturersList :  ["Wickes", "BandQ", "Bosch","Trimble"]
         }
@@ -480,7 +480,7 @@ describe('ItemManager Selectors', () => {
   
   describe('getItemListPartsLoaded', () => {
     it('should return the value of itemListPartsLoaded', () => {
-      let storeState = {
+      const storeState = {
         itemManager: {
           itemListPartsLoaded : true
         }
@@ -494,7 +494,7 @@ describe('ItemManager Selectors', () => {
 
   describe('getItemListLoaded', () => {
     it('should return the value of ItemListLoaded', () => {
-      let storeState = {
+      const storeState = {
         itemManager: {
           itemListLoaded : true
         }
