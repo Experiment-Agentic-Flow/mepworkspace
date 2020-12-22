@@ -58,7 +58,7 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('custom item side panel', () => {
-    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
+    it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
       component.onTakeoffToolbarCustomItem();
@@ -66,7 +66,7 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
     });
 
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarSearch call', () => {
+    it('should navigate to /estimate-takeoff/search on onTakeoffToolbarSearch call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
@@ -75,7 +75,7 @@ describe('EstimateTakeoffComponent', () => {
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/search');
     });
 
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarAuditTrail call', () => {
+    it('should navigate to /estimate-takeoff/audit-trail on onTakeoffToolbarAuditTrail call', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigateByUrl');
 
