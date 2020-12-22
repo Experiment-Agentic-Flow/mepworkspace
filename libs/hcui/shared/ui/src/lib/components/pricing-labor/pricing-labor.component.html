@@ -26,7 +26,11 @@
           headerCellTemplate="priceHeader"
           editCellTemplate="priceEditTemplate"
         >
-          <dxi-validation-rule type="range" min="0.00"  message="{{ t('priceValidationRangeMessage') }}"></dxi-validation-rule>
+          <dxi-validation-rule
+            type="range"
+            min="0.00"
+            message="{{ t('priceValidationRangeMessage') }}"
+          ></dxi-validation-rule>
         </dxi-column>
         <dxi-column
           width="33%"
@@ -75,7 +79,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onPriceOrLaborChanged(data, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -107,8 +111,13 @@
           headerCellTemplate="laborHeader"
           editCellTemplate="laborEditTemplate"
         >
-        <dxi-validation-rule type="range" min="0.00" max="999999.00" message="{{ t('laborValidationRangeMessage') }}"></dxi-validation-rule>
-      </dxi-column>
+          <dxi-validation-rule
+            type="range"
+            min="0.00"
+            max="999999.00"
+            message="{{ t('laborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
         <dxi-column
           width="33%"
           [allowEditing]="editable"
@@ -129,7 +138,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onLaborChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onPriceOrLaborChanged(data, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >

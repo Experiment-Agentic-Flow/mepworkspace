@@ -41,12 +41,8 @@ export class PricingLaborComponent implements OnInit {
     return (price * quantity) / priceLaborUnit;
   }
 
-  onPriceChanged(dataSource: any, newData: any): void {
-    dataSource.data.price = newData;
-  }
-
-  onLaborChanged(dataSource: any, newData: any): void {
-    dataSource.data.labor = newData;
+  onPriceOrLaborChanged(dataSource: any, newData: any): void {
+    dataSource.setValue(newData);
   }
 
   onPriceLaborUnitChanged(dataSource: any, newData: any): void {

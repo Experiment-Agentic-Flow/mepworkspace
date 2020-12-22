@@ -1,4 +1,4 @@
-@import 'trimbleThemes/hcui/theme.scss';
+@import 'theme.scss';
 .takeoff-pricing-labor-container {
   .panel-body {
     font-weight: 600;
@@ -52,5 +52,26 @@
     & div.dx-datagrid-text-content {
       height: 24px;
     }
+  }
+
+  ::ng-deep .dx-invalid-message > .dx-overlay-content {
+    background-color: $col_red;
+    border-radius: 0px;
+    position: absolute;
+    font-family: Open Sans;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 10px;
+    line-height: 15px;
+
+    display: flex;
+    letter-spacing: 0.005em;
+    text-transform: capitalize;
+    color: $col_white;
+  }
+
+  ::ng-deep .dx-validator.dx-datagrid-invalid.dx-focused.dx-cell-modified::after,
+  .dx-validator.dx-datagrid-invalid.dx-focused.dx-datagrid-invalid::after {
+    border: 2px solid $col_red;
   }
 }
