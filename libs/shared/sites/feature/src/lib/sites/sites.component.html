@@ -19,6 +19,7 @@
       [showRowLines]="true"
       [showBorders]="true"
       [hoverStateEnabled]="true"
+      (onRowClick)="editSelectedSite($event)"
     >
       <dxi-column id="sorter" [visible]="false" dataField="name" sortOrder="asc"> </dxi-column>
       <dxi-column dataField="name" caption="{{ t('siteNameColumn') }}" [allowSorting]="false" cssClass="header-column">
