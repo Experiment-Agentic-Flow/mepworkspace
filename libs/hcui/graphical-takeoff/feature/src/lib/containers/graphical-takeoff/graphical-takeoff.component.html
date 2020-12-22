@@ -1,7 +1,7 @@
 <div id="drawing-tabs-container">
-    <mep-drawing-tab 
+    <mep-drawing-tab
       *ngFor="let tab of tabs"
-      [drawings]="(drawings$ | async)" 
+      [drawings]="(drawings$ | async)"
     >
     </mep-drawing-tab>
 </div>
@@ -9,10 +9,11 @@
 <mep-canvas-toolbar
   [tools]="tools"
   [activeDrawing]="activeDrawing"
-  [scales]="scales$ | async"
-  [isRunActive]="runActive$ | async"
-  [scaleDropDownPlaceholderText]="t('drawingScale.chooseAScale') "
-  [canRotate]="(auditTrail$ | async)?.length == 0 && (allTakeoffs$ | async)?.length == 0"
+  [availableScales]="scales$ | async"
+  [isScaleSet]="false"
+  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+  [canRotate]="true"
   (rotationChangedEvent)="onRotationChangedEvent($event)"
   (toolSelected)="onToolSelected($event)"
   (scaleChanged)="onScaleChanged($event)"
@@ -25,8 +26,8 @@
   <!-- Canvas -->
   <mep-canvas [activeDrawing]="activeDrawing"
     [appSettings]="appSettings"
-    [isListExpanded]="false" 
-    [userSettings]="activeUserSettings" 
+    [isListExpanded]="false"
+    [userSettings]="activeUserSettings"
     [activeAnnotations]="activeAnnotations">
   </mep-canvas>
 
@@ -37,9 +38,9 @@
   (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
   [isListExpanded]="collapseVisible" -->
 </div>
-<div id="takeoff-toolbar">
+<div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
   <mep-takeoff-toolbar #takeofftoolbar
-    defaultActiveItem='search'
+    [defaultActiveItem]='defaultTakeoffToolbarActiveItem'
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"

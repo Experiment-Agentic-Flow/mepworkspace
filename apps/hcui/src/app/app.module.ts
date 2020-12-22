@@ -172,7 +172,6 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -206,9 +205,9 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService
     },
-    { 
-      provide: WbsStateServiceInterface, 
-      useExisting: WbsStateApiService 
+    {
+      provide: WbsStateServiceInterface,
+      useExisting: WbsStateApiService
     }
   ],
   imports: [

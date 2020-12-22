@@ -34,9 +34,6 @@ export class HangersPrepareEffects {
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map(properties => {
-            // if (properties == null) {
-            //   throw new Error('Client properties are null');
-            // }
             return prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties
             });
