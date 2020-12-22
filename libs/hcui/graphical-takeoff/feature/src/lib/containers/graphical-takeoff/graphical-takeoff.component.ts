@@ -56,8 +56,6 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.tools = this.toolsService.getCanvasTools('pro', false);
   }
 
-
-
   ngOnInit(){
     this.streamSelectedDrawing();
 
@@ -86,9 +84,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
   }
 
-
   //drawing select related
-
   // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
   private streamSelectedDrawing() {
     this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
@@ -104,11 +100,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas toolbar related
-  onScaleChanged(event){
-    if (event.value !== '') {
-      this.stateService.selectDrawingScale(event.value);
-    }
-  }
+  onScaleChanged = (selectedScale) => this.stateService.setScale(selectedScale, this.activeDrawing);
 
   setActiveCommand(command: CanvasCommand){
     if (!command) {

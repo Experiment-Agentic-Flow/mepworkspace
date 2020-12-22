@@ -134,6 +134,7 @@ describe('GraphicalTakeoffComponent', () => {
       addCanvasCommand(command: CanvasCommand) {},
       selectedEstimateId$: of(),
       selectDrawing(drawing: any){},
+      setScale(scale, drawing) {},
       loadAll(selectedDrawingId: any){},
       unloadTakeoff() {},
     };
@@ -338,6 +339,27 @@ describe('GraphicalTakeoffComponent', () => {
         expect(addCanvasCommandSpy).not.toHaveBeenCalled();
         expect(component.activeCommand).toEqual(oldActiveCommand); //nothings changed
       });
+
+      it('onScaleChanged() calls setScale() on the state service', () => {
+        const stateService = TestBed.inject(StateService);
+        const setScaleSpy = spyOn(stateService, 'setScale');
+        component.activeDrawing = <any> {id: 'drawing1'};
+        component.onScaleChanged(<any>{id: 'test-scale'});
+        expect(setScaleSpy).toHaveBeenCalled();
+      })
+
+      it('onToolSelected calls setActiveCommand', () => {
+        const setActiveCommandSpy = spyOn(component, 'setActiveCommand');
+        component.onToolSelected(<any>{id: 'test-command'});
+        expect(setActiveCommandSpy).toHaveBeenCalled();
+      });
+
+      it('onRotationChanged sets the current rotation', () => {
+        component.currentRotation = -1;
+        component.activeDrawing.rotation = 3;
+        component.onRotationChangedEvent(<any>{id: 'test-command'});
+        expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
+      })
     });
 
   });

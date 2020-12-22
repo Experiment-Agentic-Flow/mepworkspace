@@ -23,10 +23,12 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
   @Input() availableScales: any[];
-  @Input() isScaleSet: boolean = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate  = true;
+  @Input() set selectedScale(scale: any) {
+    this._selectedScaleId = scale?.id || '';
+  }
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -51,7 +53,7 @@ export class CanvasToolbarComponent implements OnInit {
   public ngOnInit(): void {
     //setTimeout to circumvent the ExpressionChangedAfterItWasCheckedError
     setTimeout(() => {
-      if (!this.isScaleSet && this.scaleSelector) {
+      if (this._selectedScaleId === '' && this.scaleSelector) {
         this.scaleSelector.open();
       }
     }, 500)
