@@ -4,11 +4,10 @@
   background-color: $col_gray_light;
 }
 
-::ng-deep #customItemSidePanel .side-panel {
+::ng-deep #customItemSidePanel .side-panel-right.open {
+  width: 385px;
   margin-top: 95px;
   height: calc(100% - 155px);
-  width: 385px;
-  right: 4px;
 }
 
 .panel-footer {

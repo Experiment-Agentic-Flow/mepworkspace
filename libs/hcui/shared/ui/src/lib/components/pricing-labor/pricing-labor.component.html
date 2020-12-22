@@ -68,7 +68,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onPriceLaborUnitChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onCellChanged(data, this.tbPriceLaborUnit.value)"
             dataType="number"
           >
           </dx-number-box>
@@ -79,7 +79,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onPriceOrLaborChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onCellChanged(data, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -138,7 +138,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onPriceOrLaborChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onCellChanged(data, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
@@ -149,7 +149,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onPriceLaborUnitChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onCellChanged(data, this.tbPriceLaborUnit.value)"
             dataType="number"
           >
           </dx-number-box>
