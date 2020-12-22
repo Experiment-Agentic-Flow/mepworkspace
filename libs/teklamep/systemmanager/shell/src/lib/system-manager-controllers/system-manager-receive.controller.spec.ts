@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { ErrorHandlerService } from 'libs/teklamep/shared/error/src/lib/error-service/error-handler.service';
-import { DataManagerService } from '../data-manager/data-manager.service';
+import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerReceiveController } from './system-manager-receive.controller';
 
 describe('SystemManagerReceiveController', () => {

@@ -621,10 +621,10 @@ describe('SystemManagerShellComponent - IT', () => {
       fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
     const systemTypePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noSystemType');
+      .find(element => element.nativeElement.innerText === 'en.noDisciplineSelected');
     const systemNameCodePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noSystemNameCode');
+      .find(element => element.nativeElement.innerText === 'en.noSystemTypeSelected');
     const disciplineArea = fixture.debugElement.queryAll(By.css('.discipline-list-area'))
       ? fixture.debugElement.queryAll(By.css('.discipline-list-area'))[0]
       : undefined;
@@ -656,4 +656,10 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(listsComponents.length).toBe(3);
     expect(inputComponent.length).toBe(1);
   });
+
+  it('closeWindow', () => {
+    const spy = spyOn((component as any).windowHandler,'closeWindow');
+    component.closeWindow();
+    expect(spy).toHaveBeenCalledTimes(1);
+  })
 });

@@ -3,9 +3,10 @@
  */
 
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DataManagerService } from '../data-manager/data-manager.service';
+import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
+import { WindowHandlerService } from '../services/window-handler.service';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -42,7 +43,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
 
-  constructor(private readonly dataManager: DataManagerService, private cdr: ChangeDetectorRef) {}
+  constructor(private readonly dataManager: DataManagerService, private windowHandler: WindowHandlerService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.populateLists();
@@ -224,6 +225,13 @@ export class SystemManagerShellComponent implements OnInit {
     if (areChanges) {
       this.isCancelWarningVisible = true;
     }
+  }
+
+  /**
+   * Closes window
+   */
+  closeWindow() {
+    this.windowHandler.closeWindow();
   }
 
   /**
