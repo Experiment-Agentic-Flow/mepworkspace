@@ -48,25 +48,25 @@ describe('PricingLaborComponent', () => {
     expect(dataSource[0].priceLaborUnitDisplayValue).toEqual(1);
   });
 
-  it('onPriceChanged() should update the price', async () => {
+  it('onPriceOrLaborChanged() should update the price', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
 
     const data = { data: { price: 34.162, priceLaborUnit: '100', totalPrice: 3, quantity: 1 }, setValue: () => {} };
     const newPrice = 123.162;
-    component.onPriceChanged(data, newPrice);
+    component.onPriceOrLaborChanged(data, newPrice);
 
     expect(data.data.price).toEqual(newPrice);
   });
 
-  it('onLaborChanged() should update the labor', async () => {
+  it('onPriceOrLaborChanged() should update the labor', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
 
     const data = { data: { labor: 136.162, priceLaborUnit: '10', totalLabor: 3, quantity: 1 }, setValue: () => {} };
     const newLabor = 34.162;
 
-    component.onLaborChanged(data, newLabor);
+    component.onPriceOrLaborChanged(data, newLabor);
 
     expect(data.data.labor).toEqual(newLabor);
   });
