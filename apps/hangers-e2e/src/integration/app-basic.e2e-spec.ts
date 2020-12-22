@@ -145,19 +145,23 @@ describe('Basic Hanger test: ', async () => {
 
     selectSelectSystems.click();
     await browser.driver.sleep(sleepTime_1s);
+    await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementVisibility(checkSelectSystemsDropDown_Visible);
     await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
+    await browser.driver.sleep(sleepTime_1s);
     await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementPresence(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
     await browser.driver.sleep(sleepTime_1s);
+    await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementVisibility(checkSelectSystemsDropDown_Visible);
     await browserWaitHelper.verifyElementToNotBePresent(checkSelectSystemsDropDown_Invisible);
 
     selectSelectSystems.click();
+    await browser.driver.sleep(sleepTime_1s);
     await browser.driver.sleep(sleepTime_1s);
     await browserWaitHelper.verifyElementPresence(checkSelectSystemsDropDown_Invisible);
   });

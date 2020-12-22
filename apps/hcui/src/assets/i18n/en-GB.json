@@ -639,7 +639,9 @@
       "meters": "Metre",
       "feet": "Feet",
       "drawNotificationMessage": "Click to draw two points of a known distance.",
-      "noScale": "No Scale"
+      "noScale": "No Scale",
+      "noScaleSet": "No Scale Set",
+      "calibrateDrawing": "Calibrate Drawing"
     }
   },
   "breakdownFactoring": {
@@ -950,6 +952,12 @@
     "itemTypePlaceholder": "Enter item type",
     "manufacturerLabel": "Manufacturer",
     "manufacturerPlaceholder": "Enter manufacturer"
+  },
+  "workBreakdownStructure": {
+    "workBreakdownSelection": {
+      "workBreakdownLabel": "Work Breakdown",
+      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+    }
   },
   "countries": {
     "AF": "Afghanistan",

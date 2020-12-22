@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {
   production: false,
+  type: "dev",
   showToasts: true,
   tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
   redirectUrl: "https://dev-hcui.trimbleplatform.ninja/login",
@@ -59,5 +60,6 @@ export const environment: IEnvironment = {
   termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
   topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  organizerURI: 'https://org-api.connect.trimble.com/v1/',
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
 };

@@ -19,7 +19,7 @@ import {
   InitialFeatureFlagSuccess,
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
-  FeatureFlagSuccess,
+  FeatureFlagsByGroupSuccess,
   FeatureFlagError
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
@@ -120,7 +120,7 @@ export class LicenseEffects {
           data.forEach(function(item) {
             featureData[item] = true;
           });
-          return new FeatureFlagSuccess(featureData);
+          return new FeatureFlagsByGroupSuccess(featureData);
         }),
         catchError(() => of(new FeatureFlagError()))
       )

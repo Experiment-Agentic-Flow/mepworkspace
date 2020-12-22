@@ -4,6 +4,7 @@ import { IEnvironment } from "./ienvironment";
 export const environment: IEnvironment = {
   ...devEnvironment,
   ...{
+    type: "dev",
     productId : "3f7d2578-b094-49c6-9151-c3835f18672b",
     redirectUrl : "https://qabeethoven-hcui.trimbleplatform.ninja/login",
     consumerKey : "os_Gtd0upJVSNPOVZP1ENxIn7g4a",

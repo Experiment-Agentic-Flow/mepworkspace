@@ -400,6 +400,12 @@
         "type:data-access"
       ]
     },
+    "hcui-wbs-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
     "shared-sites-feature": {
       "tags": [
         "scope:shared",

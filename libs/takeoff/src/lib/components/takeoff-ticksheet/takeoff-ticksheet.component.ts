@@ -205,7 +205,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
   ngOnInit() {
     //devnote: these are our flattened systems for the ticksheet
     this.onLoadSystemPicklists();
-    this.loadPicklistParts();
     this.onloadPicklistParts();
     this.spyCustomItemAvailable();
     this.spySearchPopupVisible();
@@ -300,8 +299,11 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       this.isGettingPricing = result;
     });
 
-    this.picklistFacade.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(result => {
-      this.selectedPicklistId = result;
+    this.picklistFacade.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
+      this.selectedPicklistId = id;
+      if (id) {
+        this.picklistFacade.loadPickListParts();
+      }
     });
 
     this.picklistFacade.loadedPicklistParts$
@@ -348,8 +350,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
       .pipe(
         map(allDrawings => allDrawings.some(drawing => drawing.isDigitalDrawing))
       );
-
-
   }
 
   bindHotkeys() {
@@ -454,14 +454,6 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
    **/
   createNewItemClicked() {
     this.contentDataService.setJobItemStatus(true); // This will open the create new item dialog.
-  }
-
-  loadPicklistParts() {
-    this.picklistFacade.takeoffPicklistId$.pipe(takeWhile(() => this.alive)).subscribe(id => {
-      if (id) {
-        this.picklistFacade.loadPickListParts();
-      }
-    });
   }
 
   onloadPicklistParts() {

@@ -4745,6 +4745,34 @@
         }
       }
     },
+    "hcui-wbs-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/wbs/data-access",
+      "sourceRoot": "libs/hcui/wbs/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["libs/hcui/wbs/data-access/tsconfig.lib.json", "libs/hcui/wbs/data-access/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/wbs/data-access/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/wbs/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/wbs/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/wbs/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "shared-sites-feature": {
       "projectType": "library",
       "root": "libs/shared/sites/feature",
