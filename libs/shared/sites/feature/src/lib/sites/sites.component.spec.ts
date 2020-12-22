@@ -125,4 +125,15 @@ describe('SitesComponent', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['sites/details']);
   });
+
+  it('should navigate to details page for selected site', () => {
+    const selectedId = '__test__';
+    const router = TestBed.inject(Router);
+    spyOn(router, 'navigate');
+    const event = {
+      data: { id: selectedId }
+    };
+    component.editSelectedSite(event);
+    expect(router.navigate).toHaveBeenCalledWith(['sites/details'], { queryParams: { id: selectedId } });
+  });
 });
