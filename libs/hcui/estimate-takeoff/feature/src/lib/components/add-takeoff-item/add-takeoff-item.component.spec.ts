@@ -1,7 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
-import { TakeoffItemQuantityComponent, TakeoffPricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
+import { ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -39,8 +39,8 @@ describe('AddTakeoffItemComponent', () => {
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
         AddTakeoffItemComponent,
-        MockComponent(TakeoffItemQuantityComponent),
-        MockComponent(TakeoffPricingLaborComponent),
+        MockComponent(ItemQuantityComponent),
+        MockComponent(PricingLaborComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform())
       ],
       providers: [
@@ -94,8 +94,7 @@ describe('AddTakeoffItemComponent', () => {
 
     component.onQuantityEdited(1);
 
-    expect(component.priceLabor.price.quantity).toEqual(1);
-    expect(component.priceLabor.labor.quantity).toEqual(1);
+    expect(component.priceLaborQuantity.quantity).toEqual(1);
   });
 
   it('should close the slider when the form is submitted', () => {

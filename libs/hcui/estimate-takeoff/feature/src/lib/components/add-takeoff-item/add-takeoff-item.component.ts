@@ -20,7 +20,6 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   priceLaborQuantity: PriceLaborQuantity;
   region: DataGridRegion;
 
-
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
 

@@ -537,7 +537,7 @@
     },
     "auditTrail": "Audit Trail"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "loading": "Loading"
   },
   "estimateTakeoff": {
@@ -579,7 +579,6 @@
       "itemDescription": "Item Description",
       "size": "Size",
       "catalogNumber": "Catalog Number"
-
     },
     "customItem": {
       "customItemTitle": "Create and Takeoff Item"
@@ -1219,11 +1218,11 @@
     "clear": "Clear"
   },
   "pricingLabor": {
-    "pricingAndLabor":"Pricing and Labor",
-    "price":"Price",
-    "priceLaborUnit" :"Price / Labor Unit",
-    "totalPrice":"Total Price",
-    "labor":"Labor",
+    "pricingAndLabor": "Pricing and Labor",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labor Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labor",
     "totalLabor": "Total Labor",
     "hrs": "Hrs",
     "noData": "No data",

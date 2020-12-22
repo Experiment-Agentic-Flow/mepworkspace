@@ -537,7 +537,7 @@
     },
     "auditTrail": "Liste d'articles"
   },
-  "graphicalTakeoff":{
+  "graphicalTakeoff": {
     "loading": "Chargement"
   },
   "estimateTakeoff": {
@@ -1219,11 +1219,11 @@
     "clear": "Supprimer"
   },
   "pricingLabor": {
-    "pricingAndLabor":"Prix et Main-d'œuvre",
-    "price":"Prix",
-    "priceLaborUnit" :"Unité Main d'œuvre / Prix",
-    "totalPrice":"Prix total",
-    "labor":"Main d'oeuvre",
+    "pricingAndLabor": "Prix et Main-d'œuvre",
+    "price": "Prix",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "totalPrice": "Prix total",
+    "labor": "Main d'oeuvre",
     "totalLabor": "Total de la main d'œuvre",
     "hrs": "hrs",
     "noData": "Pas de données",
