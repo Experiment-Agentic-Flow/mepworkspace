@@ -22,6 +22,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
+  contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
@@ -78,6 +79,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         }
       })
     );
+    this.contentViewType$ = contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
