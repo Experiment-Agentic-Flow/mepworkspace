@@ -3,7 +3,6 @@ import { ContentProviderConfig } from '@hcworkspace/shared/content-search/featur
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProviderConfig[]>;
@@ -16,5 +15,4 @@ export abstract class StateService {
   abstract companyIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
-  abstract contentViewType$: Observable<ContentViewType>;
 }

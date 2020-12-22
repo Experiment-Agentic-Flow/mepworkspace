@@ -27,7 +27,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
-  contentViewType$: Observable<ContentViewType>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -85,7 +84,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
-    this.contentViewType$ = contentViewTypeService.viewType$;
   }
 
   ngOnDestroy() {
