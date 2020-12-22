@@ -2,14 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { StateService } from '../../../application-services/state.service';
-import { TakeoffGridConfigFactory } from './takeoff-grid-config-factory';
+import { CustomItemGridConfigFactory } from './custom-item-grid-config-factory';
 
-describe('TakeoffGridConfigFactory', () => {
+describe('CustomItemGridConfigFactory', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
       providers: [
-        TakeoffGridConfigFactory,
+        CustomItemGridConfigFactory,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         StateService
       ]
@@ -17,12 +17,12 @@ describe('TakeoffGridConfigFactory', () => {
   });
 
   it('should be created', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
     expect(factory).toBeTruthy();
   });
 
   it('should get NA Mechanical column config', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.NAMechanical);
 
@@ -30,7 +30,7 @@ describe('TakeoffGridConfigFactory', () => {
   });
 
   it('should get NA Electrical column config', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.NAElectrical);
 
@@ -38,7 +38,7 @@ describe('TakeoffGridConfigFactory', () => {
   });
 
   it('should get UK column config', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.UK);
 
@@ -46,7 +46,7 @@ describe('TakeoffGridConfigFactory', () => {
   });
 
   it('should get Swiss column config', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
 
     const config = factory.getGridOptions(ContentViewType.Swiss);
 
@@ -54,7 +54,7 @@ describe('TakeoffGridConfigFactory', () => {
   });
 
   it('should not provide configuration if region does not exist', () => {
-    const factory = TestBed.inject(TakeoffGridConfigFactory);
+    const factory = TestBed.inject(CustomItemGridConfigFactory);
 
     const config = factory.getGridOptions(undefined);
 

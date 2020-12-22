@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { TakeoffGridNaElectricalConfig } from './takeoff-grid-na-electrical.config';
-import { TakeoffGridNaMechanicalConfig } from './takeoff-grid-na-mechanical.config';
-import { TakeoffGridSwissConfig } from './takeoff-grid-swiss.config';
-import { TakeoffGridUkConfig } from './takeoff-grid-uk.config';
+import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electrical.config';
+import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanical.config';
+import { CustomItemGridSwissConfig } from './custom-item-grid-swiss.config';
+import { CustomItemGridUkConfig } from './custom-item-grid-uk.config';
 
 @Injectable({ providedIn: 'root' })
-export class TakeoffGridConfigFactory {
+export class CustomItemGridConfigFactory {
   constructor(
-    private northAmericaElectricalConfig: TakeoffGridNaElectricalConfig,
-    private northAmericaMechanicalConfig: TakeoffGridNaMechanicalConfig,
-    private swissConfig: TakeoffGridSwissConfig,
-    private ukConfig: TakeoffGridUkConfig
+    private northAmericaElectricalConfig: CustomItemGridNaElectricalConfig,
+    private northAmericaMechanicalConfig: CustomItemGridNaMechanicalConfig,
+    private swissConfig: CustomItemGridSwissConfig,
+    private ukConfig: CustomItemGridUkConfig
   ) {}
 
   public getGridOptions(gridType: ContentViewType) {
