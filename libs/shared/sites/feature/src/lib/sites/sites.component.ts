@@ -21,8 +21,8 @@ export class SitesComponent implements OnInit {
 
   composeSiteAddress = (site: Site) => {
     let translatedCountryName: string = '';
-    if(site.country){
-      translatedCountryName = this.transloco.translate('countries.' + site.country) ?? '';
+    if(Object.keys(this.transloco.translateObject("countries")).includes(site.country)){
+      translatedCountryName = this.transloco.translate('countries.' + site.country);
     }
 
     return [site.addressLine1, site.addressLine2, site.city, site.stateProvince, site.postalCode, translatedCountryName ]

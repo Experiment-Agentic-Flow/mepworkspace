@@ -33,9 +33,17 @@ describe('SitesComponent', () => {
     }
   };
 
+  const mockedTranslationMap = {
+    Countryity: "Test",
+    DE: "Test"
+  }
+
   const translocoServiceStub: TranslocoService = <any>{
     translate() {
       return 'Countryity';
+    },
+    translateObject() {
+      return mockedTranslationMap;
     },
     getActiveLang() {
       return '';
@@ -165,37 +173,15 @@ describe('SitesComponent', () => {
     expect(translationSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should return an empty string if country value is not a country code', () => {
-    const translatedCountry = '';
-    const site = {
-      addressLine1: 'AddLine1',
-      addressLine2: 'AddLine2',
-      city: 'City',
-      stateProvince: 'Region',
-      postalCode: 'Zip',
-      country: 'France'
-    };
-    const expectedAddress = ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', translatedCountry]
-      .filter(Boolean)
-      .join(', ');
-
-    const translocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate');
-
-    const name = component.composeSiteAddress(site as any);
-
-    expect(name).toEqual(expectedAddress);
-    expect(translationSpy).toHaveBeenCalledTimes(1);
-  });
-
   using
     .cases(
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', 'France', ''],
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', '', ''],
       ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', undefined, ''],
-      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', null, ''],
-      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', '', '']
+      ['AddLine1', 'AddLine2', 'City', 'Region', 'Zip', null, '']
     )
     .it(
-      'should not translate country value if it is null, undefined or empty',
+      'should not translate country value if it is not a country code and should return an empty string',
       (addressLine1, addressLine2, city, stateProvince, postalCode, country, translatedCountry) => {
         const site = {
           addressLine1: addressLine1,
