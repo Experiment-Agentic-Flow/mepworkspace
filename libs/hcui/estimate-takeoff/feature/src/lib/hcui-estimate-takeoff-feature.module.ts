@@ -1,4 +1,3 @@
-import { TakeoffGridConfigFactory } from './components/custom-item-grid/configuration/takeoff-grid-config-factory';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
@@ -27,6 +26,7 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
+import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -111,7 +111,7 @@ export const estimateTakeoffRoutes: Route[] = [
     CommonGridTemplatesComponent,
     CustomItemGridComponent
   ],
-  providers: [DataGridConfigFactory, TakeoffGridConfigFactory]
+  providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
