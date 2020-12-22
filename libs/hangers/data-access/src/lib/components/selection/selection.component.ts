@@ -16,27 +16,25 @@ import ArrayStore from 'devextreme/data/array_store';
 export class SelectionComponent implements OnInit {
   numberOfSelectedElements: string;
   options: SelectionOptions[];
-  data: any;
 
-  constructor(private readonly selectionService: SelectionService, private readonly router: DistributionRouter,
-    private messageHandler: DotNetRequestMessageService) {
-      this.options = selectionService.getSelectionOptions();
-      this.data = new ArrayStore({
-        data: this.options,
-        key: "ID"
-    });
-    }
-
-  ngOnInit() {
+  constructor(
+    private readonly selectionService: SelectionService,
+    private readonly router: DistributionRouter,
+    private messageHandler: DotNetRequestMessageService
+  ) {
+    this.options = selectionService.getSelectionOptions();
     this.numberOfSelectedElements = '0';
-    this.options = this.selectionService.getSelectionOptions();
   }
+
+  ngOnInit() {}
 
   sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
       return;
     }
 
-    this.numberOfSelectedElements = this.messageHandler.sendRequest('OnSelectionCommand', [event.selectedItem.ID]).result;
+    this.numberOfSelectedElements = this.messageHandler.sendRequest('OnSelectionCommand', [
+      event.selectedItem.ID
+    ]).result;
   }
 }

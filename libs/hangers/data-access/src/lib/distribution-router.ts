@@ -17,7 +17,7 @@ export class DistributionRouter {
     this.router.navigate([page]);
   }
 
-  public onSelectionCommand(selection: string) { //TODO remove
+  public onSelectionCommand(selection: string) { 
     return this.messageHandler.sendRequest('OnSelectionCommand', [selection]);
   }
 }
