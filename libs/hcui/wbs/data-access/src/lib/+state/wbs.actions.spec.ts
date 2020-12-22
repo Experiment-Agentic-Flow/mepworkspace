@@ -29,7 +29,7 @@ describe('Wbs Actions', () => {
 
   it('should return loadReferenceDataSuccess action', () => {
     const referenceData: WbsReferenceData[] = <any>[];
-    expect(fromWbs.loadReferenceDataSuccess(referenceData).type).toBe('[Wbs] Load Reference Data Success');
+    expect(fromWbs.loadWbsReferenceDataSuccess(referenceData).type).toBe('[Wbs] Load Reference Data Success');
   });
 
   it('should return wbsError action', () => {

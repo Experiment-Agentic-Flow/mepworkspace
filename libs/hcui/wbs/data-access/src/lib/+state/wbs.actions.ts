@@ -17,14 +17,14 @@ export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error', prop
 
 export const loadWbsReferenceData = createAction('[Wbs] Load Reference Data');
 
-export const loadReferenceDataSuccess = createAction('[Wbs] Load Reference Data Success', (payload: WbsReferenceData[]) => ({ payload }));
+export const loadWbsReferenceDataSuccess = createAction('[Wbs] Load Reference Data Success', (payload: WbsReferenceData[]) => ({ payload }));
 
 const wbsActions = union({
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
   wbsError,
   loadWbsReferenceData,
-  loadReferenceDataSuccess
+  loadWbsReferenceDataSuccess
 });
 
 export type WbsActionsUnion = typeof wbsActions;

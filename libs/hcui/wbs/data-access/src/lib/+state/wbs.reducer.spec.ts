@@ -26,7 +26,7 @@ describe('Wbs Reducer', () => {
         treeName: 'testTreeName'
       }
     ];
-    const action = WbsActions.loadReferenceDataSuccess(wbsReferenceDataResponse);
+    const action = WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse);
     const newState = reducer(initialState, action);
 
     expect(newState.wbsReferenceData).toEqual(wbsReferenceDataResponse);

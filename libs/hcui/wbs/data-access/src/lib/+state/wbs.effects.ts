@@ -8,6 +8,7 @@ import { catchError } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsService } from '../services/wbs.service';
+import { of } from 'rxjs';
 
 @Injectable()
 export class WbsEffects {
@@ -48,11 +49,11 @@ export class WbsEffects {
       switchMap(_ => {
         return this.wbsService.loadReferenceData().pipe(
           map(data => {
-            return WbsActions.loadReferenceDataSuccess(data);
-          })
+            return WbsActions.loadWbsReferenceDataSuccess(data);
+          }),
+          catchError(error => of(WbsActions.wbsError({ message: 'Load Wbs Reference Data request failed!', error })))
         );
-      }),
-      catchError(async error => WbsActions.wbsError({ message: 'Load Wbs Reference Data request failed!', error }))
+      })
     )
   );
 
