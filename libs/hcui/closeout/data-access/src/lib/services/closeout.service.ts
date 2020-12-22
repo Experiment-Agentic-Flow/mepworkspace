@@ -14,7 +14,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
 export class CloseoutService {
 
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
- 
+
   duplicateCloseoutData(originalId: string, targetId: string) {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' });
   }
@@ -113,4 +113,8 @@ export class CloseoutService {
     return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor);
   }
   //END BREAKDOWN
+
+  getExcelTemplate(): Observable<Blob> {
+    return this.httpClient.get("/assets/excels/Template.xlsx", { responseType: "blob" });
+  }
 }
