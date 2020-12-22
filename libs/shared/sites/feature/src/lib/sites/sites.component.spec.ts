@@ -109,9 +109,9 @@ describe('SitesComponent', () => {
           .filter(Boolean)
           .join(', ');
 
-        const name = component.composeSiteAddress(site as any);
+        const address = component.composeSiteAddress(site as any);
 
-        expect(name).toEqual(expectedAddress);
+        expect(address).toEqual(expectedAddress);
       }
     );
 
@@ -135,9 +135,9 @@ describe('SitesComponent', () => {
           country: country
         };
 
-        const name = component.composeSiteAddress(site as any);
+        const address = component.composeSiteAddress(site as any);
 
-        expect(/([,])\1{1,}/.test(name)).toEqual(false);
+        expect(/([,])\1{1,}/.test(address)).toEqual(false);
       }
     );
 
@@ -167,9 +167,9 @@ describe('SitesComponent', () => {
     const translocoService = TestBed.inject(TranslocoService);
     const translationSpy = spyOn(translocoService, 'translate').and.returnValue('Germany');
 
-    const name = component.composeSiteAddress(site as any);
+    const address = component.composeSiteAddress(site as any);
 
-    expect(name).toEqual(expectedAddress);
+    expect(address).toEqual(expectedAddress);
     expect(translationSpy).toHaveBeenCalledTimes(1);
   });
 
@@ -198,9 +198,9 @@ describe('SitesComponent', () => {
         const translocoService = TestBed.inject(TranslocoService);
         const translationSpy = spyOn(translocoService, 'translate');
 
-        const name = component.composeSiteAddress(site as any);
+        const address = component.composeSiteAddress(site as any);
 
-        expect(name).toEqual(expectedAddress);
+        expect(address).toEqual(expectedAddress);
         expect(translationSpy).toHaveBeenCalledTimes(0);
       }
     );
