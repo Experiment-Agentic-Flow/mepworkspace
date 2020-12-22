@@ -79,8 +79,8 @@ export class DataManagerService {
       const systemPropertiesArray = Object.keys(systemPropertiesInstance);
       this.systemProperties.forEach((element: SystemProperties) => {
         systemPropertiesArray.forEach(prop => {
-          const nullableProps =systemPropertiesInstance.getNullableProperties();
-          if (!nullableProps.includes(prop) && ( !element[prop] || !element[prop].trim())) {
+          const nullableProps = systemPropertiesInstance.getNullableProperties();
+          if (!(nullableProps.includes(prop)) && ( !element[prop] || !element[prop].trim())) {
               throw new Error(this.emptyString);
           }
         });

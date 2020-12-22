@@ -44,4 +44,13 @@ describe('SystemManagerRequestController', () => {
     expect(getSelectedDiciplineSpy).toHaveBeenCalledTimes(1);
     expect(getSelectedDiciplineSpy).toHaveBeenCalledWith('getSelectedDiscipline');
   });
+
+  it('closeWindow test', () => {
+    const getSelectedDiciplineSpy = spyOn((controller as any).messageHandler, 'sendRequest');
+
+    controller.closeWindow();
+
+    expect(getSelectedDiciplineSpy).toHaveBeenCalledTimes(1);
+    expect(getSelectedDiciplineSpy).toHaveBeenCalledWith('closeWindow');
+  });
 });
