@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { WbsConfig } from '../config/wbsConfig';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WbsService } from './wbs.service';
@@ -23,7 +23,7 @@ describe('WbsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should emit the wbs reference data when successfully fetched from API endpoint', () => {
+  it('should emit the wbs reference data when successfully fetched from API endpoint', fakeAsync(() => {
     const config: WbsConfig = TestBed.inject(WbsConfig);
     config.dataReferenceURI = 'http://wbsConfig.service';
 
@@ -41,12 +41,14 @@ describe('WbsService', () => {
       }
     ];
 
-    subject.loadReferenceData().subscribe(response => {
-      expect(response).toBeDefined();
-      expect(response).toEqual(wbsReferenceDataResponse);
-    });
+    let wbsResponse = [];
+    subject.loadReferenceData().subscribe(response => wbsResponse.push(response));
 
     const req = httpTestingController.expectOne('http://wbsConfig.service/referencedata');
+    req.flush(wbsReferenceDataResponse);
+
+    expect(wbsResponse[0]).toBeDefined();
+    expect(wbsResponse[0]).toEqual(wbsReferenceDataResponse);
     expect(req.request.method).toEqual('GET');
-  });
+  }));
 });

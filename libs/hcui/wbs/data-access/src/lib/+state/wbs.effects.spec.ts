@@ -162,27 +162,23 @@ describe('WbsEffects', () => {
       const result = [];
       effects.loadReferenceData$.subscribe(response => {
         result.push(response);
-        expect(response).toEqual(WbsActions.loadReferenceDataSuccess(wbsReferenceDataResponse));
       });
       tick();
       
+      expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch wbsError action when there is an error from WbsService', () => {
-      actions$ = of(WbsActions.loadWbsReferenceData());
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData()});
       wbsServiceStub = TestBed.inject(WbsService);
 
       const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(cold('#', {}, 'error'));
       const payloadError = { message: 'Load Wbs Reference Data request failed!', error: 'error' };
 
       effects = TestBed.inject(WbsEffects);
-
-      const result = [];
-      effects.loadReferenceData$.subscribe(res => {
-        result.push(res);
-        expect(res).toEqual(WbsActions.wbsError(payloadError));
-      });
+      
+      expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsError(payloadError) }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
