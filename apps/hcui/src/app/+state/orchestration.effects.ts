@@ -48,14 +48,18 @@ import {
   CompanySettingsLoaded,
   ClearCompanySettings,
   CompanySettingsSaved,
-  UpdateCompanySettingsLoading
+  UpdateCompanySettingsLoading,
+  ApplicationSettingsFacade,
+  SaveCompanyWbsForest
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
+import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
+import * as OrchestrationActions from './orchestration.actions';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -70,8 +74,9 @@ export class OrchestrationEffects {
     private closeoutService: CloseoutService,
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
-    private cookieService: CookieService
-  ) {}
+    private cookieService: CookieService,
+    private appSettingsFacade: ApplicationSettingsFacade
+  ) { }
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
@@ -290,15 +295,15 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  navigateToEstimate$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagSuccess),
+  navigateToEstimates$ = this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToEstimates),
     switchMap(() => of(new UpdateCompanySettingsLoading(false))),
     tap(() => this.router.navigate(['estimates']))
   );
 
   @Effect({ dispatch: false })
   authenticateMCAAToken$ = this.actions$.pipe(
-    ofType(LicenseActionTypes.FeatureFlagSuccess),
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     switchMapTo(this.licenseFacade.featureMCAALabor$),
     filter(flag => flag === true),
     take(1),
@@ -320,6 +325,48 @@ export class OrchestrationEffects {
     const mcaa = cookie as McaaAuthDetails;
     return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
+
+  @Effect()
+  checkforCustomerWbsForest$ = this.actions$.pipe(
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    switchMapTo(this.licenseFacade.featureWBS$),
+    map(featureWBS => {
+      if(featureWBS) {
+        return WbsActions.checkforCustomerWbsForest();
+      }
+      else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  createCustomerWbsForest$ = this.actions$.pipe(
+    ofType(WbsActions.checkforCustomerWbsForest),
+    withLatestFrom(this.appSettingsFacade.companySettings$),
+    map(([_, companySettings]) =>{
+      if( companySettings.estimationSettings?.wbsForestId == null ){
+        return WbsActions.createCustomerWbsForest({customerId: companySettings.tenant});
+      }
+      else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
+  );
+
+  @Effect()
+  updateSettingsWithCustomerWbsForest$ = this.actions$.pipe(
+    ofType(WbsActions.createCustomerForestWbsSuccess),
+    withLatestFrom(this.appSettingsFacade.companySettings$),
+    mergeMap(([action, companySettings]) => {
+      companySettings.estimationSettings = {
+        wbsForestId :action.wbsTreeResponse.forestId
+      };
+      return [new SaveCompanyWbsForest(companySettings),
+        OrchestrationActions.navigateToEstimates()
+      ];
+    })
+  );
 
   loadContacts$ = createEffect(() =>
     this.actions$.pipe(

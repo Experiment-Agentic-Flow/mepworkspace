@@ -17,9 +17,9 @@ export class HttpinterceptService implements HttpInterceptor {
 
   constructor(
     @Inject(TopazDataAccessConfig) private env: TopazDataAccessConfig,
-    private licenseFacade: LicenseFacade, 
-    private authFacade: AuthFacade, 
-    private logsFacade: LogsFacade, 
+    private licenseFacade: LicenseFacade,
+    private authFacade: AuthFacade,
+    private logsFacade: LogsFacade,
     private translocoService: TranslocoService) {
     this.authFacade.token$.pipe(
     ).subscribe(data => {
@@ -35,7 +35,7 @@ export class HttpinterceptService implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     let finalRequest = request;
     let skipLicense = false;
-  
+
     if (request.headers != null) {
       skipLicense = request.headers.has("skipLicense");
     }
