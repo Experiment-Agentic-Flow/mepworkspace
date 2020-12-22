@@ -8,7 +8,6 @@ import { DxDataGridModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { PricePerUnitTemplateComponent } from './components/templates/price-per-unit-cell-template.component';
-import { windowProvider, WindowToken } from './window';
 
 @NgModule({
   imports: [

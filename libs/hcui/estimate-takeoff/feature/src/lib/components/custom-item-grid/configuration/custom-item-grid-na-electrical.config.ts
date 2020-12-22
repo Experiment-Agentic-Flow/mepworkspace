@@ -1,4 +1,4 @@
-import { TakeoffGridColumnDefinition } from './takeoff-grid-column-definition';
+import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 
@@ -8,10 +8,10 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 @Injectable({
   providedIn: 'root'
 })
-export class TakeoffGridUkConfig {
+export class CustomItemGridNaElectricalConfig {
   options: MEPGridOptions;
 
-  constructor(private columnDefinitions: TakeoffGridColumnDefinition) {
+  constructor(private columnDefinitions: CustomItemGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });

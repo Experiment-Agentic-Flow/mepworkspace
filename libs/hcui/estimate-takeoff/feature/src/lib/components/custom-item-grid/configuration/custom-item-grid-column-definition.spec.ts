@@ -1,16 +1,16 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { TakeoffGridColumnDefinition } from './takeoff-grid-column-definition';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CustomItemGridColumnDefinition } from './custom-item-grid-column-definition';
 
-describe('TakeoffGridColumnDefinition', () => {
+describe('CustomItemGridColumnDefinition', () => {
   beforeEach(() => {
-    const translocoService = {};
     TestBed.configureTestingModule({
-      providers: [TakeoffGridColumnDefinition, { provide: TranslocoService, useFactory: () => translocoService }]
+      imports: [TranslocoTestingModule],
+      providers: [CustomItemGridColumnDefinition]
     });
   });
 
-  describe('configure takeoff columns', () => {
+  describe('configure custom item columns', () => {
     const cases = [
       {
         propertyName: 'catalogNumber',
@@ -31,12 +31,7 @@ describe('TakeoffGridColumnDefinition', () => {
     ];
     cases.forEach(testData => {
       it(`should provide the ${testData.propertyName} column`, () => {
-        const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
-          return <any>'caption';
-        };
-
-        const definitions = TestBed.inject(TakeoffGridColumnDefinition);
+        const definitions = TestBed.inject(CustomItemGridColumnDefinition);
 
         expect(definitions[testData.propertyName].dataField).toEqual(testData.expected.dataField);
         expect(definitions[testData.propertyName].caption).toBeDefined();
