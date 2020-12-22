@@ -1,5 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { of } from 'rxjs';
+import { StateService } from '../../..';
 
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 
@@ -21,10 +23,17 @@ describe('TakeoffAddCustomItemComponent', () => {
     setSizeFieldsDisabled() {}
   };
 
+  const stateServiceStub: StateService = <any> {
+    currencySymbol$: of()
+  }
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
-      imports: [ReactiveFormsModule]
+      imports: [ReactiveFormsModule],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     }).compileComponents();
   }));
 

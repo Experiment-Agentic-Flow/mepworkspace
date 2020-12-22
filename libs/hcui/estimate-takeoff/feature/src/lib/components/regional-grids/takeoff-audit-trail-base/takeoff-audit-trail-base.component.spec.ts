@@ -86,4 +86,18 @@ describe('TakeoffAuditTrailBaseComponent', () => {
 
     expect(component.showDeleteButton).toBeTruthy();
   });
+
+  it('onSelectionChanged() should not show the delete button if selectedItemKeys is empty', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const selectedItemKeys: any[] = [];
+
+    const options: any = { selectedRowKeys: selectedItemKeys };
+    component.onSelectionChanged(options);
+
+    expect(component.showDeleteButton).toBeFalsy();
+  });
 });
