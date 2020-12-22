@@ -140,7 +140,7 @@ describe('WbsEffects', () => {
   });
 
   describe('wbsReferenceData', () => {
-    it('should return wbsReferenceDataSuccess action', () => {
+    it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
       actions$ = of(WbsActions.loadWbsReferenceData());
       wbsServiceStub = TestBed.inject(WbsService);
 
@@ -164,8 +164,10 @@ describe('WbsEffects', () => {
         result.push(response);
         expect(response).toEqual(WbsActions.loadReferenceDataSuccess(wbsReferenceDataResponse));
       });
+      tick();
+      
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
+    }));
 
     it('should dispatch wbsError action when there is an error from WbsService', () => {
       actions$ = of(WbsActions.loadWbsReferenceData());
