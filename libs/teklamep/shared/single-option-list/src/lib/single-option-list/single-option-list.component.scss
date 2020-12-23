@@ -69,6 +69,10 @@
         white-space: nowrap;
         text-overflow: ellipsis;
       }
+      .disabled {
+        opacity: 0.5;
+        pointer-events: none;
+      }
     }
     .empty-list-placeholder {
       text-align: center;

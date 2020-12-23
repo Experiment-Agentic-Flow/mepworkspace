@@ -3,9 +3,10 @@
  */
 
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { DataManagerService } from '../data-manager/data-manager.service';
+import { DataManagerService } from '../services/data-manager.service';
 import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list';
+import { WindowHandlerService } from '../services/window-handler.service';
 
 @Component({
   selector: 'hcworkspace-system-manager-shell',
@@ -15,6 +16,7 @@ import { SortingCriteria } from '@hcworkspace/teklamep/shared/single-option-list
 export class SystemManagerShellComponent implements OnInit {
   private readonly unselectIndex = -1;
   private readonly startIndex = 2;
+  readonly emptyItemPlaceholder = '-';
 
   itemToDelete: string;
   isDeleteWarningVisible = false;
@@ -41,7 +43,7 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
 
-  constructor(private readonly dataManager: DataManagerService, private cdr: ChangeDetectorRef) {}
+  constructor(private readonly dataManager: DataManagerService, private windowHandler: WindowHandlerService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.populateLists();
@@ -222,13 +224,14 @@ export class SystemManagerShellComponent implements OnInit {
   cancelUserChanges(areChanges: boolean) {
     if (areChanges) {
       this.isCancelWarningVisible = true;
-    } else {
-      this.setUserInputs(undefined, undefined);
-      this.setDisabledStateOnDeleteButtons(true, true);
-      this.newButtonDisabled = false;
-      this.resetInputsTitleAndNameCodeIndex('systemNameCode');
-      this.systemNameCodeListDisabled = false;
     }
+  }
+
+  /**
+   * Closes window
+   */
+  closeWindow() {
+    this.windowHandler.closeWindow();
   }
 
   /**
