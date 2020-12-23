@@ -38,7 +38,7 @@ export class DataManagerService {
       const dataString = this.controller.getSystemProperties() ?? JSON.stringify(List);
       this.systemProperties = JSON.parse(dataString).default ?? JSON.parse(dataString);
        for(let prop of this.systemProperties){
-         prop.systemCode = prop.systemCode && prop.systemCode.trim()!== "" ? prop.systemCode : "-";
+         prop.systemCode = prop.systemCode && prop.systemCode.trim()!== "" ? prop.systemCode : undefined;
          prop.systemName = prop.systemName && prop.systemName.trim()!== "" ? prop.systemName : prop.systemType;
        }
       this.mapData();
@@ -75,10 +75,12 @@ export class DataManagerService {
       }
 
       // systemPropertiesArray will be used for validate properteis
-      const systemPropertiesArray = Object.keys(new SystemProperties());
+      const systemPropertiesInstance = new SystemProperties();
+      const systemPropertiesArray = Object.keys(systemPropertiesInstance);
       this.systemProperties.forEach((element: SystemProperties) => {
         systemPropertiesArray.forEach(prop => {
-          if (!element[prop] || !element[prop].trim()) {
+          const nullableProps = systemPropertiesInstance.getNullableProperties();
+          if (!(nullableProps.includes(prop)) && ( !element[prop] || !element[prop].trim())) {
               throw new Error(this.emptyString);
           }
         });
