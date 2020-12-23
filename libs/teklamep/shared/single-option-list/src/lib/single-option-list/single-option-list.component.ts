@@ -26,6 +26,7 @@ export class SingleOptionListComponent implements OnInit {
   @Input() label: string;
   @Input() properties: string[];
   @Input() allItemsDisabled = false;
+  @Input() emptyItemPlaceholder: string;
   @Input() emptyListPlaceholder: string;
   @Input() sortingProperty: string;
   @Input() sortingCriteria = SortingCriteria.Ascending;

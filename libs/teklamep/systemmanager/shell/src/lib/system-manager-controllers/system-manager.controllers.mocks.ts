@@ -10,4 +10,6 @@ export class ReceiveMessageHandlerMock {
 
 export class SystemManagerRequestControllerMock {
   public getSystemProperties() {}
+
+  public closeWindow() {}
 }
