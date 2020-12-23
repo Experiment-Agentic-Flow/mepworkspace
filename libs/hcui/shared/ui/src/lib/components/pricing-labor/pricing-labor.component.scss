@@ -66,12 +66,13 @@
 
     display: flex;
     letter-spacing: 0.005em;
-    text-transform: capitalize;
     color: $col_white;
+    padding: 4px;
   }
 
   ::ng-deep .dx-validator.dx-datagrid-invalid.dx-focused.dx-cell-modified::after,
   .dx-validator.dx-datagrid-invalid.dx-focused.dx-datagrid-invalid::after {
     border: 2px solid $col_red;
+    border-bottom: none;
   }
 }
