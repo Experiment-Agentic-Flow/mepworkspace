@@ -27,4 +27,18 @@ describe('TrimbleButtonComponent', () => {
   //   component.onButtonClick();
   //   expect(component.popupVisible).toEqual(true);
   // });
+  it('Should emit the event on click', () => {
+   spyOn(component.onClick, 'emit').and.callThrough();
+
+    const button = fixture.debugElement.nativeElement.querySelector('button');
+    button.click();
+
+    fixture.detectChanges();
+
+    expect(button).not.toBeNull();
+
+    fixture.whenStable().then(() => {
+      expect(component.onClick.emit).toHaveBeenCalled();
+    });
+  });
 });

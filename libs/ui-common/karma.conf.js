@@ -12,10 +12,12 @@ module.exports = function(config) {
       ...baseConfig.coverageIstanbulReporter,
       dir: join(__dirname, '../../coverage/libs/ui-common'),
       thresholds: {
-        emitWarning: false,
+        emitWarning: true,
         global: {
-          branches: 83,
-          functions: 70,
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
         }
       }
     }

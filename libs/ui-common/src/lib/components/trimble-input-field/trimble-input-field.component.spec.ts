@@ -22,4 +22,11 @@ describe('TrimbleInputComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('On init, if errorText is not null, className should have \'--errors\' at the end', () => {
+    component.errorText='Error';
+    component.ngOnInit();
+
+    expect(component.className).toContain('--errors');
+  })
+
 });
