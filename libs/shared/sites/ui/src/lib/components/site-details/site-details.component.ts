@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
@@ -14,8 +14,7 @@ import { CountrySelectComponent } from '../../shared/country-select/country-sele
   templateUrl: './site-details.component.html',
   styleUrls: ['./site-details.component.scss']
 })
-export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, CanComponentDeactivate {
-
+export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, CanComponentDeactivate {
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
   @ViewChild('sitesPageTitle', { static: false }) sitesPageTitle: ElementRef;
   @ViewChild(CountrySelectComponent) countrySelectComponent: CountrySelectComponent;
@@ -25,7 +24,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, 
   safeForDeactivate = true;
   alive = true;
   isSubmitted: boolean;
-  country: {code: string, name: any};
+  country: { code: string; name: any } = { code: '', name: '' };
 
   constructor(
     private formBuilder: FormBuilder,
@@ -33,14 +32,13 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, 
     private sitesFacade: SitesFacade,
     private translocoService: TranslocoService,
     private route: ActivatedRoute
-    ) {}
+  ) {}
 
   ngOnDestroy(): void {
     this.alive = false;
   }
 
   ngAfterViewInit(): void {
-
     if (this.siteForm.get('id').value) {
       this.okSiteButton.nativeElement.textContent = this.translocoService.translate('sites.save');
       this.sitesPageTitle.nativeElement.textContent = this.translocoService.translate('sites.editSite');
@@ -92,8 +90,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, 
       .pipe(
         filter(([_, loaded]) => loaded),
         map(([allSites, _]) => {
-          let site: Site =
-          {
+          let site: Site = {
             id: '',
             name: '',
             addressLine1: '',
@@ -107,9 +104,11 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, 
           const foundSite = allSites.find(item => item.id === this.route.snapshot.queryParams.id);
           if (foundSite) {
             site = foundSite;
+            if (Object.keys(this.translocoService.translateObject('countries')).includes(site.country)) {
+              const translatedCountryName = this.translocoService.translate(`countries.${site.country}`);
+              this.country = { code: site.country, name: translatedCountryName };
+            }
           }
-          const countryEntry=['countries',site.country].join('.');
-          this.country = {code:site.country,name:this.translocoService.translate(countryEntry)};
 
           return this.formBuilder.group({
             id: site.id,
@@ -163,7 +162,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit,  OnDestroy, 
     return isWhitespace ? { whitespace: true } : null;
   }
 
-  onSelectedCountryChanged(event){
+  onSelectedCountryChanged(event) {
     this.siteForm.get('address.country').setValue(event);
   }
 }

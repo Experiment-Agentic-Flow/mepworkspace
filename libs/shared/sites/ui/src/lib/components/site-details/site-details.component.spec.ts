@@ -10,7 +10,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import * as dialog from 'devextreme/ui/dialog';
 import { SiteDetailsComponent } from './site-details.component';
-import { BehaviorSubject, of } from 'rxjs';
+import { of } from 'rxjs';
 import { Directive, Input } from '@angular/core';
 
 describe('SiteDetailsComponent', () => {
@@ -21,14 +21,14 @@ describe('SiteDetailsComponent', () => {
     @Input() mepBusyPosition;
   }
   const sitesFacadeStub: SitesFacade = <any>{
-    loadSites() { },
+    loadSites() {},
     get loadedSitesStatus$() {
       return of();
     },
     get sites$() {
       return of([]);
     },
-    saveSite(site) { }
+    saveSite(site) {}
   };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
@@ -60,7 +60,9 @@ describe('SiteDetailsComponent', () => {
   };
 
   @Component({ selector: 'mep-country-select', template: '' })
-  class CountrySelectStubComponent {}
+  class CountrySelectStubComponent {
+    @Input() currentCountry;
+  }
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
@@ -74,7 +76,7 @@ describe('SiteDetailsComponent', () => {
     }).compileComponents();
   }));
 
-  describe('component cretion', () => {
+  describe('component creation', () => {
     it('should create', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
       spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
@@ -96,7 +98,6 @@ describe('SiteDetailsComponent', () => {
       expect(component.safeForDeactivate).toEqual(true);
     });
   });
-
 
   describe('validators', () => {
     using
@@ -324,8 +325,7 @@ describe('SiteDetailsComponent', () => {
       fixture = TestBed.createComponent(SiteDetailsComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      const siteFormValue: Site =
-      {
+      const siteFormValue: Site = {
         id: '',
         name: '__Test__',
         addressLine1: '',
@@ -380,8 +380,8 @@ describe('SiteDetailsComponent', () => {
   });
 
   it('should change the country value in the form when country selection changed', () => {
-    const expectedValue = "DE";
-    const testValue = "DE";
+    const expectedValue = 'DE';
+    const testValue = 'DE';
 
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of([]));
@@ -395,12 +395,107 @@ describe('SiteDetailsComponent', () => {
     expect(component.siteForm.get('address.country').value).toEqual(expectedValue);
   });
 
-  it('should assing "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
+  it('should set an existing country entry when loaded site has a valid country code', () => {
+    const countryEntry = { code: 'RO', name: 'Romania' };
+    const countries = {
+      RO: 'Romania',
+      UK: 'United Kingdom'
+    };
+    const sites: Site[] = [
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: countryEntry.code,
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translation, 'translateObject')
+      .withArgs('countries')
+      .and.returnValue(<any>countries);
+    spyOn(translation, 'translate').and.returnValue(countryEntry.name);
+
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(translation.translateObject).toHaveBeenCalled();
+    expect(translation.translate).toHaveBeenCalled();
+    expect(component.country).toEqual(countryEntry);
+  });
+
+  it('should set an empty country entry when loaded site has an invalid country code', () => {
+    const countryEntry = { code: '', name: '' };
+    const countries = {
+      RO: 'Romania',
+      UK: 'United Kingdom'
+    };
+    const sites: Site[] = [
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: countryEntry.code,
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    spyOn(translation, 'translateObject')
+      .withArgs('countries')
+      .and.returnValue(<any>countries);
+
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(translation.translateObject).toHaveBeenCalled();
+    expect(component.country).toEqual(countryEntry);
+  });
+
+  it('should assign "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
     TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -420,12 +515,39 @@ describe('SiteDetailsComponent', () => {
     expect(submitButton.textContent).toEqual(buttonTextExpected);
   });
 
-  it('should assing "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded site', () => {
+  it('should assign "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded site', () => {
     TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -445,11 +567,38 @@ describe('SiteDetailsComponent', () => {
     expect(submitButton.textContent).toEqual(buttonTextExpected);
   });
 
-  it('should assing "save" translations to submitButton when on route query parameters contains an id on snapshot which is associated with a loaded site', () => {
+  it('should assign "save" translations to submitButton when on route query parameters contains an id on snapshot which is associated with a loaded site', () => {
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -472,9 +621,36 @@ describe('SiteDetailsComponent', () => {
   it('should assign "create new site" translations to page title when on route query parameters there is no id on snapshot', () => {
     TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -494,11 +670,38 @@ describe('SiteDetailsComponent', () => {
     expect(pageTitle.textContent).toEqual(pageTitleTextExpected);
   });
 
-  it('should assing "edit site" translations to page title when route query parameters contains an id on snapshot which is associated with a loaded site', () => {
+  it('should assign "edit site" translations to page title when route query parameters contains an id on snapshot which is associated with a loaded site', () => {
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -521,9 +724,36 @@ describe('SiteDetailsComponent', () => {
   it('should not have a delete anchor when on route query parameters there is an id which is not associated with any loaded site', () => {
     TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
@@ -537,9 +767,36 @@ describe('SiteDetailsComponent', () => {
 
   it('should have a visible delete anchor when route query parameters contains an id on snapshot which is associated with a loaded site', () => {
     const sites: Site[] = [
-      {id:'1', name:'Google', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'2', name:'Yahoo', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'},
-      {id:'3', name:'Gmail', addressLine1:'address1', addressLine2:'address2',city:'city',country:'country',postalCode:'code',stateProvince:'state'}
+      {
+        id: '1',
+        name: 'Google',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '2',
+        name: 'Yahoo',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      },
+      {
+        id: '3',
+        name: 'Gmail',
+        addressLine1: 'address1',
+        addressLine2: 'address2',
+        city: 'city',
+        country: 'country',
+        postalCode: 'code',
+        stateProvince: 'state'
+      }
     ];
     spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
     spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
