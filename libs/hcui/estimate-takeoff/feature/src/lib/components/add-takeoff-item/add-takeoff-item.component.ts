@@ -73,9 +73,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
-    const price = { ...this.priceLaborQuantity.price };
-    const labor = { ...this.priceLaborQuantity.labor };
-
+    const { price, labor } = this.priceLaborQuantity;
     this.priceLaborQuantity = { price, labor, quantity };
   }
 
