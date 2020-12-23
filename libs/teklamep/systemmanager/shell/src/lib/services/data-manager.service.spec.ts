@@ -54,8 +54,8 @@ describe('DataManagerService', () => {
       disciplineKey: '1',
       systemKey: '11',
       systemType: 'Condensation pressure',
-      systemName: 'Condensation pressure 1',
-      systemCode: ''
+      systemName: '',
+      systemCode: '64244675632499'
     }
   ];
 
@@ -66,8 +66,32 @@ describe('DataManagerService', () => {
       disciplineKey: '1',
       systemKey: '11',
       systemType: 'Condensation pressure',
+      systemName: '     ',
+      systemCode: '64244675632499'
+    }
+  ];
+
+  const mockListPropertiesWithEmptySysCode = [
+    {
+      localization: 'string',
+      discipline: 'Heating',
+      disciplineKey: '1',
+      systemKey: '11',
+      systemType: 'Condensation pressure',
       systemName: 'Condensation pressure 1',
       systemCode: ''
+    }
+  ];
+
+  const mockListPropertiesWithSpacesInSysCode = [
+    {
+      localization: 'string',
+      discipline: 'Heating',
+      disciplineKey: '1',
+      systemKey: '11',
+      systemType: 'Condensation pressure',
+      systemName: 'Condensation pressure 1',
+      systemCode: '    '
     }
   ];
 
@@ -137,6 +161,8 @@ describe('DataManagerService', () => {
       [mockListPropertiesWithoutAProp, 1, emptySet],
       [mockListPropertiesWithEmptyProp, 1, emptySet],
       [mockListPropertiesWithSpacesInProp, 1, emptySet],
+      [mockListPropertiesWithEmptySysCode, 0, expectedDiscipline],
+      [mockListPropertiesWithSpacesInSysCode, 0, expectedDiscipline],
       [mockListProperties, 0, expectedDiscipline]
     )
     .it('map Data', (systemProperties, expectedHandleErrorCalls, expectedDisciplineList) => {
