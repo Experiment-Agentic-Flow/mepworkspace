@@ -1,3 +1,4 @@
+import { length1 } from './../../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { GridConfig } from '../../../models/grid-config';
 @Component({
@@ -22,6 +23,14 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onContentReady(e){
+      this.selectedItemKeys = [];
+      this.showDeleteButton = false;
+      var dataGrid = e.component;
+      var keys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(keys);
   }
 
   onToolbarPreparing(e) {
