@@ -10,7 +10,7 @@ import { browserWaitUntilElementIsClickable } from '../../common/utils/browser-w
 import { navigateToDrawingsPage, navigateToSystemsPage } from '../../common/utils/navigation-helper.util';
 import { EstimateLaborUnits, EstimateMeasurementUnits } from '../../estimates/pages/create-estimate-pop-up.page';
 
-describe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
+xdescribe('Spec12 - No Drawing uploaded - full page takeoff sheet tests', () => {
     const estimateName = generateUniqueName('NoDrawingsTakeoffSheetTests');
     const drawingName = 'E1.1 - Trimble WCO';
     const secondaryNavigationPage = new SecondaryNavigationPage();
