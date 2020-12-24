@@ -145,6 +145,6 @@ describe('Spec02 - Ungrouped Priced Items - Net Price Column Tests', () => {
     it('Test10 ensure that "Net Price ($)" grid cell does not throw an error when blanked out', async () => {
         await pricedItemsPage.clearGridUsingBackspace(1, PricedItemsGridColumns.NetPrice);
         expect(await pricedItemsPage.isInvalidValueErrorMessageDisplayed()).toBe(false);
-        await pricedItemsPage.clickOutsideOfGridCell();
+        await pricedItemsPage.clickFreeSpaceRow();
     })
 });
