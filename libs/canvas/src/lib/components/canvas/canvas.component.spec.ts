@@ -218,6 +218,18 @@ describe('CanvasComponent', () => {
     expect(component.MEPCanvas.setRunValid).toHaveBeenCalled();
   });
 
+  it('ngOnInit() should set options using empty strings as default values', ()=>{
+    component.appSettings = null;
+    component.userSettings = null;
+
+    component.ngOnInit();
+
+    const options = ["drawingId", "drawingName", "jobId", "jobName", "activeUser", "activeIndustry", "activeLayer", "keybindings", "snapAngles"];
+    options.forEach(opt => {
+      expect(component.options[opt]).toEqual("");
+    })
+  });
+  
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', ()=>{
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;

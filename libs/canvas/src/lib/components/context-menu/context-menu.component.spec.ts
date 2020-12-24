@@ -125,4 +125,50 @@ describe('ContextMenuComponent', () => {
     const result = component.checkForMultipageLinks(objects);
     expect(result).toBeFalsy();
   })
+
+  describe('getActiveTemplate()', ()=>{
+    it('should return runActiveTemplate', () => {
+      component.activeTemplate = "runActiveTemplate";
+      const result = component.getActiveTemplate();
+      expect(result).toEqual(component.runActiveTemplate);
+    });
+
+    it('should return takeoffSelectedTemplate', () => {
+      component.activeTemplate = "takeoffSelectedTemplate";
+      const result = component.getActiveTemplate();
+      expect(result).toEqual(component.takeoffSelectedTemplate);
+    });
+
+    it('should return canvasToolsTemplate', () => {
+      component.activeTemplate = "canvasToolsTemplate";
+      const result = component.getActiveTemplate();
+      expect(result).toEqual(component.canvasToolsTemplate);
+    });
+
+    it('should return default value', () => {
+      component.activeTemplate = "";
+      const result = component.getActiveTemplate();
+      expect(result).toEqual(component.canvasToolsTemplate);
+    });
+  });
+
+  describe('ngOnChanges()', ()=>{
+    it('should call readContext', () => {
+      const readSpy = spyOn(component, "readContext");
+      component.selection = "asdf";
+      component.ngOnChanges();
+      expect(readSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit()', ()=>{
+    it('should call readContext', () => {
+      const readSpy = spyOn(component, "readContext");
+      component.selection = "asdf";
+      component.ngOnInit();
+      expect(readSpy).toHaveBeenCalled();
+    });
+  });
+
+
 });

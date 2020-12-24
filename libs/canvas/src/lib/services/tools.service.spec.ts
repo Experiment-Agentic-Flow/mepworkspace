@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { COMMAND, CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { COMMAND, CanvasCommand, CANVAS_OBJECT_GROUP_TYPE, TOOL_TYPE, TOOL_CATEGORY } from '@hcworkspace/data-models/estimate-models';
 
 describe('ToolsService', () => {
   const logsFacade: LogsFacade = <any> {
@@ -85,6 +85,15 @@ describe('ToolsService', () => {
         })
     }));
 
+    it('should console.log as a default', inject([ToolsService], (service: ToolsService) =>{
+      const consoleSpy = spyOn(window.console, 'log');
+      const commandRequest = {command: null, commandArgs: null, message: ""};
+
+      service.buildCommand(commandRequest);
+
+      expect(consoleSpy).toHaveBeenCalled();
+    }));
+
   });
 
   it('should validate takeoff args', () => {
@@ -134,4 +143,77 @@ describe('ToolsService', () => {
 
     expect(translationSpy).toHaveBeenCalledTimes(10);
   });
+
+  it('createTakeoffArgs() should use attributes on data if present', ()=>{
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
+    const fakeData = {
+      id: 'aaa',
+      takeoffId: 'bbb',
+      type: 'ccc',
+      materialJointId: 'ddd',
+      systemId: 'eee',
+      isAddition: true
+    }
+    const fakeStyle = 'fff';
+    const expected = {
+      takeoffId: 'bbb',
+      groupId: 'aaa',
+      name: CANVAS_OBJECT_GROUP_TYPE.connectedLine,
+      isAddition: true,
+      takeoffItem: { materialJointId: 'ddd', configuredSystemId: 'eee' },
+      style: 'fff'
+    }
+
+    const result = toolsService.createTakeoffArgs(fakeData, fakeStyle);
+
+    expect(result).toEqual({...expected})
+  });
+
+  it('buildSingleUseCommand() should build and return a command using default options', ()=>{
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
+    const commandName: COMMAND = COMMAND.startRun;
+    const commandArgs = { systemColor: 'color1', type: 'count', materialJointId: 'materialJointId', systemId: 'systemId' };
+
+    const result = toolsService.buildSingleUseCommand(commandName, commandArgs);
+
+    expect(result.type).toEqual(TOOL_TYPE.simple);
+    expect(result.command).toEqual(commandName);
+    expect(result.commandArgs).toEqual({...commandArgs});
+    expect(result.category).toEqual(TOOL_CATEGORY.singleUseCommand);
+    expect(result.name).toEqual(COMMAND.startRun);
+    expect(result.cssIcon).toEqual('far fa-meh');
+    expect(result.enabled).toEqual(true);
+
+  });
+
+  it('getVertexEditableObjectTypes() should return CANVAS_OBJECT_GROUP_TYPE[]', ()=>{
+    const toolsService: ToolsService = TestBed.inject(ToolsService);
+    const expected = [CANVAS_OBJECT_GROUP_TYPE.pointGroup, CANVAS_OBJECT_GROUP_TYPE.dimensionLine];
+
+    const result = toolsService.getVertexEditableObjectTypes();
+
+    expect(result).toEqual(expected);
+  });
+
+  describe('getCanvasTools()', ()=>{
+    it('should return an unfiltered list of tools if detached is false', ()=>{
+      const toolsService: ToolsService = TestBed.inject(ToolsService);
+      const detached = false;
+
+      const result = toolsService.getCanvasTools(null, detached);
+
+      expect(result.length).toEqual(11);
+    });
+
+    it('should return an filtered list of tools if detached is true', ()=>{
+      const toolsService: ToolsService = TestBed.inject(ToolsService);
+      const detached = true;
+
+      const result = toolsService.getCanvasTools(null, detached);
+
+      expect(result.length).toEqual(11);
+    });
+
+  });
+
 });

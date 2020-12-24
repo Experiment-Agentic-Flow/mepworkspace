@@ -22,4 +22,26 @@ describe('HoverPanelComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('ngOnChanges() should call refreshPanel', () => {
+    const refreshSpy = spyOn(component, "refreshPanel");
+    component.ngOnChanges();
+    expect(refreshSpy).toHaveBeenCalled();
+  });
+
+  it('refreshPanel() should set displayName and linkId', () => {
+    component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
+    component.refreshPanel();
+    expect(component.displayName).toEqual("aaa");
+    expect(component.linkId).toEqual("bbb");
+  });
+
+  it('followLink() should emit linkId', () => {
+    component.linkId = "asdf";
+    const emitSpy = spyOn(component.hoverPanelEvent, 'emit');
+    component.followLink();
+    expect(emitSpy).toHaveBeenCalledWith("asdf");
+  });
+
+
 });
