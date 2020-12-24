@@ -15,6 +15,7 @@
     [remoteOperations]="true"
     [allowColumnReordering]="true"
     [allowColumnResizing]="true"
+    (onContentReady)="onContentReady($event)"
     (onToolbarPreparing)="onToolbarPreparing($event)"
     (onSelectionChanged)="onSelectionChanged($event)"
   >
