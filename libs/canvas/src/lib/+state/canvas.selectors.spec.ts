@@ -23,20 +23,37 @@ describe('Canvas Selectors', () => {
   });
 
   describe('Canvas Selectors', () => {
-    it('getAllCanvas() should return the list of Canvas', () => {
-      const results = canvasQuery.getAllCanvas(storeState);
-      const selId = getCanvasId(results[1]);
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+    describe("getAllCanvas()", () => {
+      it('should return the list of Canvas', () => {
+        const results = canvasQuery.getAllCanvas(storeState);
+        const selId = getCanvasId(results[1]);
+
+        expect(results.length).toBe(3);
+        expect(selId).toBe('PRODUCT-BBB');
+      });
+
+      it('should return empty list', () => {
+        storeState.canvas.loaded = false;
+        const results = canvasQuery.getAllCanvas(storeState);
+        expect(results.length).toBe(0);
+      });
     });
 
-    it('getSelectedCanvas() should return the selected Entity', () => {
-      const result = canvasQuery.getSelectedCanvas(storeState);
-      const selId = getCanvasId(result);
+    describe("getSelectedCanvas()", () => {
+      it('should return the selected Entity', () => {
+        const result = canvasQuery.getSelectedCanvas(storeState);
+        const selId = getCanvasId(result);
+        expect(selId).toBe('PRODUCT-BBB');
+      });
 
-      expect(selId).toBe('PRODUCT-BBB');
+      it('should return undefined', () => {
+        storeState.canvas.selectedId = "foobar";
+        const result = canvasQuery.getSelectedCanvas(storeState);
+        expect(result).toBe(undefined);
+      });
     });
+
 
     it("getLoaded() should return the current 'loaded' status", () => {
       const result = canvasQuery.getLoaded(storeState);

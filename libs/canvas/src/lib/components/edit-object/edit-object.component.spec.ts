@@ -9,10 +9,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
-import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE } from '@hcworkspace/data-models/estimate-models';
+import { CANVAS_OBJECT_TYPE, CANVAS_OBJECT_GROUP_TYPE, CanvasObject } from '@hcworkspace/data-models/estimate-models';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-
-
 
 describe('EditObjectComponent', () => {
   let component: EditObjectComponent;
@@ -109,39 +107,40 @@ describe('EditObjectComponent', () => {
     expect(component.showTextEditor).toBeFalsy();
   });
 
-  it('should parse a style editable object and show the style editor', () => {
-    // gonna be lazy and skip testing via the onChanges, it requires creating a test host component
-    // todo stop being lazy
-    component.parseObject(mockCircle);
-    expect(component.showStyleEditor).toBeTruthy();
-    expect(component.styleProperties.styleId).toBe('mockStyle1');
-    expect(component.styleProperties.baseStroke).toBe('#000001');
-    expect(component.styleProperties.baseVertexStroke).toBe('#000002');
-    expect(component.styleProperties.baseFill).toBe('#000000');
-    expect(component.styleProperties.baseStrokeDashArray).toBe(null);
-    expect(component.styleProperties.strokeWidth).toBe(7);
-  });
+  describe('parseObject()', ()=>{
+    it('should parse a style editable object and show the style editor', () => {
+      // gonna be lazy and skip testing via the onChanges, it requires creating a test host component
+      // todo stop being lazy
+      component.parseObject(mockCircle);
+      expect(component.showStyleEditor).toBeTruthy();
+      expect(component.styleProperties.styleId).toBe('mockStyle1');
+      expect(component.styleProperties.baseStroke).toBe('#000001');
+      expect(component.styleProperties.baseVertexStroke).toBe('#000002');
+      expect(component.styleProperties.baseFill).toBe('#000000');
+      expect(component.styleProperties.baseStrokeDashArray).toBe(null);
+      expect(component.styleProperties.strokeWidth).toBe(7);
+    });
+  
+    it('should parse a takeoff editable object and show the takeoff editor', () => {
+      component.parseObject(mockConnectedLine);
+      expect(component.showTakeoffEditor).toBeTruthy();
+      expect(component.takeoffProperties.takeoffId).toBe('mocktakeoffId1');
+      expect(component.takeoffProperties.takeoffItem).toBe('mockTakeoffItem');
+      expect(component.takeoffProperties.counted).toBeTruthy();
+      expect(component.takeoffProperties.adder).toBe(0);
+      expect(component.takeoffProperties.elevation).toBe(0);
+      expect(component.takeoffProperties.length).toBe(100);
+      expect(component.takeoffProperties.isIsometric).toBeFalsy();
+    });
 
-  it('should parse a takeoff editable object and show the takeoff editor', () => {
-    component.parseObject(mockConnectedLine);
-    expect(component.showTakeoffEditor).toBeTruthy();
-    expect(component.takeoffProperties.takeoffId).toBe('mocktakeoffId1');
-    expect(component.takeoffProperties.takeoffItem).toBe('mockTakeoffItem');
-    expect(component.takeoffProperties.counted).toBeTruthy();
-    expect(component.takeoffProperties.adder).toBe(0);
-    expect(component.takeoffProperties.elevation).toBe(0);
-    expect(component.takeoffProperties.length).toBe(100);
-    expect(component.takeoffProperties.isIsometric).toBeFalsy();
+    it('should parse a text editable object and show the text editor', () => {
+      component.parseObject(mockStickyNote);
+      expect(component.showTextEditor).toBeTruthy();
+      expect(component.textProperties.text).toBe('mocktext1');
+      expect(component.textProperties.fontSize).toBe('12px');
+      expect(component.textProperties.fontFamily).toBe('wingdings');
+    });
   });
-
-  it('should parse a text editable object and show the text editor', () => {
-    component.parseObject(mockStickyNote);
-    expect(component.showTextEditor).toBeTruthy();
-    expect(component.textProperties.text).toBe('mocktext1');
-    expect(component.textProperties.fontSize).toBe('12px');
-    expect(component.textProperties.fontFamily).toBe('wingdings');
-  });
-
 
   it('should emit a properties change event onStyleChanged', () => {
     component.selection = {targetObject: mockCircle};
@@ -164,4 +163,49 @@ describe('EditObjectComponent', () => {
     expect(component.propertiesChangedEvent.emit).toHaveBeenCalled();
   })
 
+  it('ngOnChanges() should call parseObject', () => {
+    const parseSpy = spyOn(component, "parseObject");
+    component.selection = { targetObject: {} };
+    component.ngOnChanges();
+    expect(parseSpy).toHaveBeenCalled();
+  });
+
+  it('ngOnInit() should call parseObject', () => {
+    const parseSpy = spyOn(component, "parseObject");
+    component.selection = { targetObject: {} };
+    component.ngOnInit();
+    expect(parseSpy).toHaveBeenCalled();
+  });
+
+  describe('readStyleProperties()', ()=>{
+    it('should return style properties using style ID', () => {
+      const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "aaa", styleId: "bbb" }
+      const result = component.readStyleProperties(fakeObj);
+      expect(result.objectId).toEqual("aaa");
+      expect(result.styleId).toEqual("bbb");
+    });
+
+    it('should return style properties using default style ID', () => {
+      const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "aaa", styleId: null }
+      const result = component.readStyleProperties(fakeObj);
+      expect(result.objectId).toEqual("aaa");
+      expect(result.styleId).toEqual("");
+    });
+  });
+
+  describe('readTakeoffProperties()', ()=>{
+    it('should return takeoff properties using takeoff item', () => {
+      const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "42", takeoffItem: "ASDF" }
+      const result = component.readTakeoffProperties(fakeObj);
+      expect(result.targetId).toEqual("42");
+      expect(result.takeoffItem).toEqual("ASDF");
+    });
+
+    it('should return takeoff properties using default takeoff item', () => {
+      const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "42", takeoffItem: undefined }
+      const result = component.readTakeoffProperties(fakeObj);
+      expect(result.targetId).toEqual("42");
+      expect(result.takeoffItem).toEqual( { id: "", name: "none" } );
+    });
+  });
 });
