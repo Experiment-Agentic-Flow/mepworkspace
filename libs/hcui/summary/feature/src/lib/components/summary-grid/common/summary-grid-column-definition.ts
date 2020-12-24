@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DiscountMultiplierCellTemplateComponent, PricePerUnitTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -7,9 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class SummaryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { 
-    
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   itemType = createColumnOptions({
     dataField: 'itemType',
@@ -83,7 +81,7 @@ export class SummaryGridColumnDefinition {
     alignment: 'right',
     dataField: 'pricePerUnit',
     caption: this.translocoService.translate('summary.grid.pricePer'),
-    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitTemplateComponent }
+    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent }
   });
 
   totalPrice = createColumnOptions({
