@@ -4,7 +4,7 @@ import { HcuiItemManagerDataAccessModule } from './hcui-item-manager-data-access
 describe('HcuiItemManagerDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiItemManagerDataAccessModule]
+      imports: [HcuiItemManagerDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 
