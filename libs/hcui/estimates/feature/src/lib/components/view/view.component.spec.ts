@@ -1,6 +1,6 @@
 import { Store } from 'node_modules/@ngrx/store';
 import { PersistConfigService } from '@hcworkspace/persist';
-import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ViewComponent } from './view.component';
@@ -16,13 +16,13 @@ import * as dialog from 'devextreme/ui/dialog';
 import { LogsFacade } from '@hcworkspace/logger';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Currency } from '@hcworkspace/utils-common';
-import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { Estimate, draft, estimateStatus } from '@hcworkspace/hcui/estimates/data-access';
 import { Router } from '@angular/router';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {StateService} from '../../application-services/state.service'
+import { StateService } from '../../application-services/state.service'
+
 @Component({ selector: 'mep-newestimate', template: '' })
 class NewEstimateStubComponent {
   @Input() estimateViewModel;
@@ -35,7 +35,7 @@ class EditEstimateStatusComponentStub {
 
 @Pipe({ name: 'contains' })
 class ContainsPipeStub implements PipeTransform {
-  transform(list: any[], filter: any) {}
+  transform(list: any[], filter: any) { }
 }
 
 @Directive({ selector: '[mepBusy]' })
@@ -51,16 +51,16 @@ describe('ViewComponent', () => {
 
   beforeEach(async(() => {
 
-    const logsFacade: LogsFacade = <any> {
-      get allLogs$() {return;},
-      loadUserLogs() {},
-      saveLog(op, msg) {}
+    const logsFacade: LogsFacade = <any>{
+      get allLogs$() { return; },
+      loadUserLogs() { },
+      saveLog(op, msg) { }
     }
 
     const storeStub = {
-      select() {},
-      pipe() {},
-      dispatch() {}
+      select() { },
+      pipe() { },
+      dispatch() { }
     }
     const estimateFacadeStub: EstimatesFacade = <any>{
       get selectedEstimates$() { return of([]); },
@@ -68,12 +68,12 @@ describe('ViewComponent', () => {
       get allEstimates$() { return of([]); },
       get currentStatus$() { return of() },
 
-      get isFinalPricingLoaded$() {return of()},
+      get isFinalPricingLoaded$() { return of() },
 
-      setEstimateCreatePopupVisibleStatus: () => {},
-      setEstimateEditPopupVisibleStatus: () => {},
-      setEstimateDuplicatePopupVisibleStatus: () => {},
-      setEstimateDuplicateSpinnerVisibleStatus: () => {},
+      setEstimateCreatePopupVisibleStatus: () => { },
+      setEstimateEditPopupVisibleStatus: () => { },
+      setEstimateDuplicatePopupVisibleStatus: () => { },
+      setEstimateDuplicateSpinnerVisibleStatus: () => { },
       loadAll() { },
       createEstimate() { },
       editEstimate() { },
@@ -84,22 +84,19 @@ describe('ViewComponent', () => {
       reloadEstimate() { },
       editEstimateStatus() { },
       duplicateEstimate() { },
-      loadEstimateFinalPricing() {}
+      loadEstimateFinalPricing() { }
     };
 
-    const scheduleItemsFacadeStub = <any>{
-      resetUnassignedScheduleItems: () => {}
-    }
-
-    const stateServiceStub: StateService = <any> {
+    const stateServiceStub: StateService = <any>{
       get featureScheduleItems$() { return of(true) },
-      get isEUContent$() { return of(false) }
+      get isEUContent$() { return of(false) },
+      resetUnassignedScheduleItems: () => { }
     }
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() { return <any>{} },
-      translate(){},
-      getActiveLang() {return ""},
+      translate() { },
+      getActiveLang() { return "" },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -118,15 +115,14 @@ describe('ViewComponent', () => {
         UiCommonModule,
         TranslocoTestingModule
       ],
-      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent),  BusyStubDirective, EditEstimateStatusComponentStub],
+      declarations: [ViewComponent, ContainsPipeStub, NewEstimateStubComponent, MockComponent(DupestimateComponent), BusyStubDirective, EditEstimateStatusComponentStub],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
         { provide: PersistConfigService, useValue: {} },
-        { provide: LogsFacade, useFactory: () => logsFacade},
+        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub},
-        { provide: ScheduleItemsFacade, useFactory: () => scheduleItemsFacadeStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
@@ -136,7 +132,6 @@ describe('ViewComponent', () => {
     fixture = TestBed.createComponent(ViewComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
   });
 
   it('should create', () => {
@@ -162,9 +157,8 @@ describe('ViewComponent', () => {
   });
 
   it('should provide a filter that filters on estimate name set to the search search term', () => {
-
     // Arrange
-    const containsSpy= spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue(null);
+    const containsSpy = spyOn(ContainsPipeStub.prototype, 'transform').and.returnValue(null);
     const subject = fixture.componentInstance;
 
     // Act
@@ -172,9 +166,8 @@ describe('ViewComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(containsSpy).toHaveBeenCalledWith(undefined, { name: 'filter'})
+    expect(containsSpy).toHaveBeenCalledWith(undefined, { name: 'filter' })
   });
-
 
   it('should set popup visible to false when onEstimateCreated() is called', () => {
     const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
@@ -280,12 +273,11 @@ describe('ViewComponent', () => {
     expect(component.isPopupCreated).toBeFalsy();
   });
 
-
   it('should set popup visible to true when editEstimate() is called', () => {
     const service: EstimatesFacade = TestBed.inject(EstimatesFacade);
     spyOnProperty(service, 'loaded$').and.returnValue(of(true));
     const estimateId = '1234';
-    spyOnProperty(service, 'allEstimates$').and.returnValue(of([<any>{id: estimateId, name: 'blabla'}, <any>{id: '112', name: 'noname'}]));
+    spyOnProperty(service, 'allEstimates$').and.returnValue(of([<any>{ id: estimateId, name: 'blabla' }, <any>{ id: '112', name: 'noname' }]));
     service.estimateEditPopupVisibleStatus$ = of(true);
     const setItemSpy = spyOn(service, 'setEstimateEditPopupVisibleStatus');
 
@@ -359,7 +351,7 @@ describe('ViewComponent', () => {
   });
 
   it('should open a dialog on deleteEstimate', () => {
-    const estimateModel = <any>{ id: "estimate.id", name: "estimate.name"};
+    const estimateModel = <any>{ id: "estimate.id", name: "estimate.name" };
 
     const confirmSpy = spyOn(dialog, "custom").and.callThrough();
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
@@ -372,7 +364,6 @@ describe('ViewComponent', () => {
   });
 
   it('should edit estimate with correct status when the transfer pop-up is not shown on onStatusChanged event', () => {
-
     const estimateId = 'e123g6';
     const estimate: Estimate = <any>{ status: 'Draft', id: estimateId };
     const estimateFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
@@ -380,7 +371,7 @@ describe('ViewComponent', () => {
     spyOnProperty(estimateFacade, 'allEstimates$').and.returnValue(of([estimate]));
     const spyOnEditEstimate = spyOn(estimateFacade, 'editEstimateStatus');
 
-    const stateService : StateService = TestBed.inject(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     const featureScheduledItem = false
     spyOnProperty(stateService, 'featureScheduleItems$').and.returnValue(of(featureScheduledItem));
 
@@ -547,7 +538,7 @@ describe('ViewComponent', () => {
   });
 
   it('should set isCardClicked to true on openStatusDropDown', () => {
-    const estimate = <any>{ status: 'Draft', id: '1234', isCardClicked: false};
+    const estimate = <any>{ status: 'Draft', id: '1234', isCardClicked: false };
 
     const testFixture = TestBed.createComponent(ViewComponent);
     const component = testFixture.componentInstance;
@@ -764,14 +755,14 @@ describe('ViewComponent', () => {
       ]
     )
     .it('should test if sortDates sorts the data descending correctly', (unsortedList, expectedResult) => {
-      spyOn(component.dateFns, "parseJSON" ).and.returnValues(unsortedList[0].createdDate, unsortedList[1].createdDate);
-      spyOn(component.dateFns, "isValid" ).and.returnValues(unsortedList[0].isValid, unsortedList[1].isValid);
-      spyOn(component.dateFns, "compareDesc" ).and.returnValue(-1);
+      spyOn(component.dateFns, "parseJSON").and.returnValues(unsortedList[0].createdDate, unsortedList[1].createdDate);
+      spyOn(component.dateFns, "isValid").and.returnValues(unsortedList[0].isValid, unsortedList[1].isValid);
+      spyOn(component.dateFns, "compareDesc").and.returnValue(-1);
 
       const result = component.sortByDate(unsortedList);
 
       expect(result.length).toEqual(expectedResult.length);
-      for(let index = 0; index < result.length; index++){
+      for (let index = 0; index < result.length; index++) {
         expect(result[index].createdDate).toEqual(expectedResult[index].createdDate)
       }
     });

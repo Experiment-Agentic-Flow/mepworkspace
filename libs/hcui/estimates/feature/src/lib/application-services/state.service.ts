@@ -1,4 +1,5 @@
-import { DiscriminatorIndustry, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, DiscriminatorIndustry, FeatureToggleData, Region } from '@hcworkspace/data-models/estimate-models';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -10,4 +11,10 @@ export abstract class StateService {
   abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;
   abstract industry$: Observable<DiscriminatorIndustry>;
+  abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
+  abstract resetUnassignedScheduleItems();
+  abstract isAuthenticated$: Observable<boolean>;
+  abstract companySettings$: Observable<CompanySettings>;
+  abstract userName$: Observable<string>;
+  abstract regionLocales: Record<Region, string>;
 }
