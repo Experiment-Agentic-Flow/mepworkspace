@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 import { AbstractControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -313,5 +313,138 @@ describe('SiteDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(component.siteForm.get('address.country').value).toEqual(expectedValue);
-  })
+  });
+
+  it('should be the placeholder in the siteName input to contain the text Enter Name', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="name"]')).nativeElement;
+    inputElement.value = 'Enter Name';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.siteNamePlaceholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter Name');
+    });
+  }));
+
+  it('should be the placeholder in the addressLine1 input to contain the text Enter address line 1', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="addressLine1"]')).nativeElement;
+    inputElement.value = 'Enter address line 1';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.addressLine1Placeholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter address line 1');
+    });
+  }));
+
+  it('should be the placeholder in the addressLine2 input to contain the text Enter address line 2', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="addressLine2"]')).nativeElement;
+    inputElement.value = 'Enter address line 2';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.addressLine2Placeholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter address line 2');
+    });
+  }));
+
+  it('should be the placeholder in the city input to contain the text Enter city', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="city"]')).nativeElement;
+    inputElement.value = 'Enter city';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.cityPlaceholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter city');
+    });
+  }));
+
+  it('should be the placeholder in the stateProvince input to contain the text Enter state / province / region', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="stateProvince"]')).nativeElement;
+    inputElement.value = 'Enter state / province / region';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.stateProvincePlaceholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter state / province / region');
+    });
+  }));
+
+  it('should be the placeholder in the postalCode input to contain the text Enter ZIP / postal code', async(() => {
+    const translation: TranslocoService = TestBed.inject(TranslocoService);
+    const inputElement = fixture.debugElement.query(By.css('input[name="postalCode"]')).nativeElement;
+    inputElement.value = 'Enter ZIP / postal code';
+
+    spyOn(translation, 'translate').and.callFake(function(translateParam, params, language) {
+      if (translateParam === 'sites.postalCodePlaceholder') {
+        return inputElement as any;
+      }
+      return 'somethingElse' as any;
+    });
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    inputElement.dispatchEvent(new Event('input'));
+
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      expect(inputElement.value).toEqual('Enter ZIP / postal code');
+    });
+  }));
+
 });

@@ -1,11 +1,11 @@
-<div id="country-select-container">
+<div id="country-select-container" *transloco="let t; read: 'sites'">
   <ng-select
     class="country-select"
     [items]="countries"
     [multiple]="false"
     [clearable]="false"
     [searchFn]="searchCountryFn"
-    placeholder=""
+    [placeholder]="t('countryPlaceholder')"
     notFoundText=""
     (change)="onSelectionChanged($event)"
   >
