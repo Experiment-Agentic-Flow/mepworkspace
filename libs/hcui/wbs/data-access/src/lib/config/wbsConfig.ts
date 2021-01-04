@@ -4,4 +4,5 @@ import { Injectable } from '@angular/core';
 export class WbsConfig {
   organizerURI: string;
   environmentType: string;
+  dataReferenceURI: string;
 }
