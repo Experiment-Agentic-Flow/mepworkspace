@@ -17,10 +17,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
-  @Input('isPanelOpen') public isPanelOpen = false;
-  @Input() isSwissRegion: boolean;
-  @Input() isEUContent: boolean;
-  @Input() industry: DiscriminatorIndustry;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
   materialsList: string[] = [];
   itemTypesList: string[] = [];
   manufacturersList: string[] = [];
@@ -98,11 +97,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });
-  }
-
-  closePanel() {
-    this.isPanelOpen = false;
-    this.closeEvent.emit(true);
+    this.isSwissRegion$ = this.stateService.isSwissRegion$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.companyIndustry$ = this.stateService.companyIndustry$;
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
@@ -137,8 +134,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm.reset();
     this.isFormSubmitted = false;
-    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
-    this.itemDetails.setSizeFieldsDisabled();
+    setTimeout(() => {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+      this.itemDetails.setSizeFieldsDisabled();
+    });
   }
 
   onOpen() {

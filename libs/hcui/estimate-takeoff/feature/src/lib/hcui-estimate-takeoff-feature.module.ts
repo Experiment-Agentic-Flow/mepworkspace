@@ -26,6 +26,8 @@ import { CommonGridTemplatesComponent } from './components/regional-grids/shared
 import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
+import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
+import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -97,7 +99,7 @@ export const estimateTakeoffRoutes: Route[] = [
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    HcuiEstimateTakeoffUiModule,
+    HcuiEstimateTakeoffUiModule.forRoot(),
     SharedContentSearchFeatureModule,
     DxDataGridModule,
     NgSelectModule,
@@ -122,9 +124,10 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    AddTakeoffItemComponent
+    AddTakeoffItemComponent,
+    CustomItemGridComponent
   ],
-  providers: [DataGridConfigFactory]
+  providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
   static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {

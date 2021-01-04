@@ -202,7 +202,7 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule,  UiCommonModule, NgSelectModule, FormsModule],
+      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
       declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
                       DrawingRotationComponent],
       providers:[

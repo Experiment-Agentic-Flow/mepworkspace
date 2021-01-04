@@ -135,7 +135,7 @@ describe('Spec13 - Grouped Priced Items - Export and total price summary Tests',
     })
 
     afterAll(async (done) => {
-        //await deleteEstimate(estimateName);
+        await deleteEstimate(estimateName);
         done();
     })
 

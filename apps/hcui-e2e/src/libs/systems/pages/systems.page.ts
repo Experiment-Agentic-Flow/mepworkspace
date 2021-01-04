@@ -30,7 +30,8 @@ export class SystemsPage {
     removeThisSystemButton = browser.element(by.id('btnRemoveSystemTop'));
     removeButtonOnRemoveSystemPopUpDialogue = browser.element(by.cssContainingText('span.dx-button-text', 'Remove'));
 
-    addedSystemsList = browser.element(by.id('main-content')).element(by.tagName('mep-picklist')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
+    //addedSystemsList = browser.element(by.id('main-content')).element(by.tagName('mep-picklist')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
+    addedSystemsList = browser.element(by.id('systemsList')).element(by.tagName('mep-systemhostlist')).element(by.tagName('dx-list'));
     allAddedSystems = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item"]'));
     selectedSystem = this.addedSystemsList.all(by.css('div[class^="dx-item dx-list-item dx-list-item-selected"]')).first();
     selectedSystemNameHolder = this.selectedSystem.element(by.css('div[class="system-select-holder"]'));
@@ -44,7 +45,7 @@ export class SystemsPage {
     newItemListBox = this.selectedSystem.element(by.tagName('mep-system-update')).element(by.css('div[class^="edit-body"]')).element(by.css('div[class="multi-col-container"]')).all(by.tagName('mep-picklistedit')).last();
     itemListDropDownBox = this.newItemListBox.element(by.id('materialSelector'));
     itemListDropDownBoxForCustomSystem = browser.element(by.id('materialSelector'));
-    itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')); g
+    itemListDropDownList = browser.element(by.css('[class^="dx-overlay-wrapper dx-dropdowneditor-overlay"]')); 
     selectSystemsText = browser.element(by.id('txtSystemPicklists'));
     selectSystemDropDown = browser.element(by.id('systemSelect'));
     systemDropdownPanel = browser.element(by.css('.ng-dropdown-panel-items'));
@@ -198,7 +199,7 @@ export class SystemsPage {
             const addedSystemName = await systems.element(by.className('static-estimate-name')).getText();
             return addedSystemName === systemName;
         }).first().click();
-        await browser.executeScript('window.scrollTo(0, document.body.scrollHeight);');
+        await browser.executeScript('arguments[0].scrollIntoView();',this.saveSystemButton);
         await browserWaitUntilElementIsClickable(this.saveSystemButton, 120000);
     }
 

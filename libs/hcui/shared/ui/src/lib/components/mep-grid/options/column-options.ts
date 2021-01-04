@@ -34,7 +34,7 @@ export interface MEPColumnOptions extends DxColumnOptions {
 export const defaultColumnOptions: MEPColumnOptions = {
   alignment: 'left',
   caption: '',
-  cellTemplate : 'defaultCell',
+  cellTemplate: 'defaultCell',
   dataField: undefined,
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
@@ -43,7 +43,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
 
 /**
  * Create default column options for the MEP Grid.
- * @praram options: Grid Column Options. Overlapping options will override their defaults.
+ * @param options: Grid Column Options. Overlapping options will override their defaults.
  **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");

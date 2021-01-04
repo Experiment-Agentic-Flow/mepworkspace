@@ -27,7 +27,16 @@ describe('TakeoffAddCustomItemComponent', () => {
     get featureWBS$() {
       return of(false);
     },
-    currencySymbol$: of()
+    currencySymbol$: of(),
+    get isEUContent$() {
+      return of();
+    },
+    get companyIndustry$() {
+      return of();
+    },
+    get isSwissRegion$() {
+      return of();
+    }
   };
 
   beforeEach(async(() => {
@@ -51,22 +60,6 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   describe('add custom item side panel', () => {
-    it('should emit true when closePanel is called', () => {
-      spyOn(component.closeEvent, 'emit');
-
-      component.closePanel();
-
-      expect(component.closeEvent.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should set isPanelOpen to false when closePanel is called', () => {
-      component.isPanelOpen = true;
-
-      component.closePanel();
-
-      expect(component.isPanelOpen).toBe(false);
-    });
-
     it('should call clearForm onOpen', () => {
       component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
 

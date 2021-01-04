@@ -11,6 +11,9 @@ import { cold, hot } from 'jasmine-marbles';
 import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as TC from 'trimble-connect-sdk';
+import { WbsService } from '../services/wbs.service';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
@@ -25,6 +28,10 @@ describe('WbsEffects', () => {
     error(message: string) {}
   };
 
+  let wbsServiceStub: WbsService = <any>{
+    loadReferenceData() {}
+  };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
@@ -33,6 +40,7 @@ describe('WbsEffects', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
         { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -128,6 +136,50 @@ describe('WbsEffects', () => {
       expect(effects.wbsError$).toBeObservable(actions$);
       expect(routerSpy).toHaveBeenCalledWith(['apiError']);
       expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+    });
+  });
+
+  describe('wbsReferenceData', () => {
+    it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
+      actions$ = of(WbsActions.loadWbsReferenceData());
+      wbsServiceStub = TestBed.inject(WbsService);
+
+      const wbsReferenceDataResponse: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId',
+          treeName: 'testTreeName'
+        }
+      ];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(of(wbsReferenceDataResponse));
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.loadReferenceData$.subscribe(response => {
+        result.push(response);
+      });
+      tick();
+      
+      expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch wbsError action when there is an error from WbsService', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData()});
+      wbsServiceStub = TestBed.inject(WbsService);
+
+      const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(cold('#', {}, 'error'));
+      const payloadError = { message: 'Load Wbs Reference Data request failed!', error: 'error' };
+
+      effects = TestBed.inject(WbsEffects);
+      
+      expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsError(payloadError) }));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

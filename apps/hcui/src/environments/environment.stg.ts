@@ -62,4 +62,5 @@ export const environment: IEnvironment = {
   topazURI: "https://stg.mepwarehouse.trimble.com/v2.0",
   organizerURI: 'https://org-api.connect.trimble.com/v1/',
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
+  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata'
 };
