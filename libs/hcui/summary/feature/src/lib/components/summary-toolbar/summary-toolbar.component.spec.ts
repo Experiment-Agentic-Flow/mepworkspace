@@ -90,11 +90,11 @@ describe('SummaryToolbarComponent', () => {
   it('should display the popup next to the button that was clicked in the toolbar', () => {
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
     const component = fixture.componentInstance;
-    component.onToolbarButtonClicked({ target: { buttonElement: '' }}, 'notificationBtn');
+    component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
     const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent)).componentInstance as DxoPositionTestDoubleComponent;
-    expect(poisition.of).toEqual({ buttonElement: '' });
+    expect(poisition.of).toEqual('#notificationBtn');
   });
 
   it('should resize the the popup after it is shown to auto fit the projected content', () => {

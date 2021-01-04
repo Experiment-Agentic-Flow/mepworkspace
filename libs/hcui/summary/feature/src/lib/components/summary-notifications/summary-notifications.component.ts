@@ -46,12 +46,16 @@ export class SummaryNotificationsComponent implements OnInit {
       distinct(x => x.fittingId + x.size),
       count(),
       map(missingPriceCount => {
-        return missingPriceCount ? [{
-          heading: transloco.translate('newSummary.notifications.missingPriceHeading'),
-          message: `${missingPriceCount} ${transloco.translate('newSummary.notifications.missingPriceMessage')}`,
-          type: 'warning',
-          priority: 2
-        } as SummaryNotificationModel ] : []
+        return missingPriceCount
+          ? [
+              {
+                heading: transloco.translate('newSummary.notifications.missingPriceHeading'),
+                message: `${missingPriceCount} ${transloco.translate('newSummary.notifications.missingPriceMessage')}`,
+                type: 'warning',
+                priority: 2
+              } as SummaryNotificationModel
+            ]
+          : [];
       })
     );
 
@@ -61,17 +65,30 @@ export class SummaryNotificationsComponent implements OnInit {
       distinct(x => x.fittingId + x.size),
       count(),
       map(missingLaborCount => {
-        return missingLaborCount ? [{
-          heading: transloco.translate('newSummary.notifications.missingLaborHeading'),
-          message: `${missingLaborCount} ${transloco.translate('newSummary.notifications.missingLaborMessage')}`,
-          type: 'warning',
-          priority: 2
-        } as SummaryNotificationModel] : [];
+        return missingLaborCount
+          ? [
+              {
+                heading: transloco.translate('newSummary.notifications.missingLaborHeading'),
+                message: `${missingLaborCount} ${transloco.translate('newSummary.notifications.missingLaborMessage')}`,
+                type: 'warning',
+                priority: 2
+              } as SummaryNotificationModel
+            ]
+          : [];
       })
     );
 
-    this.notifications$ = combineLatest([missingPriceNotification$, missingLaborNotification$, priceUpdateNotification$]).pipe(
-      map(([missingPrice, missingLabor, priceUpdate]) => missingPrice.concat(missingLabor).concat(priceUpdate).sort((a, b) => a.priority - b.priority))
+    this.notifications$ = combineLatest([
+      missingPriceNotification$,
+      missingLaborNotification$,
+      priceUpdateNotification$
+    ]).pipe(
+      map(([missingPrice, missingLabor, priceUpdate]) =>
+        missingPrice
+          .concat(missingLabor)
+          .concat(priceUpdate)
+          .sort((a, b) => a.priority - b.priority)
+      )
     );
   }
 

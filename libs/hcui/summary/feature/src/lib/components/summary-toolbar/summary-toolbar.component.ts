@@ -13,10 +13,10 @@ export class SummaryToolbarComponent implements OnInit {
   itemGroupingIds: string[] = [];
   itemGroupingsVisible = false;
   toolbarPopupVisible = false;
-  activeToolbarTarget;
+  activeToolbarPopupTarget;
   activeToolbarButton;
 
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
     this.itemGroupingsList = [
@@ -27,33 +27,32 @@ export class SummaryToolbarComponent implements OnInit {
       { id: 'vendor', name: this.translocoService.translate('newSummary.grouping.vendor') },
       { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
     ];
-    this.itemGroupingsList.sort((a, b) => (a.name > b.name) ? 1 : -1);
+    this.itemGroupingsList.sort((a, b) => (a.name > b.name ? 1 : -1));
   }
 
   onItemGroupingsClick() {
     this.itemGroupingsVisible = true;
   }
 
-  onItemGroupingsChanged() {
-  }
+  onItemGroupingsChanged() {}
 
   onItemGroupingsHidden() {
     this.itemGroupingsVisible = false;
   }
 
-  onToolbarButtonClicked =(toolbarItemClickEvent, toolbarButton) => {
-    this.activeToolbarButton = toolbarButton;
-    this.activeToolbarTarget = toolbarItemClickEvent.target;
+  onToolbarButtonClicked = (event, toolbarButtonKey) => {
+    this.activeToolbarButton = toolbarButtonKey;
+    this.activeToolbarPopupTarget = '#' + toolbarButtonKey;
     this.toolbarPopupVisible = !this.toolbarPopupVisible;
-  }
+  };
 
   onShown(event) {
     setTimeout(_ => event.component.repaint()); // immediately re-draw popup in order to resize to contents.
   }
 
-  onContentReady(e) { 
+  onContentReady(e) {
     // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component.
     const contentElement = e.component.content();
-    e.component["_$content"][0].style.padding = contentElement.style.padding = '0px';  
-  }  
+    e.component['_$content'][0].style.padding = contentElement.style.padding = '0px';
+  }
 }
