@@ -516,7 +516,14 @@ describe('SiteDetailsComponent', () => {
   });
 
   it('should assign "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded site', () => {
-    TestBed.overrideProvider(ActivatedRoute, { useValue: activateRouteWithNoQueryParamsMock });
+    const activatedRouteWithInvalidQueryParamsMock = <any>{
+      snapshot:{
+        queryParams:{
+          id:'4'
+        }
+      }
+    };
+    TestBed.overrideProvider(ActivatedRoute,{useValue:activatedRouteWithInvalidQueryParamsMock});
     const sites: Site[] = [
       {
         id: '1',
