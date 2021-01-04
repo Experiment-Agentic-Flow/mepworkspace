@@ -34,4 +34,10 @@ describe('EditTextComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('applyChanges() should emit text properties', () => {
+    const emitSpy = spyOn(component.textChanged, 'emit');
+    component.applyChanges();
+    expect(emitSpy).toHaveBeenCalledWith(component.textProperties);
+  });
 });

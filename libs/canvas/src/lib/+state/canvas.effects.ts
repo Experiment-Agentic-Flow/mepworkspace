@@ -4,15 +4,22 @@ import { DataPersistence } from '@nrwl/angular';
 
 import { CanvasPartialState } from './canvas.reducer';
 import { LoadCanvas, CanvasLoaded, CanvasLoadError, CanvasActionTypes } from './canvas.actions';
+import { throwError } from 'rxjs';
 
 @Injectable()
 export class CanvasEffects {
+
+  isUnitTestEffectError: boolean = false;
+
   @Effect() loadCanvas$ = this.dataPersistence.fetch(CanvasActionTypes.LoadCanvas, {
     run: (action: LoadCanvas, state: CanvasPartialState) => {
-      // Your custom REST 'load' logic goes here. For now just return an empty list...
-      return new CanvasLoaded([]);
+      if ( this.isUnitTestEffectError === true ) {
+        return throwError('Error in loadCanvas');
+      }
+      else {
+        return new CanvasLoaded([]);
+      }
     },
-
     onError: (action: LoadCanvas, error) => {
       console.error('Error', error);
       return new CanvasLoadError(error);
