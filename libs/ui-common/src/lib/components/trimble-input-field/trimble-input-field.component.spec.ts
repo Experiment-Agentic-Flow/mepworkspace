@@ -7,9 +7,8 @@ describe('TrimbleInputComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TrimbleInputFieldComponent ]
-    })
-    .compileComponents();
+      declarations: [TrimbleInputFieldComponent]
+    }).compileComponents();
   }));
 
   beforeEach(() => {
@@ -22,4 +21,10 @@ describe('TrimbleInputComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it("On init, if errorText is not null, className should have '--errors' at the end", () => {
+    component.errorText = 'Error';
+    component.ngOnInit();
+
+    expect(component.className).toContain('--errors');
+  });
 });
