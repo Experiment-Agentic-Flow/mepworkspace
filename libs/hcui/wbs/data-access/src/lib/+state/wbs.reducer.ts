@@ -1,9 +1,11 @@
 import { createReducer, on } from '@ngrx/store';
+import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
   customerHasWbsForest: boolean;
+  wbsReferenceData: WbsReferenceData[];
 }
 
 export interface WbsPartialState {
@@ -11,7 +13,8 @@ export interface WbsPartialState {
 }
 
 export const initialState: WbsState = {
-  customerHasWbsForest: false
+  customerHasWbsForest: false,
+  wbsReferenceData: null
 };
 
 export const reducer = createReducer(
@@ -19,5 +22,10 @@ export const reducer = createReducer(
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
     customerHasWbsForest: true
+  })),
+
+  on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
+    ...state,
+    wbsReferenceData: action.payload
   }))
 );
