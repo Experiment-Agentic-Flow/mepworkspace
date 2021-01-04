@@ -21,3 +21,7 @@
   border-left: 1px solid $col_gray_2;
   min-height: 60px;
 }
+
+.custom-item-grid-container {
+  width: calc(100% - 300px);
+}
