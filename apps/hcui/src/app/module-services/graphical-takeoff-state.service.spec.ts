@@ -4,7 +4,7 @@ import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service'
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 
-fdescribe('GraphicalTakeoffStateService', () => {
+describe('GraphicalTakeoffStateService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [GraphicalTakeoffStateService,
