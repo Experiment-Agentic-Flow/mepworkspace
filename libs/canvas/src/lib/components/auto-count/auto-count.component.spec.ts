@@ -46,7 +46,7 @@ describe('AutoCountComponent', () => {
 
 
   describe('searchDrawing()', ()=>{
-    it('should set and emit the search request with isNew false', () => {
+    it('should set and emit the search request with isNew false if searchId is truthy', () => {
       const emitSpy = spyOn(component.searchDrawingEvent, 'emit');
       const fakeSelection = {
         group: [{
@@ -76,7 +76,7 @@ describe('AutoCountComponent', () => {
       expect(emitSpy).toHaveBeenCalledWith(fakeRequest);
     });
 
-    it('should set and emit the search request with isNew true', () => {
+    it('should set and emit the search request with isNew true if no searchId has been set', () => {
       const emitSpy = spyOn(component.searchDrawingEvent, 'emit');
       const fakeSelection = {
         group: [{

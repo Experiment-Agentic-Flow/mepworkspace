@@ -163,19 +163,34 @@ describe('EditObjectComponent', () => {
     expect(component.propertiesChangedEvent.emit).toHaveBeenCalled();
   })
 
-  it('ngOnChanges() should call parseObject', () => {
+  it('ngOnChanges() should call parseObject if selection.targetObject is truthy', () => {
     const parseSpy = spyOn(component, "parseObject");
     component.selection = { targetObject: {} };
     component.ngOnChanges();
     expect(parseSpy).toHaveBeenCalled();
   });
 
-  it('ngOnInit() should call parseObject', () => {
+  it('ngOnChanges() should not call parseObject if selection.targetObject is falsy', () => {
+    const parseSpy = spyOn(component, "parseObject");
+    component.selection = { };
+    component.ngOnChanges();
+    expect(parseSpy).not.toHaveBeenCalled();
+  });
+
+  it('ngOnInit() should call parseObject if selection.targetObject is truthy', () => {
     const parseSpy = spyOn(component, "parseObject");
     component.selection = { targetObject: {} };
     component.ngOnInit();
     expect(parseSpy).toHaveBeenCalled();
   });
+
+  it('ngOnInit() should not call parseObject if selection.targetObject is falsy', () => {
+    const parseSpy = spyOn(component, "parseObject");
+    component.selection = { };
+    component.ngOnInit();
+    expect(parseSpy).not.toHaveBeenCalled();
+  });
+
 
   describe('readStyleProperties()', ()=>{
     it('should return style properties using style ID', () => {
@@ -185,7 +200,7 @@ describe('EditObjectComponent', () => {
       expect(result.styleId).toEqual("bbb");
     });
 
-    it('should return style properties using default style ID', () => {
+    it('should return style properties setting the styleId to empty string if styleId is null', () => {
       const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "aaa", styleId: null }
       const result = component.readStyleProperties(fakeObj);
       expect(result.objectId).toEqual("aaa");
@@ -201,7 +216,7 @@ describe('EditObjectComponent', () => {
       expect(result.takeoffItem).toEqual("ASDF");
     });
 
-    it('should return takeoff properties using default takeoff item', () => {
+    it('should return takeoff properties using default takeoff item if takeOffItem is undefined', () => {
       const fakeObj:CanvasObject = { type: CANVAS_OBJECT_TYPE.line, id: "42", takeoffItem: undefined }
       const result = component.readTakeoffProperties(fakeObj);
       expect(result.targetId).toEqual("42");

@@ -33,7 +33,7 @@ describe('Canvas Selectors', () => {
         expect(selId).toBe('PRODUCT-BBB');
       });
 
-      it('should return empty list', () => {
+      it('should return empty list if canvas not loaded', () => {
         storeState.canvas.loaded = false;
         const results = canvasQuery.getAllCanvas(storeState);
         expect(results.length).toBe(0);
@@ -47,7 +47,7 @@ describe('Canvas Selectors', () => {
         expect(selId).toBe('PRODUCT-BBB');
       });
 
-      it('should return undefined', () => {
+      it('should return undefined if selected canvas doesnt exist in state', () => {
         storeState.canvas.selectedId = "foobar";
         const result = canvasQuery.getSelectedCanvas(storeState);
         expect(result).toBe(undefined);
