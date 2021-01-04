@@ -20,7 +20,6 @@ import { HttpClientModule } from '@angular/common/http';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { NewestimateComponent } from './components/newestimate/newestimate.component';
 import { StartsWithPipe, ContainsPipe } from './components/view/list-filters.pipe';
-import { StoreModule } from '@ngrx/store';
 import { EstimateNameComponent } from './components/estimate-name/estimate-name.component';
 
 import { EstimatesResolverService } from './services/estimates-resolver.service';
@@ -79,4 +78,4 @@ export const estimatesRoutes: Route[] = [
   ],
   providers: [EstimatesResolverService, UserResolverService]
 })
-export class HcuiEstimatesFeatureModule {}
+export class HcuiEstimatesFeatureModule { }

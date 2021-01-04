@@ -20,7 +20,7 @@ import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '../../application-services/state.service'
-import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
@@ -44,10 +44,6 @@ describe('DupestimateComponent', () => {
       editEstimate: () => { }
     };
 
-    const mcaaFacadeStub = {
-      mcaaAuthDetails$: of({})
-    };
-
     const dateUtilsServiceStub = {
       compareDate: () => 0,
       addDays: () => 0
@@ -58,7 +54,8 @@ describe('DupestimateComponent', () => {
       featureMCAALabor$: EMPTY,
       featureFlagData$: of({ TruEst_Schedule_Items: true }),
       region$: of({}),
-      industry$: of({})
+      industry$: of({}),
+      mcaaAuthDetails$: of({})
     };
 
     TestBed.configureTestingModule({
@@ -67,7 +64,6 @@ describe('DupestimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: PersistConfigService, useValue: {} },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: Store, useFactory: () => storeStub },
@@ -329,15 +325,13 @@ describe('DupestimateComponent', () => {
 
 
   it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -357,15 +351,13 @@ describe('DupestimateComponent', () => {
   });
 
   it('should display labor disabled label when labor units are MCAA labor and MCAA token has expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -386,15 +378,13 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are not MCAA labor and MCAA token has expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -414,15 +404,13 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are not MCAA labor and MCAA token has expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -443,15 +431,13 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
@@ -471,15 +457,13 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are MCAA labor and MCAA token has not expired', () => {
-    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
-    mcaaFacade.mcaaAuthDetails$ = of({
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.featureMCAALabor$ = of(true);
+    stateService.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
     });
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.featureMCAALabor$ = of(true);
 
     const facadeStub = TestBed.inject(EstimatesFacade);
     facadeStub.allEstimates$ = of(<any>[
