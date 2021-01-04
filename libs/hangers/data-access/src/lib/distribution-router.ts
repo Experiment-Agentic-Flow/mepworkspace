@@ -17,7 +17,7 @@ export class DistributionRouter {
     this.router.navigate([page]);
   }
 
-  public onSwitchingSelection(selection: string): number {
-    return this.messageHandler.sendRequest('OnSwitchingPage', [selection]);
+  public onSelectionCommand(selection: string) { 
+    return this.messageHandler.sendRequest('OnSelectionCommand', [selection]);
   }
 }

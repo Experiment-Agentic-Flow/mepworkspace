@@ -14,7 +14,7 @@ import { GroupingDropDownList } from "../../summary/pricedItems/pages/grouping-d
 import { browser } from "protractor";
 import { SecondaryNavigationPage } from "../../common/pages/secondary-navigation.page";
 
-describe('Spec02 - Systems - Edit Predefined System Tests', () => {
+xdescribe('Spec02 - Systems - Edit Predefined System Tests', () => {
     const estimateName = generateUniqueName('EditPredefinedSystemTests');
     const drawingsPage = new DrawingsPage();
     const systemsPage = new SystemsPage();
@@ -40,6 +40,7 @@ describe('Spec02 - Systems - Edit Predefined System Tests', () => {
 
     it('Test01 - ensure that item list can be deleted successfully', async () => {
         await systemsPage.selectSystemForEditing('Chilled Water (Return)');
+        await browser.sleep(1000);
         await deleteItemListsForSelectedSystem(ItemLists.CopperTypeLPress);
         await deleteItemListsForSelectedSystem(ItemLists.CarbonSteelStdWtButtWeld);
         await systemsPage.saveSelectedSystem();

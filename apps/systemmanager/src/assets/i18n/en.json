@@ -8,8 +8,8 @@
   "newSystemNameCode": "New system name & code",
   "editSystemNameCode": "Edit system name & code",
 
-  "noSystemType": "No system type",
-  "noSystemNameCode": "No system name & code",
+  "noSystemTypeSelected": "No system type selected",
+  "noDisciplineSelected": "No discipline selected",
 
   "deleteWarning": {
     "title": "Delete system name & code?",

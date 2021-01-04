@@ -95,12 +95,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
     this.currentSystemCode = code;
     this.inputsBorderEnabled = true;
 
-    if (
-      this.currentSystemName &&
-      this.currentSystemCode &&
-      this.currentSystemName.trim() &&
-      this.currentSystemCode.trim()
-    ) {
+    if (this.currentSystemName && this.currentSystemName.trim()) {
       this.areValuesChanged = true;
       this.deleteButtonDisabledChange.emit(true);
     } else {

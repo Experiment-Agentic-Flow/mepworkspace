@@ -28,7 +28,7 @@ export class PricedItemsPage {
     allRowsInPricedItemsDataTable = this.pricedItemsDataTable.all(by.tagName('tr'));
     gridEditInputBox = browser.element(by.css('div[class^="dx-show-invalid-badge dx-numberbox dx-texteditor"]')).element(by.css('input[class="dx-texteditor-input"]'));
     selectAllCheckbox = this.pricedItemsHeadersTable.element(by.className('dx-checkbox-icon'));
-    invalidValueErrorMessage = browser.element(by.css('div[class^="dx-invalid-message"]'));
+    invalidValueErrorMessage = browser.element(by.css('div[class$=" dx-datagrid-invalid-message"]'));
     exportButton = browser.element(by.id('priced-items-grid-export-button'));
     headerPanel = this.pricedItemsGrid.element(by.className('dx-datagrid-header-panel'));
     allDataRows = this.pricedItemsDataTable.all(by.css('tr[class^="dx-row dx-data-row"]'));
@@ -44,6 +44,7 @@ export class PricedItemsPage {
     changeMultiplierButton = browser.element(by.css('button[data-test="change-multiplier"]'));
     deselectAll = browser.element(by.id('main-content')).element(by.linkText('deselect all'));
     footerMessage = browser.element(by.tagName('mep-apply-discount')).element(by.className("font-weight-bold"));
+    freespaceRow = this.pricedItemsDataTable.element(by.css('tr[class^="dx-row dx-freespace-row"]'))
     closeoutLink = browser.element(by.css('[data-test="button-next"]'));
 
     async getFooterMessage(): Promise<string> {
@@ -309,7 +310,7 @@ export class PricedItemsPage {
     async clearGridUsingBackspace(rowIndex: number, column: PricedItemsGridColumns): Promise<void> {
         const existingText = await this.getRequiredCellValue(rowIndex, column);
         await this.getGridCell(rowIndex, column).click();
-        await browserWaitUntilVisibilityOf(this.gridEditInputBox, 1000);
+        await browserWaitUntilVisibilityOf(this.gridEditInputBox, 10000);
         for (let i = 0; i < existingText.length; i++) {
             await this.gridEditInputBox.sendKeys(protractor.Key.BACK_SPACE);
         }
@@ -388,6 +389,11 @@ export class PricedItemsPage {
         await browser.executeScript('arguments[0].scrollIntoView()', this.getGridCell(rowIndex, column));
         await this.getGridCell(rowIndex, column).click();
         await this.gridEditInputBox.sendKeys(newValue + protractor.Key.ENTER);
+        await this.freespaceRow.click();
+    }
+
+    async clickFreeSpaceRow(): Promise<void> {
+        await this.freespaceRow.click();
     }
 
     async cancelChangesUsingEscapeKey(rowIndex: number, column: PricedItemsGridColumns): Promise<void> {

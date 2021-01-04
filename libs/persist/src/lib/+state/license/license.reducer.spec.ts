@@ -1,6 +1,6 @@
 import {
   InitialFeatureFlagSuccess,
-  FeatureFlagSuccess,
+  FeatureFlagsByGroupSuccess,
   NewCustomerSelection, LicenseSelected, LicenseCheckedOut, CustomerClaimAdded, ValidateLicense, LicenseValid, ValidationError, TrialRequestSuccess, TrialRequestError
 } from './license.actions';
 import { License } from '@hcworkspace/meplicense';
@@ -136,7 +136,7 @@ describe('License Reducer', () => {
       TruEst_Application_Settings: true
     };
 
-    const action = new FeatureFlagSuccess(expectedFlags);
+    const action = new FeatureFlagsByGroupSuccess(expectedFlags);
     const initialState = <any>{
       flagsByGroupLoaded: false,
       featureData: null

@@ -10,6 +10,9 @@ import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewTypeService } from '../services/content-view-type.service';
+
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
   alive = true;
@@ -19,16 +22,19 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
+  contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
+  featureWBS$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private authFacade: AuthFacade
+    private authFacade: AuthFacade,
+    private contentViewTypeService: ContentViewTypeService
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -72,10 +78,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         }
       })
     );
+    this.contentViewType$ = contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
+    this.featureWBS$ = this.licenseFacade.featureWBS$;
   }
 
   ngOnDestroy() {

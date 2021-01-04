@@ -23,7 +23,6 @@
         class="input-textbox form-control"
         name="systemCode"
         [ngModel]="systemCode"
-        [ngClass]="{ 'empty-input': !currentSystemCode && !inputFieldsDisabled && inputsBorderEnabled }"
         type="text"
         id="system-code-input"
         [disabled]="inputFieldsDisabled"
@@ -43,6 +42,7 @@
         class="cancel-button"
         [label]="t('cancel')"
         [isPrimary]="false"
+        [isDisabled]="!userForm.form.valid || !areValuesChanged"
         (click)="cancel()"
       ></hcworkspace-button>
     </div>

@@ -400,6 +400,12 @@
         "type:data-access"
       ]
     },
+    "hcui-wbs-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
     "shared-sites-feature": {
       "tags": [
         "scope:shared",
@@ -455,6 +461,24 @@
       ]
     },
     "hcui-mcaa-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-contracts-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-contracts-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
+    "hcui-contracts-feature": {
       "tags": [
         "scope:hcui",
         "type:feature"

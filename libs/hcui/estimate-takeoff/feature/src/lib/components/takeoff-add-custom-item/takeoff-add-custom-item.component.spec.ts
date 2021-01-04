@@ -1,7 +1,9 @@
+import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-
+import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
+import { wbsSetMockItems$ } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -21,10 +23,26 @@ describe('TakeoffAddCustomItemComponent', () => {
     setSizeFieldsDisabled() {}
   };
 
+  const stateServiceStub: StateService = <any>{
+    get featureWBS$() {
+      return of(false);
+    },
+    get isEUContent$() {
+      return of();
+    },
+    get companyIndustry$() {
+      return of();
+    },
+    get isSwissRegion$() {
+      return of();
+    }
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
-      imports: [ReactiveFormsModule]
+      imports: [ReactiveFormsModule],
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
     }).compileComponents();
   }));
 
@@ -39,22 +57,6 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   describe('add custom item side panel', () => {
-    it('should emit true when closePanel is called', () => {
-      spyOn(component.closeEvent, 'emit');
-
-      component.closePanel();
-
-      expect(component.closeEvent.emit).toHaveBeenCalledWith(true);
-    });
-
-    it('should set isPanelOpen to false when closePanel is called', () => {
-      component.isPanelOpen = true;
-
-      component.closePanel();
-
-      expect(component.isPanelOpen).toBe(false);
-    });
-
     it('should call clearForm onOpen', () => {
       component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
 
@@ -137,5 +139,36 @@ describe('TakeoffAddCustomItemComponent', () => {
       expect(component.isFormSubmitted).toBeFalsy();
       expect(formSpy).toHaveBeenCalled();
     });
+  });
+
+  it('should set wbsSetItems$ with mock items and add wbs control when featureWBS is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    let wbsSetMockItems;
+    wbsSetMockItems$.subscribe(result => wbsSetMockItems = result);
+    let result;
+    component.wbsSetItems$.subscribe(res => result = res);
+
+    expect(result).toEqual(wbsSetMockItems);
+    expect(component.itemForm.controls.workBreakdown).toBeTruthy();
+  });
+
+  it('should not set wbsSetItems$ with mock items and not add wbs control when featureWBS is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
+
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    expect(component.wbsSetItems$).toEqual(undefined);
+    expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 });

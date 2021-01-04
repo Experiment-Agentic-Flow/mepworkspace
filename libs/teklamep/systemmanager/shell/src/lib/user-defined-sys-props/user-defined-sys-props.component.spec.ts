@@ -232,7 +232,7 @@ describe('UserDefinedSysPropsComponent IT', () => {
     button.nativeElement.dispatchEvent(new Event('click'));
 
     const cancelButton = getButton('en.cancel');
-    expect(cancelButton.nativeElement.disabled).toBe(false);
+    expect(cancelButton.nativeElement.disabled).toBe(true);
 
     const saveButton = getButton('en.save');
     expect(saveButton.nativeElement.disabled).toBe(true);
@@ -313,12 +313,34 @@ describe('UserDefinedSysPropsComponent IT', () => {
     systemName.nativeElement.dispatchEvent(new Event('input'));
 
     const cancelButton = getButton('en.cancel');
-    expect(cancelButton.nativeElement.disabled).toBe(false);
+    expect(cancelButton.nativeElement.disabled).toBe(true);
 
     const saveButton = getButton('en.save');
     expect(saveButton.nativeElement.disabled).toBe(true);
 
     expect(component.inputChanged).toHaveBeenCalled();
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
+  });
+
+  it('the user clears inputs', async() => {
+    spyOn(component, 'inputChanged').and.callThrough();
+    component.buttonsRemoved = true;
+    component.systemName = testName;
+    component.systemCode = testCode;
+
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const systemName = fixture.debugElement.query(By.css('#system-name-input'));
+    systemName.nativeElement.value = '';
+    systemName.nativeElement.dispatchEvent(new Event('input'));
+
+    const cancelButton = getButton('en.cancel');
+    expect(cancelButton.nativeElement.disabled).toBe(true);
+
+    const saveButton = getButton('en.save');
+    expect(saveButton.nativeElement.disabled).toBe(true);
+
+    expect(component.inputChanged).toHaveBeenCalled();
   });
 });

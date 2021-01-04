@@ -3,8 +3,10 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { DistributionRouter } from '../../distribution-router';
-import { SelectionService } from './selection.service';
+import { SelectionOptions, SelectionService } from './selection.service';
+import ArrayStore from 'devextreme/data/array_store';
 
 @Component({
   selector: 'mep-hangers-selection',
@@ -12,20 +14,27 @@ import { SelectionService } from './selection.service';
   styleUrls: ['./selection.component.scss']
 })
 export class SelectionComponent implements OnInit {
-  selectionOptions: string[];
-  numberOfSelectedElements = 0;
+  numberOfSelectedElements: string;
+  options: SelectionOptions[];
 
-  constructor(private readonly selectionService: SelectionService, private readonly router: DistributionRouter) {}
-
-  ngOnInit() {
-    this.selectionOptions = this.selectionService.getSelectionOptions();
+  constructor(
+    private readonly selectionService: SelectionService,
+    private readonly router: DistributionRouter,
+    private messageHandler: DotNetRequestMessageService
+  ) {
+    this.options = selectionService.getSelectionOptions();
+    this.numberOfSelectedElements = '0';
   }
 
+  ngOnInit() {}
+
   sendSelectionMethod(event: any) {
-    if (event.value === null) {
+    if (event.selectedItem === null) {
       return;
     }
 
-    this.numberOfSelectedElements = this.router.onSwitchingSelection(event.value.toUpperCase());
+    this.numberOfSelectedElements = this.messageHandler.sendRequest('OnSelectionCommand', [
+      event.selectedItem.ID
+    ]).result;
   }
 }
