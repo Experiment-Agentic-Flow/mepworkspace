@@ -1,12 +1,12 @@
-import { AfterViewInit, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Site, SitesFacade } from '@hcworkspace/shared/sites/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { takeWhile } from 'rxjs/operators';
+import { filter, map, takeWhile } from 'rxjs/operators';
 import { CountrySelectComponent } from '../../shared/country-select/country-select.component';
 
 @Component({
@@ -14,18 +14,39 @@ import { CountrySelectComponent } from '../../shared/country-select/country-sele
   templateUrl: './site-details.component.html',
   styleUrls: ['./site-details.component.scss']
 })
-export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponentDeactivate {
-  siteForm: FormGroup;
-  isBusy$: Observable<boolean>;
+export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, CanComponentDeactivate {
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
+  @ViewChild('sitesPageTitle', { static: false }) sitesPageTitle: ElementRef;
   @ViewChild(CountrySelectComponent) countrySelectComponent: CountrySelectComponent;
 
+  siteForm: FormGroup;
+  isBusy$: Observable<boolean>;
   safeForDeactivate = true;
   alive = true;
+  isSubmitted: boolean;
+  country: { code: string; name: any } = { code: '', name: '' };
 
-  constructor(private formBuilder: FormBuilder, private router: Router, private sitesFacade: SitesFacade, private translocoService: TranslocoService) { }
+  constructor(
+    private formBuilder: FormBuilder,
+    private router: Router,
+    private sitesFacade: SitesFacade,
+    private translocoService: TranslocoService,
+    private route: ActivatedRoute
+  ) {}
+
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
 
   ngAfterViewInit(): void {
+    if (this.siteForm.get('id').value) {
+      this.okSiteButton.nativeElement.textContent = this.translocoService.translate('sites.save');
+      this.sitesPageTitle.nativeElement.textContent = this.translocoService.translate('sites.editSite');
+    } else {
+      this.okSiteButton.nativeElement.textContent = this.translocoService.translate('sites.create');
+      this.sitesPageTitle.nativeElement.textContent = this.translocoService.translate('sites.createNewSite');
+    }
+
     this.siteForm.valueChanges.pipe(takeWhile(() => this.alive)).subscribe(() => {
       this.safeForDeactivate = false;
     });
@@ -64,22 +85,52 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponent
     }
   }
 
-
   ngOnInit() {
-    this.siteForm = this.formBuilder.group({
-      id: '',
-      siteDetails: this.formBuilder.group({
-        name: ['', [this.whitespaceValidator]]
-      }),
-      address: this.formBuilder.group({
-        addressLine1: '',
-        addressLine2: '',
-        city: '',
-        stateProvince: '',
-        postalCode: '',
-        country: ''
-      })
-    });
+    combineLatest([this.sitesFacade.sites$, this.sitesFacade.loadedSitesStatus$])
+      .pipe(
+        filter(([_, loaded]) => loaded),
+        map(([allSites, _]) => {
+          let site: Site = {
+            id: '',
+            name: '',
+            addressLine1: '',
+            addressLine2: '',
+            city: '',
+            country: '',
+            postalCode: '',
+            stateProvince: ''
+          };
+
+          const foundSite = allSites.find(item => item.id === this.route.snapshot.queryParams.id);
+          if (foundSite) {
+            site = foundSite;
+            if (Object.keys(this.translocoService.translateObject('countries')).includes(site.country)) {
+              const translatedCountryName = this.translocoService.translate(`countries.${site.country}`);
+              this.country = { code: site.country, name: translatedCountryName };
+            }
+          }
+
+          return this.formBuilder.group({
+            id: site.id,
+            siteDetails: this.formBuilder.group({
+              name: [site.name, [this.whitespaceValidator]]
+            }),
+            address: this.formBuilder.group({
+              addressLine1: site.addressLine1,
+              addressLine2: site.addressLine2,
+              city: site.city,
+              stateProvince: site.stateProvince,
+              postalCode: site.postalCode,
+              country: site.country
+            })
+          });
+        }),
+        takeWhile(() => this.alive)
+      )
+      .subscribe(userForm => {
+        this.siteForm = userForm;
+      });
+
     this.isBusy$ = this.sitesFacade.isBusy$;
   }
 
@@ -103,6 +154,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponent
     };
     this.sitesFacade.saveSite(site);
     this.safeForDeactivate = true;
+    this.isSubmitted = true;
   }
 
   whitespaceValidator(control: AbstractControl) {
@@ -110,7 +162,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponent
     return isWhitespace ? { whitespace: true } : null;
   }
 
-  onSelectedCountryChanged(event){
-    this.siteForm.get('address.country').setValue(event)
+  onSelectedCountryChanged(event) {
+    this.siteForm.get('address.country').setValue(event);
   }
 }

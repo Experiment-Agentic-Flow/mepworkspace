@@ -7,7 +7,9 @@
     [searchFn]="searchCountryFn"
     placeholder=""
     notFoundText=""
+    bindLabel="name"
     (change)="onSelectionChanged($event)"
+    [ngModel]="currentCountry"
   >
     <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
       <div class="country-dropdown" [ngOptionHighlight]="search">
