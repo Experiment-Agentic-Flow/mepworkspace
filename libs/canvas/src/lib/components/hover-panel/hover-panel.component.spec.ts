@@ -29,11 +29,18 @@ describe('HoverPanelComponent', () => {
     expect(refreshSpy).toHaveBeenCalled();
   });
 
-  it('refreshPanel() should set displayName and linkId', () => {
+  it('refreshPanel() should set displayName and linkId if seelction.MultiDrawingLink is truthy', () => {
     component.selection = { multiDrawingLink: { linkDrawingName: "aaa", linkRevisionId: "bbb" } };
     component.refreshPanel();
     expect(component.displayName).toEqual("aaa");
     expect(component.linkId).toEqual("bbb");
+  });
+
+  it('refreshPanel() should not set displayName and linkId if seelction.MultiDrawingLink is falsy', () => {
+    component.selection = { };
+    component.refreshPanel();
+    expect(component.displayName).toBeFalsy();
+    expect(component.linkId).toBeFalsy();
   });
 
   it('followLink() should emit linkId', () => {

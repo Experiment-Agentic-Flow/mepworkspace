@@ -77,23 +77,23 @@ describe('EditStyleComponent', () => {
   });
 
   describe('setLayerById()', ()=>{
-    it('should set styleProperties.layerId when the layer is changed', () => {
+    it('should set styleProperties.layerId when the layer exists', () => {
       component.setLayerById('layer1');
       expect(component.styleProperties.layerId).toBe('layer1');
     });
 
-    it('should NOT set styleProperties.layerId when the layer is changed', () => {
+    it('should NOT set styleProperties.layerId when the layer doesnt exist', () => {
       component.setLayerById('foobar');
       expect(component.styleProperties.layerId).toBe('layer1');
     });
 
-    it("should call setStyleById() to set the style ID using the layer's style ID", () => {
+    it("should call setStyleById() to set the style ID using the layer's style ID if styleID is not null", () => {
       const setSpy = spyOn(component, "setStyleById").and.callFake(()=>{});
       component.setLayerById('layer1');
       expect(setSpy).toHaveBeenCalled();
     });
 
-    it("should NOT call setStyleById() and should call applyChanges()", () => {
+    it("should NOT call setStyleById() and should call applyChanges() if styleID is null", () => {
       component.systems[0].styleId = null;
       const applySpy = spyOn(component, "applyChanges").and.callFake(()=>{});
       component.setLayerById('layer1');
