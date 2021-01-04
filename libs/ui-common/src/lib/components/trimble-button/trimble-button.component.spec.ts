@@ -22,11 +22,6 @@ describe('TrimbleButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  // it('should call function on click', () => {
-  //   component.onButtonClick();
-  //   expect(component.popupVisible).toEqual(true);
-  // });
   it('Should emit the event on click', () => {
    spyOn(component.onClick, 'emit').and.callThrough();
 

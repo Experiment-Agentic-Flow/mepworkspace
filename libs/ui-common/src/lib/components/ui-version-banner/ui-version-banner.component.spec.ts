@@ -152,7 +152,6 @@ describe('UiVersionBannerComponent', () => {
     expect(location).toBeTruthy();
 
     httpMock.expectOne("testing/version.json").flush({});
-
   });
 
   it('httpClient.get should return the error if it occurs', async () => {
