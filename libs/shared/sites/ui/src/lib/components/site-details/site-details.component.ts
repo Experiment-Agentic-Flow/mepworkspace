@@ -7,6 +7,7 @@ import { custom } from 'devextreme/ui/dialog';
 import { CanComponentDeactivate } from '@hcworkspace/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
+import { CountrySelectComponent } from '../../shared/country-select/country-select.component';
 
 @Component({
   selector: 'mep-site-details',
@@ -17,6 +18,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponent
   siteForm: FormGroup;
   isBusy$: Observable<boolean>;
   @ViewChild('okSiteButton', { static: false }) okSiteButton: ElementRef;
+  @ViewChild(CountrySelectComponent) countrySelectComponent: CountrySelectComponent;
 
   safeForDeactivate = true;
   alive = true;
@@ -106,5 +108,9 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, CanComponent
   whitespaceValidator(control: AbstractControl) {
     const isWhitespace = ((control && control.value && control.value.toString()) || '').trim().length === 0;
     return isWhitespace ? { whitespace: true } : null;
+  }
+
+  onSelectedCountryChanged(event){
+    this.siteForm.get('address.country').setValue(event)
   }
 }

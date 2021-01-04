@@ -1,21 +1,23 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
+import { Observable } from 'rxjs';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
   templateUrl: './takeoff-add-custom-item.component.html',
   styleUrls: ['./takeoff-add-custom-item.component.scss']
 })
-export class TakeoffAddCustomItemComponent implements OnInit {
+export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
 
-  @Input('isPanelOpen') public isPanelOpen = false;
-  @Input() isSwissRegion: boolean;
-  @Input() isEUContent: boolean;
-  @Input() industry: DiscriminatorIndustry;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
   materialsList: string[] = [];
   itemTypesList: string[] = [];
   manufacturersList: string[] = [];
@@ -25,6 +27,10 @@ export class TakeoffAddCustomItemComponent implements OnInit {
   createCustomItemViewModel: CreateCustomItemFormModel;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
+
+  featureWBS$: Observable<boolean>;
+  alive = true;
+  wbsSetItems$: Observable<WbsSet[]>;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
@@ -40,16 +46,23 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     };
   }
 
-  constructor(private formBuilder: FormBuilder) {}
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
+    this.featureWBS$ = this.stateService.featureWBS$;
+  }
 
   ngOnInit() {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
-  }
 
-  closePanel() {
-    this.isPanelOpen = false;
-    this.closeEvent.emit(true);
+    this.stateService.featureWBS$.pipe(takeWhile(()=>this.alive)).subscribe(featureWBS => {
+      if (featureWBS) {
+        this.wbsSetItems$ = wbsSetMockItems$;
+        this.itemForm.addControl('workBreakdown', new FormControl(''));
+      }
+    });
+    this.isSwissRegion$ = this.stateService.isSwissRegion$;
+    this.isEUContent$ = this.stateService.isEUContent$;
+    this.companyIndustry$ = this.stateService.companyIndustry$;
   }
 
   public createFormObject(viewModel: CreateCustomItemFormModel) {
@@ -84,11 +97,17 @@ export class TakeoffAddCustomItemComponent implements OnInit {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm.reset();
     this.isFormSubmitted = false;
-    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
-    this.itemDetails.setSizeFieldsDisabled();
+    setTimeout(() => {
+      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+      this.itemDetails.setSizeFieldsDisabled();
+    });
   }
 
   onOpen() {
     this.clearForm();
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 }

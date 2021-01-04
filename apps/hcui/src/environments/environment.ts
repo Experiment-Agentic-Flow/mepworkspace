@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment : IEnvironment = {
     production: false,
+    type: "dev",
     showToasts: true,
     tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl: "http://localhost:4200/login",
@@ -155,7 +156,14 @@ export const environment : IEnvironment = {
     get topazURI() {
       return "https://topaz-dev.mepdevops.com/v2.0";
     },
+    get organizerURI() {
+      return 'https://org-api.connect.trimble.com/v1/';
+    },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
     },
+    get wbsReferenceDataURI() {
+      return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
+      //return "http://localhost:50291/wbsreferencedata";
+    }
 };

@@ -27,4 +27,12 @@ export class SystemManagerRequestController {
   public getSelectedDicipline(): string {
     return this.messageHandler.sendRequest('getSelectedDiscipline');
   }
+
+  /**
+   * Closes window
+   */
+  public closeWindow() {
+    //TODO: Uncomment when functionality is done
+    this.messageHandler.sendRequest('closeWindow');
+  }
 }

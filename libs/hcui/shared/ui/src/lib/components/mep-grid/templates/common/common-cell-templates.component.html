@@ -7,6 +7,8 @@
   *dxTemplate="let cell of 'defaultCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  class="text-truncate"
+  [title]="cell.text"
 >
   {{ cell.text }}
 </div>

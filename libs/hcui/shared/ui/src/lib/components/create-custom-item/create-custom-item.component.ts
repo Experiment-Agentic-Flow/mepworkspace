@@ -127,6 +127,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.setClearForm.emit(false);
   }
 
+  clearDescription() {
+    this.customItemForm.controls['description'].reset();
+  }
+
   onOpen() {
     if (this.txtItemDescription) {
       this.txtItemDescription.nativeElement.focus();

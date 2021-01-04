@@ -1,8 +1,8 @@
-import { defaultEditingOptions } from "./editing-options";
-import { createGridOptions } from "./grid-options";
-import { defaultPagingOptions } from "./paging-options";
-import { defaultScrollOptions } from "./scroll-options";
-import { defaultSelectionOptions } from "./selection-options";
+import { defaultEditingOptions } from './editing-options';
+import { createGridOptions } from './grid-options';
+import { defaultPagingOptions } from './paging-options';
+import { defaultScrollOptions } from './scroll-options';
+import { defaultSelectionOptions } from './selection-options';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -19,8 +19,7 @@ describe('createGridOptions', () => {
     expect(options.allowColumnResizing).toEqual(false);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
-    expect(options.editing).toEqual(defaultEditingOptions),
-    expect(options.height).toEqual("'100%'");
+    expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual("100%");
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.keyExpr).toEqual('id');
     expect(options.noDataText).toEqual(undefined);
@@ -32,43 +31,48 @@ describe('createGridOptions', () => {
     expect(options.scrolling).toEqual(defaultScrollOptions);
     expect(options.sorting).toEqual({});
     expect(options.visible).toEqual(true);
+    expect(options.onContentReady).toEqual(undefined);
   });
 
   it('should maintain configured column options over their defaults', () => {
+    const onContentReady = event => {};
+
     const options = createGridOptions({
-        dataSource: [{}],
-        columns: <any>[{}],
-        allowColumnReordering: false,
-        allowColumnResizing: false,
-        columnAutoWidth: false,
-        hoverStateEnabled: false,
-        height: "'50%'",
-        keyExpr: 'key',
-        noDataText: 'no-data',
-        remoteOperations: true,
-        showBorders: false,
-        showColumnHeaders: false,
-        sorting: null,
-        visible: false
-      });
-  
-      expect(options.dataSource).toEqual([{}]);
-      expect(options.allowColumnReordering).toEqual(false);
-      expect(options.allowColumnResizing).toEqual(false);
-      expect(options.columnAutoWidth).toEqual(false);
-      expect(options.columns).toEqual(<any>[{}]);
-      expect(options.editing).toEqual(defaultEditingOptions),
-      expect(options.height).toEqual("'50%'");
-      expect(options.hoverStateEnabled).toEqual(false);
-      expect(options.keyExpr).toEqual('key');
-      expect(options.noDataText).toEqual('no-data');
-      expect(options.paging).toEqual(defaultPagingOptions);
-      expect(options.remoteOperations).toEqual(true);
-      expect(options.selection).toEqual(defaultSelectionOptions);
-      expect(options.showBorders).toEqual(false);
-      expect(options.showColumnHeaders).toEqual(false);
-      expect(options.scrolling).toEqual(defaultScrollOptions);
-      expect(options.sorting).toEqual(null);
-      expect(options.visible).toEqual(false);
+      dataSource: [{}],
+      columns: <any>[{}],
+      allowColumnReordering: false,
+      allowColumnResizing: false,
+      columnAutoWidth: false,
+      hoverStateEnabled: false,
+      height: "50%",
+      keyExpr: 'key',
+      noDataText: 'no-data',
+      remoteOperations: true,
+      showBorders: false,
+      showColumnHeaders: false,
+      sorting: null,
+      visible: false,
+      onContentReady: onContentReady
+    });
+
+    expect(options.dataSource).toEqual([{}]);
+    expect(options.allowColumnReordering).toEqual(false);
+    expect(options.allowColumnResizing).toEqual(false);
+    expect(options.columnAutoWidth).toEqual(false);
+    expect(options.columns).toEqual(<any>[{}]);
+    expect(options.editing).toEqual(defaultEditingOptions);
+    expect(options.height).toEqual("50%");
+    expect(options.hoverStateEnabled).toEqual(false);
+    expect(options.keyExpr).toEqual('key');
+    expect(options.noDataText).toEqual('no-data');
+    expect(options.paging).toEqual(defaultPagingOptions);
+    expect(options.remoteOperations).toEqual(true);
+    expect(options.selection).toEqual(defaultSelectionOptions);
+    expect(options.showBorders).toEqual(false);
+    expect(options.showColumnHeaders).toEqual(false);
+    expect(options.scrolling).toEqual(defaultScrollOptions);
+    expect(options.sorting).toEqual(null);
+    expect(options.visible).toEqual(false);
+    expect(options.onContentReady).toEqual(onContentReady);
   });
 });

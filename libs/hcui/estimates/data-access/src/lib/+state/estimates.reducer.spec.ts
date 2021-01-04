@@ -338,6 +338,7 @@ describe('Estimates Reducer', () => {
     const estimate = createEstimates('id2', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
     const estimateViewModel: DuplicateEstimateViewModel =  {
       originalId: 'id1',
+      dueDate: null,
       estimatorName: 'name',
       name: 'estimate1',
       scheduleItems: false,

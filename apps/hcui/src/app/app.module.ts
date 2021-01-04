@@ -1,3 +1,4 @@
+import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
@@ -145,6 +146,9 @@ import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { wbsConfig } from './module-configs/wbsConfig';
+import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -168,7 +172,6 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -201,6 +204,10 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
     {
       provide: McaaFeatureStateServiceInterface,
       useExisting: McaaFeatureStateService
+    },
+    {
+      provide: WbsStateServiceInterface,
+      useExisting: WbsStateApiService
     }
   ],
   imports: [
@@ -272,10 +279,11 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
     StoreModule.forFeature(AUTH_FEATURE_KEY, authreducer),
     EffectsModule.forFeature([AuthEffects]),
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
-    HcuiMcaaFeatureModule
+    HcuiMcaaFeatureModule,
+    HcuiWbsDataAccessModule.forRoot(wbsConfig)
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }

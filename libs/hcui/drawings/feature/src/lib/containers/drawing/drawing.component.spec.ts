@@ -458,7 +458,7 @@ describe('DrawingComponent', () => {
 
       fixture.detectChanges();
 
-      const linkElement = fixture.debugElement.query(By.css('#select-systems-button'));
+      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
       linkElement.nativeElement.click();
       const stub = linkElement.injector.get(RouterLinkDirectiveStub);
 
@@ -474,7 +474,7 @@ describe('DrawingComponent', () => {
       const fixture = TestBed.createComponent(DrawingComponent);
       fixture.detectChanges();
 
-      const linkElement = fixture.debugElement.query(By.css('#select-systems-button'));
+      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
       linkElement.nativeElement.click();
       const stub = linkElement.injector.get(RouterLinkDirectiveStub);
 

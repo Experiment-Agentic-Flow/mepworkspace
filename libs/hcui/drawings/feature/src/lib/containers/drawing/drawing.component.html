@@ -87,7 +87,7 @@
       text="{{ 'drawings.scheduleItems' | transloco }}"
       type="default"
       class="btn btn-primary float-right"
-      id="select-systems-button"
+      id="nextScheduleItemsButton"
       routerLink="/estimate-setup/scheduleitems"
     ></dx-button>
 
@@ -97,7 +97,7 @@
         text="{{ 'drawings.selectSystems' | transloco }}"
         type="default"
         class="btn btn-primary float-right"
-        id="select-systems-button"
+        id="nextSystemsButton"
         routerLink="/picklist"
       ></dx-button>
       <dx-button
@@ -105,7 +105,7 @@
         text="{{ 'drawings.nextTakeOff' | transloco }}"
         type="default"
         class="btn btn-primary float-right"
-        id="select-systems-button"
+        id="nextTakeOffButton"
         [routerLink]="takeoffLink$ | async"
       ></dx-button>
     </ng-template>

@@ -2,7 +2,7 @@
   <div class="container">
     <div class="discipline-list-area">
       <hcworkspace-single-option-list
-        [label]="t('discipline')"
+        [label]="'Test'"
         [objects]="disciplineList"
         [sortingProperty]="sortListsProperty"
         [sortingCriteria]="sortListsCriteria"
@@ -22,7 +22,8 @@
         [properties]="['name']"
         [selectedIndex]="selectedSystemTypeIndex"
         (selectedIndexChange)="onSelectSystemType($event)"
-        [emptyListPlaceholder]="t('noSystemType')"
+        [emptyItemPlaceholder]="emptyItemPlaceholder"
+        [emptyListPlaceholder]="t('noDisciplineSelected')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="system-name-code-list-area">
@@ -35,7 +36,8 @@
         [properties]="['name', 'code']"
         [selectedIndex]="selectedSystemNameCodeIndex"
         (selectedIndexChange)="onSelectSystemNameCode($event)"
-        [emptyListPlaceholder]="t('noSystemNameCode')"
+        [emptyItemPlaceholder]="emptyItemPlaceholder"
+        [emptyListPlaceholder]="t('noSystemTypeSelected')"
       ></hcworkspace-single-option-list>
     </div>
     <div class="input-area">
@@ -68,7 +70,7 @@
       ></hcworkspace-button>
     </div>
     <div class="app-buttons-area">
-      <hcworkspace-button [label]="t('close')" [isPrimary]="false"></hcworkspace-button>
+      <hcworkspace-button [label]="t('close')" [isPrimary]="false" (click)="closeWindow()"></hcworkspace-button>
     </div>
   </div>
 

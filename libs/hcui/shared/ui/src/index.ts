@@ -10,3 +10,4 @@ export * from './lib/components/item-catalog-description/item-catalog-descriptio
 export * from './lib/validators/size-validator';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
 export * from './lib/components/messages/notification-box/notification-box.component';
+export * from './lib/models/wbs-set.model';
