@@ -6,7 +6,7 @@
       </a>
     </div>
     <div class="d-flex justify-content-center col">
-      <h1 id="sitePageTitle">{{ t('createNewSite') }}</h1>
+      <h1 id="sitesPageTitle" #sitesPageTitle></h1>
     </div>
     <div class="col"></div>
   </div>
@@ -66,16 +66,17 @@
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('country') }}</label>
               <mep-country-select
+                [currentCountry]="country"
                 (selectedCountryChange)="onSelectedCountryChanged($event)"
               ></mep-country-select>
             </div>
           </div>
 
           <div class="site-buttons-spacing">
-            <div class="left">
-              <!-- Delete site button placeholder -->
+            <div id="siteFormTextDanger" class="left">
+              <a *ngIf="siteForm.get('id').value" id="deleteAnchor"> {{ t('delete') }} </a>
             </div>
-            <div class="right">
+            <div  class="right">
               <button class="t-button secondary-color --small" type="button" id="cancelSiteButton" (click)="onCancel()">
                 {{ t('cancel') }}
               </button>
