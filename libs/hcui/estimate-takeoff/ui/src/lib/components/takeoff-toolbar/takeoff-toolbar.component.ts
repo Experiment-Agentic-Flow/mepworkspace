@@ -1,4 +1,5 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { WindowToken } from '../../window';
 
 @Component({
   selector: 'mep-takeoff-toolbar',
@@ -13,10 +14,12 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   @Input() defaultActiveItem: string;
 
-  constructor() {}
+  ESTIMATE_TAKEOFF_URL = '/estimate-takeoff';
+
+  constructor(@Inject(WindowToken) private window: Window) {}
 
   ngOnInit() {
-    
+
   }
 
   ngAfterViewInit() {
@@ -46,7 +49,9 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
     const active = document.getElementsByClassName('active')[0];
     if(active) {
       if(active.classList == element.classList) {
-        active.classList.remove('active');
+        if(!this.window.location.href.includes(this.ESTIMATE_TAKEOFF_URL)) {
+          active.classList.remove('active');
+        }
         return;
       }
       active.classList.remove('active');
@@ -57,7 +62,7 @@ export class TakeoffToolbarComponent implements OnInit, AfterViewInit {
 
   setEventHandlers() {
     const elements = document.getElementsByClassName('trimble-icon-anchor');
-    Array.from(elements).forEach(function(element) { 
+    Array.from(elements).forEach(function(element) {
       element.addEventListener('click', () => {
         this.setActiveElement(element)
       });

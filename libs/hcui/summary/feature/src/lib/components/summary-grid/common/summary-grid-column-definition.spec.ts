@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PricePerUnitTemplateComponent
+  PricePerUnitCellTemplateComponent
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -134,7 +134,7 @@ describe('SummaryGridColumnDefinition', () => {
         expected: {
           dataField: 'pricePerUnit',
           alignment: 'right',
-          customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitTemplateComponent },
+          customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false
         }

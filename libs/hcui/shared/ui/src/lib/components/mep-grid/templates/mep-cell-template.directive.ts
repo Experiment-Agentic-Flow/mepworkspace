@@ -14,5 +14,5 @@ export class MEPCellTemplateDirective {
   // tslint:disable-next-line: no-input-rename
   @Input('mepCellTemplateOf') templateName: string;
 
-  constructor(private tRef: TemplateRef<any>, private vcRef: ViewContainerRef) {}
+  constructor(private tRef: TemplateRef<any>, private vcRef: ViewContainerRef) { }
 }

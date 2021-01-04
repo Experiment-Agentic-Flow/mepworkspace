@@ -75,11 +75,11 @@ describe('Spec08 - Duplicate Estimate Copy All  - region ' + browser.params.logi
                 break;
             case 'US':
                 await createNewEstimate(estimateName, EstimateLaborUnits.TrimbleLabor, EstimateMeasurementUnits.USCustomaryUnit);
-                await navigateToScheduleItemsPage();
-                await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
+                // await navigateToScheduleItemsPage();
+                // await addNewScheduleItem(0, ['Item0', 'Description0', 'Pipe', '450.000', '330.00', 'Count based']);
                 await navigateToSystemsPage();
                 await addSystem('Chilled Water (Return)');
-                await assignSheduleListToSystem('Chilled Water (Return)', 'Pipe', true);
+                //await assignSheduleListToSystem('Chilled Water (Return)', 'Pipe', true);
                 await systemsPage.clickBeginTakeoffButton();
                 await addTakeoffItem('Copper, Type L, 95/5 Solder-Chilled Water (Return)', 'Type L Hard Copper Tube PE', '1-1/4', 145);
                 await navigateToCloseoutPage();
