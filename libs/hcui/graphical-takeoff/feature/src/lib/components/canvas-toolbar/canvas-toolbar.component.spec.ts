@@ -73,7 +73,6 @@ describe('CanvasToolbarComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CanvasToolbarComponent);
     component = fixture.componentInstance;
-    component.isScaleSet = true;
     fixture.detectChanges();
   });
 
@@ -106,7 +105,7 @@ describe('CanvasToolbarComponent', () => {
   });
 
   it('should open the scale dropdown by default when the scale is not set', fakeAsync(() => {
-    component.isScaleSet = false;
+    component._selectedScaleId = '';
     const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
     const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
     component.ngOnInit();
@@ -116,7 +115,7 @@ describe('CanvasToolbarComponent', () => {
   }));
 
   it('should not open the scale dropdown by default when the scale is set', fakeAsync(() => {
-    component.isScaleSet = true;
+    component._selectedScaleId = 'test-scale-1';
     const scaleSelectorDropDown: NgSelectComponent = component.scaleSelector;
     const scaleElementSpy = spyOn(scaleSelectorDropDown, 'open').and.callThrough();
     component.ngOnInit();
