@@ -12,9 +12,9 @@ export abstract class StateService {
   abstract region$: Observable<Region>;
   abstract industry$: Observable<DiscriminatorIndustry>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
-  abstract resetUnassignedScheduleItems();
   abstract isAuthenticated$: Observable<boolean>;
   abstract companySettings$: Observable<CompanySettings>;
   abstract userName$: Observable<string>;
   abstract regionLocales: Record<Region, string>;
+  abstract resetUnassignedScheduleItems();
 }
