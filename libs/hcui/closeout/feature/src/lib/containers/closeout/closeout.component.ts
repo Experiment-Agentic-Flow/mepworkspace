@@ -6,7 +6,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
@@ -19,9 +19,7 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { Workbook } from 'exceljs';
-// import * as fs from 'file-system'
-import * as Excel from 'exceljs/dist/exceljs.min.js';
+
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -82,6 +80,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;
+  selectedEstimate: any;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -147,6 +146,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       'closeout.header.rentalEquipment'
     );
     this.featureFlagData$ = this.closeoutStateService.featureFlagData$;
+
+    combineLatest([this.estimatesFacade.allEstimates$, this.closeoutFacade.finalPricing$]).pipe(takeWhile(()=>this.alive), filter(([estimates, finalPricing])=>finalPricing!=null)).subscribe(([estimates, finalPricing]) =>{
+      this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId)
+    });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -571,44 +574,8 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   // ** end aptrinsic
 
-  readTextFile() {
-    this.closeoutService.getExcelTemplate().subscribe(res => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        var base64data = reader.result;
-        console.log(base64data);
-      };
-
-      reader.readAsArrayBuffer(res);
-      console.log(res);
-
-      const workbook = new Workbook();
-      const arrayBuffer = new Response(res).arrayBuffer();
-      arrayBuffer.then(data => {
-        workbook.xlsx.load(data).then(() => {
-          // play with workbook and worksheet now
-          console.log(workbook);
-          const worksheet = workbook.getWorksheet(1);
-          console.log('rowCount: ', worksheet.rowCount);
-          worksheet.eachRow((row, rowNumber) => {
-            console.log('Row: ' + rowNumber + ' Value: ' + row.values[1]);
-            if (rowNumber > 1 && row != undefined) {
-              const cell = worksheet.getCell('B' + rowNumber);
-              cell.value =
-                this.myarray.find(x => x.header === row.values[1]) == null
-                  ? ''
-                  : this.myarray.find(x => x.header === row.values[1]).value;
-              row.commit();
-              console.log(typeof row.values);
-            }
-          });
-          workbook.xlsx.writeBuffer().then(data => {
-            let blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-            // fs.saveAs(blob, 'New' + '.xlsx');
-          });
-        });
-      });
-    });
+  exportEstimate() {
+    this.closeoutFacade.exportEstimate(this.selectedEstimate);
   }
 
   ngOnDestroy() {
