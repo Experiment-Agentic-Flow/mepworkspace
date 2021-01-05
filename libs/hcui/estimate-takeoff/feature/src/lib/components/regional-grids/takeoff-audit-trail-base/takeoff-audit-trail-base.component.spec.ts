@@ -96,22 +96,22 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     const selectedItemKeys: any[] = [];
     selectedItemKeys.push({ key: '1' });
 
-    const options: any = {
-      selectedRowKeys: selectedItemKeys,
+    const event: any = {
+      fullName: 'columns[2].filterValue',
       component: {
-
-        deselectRows: (keys) => {},
-        getSelectedRowKeys: () => {return selectedItemKeys}
+        deselectRows: keys => {},
+        getSelectedRowKeys: () => {
+          return selectedItemKeys;
+        }
       }
     };
-    spyOn(options.component, 'deselectRows');
 
-    fixture.whenStable().then( () => {
-    component.onContentReady(options);
-
+    fixture.whenStable().then(() => {
+      spyOn(event.component, 'deselectRows');
+      component.onOptionChanged(event);
       expect(component.showDeleteButton).toBe(false);
       expect(component.selectedItemKeys.length).toEqual(0);
-      expect(options.deselectRows).toHaveBeenCalledWith(options.selectedItemKeys);
-    })
+      expect(event.deselectRows).toHaveBeenCalledWith(event.selectedItemKeys);
+    });
   });
 });

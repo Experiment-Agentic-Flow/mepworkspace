@@ -24,12 +24,14 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  onContentReady(e){
+  onOptionChanged(e){
+    if(e.fullName.indexOf("filterValue") !== -1){
+      let dataGrid = e.component;
+      let selectedKeys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(selectedKeys);
       this.selectedItemKeys = [];
       this.showDeleteButton = false;
-      var dataGrid = e.component;
-      var keys = dataGrid.getSelectedRowKeys();
-      dataGrid.deselectRows(keys);
+    }
   }
 
   onToolbarPreparing(e) {
