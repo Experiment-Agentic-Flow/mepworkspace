@@ -20,6 +20,7 @@ export class EstimateExport {
     private translocoLocaleService: TranslocoLocaleService
   ) {}
 
+  //TODO Test for getExcelTemplate
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
@@ -74,7 +75,7 @@ export class EstimateExport {
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
   }
-
+  //TODO Test for getFinalPricingData. mock datas for cellValue
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const totalLabourHours = closeoutState.labor.totalHours;
@@ -115,7 +116,7 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours')
       },
       estimateTotal: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal')),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateTotal')
       },
       finalTotalMarkup: <FinalPricingRowTemplate>{
@@ -137,7 +138,7 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material')
       },
       materialPricing_subtotal: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.subtotal, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.subtotal, 'decimal')),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
@@ -155,7 +156,7 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):'
       },
       materialPricing_total: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.total, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.materialPricing.total, 'decimal')),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
@@ -164,7 +165,7 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.labor')
       },
       laborPricing_subtotal: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.subtotal, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.subtotal, 'decimal')),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
@@ -182,7 +183,7 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):'
       },
       laborPricing_total: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.total, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.laborPricing.total, 'decimal')),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
@@ -191,19 +192,19 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.equipment')
       },
       equipment_total: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(
+        cellValue: Number(this.translocoLocaleService.localizeNumber(
           finalPricingState.rentalEquipmentPricing.total,
           'decimal'
-        ),
+        )),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       equipment_subtotal: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(
+        cellValue: Number(this.translocoLocaleService.localizeNumber(
           finalPricingState.rentalEquipmentPricing.subtotal,
           'decimal'
-        ),
+        )),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
@@ -216,22 +217,39 @@ export class EstimateExport {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.expenses')
       },
       expenses_total: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.total, 'decimal'),
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.generalExpensePricing.total, 'decimal')),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       expenses_subtotal: <FinalPricingRowTemplate>{
-        cellValue: this.translocoLocaleService.localizeNumber(
+        cellValue: Number(this.translocoLocaleService.localizeNumber(
           finalPricingState.generalExpensePricing.subtotal,
           'decimal'
-        ),
+        )),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       expenses_adjustment: <FinalPricingRowTemplate>{
         cellValue: finalPricingState.generalExpensePricing.adjustment,
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
+      },
+      subContractors: <FinalPricingRowTemplate>{
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subContractors')
+      },
+      subContractors_total: <FinalPricingRowTemplate>{
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal')),
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.total') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+      },
+      subContractors_subtotal: <FinalPricingRowTemplate>{
+        cellValue: Number(this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal')),
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subtotal') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+      },
+      subContractors_adjustment: <FinalPricingRowTemplate>{
+        cellValue: finalPricingState.subContractorsPricing.adjustment,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
       }
     };
