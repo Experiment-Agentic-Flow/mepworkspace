@@ -7,7 +7,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { SummaryGridConfigFactory } from '../../regional-grid-configurations/factories/summary-grid-config-factory';
+import { SummaryGridConfigFactory } from './configurations/factories/summary-grid-config-factory';
 import { PricedItemViewModel } from '../priced-items/priced-item.view-model';
 import * as $ from 'jquery';
 

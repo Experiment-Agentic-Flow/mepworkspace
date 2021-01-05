@@ -1,21 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { SummaryGridColumnDefinition } from '../components/summary-grid/common/summary-grid-column-definition';
-import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
+import { StateService } from '../../../application-services/state.service';
+import { SummaryGridColumnDefinition } from '../common/summary-grid-column-definition';
+import { SummaryGridUkConfig } from './summary-grid-uk.config';
 
-describe('SummaryGridSwissConfig', () => {
+describe('SummaryGridUkConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {}
     };
     const stateServiceStub = <any>{
-      currencySymbol$: of('CHF')
+      currencySymbol$: of('£')
     };
     TestBed.configureTestingModule({
       providers: [
-        SummaryGridSwissConfig,
+        SummaryGridUkConfig,
         SummaryGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
@@ -24,14 +24,16 @@ describe('SummaryGridSwissConfig', () => {
   });
 
   it('should provide currency to summary grid for NA Electrical', () => {
-    const config = TestBed.inject(SummaryGridSwissConfig);
-    expect(config.options.currencySymbol).toEqual('CHF');
+    const config = TestBed.inject(SummaryGridUkConfig);
+    expect(config.options.currencySymbol).toEqual('£');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
+      'itemType',
       'catalogueNumber',
       'itemDescription',
+      'size',
       'manufacturer',
       'vendor',
       'quantity',
@@ -43,7 +45,7 @@ describe('SummaryGridSwissConfig', () => {
       'totalPrice',
       'totalLabor'
     ];
-    const config = TestBed.inject(SummaryGridSwissConfig);
+    const config = TestBed.inject(SummaryGridUkConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
