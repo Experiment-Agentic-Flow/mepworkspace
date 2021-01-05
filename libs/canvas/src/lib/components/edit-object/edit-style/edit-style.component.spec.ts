@@ -76,9 +76,57 @@ describe('EditStyleComponent', () => {
     expect(component.styleProperties.baseStrokeDashArray).toBe(null);
   });
 
-  it('should set layer properties when selected layer is changed', () => {
-    component.setLayerById('layer1');
-    expect(component.styleProperties.layerId).toBe('layer1');
+  describe('setLayerById()', ()=>{
+    it('should set styleProperties.layerId when the layer exists', () => {
+      component.setLayerById('layer1');
+      expect(component.styleProperties.layerId).toBe('layer1');
+    });
+
+    it('should NOT set styleProperties.layerId when the layer doesnt exist', () => {
+      component.setLayerById('foobar');
+      expect(component.styleProperties.layerId).toBe('layer1');
+    });
+
+    it("should call setStyleById() to set the style ID using the layer's style ID if styleID is not null", () => {
+      const setSpy = spyOn(component, "setStyleById").and.callFake(()=>{});
+      component.setLayerById('layer1');
+      expect(setSpy).toHaveBeenCalled();
+    });
+
+    it("should NOT call setStyleById() and should call applyChanges() if styleID is null", () => {
+      component.systems[0].styleId = null;
+      const applySpy = spyOn(component, "applyChanges").and.callFake(()=>{});
+      component.setLayerById('layer1');
+      expect(applySpy).toHaveBeenCalled();
+    });
+
+  });
+
+  it('ngOnChanges() should be a function stub', () => {
+    const result = component.ngOnChanges();
+    expect(result).toBeFalsy();
+  });
+
+  it('ngOnInit() should set styles and systems if needed', () => {
+    component.styles = null;
+    component.systems = null;
+    component.ngOnInit();
+    expect(component.styles).toBeTruthy();
+    expect(component.systems).toBeTruthy();
+  });
+
+  it('onLayerChanged() should call setLayerById', () => {
+    const setSpy = spyOn(component, "setLayerById");
+    const fakeEvent = { value: "asdf" };
+    component.onLayerChanged(fakeEvent);
+    expect(setSpy).toHaveBeenCalledWith("asdf");
+  });
+
+  it('onStyleChanged() should call setStyleById', () => {
+    const setSpy = spyOn(component, "setStyleById");
+    const fakeEvent = { value: "asdf" };
+    component.onStyleChanged(fakeEvent);
+    expect(setSpy).toHaveBeenCalledWith("asdf");
   });
 
 });

@@ -1,4 +1,4 @@
-import { CanvasLoaded } from './canvas.actions';
+import { CanvasActionTypes, CanvasLoaded, CanvasLoadError } from './canvas.actions';
 import { CanvasState, Entity, initialCanvasState, canvasReducer } from './canvas.reducer';
 
 describe('Canvas Reducer', () => {
@@ -23,6 +23,12 @@ describe('Canvas Reducer', () => {
       expect(result.list.length).toBe(2);
       expect(selId).toBe('PRODUCT-zzz');
     });
+  });
+
+  it('canvasReducer() should use and return the initial canvas state if necessary', ()=>{
+    const wrongAction = {} as any;
+    const result = canvasReducer(undefined, wrongAction);
+    expect(result).toEqual(initialCanvasState);
   });
 
   describe('unknown action', () => {

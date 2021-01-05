@@ -24,6 +24,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
     path: 'details',
     component: SiteDetailsComponent,
     pathMatch: 'full',
+    resolve: [SitesResolverService],
     canActivate: [FeatureFlagGuard],
     canDeactivate: [SharedCanDeactivateGuard],
     data: { featureFlagGuard: { name: 'TruEst_Sites', redirectTo: 'estimates' } }
@@ -31,13 +32,7 @@ export const sharedSitesFeatureRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [
-    CommonModule,
-    SharedSitesUiModule,
-    TranslocoModule,
-    UiCommonModule,
-    DxDataGridModule,
-  ],
+  imports: [CommonModule, SharedSitesUiModule, TranslocoModule, UiCommonModule, DxDataGridModule],
   declarations: [SitesComponent],
   providers: [SitesFacade, SitesResolverService]
 })

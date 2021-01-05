@@ -12,6 +12,7 @@ export abstract class StateService {
   abstract selectedDrawing$: any;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract canvasMetrics$: any;
+  abstract setScale(scale, activeDrawing): void;
   abstract selectDrawingScale(scaleId: string);
   abstract addCanvasCommand(command: CanvasCommand);
   abstract selectedEstimateId$: Observable<string>;

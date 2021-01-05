@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CountrySelectComponent implements OnInit {
 
+  @Input() currentCountry: string;
   @Output() selectedCountryChange = new EventEmitter<{ code:string, name:any }>();
 
   countries: { code:string, name:any }[];
