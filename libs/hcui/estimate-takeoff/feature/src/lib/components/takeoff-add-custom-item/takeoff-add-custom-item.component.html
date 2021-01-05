@@ -10,8 +10,9 @@
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
   (open)="onOpen()"
+  *transloco="let t; read: 'estimateTakeoff.customItem'"
 >
-  <ng-template #headerTitleTemplate *transloco="let t; read: 'estimateTakeoff.customItem'">
+  <ng-template #headerTitleTemplate>
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
@@ -21,6 +22,14 @@
       [form]="itemForm"
       [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
+      <div class="quantity-form-container">
+        <mep-item-quantity
+          [submitButtonText]="t('commit')"
+          [showCancelButton]="false"
+          (quantityEdited)="onQuantityEdited($event)"
+          (quantitySubmitted)="onFormSubmit()"
+        ></mep-item-quantity>
+      </div>
       <mep-item-details
         #itemDetails
         [industry]="companyIndustry$ | async"
@@ -45,11 +54,6 @@
         [priceLaborQuantity]="priceLaborQuantity"
       >
       </mep-pricing-labor>
-      <div class="panel-footer">
-        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
-          Submit
-        </button>
-      </div>
     </form>
   </ng-template>
 </mep-ui-slider-panel>
