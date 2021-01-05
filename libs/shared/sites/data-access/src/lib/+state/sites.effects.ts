@@ -64,7 +64,7 @@ export class SitesEffects {
     )
   );
 
-  deleteContact$ = createEffect(() =>
+  deleteSite$ = createEffect(() =>
     this.actions$.pipe(
       ofType(deleteSite),
       switchMap(action => {
