@@ -113,8 +113,4 @@ export class CloseoutService {
     return this.httpClient.post<BreakdownPayloadModel>(this.config.closeoutURI + '/breakdown', labor);
   }
   //END BREAKDOWN
-
-  getExcelTemplate(): Observable<Blob> {
-    return this.httpClient.get("/assets/excels/Template.xlsx", { responseType: "blob" });
-  }
 }

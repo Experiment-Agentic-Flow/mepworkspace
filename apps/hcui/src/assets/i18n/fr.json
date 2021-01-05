@@ -1229,5 +1229,31 @@
     "YE": "Yémen",
     "ZM": "Zambie",
     "ZW": "Zimbabwe"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Prix final",
+      "estimateExport": "L'offre Export",
+      "estimateName": "Nom de l'offre",
+      "estimateNumber": "Numéro de l'offre",
+      "laborUnits": "Unités de main d'œuvre",
+      "measurementUnits": "Unités de mesure",
+      "contentLanguage": "Langue du catalogue",
+      "totalLaborHours": "Total des heures de main d'œuvre",
+      "estimateTotal": "Total de l'offre",
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "material": "Matériel",
+      "labor": "Main d'œuvre",
+      "equipment": "de location",
+      "expenses": "généraux",
+      "tax": "TVA",
+      "subTotal": "Sous-total",
+      "overhead": "Frais généraux",
+      "markup": "Supplément",
+      "total": "Total",
+      "adjustment": "Ajustement",
+      "submitByDate": "submitByDate",
+      "exportDate": "exportDate"
+    }
   }
 }

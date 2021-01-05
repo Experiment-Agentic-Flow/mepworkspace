@@ -67,7 +67,12 @@ export enum CloseoutActionTypes {
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
-  TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
+  TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
+
+  CollectExportEstimateData = "[Closeout] CollectExportEstimateData",
+  ReadExportEstimateTemplate = "[Closeout] ReadExportEstimateTemplate",
+  ExportEstimate = "[Closeout] ExportEstimate",
+  ExportEstimateSuccess = "[Closeout] ExportEstimateSuccess"
 }
 
 
@@ -379,7 +384,23 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 
 //END BREAKDOWN
 
+export class ReadExportEstimateTemplate implements Action {
+  readonly type = CloseoutActionTypes.ReadExportEstimateTemplate;
+  constructor(public selectedEstimate: any) {}
+}
 
+export class ExportEstimate implements Action {
+  readonly type = CloseoutActionTypes.ExportEstimate;
+  constructor(public resource: Blob, public selectedEstimate: any) {}
+}
+
+export class ExportEstimateSuccess implements Action {
+  readonly type = CloseoutActionTypes.ExportEstimateSuccess;
+}
+
+export class CollectExportEstimateData implements Action {
+  readonly type = CloseoutActionTypes.CollectExportEstimateData;
+}
 export type CloseoutAction =
   ApiErrorCloseout |
   StartLabor |
@@ -452,7 +473,12 @@ export type CloseoutAction =
   UpdateDrawingsBreakdownsModel |
 
   ResetFinalPricing |
-  FinalPricingTotalsUpdated ;
+  FinalPricingTotalsUpdated |
+
+  CollectExportEstimateData |
+  ReadExportEstimateTemplate |
+  ExportEstimate |
+  ExportEstimateSuccess;
 
 
 export const fromCloseoutActions = {
@@ -526,5 +552,10 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
 
-  FinalPricingTotalsUpdated
+  FinalPricingTotalsUpdated,
+
+  CollectExportEstimateData,
+  ReadExportEstimateTemplate,
+  ExportEstimate,
+  ExportEstimateSuccess
 };
