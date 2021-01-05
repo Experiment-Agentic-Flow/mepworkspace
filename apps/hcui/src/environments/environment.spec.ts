@@ -198,18 +198,18 @@ describe('environment', () => {
   });
 });
 
-describe('check environments for undefined and null values', () => {
-  [stg, prod, prodEu].forEach(env => {
-    it('should check if all properties are defined', () => {
-      let ok = true;
-      const values: Array<string> = Object.values(env).map(val => {
-        return val;
+[stg, prod, prodEu].forEach(env =>
+  describe('check environments for undefined and null values', () => {
+    {
+      it(`should check if all properties are defined for ${env.type}`, () => {
+        const values: Array<string> = Object.values(env).map(val => {
+          return val;
+        });
+        values.forEach(value => {
+          expect(value).not.toBeNull();
+          expect(value).not.toBeUndefined();
+        });
       });
-      values.forEach(value => {
-        if (value == null) ok = false;
-      });
-
-      expect(ok).toBeTruthy();
-    });
-  });
-});
+    }
+  })
+);
