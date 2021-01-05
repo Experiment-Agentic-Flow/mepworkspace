@@ -92,29 +92,29 @@ describe('DrawingStateService', () => {
 
   it('should clearToken', () => {
     const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    const spy = spyOn(authFacade, 'clearToken');
+    const clearTokenSpy = spyOn(authFacade, 'clearToken');
 
     const subject = TestBed.inject(DrawingsStateService);
 
     subject.clearToken();
 
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(clearTokenSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should clearSession', () => {
     const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    const spy = spyOn(authFacade, 'clearSession');
+    const clearSessionSpy = spyOn(authFacade, 'clearSession');
 
     const subject = TestBed.inject(DrawingsStateService);
 
     subject.clearSession();
 
-    expect(spy).toHaveBeenCalledTimes(1);
+    expect(clearSessionSpy).toHaveBeenCalledTimes(1);
   });
 
   it('should saveEstimate', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const spy = spyOn(estimatesFacade, 'editEstimate');
+    const editEstimateSpy = spyOn(estimatesFacade, 'editEstimate');
 
     const subject = TestBed.inject(DrawingsStateService);
 
@@ -123,12 +123,12 @@ describe('DrawingStateService', () => {
 
     subject.saveEstimate(estimate, featureScheduleItems);
 
-    expect(spy).toHaveBeenCalledWith(estimate, featureScheduleItems);
+    expect(editEstimateSpy).toHaveBeenCalledWith(estimate, featureScheduleItems);
   });
 
   it('should loadEstimate', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const spy = spyOn(estimatesFacade, 'loadEstimate');
+    const loadEstimateSpy = spyOn(estimatesFacade, 'loadEstimate');
 
     const subject = TestBed.inject(DrawingsStateService);
 
@@ -136,12 +136,12 @@ describe('DrawingStateService', () => {
 
     subject.loadEstimate(id);
 
-    expect(spy).toHaveBeenCalledWith(id);
+    expect(loadEstimateSpy).toHaveBeenCalledWith(id);
   });
 
   it('should selectPhysicalDrawing', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    const spy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
+    const selectPhysicalDrawingSpy = spyOn(estimatesFacade, 'selectPhysicalDrawing');
 
     const subject = TestBed.inject(DrawingsStateService);
 
@@ -149,6 +149,6 @@ describe('DrawingStateService', () => {
 
     subject.selectPhysicalDrawing(drawingId);
 
-    expect(spy).toHaveBeenCalledWith(drawingId);
+    expect(selectPhysicalDrawingSpy).toHaveBeenCalledWith(drawingId);
   });
 });
