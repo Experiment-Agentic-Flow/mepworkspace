@@ -1,5 +1,4 @@
-import { length1 } from './../../../../../../../../teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { GridConfig } from '../../../models/grid-config';
 @Component({
   selector: 'mep-takeoff-audit-trail-base',
