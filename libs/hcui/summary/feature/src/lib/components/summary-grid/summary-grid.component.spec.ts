@@ -7,7 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { SummaryGridConfigFactory } from './configurations/factories/summary-grid-config-factory';
+import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {

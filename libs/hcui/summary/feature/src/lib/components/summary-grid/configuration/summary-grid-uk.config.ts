@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
-import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { createGridOptions, MEPGridOptions } from "@hcworkspace/hcui/shared/ui";
 import { StateService } from "../../../application-services/state.service";
-import { SummaryGridColumnDefinition } from "../common/summary-grid-column-definition";
+import { SummaryGridColumnDefinition } from "./summary-grid-column-definition";
 
 /**
  * Wrapper class to inject the underlying grid view configuration
@@ -9,7 +9,7 @@ import { SummaryGridColumnDefinition } from "../common/summary-grid-column-defin
 @Injectable({
     providedIn: 'root'
   })
-export class SummaryGridNaMechanicalConfig {
+export class SummaryGridUkConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
