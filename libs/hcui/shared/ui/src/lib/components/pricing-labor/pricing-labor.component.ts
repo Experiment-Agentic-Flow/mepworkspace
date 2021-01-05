@@ -18,13 +18,14 @@ export class PricingLaborComponent implements OnInit {
   @Output() priceDataEvent = new EventEmitter();
   @Output() laborDataEvent = new EventEmitter();
 
-  priceDataSource: Price[];
-  laborDataSource: Labor[];
+  priceDataSource: any[];
+  laborDataSource: any[];
   constructor() {}
 
   ngOnInit() {
     this.priceDataSource = [this.priceLaborQuantity.price];
     this.laborDataSource = [this.priceLaborQuantity.labor];
+    this.priceDataSource[0].priceLaborUnit = this.laborDataSource[0].priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
     this.processDataSource(this.priceDataSource);
     this.processDataSource(this.laborDataSource);
   }

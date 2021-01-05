@@ -7,7 +7,6 @@ import { CreateCustomItemFormModel, PriceLaborQuantity, sizeValidator, wbsSetMoc
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 
-
 @Component({
   selector: 'mep-takeoff-add-custom-item',
   templateUrl: './takeoff-add-custom-item.component.html',
@@ -71,27 +70,25 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       discountMultiplier: 0,
       labor: 0,
       laborTotal: 0,
-      laborUnits: 'test',
+      priceLaborUnit: '1',
       netPrice: 0,
       pricePerUnit: 'Ft',
       quantity: 1,
       sizeId: '6',
-      unitLabor: 'test',
       unitPrice: 0
     };
 
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.netPrice,
-        priceLaborUnit: this.estimateLineItem.unitLabor
+        price: this.estimateLineItem.netPrice
       },
       labor: {
-        labor: this.estimateLineItem.labor,
-        priceLaborUnit: this.estimateLineItem.laborUnits
+        labor: this.estimateLineItem.labor
       },
-      quantity: this.estimateLineItem.quantity
+      quantity: this.estimateLineItem.quantity,
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit
     };
-    this.stateService.featureWBS$.pipe(takeWhile(()=>this.alive)).subscribe(featureWBS => {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
         this.wbsSetItems$ = wbsSetMockItems$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));

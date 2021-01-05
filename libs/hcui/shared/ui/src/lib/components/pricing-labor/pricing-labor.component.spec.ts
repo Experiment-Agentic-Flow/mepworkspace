@@ -15,9 +15,10 @@ describe('PricingLaborComponent', () => {
     fixture = TestBed.createComponent(PricingLaborComponent);
     component = fixture.componentInstance;
     component.priceLaborQuantity = {
-      price: { price: 12, priceLaborUnit: '100', totalPrice: 11111 },
-      labor: { labor: 45, priceLaborUnit: 'Ft', totalLabor: 200 },
-      quantity: 1
+      price: { price: 12, totalPrice: 11111 },
+      labor: { labor: 45, totalLabor: 200 },
+      quantity: 1,
+      priceLaborUnit: '1'
     };
     fixture.detectChanges();
   });
@@ -80,9 +81,10 @@ describe('PricingLaborComponent', () => {
     const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
     component.priceLaborQuantity = {
-      price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
-      labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 200 },
-      quantity: 4
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 200 },
+      quantity: 4,
+      priceLaborUnit: '1'
     };
 
     component.calculateTotalPrice(rowData);
@@ -101,9 +103,10 @@ describe('PricingLaborComponent', () => {
     const calculateTotalSpy = spyOn(component, 'calculateTotal').and.callThrough();
 
     component.priceLaborQuantity = {
-      price: { price: 30, priceLaborUnit: '6', totalPrice: 20 },
-      labor: { labor: 40, priceLaborUnit: 'Ft', totalLabor: 80 },
-      quantity: 10
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: '1'
     };
 
     component.calculateTotalLabor(rowData);
