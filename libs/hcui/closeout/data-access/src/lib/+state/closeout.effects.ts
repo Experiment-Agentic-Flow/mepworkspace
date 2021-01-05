@@ -552,9 +552,13 @@ export class CloseoutEffects {
     ofType(CloseoutActionTypes.ExportEstimate),
     map((action: ExportEstimate) => action),
     withLatestFrom(this.closeoutFacade.closeoutState$),
-    map(([action, closeutState]) => {
-      this.estimateExportService.exportEstimate(action.resource, closeutState, action.selectedEstimate);
-      return new ExportEstimateSuccess();
+    switchMap(([action, closeutState]) => {
+      return this.estimateExportService.exportEstimate(action.resource, closeutState, action.selectedEstimate).pipe(
+        map(data => {
+          this.estimateExportService.downloadEstimateReport(data, action.resource.type);
+          return new ExportEstimateSuccess();
+        })
+      );
     })
   );
 
