@@ -26,7 +26,7 @@ export class ItemQuantityComponent implements OnInit {
     });
   }
 
-  // this is used in order to update the create model when the user is done editting
+  // this is used in order to update the create model when the user is done editing
   onFormSubmit() {
     this.quantity.setValue(this.quantityNumericRepresentation);
 
@@ -69,7 +69,7 @@ export class ItemQuantityComponent implements OnInit {
     }
 
     if (!this.quantity.errors) {
-      //TODO: find how to localize this for other regions, using any other locale aprt from en-US doesn't seem to work
+      //TODO: find how to localize this for other regions, using any other locale apart from en-US doesn't seem to work
       this.quantity.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
     }
   }

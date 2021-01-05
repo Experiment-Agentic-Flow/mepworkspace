@@ -12,7 +12,7 @@ describe('EstimateTakeoff Selectors', () => {
       expect(result).toBe(true);
     });
 
-    it("getEstimateTakeoffActivated() should return the current 'activated' status", () => {
+    it("getIsAddTakeoffItemSliderOpened() should return the current 'isAddTakeoffSliderOpened' status", () => {
       const storeState = { estimateTakeoff: { isAddTakeoffSliderOpened: true } };
 
       const result = estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened(storeState);
