@@ -217,6 +217,11 @@
   },
   "newSummary": {
     "loadSummaryError": "Failed to load items",
+    "grid": {
+      "noDataText1": "There are no items to display. Go to",
+      "noDataTextNavigateLink": "Takeoff",
+      "noDataText2": "to add items."
+    },
     "grouping": {
       "itemsGrouping": "Items Grouping",
       "addGrouping": "Add grouping",
@@ -228,10 +233,14 @@
       "vendor": "Supplier",
       "material": "Material"
     },
-    "grid": {
-      "noDataText1": "There are no items to display. Go to",
-      "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+    "notifications": {
+      "notificationsHeading" : "Notifications",
+      "pricingUpdateHeading": "Pricing Update",
+      "pricingUpdateMessage": "item(s) with an updated price",
+      "missingLaborHeading": "Missing Labor",
+      "missingLaborMessage": "item(s) without labor",
+      "missingPriceHeading": "Missing Price",
+      "missingPriceMessage": "item(s) without price"
     }
   },
   "error": {

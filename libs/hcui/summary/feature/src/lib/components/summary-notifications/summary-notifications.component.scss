@@ -1,0 +1,18 @@
+@import 'theme.scss';
+
+.notifications-container {
+  width: 280px;
+}
+.notifications-heading {
+  padding-left: 8px;
+  padding-top: 10px;
+  height: 44px;
+  background-color: $col_gray_light;
+  color: $col_gray_8;
+}
+
+.notifications-divider {
+  margin: 0px 0px 0px 0px;
+  border-bottom: 1px solid;
+  border-color: $col_gray_2;
+}
