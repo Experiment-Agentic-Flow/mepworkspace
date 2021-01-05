@@ -174,4 +174,14 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.wbsSetItems$).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
+
+  it('should update quantity on onQuantityEdited()', () => {
+    const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.onQuantityEdited(1);
+
+    expect(component.priceLaborQuantity.quantity).toEqual(1);
+  });
 });

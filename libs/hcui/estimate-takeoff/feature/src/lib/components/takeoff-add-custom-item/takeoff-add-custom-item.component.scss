@@ -7,26 +7,17 @@
 ::ng-deep #customItemSidePanel .side-panel-right.open {
   width: 385px;
   margin-top: 95px;
-  height: calc(100% - 155px);
-}
-
-.panel-footer {
-  display: flex;
-  justify-content: flex-end;
-  position: fixed;
-  width: 384px;
-  bottom: 0;
-  margin-left: -1px;
-  padding: 10px;
-  background-color: $col_white;
-  border-left: 1px solid $col_gray_2;
-  min-height: 60px;
+  height: calc(100% - 80px);
 }
 
 :host :ng-deep #customItemSidePanel {
   #takeoffPricingGrid,
   #takeoffLaborGrid {
     width: 97%;
+  }
+
+  .quantity-form-container {
+    margin-bottom: 22px;
   }
 }
 

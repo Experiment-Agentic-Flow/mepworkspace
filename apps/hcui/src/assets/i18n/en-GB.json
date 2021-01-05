@@ -586,7 +586,8 @@
       "catalogNumber": "Catalogue Number"
     },
     "customItem": {
-      "customItemTitle": "Create and Takeoff Item"
+      "customItemTitle": "Create and Takeoff Item",
+      "commit": "Create and Commit"
     }
   },
   "takeoff": {
