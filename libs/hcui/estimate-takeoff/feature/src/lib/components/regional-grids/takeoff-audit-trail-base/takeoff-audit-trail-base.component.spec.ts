@@ -86,4 +86,32 @@ describe('TakeoffAuditTrailBaseComponent', () => {
 
     expect(component.showDeleteButton).toBeTruthy();
   });
+
+  it('onContentReady() should hide the delete button and reset selectedItemKeys', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+
+    const selectedItemKeys: any[] = [];
+    selectedItemKeys.push({ key: '1' });
+
+    const options: any = {
+      selectedRowKeys: selectedItemKeys,
+      component: {
+
+        deselectRows: (keys) => {},
+        getSelectedRowKeys: () => {return selectedItemKeys}
+      }
+    };
+    spyOn(options.component, 'deselectRows');
+
+    fixture.whenStable().then( () => {
+    component.onContentReady(options);
+
+      expect(component.showDeleteButton).toBe(false);
+      expect(component.selectedItemKeys.length).toEqual(0);
+      expect(options.deselectRows).toHaveBeenCalledWith(options.selectedItemKeys);
+    })
+  });
 });
