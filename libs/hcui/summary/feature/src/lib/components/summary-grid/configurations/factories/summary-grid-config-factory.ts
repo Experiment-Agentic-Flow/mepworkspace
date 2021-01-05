@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentViewType, createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { SummaryGridNaElectricalConfig } from '../summary-grid-na-electrical.config';
 import { SummaryGridNaMechanicalConfig } from '../summary-grid-na-mechanical.config';
 import { SummaryGridSwissConfig } from '../summary-grid-swiss.config';
