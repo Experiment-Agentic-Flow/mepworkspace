@@ -53,8 +53,8 @@ export class DrawingsStateService extends StateService {
     return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
   }
 
-  saveEstimate(estimate: Estimate) {
-    this.estimatesFacade.editEstimate(estimate);
+  saveEstimate(estimate: Estimate, featureScheduleItems: boolean) {
+    this.estimatesFacade.editEstimate(estimate, featureScheduleItems);
   }
 
   loadEstimate(id: string) {

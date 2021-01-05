@@ -13,7 +13,7 @@
     </div>
 
     <div class="col-6 drawing-values">
-      <div class="drawing-name">
+      <div class="drawing-name" #drawingEditor>
         <div class="drawing-name-holder" data-test="drawing-name" *ngIf="!isEditing" (click)="beginEdit.emit(drawing)">
           <div class="drawing-name-only">
             {{drawing.name}}
@@ -24,7 +24,7 @@
           </i>
         </div>
 
-        <div id="drawingEditor" #drawingEditor class="drawing-name-editing" *ngIf="isEditing">
+        <div id="drawingEditor" class="drawing-name-editing" *ngIf="isEditing">
           <input type="text" name="nameEdit" [class.error]="!nameEdit.pristine && nameEdit.invalid"
             data-test="drawing-name-input" data-save="false" #nameEdit="ngModel" [(ngModel)]="drawing.name" mepAutoFocus
             required pattern=".*\S+.*" [uniqueDrawingName]="originalDrawingName">

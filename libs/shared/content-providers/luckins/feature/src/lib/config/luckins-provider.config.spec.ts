@@ -3,6 +3,7 @@ import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngn
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
 import { LuckinsProviderConfig } from './luckins-provider.config';
 import { of } from 'rxjs';
+import { scopeNameUK } from '../transloco.scope';
 
 describe('LuckinsProviderConfig', () => {
 
@@ -10,7 +11,7 @@ describe('LuckinsProviderConfig', () => {
     const mockLuckinsSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess'  }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeNameUK }  }),
       translate(item) { return item; }
     };
 
@@ -28,27 +29,27 @@ describe('LuckinsProviderConfig', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.get(LuckinsProviderConfig);
+    const subject = TestBed.inject(LuckinsProviderConfig);
 
     expect(subject).toBeDefined();
   });
 
   it('should configure the content name', () => {
-    const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+    const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
     expect(subject.providerName).toBeDefined();
   });
 
   it('should configure the content search provider', () => {
-    const mockAdapter = TestBed.get(LuckinsSearchProvider);
-    const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+    const mockAdapter = TestBed.inject(LuckinsSearchProvider);
+    const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
     expect(subject.searchProvider).toBe(mockAdapter);
   });
 
   describe('Results Component Configuration', () => {
     it('should display the Catalogue Number column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -59,7 +60,7 @@ describe('LuckinsProviderConfig', () => {
     });
 
     it('should display the Description column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -70,7 +71,7 @@ describe('LuckinsProviderConfig', () => {
     });
 
     it('should display the Size column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -81,7 +82,7 @@ describe('LuckinsProviderConfig', () => {
     });
 
     it('should display the Finish column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -92,7 +93,7 @@ describe('LuckinsProviderConfig', () => {
     });
 
     it('should display the Price column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
@@ -104,7 +105,7 @@ describe('LuckinsProviderConfig', () => {
     });
 
     it('should display the Price Per column', () => {
-      const subject = TestBed.get(LuckinsProviderConfig) as LuckinsProviderConfig;
+      const subject = TestBed.inject(LuckinsProviderConfig) as LuckinsProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{

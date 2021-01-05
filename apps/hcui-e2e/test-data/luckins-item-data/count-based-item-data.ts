@@ -7,23 +7,23 @@ export const countBasedItemData =
     "searchKey":"CTSR50/0100/0075HDG",
     "quantity":1,
     "itemName": "Metsec CTSR50/0100/0075HDG Str Reducer",
-    "itemType":"Custom Item",
+    "itemType":"Reducer",
     "catalogNumber":"CTSR50/0100/0075HDG",
     "vendor":"",
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"1.00",
-    "priceValidate": "211.63",
+    "priceValidate": "232.37",
     "discountMultiplier":"1.000",
-    "netPrice":"211.63",
+    "netPrice":"232.37",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"211.63",       // (quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"232.37",       // (quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
     "totQuantity":"3.00",
-    "totPrice":"634.89",
+    "totPrice":"697.11",
     "totLabour":"0.450",
-    "footerMaterial": "£211.63",
+    "footerMaterial": "£232.37",
     "footerLabour": "0.150"
   },
   "countBasedSearch2": {
@@ -33,7 +33,7 @@ export const countBasedItemData =
     "searchKey":"25GIT",
     "quantity":3,
     "itemName": "G/Brook 25GIT Inspection Tee 25mm Glv",
-    "itemType":"Custom Item",
+    "itemType":"Tee",
     "size": "25mm",
     "manufacturerName":"GreenBrook Electrical",
     "quanValidate":"3.00",
@@ -47,7 +47,7 @@ export const countBasedItemData =
     "totQuantity":"3.00", 
     "totPrice":"239.31",
     "totLabour":"0.000",
-    "footerMaterial": "£450.94",
+    "footerMaterial": "£471.68",
     "footerLabour": "0.150"
   },
   "countBasedSearch3": {
@@ -57,18 +57,18 @@ export const countBasedItemData =
     "searchKey":"CTSR50/0100/0075HDG",
     "quantity":2,
     "itemName": "Metsec CTSR50/0100/0075HDG Str Reducer",
-    "itemType":"Custom Item",
+    "itemType":"Reducer",
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"2.00",
-    "priceValidate": "211.63",
+    "priceValidate": "232.37",
     "discountMultiplier":"1.000",
-    "netPrice":"211.63",
+    "netPrice":"232.37",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"423.26",       //(quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"464.74",       //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.300",    // (quantity * labourHrs) in take-off grid
-    "footerMaterial": "£874.20",
+    "footerMaterial": "£936.42",
     "footerLabour": "0.450"
   },
   "countBasedSearch4": {
@@ -78,7 +78,7 @@ export const countBasedItemData =
     "searchKey":"ABD/CH",
     "quantity":2,
     "itemName": "Ansell ABD/CH Downlight MR16/GU10 50W",
-    "itemType":"Custom Item",
+    "itemType":"Downlight",
     "size": "50W",
     "manufacturerName":"Ansell Lighting",
     "quanValidate":"2.00",
@@ -92,7 +92,7 @@ export const countBasedItemData =
     "totQuantity":"2.00",
     "totPrice":"24.20",
     "totLabour":"0.600",
-    "footerMaterial": "£898.40",
+    "footerMaterial": "£960.62",
     "footerLabour": "1.050"
   },
   "combinedSearch": {
@@ -102,19 +102,19 @@ export const countBasedItemData =
     "searchKey":"CTSR50/0100/0075HDG",
     "quantity":1,
     "itemName": "Metsec CTSR50/0100/0075HDG Str Reducer",
-    "itemType":"Custom Item",
+    "itemType":"Reducer",
     "size": "100-75x50mm",
     "manufacturerName":"Metsec Cable Management",
     "quanValidate":"1.00",
-    "priceValidate": "211.63",
+    "priceValidate": "232.37",
     "discountMultiplier":"1.000",
-    "netPrice":"211.63",
+    "netPrice":"232.37",
     "priceLabourUnit":"1",
     "labourHrs":"0.150",
-    "totalPrice":"211.63",        //(quantity * netPrice * discountMultiplier) in take-off grid
+    "totalPrice":"232.37",        //(quantity * netPrice * discountMultiplier) in take-off grid
     "totalLabourHrs":"0.150",    // (quantity * labourHrs) in take-off grid
     "totQuantity":"1.00", 
-    "totPrice":"211.63",
+    "totPrice":"232.37",
     "totLabour":"0.150" 
   },
 }

@@ -17,13 +17,19 @@
   height: 213px;
   background-color: $col_blue_pale_2;
   border-radius: 32px;
+
+  background-image: url(apps/hcui/src/assets/images/sadFaces.svg);
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
 }
 
 #noItemsMessage {
-  margin-top: 14px;
+  line-height: 1.5 !important;
+  margin-top: 27%;
   width: 238px;
   height: 63px;
   text-align: center;
+  user-select: none;
   &:lang(fr) {
     width: 275px;
   }

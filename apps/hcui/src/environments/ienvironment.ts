@@ -2,6 +2,7 @@ import { LocalesRecord, Product } from "@hcworkspace/data-models/estimate-models
 
 export interface IEnvironment {
     readonly production: boolean,
+    readonly type: string,
     readonly showToasts: boolean,
     readonly tpassUrl: string,
     readonly redirectUrl: string,
@@ -9,9 +10,10 @@ export interface IEnvironment {
     readonly consumerKey: string,
     readonly productId: string,
     readonly aptrinsicKey: string,
-    readonly topazDB: string,    
+    readonly topazDB: string,
+    readonly topazTag: string,
     readonly honeycombProductSKU?: string,
-    readonly productSKUs: Array<Product>,    
+    readonly productSKUs: Array<Product>,
     readonly trialproductSKUs: Array<Product>,
     readonly regionLocales: LocalesRecord,
 
@@ -23,6 +25,7 @@ export interface IEnvironment {
     readonly companySettingsURI: string,
     readonly consumerURI: string,
     readonly contactsURI: string,
+    readonly sitesURI: string,
     readonly contractManagementAppURI: string,
     readonly contractManagementURI: string,
     readonly drawingConvertURI: string,
@@ -43,12 +46,14 @@ export interface IEnvironment {
     readonly picklistURI: string,
     readonly pricingUpdateURI: string,
     readonly scheduleItemsURI: string,
-    readonly socketsURI: string,
     readonly summaryV2_URI: string,
     readonly systemURI: string,
     readonly takeoffV2_URI: string,
+    readonly estimateLineItemURI: string,
     readonly termsURI: string,
     readonly toolsURI: string,
     readonly topazURI: string,
-    readonly trimbleEcom: string
+    readonly organizerURI: string,
+    readonly trimbleEcom: string,
+    readonly wbsReferenceDataURI: string
 }

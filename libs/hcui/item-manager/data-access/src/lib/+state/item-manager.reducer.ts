@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -17,9 +17,16 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
-  setClearForm
+  setClearForm,
+  loadMaterialsListSuccess,
+  loadItemTypesListSuccess,
+  loadManufacturersListSuccess,
+  getItemListPartsSuccess,
+  deleteCustomItemSuccess,
+  resetFolderState
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
+import { getEventPayload } from '@ngneat/transloco/lib/shared';
 
 export const ITEMMANAGER_FEATURE_KEY = 'itemManager';
 
@@ -31,6 +38,8 @@ export interface ItemManagerState  //get response object
   parentFolders: ItemManagerObject[]; //need id, name
   isItemList: boolean;
   partList: PartViewModel[];
+  itemListPartsLoaded: boolean;
+  itemListLoaded: boolean;
   childFolders: ItemManagerObject[];
   takeoffLists: ItemManagerObject[];
   activeArea: ActiveArea | null;
@@ -41,6 +50,9 @@ export interface ItemManagerState  //get response object
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
   clearForm: boolean;
+  materialsList: string[];
+  itemTypesList: string[];
+  manufacturersList: string[];
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
@@ -58,6 +70,8 @@ export const initialState: ItemManagerState = {
   parentFolders: [], //need id, name
   isItemList: false,
   partList: [],
+  itemListPartsLoaded: false,
+  itemListLoaded: false,
   childFolders:[],
   takeoffLists: [],
   activeArea: null,
@@ -67,7 +81,10 @@ export const initialState: ItemManagerState = {
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
-  clearForm: false
+  clearForm: false,
+  materialsList: [],
+  itemTypesList: [],
+  manufacturersList: []
 };
 
 export function itemManagerReducer(state: ItemManagerState = initialState, action: ItemManagerActionsUnion): ItemManagerState {
@@ -117,10 +134,10 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
           ...state,
           id: action.payload.id,
           name: action.payload.name,
-          childFolders: [...action.payload.childFolders],
+          childFolders: [],
           parentFolders: [...action.payload.parentFolders],
-          partList: [...action.payload.partList],
-          isItemList: action.payload.isItemList
+          isItemList: action.payload.isItemList,
+          itemListLoaded: true
       };
       break;
     }
@@ -201,9 +218,16 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
     }
 
     case createCustomItemSuccess.type: {
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
+
       state = {
         ...state,
-        partList: [action.payload, ...state.partList]
+        partList: [action.payload, ...state.partList],
+        materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
+        itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
+        manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]
       };
       break;
     }
@@ -216,6 +240,58 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
+    case loadMaterialsListSuccess.type: {
+      state = {
+          ...state,
+          materialsList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadItemTypesListSuccess.type: {
+      state = {
+          ...state,
+          itemTypesList: [...action.payload]
+      };
+      break;
+    }
+
+    case loadManufacturersListSuccess.type: {
+      state = {
+          ...state,
+          manufacturersList: [...action.payload]
+      };
+      break;
+    }
+
+    case getItemListPartsSuccess.type: {
+      state = {
+        ...state,
+        partList: [...action.payload],
+        itemListPartsLoaded: true
+      };
+      break;
+    }
+
+    case deleteCustomItemSuccess.type: {
+      const excluded = state.partList.filter(item => item.id !== action.payload);
+      state = {
+        ...state,
+        partList: [...excluded],
+        selectedItemId: null
+      };
+      break;
+    }
+
+    case resetFolderState.type: {
+      state = {
+        ...state,
+        ...action.payload,
+        itemListPartsLoaded: false,
+        itemListLoaded: false
+      };
+      break;
+    }
   }
   return state;
 }

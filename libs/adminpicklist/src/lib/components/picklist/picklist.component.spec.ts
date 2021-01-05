@@ -47,8 +47,8 @@ describe('PicklistComponent', () => {
       select() {
         return of();
       },
-      dispatch() {},
-      pipe() {}
+      dispatch() { },
+      pipe() { }
     };
     adminPicklistServiceStub = <AdminPicklistService>{
       systemsToUpdate$: of([]),
@@ -84,6 +84,17 @@ describe('PicklistComponent', () => {
   });
 
   it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should create the component with a picklist', () => {
+    const myFixture = TestBed.createComponent(PicklistComponent);
+
+    const adminpicklist = TestBed.inject(AdminPicklistService);
+    adminpicklist.systemsToUpdate$ = of(undefined);
+    
+    myFixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -170,11 +181,53 @@ describe('PicklistComponent', () => {
     expect(component.deleteSystemSelected.emit).toHaveBeenCalled();
   });
 
-  it('should emit select picklist', () => {
+  it('should emit on selected picklist', () => {
     spyOn(component.selectedPicklistEmit, 'emit');
     component.onSelectedPicklistEmit({});
     fixture.detectChanges();
     expect(component.selectedPicklistEmit.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on edit selected picklist', () => {
+    spyOn(component.editSelectedPicklist, 'emit');
+    component.onEditSelectedPicklist(<any>{});
+    fixture.detectChanges();
+    expect(component.editSelectedPicklist.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on delete selected picklist', () => {
+    spyOn(component.deleteSelectedPicklist, 'emit');
+    component.onDeleteSelectedPicklist(<any>{});
+    fixture.detectChanges();
+    expect(component.deleteSelectedPicklist.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on reorder parts', () => {
+    spyOn(component.reorderParts, 'emit');
+    component.onReorderParts(<any>{});
+    fixture.detectChanges();
+    expect(component.reorderParts.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on reorder picklists', () => {
+    spyOn(component.reorderPicklists, 'emit');
+    component.onReorderPicklists({});
+    fixture.detectChanges();
+    expect(component.reorderPicklists.emit).toHaveBeenCalled();
+  });
+
+  it('should emit on edit single system', () => {
+    spyOn(component.editSingleSystem, 'emit');
+    component.onEditSingleSystem(<any>{});
+    fixture.detectChanges();
+    expect(component.editSingleSystem.emit).toHaveBeenCalled();
+  });
+
+  it('should emit saveSystems on item reordered', () => {
+    spyOn(component.saveSystems, 'emit');
+    component.itemReordered({ fromIndex: 0, toIndex: 1 });
+    fixture.detectChanges();
+    expect(component.saveSystems.emit).toHaveBeenCalled();
   });
 
   it('should emit on publish nud', () => {
@@ -222,16 +275,33 @@ describe('PicklistComponent', () => {
     });
   });
 
+  it('should call datasource load event when filtering the datasource', () => {
+    const loadSpy = spyOn(component.systemsDataSource, 'load');
+    component.publishNUD.instance = <any>{ option() {} };
+    component.revertNUD.instance = <any>{ option() {} };
+
+    component.filterDataSource({
+      value: {
+        name: 'US: Mechanical',
+        region: Discriminator.US,
+        industry: DiscriminatorIndustry.Mechanical
+      }
+    });
+
+    expect(loadSpy).toHaveBeenCalled();
+  });
+
   it('should emit on form submit', () => {
     component.newSystemForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
       }
     };
     spyOn(component.saveSystems, 'emit');
+    component.systems = undefined;
     component.onFormSubmit(null);
     fixture.detectChanges();
     expect(component.saveSystems.emit).toHaveBeenCalled();
@@ -264,7 +334,7 @@ describe('PicklistComponent', () => {
     component.isPopupVisible = true;
     component.newSystemForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -288,10 +358,23 @@ describe('PicklistComponent', () => {
   });
 
   it('publish should show error', () => {
-    const toast = TestBed.get(ToastService);
-    const spy = spyOn(toast, 'error').and.callFake(() => {});
+    const toast = TestBed.inject(ToastService);
+    const spy = spyOn(toast, 'error').and.callFake(() => { });
     component.allpicklists = [];
+
     component.onPublishNUD();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('publish should show error 2', () => {
+    const toast = TestBed.inject(ToastService);
+    const spy = spyOn(toast, 'error').and.callFake(() => { });
+    component.selectedDiscriminator = <any>{ region: Discriminator.UK, industry: DiscriminatorIndustry.Electrical };
+    component.allpicklists = [<any>{ systemOrder: [], context: ContextSetting.Seed, discriminator: Discriminator.UK, industry: DiscriminatorIndustry.Electrical }];
+
+    component.onPublishNUD();
+
     expect(spy).toHaveBeenCalled();
   });
 
@@ -308,13 +391,13 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to US based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -327,13 +410,13 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to UK based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(true);
     stateService.isCHLicense$ = of(false);
 
     component.newSystemForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -346,13 +429,13 @@ describe('PicklistComponent', () => {
   });
 
   it('should set the discriminator to CH based on the feature flag for a new system created', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isUkLicense$ = of(false);
     stateService.isCHLicense$ = of(true);
 
     component.newSystemForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }

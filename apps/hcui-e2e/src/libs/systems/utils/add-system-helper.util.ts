@@ -1,5 +1,7 @@
 import { SystemsPage, ItemLists } from "../pages/systems.page";
 import { AssignSchedulePanePage } from "../pages/assign-schedule-items-pane.page";
+import { browser } from "protractor";
+import { browserWaitUntilElementIsClickable } from "../../common/utils/browser-wait-helper.util";
 
 export async function addSystems(systemNames: string[], itemListsToAdd: string[] = ['']): Promise<void> {
   const systemsPage = new SystemsPage();

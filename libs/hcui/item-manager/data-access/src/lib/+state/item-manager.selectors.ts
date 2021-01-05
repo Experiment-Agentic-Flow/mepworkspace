@@ -32,18 +32,21 @@ const getCurrentFolderInfo = createSelector(
       name: state.name,
       childFolders: state.childFolders,
       parentFolders: state.parentFolders,
-      isItemList: state.isItemList
+      isItemList: state.isItemList,
+      partList: state.partList
     }
   }
 );
 
 export const getPartList = createSelector( getItemManagerState, (state) => state.partList);
+
 export const getTakeoffLists = createSelector( getItemManagerState, (state) => state.takeoffLists);
 
-//For some reason id is set to the value i am interested in.
 export const getId = createSelector(getItemManagerState, (state) => state.id);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
+
+export const getSelectedPartName = createSelector( getPartList, getSelectedItemId, (state, id) => state.find(part => part.id === id)?.description || '');
 
 export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
     (state, selectedItemId) => {
@@ -58,7 +61,7 @@ export const getSelectedIsItemList = createSelector(getItemManagerState, getSele
 
 export const getCachedCreateCustomItemData = createSelector(getItemManagerState, getActiveArea, (state, activeArea) => {
     const cachedForm = state.createCustomItemFormState.find(state => state.itemListId === activeArea.id);
-  return activeArea.id && cachedForm ?
+  return activeArea?.id && cachedForm ?
       cachedForm.formState
       : null;
 });
@@ -82,11 +85,22 @@ export const getPartListForSelectedItemList = createSelector(getItemManagerState
 
 export const getClearForm = createSelector(getItemManagerState, (state) => state.clearForm);
 
+export const getMaterialsList = createSelector(getItemManagerState, (state) => state.materialsList);
+
+export const getItemTypesList = createSelector(getItemManagerState, (state) => state.itemTypesList);
+
+export const getManufacturersList = createSelector(getItemManagerState, (state) => state.manufacturersList);
+
+export const getItemListPartsLoaded = createSelector(getItemManagerState, (state) => state.itemListPartsLoaded);
+
+export const getItemListLoaded = createSelector(getItemManagerState, (state) => state.itemListLoaded);
+
 export const itemManagerQuery = {
   getFolders,
   getParentFolders,
   getCurrentFolderInfo,
   getPartList,
+  getSelectedPartName,
   getTakeoffLists,
   getSelectedItem,
   getActiveArea,
@@ -100,5 +114,10 @@ export const itemManagerQuery = {
   getTakeoffListsLoaded,
   getCreateCustomItemModalState,
   getPartListForSelectedItemList,
-  getClearForm
+  getClearForm,
+  getMaterialsList,
+  getItemTypesList,
+  getManufacturersList,
+  getItemListPartsLoaded,
+  getItemListLoaded
 };

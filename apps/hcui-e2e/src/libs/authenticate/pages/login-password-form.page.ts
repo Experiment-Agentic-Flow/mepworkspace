@@ -19,6 +19,6 @@ export class LogInPasswordFormPage {
             ExpectedConditions.urlIs(browser.baseUrl),
             ExpectedConditions.urlIs(browser.baseUrl + '/estimates'),
             ExpectedConditions.urlIs(browser.baseUrl + '/customers'),
-            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 10000);
+            ExpectedConditions.urlIs(browser.baseUrl + '/eula')), 100000);
     }
 }

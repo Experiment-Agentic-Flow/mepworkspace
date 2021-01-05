@@ -20,7 +20,9 @@ import {
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   SaveCompanySettings,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  SaveCompanyWbsForest,
+  SaveCompanyWbsForestSuccess
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, EUSettings, UserData, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -110,7 +112,7 @@ describe('ApplicationSettings Effects', () => {
       ]
     });
 
-    subject = TestBed.get<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+    subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
   });
 
   it('should be created', () => {
@@ -121,7 +123,7 @@ describe('ApplicationSettings Effects', () => {
     it('should return CompanySettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
       actions$ = of(new LoadCompanySettings());
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK', industry: 'Mechanical' };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
@@ -136,7 +138,7 @@ describe('ApplicationSettings Effects', () => {
     it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
       actions$ = of(new LoadCompanySettings());
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: null };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
@@ -150,7 +152,7 @@ describe('ApplicationSettings Effects', () => {
     it('should return SetDefaultIndustrySetting action when the result from service has a region but no industry', () => {
       actions$ = of(new LoadCompanySettings());
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'US', industry: undefined };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
@@ -164,7 +166,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new LoadCompanySettings() });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error happened!';
       spyOn(companySettingsService, 'getCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.loadCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
@@ -187,7 +189,7 @@ describe('ApplicationSettings Effects', () => {
 
       actions$ = of(new SaveCompanySettings(settings));
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
 
       const resultActions = [];
@@ -213,10 +215,10 @@ describe('ApplicationSettings Effects', () => {
       };
 
       actions$ = of(new SaveCompanySettings(settings));
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
 
-      const toastService = TestBed.get(ToastService);
+      const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastService, 'success');
 
       const resultActions = [];
@@ -228,7 +230,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new SaveCompanySettings(<any>{}) });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
@@ -237,11 +239,11 @@ describe('ApplicationSettings Effects', () => {
     it('should emit ApplicationSettingsError and call toast service when setting is in edit mode and an error happens', () => {
       actions$ = hot('a', { a: new SaveCompanySettings(<any>{ isEditMode: true }) });
 
-      const companySettingsService = TestBed.get(CompanySettingsService);
+      const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
 
-      const toastService = TestBed.get(ToastService);
+      const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastService, 'error');
 
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
@@ -263,7 +265,7 @@ describe('ApplicationSettings Effects', () => {
         isEditMode: false
       };
 
-      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const serviceSpy = spyOn(regionalSettingsService, 'buildSettings').and.returnValue(
         of(companySettings.regionSettings)
       );
@@ -280,17 +282,17 @@ describe('ApplicationSettings Effects', () => {
     it('should emit ApplicationSettingsError when an error happens', () => {
       actions$ = hot('a', { a: new BuildCompanySettings(<any>{}) });
 
-      const regionalSettingsService = TestBed.get(RegionalSettingsService);
+      const regionalSettingsService = TestBed.inject(RegionalSettingsService);
       const error = <any>{ message: 'Contract management database creation failed!' };
       spyOn(regionalSettingsService, 'buildSettings').and.returnValue(cold('#', {}, error));
 
-      const appSettingsFacade: ApplicationSettingsFacade = TestBed.get(ApplicationSettingsFacade);
+      const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.regionSettings$ = of(<any>{});
 
-      const logsFacade = TestBed.get(LogsFacade);
+      const logsFacade = TestBed.inject(LogsFacade);
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      const subject = TestBed.get(ApplicationSettingsEffects);
+      const subject = TestBed.inject(ApplicationSettingsEffects);
 
       expect(subject.buildCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
       expect(logsFacadeSpy).toHaveBeenCalledWith(`Building the Company settings failed: ${error.message}`, 'error');
@@ -301,7 +303,7 @@ describe('ApplicationSettings Effects', () => {
     it('should return a UserAppSettingsLoaded action with the payload result from the service', () => {
       actions$ = of(new LoadUserAppSettings());
 
-      const userSettingsService = TestBed.get(UserSettingsService);
+      const userSettingsService = TestBed.inject(UserSettingsService);
       const toReturnData: UserData = <any>{ value: 'mock user data' };
       const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
 
@@ -315,7 +317,7 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a UserAppSettingsLoadError when an error happens', () => {
       actions$ = hot('a', { a: new LoadUserAppSettings() });
 
-      const userSettingsService = TestBed.get(UserSettingsService);
+      const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error happened!';
       spyOn(userSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
@@ -329,7 +331,7 @@ describe('ApplicationSettings Effects', () => {
     };
 
     it('should return a SaveUserAppSettings action with a SaveUserAppSettings payload', () => {
-      const userSettingsService = TestBed.get(UserSettingsService);
+      const userSettingsService = TestBed.inject(UserSettingsService);
       const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData));
 
       actions$ = of(new SaveUserAppSettings(userAppData));
@@ -344,7 +346,7 @@ describe('ApplicationSettings Effects', () => {
     it('should catchError when an error happens', () => {
       actions$ = hot('a', { a: new SaveUserAppSettings(userAppData) });
 
-      const userSettingsService = TestBed.get(UserSettingsService);
+      const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
       expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));
@@ -374,6 +376,56 @@ describe('ApplicationSettings Effects', () => {
 
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(new SaveCompanySettings(expectedSettings));
+    });
+  });
+
+  describe('updateWbsForest$', () => {
+    it('should return SaveCompanyWbsForestSuccess action', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false
+      };
+
+      actions$ = of(new SaveCompanyWbsForest(settings));
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      const serviceSpy = spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
+
+      const resultActions = [];
+      subject.updateWbsForest$.subscribe(res => {
+        resultActions.push(res);
+        expect(res).toEqual(new SaveCompanyWbsForestSuccess(settings));
+      });
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false
+      };
+
+      actions$ = hot('a', { a: new SaveCompanyWbsForest(settings) });
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      const error = 'error!';
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
+      expect(subject.updateWbsForest$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
     });
   });
 });

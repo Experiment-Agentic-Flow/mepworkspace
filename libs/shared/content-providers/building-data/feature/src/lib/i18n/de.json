@@ -1,0 +1,9 @@
+{
+    "providerName": "Trade Service",
+    "itemDescription": "Bezeichnung",
+    "material": "Material",
+    "installMethod": "Installationstyp",
+    "productLine": "Produktlinie",
+    "itemType": "Elementtyp",
+    "manufacturer": "Hersteller"
+}

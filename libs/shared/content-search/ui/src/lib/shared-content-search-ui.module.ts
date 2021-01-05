@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDataGridModule, DxScrollViewModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -11,6 +12,7 @@ import { ResultsGridComponent } from './default-components/search-results/result
 import { CategorySelectorComponent } from './custom-components/category-selector/category-selector.component';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { BeginYourSearchComponent } from './default-components/begin-your-search/begin-your-search.component';
 
 @NgModule({
   imports: [
@@ -21,9 +23,10 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
     TranslocoLocaleModule.init(),
     FormsModule,
     SharedUiModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    NgSelectModule,
   ],
-  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent],
-  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent]
+  exports: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent],
+  declarations: [SearchBarComponent, SearchFilterComponent, ResultsGridComponent, CategorySelectorComponent, SearchBreadcrumbComponent, BeginYourSearchComponent]
 })
 export class SharedContentSearchUiModule { }

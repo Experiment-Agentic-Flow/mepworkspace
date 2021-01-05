@@ -1,12 +1,13 @@
 import { LogAdded, LogsLoaded } from './logs.actions';
 import { LogsState, Log, initialState, logsReducer } from './logs.reducer';
+import { using } from 'jasmine-test-cases';
 
 describe('Logs Reducer', () => {
   const getLogsId = it => it['id'];
   let createLogs;
 
   beforeEach(() => {
-    createLogs = (id: string, error = '', occured =new Date() ): Log => ({
+    createLogs = (id: string, error = '', occured = new Date()): Log => ({
       id,
       type: '',
       message: error || `name-${id}`,
@@ -30,13 +31,13 @@ describe('Logs Reducer', () => {
       const action = new LogAdded(createLogs('PRODUCT-AAA'));
       const result: LogsState = logsReducer(initialState, action);
       expect(result.list.length).toBe(1);
-    })
+    });
   });
 
   describe('unknown action', () => {
-    it('should return the initial state', () => {
+    using.cases([undefined],[initialState]).it('should return the initial state', state => {
       const action = {} as any;
-      const result = logsReducer(initialState, action);
+      const result = logsReducer(state, action);
 
       expect(result).toBe(initialState);
     });

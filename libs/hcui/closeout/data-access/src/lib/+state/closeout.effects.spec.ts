@@ -22,7 +22,7 @@ import {
   GeneralExpenseLoaded, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModel, LoadSub, SubLoaded, CreateSubPayloadModel,
   CreateSubPayloadModelSaved, FinalPricingLoaded, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModel, LoadBreakdown, BreakdownLoaded,
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
-  CloseoutDataInitialized, UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, CloseoutDataInitializedError, LaborLoadError,
+  UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
   CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
 } from './closeout.actions';
@@ -31,7 +31,6 @@ import {
   AllLaborPayloadModel
 } from '../models';
 import { LaborSection } from './closeout.reducer';
-import { EstimateCreated } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -158,25 +157,7 @@ describe('CloseoutEffects', () => {
     effects = TestBed.inject(CloseoutEffects);
   });
 
-  describe('Load Closeout', () => {
-    it('should initialize closeout', () => {
-      const response = <any>{};
-      const closeoutService = TestBed.inject(CloseoutService);
-      spyOn(closeoutService, 'initCloseData').and.returnValue(of(response));
-
-      actions = hot('-a-|', { a: new EstimateCreated(<any>{}) });
-      expect(effects.initializeCloseoutData).toBeObservable(hot('-a-|', { a: new CloseoutDataInitialized() }));
-    });
-
-    it('should handle initialize closeout error', () => {
-      const closeoutService = TestBed.inject(CloseoutService);
-      closeoutService.initCloseData = () => throwError('error');
-
-      actions = hot('-a-|', { a: new EstimateCreated(<any>{}) });
-
-      expect(effects.initializeCloseoutData).toBeObservable(hot('-a-|', { a: new CloseoutDataInitializedError('error') }));
-    });
-
+  describe('Load Closeout', () => {    
     it('should load labour', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
       spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));

@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {
   production: false,
+  type: "dev",
   showToasts: true,
   tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
   redirectUrl: "https://dev-hcui.trimbleplatform.ninja/login",
@@ -11,6 +12,7 @@ export const environment: IEnvironment = {
   productId: "24f2b8c5-e2d9-4dee-812d-70e5afb9394a",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "pocbd",
+  topazTag: "",
   honeycombProductSKU: "HON-LCC-PROD-D",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
@@ -31,6 +33,7 @@ export const environment: IEnvironment = {
   companySettingsURI: "https://dev-services.trimbleplatform.ninja/companysettings",
   consumerURI: "https://dev-services.trimbleplatform.ninja/estimates/consumer",
   contactsURI: "https://dev-services.trimbleplatform.ninja/contacts/contact",
+  sitesURI: "https://dev-services.trimbleplatform.ninja/sites/site",
   contractManagementAppURI: "https://dev.mep-jasper.com",
   contractManagementURI: 'https://dev-cmeuservices.mepdevelopment.com/jasper/legacy/estimating/api',
   drawingConvertURI: "https://dev-services.trimbleplatform.ninja/conversions",
@@ -51,12 +54,14 @@ export const environment: IEnvironment = {
   picklistURI: "https://dev-services.trimbleplatform.ninja/estimates/picklist",
   pricingUpdateURI: "https://dev-services.trimbleplatform.ninja/priceupdates",
   scheduleItemsURI: "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem",
-  socketsURI: "wss://dev-services.trimbleplatform.ninja/sockets/ws",
   summaryV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary",
   systemURI: "https://dev-services.trimbleplatform.ninja/estimates/system",
   takeoffV2_URI: "https://dev-services.trimbleplatform.ninja/takeoffs/V2",
+  estimateLineItemURI: "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
   termsURI: "https://dev-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
   topazURI: "https://topaz-dev.mepdevops.com/v2.0",
+  organizerURI: 'https://org-api.connect.trimble.com/v1/',
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja",
+  wbsReferenceDataURI: 'https://dev-services.trimbleplatform.ninja/wbsreferencedata'
 };

@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment : IEnvironment = {
     production: false,
+    type: "dev",
     showToasts: true,
     tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl: "http://localhost:4200/login",
@@ -11,6 +12,7 @@ export const environment : IEnvironment = {
     productId: "93f253ca-db35-432e-829b-1f3edb86c2cd",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
     topazDB: "pocbd",
+    topazTag: "", // Topaz did not do tagging in dev, just stage and prod
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -52,6 +54,10 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/contacts/contact";
       //return "http://localhost:49791/contacts/contact";
     },
+    get sitesURI() {
+      return "https://dev-services.trimbleplatform.ninja/sites/site";
+      //return "http://localhost:47000/sites/site";
+    },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
     },
@@ -77,8 +83,8 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
     },
     get ipServiceURI() {
-      return "https://api.ipify.org?format=json"; 
-    },    
+      return "https://api.ipify.org?format=json";
+    },
     get itemManagerFolderURI() {
       return "https://dev-services.trimbleplatform.ninja/inventories/folder";
       //return "http://localhost:5025/inventories/folder";
@@ -88,7 +94,7 @@ export const environment : IEnvironment = {
       //return "http://localhost:5025/inventories/part";
     },
     get licenseURI() {
-      return "https://dev-services.trimbleplatform.ninja/licenses";
+       return "https://dev-services.trimbleplatform.ninja/licenses";
       //return "http://localhost:5000/licenses";
     },
     get licenseURIv2() {
@@ -124,9 +130,7 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
       //return "http://localhost:49791/estimates/scheduleitem";
     },
-    get socketsURI() {
-      return "wss://dev-services.trimbleplatform.ninja/sockets/ws";
-    },
+
     get summaryV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
       //return "http://localhost:49792/takeoffs/v2/summary";
@@ -139,6 +143,10 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
       //return  "http://localhost:49792/takeoffs/v2";
     },
+    get estimateLineItemURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
+      //return  "http://localhost:50648/estimatelineitem";
+    },
     get termsURI() {
       return "https://dev-services.trimbleplatform.ninja/termsofservices";
       //return "http://localhost:50010/termsofservices";
@@ -149,7 +157,14 @@ export const environment : IEnvironment = {
     get topazURI() {
       return "https://topaz-dev.mepdevops.com/v2.0";
     },
+    get organizerURI() {
+      return 'https://org-api.connect.trimble.com/v1/';
+    },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
     },
+    get wbsReferenceDataURI() {
+      return "https://dev-services.trimbleplatform.ninja/wbsreferencedata"
+      //return "http://localhost:50291/wbsreferencedata";
+    }
 };

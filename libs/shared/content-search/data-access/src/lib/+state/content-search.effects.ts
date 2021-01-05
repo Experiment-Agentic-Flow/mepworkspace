@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { of, EMPTY, merge } from 'rxjs';
+import { of, EMPTY } from 'rxjs';
 import { map, catchError, switchMap, withLatestFrom, mergeMap } from 'rxjs/operators';
 import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as ContentSearchActions from './content-search.actions';
@@ -7,6 +7,7 @@ import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
 import { SearchFilterCategory } from '../models/search-filter-category';
+import { ContentProvider } from '../models/content-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
@@ -14,18 +15,22 @@ export class ContentSearchEffects {
     private actions$: Actions<ContentSearchActions.ContentSearchActionsUnion>,
     private contentProviderFacade: ContentProviderFacade,
     private contentSearchFacade: ContentSearchFacade
-  ) {}
+  ) { }
 
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ContentSearchActions.updateSearchTerm,
-        ContentSearchActions.loadFilterSearch,
-        ContentSearchActions.cancelSearch
+        ContentSearchActions.updateSearchTerm,       
+        ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState
       ),
-      withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.pageSize$ ),
-      switchMap(([action, selectedContent, pageSize]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+      withLatestFrom(
+        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([action, selectedContent, pageSize, filterCategories]) => {
+        if (action.type === ContentSearchActions.cancelSearch.type
+          || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else if (selectedContent.searchProvider.paginationMode === 'server') {
           return of(
@@ -35,29 +40,69 @@ export class ContentSearchEffects {
             })
           );
         } else {
-          return selectedContent.searchProvider.runSearchQuery({ searchTerm: action.payload }).pipe(
-            map(results => {
-              return ContentSearchActions.loadSearchResultsSuccess(results.data);
-            }),
-            catchError(() => {
-              return of(ContentSearchActions.loadSearchResultsFailed());
-            })
-          );
+          return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
         }
       })
     )
   );
 
+
+  private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+    return contentProvider.searchProvider.runSearchQuery({ 
+      searchTerm: searchTerm,
+      filters: searchFilters         
+    }).pipe(
+      map(results => {
+        return ContentSearchActions.loadSearchResultsSuccess(results.data);
+      }),
+      catchError(() => {
+        return of(ContentSearchActions.loadSearchResultsFailed());
+      })
+    );
+  }
+
+  loadFilterSearchResults$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(    
+        ContentSearchActions.loadFilterSearch,
+        ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState
+      ),
+      withLatestFrom(
+        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentSearchFacade.pageSize$,
+        this.contentSearchFacade.searchTerm$
+       ),
+      switchMap(([action, selectedContent, pageSize,searchTerm]) => {
+        if (action.type === ContentSearchActions.cancelSearch.type
+          || action.type === ContentSearchActions.clearState.type) {
+          return EMPTY;
+        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+          return of(
+            ContentSearchActions.loadPagedSearchResults({
+              pageNumber: 1,
+              pageSize: pageSize
+            })
+          );
+        } else {
+          return this.runSearchQuery(selectedContent,searchTerm, action.payload.searchFilters);
+        }
+      })
+    )
+  );
+
+
   loadPagedResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.loadPagedSearchResults, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(
         this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.searchTerm$,
         this.contentSearchFacade.selectedFilterCategories$
       ),
       switchMap(([action, selectedContent, searchTerm, selectedFilters]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else {
           return selectedContent.searchProvider
@@ -85,10 +130,11 @@ export class ContentSearchEffects {
 
   loadFilterCategories$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch),
+      ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
       switchMap(([action, selectedContent, filterCategories]) => {
-        if (action.type === ContentSearchActions.cancelSearch.type) {
+        if (action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else if (filterCategories.length > 0) {
           return of(
@@ -140,7 +186,7 @@ export class ContentSearchEffects {
             })
           ];
         } else {
-          return [ContentSearchActions.loadFilterSearch('')];
+          return [ContentSearchActions.loadFilterSearch({searchTerm: '', searchFilters:selectedFilters})];
         }
       })
     )
@@ -151,6 +197,7 @@ export class ContentSearchEffects {
       ofType(
         ContentSearchActions.loadFilterSubCategories,
         ContentSearchActions.cancelSearch,
+        ContentSearchActions.clearState,
         ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelLoadFilterSubCategories
       ),
@@ -158,6 +205,7 @@ export class ContentSearchEffects {
       switchMap(([action, selectedContent]) => {
         if (
           action.type === ContentSearchActions.cancelSearch.type ||
+          action.type === ContentSearchActions.clearState.type ||
           action.type === ContentSearchActions.updateSearchTerm.type ||
           action.type === ContentSearchActions.cancelLoadFilterSubCategories.type
         ) {
@@ -175,8 +223,29 @@ export class ContentSearchEffects {
               catchError(() => {
                 return of(ContentSearchActions.loadFilterSubCategoriesFailed());
               })
-            );
+            )
+        };
+      })
+    )
+  );
+
+  loadFilterSubCategoriesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentSearchActions.loadFilterSubCategoriesSuccess),
+      withLatestFrom(this.contentSearchFacade.selectedFilterCategories$),
+      switchMap(([_, selectedFilters]) => {
+        if (selectedFilters.length === 0) {
+          return EMPTY;
         }
+
+        // Auto-select single child
+        const lastSelectedFilter = selectedFilters[selectedFilters.length - 1];
+        if (lastSelectedFilter.hasChildren && lastSelectedFilter.children && lastSelectedFilter.children.length === 1) {
+          const selectedIds = selectedFilters.map(sfc => sfc.id);
+          selectedIds.push(lastSelectedFilter.children[0].id);
+          return [ContentSearchActions.updatedSelectedFilters(selectedIds)];
+        }
+        return EMPTY;
       })
     )
   );

@@ -1,0 +1,19 @@
+<div class="group-select-container">
+  <dx-select-box
+    id="groupItemSelector"
+    class="group-item-selector"
+    data-test="group-item-selector"
+    [dataSource]="dropdownList"
+    valueExpr="id"
+    displayExpr="name"
+    [value]="selectedId"
+    (onValueChanged)="onValueChanged($event)"
+  >
+  </dx-select-box>
+
+  <div class="col-1 trash-icon">
+    <i class="ticons ticons-delete" id="iconTrash" data-test="delete-item"
+      (click)="deleteGrouping()">
+    </i>
+  </div>
+</div>

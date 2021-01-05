@@ -1,0 +1,75 @@
+<div id="popupContainer">
+  <dx-popup id="groupingPopup"
+    class="grouping-popup"
+    data-test="grouping-popup"
+    [width]="280"
+    [height]="'auto'"
+    [showTitle]="false"
+    [dragEnabled]="false"
+    [shading]="true"
+    [closeOnOutsideClick]="true"
+    [showCloseButton]="false"
+    [(visible)]="visible"
+    (onContentReady)="onContentReady($event)"
+    (onHidden)="onDialogHidden($event)"
+  >
+    <dxo-position my="top left" at="left bottom" [of]=positionTarget></dxo-position>
+    
+    <div *dxTemplate="let data of 'content'">
+      <div id="groupingContainer">
+        <h3 class="grouping-heading">{{title}}</h3>
+
+        <dx-list id="groupingList" *ngIf="selectedIds.length > 0"
+          data-test="grouping-list"
+          [dataSource]="selectedIds"
+          [focusStateEnabled]="false"
+          [activeStateEnabled]="false"
+          [hoverStateEnabled]="false"
+          [pageLoadMode]="scrollBottom"
+        >
+          <!-- <dxo-item-dragging
+            group="itemsDragDrop"
+            [data]="itemsListDataSource"
+            [allowReordering]="true"
+            (onDragEnd)="onDragEnd($event)"
+          >
+          </dxo-item-dragging> -->
+
+          <div *dxTemplate="let item of 'item'; let i = index">
+            <mep-group-item-selector id="itemSelector-{{i}}" data-test="item-selector"
+              class="item-selector"
+              [index]=i
+              [dropdownList]="dropdownLists[item]"
+              [selectedId]="item"
+              (selectionChanged)="onItemSelectionChanged($event)"
+              (deleteItem)="onDeleteItem($event)"
+            >
+            </mep-group-item-selector>
+          </div>
+        </dx-list>
+
+        <hr class="add-grouping-divider" *ngIf="addGroupingList.length > 0 && selectedIds.length > 0" />
+        <div id="addGroupingContainer" *ngIf="addGroupingList.length > 0">
+          <dx-select-box
+            id="addGroupingSelector"
+            data-test="add-grouping-selector"
+            [dataSource]="addGroupingList"
+            valueExpr="id"
+            displayExpr="name"
+            [placeholder]="addGroupingPlaceholder"
+            (onValueChanged)="onAddGroupingValueChanged($event)"
+          >
+          </dx-select-box>
+        </div>
+
+        <hr class="button-divider-1" *ngIf="addGroupingList.length > 0 && selectedIds.length > 0" />
+        <hr class="button-divider-2" *ngIf="addGroupingList.length === 0 && selectedIds.length > 0" />
+        <div id="buttonContainer" *ngIf="selectedIds.length > 0">
+          <button id="clearAllButton" class="btn t-button delete-button --small" data-test="clear-all-button" (click)="onClearAll()">
+            {{clearAllButtonLabel}}
+          </button>
+        </div>
+      </div>
+    </div>
+  </dx-popup>
+</div>

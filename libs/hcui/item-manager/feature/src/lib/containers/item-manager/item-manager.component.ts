@@ -1,13 +1,12 @@
 import { Router } from '@angular/router';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerObject, BreadCrumb } from '@hcworkspace/hcui/item-manager/data-access';
+import { ItemManagerObject, BreadCrumb, AreaType, NavigationElement } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { Component, OnInit, HostListener } from '@angular/core';
 import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
-import { NavigationElement } from 'libs/share/src/lib/models/navigation-list.model';
 import { Observable } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/persist';
 
 @Component({
   selector: 'mep-item-manager',
@@ -34,27 +33,12 @@ export class ItemManagerComponent implements OnInit {
   itemFilters: string[] = [];
   header : string;
   sidePanelOpen = false;
-
-  _navDataItems: NavigationElement[] = [
-    {
-      path: '/mycontent',
-      name: this.translocoService.translate('sidebar.itemLibrary'),
-      area: AreaType.ItemLibrary,
-      childElements: [],
-      identifier: "item-library"
-    },
-    {
-      path: 'takeofflists',
-      name: this.translocoService.translate('sidebar.takeoffLists'),
-      area: AreaType.TakeoffLists,
-      childElements: []
-    }
-  ];
   browserLang: string;
   private activeArea$: Observable<{ id: string, isItemList: boolean, type: AreaType }>;
 
 
   constructor(private itemManagerFacade: ItemManagerFacade,
+              private licenseFacade: LicenseFacade,
               private translocoService: TranslocoService,
               private router: Router) {
     // The use of the the transloco structural directive results in the change detection cycle starting before any of it's child components are constructed.
@@ -88,7 +72,24 @@ export class ItemManagerComponent implements OnInit {
   isItemListUrl = () => this.router.url.includes('/mycontent/lists/') || false;
 
   ngOnInit() {
-    this.navDataItems = this._navDataItems;
+    this.licenseFacade.featureTakeoffListMgmt$.pipe(takeWhile(()=>this.alive)).subscribe(flag => {
+      this.navDataItems = [{
+        path: '/mycontent',
+        name: this.translocoService.translate('sidebar.itemLibrary'),
+        area: AreaType.ItemLibrary,
+        childElements: [],
+        identifier: "item-library"
+      }];
+      if (flag) {
+        this.navDataItems.push({
+          path: 'takeofflists',
+          name: this.translocoService.translate('sidebar.takeoffLists'),
+          area: AreaType.TakeoffLists,
+          childElements: []
+        });
+      }
+    });
+
     this.header$.pipe(takeWhile(() => this.alive)).subscribe(header => this.header = header);
     this.browserLang = getBrowserCultureLang();
   }

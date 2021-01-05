@@ -1,0 +1,140 @@
+import { by, element, protractor } from 'protractor/built';
+import { EventHandler } from '../../../common/handlers/event-handler';
+
+export class CustomItemPage {
+  constructor() {
+    this.EventHandler = new EventHandler();
+  }
+
+  EventHandler: EventHandler;
+
+  CountBased = element(by.id('count-based'));
+  CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
+  CreateItemButton = element(by.id('btnCreateCustomItem'));
+  ItemDescriptionDisplayed = element.all(by.css('[id*=description]')).get(0);
+  ItemDescriptionTextbox = element(by.id('txtItemDescription'));
+  ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
+  ItemTypeDisplayed = element.all(by.css('[id*=itemType]')).get(0);
+  ItemTypeTextbox = element(by.id('txtItemType')).element(by.tagName('input'));
+  LaborDisplayed = element.all(by.css('[id*=labor]')).get(0);
+  LaborTextbox = element(by.id('txtLabor'));
+  LengthBased = element(by.id('length-based'));
+  ManufacturerDisplayed = element.all(by.css('[id*=manufacturer]')).get(0);
+  ManufacturerTextbox = element(by.id('txtManufacturer')).element(by.tagName('input'));
+  MaterialDisplayed = element.all(by.css('[id*=material]')).get(0);
+  MaterialTextbox = element(by.id('txtMaterial')).element(by.tagName('input'));
+  PriceLaborUnitDisplayed = element.all(by.css('[id*=pricePer]')).get(0);
+  PriceLaborUnitTextbox = element(by.id('txtPricePer'));
+  PriceDisplayed = element.all(by.css('[id*=price]')).get(0);
+  PriceTextbox = element(by.id('txtPrice'));
+  QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
+  QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
+  SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
+  SizeOneTextbox = element(by.id('txtSizeOne'));
+  SizeThreeTextbox = element(by.id('txtSizeThree'));
+  SizeTwoTextbox = element(by.id('txtSizeTwo'));
+
+  public async ClickCreateButtonOnSlidout() {
+    await this.EventHandler.Click(this.CreateButtonOnSlidout);
+  }
+
+  public async ClickCreateItemButton() {
+    await this.EventHandler.Click(this.CreateItemButton);
+  }
+
+  public async ClickItemLibraryBreadcrumb() {
+    await this.EventHandler.Click(this.ItemLibraryBreadcrumb);
+  }
+
+  public async ClickQuantityIsSelectorDropdown() {
+    await this.EventHandler.Click(this.QuantityIsSelectorDropdown);
+  }
+
+  public async EnterValueInItemDescriptionTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.ItemDescriptionTextbox);
+  }
+
+  public async EnterValueInItemTypeTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.ItemTypeTextbox);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
+  public async EnterValueInLaborTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.LaborTextbox);
+  }
+
+  public async EnterValueInManufacturerTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.ManufacturerTextbox);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
+  public async EnterValueInMaterialTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.MaterialTextbox);
+    await this.EventHandler.SendKeys(protractor.Key.TAB);
+  }
+
+  public async EnterValueInPriceLaborUnitTextbox(value) {
+    await this.EventHandler.SendKeys(protractor.Key.BACK_SPACE, this.PriceLaborUnitTextbox);
+    await this.EventHandler.SendKeys(value, this.PriceLaborUnitTextbox);
+  }
+
+  public async EnterValueInPriceTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.PriceTextbox);
+  }
+
+  public async EnterValueInSizeOneTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.SizeOneTextbox);
+  }
+
+  public async EnterValueInSizeThreeTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.SizeThreeTextbox);
+  }
+
+  public async EnterValueInSizeTwoTextbox(value) {
+    await this.EventHandler.SendKeys(value, this.SizeTwoTextbox);
+  }
+
+  public async GetItemDescriptionDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ItemDescriptionDisplayed);
+  }
+
+  public async GetItemTypeDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ItemTypeDisplayed);
+  }
+
+  public async GetLaborDisplayedText() {
+    return await this.EventHandler.GetElementText(this.LaborDisplayed);
+  }
+
+  public async GetManufacturerDisplayedText() {
+    return await this.EventHandler.GetElementText(this.ManufacturerDisplayed);
+  }
+
+  public async GetMaterialDisplayedText() {
+    return await this.EventHandler.GetElementText(this.MaterialDisplayed);
+  }
+
+  public async GetPriceDisplayedText() {
+    return await this.EventHandler.GetElementText(this.PriceDisplayed);
+  }
+
+  public async GetPriceLaborUnitDisplayedText() {
+    return await this.EventHandler.GetElementText(this.PriceLaborUnitDisplayed);
+  }
+
+  public async GetQuantityIsDisplayedText() {
+    return await this.EventHandler.GetElementText(this.QuantityIsDisplayed);
+  }
+
+  public async GetSizeDisplayedText() {
+    return await this.EventHandler.GetElementText(this.SizeDisplayed);
+  }
+
+  public async SelectCountBased() {
+    await this.EventHandler.Click(this.CountBased);
+  }
+
+  public async SelectLengthBased() {
+    await this.EventHandler.Click(this.LengthBased);
+  }
+} // end CustomItemPage

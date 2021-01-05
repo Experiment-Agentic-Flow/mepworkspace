@@ -1,0 +1,166 @@
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { ToolsService } from '@hcworkspace/canvas';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { StateService } from '../../application-services/state.service';
+import { combineLatest, Observable, of } from 'rxjs';
+import {  map, takeWhile} from 'rxjs/operators';
+import * as _ from 'lodash';
+
+@Component({
+  selector: 'mep-graphical-takeoff',
+  templateUrl: './graphical-takeoff.component.html',
+  styleUrls: ['./graphical-takeoff.component.scss']
+})
+export class GraphicalTakeoffComponent implements OnInit {
+  @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+
+  activeBottomPanel: string;
+  activeCommand: CanvasCommand = null;
+  activeCommandId: string = null;
+  activeDrawing = null;
+  activeScale = null;
+  activeUserSettings = null;
+  activeAnnotations = null;
+  alive = true;
+  allTakeoffs$ = this.stateService.allTakeoff$;
+  auditTrail$ = this.stateService.auditTrail$;
+
+  calculatedScale = null;
+  currentRotation = 0;
+  defaultTakeoffToolbarActiveItem = '';
+  drawings$: Observable<any>;
+  editActiveScale = false;
+  editRotation = false;
+  isBottomPanelOpen = false;
+  isScaleSet = false;
+  runActive$ = this.stateService.runActive$;
+  scales$: Observable<Scale[]>;
+
+  tools: Array<CanvasCommand>;
+
+  tabs = [{
+    name: "tab1",
+    selected: true
+  }];
+
+  appSettings = null;
+  styles = null;
+
+  constructor(private toolsService: ToolsService,
+              public stateService: StateService
+  ){
+
+    this.scales$ = stateService.allScales$;
+    this.tools = this.toolsService.getCanvasTools('pro', false);
+  }
+
+  ngOnInit(){
+    this.streamSelectedDrawing();
+
+    if (this.isScaleSet) {
+      this.onTakeOffToolbarSearch();
+      this.isBottomPanelOpen = true;
+      this.defaultTakeoffToolbarActiveItem = 'search';
+    }
+
+    // Drawing select populate
+    this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$]).pipe(
+        map(([selectedDrawing, allDrawings]) => {
+          if (allDrawings && allDrawings.length > 0) {
+            allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+            if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
+          }
+          else { allDrawings = []; }
+
+          return allDrawings;
+        }));
+
+    // Maybe move this later? In old takeoff.component.ts this is in it's own little wrapper function
+    // This is required (!!) by the canvas library in order to load the drawing
+    this.stateService.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      this.activeAnnotations = _.cloneDeep(data);
+    });
+  }
+
+  //drawing select related
+  // NOTE: This will need some more logic, take a look at old takeoff.component.ts function of the same name.
+  private streamSelectedDrawing() {
+    this.stateService.selectedDrawing$.pipe(takeWhile(() => this.alive)).subscribe(selectedDrawing => {
+
+      if(selectedDrawing){
+        // These two lines are required (!!) by the canvas library in order to correctly load the drawing
+        this.stateService.unloadTakeoff();
+        this.stateService.loadAll(selectedDrawing.id);
+
+        this.activeDrawing = selectedDrawing; //triggers canvas load of drawing
+      }
+    });
+  }
+
+  //canvas toolbar related
+  onScaleChanged = (selectedScale) => this.stateService.setScale(selectedScale, this.activeDrawing);
+
+  setActiveCommand(command: CanvasCommand){
+    if (!command) {
+      return;
+    }
+
+
+    if (command.executeImmediately) {
+      this.activeCommand = command;
+    } else {
+      this.stateService.addCanvasCommand(command);
+    }
+  }
+
+  onToolSelected(command: CanvasCommand){
+    this.setActiveCommand(command);
+  }
+
+  onRotationChangedEvent(event){
+    this.currentRotation = this.activeDrawing.rotation;
+  }
+  //---------------------------------------------------------
+
+  //Takeoff toolbar related
+  onTakeOffToolbarSearch(){
+    this.setActiveBottomPanel('search');
+  }
+
+  onTakeOffToolbarAddCustomItem(){
+    this.setActiveBottomPanel('addCustomItem');
+  }
+
+  onTakeOffToolbarAuditTrail(){
+    this.setActiveBottomPanel('auditTrail');
+  }
+
+  setActiveBottomPanel(panel: string){
+    if (!this.isBottomPanelOpen) {
+      this.isBottomPanelOpen = true;
+      this.activeBottomPanel = panel;
+      return;
+    }
+
+    if (this.activeBottomPanel === panel) {
+      this.isBottomPanelOpen = false;
+      this.activeBottomPanel = null;
+      return;
+    }
+
+    this.isBottomPanelOpen = true;
+    this.activeBottomPanel = panel;
+  }
+
+  closeActiveBottomPanel(){
+    this.isBottomPanelOpen = false;
+    this.toolbar.resetActiveElement();
+  }
+
+  ngOnDestroy(): void {
+    this.alive = false;
+  }
+
+}

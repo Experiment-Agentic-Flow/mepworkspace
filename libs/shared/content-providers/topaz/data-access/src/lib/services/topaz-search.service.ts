@@ -84,15 +84,17 @@ export class TopazSearchService {
   }
 
   private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
-
+    // HON-5514 in some cases (dev) topaz does not have tags
+    const tagsParameter = !!this.config.topazTag ? `&tags=${this.config.topazTag}` : ""; 
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}${tagsParameter}`;
     return this.httpClient.get<any[]>(url);
   }
 
   getEntitySetByType<T>(typeName, recordCount: number, startRecordIndex: number): Observable<any> {
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
-
-    return this.httpClient.get<any[]>(url)
+    // HON-5514 in some cases (dev) topaz does not have tags
+    const tagsParameter = !!this.config.topazTag ? `&tags=${this.config.topazTag}` : ""; 
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}${tagsParameter}`;
+    return this.httpClient.get<any[]>(url);
   }
 
   getEntityDetails(entityId: string): Observable<any> {
@@ -171,10 +173,10 @@ export class TopazSearchService {
     return mappedData;
   }
 
-  // HON-5341 remove trailing zeros from value like "100.0000"
+  // HON-5341/HON-5949 Convert pricePerUnit value like "1.0000" to "1" but don't modify value like "1.2"
   formatPricePerUnit(pricePerUnit: string): string {
-    const converted = parseFloat(pricePerUnit);
-    return Number.isNaN(converted) ? pricePerUnit : converted.toFixed(0);
+    const converted = Number(pricePerUnit);
+    return Number.isNaN(converted) ? pricePerUnit : converted.toString();
   }
 
   private getValueAsTranslatedString(value: any): string {

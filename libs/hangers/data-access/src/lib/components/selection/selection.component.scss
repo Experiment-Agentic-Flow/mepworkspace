@@ -1,0 +1,190 @@
+@import '../../../../../../teklamep/shared/styles/colors.scss';
+
+.selection-container {
+  * {
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  }
+  .dx-field {
+    margin-bottom: 8px;
+    .selection-label {
+      height: 16px;
+      width: auto;
+      color: $col_trimble_gray;
+      font-size: 12px;
+      line-height: 16px;
+      margin-bottom: 4px;
+      margin-left: 10px;
+      display: inline;
+    }
+
+    ::ng-deep .dx-selectbox,
+    ::ng-deep .dx-textbox {
+      min-height: 22px;
+      height: auto;
+      width: auto;
+      font-size: 12px;
+      line-height: 16px;
+      margin-left: 20px;
+      margin-top: 30px;
+
+      border: 1px solid $col_gray_1;
+      background-color: $col_trimble_blue_mid;
+      border-radius: 0;
+
+      &.dx-dropdowneditor-active {
+        border-bottom: 1px solid transparent !important;
+      }
+
+      &.dx-state-hover:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_light;
+      }
+
+      &.dx-state-active:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_mid;
+      }
+
+      &.dx-state-focused:not(.dx-dropdowneditor-active) {
+        border: 1px solid $col_trimble_blue_mid;
+      }
+
+      &.dx-dropdowneditor-active {
+        border: 1px solid;
+        border-top-color: $col_trimble_blue_mid;
+        border-left-color: $col_trimble_blue_mid;
+        border-right-color: $col_trimble_blue_mid;
+        border-bottom: none;
+        padding-bottom: 1px;
+      }
+
+      .dx-texteditor-container .dx-texteditor-input-container {
+        padding-right: 0;
+        padding-left: 0;
+        min-width: 30px;
+        padding-bottom: 0;
+        .dx-texteditor-input {
+          min-height: 16px;
+          padding: 3px 8px;
+          margin-left: 0;
+        }
+
+        .dx-tag + .dx-texteditor-input {
+          padding-left: 2px;
+        }
+
+        .dx-placeholder {
+          color: $col_white;
+          &::before {
+            line-height: 16px;
+            padding: 1px 8px 1px;
+          }
+        }
+
+        .dx-texteditor-input {
+          color: $col_white;
+        }
+      }
+
+      .dx-texteditor-buttons-container {
+        .dx-dropdowneditor-button {
+          width: 22px;
+          min-width: 22px;
+          padding: 0;
+
+          .dx-button-content .dx-dropdowneditor-icon {
+            &::before {
+              margin-top: -8px;
+              margin-left: -10px;
+            }
+            font-size: 21px;
+            width: inherit;
+            background-color: transparent;
+            border: none;
+            border-radius: 0;
+            color: $col_white;
+          }
+        }
+      }
+    }
+
+    ::ng-deep .dx-texteditor {
+      &.dx-dropdowneditor-active{
+        border: 1px solid $col_trimble_blue_mid !important ;
+        border-bottom: none !important;
+        padding-bottom: 1px !important;
+      }
+    }
+  }
+}
+
+::ng-deep .dx-overlay-wrapper {
+  * {
+    font-family: 'Segoe UI', 'Open Sans', sans-serif;
+  }
+  .no-top-margin {
+    border-top: none !important;
+  }
+  &.dx-tagbox-popup-wrapper .dx-overlay-content {
+    .dx-popup-content {
+      max-height: 400px;    
+    }
+  }
+
+  &.dx-selectbox-popup-wrapper .dx-overlay-content,
+  &.dx-autocomplete-popup-wrapper .dx-overlay-content {
+    border-radius: 0;
+    box-shadow: none;
+    border: 1px solid;
+    border-bottom-color: $col_trimble_blue_mid;
+    border-left-color: $col_trimble_blue_mid;
+    border-right-color: $col_trimble_blue_mid;
+    border-top: none;
+    transition: none !important;
+
+    .dx-popup-content {
+      padding: 0;
+      max-height: 400px;
+      .dx-empty-collection {
+        font-weight: lighter;
+        padding-top: 0px;
+        font-size: 12px !important;
+        font-style: italic;
+      }
+
+      .dx-scrollable {
+        font-size: 12px;
+        line-height: 16px;
+        min-height: 24px;
+
+        .dx-list-group-header {
+          padding: 3px 8px;
+          border: none;
+        }
+
+        .dx-item {
+          color: $col_trimble_gray;
+          display: flex;
+
+          &.dx-state-hover,
+          &.dx-list-item-selected,
+          &.dx-state-active,
+          &.dx-state-focused {
+            color: $col_white;
+          }
+
+          &.dx-state-hover,
+          &.dx-state-focused {
+            background-color: $col_trimble_blue_light;
+          }
+
+          &.dx-list-item-selected {
+            background-color: $col_trimble_blue_mid;
+          }
+
+          .dx-item-content {
+            padding: 3px 8px 3px;
+          }         
+        }
+      }
+    }
+  }
+}

@@ -78,7 +78,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should cancel search', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const setItemSpy = spyOn(service, 'setSearchItemStatus');
     component.onCancel();
@@ -89,7 +89,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should clear the grid on cancel', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
 
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
     component.onCancel();
@@ -98,7 +98,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should clear itemDetails on cancel', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const showItemDetailsSpy = spyOn(service, 'showItemDetails');
     component.onCancel();
@@ -107,7 +107,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should search and create new item', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const setItemSpy = spyOn(service, 'setSearchItemStatus');
     const setJobSpy = spyOn(service, 'setJobItemStatus');
@@ -125,7 +125,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('btnSelectItem should be disabled initially, selectedContentId$ value is null', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(null));
 
     //create component in order to test ngOnInit
@@ -138,7 +138,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('btnSelectItem should be disabled initially, selectedContentId$ value is undefined', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of(undefined));
 
     //create component in order to test ngOnInit
@@ -151,7 +151,7 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('btnSelectItem should be enabled when an item is selected', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
     spyOnProperty(facade, 'selectedContentId$').and.returnValue(of('123'));
 
     //create component in order to test ngOnInit
@@ -164,8 +164,8 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should disable button after selected item is used', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
 
     const setItemSpy = spyOn(service, 'setSearchItemStatus');
     const FITTING_ID = '1235';
@@ -188,8 +188,8 @@ describe('SearchButtonsComponent', () => {
   });
 
   it('should reset the data when resetData is called', () => {
-    const facade: ContentDataFacade = TestBed.get(ContentDataFacade);
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const facade: ContentDataFacade = TestBed.inject(ContentDataFacade);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
     const cancelLoadPagingSpy = spyOn(facade, 'cancelLoadPaging');

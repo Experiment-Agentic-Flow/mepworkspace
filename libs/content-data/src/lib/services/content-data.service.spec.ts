@@ -18,7 +18,7 @@ describe('ContentDataService', () => {
   let logsFacadeStub: LogsFacade;
   let contentDataStateServiceStub: StateService;
   let topazFiqlQueryServiceStub: TopazFiqlQueryService;
-  let estimatesFacadeStub: EstimatesFacade
+  let estimatesFacadeStub: EstimatesFacade;
 
   beforeEach(() => {
     logsFacadeStub = <any>{
@@ -36,7 +36,7 @@ describe('ContentDataService', () => {
       getContentData() {
         return of();
       },
-      addBDItem() { },
+      addBDItem() {},
       getColumns() {
         return of();
       }
@@ -80,14 +80,13 @@ describe('ContentDataService', () => {
 
     topazFiqlQueryServiceStub = <any>{
       getTopazSearchString() {
-        return "";
+        return '';
       }
-    }
+    };
 
     estimatesFacadeStub = <any>{
       selectedEstimates$: of()
-    }
-
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -104,21 +103,20 @@ describe('ContentDataService', () => {
   });
 
   it('should create', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     expect(service).toBeTruthy();
   });
 
   describe('getContentData()', () => {
-
     it('should getContentData() from LuckinsSearchService when using a UK/CH license', () => {
-      const luckinsSearch = TestBed.get(LuckinsSearchService);
+      const luckinsSearch = TestBed.inject(LuckinsSearchService);
 
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of<any>(true));
       const emits = [];
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
       service.getContentData((<any>{}) as LuckinsDataFilter).subscribe(value => {
         emits.push(value);
         expect(luckinsSearchSpy).toHaveBeenCalled();
@@ -128,113 +126,118 @@ describe('ContentDataService', () => {
     });
 
     it('should get Content Data from TicksheetService when NOT using a UK/CH license and industry is mechanical', () => {
-      const ticksheetService = TestBed.get(TicksheetService);
+      const ticksheetService = TestBed.inject(TicksheetService);
 
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of<any>(true));
       const emits = [];
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
 
-      service.getContentData((<any>{
-        industry: "Mechanical"
-      }) as FittingDataFilter).subscribe(value => {
-        emits.push(value);
-        expect(ticksheetServiceSpy).toHaveBeenCalled();
-      });
+      service
+        .getContentData((<any>{
+          industry: 'Mechanical'
+        }) as FittingDataFilter)
+        .subscribe(value => {
+          emits.push(value);
+          expect(ticksheetServiceSpy).toHaveBeenCalled();
+        });
 
       expect(emits).toEqual([true]);
     });
 
     it('should get Content Data from TopazSearchService when NOT using a UK/CH license and industry is Electrical and search team is not blank', () => {
-      const ticksheetService = TestBed.get(TicksheetService);
-      const topazSearch = TestBed.get(TopazSearchService);
+      const ticksheetService = TestBed.inject(TicksheetService);
+      const topazSearch = TestBed.inject(TopazSearchService);
 
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
-   
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of<any>(true));
+
       const emits = [];
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
 
-      service.getContentData((<any>{
-        industry: "Electrical",
-        searchWords: "Test topaz"
-      }) as FittingDataFilter).subscribe(value => {
-        emits.push(value);
-        expect(topazSearchSpy).toHaveBeenCalled();
-      });
+      service
+        .getContentData((<any>{
+          industry: 'Electrical',
+          searchWords: 'Test topaz'
+        }) as FittingDataFilter)
+        .subscribe(value => {
+          emits.push(value);
+          expect(topazSearchSpy).toHaveBeenCalled();
+        });
 
       expect(emits).toEqual([true]);
     });
 
     it('should return an empty array and not call a search service when NOT using a UK/CH license and industry is Electrical and search team is blank', () => {
-      const ticksheetService = TestBed.get(TicksheetService);
-      const topazSearch = TestBed.get(TopazSearchService);
-      const luckinsSearch = TestBed.get(LuckinsSearchService);
-      const stateService: StateService = TestBed.get(StateService);
+      const ticksheetService = TestBed.inject(TicksheetService);
+      const topazSearch = TestBed.inject(TopazSearchService);
+      const luckinsSearch = TestBed.inject(LuckinsSearchService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
-      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
-      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of<any>(true));
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of<any>(true));
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of<any>(true));
       const emits = [];
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
 
-      service.getContentData((<any>{
-        industry: "Electrical",
-        searchWords: ""
-      }) as FittingDataFilter).subscribe(value => {
-        emits.push(value);
-        expect(topazSearchSpy).not.toHaveBeenCalled();
-        expect(luckinsSearchSpy).not.toHaveBeenCalled();
-        expect(ticksheetServiceSpy).not.toHaveBeenCalled();
-      });
+      service
+        .getContentData((<any>{
+          industry: 'Electrical',
+          searchWords: ''
+        }) as FittingDataFilter)
+        .subscribe(value => {
+          emits.push(value);
+          expect(topazSearchSpy).not.toHaveBeenCalled();
+          expect(luckinsSearchSpy).not.toHaveBeenCalled();
+          expect(ticksheetServiceSpy).not.toHaveBeenCalled();
+        });
 
       expect(emits).toEqual([[]]);
     });
 
     it('should return an empty array and not call a search service when NOT using a UK/CH license and industry is Electrical and search team is white space', () => {
-      const ticksheetService = TestBed.get(TicksheetService);
-      const topazSearch = TestBed.get(TopazSearchService);
-      const luckinsSearch = TestBed.get(LuckinsSearchService);
-      const stateService: StateService = TestBed.get(StateService);
+      const ticksheetService = TestBed.inject(TicksheetService);
+      const topazSearch = TestBed.inject(TopazSearchService);
+      const luckinsSearch = TestBed.inject(LuckinsSearchService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(false);
 
-      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of(true));
-      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of(true));
-      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of(true));
+      const topazSearchSpy = spyOn(topazSearch, 'search').and.returnValue(of<any>(true));
+      const luckinsSearchSpy = spyOn(luckinsSearch, 'search').and.returnValue(of<any>(true));
+      const ticksheetServiceSpy = spyOn(ticksheetService, 'getContentData').and.returnValue(of<any>(true));
       const emits = [];
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
 
-      service.getContentData((<any>{
-        industry: "Electrical",
-        searchWords: "                "
-      }) as FittingDataFilter).subscribe(value => {
-        emits.push(value);
-        expect(topazSearchSpy).not.toHaveBeenCalled();
-        expect(luckinsSearchSpy).not.toHaveBeenCalled();
-        expect(ticksheetServiceSpy).not.toHaveBeenCalled();
-      });
+      service
+        .getContentData((<any>{
+          industry: 'Electrical',
+          searchWords: '                '
+        }) as FittingDataFilter)
+        .subscribe(value => {
+          emits.push(value);
+          expect(topazSearchSpy).not.toHaveBeenCalled();
+          expect(luckinsSearchSpy).not.toHaveBeenCalled();
+          expect(ticksheetServiceSpy).not.toHaveBeenCalled();
+        });
 
       expect(emits).toEqual([[]]);
     });
-
-
-
   });
 
   it('should getGridColumns() from LuckinsSearchService when using a UK/CH license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const luckinsService = TestBed.get(LuckinsSearchService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
     const luckinsSearchSpy = spyOn(luckinsService, 'getColumns').and.returnValue(
       of([{ caption: 'col1', dataField: 'field1' }, { caption: 'col2', dataField: 'field2' }])
@@ -249,11 +252,11 @@ describe('ContentDataService', () => {
   });
 
   it('should getGridColumns() from TicksheetService when using a non-UK/CH license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const ticksheetService = TestBed.get(TicksheetService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const ticksheetService = TestBed.inject(TicksheetService);
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
 
     const luckinsSearchSpy = spyOn(luckinsService, 'getColumns');
@@ -271,17 +274,16 @@ describe('ContentDataService', () => {
   });
 
   describe('getItemDetails()', () => {
-
     it('should getItemDetails from LuckinsSearchService when using a UK/CH license', () => {
-      const luckinsService = TestBed.get(LuckinsSearchService);
-      const stateService: StateService = TestBed.get(StateService);
-      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+      const luckinsService = TestBed.inject(LuckinsSearchService);
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
 
       stateService.isEUContent$ = of(true);
-      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
-      const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of(true));
+      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
+      const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(of<any>(true));
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
       const emits = [];
 
       service.getItemDetails('1234').subscribe(value => {
@@ -294,14 +296,14 @@ describe('ContentDataService', () => {
     });
 
     it('should return EMPTY when using a US license and Mechanical Industry', () => {
-      const luckinsService = TestBed.get(LuckinsSearchService);
-      const service: ContentDataService = TestBed.get(ContentDataService);
-      const stateService: StateService = TestBed.get(StateService);
-      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+      const luckinsService = TestBed.inject(LuckinsSearchService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
 
       stateService.isEUContent$ = of(false);
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails');
-      estimatesFacade.selectedEstimates$ = of({ industry: 'Mechanical '});
+      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Mechanical ' });
 
       const emits = [];
       service.getItemDetails('1234').subscribe(item => {
@@ -313,15 +315,15 @@ describe('ContentDataService', () => {
     });
 
     it('should return a Topaz item when using a US license and Electrical Industry', () => {
-      const topazService = TestBed.get(TopazSearchService);
-      const stateService: StateService = TestBed.get(StateService);
-      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+      const topazService = TestBed.inject(TopazSearchService);
+      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
 
       stateService.isEUContent$ = of(false);
-      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
-      const topazServiceSpy = spyOn(topazService, 'getItemDetails').and.returnValue(of('987654'));
+      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
+      const topazServiceSpy = spyOn(topazService, 'getItemDetails').and.returnValue(of<any>('987654'));
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
       const emits = [];
 
       service.getItemDetails('1234').subscribe(value => {
@@ -331,25 +333,22 @@ describe('ContentDataService', () => {
 
       expect(emits.length).toBe(1);
       expect(emits).toEqual(['987654']);
-
-
     });
 
-
     it('should catchError when trying to getItemDetails() from LuckinsSearchService', () => {
-      const luckinsService = TestBed.get(LuckinsSearchService);
-      const logsFacade = TestBed.get(LogsFacade);
-      const estimatesFacade: StateService = TestBed.get(EstimatesFacade);
+      const luckinsService = TestBed.inject(LuckinsSearchService);
+      const logsFacade = TestBed.inject(LogsFacade);
+      const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-      const stateService: StateService = TestBed.get(StateService);
+      const stateService: StateService = TestBed.inject(StateService);
       stateService.isEUContent$ = of(true);
-      estimatesFacade.selectedEstimates$ = of({ industry: 'Electrical' });
+      estimatesFacade.selectedEstimates$ = of<any>({ industry: 'Electrical' });
 
       const errorMessage = { message: 'Server error' };
       const luckinsServiceSpy = spyOn(luckinsService, 'getItemDetails').and.returnValue(throwError(errorMessage));
 
-      const service: ContentDataService = TestBed.get(ContentDataService);
+      const service: ContentDataService = TestBed.inject(ContentDataService);
 
       const errors = [];
       service.getItemDetails('1234').subscribe({
@@ -365,17 +364,17 @@ describe('ContentDataService', () => {
   });
 
   it('should catchError when trying to getGridColumns() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const logsFacade = TestBed.inject(LogsFacade);
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Error when trying to get the columns' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getColumns').and.returnValue(throwError(errorMessage));
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const errors = [];
     service.getGridColumns().subscribe({
@@ -390,17 +389,17 @@ describe('ContentDataService', () => {
   });
 
   it('should catchError when trying to getContentData() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const logsFacade = TestBed.inject(LogsFacade);
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error message' };
     const luckinsServiceSpy = spyOn(luckinsService, 'search').and.returnValue(throwError(errorMessage));
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const errors = [];
     service.getContentData(<any>{}).subscribe({
@@ -414,7 +413,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to onItemToSearch when searchItemProvided is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = 'testValue';
 
     service.searchItemProvided(ITEM);
@@ -427,7 +426,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to jobItemStatus$ when setJobItemStatus is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = true;
 
     service.setJobItemStatus(ITEM);
@@ -439,8 +438,33 @@ describe('ContentDataService', () => {
     expect(emits[0]).toEqual(ITEM);
   });
 
+  it('should set value to error$ when setError is called', () => {
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const error = 'Error';
+
+    service.setError(error);
+
+    const emits = [];
+    service.error$.subscribe(message => {
+      emits.push(message);
+    });
+    expect(emits[0]).toEqual(error);
+  });
+
+  it('should set value to fittingId$ when setFittingEntryId is called', () => {
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const id = 'id';
+
+    service.setFittingEntryId(id);
+
+    expect(service.fittingId$).toBeDefined();
+    service.fittingId$.pipe(take(1)).subscribe(result => {
+      expect(result).toBe(id);
+    });
+  });
+
   it('should set value to searchItemStatus$ when setSearchItemStatus is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = true;
 
     service.setSearchItemStatus(ITEM);
@@ -453,7 +477,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to showItemDetails$ when showItemDetails is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const status = true;
 
     service.showItemDetails(status);
@@ -466,7 +490,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to showDetailsSpinner$ when showDetailsSpinner is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = true;
 
     service.showDetailsSpinner(ITEM);
@@ -479,7 +503,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to showGridSpinner$ when showGridSpinner is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = true;
 
     service.showGridSpinner(ITEM);
@@ -492,7 +516,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to noDataGridText$ when setNoDataGridText is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const ITEM = 'testValue';
 
     service.setNoDataGridText(ITEM);
@@ -505,10 +529,14 @@ describe('ContentDataService', () => {
   });
 
   it('should emit a new value for fittingIdSource when there is a US license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.isEUContent$ = of(false);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(<any>{
+      industry: 'Mechanical'
+    });
     const id = 'US123';
 
     service.setItemEntryId(id);
@@ -520,12 +548,13 @@ describe('ContentDataService', () => {
   });
 
   it('should NOT emit null values for fittingId$ if not EU and industry is mechanical', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(false);
-    stateService.selectedEstimates$ = of({
-      industry: "Mechanical"
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(<any>{
+      industry: 'Mechanical'
     });
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const emits = [];
     service.fittingId$.subscribe(result => emits.push(result));
@@ -538,10 +567,14 @@ describe('ContentDataService', () => {
   });
 
   it('should emit a new value for tsiItemCodeSource when there is a UK/CH license', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.isEUContent$ = of(true);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(<any>{
+      industry: 'Electrical'
+    });
     const id = 'UK123';
 
     service.setItemEntryId(id);
@@ -553,9 +586,13 @@ describe('ContentDataService', () => {
   });
 
   it('should NOT emit null values for tsiItemCode$', () => {
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(<any>{
+      industry: 'Electrical'
+    });
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const emits = [];
     service.tsiItemCode$.subscribe(result => emits.push(result));
@@ -568,9 +605,9 @@ describe('ContentDataService', () => {
   });
 
   it('should getDataSourceItems() when using a UK/CH license', () => {
-    const luckinsSearch = TestBed.get(LuckinsSearchService);
-    const stateService: StateService = TestBed.get(StateService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const luckinsSearch = TestBed.inject(LuckinsSearchService);
+    const stateService: StateService = TestBed.inject(StateService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     stateService.isEUContent$ = of(true);
 
@@ -586,9 +623,9 @@ describe('ContentDataService', () => {
   });
 
   it('getDataSourceItems() should return EMPTY when using a US license ', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.isEUContent$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'lookupItems');
@@ -603,17 +640,17 @@ describe('ContentDataService', () => {
   });
 
   it('should catchError when trying to getDataSourceItems() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const logsFacade = TestBed.inject(LogsFacade);
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
     const luckinsServiceSpy = spyOn(luckinsService, 'lookupItems').and.returnValue(throwError(errorMessage));
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const errors = [];
     service.getDataSourceItems([<any>{ tsiItemCode: '1234' }]).subscribe({
@@ -628,7 +665,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to isSearchingStatus$ when setIsSearchingStatus is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     service.setIsSearchingStatus(true);
 
@@ -640,9 +677,9 @@ describe('ContentDataService', () => {
   });
 
   it('should fetchDataPrice() when using a UK/CH license', () => {
-    const luckinsSearch = TestBed.get(LuckinsSearchService);
-    const stateService: StateService = TestBed.get(StateService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const luckinsSearch = TestBed.inject(LuckinsSearchService);
+    const stateService: StateService = TestBed.inject(StateService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     stateService.isEUContent$ = of(true);
 
@@ -670,9 +707,9 @@ describe('ContentDataService', () => {
   });
 
   it('fetchDataPrice() should return EMPTY when using a US license ', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const service: ContentDataService = TestBed.get(ContentDataService);
-    const stateService: StateService = TestBed.get(StateService);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
+    const stateService: StateService = TestBed.inject(StateService);
 
     stateService.isEUContent$ = of(false);
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemPrice');
@@ -687,17 +724,17 @@ describe('ContentDataService', () => {
   });
 
   it('should catchError when trying to fetchDataPrice() from LuckinsSearchService', () => {
-    const luckinsService = TestBed.get(LuckinsSearchService);
-    const logsFacade = TestBed.get(LogsFacade);
+    const luckinsService = TestBed.inject(LuckinsSearchService);
+    const logsFacade = TestBed.inject(LogsFacade);
     const handleErrorSpy = spyOn(logsFacade, 'saveLog');
 
-    const stateService: StateService = TestBed.get(StateService);
+    const stateService: StateService = TestBed.inject(StateService);
     stateService.isEUContent$ = of(true);
 
     const errorMessage = { message: 'Server error' };
     const luckinsServiceSpy = spyOn(luckinsService, 'getItemPrice').and.returnValue(throwError(errorMessage));
 
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
 
     const errors = [];
     service.fetchDataPrice('1234').subscribe({
@@ -712,7 +749,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to showNoItemDetails$ when showNoItemDetails is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const item = true;
 
     service.showNoItemDetails(item);
@@ -725,7 +762,7 @@ describe('ContentDataService', () => {
   });
 
   it('should set value to isPageResetOnSearch$ when resetPageOnSearch is called', () => {
-    const service: ContentDataService = TestBed.get(ContentDataService);
+    const service: ContentDataService = TestBed.inject(ContentDataService);
     const status = true;
 
     service.resetPageOnSearch(status);

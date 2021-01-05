@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { CreateCustomItemFormModel } from '../models/create-custom-item-form.model';
 import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
-import { ItemManagerObject, BreadCrumb } from '../models/item-manager.model';
-import { ActiveArea } from '../models/active-area';
+import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable()
 export class ItemManagerFacade {
-  
+
   childFolders$ = this.store.pipe(select(itemManagerQuery.getFolders));
   parentFolders$ = this.store.pipe(select(itemManagerQuery.getParentFolders));
   currentFolderInfo$ = this.store.pipe(select(itemManagerQuery.getCurrentFolderInfo));
@@ -24,9 +23,13 @@ export class ItemManagerFacade {
   isSelectedItemList$ = this.store.pipe(select(itemManagerQuery.getSelectedIsItemList));
   createCustomItemModalState$ = this.store.pipe(select(itemManagerQuery.getCreateCustomItemModalState));
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
-  selectedPartListForSelectedItem$ = this.store.pipe(select(itemManagerQuery.getPartListForSelectedItemList));
+  itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
+  itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
   clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
-
+  materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
+  itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
+  manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
+  selectedPartName$ = this.store.pipe(select(itemManagerQuery.getSelectedPartName));
 
   constructor(private store: Store<ItemManagerPartialState>) {}
 
@@ -52,6 +55,10 @@ export class ItemManagerFacade {
 
   loadItemList(listId, origin, region) {
     this.store.dispatch(ItemManagerActions.loadItemList(listId, origin, region));
+  }
+
+  loadItemListParts(listId: string) {
+    this.store.dispatch(ItemManagerActions.getItemListParts(listId));
   }
 
   loadTakeoffLists() {
@@ -96,5 +103,25 @@ export class ItemManagerFacade {
 
   setClearForm(clearForm: boolean) {
     this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
+  }
+
+  loadMaterialsList(){
+    this.store.dispatch(ItemManagerActions.loadMaterialsList());
+  }
+
+  loadItemTypesList(){
+    this.store.dispatch(ItemManagerActions.loadItemTypesList());
+  }
+
+  loadManufacturersList(){
+    this.store.dispatch(ItemManagerActions.loadManufacturersList());
+  }
+
+  deletePart(partId: string) {
+    this.store.dispatch(ItemManagerActions.deleteCustomItem(partId));
+  }
+
+  resetFolderState() {
+    this.store.dispatch(ItemManagerActions.resetFolderState(initFolderInfo));
   }
 }

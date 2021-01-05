@@ -154,7 +154,7 @@ describe('ProductSelectorShellComponent', () => {
         }
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         Products: ProductsState;
@@ -162,7 +162,13 @@ describe('ProductSelectorShellComponent', () => {
         TrimbleId: TrimbleIdState;
         UserInfo: fromSharedState.UserInfoState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      Products: ProductsState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+      UserInfo: fromSharedState.UserInfoState;
+    }>;
     fixture = TestBed.createComponent(ProductSelectorShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -221,6 +227,14 @@ describe('ProductSelectorShellComponent', () => {
         ...mockedState,
         TrimbleId: { trimbleId: returnedTrimbleId }
       });
+
+      component.boundObjectName = 'bndObjName';
+      window[component.boundObjectName] = {
+        getSelectionResult(param: string) {
+          return param;
+        }
+      };
+
       (component as any).currentError = undefined;
 
       (component as any).setTrimbleId();
@@ -229,6 +243,56 @@ describe('ProductSelectorShellComponent', () => {
       expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
       expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId }));
     });
+
+  it('setTrimbleId - parent window', () => {
+    const returnedTrimbleId = '46365c0c-9c48-49c4-a3d2-6db6165399a9';
+    const buttonEnabledState = true;
+    const trimbimUrl = 'url_test';
+    store.setState({
+      ...mockedState,
+      TrimbleId: { trimbleId: returnedTrimbleId }
+    });
+
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = undefined;
+
+    (component as any).currentError = undefined;
+
+    (component as any).setTrimbleId();
+
+    expect(component.foundTrimbleId).toEqual(returnedTrimbleId);
+    expect(component.enablePrimaryButton).toEqual(buttonEnabledState);
+    expect(component.parsedValue).toEqual(JSON.stringify({ trimble_id: returnedTrimbleId, trimbim_url: trimbimUrl }));
+  });
+
+  it('setError - no bound obj', () => {
+    const mockedError = new HttpErrorResponse({ error: 'unauthorized', status: 401 });
+    const expectedCurrentError = JSON.stringify(new HttpErrorResponse({ error: 'unauthorized', status: 401 }));
+    component.boundObjectName = 'bndObjName';
+    window[component.boundObjectName] = undefined;
+
+    spyOn((component as any).handlerService, 'handleError');
+    spyOn(component as any, 'sendErrorHandlingInfo');
+    spyOn(component as any, 'disableUiInteractions');
+
+    (component as any).currentError = undefined;
+
+    // when error is changed in state, the subscribe from setError will be triggerd
+    store.setState({
+      ...mockedState,
+      Error: { ...mockedState.Error, error: mockedError }
+    });
+
+    expect((component as any).currentError).toEqual(expectedCurrentError);
+    expect((component as any).handlerService.handleError).toHaveBeenCalledTimes(1);
+    expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledTimes(1);
+
+    expect((component as any).disableUiInteractions).toHaveBeenCalled();
+    expect((component as any).sendErrorHandlingInfo).toHaveBeenCalledWith(
+      mockedError.status.toString(),
+      mockedError.status === 404 ? AptrinsicService.tagWarning : AptrinsicService.tagError
+    );
+  });
 
   using
     .cases(

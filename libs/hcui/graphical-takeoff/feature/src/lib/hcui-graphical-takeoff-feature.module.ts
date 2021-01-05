@@ -1,0 +1,31 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Route } from '@angular/router';
+import { CanvasModule } from '@hcworkspace/canvas';
+import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
+import { GraphicalPanelBottomComponent } from './components/graphical-panel-bottom/graphical-panel-bottom.component';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
+import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+
+export const graphicalTakeoffRoutes: Route[] = [
+  {
+    path: '',
+    component: GraphicalTakeoffComponent,
+    canActivate: [FeatureFlagGuard],
+    canActivateChild: [FeatureFlagGuard],
+    data: { featureFlagGuard: { name: 'TruEst_NewGraphicalTakeoff' }}
+  }
+];
+
+@NgModule({
+  imports: [CommonModule, HcuiEstimateTakeoffUiModule.forRoot(), UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, NgSelectModule, FormsModule],
+  declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent]
+})
+export class HcuiGraphicalTakeoffFeatureModule {}
