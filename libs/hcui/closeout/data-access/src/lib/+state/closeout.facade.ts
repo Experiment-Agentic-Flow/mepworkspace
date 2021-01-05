@@ -19,7 +19,8 @@ import { LoadEquipment, LoadFinalPricing, CreateEquipmentPayloadModel, LoadGener
   ApiErrorCloseout,
   UpdateTotals,
   LoadTotalLabor,
-  ResetFinalPricing} from './closeout.actions';
+  ResetFinalPricing,
+  ReadExportEstimateTemplate } from './closeout.actions';
 import { BehaviorSubject } from 'rxjs';
 import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel,
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
@@ -62,6 +63,7 @@ export class CloseoutFacade {
   globalFactor$ = this.store.pipe(select(closeoutQuery.getGlobalFactor));
   systemBreakdownList$ = this.store.pipe(select(closeoutQuery.getSystemBreakdownList));
   drawingBreakdownList$ = this.store.pipe(select(closeoutQuery.getDrawingBreakdownList));
+  closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
 
   constructor(private store: Store<CloseoutPartialState>) {}
 
@@ -224,4 +226,7 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
+  exportEstimate(selectedEstimate: any) {
+    this.store.dispatch(new ReadExportEstimateTemplate(selectedEstimate));
+  }
 }
