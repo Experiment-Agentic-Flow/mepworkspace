@@ -16,6 +16,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
+import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 
@@ -41,6 +42,7 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ContentHostDirective,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
+    NotificationBoxComponent,
     WorkBreakdownSelectionComponent
   ],
   exports: [
@@ -50,6 +52,7 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     MEPCellTemplateDirective,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
+    NotificationBoxComponent,
     WorkBreakdownSelectionComponent
   ]
 })

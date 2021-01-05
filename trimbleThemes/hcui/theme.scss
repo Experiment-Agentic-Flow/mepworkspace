@@ -1,7 +1,13 @@
+// !! THESE SHOULD BE REMOVED
 @import '../../trimbleStyles/colors.scss';
-@import './core/trimble-icons.scss';
-@import './core/table.scss';
-@import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
 @import '../../trimbleStyles/inputs.scss';
 @import '../../trimbleStyles/font.scss';
 @import '../../trimbleStyles/ngselect-overrides/ng-select-filterable.scss';
+// !! THESE SHOULD BE REMOVED
+
+// ONLY IMPORT FROM WITHIN TRIMBLE THEMES
+@import './core/table.scss';
+@import './core/trimble-icons.scss';
+@import './core/colors.scss';
+@import './core/font.scss';
+@import './libraries/devextreme-overrides/dx-datagrid-overrides.scss';
