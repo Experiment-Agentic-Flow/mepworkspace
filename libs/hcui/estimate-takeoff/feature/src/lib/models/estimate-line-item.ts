@@ -7,11 +7,10 @@ export interface EstimateLineItem {
   discountMultiplier: number;
   labor: number;
   laborTotal: number;
-  laborUnits: string;
+  priceLaborUnit: string;
   netPrice: number;
   pricePerUnit: string;
   quantity: number;
   sizeId?: string;
-  unitLabor: string;
   unitPrice: number;
 }
