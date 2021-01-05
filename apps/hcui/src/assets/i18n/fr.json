@@ -1253,7 +1253,8 @@
       "total": "Total",
       "adjustment": "Ajustement",
       "submitByDate": "submitByDate",
-      "exportDate": "exportDate"
+      "exportDate": "exportDate",
+      "subContractors": "Sous-traitants"
     }
   }
 }
