@@ -66,9 +66,9 @@ describe('ParentnavComponent', () => {
 
   it('should go back', () => {
     const location = TestBed.inject(Location);
-    const spy = spyOn(location, 'back');
+    const backSpy = spyOn(location, 'back');
 
     subject.goBack();
-    expect(spy).toHaveBeenCalled();
+    expect(backSpy).toHaveBeenCalled();
   });
 });
