@@ -165,4 +165,8 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
   onSelectedCountryChanged(event) {
     this.siteForm.get('address.country').setValue(event);
   }
+
+  deleteSite(){
+    this.sitesFacade.deleteSite(this.siteForm.get('id').value)
+  }
 }
