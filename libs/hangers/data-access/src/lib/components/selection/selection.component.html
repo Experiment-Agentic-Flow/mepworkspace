@@ -1,0 +1,16 @@
+<div class="selection-container">
+  <div class="dx-field">
+    <div style="display:inline-block">
+      <dx-select-box 
+        id="selector"
+        [dataSource]="options"
+        displayExpr="Name"
+        valueExpr="ID"
+        [items]="options"
+        placeholder = "Select"
+        (onSelectionChanged)="sendSelectionMethod($event)">
+      </dx-select-box>
+    </div>
+    <div class="selection-label">({{ numberOfSelectedElements }} selected)</div>
+  </div>
+</div>

@@ -18,6 +18,18 @@ url("./trimble-icons.svg#trimble-icons") format("svg");
 	vertical-align: top;
 }
 
+.ticons-draw-circle:before {
+  content: "\e900";
+}
+.ticons-draw-square:before {
+  content: "\e901";
+}
+.ticons-sticky-note:before {
+  content: "\e902";
+}
+.ticons-compass1:before {
+  content: "\e903";
+}
 .ticons-3D_group:before {
 	content: "\f101";
 }

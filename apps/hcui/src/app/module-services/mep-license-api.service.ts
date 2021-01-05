@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { LicenseFacade, CustomerFacade, AuthFacade } from '@hcworkspace/persist';
 import { MepLicenseApi } from '@hcworkspace/meplicense';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
+import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class MepLicenseApiService extends MepLicenseApi {
@@ -24,12 +25,14 @@ export class MepLicenseApiService extends MepLicenseApi {
   licenseLoaded$: Observable<boolean>;
   isValidRegion$: Observable<boolean>;
   showCustomerSelection$: Observable<boolean>;
+  isTermsAccepted$: Observable<boolean>;
 
   constructor(
     private licenseFacade: LicenseFacade,
     private customerFacade: CustomerFacade,
     private authFacade: AuthFacade,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private termsOfServiceFacade: TermsOfServiceFacade
   ) {
     super();
     this.allCustomer$ = customerFacade.allCustomer$;
@@ -47,8 +50,9 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.customerClaimAcquired$ = licenseFacade.customerClaimAcquired$;
     this.trialExpired$ = licenseFacade.trialExpired$;
     this.licenseLoaded$ = licenseFacade.loaded$;
-    this.isValidRegion$ = appSettingsFacade.isValidRegion$;
+    this.isValidRegion$ = this.appSettingsFacade.isValidRegion$;
     this.showCustomerSelection$ = customerFacade.showCustomerSelection$;
+    this.isTermsAccepted$ = this.termsOfServiceFacade.isTermsAccepted$;
   }
 
   selectCustomer(customer: Customer) {
@@ -93,5 +97,9 @@ export class MepLicenseApiService extends MepLicenseApi {
 
   newCustomerSelection(customer: Customer) {
     this.licenseFacade.newCustomerSelection(customer);
+  }
+
+  logout() {
+    this.authFacade.logout();
   }
 }

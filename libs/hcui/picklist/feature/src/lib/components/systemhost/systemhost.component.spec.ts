@@ -1,4 +1,3 @@
-import * as dialog from 'devextreme/ui/dialog';
 import { SystemselectorComponent } from './../systemselector/systemselector.component';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemhostComponent } from './systemhost.component';
@@ -8,10 +7,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { PicklisteditComponent } from '../picklistedit/picklistsedit.component';
 import { ColorselectorComponent } from '@hcworkspace/share';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Discriminator } from '@hcworkspace/data-models/estimate-models';
-import { ContextSetting, PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
+import { PickListSetupViewModel, SystemSetupViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { By } from '@angular/platform-browser';
 
 describe('SystemhostComponent', () => {

@@ -1,22 +1,18 @@
-import { HideSystemsService } from './../../../../../apps/hcui/src/app/services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { of, Observable } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
-  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION } from '@hcworkspace/data-models/estimate-models';
-import { take } from 'rxjs/operators';
-
-
-
+import {
+  CanvasCommandRequest, CanvasCommand, COMMAND, TOOL_TYPE, TOOL_CATEGORY,
+  CANVAS_OBJECT_GROUP_TYPE, KEY_BINDING_ACTION
+} from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ToolsService {
 
-  constructor(private translocoService: TranslocoService, private hideSystemsService: HideSystemsService) {
-  }
+  constructor(private translocoService: TranslocoService) { }
 
   buildCommand(request: CanvasCommandRequest): Observable<CanvasCommand> {
     let command = null;
@@ -42,7 +38,7 @@ export class ToolsService {
   }
 
   // use this to create one off tool commands. move hard coded ones to here.
-  buildSingleUseCommand(commandName: COMMAND, commandArgs, options = {displayName: commandName.toString(), cssIcon: 'far fa-meh'}) {
+  buildSingleUseCommand(commandName: COMMAND, commandArgs, options = { displayName: commandName.toString(), cssIcon: 'far fa-meh' }) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // single use commands need a guid so we can remove them easily after execution
       type: TOOL_TYPE.simple,
@@ -56,7 +52,7 @@ export class ToolsService {
     return command;
   }
 
-  buildSimpleCommand(commandName: COMMAND, commandArgs, options = {displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false}) {
+  buildSimpleCommand(commandName: COMMAND, commandArgs, options = { displayName: "command: " + commandName, cssIcon: 'far fa-meh', executeImmediately: false, blocking: false }) {
     const command: CanvasCommand = {
       id: Guid.create().toString(), // simple commands need an id too
       type: TOOL_TYPE.simple,
@@ -72,27 +68,25 @@ export class ToolsService {
     return command;
   }
 
-
   // getAllTools(): Observable<CanvasCommand[]> {
   //   return this.httpClient.get<CanvasCommand[]>(this.env.toolsURI).pipe(
   //     catchError(this.handleError('getAllTools', []))
   //   );
   // }
 
-
-  buildAddTakeoffCommand(data){
+  buildAddTakeoffCommand(data) {
     const styleArgs = this.createStyleArgs(data);
     const toolArgs = this.createTakeoffArgs(data, styleArgs);
     const command = this.buildSimpleCommand(
       COMMAND.changeTool,
       toolArgs,
-      {displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true}
+      { displayName: "command: add takeoff", cssIcon: 'far fa-meh', executeImmediately: true, blocking: true }
     );
     command.instructions = this.translocoService.translate('takeoff.addTakeoffText');
     return command;
   }
 
-  buildEndTakeoffCommand(){
+  buildEndTakeoffCommand() {
     const command = this.buildSimpleCommand(COMMAND.endRun, false, {
       displayName: 'endRun',
       cssIcon: 'far fa-meh',
@@ -114,7 +108,7 @@ export class ToolsService {
   }
 
   buildDeleteTakeoffCommand(takeoffId) {
-   const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
+    const command = this.buildSimpleCommand(COMMAND.deleteByTakeoffId, takeoffId, {
       displayName: 'Delete Takeoff',
       cssIcon: 'far fa-meh',
       executeImmediately: true,
@@ -127,7 +121,7 @@ export class ToolsService {
     return data.id && data.takeoffId && data.systemId && data.sizeId && data.type && data.systemColor;
   }
 
- createTakeoffArgs(data, style) {
+  createTakeoffArgs(data, style) {
     const args = {
       takeoffId: data.takeoffId ? data.takeoffId : Guid.create().toString(),
       groupId: data.id ? data.id : Guid.create().toString(),
@@ -139,7 +133,7 @@ export class ToolsService {
     return args;
   }
 
- createStyleArgs(data) {
+  createStyleArgs(data) {
     const args = {
       fill: data.systemColor,
       stroke: data.systemColor,
@@ -594,7 +588,215 @@ export class ToolsService {
 
     if (detached) {
       // need to remove takeoff Tools that require a signalR connection
-      tools = tools.filter(function(obj) {
+      tools = tools.filter(function (obj) {
+        return obj.takeoff !== true;
+      });
+    }
+
+    return tools;
+  }
+
+  //To be used within the new graphical takeoff
+  getCanvasTools(licenseType, detached) {
+    let tools: Array<CanvasCommand> = [
+      // View Tools
+      {
+        // Select Mode (default)
+        id: 'canvasToolSelect',
+        type: TOOL_TYPE.mode,
+        command: COMMAND.changeMode,
+        category: TOOL_CATEGORY.modes,
+        name: 'Select',
+        tool: { name: 'select' },
+        cssIcon: 'fa fa-mouse-pointer',
+        svgIcon: null,
+        enabled: true,
+        default: true,
+        active: true,
+        allowAnnotations: true,
+        hotkey: KEY_BINDING_ACTION.select,
+        order: 0
+      },
+      {
+        // Zoom In
+        id: 'canvasToolZoomIn',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.views,
+        commandArgs: 1.25,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.zoomIn'),
+        tool: { step: 0.25, scalePage: false, scaleFull: false },
+        cssIcon: 'ticons ticons-zoom_in',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 3
+      },
+      {
+        // Zoom Out
+        id: 'canvasToolZoomOut',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.views,
+        commandArgs: -1.25,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.zoomOut'),
+        tool: { step: -0.25, scalePage: false, scaleFull: false },
+        cssIcon: 'ticons ticons-zoom_out',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 4
+      },
+      {
+        // Pan Mode
+        id: 'canvasToolPan',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleMode,
+        category: TOOL_CATEGORY.views,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.pan'),
+        onName: this.translocoService.translate('takeoff.footer.pan'),
+        tool: { name: 'pan' },
+        state: false,
+        cssIcon: 'ticons ticons-move',
+        onCssIcon: 'ticons ticons-move',
+        offName: this.translocoService.translate('takeoff.footer.pan'),
+        offCssIcon: 'ticons ticons-move',
+        offEnableTools: true,
+        svgIcon: null,
+        enabled: true,
+        default: false,
+        active: false,
+        allowAnnotations: false,
+        hotkey: KEY_BINDING_ACTION.pan,
+        order: 2
+      },
+      {
+        // Zoom Actual Size
+        id: 'canvasToolZoomActualSize',
+        type: TOOL_TYPE.simple,
+        command: COMMAND.changeZoom,
+        category: TOOL_CATEGORY.modes,
+        executeImmediately: true,
+        commandArgs: 0,
+        name: 'Actual Size',
+        tool: { step: null, scalePage: false, scaleFull: true },
+        cssIcon: 'far fa-image',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 5
+      },
+      {
+        // Rectangle Annotation Tool
+        id: 'canvasToolRectangle',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.rectangle'),
+        tool: { name: 'rectangle' },
+        cssIcon: 'far fa-square',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 14
+      },
+      {
+        // Circle Annotation Tool
+        id: 'canvasToolCircle',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.circle'),
+        tool: { name: 'circle' },
+        cssIcon: 'far fa-circle',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 15
+      },
+      {
+        // Arrow Annotation Tool
+        id: 'canvasToolArrow',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.arrow'),
+        tool: { name: 'arrowLine' },
+        cssIcon: 'ticons ticons-arrow_forward',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 16
+      },
+      {
+        // Note Annotation Tool
+        id: 'canvasToolNote',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.note'),
+        tool: { name: 'stickyNote' },
+        cssIcon: 'far fa-sticky-note',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 17
+      },
+      {
+        // Highlighter Annotation Tool
+        id: 'canvasToolHighlighter',
+        type: TOOL_TYPE.annotation,
+        command: COMMAND.drawAnnotation,
+        category: TOOL_CATEGORY.annotations,
+        executeImmediately: true,
+        name: this.translocoService.translate('takeoff.footer.highlighter'),
+        tool: { name: 'highlighter' },
+        cssIcon: 'fas fa-highlighter',
+        svgIcon: null,
+        enabled: true,
+        active: false,
+        hotkey: null,
+        order: 18
+      },
+      {
+        // Show/Hide Annotations
+        id: 'canvasToolToggleAnnotations',
+        type: TOOL_TYPE.toggle,
+        command: COMMAND.toggleAnnotations,
+        category: TOOL_CATEGORY.modes,
+        name: 'Hide Annotations',
+        cssIcon: 'far fa-eye-slash',
+        offName: 'Hide Annotations',
+        offCssIcon: 'far fa-eye-slash',
+        offEnableTools: true,
+        onName: 'Show Annotations',
+        onCssIcon: 'far fa-eye',
+        onEnableTools: false,
+        state: false,
+        active: false,
+        hotkey: null,
+        enabled: true,
+        order: 21
+      },
+    ];
+
+    if (detached) {
+      // need to remove takeoff Tools that require a signalR connection
+      tools = tools.filter(function (obj) {
         return obj.takeoff !== true;
       });
     }

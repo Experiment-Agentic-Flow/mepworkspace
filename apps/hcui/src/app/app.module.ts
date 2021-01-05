@@ -1,10 +1,10 @@
+import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
 import { DxPopoverModule } from 'devextreme-angular';
 import { AppComponent } from './app.component';
 import { NxModule } from '@nrwl/angular';
-import { HttpClientModule } from '@angular/common/http';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
+import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ParentnavComponent } from './parentnav/parentnav.component';
 import { StoreModule } from '@ngrx/store';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
@@ -17,10 +17,11 @@ import {
   customerReducer,
   licenseReducer,
   initialStateLicense,
-  initialStateCust,
+  initialState,
   LicenseEffects,
   CustomerEffects,
-  StateService as PersistStateServiceInterface
+  authreducer,
+  AuthEffects
 } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -29,29 +30,25 @@ import { drawingsConfig } from './module-configs/drawings-data-access-config';
 import { persistConfig } from './module-configs/persistConfig';
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-//import { CloseoutModule } from '@hcworkspace/closeout';
-import { SocketsModule } from '@hcworkspace/sockets';
-import { socketsConfig } from './module-configs/socketsConfig';
-import { SummaryModule } from '@hcworkspace/summary';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { LoggerModule } from '@hcworkspace/logger';
 import { loggerConfig } from './module-configs/loggerConfig';
-import { summaryConfig } from './module-configs/summaryConfig';
+import { summaryConfig } from './module-configs/summary-data-access.config';
 import { HotkeyModule } from 'angular2-hotkeys';
 import { utilsConfig } from './module-configs/utilsConfig';
-import { StateService as SummaryStateServiceInterface } from '@hcworkspace/summary';
 import { DrawingsStateService } from './module-services/drawings-state.service';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { NavigationService } from './services/navigation.service';
-import { SummaryStateService } from './module-services/summary-state.service';
+import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/summary/feature';
+import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { PersistStateService } from './module-services/persist-state.service';
+import { ItemLibraryContentProvidersStateService } from './module-services/item-library-content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
+import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui-content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
-import { authConfig } from './module-configs/authConfig';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
-import { MepAuthApiService } from './module-services/MepAuthApi.service';
+import { MepAuthApiService } from './module-services/mep-auth-api.service';
 import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
@@ -75,7 +72,7 @@ import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { AUTH_FEATURE_KEY, EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
@@ -83,16 +80,16 @@ import {
 } from '@hcworkspace/hcui/takeoff/data-access';
 import { AppSettingsStateService as AppSettingsStateServiceInterface } from '@hcworkspace/application-settings';
 import { HcuiItemManagerDataAccessModule } from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiItemManagerFeatureModule } from '@hcworkspace/hcui/item-manager/feature';
-import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiItemManagerFeatureModule, ItemManagerStateService as ItemManagerStateServiceInterface } from '@hcworkspace/hcui/item-manager/feature';
+import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcui/estimates/feature';
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
 import { closeoutConfig } from './module-configs/closeoutConfig';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
-import { ContactsFeatureModule } from '@hcworkspace/contacts/feature';
-import { StateService as ContactsStateServiceInterface } from '@hcworkspace/contacts/feature';
+import { SharedContactsFeatureModule } from '@hcworkspace/shared/contacts/feature';
+import { StateService as ContactsStateServiceInterface } from '@hcworkspace/shared/contacts/feature';
 import { ContactsStateService } from './module-services/contacts-state.service';
 import { estimatesConfig } from './module-configs/estimatesConfig';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
@@ -110,14 +107,18 @@ import {
 import { SharedContentProvidersTopazDataAccessModule } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { luckinsDataAccessConfig } from './module-configs/luckins-data-access.config';
 import { topazDataAccessConfig } from './module-configs/topaz-data-access.config';
-import { ContactsDataAccessModule } from '@hcworkspace/contacts/data-access';
+import { itemLibraryDataAccessConfig } from './module-configs/item-library-data-access.config';
+import { SharedContactsDataAccessModule } from '@hcworkspace/shared/contacts/data-access';
+import { SharedSitesDataAccessModule } from '@hcworkspace/shared/sites/data-access';
+import { SharedSitesFeatureModule } from '@hcworkspace/shared/sites/feature';
 import { contactsConfig } from './module-configs/contactsConfig';
+import { sitesConfig } from './module-configs/sitesConfig';
 import { HcuiPicklistDataAccessModule } from '@hcworkspace/hcui/picklist/data-access';
 import { picklistDataAccessConfig } from './module-configs/picklist-data-access.config';
 import { PicklistNavigationService, HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 import { takeoffConfig } from './module-configs/takeoff.config';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
-import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { StateService as EstimateTakeoffStateServiceInterface } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { LuckinsDataAccessStateService } from './module-services/luckins-data-access-state.service';
 import { SharedTermsOfServiceDataAccessModule, StateService as TermsStateServiceInterface } from '@hcworkspace/shared/terms-of-service/data-access';
 import { termsConfig } from './module-configs/termsConfig';
@@ -134,28 +135,43 @@ import { StateService as DrawingsStateServiceInterface } from '@hcworkspace/hcui
 import { StateService as DrawingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/drawings/data-access';
 import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
+import { ItemManagerApiService } from './module-services/item-manager-state.service';
+import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
+import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
+import { HttpinterceptService } from './services/httpintercept.service';
+import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
+import { mcaaDataAccessConfig } from './module-configs/mcaa-data-access.config';
+import { HcuiMcaaFeatureModule, StateService as McaaFeatureStateServiceInterface } from '@hcworkspace/hcui/mcaa/feature';
+import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
+import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
+import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworkspace/hcui/graphical-takeoff/feature';
+import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { wbsConfig } from './module-configs/wbsConfig';
+import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
-    { provide: SummaryStateServiceInterface, useExisting: SummaryStateService },
+    { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
     { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
+    { provide: ItemLibraryContentProvidersStateServiceInterface, useExisting: ItemLibraryContentProvidersStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
-    { provide: PersistStateServiceInterface, useExisting: PersistStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
     { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: MepLicenseApi, useExisting: MepLicenseApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
+    { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
     { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
-
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     {
@@ -179,7 +195,20 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
       provide: TRANSLOCO_CONFIG,
       useValue: defaultsTranslocoConfig as TranslocoConfig
     },
-    translocoLoader
+    translocoLoader,
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpinterceptService,
+      multi: true
+    },
+    {
+      provide: McaaFeatureStateServiceInterface,
+      useExisting: McaaFeatureStateService
+    },
+    {
+      provide: WbsStateServiceInterface,
+      useExisting: WbsStateApiService
+    }
   ],
   imports: [
     UtilsCommonModule.forRoot(utilsConfig),
@@ -199,18 +228,17 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     LuckinsModule.forRoot(luckinsConfig),
     SharedContentProvidersLuckinsDataAccessModule.forRoot(luckinsDataAccessConfig),
     SharedContentProvidersTopazDataAccessModule.forRoot(topazDataAccessConfig),
+    HcuiContentProvidersItemLibraryDataAccessModule.forRoot(itemLibraryDataAccessConfig),
     SharedContentProvidersBuildingDataDataAccessModule.forRoot(buildingDataDataAccessConfig),
-    SummaryModule.forRoot(summaryConfig),
+    HcuiSummaryDataAccessModule.forRoot(summaryConfig),
     HcuiCloseoutDataAccessModule,
     HcuiCloseoutFeatureModule,
     HcuiCloseoutDataAccessModule.forRoot(closeoutConfig),
     HcuiEstimatesDataAccessModule.forRoot(estimatesConfig),
     HcuiPicklistFeatureModule,
-    SocketsModule.forRoot(socketsConfig),
     UiCommonModule,
     LoggerModule.forRoot(loggerConfig),
     PersistModule.forRoot(persistConfig),
-    AuthenticateModule.forRoot(authConfig),
     ContentDataModule,
     IpaddressModule.forRoot(ipAddressConfig),
     HcuiPicklistDataAccessModule.forRoot(picklistDataAccessConfig),
@@ -224,7 +252,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
       }
     }),
     EffectsModule.forRoot([OrchestrationEffects]),
-    StoreModule.forFeature('customer', customerReducer, { initialState: initialStateCust }),
+    StoreModule.forFeature('customer', customerReducer, { initialState: initialState }),
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
@@ -239,16 +267,23 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DragDropModule,
-    ContactsFeatureModule,
-    ContactsDataAccessModule.forRoot(contactsConfig),
+    SharedContactsFeatureModule,
+    SharedContactsDataAccessModule.forRoot(contactsConfig),
+    SharedSitesFeatureModule,
+    SharedSitesDataAccessModule.forRoot(sitesConfig),
     ApplicationSettingsModule.forRoot(applicationSettingsConfig),
-    HcuiEstimateTakeoffDataAccessModule,
+    HcuiEstimateTakeoffDataAccessModule.forRoot(estimateTakeoffConfig),
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
-    FeatureToggleModule
+    FeatureToggleModule,
+    StoreModule.forFeature(AUTH_FEATURE_KEY, authreducer),
+    EffectsModule.forFeature([AuthEffects]),
+    HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
+    HcuiMcaaFeatureModule,
+    HcuiWbsDataAccessModule.forRoot(wbsConfig)
   ],
   bootstrap: [AppComponent]
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }

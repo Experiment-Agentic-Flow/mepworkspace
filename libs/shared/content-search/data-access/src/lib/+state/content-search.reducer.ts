@@ -44,16 +44,20 @@ export function contentSearchReducer(
 ): ContentSearchState {
   switch (action.type) {
     case ContentSearchActions.addContentProvider.type: {
+      const isExisting = state.contentProviders.find(x => x.name === action.payload.name);
       state = {
         ...state,
-        contentProviders: [...state.contentProviders, action.payload]
+        contentProviders: !isExisting ? [...state.contentProviders, action.payload] : [...state.contentProviders]
       };
       break;
     }
     case ContentSearchActions.selectContentProvider.type: {
       state = {
         ...state,
-        selectedProviderId: action.payload
+        filterCategories: [],
+        searchResults: [],
+        selectedProviderId: action.payload,
+        isLoadingFilters: false
       };
       break;
     }
@@ -101,6 +105,19 @@ export function contentSearchReducer(
       };
       break;
     }
+    case ContentSearchActions.clearState.type: {
+      state = {
+        ...state,
+        searchTerm: '',
+        searchResults: [],
+        selectedSearchResultsKeys: [],
+        isSearching: false,
+        totalResultsCount: 0,
+        selectedFilterKeys: [],
+        isLoadingFilters: false
+      };
+      break;
+    }
     case ContentSearchActions.loadPagedSearchResults.type: {
       state = {
         ...state,
@@ -136,7 +153,6 @@ export function contentSearchReducer(
     case ContentSearchActions.loadFilterCategories.type: {
       state = {
         ...state,
-        filterCategories: [...state.filterCategories],
         isLoadingFilters: true
       };
       break;
@@ -159,7 +175,9 @@ export function contentSearchReducer(
     case ContentSearchActions.updatedSelectedFilters.type: {
       state = {
         ...state,
-        selectedFilterKeys: [...action.payload]
+        selectedFilterKeys: [...action.payload],
+        searchResults: [],
+        totalResultsCount: 0
       };
       break;
     }
@@ -195,6 +213,16 @@ export function contentSearchReducer(
         pageNumber: 1,
         isSearching: true
       };
+      break;
+    }
+
+    case ContentSearchActions.removeContentProviders.type: {
+      state = {
+        ...state,
+        selectedProviderId: '',
+        contentProviders: [],
+      };
+      break;
     }
   }
   return state;

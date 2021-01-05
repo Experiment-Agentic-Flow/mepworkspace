@@ -5,10 +5,8 @@ import { DataPersistence } from '@nrwl/angular';
 import { LicenseState } from './license.reducer';
 
 import {
-  LoadSingleLicense,
   LicenseLoadError,
   LicenseActionTypes,
-  LicenseSingleLoaded,
   MaterialsAndItemsSeededTenant,
   CheckoutLicense,
   LicenseCheckedOut,
@@ -21,7 +19,7 @@ import {
   InitialFeatureFlagSuccess,
   RequestInitialFeatureFlags,
   LoadFeatureFlagsByGroup,
-  FeatureFlagSuccess,
+  FeatureFlagsByGroupSuccess,
   FeatureFlagError
 } from './license.actions';
 import { map, switchMap, catchError } from 'rxjs/operators';
@@ -32,21 +30,6 @@ import { FeatureToggleData, initialFeatureData } from '@hcworkspace/data-models/
 
 @Injectable()
 export class LicenseEffects {
-  @Effect()
-  loadLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LoadSingleLicense, {
-    run: (single: LoadSingleLicense, state: LicenseState) => {
-      return this.restlicenseService.getLicense(single.customerId, single.sku).pipe(
-        map(data => {
-          return new LicenseSingleLoaded(data);
-        })
-      );
-    },
-    onError: (action: LoadSingleLicense, error) => {
-      console.error('Error', error);
-      return new LicenseLoadError(error);
-    }
-  });
-
   @Effect()
   loadedLicense$ = this.dataPersistence.fetch(LicenseActionTypes.LicenseCheckedOut, {
     run: (action: LicenseCheckedOut, state: LicenseState) => {
@@ -137,7 +120,7 @@ export class LicenseEffects {
           data.forEach(function(item) {
             featureData[item] = true;
           });
-          return new FeatureFlagSuccess(featureData);
+          return new FeatureFlagsByGroupSuccess(featureData);
         }),
         catchError(() => of(new FeatureFlagError()))
       )

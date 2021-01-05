@@ -14,12 +14,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
 export class CloseoutService {
 
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
-
-  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
-  initCloseData(estimateId: string): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/' + estimateId, { responseType: 'text' as 'json' });
-  }
-
+ 
   duplicateCloseoutData(originalId: string, targetId: string) {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' });
   }

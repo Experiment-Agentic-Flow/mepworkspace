@@ -1,0 +1,19 @@
+<div class="container-selector-buttons" >
+  <dx-button
+    class="ok_button"
+    [disabled]="!placeButtonEnableState"
+    type="default"
+    [text]="placeButtonTextName | transloco"
+    [focusStateEnabled]="placeButtonEnableState"
+  >
+  </dx-button>
+
+  <dx-button
+    class="cancel_button"
+    [disabled]="!cancelButtonEnableState"
+    type="default"
+    [text]="cancelButtonTextName | transloco"
+    [focusStateEnabled]="cancelButtonEnableState"
+  >
+  </dx-button>
+</div>

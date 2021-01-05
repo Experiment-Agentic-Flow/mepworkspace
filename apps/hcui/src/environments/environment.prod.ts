@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {
     production : true,
+    type: "prod",
     showToasts: true,
     tpassUrl : "https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
     redirectUrl : "https://truest.trimble.com/login",
@@ -11,6 +12,7 @@ export const environment: IEnvironment = {
     productId : "5C5DA0D7-70CD-4CBE-9E5A-D754B46D2549",
     aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
     topazDB: "mep",
+    topazTag: "EstimationMEP",
     productSKUs: [
       <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
       <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -30,6 +32,7 @@ export const environment: IEnvironment = {
     companySettingsURI:  "https://services.trimbleplatform.com/companysettings",
     consumerURI : "https://services.trimbleplatform.com/estimates/consumer",
     contactsURI: "https://services.trimbleplatform.com/contacts/contact",
+    sitesURI: "https://services.trimbleplatform.com/sites/site",
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
@@ -50,13 +53,15 @@ export const environment: IEnvironment = {
     picklistURI : "https://services.trimbleplatform.com/estimates/picklist",
     pricingUpdateURI : "https://services.trimbleplatform.com/priceupdates",
     scheduleItemsURI : "https://services.trimbleplatform.com/estimates/scheduleitem",
-    socketsURI : "wss://services.trimbleplatform.ninja/sockets/ws",
     summaryV2_URI: "https://services.trimbleplatform.com/takeoffs/V2/summary",
     systemURI : "https://services.trimbleplatform.com/estimates/system",
     takeoffV2_URI: "https://services.trimbleplatform.com/takeoffs/V2",
+    estimateLineItemURI: "https://services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
     termsURI: "https://services.trimbleplatform.com/termsofservices",
     toolsURI: "",
     topazURI: "https://prod.mepwarehouse.trimble.com/v2.0",
+    organizerURI: 'https://org-api.us-east-1.connect.trimble.com/v1/',
     trimbleEcom: "https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Ftruest.trimble.com",
+    wbsReferenceDataURI: 'https://services.trimbleplatform.com/wbsreferencedata'
 };
 

@@ -13,7 +13,11 @@
   display: flex;
 }
 
-:host ::ng-deep .dx-datagrid-nowrap .dx-header-row>td>.dx-datagrid-text-content {
+:host ::ng-deep .dx-freespace-row {
+  display: none;
+}
+
+:host ::ng-deep .dx-datagrid-nowrap .dx-header-row > td > .dx-datagrid-text-content {
   white-space: pre-wrap !important;
 }
 
@@ -41,46 +45,15 @@
 }
 
 // Override selected row/cell styles similar to summary priced items grid
-:host ::ng-deep #itemListGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused) {
-  & > tr > td {
-    background-color: $col_blue_pale;
-  }
-  & > td {
-    background-color: $col_blue_pale;
-  }
-  & > tr > td.editable-cell {
-    background-color: $col_blue_pale;
-    & div.dx-template-wrapper {
-      background-color: $col_blue_pale;
-    }
-  }
-  & > td.editable-cell {
-    background-color: $col_blue_pale;
-    & div.dx-template-wrapper {
-      background-color: $col_blue_pale;
-    }
-  }
-  & > tr > td.item-list-selection-cell {
-    background-color: $col_gray_half;
-  }
-  & > td.item-list-selection-cell {
-    background-color: $col_gray_half;
-  }
-}
+:host ::ng-deep #itemListGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused),
 :host ::ng-deep #itemListGrid .dx-datagrid-rowsview .dx-selection.dx-row:not(.dx-row-focused):hover {
   & > tr > td {
-    background-color: $col_yellow_pale_darkened;
-  }
-  & > td {
-    background-color: $col_yellow_pale_darkened;
-  }
-  & > tr > td.editable-cell {
     background-color: $col_blue_pale;
     & div.dx-template-wrapper {
       background-color: $col_blue_pale;
     }
   }
-  & > td.editable-cell {
+  & > td {
     background-color: $col_blue_pale;
     & div.dx-template-wrapper {
       background-color: $col_blue_pale;

@@ -46,12 +46,25 @@ export class SearchFilterComponent implements ISearchFilterPanelComponent {
     }
 
     this.selectedFilterIds.push(category.id);
+
+    // Auto-select single child(ren) from cached list
+    while (category.hasChildren && category.children?.length === 1) {
+      category = category.children[0];
+      this.selectedFilterIds.push(category.id);
+    }
+
     this.selectionChanged.emit(this.selectedFilterIds);
   }
 
   private findFilter(filterId: string, filters: FilterCategory[]) {
+    const rootFilter = filters.find(f => f.id === filterId);
+
+    if(rootFilter) {
+      return rootFilter;
+    }
+
     const stack: Array<FilterCategory> = [...filters];
-    let parentFilter
+    let parentFilter;
     while (stack.length > 0) {
       const filter = stack.pop();
       if (filter.id === filterId) {

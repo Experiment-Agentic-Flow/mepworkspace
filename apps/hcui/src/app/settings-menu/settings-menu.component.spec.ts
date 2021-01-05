@@ -14,10 +14,10 @@ import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AuthConfig } from '@hcworkspace/authenticate';
 import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -60,11 +60,14 @@ describe('SettingsMenuComponent', () => {
     };
 
     const authFacadeStub = {
-      mcaaAuthDetails$: of({}),
       isAuthenticated$: of(true),
       get userName$() { return of(null); },
       logout() { }
     };
+
+    const mcaaFacadeStub = {
+      mcaaAuthDetails$: of({})
+    }
 
     const customerFacadeStub = {
       get selectedCustomer$() { return of(null); }
@@ -80,8 +83,8 @@ describe('SettingsMenuComponent', () => {
         authenticated: false,
         token: undefined,
         mcaaAuthDetails: undefined
-        }
       }
+    }
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule,
@@ -92,10 +95,10 @@ describe('SettingsMenuComponent', () => {
       ],
       declarations: [SettingsMenuComponent, FakeComponent, MockComponent(LogsComponent), MCAAAuthenticationStubComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: AuthConfig, useValue: {} },
+        { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub }
@@ -162,7 +165,7 @@ describe('SettingsMenuComponent', () => {
     component = fixture.componentInstance;
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
-    const fakeEvent = { stopImmediatePropagation(){} } as Event;
+    const fakeEvent = { stopImmediatePropagation() { } } as Event;
 
     // Act
     component.clickItemManagerLink(fakeEvent);
@@ -180,7 +183,7 @@ describe('SettingsMenuComponent', () => {
     component = fixture.componentInstance;
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigateByUrl');
-    const fakeEvent = { stopImmediatePropagation(){} } as Event;
+    const fakeEvent = { stopImmediatePropagation() { } } as Event;
 
     // Act
     component.clickContactsLink(fakeEvent);
@@ -209,7 +212,7 @@ describe('SettingsMenuComponent', () => {
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
 
-    component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+    component.featureToggleData$ = <Observable<FeatureToggleData>>of({
       TruEst_MCAA_Labor: true,
       TRUEST_ITEMMANAGER: true,
       TruEst_Contacts: true
@@ -232,11 +235,11 @@ describe('SettingsMenuComponent', () => {
   });
 
   describe('Aptrinsic Bot', () => {
-    beforeEach(()=> {
+    beforeEach(() => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
-      component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      component.featureToggleData$ = <Observable<FeatureToggleData>>of({
         TruEst_MCAA_Labor: true,
         TRUEST_ITEMMANAGER: true
       });
@@ -275,11 +278,11 @@ describe('SettingsMenuComponent', () => {
     let getSpy: jasmine.Spy;
     let hideSpy: jasmine.Spy;
 
-    beforeEach(()=> {
+    beforeEach(() => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
       component = fixture.componentInstance;
 
-      component.featureToggleData$ = <Observable<FeatureToggleData>> of({
+      component.featureToggleData$ = <Observable<FeatureToggleData>>of({
         TruEst_MCAA_Labor: true,
         TRUEST_ITEMMANAGER: true
       });
@@ -393,23 +396,23 @@ describe('SettingsMenuComponent', () => {
 
     it('should display "Add MCAA Token" when no MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
-        component = fixture.componentInstance;
+      component = fixture.componentInstance;
 
       component.mcaaToken$ = new BehaviorSubject<string>(undefined);
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Add MCAA Token');
     });
 
     it('should display "Update MCAA Token" when an MCAA token is set', () => {
       fixture = TestBed.createComponent(SettingsMenuComponent);
-        component = fixture.componentInstance;
+      component = fixture.componentInstance;
 
       component.mcaaToken$ = new BehaviorSubject<string>("test-token");
-        fixture.detectChanges();
+      fixture.detectChanges();
 
-        const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
+      const mcaaTokenButton = fixture.debugElement.nativeElement.querySelector("[data-test='mcaa-token-button']");
       expect(mcaaTokenButton.innerHTML).toContain('Update MCAA Token');
     });
 
@@ -440,7 +443,7 @@ describe('SettingsMenuComponent', () => {
     });
 
     it('should return the Trimble Admin ', () => {
-      storeState.auth.token = <SessionToken> { uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt:  null }
+      storeState.auth.token = <SessionToken>{ uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt: null }
 
       const result = authQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
@@ -462,7 +465,7 @@ describe('SettingsMenuComponent', () => {
       component.clickedInside = true;
 
       fixture.detectChanges();
-      component.clickout({event: "e"});
+      component.clickout({ event: "e" });
 
       expect(component.clickedInside).toBeFalsy();
     });
@@ -473,7 +476,7 @@ describe('SettingsMenuComponent', () => {
       component.clickedInside = false;
 
       fixture.detectChanges();
-      component.clickout({event: "e"});
+      component.clickout({ event: "e" });
 
       expect(component.clickedInside).toBeFalsy();
       expect(component.userSettingsPopupVisible).toBeFalsy();

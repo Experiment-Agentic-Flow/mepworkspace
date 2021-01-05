@@ -87,6 +87,7 @@ export class EstimateViewModel implements Estimate {
 
 export class DuplicateEstimateViewModel {
   originalId: string;
+  dueDate: Date;
   estimatorName: string;
   name: string; // name of the new estimate
   scheduleItems: boolean;

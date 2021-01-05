@@ -1,4 +1,4 @@
-import { QuantityIs } from "./create-custom-item-form.model";
+import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
 export interface IItemManagerObject {
   id: string; //unique
@@ -6,7 +6,7 @@ export interface IItemManagerObject {
   parentId: string; //Parent Folder Id, can be null
 }
 
-export interface BreadCrumb{
+export interface BreadCrumb {
   name: string;
   path: string;
 }
@@ -46,17 +46,19 @@ export const initFolderInfo = {
   name: null,
   parentFolders: [],
   childFolders: [],
-  isItemList: false
-}
+  isItemList: false,
+  partList: []
+};
 
-export interface PartViewModel { 
+export interface PartViewModel {
   id: string;
-  parentId: string;  
+  parentId: string;
   description: string;
   price: number;
   pricePer: string;
   labor: number;
   sizes: [];
+  sizeString: string;
   material: string;
   itemType: string;
   manufacturer: string;

@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { ContentDataService } from '@hcworkspace/content-data';
 import { ContentDataFacade } from '../../+state/content-data.facade';
 import { StateService } from '../../application-services/state.service';
+import { using } from 'jasmine-test-cases';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -36,11 +37,11 @@ describe('SearchComponent', () => {
     showDetailsSpinner() {
       return;
     },
-    setIsSearchingStatus() { },
+    setIsSearchingStatus() {},
     showNoItemDetails() {
       return of();
     },
-    resetPageOnSearch() { }
+    resetPageOnSearch() {}
   };
 
   const contentDataFacade: ContentDataFacade = <any>{
@@ -59,14 +60,14 @@ describe('SearchComponent', () => {
     get isSearchingStatus() {
       return of(false);
     },
-    loadAll(contentData) { },
-    selectRowItem(item) { },
-    onAddNewBDItem(item) { },
-    clearContentData() { },
-    clearSelectedId() { },
-    loadDataSourceItems() { },
-    cancelLoadPaging() { },
-    cancelLoadItemDetails() { }
+    loadAll(contentData) {},
+    selectRowItem(item) {},
+    onAddNewBDItem(item) {},
+    clearContentData() {},
+    clearSelectedId() {},
+    loadDataSourceItems() {},
+    cancelLoadPaging() {},
+    cancelLoadItemDetails() {}
   };
 
   const contentDataStateServiceStub = <any>{
@@ -76,8 +77,7 @@ describe('SearchComponent', () => {
     get isEUContent$() {
       return of(true);
     },
-    selectedEstimates$: of({ industry: "" })
-
+    selectedEstimates$: of({ industry: '' })
   };
 
   beforeEach(async(() => {
@@ -102,19 +102,17 @@ describe('SearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
-
   it('should reset form', () => {
     component.searchForm = <any>{
       instance: {
-        resetValues() { },
+        resetValues() {},
         validate() {
           return { isValid: true };
         }
       }
     };
-    const facade = TestBed.get(ContentDataFacade);
-    const service = TestBed.get(ContentDataService);
+    const facade = TestBed.inject(ContentDataFacade);
+    const service = TestBed.inject(ContentDataService);
 
     const spy = spyOn(component.searchForm.instance, 'resetValues');
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
@@ -144,7 +142,7 @@ describe('SearchComponent', () => {
   });
 
   it('should clear content data results in the grid', () => {
-    const facade = TestBed.get(ContentDataFacade);
+    const facade = TestBed.inject(ContentDataFacade);
     const clearContentDataSpy = spyOn(facade, 'clearContentData');
 
     component.onSearch();
@@ -168,7 +166,7 @@ describe('SearchComponent', () => {
   });
 
   it('should emit "" for noDataGridText', () => {
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     const noDataGridTextSpy = spyOn(service, 'setNoDataGridText');
 
     component.onSearch();
@@ -177,24 +175,34 @@ describe('SearchComponent', () => {
   });
 
   describe('onSearch', () => {
-    it('should call contentDataFacade loadAll action and set catalogBody.industry to the selected Estimates industry', () => {
-      const facade = TestBed.get(ContentDataFacade);
-      const stateService = TestBed.get(StateService);
-      const loadAllSpy = spyOn(facade, 'loadAll');
+    using
+      .cases([true, 1], [false, null])
+      .it(
+        'should call contentDataFacade loadAll action and set catalogBody.industry to the selected Estimates industry',
+        (inputUnitsOriginID, outputUnitsOriginID) => {
+          const facade = TestBed.inject(ContentDataFacade);
+          const stateService = TestBed.inject(StateService);
+          const loadAllSpy = spyOn(facade, 'loadAll');
 
-      component.searchItem = {
-        manufacturerID: "123445",
-        searchTerm: "test",
-        unitsOriginID: true
-      }
-      stateService.selectedEstimates$ = of({ industry: "estimates industry" })
-      component.onSearch();
+          component.searchItem = {
+            manufacturerID: '123445',
+            searchTerm: 'test',
+            unitsOriginID: inputUnitsOriginID
+          };
+          stateService.selectedEstimates$ = of({ industry: 'estimates industry' });
+          component.onSearch();
 
-      expect(loadAllSpy).toHaveBeenCalledWith({ searchWords: "test", unitsOriginID: 1, manufacturerID: "123445", industry: 'estimates industry' });
-    });
+          expect(loadAllSpy).toHaveBeenCalledWith({
+            searchWords: 'test',
+            unitsOriginID: outputUnitsOriginID,
+            manufacturerID: '123445',
+            industry: 'estimates industry'
+          });
+        }
+      );
 
     it('should call showGridSpinner, setIsSearchingStatus and resetPageOnSearchSpy with true when onSearch is called', () => {
-      const service = TestBed.get(ContentDataService);
+      const service = TestBed.inject(ContentDataService);
       const showGridSpinnerSpy = spyOn(service, 'showGridSpinner');
       const setIsSearchingStatusSpy = spyOn(service, 'setIsSearchingStatus');
       const resetPageOnSearchSpy = spyOn(service, 'resetPageOnSearch');
@@ -207,7 +215,7 @@ describe('SearchComponent', () => {
     });
 
     it('should call showItemDetails, showDetailsSpinner and showNoItemDetails with false when onSearch is called', () => {
-      const service = TestBed.get(ContentDataService);
+      const service = TestBed.inject(ContentDataService);
       const showItemDetailsSpy = spyOn(service, 'showItemDetails');
       const showDetailsSpinnerSpy = spyOn(service, 'showDetailsSpinner');
       const showNoItemDetailsSpy = spyOn(service, 'showNoItemDetails');
@@ -220,7 +228,7 @@ describe('SearchComponent', () => {
     });
 
     it('should set the selectedId to null when onSearch() is called', () => {
-      const facade = TestBed.get(ContentDataFacade);
+      const facade = TestBed.inject(ContentDataFacade);
       const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
 
       component.onSearch();
@@ -229,7 +237,7 @@ describe('SearchComponent', () => {
     });
 
     it('should call cancelLoadPaging, clearContentData, clearSelectedId and cancelLoadItemDetails when onSearch is called', () => {
-      const facade = TestBed.get(ContentDataFacade);
+      const facade = TestBed.inject(ContentDataFacade);
 
       const clearContentDataSpy = spyOn(facade, 'clearContentData');
       const clearSelectedIdSpy = spyOn(facade, 'clearSelectedId');
@@ -248,7 +256,7 @@ describe('SearchComponent', () => {
   it('should trigger click on the call btnSearchItemDB', () => {
     let divElement = document.createElement('div');
     document.getElementById = jasmine.createSpy().and.returnValue(divElement);
-    const searcBtnClickSpy = spyOn(document.getElementById("btnSearchItemDB"), 'click');
+    const searcBtnClickSpy = spyOn(document.getElementById('btnSearchItemDB'), 'click');
 
     component.triggerClickOnSearchBtn();
 
@@ -257,7 +265,7 @@ describe('SearchComponent', () => {
 
   it('should set searchItem.searchTerm when an item is searched', () => {
     const itemToSearch = 'pipe';
-    const service = TestBed.get(ContentDataService);
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'onItemToSearch$').and.returnValue(of(itemToSearch));
 
     fixture = TestBed.createComponent(SearchComponent);
@@ -267,13 +275,13 @@ describe('SearchComponent', () => {
     expect(component.searchItem.searchTerm).toEqual(itemToSearch);
   });
 
-  it('should focus search window when an item is searched', (done) => {
-    const service = TestBed.get(ContentDataService);
+  it('should focus search window when an item is searched', done => {
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(true));
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
-    component.searchTermTextBoxInstance = <any>{ instance: { focus() { } } };
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
     const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
     fixture.detectChanges();
 
@@ -283,13 +291,13 @@ describe('SearchComponent', () => {
     }, 1000);
   });
 
-  it('should not focus search window when an item is not searched', (done) => {
-    const service = TestBed.get(ContentDataService);
+  it('should not focus search window when an item is not searched', done => {
+    const service = TestBed.inject(ContentDataService);
     spyOnProperty(service, 'searchItemStatus$').and.returnValue(of(false));
 
     fixture = TestBed.createComponent(SearchComponent);
     component = fixture.componentInstance;
-    component.searchTermTextBoxInstance = <any>{ instance: { focus() { } } };
+    component.searchTermTextBoxInstance = <any>{ instance: { focus() {} } };
     const focusSpy = spyOn(component.searchTermTextBoxInstance.instance, 'focus');
     fixture.detectChanges();
 

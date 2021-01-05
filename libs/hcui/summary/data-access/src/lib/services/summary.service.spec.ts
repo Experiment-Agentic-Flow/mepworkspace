@@ -1,0 +1,187 @@
+import { Estimate, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { TestBed } from '@angular/core/testing';
+import { SummaryService } from './summary.service';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { TakeoffSummary, TakeoffSummaryModel } from '../models/takeoff-summary.model';
+import { DrawingViewModel } from '@hcworkspace/hcui/drawings/data-access';
+import { SummaryDataAccessConfig } from '../config/summary.config';
+
+describe('Summary Service', () => {
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [SummaryService, { provide: SummaryDataAccessConfig, useValue: {} }]
+    });
+  });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(SummaryService);
+    expect(subject).toBeTruthy();
+  });
+
+  describe('applyPricingUpdate', () => {
+    it('should call the price update endpoint with the correct estimate id.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.pricingUpdateURI = 'http://priceupdate.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: SummaryService = TestBed.inject(SummaryService);
+
+      subject.applyPricingUpdate('estimate-id').subscribe();
+
+      const estimateId = 'estimate-id';
+      const expectedUrl = config.pricingUpdateURI + '/PriceUpdate/' + estimateId;
+      const request = httpTestingController.expectOne(expectedUrl);
+
+      expect(request.request.method).toEqual('GET');
+      expect(request.request.url).toEqual(expectedUrl);
+    });
+  });
+
+  describe('getSummaryWithDrawings', () => {
+    it('should call httpClient get with correct URL.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: SummaryService = TestBed.inject(SummaryService);
+      const drawings: any = new Array<DrawingViewModel>();
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
+
+      subject.getSummaryWithDrawings(drawings, estimate).subscribe();
+
+      const req = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body.estimate).toEqual(estimate);
+      expect(req.request.body.drawingList).toEqual(drawings);
+      expect(req.request.headers.get('No-Toast-On-Error')).toBeTruthy();
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: SummaryService = TestBed.inject(SummaryService);
+
+      let data: TakeoffSummary;
+
+      const drawings: any = new Array<DrawingViewModel>();
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = 'summary-item-id';
+      estimate.name = 'smokeyEstimate';
+      const result = subject.getSummaryWithDrawings(drawings, estimate).subscribe(summary => (data = summary));
+
+      const resultToReturn = <any>{ id: 'summary-item-id' };
+
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + '/summaryget');
+      expect(testRequest.request.method).toEqual('POST');
+      testRequest.flush(resultToReturn);
+      expect(data).toEqual(resultToReturn);
+    });
+  });
+
+  describe('putSummaryWithDrawings', () => {
+    it('should call httpClient get with correct URL.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'http://summary.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: SummaryService = TestBed.inject(SummaryService);
+
+      const drawings: any = new Array<DrawingViewModel>();
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
+      const summary: TakeoffSummary = new TakeoffSummaryModel();
+      summary.id = '789';
+
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe();
+
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
+      expect(req.request.method).toEqual('PUT');
+    });
+
+    it('should return an observable that emits.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary/vendorquote';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const subject: SummaryService = TestBed.inject(SummaryService);
+
+      let hasEmitted = false;
+
+      const drawings: any = new Array<DrawingViewModel>();
+      const singleDrawing: DrawingViewModel = new DrawingViewModel();
+      singleDrawing.id = '123';
+      singleDrawing.name = 'smokeyDrawing';
+      drawings[0] = singleDrawing;
+      const estimate: Estimate = new EstimateViewModel('test');
+      estimate.id = '456';
+      estimate.name = 'smokeyEstimate';
+      const summary: TakeoffSummary = new TakeoffSummaryModel();
+      summary.id = '789';
+      subject.putSummaryWithDrawings(summary, drawings, estimate).subscribe(_ => (hasEmitted = true));
+
+      const req = httpTestingController.expectOne(config.summaryV2_URI);
+      req.flush('');
+
+      expect(hasEmitted).toBeTruthy();
+    });
+  });
+
+  describe('postVendorQuote()', () => {
+    it('should call postVendorQuote() and httpClient post with correct URL', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const service: SummaryService = TestBed.inject(SummaryService);
+      const mantaEmailRequest = <any>{};
+      service.postVendorQuote(mantaEmailRequest).subscribe();
+
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.summaryV2_URI + `/vendorquote`);
+      expect(testRequest.request.body).toEqual(mantaEmailRequest);
+    });
+
+    it('should return an observable that emits the result.', () => {
+      const config: SummaryDataAccessConfig = TestBed.inject(SummaryDataAccessConfig);
+      config.summaryV2_URI = 'https://dev-services.summary';
+
+      const service: SummaryService = TestBed.inject(SummaryService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      let result: TakeoffSummary;
+      const mantaEmailRequest = <any>{};
+      service.postVendorQuote(mantaEmailRequest).subscribe(summaryResult => (result = summaryResult));
+
+      const testRequest = httpTestingController.expectOne(config.summaryV2_URI + `/vendorquote`);
+      const expectedSummaryResult = <any>{};
+      testRequest.flush(expectedSummaryResult);
+
+      expect(result).not.toBeNull();
+      expect(result).toEqual(expectedSummaryResult);
+    });
+  });
+});

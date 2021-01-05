@@ -20,6 +20,7 @@ import { TrimbleIdState, ErrorState, ProductsState, FiltersState } from '../+sta
 import { Store } from '@ngrx/store';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
 import { ProductHelper } from './product-helper';
+import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 
 const mockedState = {
   Error: {
@@ -88,17 +89,23 @@ describe('ProductListComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        }
+        },
+        ErrorHandlerService
       ]
     }).compileComponents();
-    store = TestBed.get<
+    store = TestBed.inject<
       Store<{
         Error: ErrorState;
         Products: ProductsState;
         Filters: FiltersState;
         TrimbleId: TrimbleIdState;
       }>
-    >(Store);
+    >(Store) as MockStore<{
+      Error: ErrorState;
+      Products: ProductsState;
+      Filters: FiltersState;
+      TrimbleId: TrimbleIdState;
+    }>;
     fixture = TestBed.createComponent(ProductListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -215,12 +222,14 @@ describe('ProductListComponent', () => {
       'setCustomStore',
       async (parsedProducts, editProduct: Product, firstTimeEdit: boolean, callsGetParsedProducts) => {
         const dataService = (component as any).dataService;
+        const handlerService = (component as any).handlerService;
         const validationLoadData = { firstTimeEdit, isNextPage: true };
 
         spyOn(component as any, 'getParsedProducts').and.returnValue(parsedProducts);
         spyOn((component as any).productsStore, 'dispatch');
         (component as any).setCustomStore(
           dataService,
+          handlerService,
           ['VALVE'],
           ['Belimo, Danfoss'],
           20,
@@ -353,11 +362,12 @@ describe('ProductListComponent', () => {
     .cases([ProductListMocks.componentWithDataNode, 1, 1], [{ data: [], pageToken: false }, 0, 0])
     .it('get parsed products', async (resultedEntities: any, callParseEntities: number, length: number) => {
       spyOn((component as any).dataService, 'getProductListWithPagination').and.returnValue(of(resultedEntities));
-
+      spyOn((component as any).handlerService, 'toggleWarning').and.callThrough();
       spyOn(ProductHelper, 'parseEntities').and.callThrough();
 
       const parsedResult = await (component as any).getParsedProducts(
         (component as any).dataService,
+        (component as any).handlerService,
         ['VALVE'],
         ['Danfoss'],
         '23',
@@ -368,6 +378,7 @@ describe('ProductListComponent', () => {
       expect(parsedResult.entitiesResulted.length).toBe(length);
 
       expect((component as any).dataService.getProductListWithPagination).toHaveBeenCalledTimes(1);
+      expect((component as any).handlerService.toggleWarning).toHaveBeenCalledTimes(1);
       expect(ProductHelper.parseEntities).toHaveBeenCalledTimes(callParseEntities);
     });
 

@@ -7,38 +7,21 @@ import {
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
-  CloseoutDataInitialized, CloseoutDataInitializedError, CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
+  CreateLaborPayloadModel, CreateLaborPayloadModelSaved, CreateSubPayloadModel, CreateSubPayloadModelSaveError, CreateSubPayloadModelSaved,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
   CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
-import { map, mergeMap } from 'rxjs/operators';
-import { EstimatesActionTypes, EstimateCreated, ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
+import { map, concatMap } from 'rxjs/operators';
+import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
+import { EMPTY } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
-
-  //BEGIN LABOR
-  //creates labor, expense and equipment templated/default data for enduser guide in form of sample data they can use
-  @Effect()
-  initializeCloseoutData = this.dataPersistence.fetch(EstimatesActionTypes.EstimateCreated, {
-    run: (action: EstimateCreated, state: any) => {
-      return this.closeoutService.initCloseData(state.estimates.selectedId).pipe(
-        map(() => {
-          return new CloseoutDataInitialized();
-        })
-      )
-    },
-    onError: (action: EstimateCreated, error) => {
-      console.error('Error', error);
-      this.apiErrorRaise(error, 'EstimateCreated');
-      return new CloseoutDataInitializedError(error);
-    }
-  });
 
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
@@ -81,7 +64,7 @@ export class CloseoutEffects {
       const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveLabor(action.payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateLaborPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -151,7 +134,7 @@ export class CloseoutEffects {
       const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveEquipment(action.payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateEquipmentPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -189,7 +172,7 @@ export class CloseoutEffects {
       const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveGeneralExpense(action.payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateGeneralExpensePayloadModelSaved(data),
             new LoadFinalPricing()
@@ -228,7 +211,7 @@ export class CloseoutEffects {
       const stateEstimates = { ...state[ESTIMATE_FEATURE_KEY] };
       action.payload.estimateId = stateEstimates.selectedId;
       return this.closeoutService.saveSub(action.payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateSubPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -246,7 +229,6 @@ export class CloseoutEffects {
   updateSub$ = this.dataPersistence.pessimisticUpdate(CloseoutActionTypes.UpdateSubPayloadModel, {
     run: (action: UpdateSubPayloadModel, state: CloseoutPartialState) => {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].sub };
-
       const idx = payload.groups.findIndex(x => x.id === action.payload.id);
       if (idx !== -1) {
         payload.groups[idx] = action.payload;
@@ -255,7 +237,7 @@ export class CloseoutEffects {
         payload.groups.push(action.payload);
       }
       return this.closeoutService.saveSub(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateSubPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -281,7 +263,7 @@ export class CloseoutEffects {
         }
       }
       return this.closeoutService.saveSub(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateSubPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -319,7 +301,7 @@ export class CloseoutEffects {
       const payload = action.payload;
       payload.id = !payload.id ? state.closeout.finalPricing.id : payload.id;
       return this.closeoutService.saveFinalPricing(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateFinalPricingPayloadModelSaved(data),
           ]
@@ -341,7 +323,7 @@ export class CloseoutEffects {
       payload.footerMarkup = action.payload.footerMarkup;
 
       return this.closeoutService.updateFinalPricingTotals(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new FinalPricingTotalsUpdated(data),
           ]
@@ -474,7 +456,7 @@ export class CloseoutEffects {
       const payload = { ...state[CLOSEOUT_FEATURE_KEY].breakdown };
       payload.selectedBreakdown = action.payload.selectedBreakdown;
       return this.closeoutService.saveBreakdown(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -495,7 +477,7 @@ export class CloseoutEffects {
       payload.globalFactors = action.payload;
 
       return this.closeoutService.saveBreakdown(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -516,7 +498,7 @@ export class CloseoutEffects {
       payload.systemBreakdowns = action.payload;
 
       return this.closeoutService.saveBreakdown(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
             new LoadFinalPricing()
@@ -537,7 +519,7 @@ export class CloseoutEffects {
       payload.drawingBreakdowns = action.payload;
 
       return this.closeoutService.saveBreakdown(payload).pipe(
-        mergeMap(data =>
+        concatMap(data =>
           [
             new CreateBreakdownPayloadModelSaved(data),
             new LoadFinalPricing()

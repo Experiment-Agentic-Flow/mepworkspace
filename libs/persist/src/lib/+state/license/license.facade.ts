@@ -5,9 +5,6 @@ import { Store } from '@ngrx/store';
 import { LicenseState } from './license.reducer';
 import { licenseQuery } from './license.selectors';
 import {
-  LoadLicense,
-  LicenseSelected,
-  LoadSingleLicense,
   CheckoutLicense,
   ValidateLicense,
   RequestTrial,
@@ -23,15 +20,11 @@ import { Customer } from '@hcworkspace/data-models/estimate-models';
 export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLoaded);
   flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
-  allLicense$ = this.store.select(licenseQuery.getAllLicense);
-  selectedLicense$ = this.store.select(licenseQuery.getSelectedLicense);
-  licenseSelected$ = this.store.select(licenseQuery.licenseSelected);
   license$ = this.store.select(licenseQuery.license);
   licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
   customerClaimAcquired$ = this.store.select(licenseQuery.customerClaimAcquired);
   licenseValid$ = this.store.select(licenseQuery.licenseValid);
   validationComplete$ = this.store.select(licenseQuery.validationComplete);
-  trialRequestSucceeded$ = this.store.select(licenseQuery.trialRequestSucceeded);
   trialExpired$ = this.store.select(licenseQuery.trialExpired);
   featureFlagsAcquired$ = this.store.select(licenseQuery.featureFlagsAcquired);
   featureFlagData$ = this.store.select(licenseQuery.featureFlagData);
@@ -42,29 +35,17 @@ export class LicenseFacade {
   featureItemManager$ = this.featureFlagData$.pipe(map(data => data.TRUEST_ITEMMANAGER));
   featureTakeoffListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
   featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
-  showSwissRegion$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_ShowSwissRegion));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
-  featureFlagContentSearch$ = this.featureFlagData$.pipe(map(data => data.TruEst_ContentSearch));
   featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
   featureSites$ = this.featureFlagData$.pipe(map(data => data.TruEst_Sites));
   flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
   featureNewTakeoff$ = this.featureFlagData$.pipe(map(data => data.TruEst_NewTakeoff));
-  featureTerms$ = this.featureFlagData$.pipe(map(data => data.TruEst_Terms));
   hideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
+  featureNewSummary$ = this.featureFlagData$.pipe(map(data => data.TruEst_Summary));
+  featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
+  featureContracts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contracts));
 
-  constructor(private store: Store<{ license: LicenseState }>) {}
-
-  loadAll() {
-    this.store.dispatch(new LoadLicense());
-  }
-
-  loadSingle(customerId: string, sku: string) {
-    this.store.dispatch(new LoadSingleLicense(customerId, sku));
-  }
-
-  selectLicense(license: string) {
-    this.store.dispatch(new LicenseSelected(license));
-  }
+  constructor(private store: Store<{ license: LicenseState }>) { }
 
   checkout(sku: string) {
     this.store.dispatch(new CheckoutLicense(sku));

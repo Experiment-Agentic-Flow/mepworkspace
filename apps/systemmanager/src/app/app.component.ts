@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 
 @Component({
   selector: 'hcworkspace-root',
@@ -11,4 +11,8 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   title = 'systemmanager';
+  @HostListener('contextmenu', ['$event'])
+    onRightClick(event) {
+    event.preventDefault();
+  }
 }

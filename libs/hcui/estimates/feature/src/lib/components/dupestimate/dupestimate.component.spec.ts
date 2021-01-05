@@ -11,16 +11,16 @@ import {
   DuplicateEstimateViewModel,
   Estimate,
   draft,
-  LaborUnits,
-  StateService
+  LaborUnits
 } from '@hcworkspace/hcui/estimates/data-access';
-import { AuthFacade, PersistConfigService } from '@hcworkspace/persist';
+import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Currency } from '@hcworkspace/utils-common';
+import { Currency, DateutilsService } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
 import { using } from 'jasmine-test-cases';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-
+import { StateService } from '../../application-services/state.service'
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 describe('DupestimateComponent', () => {
   let component: DupestimateComponent;
   let fixture: ComponentFixture<DupestimateComponent>;
@@ -30,8 +30,8 @@ describe('DupestimateComponent', () => {
       select() {
         return of();
       },
-      pipe() {},
-      dispatch() {}
+      pipe() { },
+      dispatch() { }
     };
 
     const estimateFacadeStub = {
@@ -40,12 +40,17 @@ describe('DupestimateComponent', () => {
       get estimateDuplicatePopupVisibleStatus$() {
         return of(false);
       },
-      createEstimate: () => {},
-      editEstimate: () => {}
+      createEstimate: () => { },
+      editEstimate: () => { }
     };
 
-    const authFacadeStub = {
+    const mcaaFacadeStub = {
       mcaaAuthDetails$: of({})
+    };
+
+    const dateUtilsServiceStub = {
+      compareDate: () => 0,
+      addDays: () => 0
     };
 
     const estimateStateServiceStub = {
@@ -62,8 +67,9 @@ describe('DupestimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: PersistConfigService, useValue: {} },
+        { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },
         { provide: StateService, useFactory: () => estimateStateServiceStub }
@@ -86,14 +92,14 @@ describe('DupestimateComponent', () => {
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
     component.duplicateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
       }
     };
 
-    component.onFormSubmit({ preventDefault() {} });
+    component.onFormSubmit({ preventDefault() { } });
     fixture.detectChanges();
     expect(component.duplicateComplete.emit).toHaveBeenCalled();
   });
@@ -103,7 +109,7 @@ describe('DupestimateComponent', () => {
     component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
     component.duplicateForm = <any>{
       instance: {
-        resetValues() {},
+        resetValues() { },
         validate() {
           return { isValid: true };
         }
@@ -281,10 +287,50 @@ describe('DupestimateComponent', () => {
     expect(callbackResult).toBeFalsy();
   }));
 
+  it('should validate CallBack Estimate date is in range when duplicating an estimate', async(() => {
+    const mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const minDate = mindate;
+    component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
+    component.model.dueDate = minDate;
+
+    fixture.detectChanges();
+
+    component.alive = true;
+
+    const callbackResult = component.validateCallBackDateRangeValid({ isValid: true, value: component.model.dueDate });
+    fixture.detectChanges();
+    expect(callbackResult).toBeTruthy();
+  }));
+
+  it('should validate CallBack Estimate date is outside range when duplicating an estimate', async(() => {
+    const mindate = new Date();
+    mindate.setHours(0, 0, 0, 0); // last midnight
+
+    const _24HoursInMilliseconds = 86400000;
+    const maxdate = new Date(mindate.getTime() + 365 * _24HoursInMilliseconds);
+    component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
+    component.model.dueDate = maxdate;
+
+    fixture.detectChanges();
+
+    component.alive = true;
+
+    const dateUiltsStub: any = TestBed.inject(DateutilsService);
+    const dateUtilsSpy = spyOn(dateUiltsStub, 'compareDate').and.callFake(() => { });
+    const args = { isValid: true, value: maxdate };
+    const callbackResult = component.validateCallBackDateRangeValid(args);
+
+    fixture.detectChanges();
+    expect(dateUtilsSpy).toHaveBeenCalled();
+    expect(callbackResult).toBeTruthy();
+  }));
+
 
   it('should disable labor option when labor units are MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
@@ -311,8 +357,8 @@ describe('DupestimateComponent', () => {
   });
 
   it('should display labor disabled label when labor units are MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
@@ -340,8 +386,8 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are not MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
@@ -368,8 +414,8 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are not MCAA labor and MCAA token has expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: true
@@ -397,8 +443,8 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not disable labor option when labor units are MCAA labor and MCAA token has not expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
@@ -425,8 +471,8 @@ describe('DupestimateComponent', () => {
   });
 
   it('should not display labor disabled label when labor units are MCAA labor and MCAA token has not expired', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.mcaaAuthDetails$ = of({
+    const mcaaFacade: McaaFacade = TestBed.inject(McaaFacade);
+    mcaaFacade.mcaaAuthDetails$ = of({
       mcaaToken: 'test-token',
       mcaaLinkDate: undefined,
       mcaaTokenExpired: false
@@ -550,13 +596,13 @@ describe('DupestimateComponent', () => {
       component.model = new DuplicateEstimateViewModel('a', 'user', 'en');
       component.duplicateForm = <any>{
         instance: {
-          resetValues() {},
+          resetValues() { },
           validate() {
             return { isValid: true };
           }
         }
       };
-      component.onFormSubmit({ preventDefault() {} });
+      component.onFormSubmit({ preventDefault() { } });
       fixture.detectChanges();
       expect(component.model.systems).toEqual(false);
     });

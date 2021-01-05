@@ -9,16 +9,13 @@ import { TeklamepSharedButtonModule } from '@hcworkspace/teklamep/shared/button'
 import { SortingCriteria, TeklamepSharedSingleOptionListModule } from '@hcworkspace/teklamep/shared/single-option-list';
 import { FormsModule } from '@angular/forms';
 import { UserDefinedSysPropsComponent } from '../user-defined-sys-props/user-defined-sys-props.component';
-import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { SystemManagerRequestController } from './system-manager-request.controller';
 import { TeklamepSharedWarningMessageBoxModule } from '@hcworkspace/teklamep/shared/warning-message-box';
 import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { using } from 'jasmine-test-cases';
-import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from './system-manager.controllers.mocks';
 import { By } from '@angular/platform-browser';
 import { TeklamepSharedLoadingScreenModule } from '@hcworkspace/teklamep/shared/loading-screen';
-import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 import { SystemManagerComponentMocks } from './system-manager-shell.component.mocks';
 
 describe('SystemManagerShellComponent', () => {
@@ -58,9 +55,7 @@ describe('SystemManagerShellComponent', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        },
-        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+        }
       ]
     }).compileComponents();
 
@@ -153,7 +148,7 @@ describe('SystemManagerShellComponent', () => {
     expect(component.newButtonDisabled).toEqual(true);
     expect(component.userInputTitleText).toEqual('systemNameCode');
     expect(component.selectedSystemTypeIndex).toEqual(unselectIndex);
-    expect(component.systemNameCodeList).toEqual([]);
+    expect(component.systemNameAndCodeList).toEqual([]);
   });
 
   it('onSelectDiscipline - deselect a discipline', () => {
@@ -192,7 +187,7 @@ describe('SystemManagerShellComponent', () => {
       expect(component.newButtonDisabled).toEqual(false);
       expect(component.selectedSystemTypeIndex).toEqual(testIndex);
       expect(component.userInputTitleText).toEqual('systemNameCode');
-      expect(component.systemNameCodeList).toEqual(expectedSystemNameCodeList);
+      expect(component.systemNameAndCodeList).toEqual(expectedSystemNameCodeList);
       expect(component.deleteButtonOnEditDisabled).toEqual(expectedDeleteButonOnEdit);
     });
 
@@ -211,7 +206,7 @@ describe('SystemManagerShellComponent', () => {
     expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
     expect((component as any).dataManager.filterSystemNameCodes).toHaveBeenCalledTimes(0);
     expect(component.newButtonDisabled).toEqual(true);
-    expect(component.systemNameCodeList).toEqual([]);
+    expect(component.systemNameAndCodeList).toEqual([]);
     expect(component.userInputTitleText).toEqual('systemNameCode');
     expect(component.selectedSystemTypeIndex).toEqual(testIndex);
     expect(component.selectedSystemNameCodeIndex).toEqual(unselectIndex);
@@ -226,7 +221,7 @@ describe('SystemManagerShellComponent', () => {
         spyOn(component as any, 'setUserInputs');
         spyOn(component as any, 'setDisabledStateOnDeleteButtons');
 
-        component.systemNameCodeList = expectedSystemNameCodeList;
+        component.systemNameAndCodeList = expectedSystemNameCodeList;
         component.onSelectSystemNameCode(testIndex);
 
         expect((component as any).setUserInputs).toHaveBeenCalledWith(
@@ -250,7 +245,7 @@ describe('SystemManagerShellComponent', () => {
     spyOn(component as any, 'setUserInputs');
     spyOn(component as any, 'setDisabledStateOnDeleteButtons');
 
-    component.systemNameCodeList = systemNameCodeMock;
+    component.systemNameAndCodeList = systemNameCodeMock;
     component.onSelectSystemNameCode(testIndex);
 
     expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
@@ -277,7 +272,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
       spyOn(component as any, 'onSelectSystemNameCode');
 
-      component.systemNameCodeList = systemNameCodeMock;
+      component.systemNameAndCodeList = systemNameCodeMock;
       component.systemTypeList = systemTypeListMock;
       component.disciplineList = disciplineListMock;
       component.selectedSystemTypeIndex = 0;
@@ -325,7 +320,7 @@ describe('SystemManagerShellComponent', () => {
   });
 
   it('deleteButtonClicked', () => {
-    component.systemNameCodeList = systemNameCodeMock;
+    component.systemNameAndCodeList = systemNameCodeMock;
     component.selectedSystemNameCodeIndex = 0;
     component.isDeleteWarningVisible = false;
 
@@ -347,7 +342,7 @@ describe('SystemManagerShellComponent', () => {
     spyOn((component as any).dataManager, 'createSystemProperty');
     spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(systemNameCodeMock);
 
-    component.systemNameCodeList = systemNameCodeMock;
+    component.systemNameAndCodeList = systemNameCodeMock;
     component.systemTypeList = systemTypeListMock;
     component.disciplineList = disciplineListMock;
     component.selectedSystemTypeIndex = 0;
@@ -360,7 +355,7 @@ describe('SystemManagerShellComponent', () => {
 
     expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
     expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(false, false);
-    expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(component.systemNameCodeList.length - 1);
+    expect((component as any).onSelectSystemNameCode).toHaveBeenCalledWith(component.systemNameAndCodeList.length - 1);
     expect((component as any).dataManager.createSystemProperty).toHaveBeenCalledWith(
       mockListProperty,
       systemTypeListMock[0].key,
@@ -382,7 +377,7 @@ describe('SystemManagerShellComponent', () => {
       spyOn((component as any).dataManager, 'updateSystemProperty');
       spyOn((component as any).dataManager, 'filterSystemNameCodes').and.returnValue(expectedSystemNameCodeList);
 
-      component.systemNameCodeList = expectedSystemNameCodeList;
+      component.systemNameAndCodeList = expectedSystemNameCodeList;
       component.systemTypeList = systemTypeListMock;
       component.disciplineList = disciplineListMock;
       component.selectedSystemTypeIndex = 0;
@@ -426,18 +421,10 @@ describe('SystemManagerShellComponent', () => {
   it('cancelUserChanges - areChanges is false', () => {
     const areChanges = false;
 
-    spyOn(component as any, 'setUserInputs');
-    spyOn(component as any, 'setDisabledStateOnDeleteButtons');
-    spyOn(component as any, 'resetInputsTitleAndNameCodeIndex').and.callThrough();
-
     component.systemNameCodeListDisabled = true;
     component.cancelUserChanges(areChanges);
 
-    expect((component as any).setUserInputs).toHaveBeenCalledWith(undefined, undefined);
-    expect((component as any).setDisabledStateOnDeleteButtons).toHaveBeenCalledWith(true, true);
-    expect((component as any).resetInputsTitleAndNameCodeIndex).toHaveBeenCalledWith('systemNameCode');
-    expect(component.userInputTitleText).toEqual('systemNameCode');
-    expect(component.systemNameCodeListDisabled).toEqual(false);
+    expect(component.isCancelWarningVisible).toEqual(false);
   });
 
   using
@@ -581,8 +568,8 @@ describe('SystemManagerShellComponent', () => {
       ) => {
         component.sortListsProperty = 'name';
         component.sortListsCriteria = sortListsCriteria;
-        component.systemNameCodeList = systemNameCodeList;
-        const initialListProperty: ListProperty = { name: initialListPropertyName, code: 'code' };
+        component.systemNameAndCodeList = systemNameCodeList;
+        const initialListProperty: SystemManagerItem = { name: initialListPropertyName, code: 'code' };
 
         (component as any).setUniqueSystemName(initialListProperty);
 
@@ -614,9 +601,7 @@ describe('SystemManagerShellComponent - IT', () => {
             prodMode: true,
             missingHandler: { logMissingKey: false }
           }
-        },
-        { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
+        }
       ]
     }).compileComponents();
 
@@ -636,10 +621,10 @@ describe('SystemManagerShellComponent - IT', () => {
       fixture.debugElement.queryAll(By.css('.btn')).find(element => element.nativeElement.innerText === buttonText);
     const systemTypePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noSystemType');
+      .find(element => element.nativeElement.innerText === 'en.noDisciplineSelected');
     const systemNameCodePlaceholder = fixture.debugElement
       .queryAll(By.css('.empty-list-placeholder'))
-      .find(element => element.nativeElement.innerText === 'en.noSystemNameCode');
+      .find(element => element.nativeElement.innerText === 'en.noSystemTypeSelected');
     const disciplineArea = fixture.debugElement.queryAll(By.css('.discipline-list-area'))
       ? fixture.debugElement.queryAll(By.css('.discipline-list-area'))[0]
       : undefined;
@@ -671,4 +656,10 @@ describe('SystemManagerShellComponent - IT', () => {
     expect(listsComponents.length).toBe(3);
     expect(inputComponent.length).toBe(1);
   });
+
+  it('closeWindow', () => {
+    const spy = spyOn((component as any).windowHandler,'closeWindow');
+    component.closeWindow();
+    expect(spy).toHaveBeenCalledTimes(1);
+  })
 });

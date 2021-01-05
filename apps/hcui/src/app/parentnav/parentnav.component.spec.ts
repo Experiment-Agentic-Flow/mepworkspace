@@ -1,6 +1,6 @@
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { async, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-
+import { Location } from '@angular/common';
 import { ParentnavComponent } from './parentnav.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
@@ -63,4 +63,12 @@ describe('ParentnavComponent', () => {
     });
     tick();
   }));
+
+  it('should go back', () => {
+    const location = TestBed.inject(Location);
+    const backSpy = spyOn(location, 'back');
+
+    subject.goBack();
+    expect(backSpy).toHaveBeenCalled();
+  });
 });

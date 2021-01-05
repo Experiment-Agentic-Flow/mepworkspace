@@ -237,11 +237,12 @@ describe('DrawingListComponent', () => {
         }));
 
         it('should ask for confirmation before deleting a drawing', fakeAsync(() => {
+            const stateService: StateService = TestBed.inject(StateService);
+            stateService.canDeleteDrawing = () => of(true);
             const drawingModel = <any>{ id: "drawing.id", name: "drawing.name" };
-
             const confirmSpy = spyOn(dialog, "custom").and.callThrough();
-            subject.deleteDrawing(drawingModel);
 
+            subject.deleteDrawing(drawingModel);
             flush();
 
             expect(confirmSpy).toHaveBeenCalled();
@@ -303,7 +304,9 @@ describe('DrawingListComponent', () => {
         });
     });
 
-    describe('re-ordering', () => {
+    // xdescribe: HON-5771 HON-6781 "allowItemReordering" deprecated in DevExtreme v20.2
+    // Removed because drawing list functionality is migrating to new takeoff (and re-ordering drawings has been broken for some time)
+    xdescribe('re-ordering', () => {
 
         it('should be disabled when editing a drawing', () => {
 

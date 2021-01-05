@@ -164,7 +164,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.revertNUD.instance.option('disabled', false);
   }
 
-   //Called from ngOnInit
+  //Called from ngOnInit
   monitorNewSystems() {
     this.adminPicklistService.systemsToUpdate$.pipe(takeWhile(() => this.alive)).subscribe(systemRecs => {
       if (systemRecs) {
@@ -177,10 +177,10 @@ export class PicklistComponent implements OnInit, OnDestroy {
   setDataSource() {
     const filterExpression = this.selectedDiscriminator
       ? [
-          ['discriminator', '=', this.selectedDiscriminator.region],
-          'and',
-          ['industry', '=', this.selectedDiscriminator.industry]
-        ]
+        ['discriminator', '=', this.selectedDiscriminator.region],
+        'and',
+        ['industry', '=', this.selectedDiscriminator.industry]
+      ]
       : undefined;
     this.systemsDataSource = new DataSource({
       store: new ArrayStore({
@@ -228,12 +228,11 @@ export class PicklistComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const systemMissingPickllist = filteredPicklist.find(
+    const systemMissingPicklist = filteredPicklist.find(
       x =>
         x.systemOrder.length === 0 && (x.context === ContextSetting.Seed || x.context === ContextSetting.Seed_Publish)
     );
-
-    if (systemMissingPickllist) {
+    if (systemMissingPicklist) {
       this.toastService.error('At least one picklist is required per system.');
       return;
     }
@@ -344,6 +343,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.editSingleSystem.emit(e);
   }
 
+  // This code doesn't run: HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2
+  // Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS
   itemReordered(e: { fromIndex: number; toIndex: number }) {
     const originalSystems = this.systems;
     this.systems = this.reorderSystemsArray(e, originalSystems);

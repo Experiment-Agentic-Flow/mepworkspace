@@ -1,17 +1,25 @@
-import { Component, OnInit, AfterViewInit, EventEmitter, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { ItemManagerFacade, PartViewModel, QuantityIs } from '@hcworkspace/hcui/item-manager/data-access';
-import { AreaType } from '@hcworkspace/hcui/item-manager/data-access';
-import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
+import { Component, EventEmitter, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { ActiveArea } from '@hcworkspace/hcui/item-manager/data-access';
-import { takeWhile, distinctUntilChanged, map } from 'rxjs/operators';
-import { DxDataGridComponent } from "devextreme-angular";
-import { MepFeatureApi } from '@hcworkspace/mepfeature';
-import { Origin, ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
-import { Observable } from 'rxjs';
-import { MockItemData } from '../item-list/mock-data';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  ActiveArea,
+  AreaType,
+  ItemManagerChildComponent,
+  ItemManagerFacade,
+  ItemManagerObject,
+  Origin,
+  PartViewModel
+} from '@hcworkspace/hcui/item-manager/data-access';
+import { TranslocoService } from '@ngneat/transloco';
+import { dxButtonOptions } from 'devextreme/ui/button';
+import { custom } from 'devextreme/ui/dialog';
+import { DxDataGridComponent } from "devextreme-angular";
+import { combineLatest, Observable } from 'rxjs';
+import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
+import * as _ from 'lodash';
+import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
+import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-item-manager-item-list',
@@ -19,34 +27,45 @@ import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/e
   styleUrls: ['./item-list.component.scss']
 })
 
-export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewInit, ItemManagerChildComponent {
+export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerChildComponent {
   @ViewChild('itemListGrid') itemListGrid: DxDataGridComponent;
-  itemSelected: EventEmitter<any> = new EventEmitter();  
+  @ViewChild('createCustomItem') createCustomItem: CreateCustomItemComponent;
+
+  itemSelected: EventEmitter<any> = new EventEmitter();
 
   alive = true;
-  _partList = [];
-  collectionView: null;
+  itemListParts$: Observable<PartViewModel[]>;
+  isDataLoaded = false;
   industry: string;
   region: string;
-  _filter: string;
-  listId: string;
   activeArea: ActiveArea;
   currentFolderInfo$: Observable<ItemManagerObject>;
   isMaterialVisible = true;
   isItemTypeVisible = true;
   isSizeVisible = true;
-  locale: string;
   isGridRendered = false;
-  partListData$: Observable<PartViewModel[]>;
-  quantityIsSource = ["Count Based", "Length Based"];
 
   createCustomItemModalState$: Observable<boolean>;
+  materialsList$: Observable<string[]>;
+  itemTypesList$: Observable<string[]>;
+  manufacturersList$: Observable<string[]>;
+  activeArea$: Observable<ActiveArea>;
+  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  isSwissRegion$: Observable<boolean>;
+  isEUContent$: Observable<boolean>;
+  companyIndustry$: Observable<DiscriminatorIndustry>;
+  selectedPartId: string;
+  selectedPartName: string;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
     private route: ActivatedRoute,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private translocoService: TranslocoService,
+    private itemManagerStateService: ItemManagerStateService
   ) {
+
+    this.itemManagerFacade.resetFolderState();
 
     appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
@@ -69,54 +88,85 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
       })
     );
 
-    this.partListData$ = this.itemManagerFacade.partList$.pipe(takeWhile( () => this.alive))
     this.createCustomItemModalState$ = this.itemManagerFacade.createCustomItemModalState$;
+    this.itemListParts$ = this.itemManagerFacade.partList$;
+    this.activeArea$ = this.itemManagerFacade.activeArea$;
+    this.selectCachedCreateCustomItemFormData$ = this.itemManagerFacade.selectCachedCreateCustomItemFormData$;
+    this.itemManagerFacade.selectedItemId$.pipe(takeWhile( () => this.alive)).subscribe(partId => this.selectedPartId = partId);
+    this.itemManagerFacade.selectedPartName$.pipe(takeWhile( () => this.alive)).subscribe(partName => this.selectedPartName = partName);
+
+    this.isSwissRegion$ = this.itemManagerStateService.isSwissRegion$;
+    this.isEUContent$ = this.itemManagerStateService.isEUContent$;
+    this.companyIndustry$ = this.itemManagerStateService.companyIndustry$;
+
+    this.itemManagerFacade.loadMaterialsList();
+    this.itemManagerFacade.loadItemTypesList();
+    this.itemManagerFacade.loadManufacturersList();
+
+    this.materialsList$ = this.itemManagerFacade.materialsList$;
+    this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
+    this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
   }
 
   ngOnInit() {
-    this.currentFolderInfo$.subscribe((folderInfo) => {
-      this.populateNavItems(folderInfo);
-    });
-    
-  }
-
-  ngAfterViewInit(): void {
+    this.isDataLoaded = false;
     this.itemManagerFacade.loadItemList(this.activeArea.id, Origin.ItemManager, this.region);
+    this.itemManagerFacade.loadItemListParts(this.activeArea.id);
+
+    combineLatest([this.itemManagerFacade.itemListLoaded$, this.itemManagerFacade.itemListPartsLoaded$])
+    .pipe(
+      filter(([itemListLoaded, itemListPartsLoaded]) => itemListLoaded && itemListPartsLoaded),
+      withLatestFrom(this.currentFolderInfo$),
+      takeWhile(() => this.alive)
+    )
+    .subscribe(
+      (([_, folderInfo]) => {
+        this.populateNavItems(folderInfo);
+        this.isDataLoaded = true;
+      })
+    )
   }
 
-  getSizes(options) {
-    return options.data ? {store: options.data.sizes} : {store:[]};
-  }
-
-  calculateQuantityIsValue(rowData) {
-    return rowData.quantityIs > 0 ? 'Length Based' : "Count Based";    
-  }
+  calculateQuantityIsValue = (rowData) :string => {
+    const i18nkeys = ['count-based','length-based'];
+    if ( rowData.quantityIs in i18nkeys ) {
+      return this.translocoService.translate(`createCustomItem.${i18nkeys[rowData.quantityIs]}`);
+    }
+    return '';
+  };
 
   updateRowSelection(e) {
+    // Ignore clicking header cells etc
+    if ( e.rowIndex === undefined) { return; }
+
+    // Only select/deselect row when clicking designated selection column cells
     if ( e.columnIndex === 0 ) {
       const grid = this.itemListGrid.instance;
       if ( grid.isRowSelected(e.data) ) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => grid.deselectRows(e.data));
+        setTimeout(() => {
+          grid.deselectRows(e.data);
+          this.itemManagerFacade.setSelectedItem(undefined);
+        });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
+        const selectedId = grid.getSelectedRowsData()[0]?.id;
+        this.itemManagerFacade.setSelectedItem(selectedId);
       }
     }
+
+    // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
+    // so we need to stop events propagating here
+    // https://supportcenter.devexpress.com/ticket/details/t511109/dxdatagrid-how-to-avoid-row-selection-on-clicking-a-readonly-column
+    e.event.stopImmediatePropagation();
   }
 
   onGridReady(e) {
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
     }
-  }
-
-  setSizeCellValue(rowData){
-    if (rowData && rowData.sizes && rowData.sizes.length > 0){
-      return rowData.sizes[0];
-    }
-    return null;
   }
 
   onCellPrepared(e) {
@@ -145,7 +195,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
 
     this.itemManagerFacade.setBreadcrumbs(crumbs);
   }
- 
+
   addItem() {
     throw new Error("Method not implemented.");
   }
@@ -155,15 +205,73 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, AfterViewIni
   }
 
   deleteItem() {
-    throw new Error("Method not implemented.");
+    if (this.selectedPartId) {
+      const result = this.showDeleteConfirmationDialog(this.selectedPartName);
+      if (result) {
+        result.show().then((dialogResult: any) =>{
+          if (dialogResult) {
+            this.itemManagerFacade.deletePart(this.selectedPartId);
+          }
+        });
+      }
+    }
+  }
+
+  showDeleteConfirmationDialog(itemDescription: string) {
+    let title, message, confirmButtonLabel, cancelButtonLabel;
+      const translationRootKey = 'createCustomItem.deleteDialog';
+      title = this.translocoService.translate(`${translationRootKey}.title`);
+      message = this.translocoService.translate(`${translationRootKey}.message`, { itemDescription });
+      cancelButtonLabel = this.translocoService.translate(`${translationRootKey}.cancelButton`);
+      confirmButtonLabel = this.translocoService.translate(`${translationRootKey}.confirmButton`);
+
+    return custom({
+      title,
+      messageHtml: message,
+      buttons: [
+        <dxButtonOptions>{
+          text: cancelButtonLabel,
+          elementAttr: { class: 'modal-cancel-button' },
+          onClick: e =>  false
+        },
+        <dxButtonOptions>{
+          text: confirmButtonLabel,
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => true
+        }
+      ],
+      showTitle: true
+    });
   }
 
   clearSelectedItem() {
     throw new Error("Method not implemented.");
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+    customItem.parentId = this.activeArea.id;
+    this.itemManagerFacade.createCustomItem(customItem)
   }
 
+  closePanel() {
+    this.itemManagerFacade.closeCreateCustomItemModal();
+  }
+
+  onUpdateCreateItemFormState(formState) {
+    this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
+  }
+
+  onSetClearForm(clearForm: boolean) {
+    this.itemManagerFacade.setClearForm(clearForm);
+  }
+
+  onOpen() {
+    this.createCustomItem?.onOpen();
+  }
+
+  ngOnDestroy() {
+    // for some reason the reset not running when navigating away from /mycontent to /estimates so we run it in constructor as well
+    this.itemManagerFacade.resetFolderState();
+    this.alive = false;
+  }
 }

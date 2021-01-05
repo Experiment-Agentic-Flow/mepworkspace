@@ -296,7 +296,8 @@ describe('Estimates Reducer', () => {
 
     const updatedEstimate = createEstimates('id1', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
 
-    const result = estimatesReducer(<any>state, new EditEstimate(updatedEstimate));
+    const featureScheduleItems = true;
+    const result = estimatesReducer(<any>state, new EditEstimate(updatedEstimate, featureScheduleItems));
 
     expect(result.estimateLaborChangeSaving).toBeTruthy();
   });
@@ -337,6 +338,7 @@ describe('Estimates Reducer', () => {
     const estimate = createEstimates('id2', 'newEstimate', false, MeasurementSystem.UsScale, 'projectId', 'estimateid', 'estimatorname', new Date(), LaborUnits.TrimbleLabor);
     const estimateViewModel: DuplicateEstimateViewModel =  {
       originalId: 'id1',
+      dueDate: null,
       estimatorName: 'name',
       name: 'estimate1',
       scheduleItems: false,
