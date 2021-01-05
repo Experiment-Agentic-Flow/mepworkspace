@@ -3,7 +3,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest, EMPTY, merge, Observable, of } from 'rxjs';
-import { mergeMap, filter, distinct, count, map, withLatestFrom, flatMap } from 'rxjs/operators';
+import { mergeMap, filter, distinct, count, map, withLatestFrom, flatMap, tap } from 'rxjs/operators';
 import { SummaryNotificationModel } from './summary-notification.model';
 
 @Component({
@@ -64,6 +64,7 @@ export class SummaryNotificationsComponent implements OnInit {
       filter(item => !item.laborHours),
       distinct(x => x.fittingId + x.size),
       count(),
+      tap(count => console.log('count=', count)),
       map(missingLaborCount => {
         return missingLaborCount
           ? [
