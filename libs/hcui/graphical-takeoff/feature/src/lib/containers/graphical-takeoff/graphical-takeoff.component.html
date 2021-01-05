@@ -10,7 +10,7 @@
   [tools]="tools"
   [activeDrawing]="activeDrawing"
   [availableScales]="scales$ | async"
-  [isScaleSet]="false"
+  [selectedScale]="stateService.activeDrawingScale$ | async"
   [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
   [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
   [canRotate]="true"

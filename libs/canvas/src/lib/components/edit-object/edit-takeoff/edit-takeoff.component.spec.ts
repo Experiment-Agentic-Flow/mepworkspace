@@ -58,4 +58,29 @@ describe('EditTakeoffComponent', () => {
     expect(component.takeoffProperties.takeoffItem.id).toEqual('');
     expect(component.takeoffProperties.takeoffItem.name).toEqual('none');
   })
+
+  it('ngOnInit() should set takeoffitems if needed', () => {
+    component.takeoffItems = undefined;
+    component.ngOnInit();
+    expect(component.takeoffItems).toBeTruthy();
+  });
+
+  it('onTakeoffItemChanged() should call setTakeoffItemById', () => {
+    const setSpy = spyOn(component, "setTakeoffItemById");
+    const fakeEvent = { value: "asdf" };
+    component.onTakeoffItemChanged(fakeEvent);
+    expect(setSpy).toHaveBeenCalledWith("asdf");
+  });
+
+  it('setTakeoffItemById() should NOT set takeoffproperties or call applyChanges()', () => {
+    const expected = { id: "bleh", name: "blah"};
+    component.takeoffProperties.takeoffItem = expected;
+    component.takeoffItems = [{id: "foo"}, {id: "bar"}];
+    const applySpy = spyOn(component, "applyChanges");
+
+    component.setTakeoffItemById("42");
+
+    expect(applySpy).not.toHaveBeenCalled();
+    expect(component.takeoffProperties.takeoffItem).toEqual({...expected});
+  });
 });
