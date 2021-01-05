@@ -287,13 +287,15 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.heading).toEqual('Labor Missing Heading');
     });
 
-    it('should display the labor missing notification message that includes the count of items', () => {
+    fit('should display the labor missing notification message that includes the count of items', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = of(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: 'No Size' }
+      ]);
 
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => <any>'Labor Missing Message';
