@@ -166,8 +166,8 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
     this.siteForm.get('address.country').setValue(event);
   }
 
-  deleteSite(){
-    const result= custom({
+  deleteSite() {
+    const result = custom({
       title: this.translocoService.translate('sites.deleteSite'),
       messageHtml: this.translocoService.translate('sites.warningDelete'),
       buttons: [
@@ -187,12 +187,11 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
       ],
       showTitle: true
     }).show();
-    result.then((dialogResult:any)=>{
-      if(dialogResult){
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
         this.safeForDeactivate = true;
         this.sitesFacade.deleteSite(this.siteForm.get('id').value);
       }
     });
-
   }
 }
