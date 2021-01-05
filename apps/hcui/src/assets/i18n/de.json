@@ -945,7 +945,8 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "Fehler beim Laden der Standorte",
-    "failedSaveSite": "Fehler beim Speichern des Standorts"
+    "failedSaveSite": "Fehler beim Speichern des Standorts",
+    "failedDeleteSite": "Fehler beim Löschen des Standorts"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
