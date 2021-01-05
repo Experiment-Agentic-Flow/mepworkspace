@@ -93,7 +93,7 @@ describe('PricingLaborComponent', () => {
     });
   });
 
-  it('calculateTotalPrice() should calculate total labor', async () => {
+  it('calculateTotalLabor() should calculate total labor', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
 

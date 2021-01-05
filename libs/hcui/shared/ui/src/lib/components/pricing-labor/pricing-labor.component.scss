@@ -1,4 +1,5 @@
 @import 'theme.scss';
+
 .takeoff-pricing-labor-container {
   .panel-body {
     font-weight: 600;
@@ -19,12 +20,6 @@
   .panel-body-container {
     margin-left: 10px;
     margin-right: 10px;
-  }
-
-  ::ng-deep tr.dx-header-row td {
-    & div.dx-datagrid-text-content.dx-text-content-alignment-right {
-      justify-content: flex-end;
-    }
   }
 
   ::ng-deep.dx-datagrid {
