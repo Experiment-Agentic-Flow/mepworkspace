@@ -19,6 +19,7 @@ import { ItemQuantityComponent } from './components/item-quantity/item-quantity.
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
+import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 
@@ -48,6 +49,7 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
+    NotificationBoxComponent,
     WorkBreakdownSelectionComponent
   ],
 
@@ -60,6 +62,7 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
+    NotificationBoxComponent,
     WorkBreakdownSelectionComponent
   ]
 })

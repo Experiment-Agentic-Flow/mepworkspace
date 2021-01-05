@@ -21,7 +21,7 @@ export class SummaryFeatureStateService extends StateService {
   sessionToken$: Observable<SessionToken>;
   contentViewType$: Observable<ContentViewType>;
   datePriceUpdateAvailable$: Observable<Date>;
-  isPriceUpdateAvailable$: Observable<Boolean>;
+  isPriceUpdateAvailable$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
@@ -84,7 +84,7 @@ export class SummaryFeatureStateService extends StateService {
     );
     this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.priceUpdateAvailable)
+      map(e => e.priceUpdateAvailable as boolean)
     );
 
     this.contacts$ = contactsFacade.contacts$;
