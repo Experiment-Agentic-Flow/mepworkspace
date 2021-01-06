@@ -41,7 +41,7 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: '1' };
+    const expectedResult = { result: 1 };
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
 
     component.sendSelectionMethod(event);
