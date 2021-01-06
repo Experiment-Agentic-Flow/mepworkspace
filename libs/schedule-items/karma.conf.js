@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     junitReporter: {
       outputDir: '../../testreports',
-      outputFile: 'scheduleitems.xml',
+      outputFile: 'schedule-items.xml',
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
@@ -26,7 +26,7 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../testreports/scheduleitems/coverage'),
+      dir: join(__dirname, '../../testreports/schedule-items/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
