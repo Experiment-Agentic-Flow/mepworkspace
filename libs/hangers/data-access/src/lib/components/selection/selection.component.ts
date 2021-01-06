@@ -33,8 +33,12 @@ export class SelectionComponent implements OnInit {
       return;
     }
 
-    this.numberOfSelectedElements = this.messageHandler.sendRequest('OnSelectionCommand', [
-      event.selectedItem.ID
-    ]).result;
+    var requestResponse = this.messageHandler.sendRequest('OnSelectionCommand', [event.selectedItem.ID]);
+
+    if (requestResponse === null) {
+      return;
+    }
+    
+    this.numberOfSelectedElements = requestResponse.result;
   }
 }
