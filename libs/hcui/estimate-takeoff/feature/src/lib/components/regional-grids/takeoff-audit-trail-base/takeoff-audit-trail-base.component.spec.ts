@@ -87,7 +87,7 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     expect(component.showDeleteButton).toBeTruthy();
   });
 
-  it('onContentReady() should hide the delete button and reset selectedItemKeys', () => {
+  it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
     const component = fixture.componentInstance;
 
