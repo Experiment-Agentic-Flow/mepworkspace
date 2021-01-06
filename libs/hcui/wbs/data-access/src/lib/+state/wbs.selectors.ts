@@ -5,7 +5,7 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 const getWbsState = createFeatureSelector<WbsState>(wbsFeatureKey);
 const getAllWbsReferenceData = createSelector(
   getWbsState,
-  state => state.wbsReferenceData
+  state => state.wbsReferenceDataList
 );
 
 const getReferenceDataEntry = createSelector(
