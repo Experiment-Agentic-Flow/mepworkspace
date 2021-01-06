@@ -4,7 +4,7 @@ import { WbsReferenceData } from './../models/wbsReferenceData';
 
 describe('Wbs Selectors', () => {
   let storeState: any = null;
-  const dummyWbsReferenceData: WbsReferenceData[] = [
+  const wbsReferenceDataStub: WbsReferenceData[] = [
     {
       forestId: 'testForest',
       id: '1234',
@@ -22,23 +22,38 @@ describe('Wbs Selectors', () => {
       treeName: 'Work Breakdown'
     }
   ];
+
   beforeEach(() => {
     storeState = {
       workBreakdownStructures: {
         customerHasWbsForest: false,
-        wbsReferenceData: dummyWbsReferenceData
+        wbsReferenceData: wbsReferenceDataStub
       }
     };
   });
 
   it('getWbsReferenceData should return the current wbsReferenceData', () => {
-    const result = wbsQuery.getWbsReferenceData(storeState);
-    expect(result).toEqual(dummyWbsReferenceData);
+    const result = wbsQuery.getAllWbsReferenceData(storeState);
+    expect(result).toEqual(wbsReferenceDataStub);
   });
 
-  it('getWbsTree should return ', () => {
-    const result = wbsQuery.getReferenceDataTree('Work Breakdown');
-    console.log(result);
+  it('getWbsTree should return null when a tree is not found by provided treeName', () => {
+    const emptyRefDataState = {
+      workBreakdownStructures: {
+        customerHasWbsForest: false
+      }
+    };
+    const result = wbsQuery.getReferenceDataEntry(emptyRefDataState, { treeName: 'testTree' });
+    expect(result).toBeNull();
+  });
+
+  it('getWbsTree should return a WbsReferenceData object by provided treeName', () => {
+    const treeName = 'Work Breakdown';
+    const result = wbsQuery.getReferenceDataEntry(storeState, { treeName: treeName });
+
     expect(result).toBeTruthy();
+    expect(result.treeName).toEqual(treeName);
+    expect(result.forestId).toEqual('testForest2');
+    expect(result.id).toEqual('4567');
   });
 });
