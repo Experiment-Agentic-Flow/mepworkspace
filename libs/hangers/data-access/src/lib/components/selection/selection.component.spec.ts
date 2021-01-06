@@ -47,7 +47,7 @@ describe('SelectionComponent', () => {
     component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual('1');
+    expect(component.numberOfSelectedElements).toEqual(1);
   });
 
   it('should send no selection', () => {
@@ -55,7 +55,7 @@ describe('SelectionComponent', () => {
       selectedItem: null
     };
 
-    const expectedNumberOfSelectedElement = '0';
+    const expectedNumberOfSelectedElement = 0;
     const router = TestBed.inject<DistributionRouter>(DistributionRouter);
     const routerSpy = spyOn(router, 'onSelectionCommand');
 
