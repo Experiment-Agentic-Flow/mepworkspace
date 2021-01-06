@@ -1,7 +1,7 @@
 @import 'theme.scss';
 
 .summary-grid-container {
-  height: calc(100% - 84px) !important;
+  height: calc(100% - 36px) !important;
 }
 
 :host ::ng-deep .summary-grid-container .dx-datagrid .dx-datagrid-content {
