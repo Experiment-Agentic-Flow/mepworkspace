@@ -1,3 +1,4 @@
+import { wbsQuery } from './wbs.selectors';
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { WbsPartialState } from './wbs.reducer';
@@ -6,5 +7,8 @@ import { WbsPartialState } from './wbs.reducer';
   providedIn: 'root'
 })
 export class WbsFacade {
+ getReferenceDataTree(treeName: string) {
+  return this.store.select(wbsQuery.getReferenceDataTree(treeName));
+ } 
   constructor(private store: Store<WbsPartialState>) {}
 }
