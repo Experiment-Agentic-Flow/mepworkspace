@@ -28,7 +28,8 @@ describe('SiteDetailsComponent', () => {
     get sites$() {
       return of([]);
     },
-    saveSite(site) {}
+    saveSite(site) {},
+    deleteSite(site) {}
   };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
@@ -306,6 +307,165 @@ describe('SiteDetailsComponent', () => {
       expect(component.safeForDeactivate).toBeTruthy();
     });
   });
+
+  describe('onDelete', () => {
+    it('should remain on the same page (edit page) when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '5000',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(router.navigate).not.toHaveBeenCalled();
+    }));
+
+    it('should have the same form values when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+      const expectedSiteAddress: Site = component.siteForm.value.address;
+      expect(expectedSiteAddress.addressLine1).toEqual(sites[1].addressLine1);
+      expect(expectedSiteAddress.addressLine2).toEqual(sites[1].addressLine2);
+      expect(expectedSiteAddress.city).toEqual(sites[1].city);
+      expect(expectedSiteAddress.country).toEqual(sites[1].country);
+      expect(expectedSiteDetails.name).toEqual(sites[1].name);
+      expect(expectedSiteAddress.postalCode).toEqual(sites[1].postalCode);
+      expect(expectedSiteAddress.stateProvince).toEqual(sites[1].stateProvince);
+    }));
+
+    fit('should call deleteSite on confirming delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(sitesFacadeStub.deleteSite).toHaveBeenCalledWith(sites[1].id);
+    }));
+
+    it('should set component as safe to be deactivated on confirming delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(component.safeForDeactivate).toBeTruthy();
+    }));
+  });
+
 
   describe('canDeactivate', () => {
     it('should return true if the component was just created', () => {
