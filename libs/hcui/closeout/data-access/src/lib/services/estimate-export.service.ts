@@ -13,14 +13,13 @@ import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.mod
 @Injectable({
   providedIn: 'root'
 })
-export class EstimateExport {
+export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService
   ) {}
 
-  //TODO Test for getExcelTemplate
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
@@ -42,23 +41,30 @@ export class EstimateExport {
   }
 
   exportFinalPricing(worksheet: Worksheet, closeoutState: CloseoutState, estimate: Estimate) {
-    let finalPricingData: any;
-    finalPricingData = this.getFinalPricingData(closeoutState, estimate);
+    //get estimate and final pricing information for estimate export
+    const finalPricingData = this.getFinalPricingData(closeoutState, estimate);
 
     const rowsToDelete = [];
     let columnHeaderWidth = 10;
     let columnValueWidth = 10;
     worksheet.eachRow((row: Row, rowNumber: string) => {
+      //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
+
       if (headerCell.name != null) {
         const dataCell: FinalPricingRowTemplate = finalPricingData[headerCell.name];
+
         if (dataCell != null) {
+          //if data cell is a removable one for the estimate region, add it to the delete array
           if (dataCell.removableRowForRegion != null && dataCell.removableRowForRegion.includes(estimate.region)) {
             rowsToDelete.push(rowNumber);
           } else {
+            //B column is the column that contains the values
             const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
+
+            //calculate the width for each column
             columnHeaderWidth =
               dataCell.translatedHeader.length > columnHeaderWidth
                 ? dataCell.translatedHeader.length
@@ -68,6 +74,7 @@ export class EstimateExport {
                 ? dataCell.cellValue.length
                 : columnValueWidth;
 
+            //remove the header cell name which was used as a property key for value mapping
             headerCell.removeName(headerCell.name);
           }
         }
@@ -75,14 +82,16 @@ export class EstimateExport {
       }
     });
 
+    //delete the rows which are not visible for a specific region
     rowsToDelete.forEach((rowNumber, index) => {
       worksheet.spliceRows(rowNumber - index, 1);
     });
 
+    //set columns width
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
   }
-  //TODO Test for getFinalPricingData. mock datas for cellValue
+
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const totalLabourHours = closeoutState.labor.totalHours;
@@ -253,13 +262,15 @@ export class EstimateExport {
       },
       subContractors_total: <FinalPricingRowTemplate>{
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.total') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.total') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       subContractors_subtotal: <FinalPricingRowTemplate>{
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.subContractorsPricing.total, 'decimal'),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.subtotal') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.subtotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       subContractors_adjustment: <FinalPricingRowTemplate>{
         cellValue: finalPricingState.subContractorsPricing.adjustment,

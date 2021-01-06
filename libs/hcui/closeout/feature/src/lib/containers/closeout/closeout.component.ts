@@ -1,7 +1,7 @@
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
-import { CloseoutFacade, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take, filter } from 'rxjs/operators';
@@ -60,8 +60,6 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   value: number;
   index: number;
 
-  myarray = [{ header: 'Tax (%):', key: 'tax', value: '' }];
-
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel) {
@@ -80,7 +78,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;
-  selectedEstimate: any;
+  selectedEstimate: Estimate;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -88,9 +86,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
-    private closeoutStateService: CloseoutStateService,
-    private closeoutService: CloseoutService
-  ) {}
+    private closeoutStateService: CloseoutStateService) {}
 
   ngOnInit() {
     this.closeoutFacade.equipment$
@@ -147,9 +143,14 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     );
     this.featureFlagData$ = this.closeoutStateService.featureFlagData$;
 
-    combineLatest([this.estimatesFacade.allEstimates$, this.closeoutFacade.finalPricing$]).pipe(takeWhile(()=>this.alive), filter(([estimates, finalPricing])=>finalPricing!=null)).subscribe(([estimates, finalPricing]) =>{
-      this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId)
-    });
+    combineLatest([this.estimatesFacade.allEstimates$, this.closeoutFacade.finalPricing$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([estimates, finalPricing]) => finalPricing != null)
+      )
+      .subscribe(([estimates, finalPricing]) => {
+        this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId);
+      });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
