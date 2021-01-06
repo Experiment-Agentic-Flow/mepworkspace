@@ -54,8 +54,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/contacts/contact";
     },
     get sitesURI() {
-      //return "https://dev-services.trimbleplatform.ninja/sites/site";
-      return "http://localhost:48791/sites/site";
+      return "https://dev-services.trimbleplatform.ninja/sites/site";
+      //return "http://localhost:47000/sites/site";
     },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
