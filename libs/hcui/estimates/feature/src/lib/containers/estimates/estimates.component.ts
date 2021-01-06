@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AuthFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { map, filter, switchMapTo, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { Observable } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+
 @Component({
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
@@ -15,10 +16,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     map(estimates => estimates && estimates.length > 0)
   );
 
-  loggingOut$: Observable<boolean> = this.authFacade.isAuthenticated$;
+  loggingOut$: Observable<boolean>;
   alive = true;
 
-  constructor(private estimatesFacade: EstimatesFacade, private authFacade: AuthFacade) {}
+  constructor(private estimatesFacade: EstimatesFacade, estimateStateService: StateService) {
+    this.loggingOut$ = estimateStateService.isAuthenticated$;
+  }
+
   ngOnInit() {
     this.estimatesFacade.loaded$
       .pipe(
