@@ -26,6 +26,7 @@ import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, C
   SubContractorGroup, SubContractor, FinalPricingPayloadModel, MaterialPricingModel, LaborPricingModel,
   RentalEquipmentPricingModel, GeneralExpensePricingModel, SubContractorsPricingModel, Breakdown,
   BreakdownPayloadModel, GlobalFactors } from  '../models';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -226,7 +227,7 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  exportEstimate(selectedEstimate: any) {
+  exportEstimate(selectedEstimate: Estimate) {
     this.store.dispatch(new ReadExportEstimateTemplate(selectedEstimate));
   }
 }

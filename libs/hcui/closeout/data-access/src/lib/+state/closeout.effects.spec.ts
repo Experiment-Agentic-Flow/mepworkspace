@@ -24,13 +24,15 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError,
+  ReadExportEstimateTemplate, ExportEstimate, ExportEstimateSuccess
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
   AllLaborPayloadModel
 } from '../models';
 import { LaborSection } from './closeout.reducer';
+import { EstimateExportService } from '../services/estimate-export.service';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -143,6 +145,12 @@ describe('CloseoutEffects', () => {
       estimates: { selectedId: 'est-1' }
     };
 
+    const estimateExportService = {
+      getExcelTemplate() {},
+      exportEstimate() {},
+      downloadEstimateReport() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -150,6 +158,7 @@ describe('CloseoutEffects', () => {
         DataPersistence,
         { provide: ToastService, useFactory: () => { } },
         { provide: CloseoutService, useValue: closeoutServiceStub },
+        { provide: EstimateExportService, useFactory: () => estimateExportService },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
     });
@@ -157,7 +166,7 @@ describe('CloseoutEffects', () => {
     effects = TestBed.inject(CloseoutEffects);
   });
 
-  describe('Load Closeout', () => {    
+  describe('Load Closeout', () => {
     it('should load labour', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
       spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));
@@ -680,5 +689,31 @@ describe('CloseoutEffects', () => {
 
       expect(effects.updateDrawingBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
     });
-  })
+  });
+
+  describe('export estimate', () => {
+    it('should read estimate template and return ExportEstimate action', () => {
+      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
+      const resource = <any>{};
+      const selectedEstimate = <any>{};
+      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(of(resource));
+
+      actions = hot('a', { a: new ReadExportEstimateTemplate(<any>{}) });
+
+      expect(effects.readExportEstimateTemplate$).toBeObservable(
+        hot('a', { a: new ExportEstimate(resource, selectedEstimate) })
+      );
+    });
+
+    it('should create and download estimate export and return ExportEstimateSuccess action', () => {
+      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService, 'exportEstimate').and.returnValue(of(<any>{}));
+      const downloadSpy = spyOn(estimateExportService, 'downloadEstimateReport');
+
+      actions = hot('a', { a: new ExportEstimate(<any>{}, <any>{}) });
+
+      expect(effects.exportEstimate$).toBeObservable(hot('a', { a: new ExportEstimateSuccess() }));
+      expect(downloadSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
