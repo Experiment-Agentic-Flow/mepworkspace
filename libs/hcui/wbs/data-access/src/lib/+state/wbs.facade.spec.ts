@@ -9,7 +9,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
-    customerHasWbsForest : false,
+    customerHasWbsForest: false,
     wbsReferenceData: null
   };
 
@@ -28,19 +28,19 @@ describe('WbsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should be created', () => {
+  it('getReferenceDataEntry should return WbsReferenceData by treeName', () => {
     const subject = TestBed.inject(WbsFacade);
 
+    const treeName = 'Wbs test tree';
     spyOn(store, 'select').and.callFake(selector => {
-      if (selector === wbsQuery.getWbsReferenceData) {
-        return of(<WbsReferenceData> {treeName: 'Work Breakdown'});
+      if (selector === wbsQuery.getReferenceDataEntry) {
+        return of(<WbsReferenceData>{ treeName: treeName });
       }
       return EMPTY;
     });
 
     const emits = [];
-    subject.getReferenceDataTree('Work Breakdown').subscribe(data => emits.push(data));
+    subject.getReferenceDataEntry(treeName).subscribe(data => emits.push(data));
     expect(emits).not.toBeNull();
   });
-  
 });
