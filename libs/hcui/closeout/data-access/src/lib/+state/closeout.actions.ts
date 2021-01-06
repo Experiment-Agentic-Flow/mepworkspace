@@ -6,6 +6,7 @@ import {
   GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
   Breakdown, BreakdownPayloadModel, GlobalFactors
 } from '../models';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -385,12 +386,12 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 
 export class ReadExportEstimateTemplate implements Action {
   readonly type = CloseoutActionTypes.ReadExportEstimateTemplate;
-  constructor(public selectedEstimate: any) {}
+  constructor(public selectedEstimate: Estimate) {}
 }
 
 export class ExportEstimate implements Action {
   readonly type = CloseoutActionTypes.ExportEstimate;
-  constructor(public resource: Blob, public selectedEstimate: any) {}
+  constructor(public resource: Blob, public selectedEstimate: Estimate) {}
 }
 
 export class ExportEstimateSuccess implements Action {

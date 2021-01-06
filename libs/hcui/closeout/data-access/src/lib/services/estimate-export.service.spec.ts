@@ -13,6 +13,8 @@ import {
 } from '../models/finalPricing';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutState } from './../+state/closeout.reducer';
+import { using } from 'jasmine-test-cases';
+import { Worksheet, Workbook } from 'exceljs';
 
 describe('EstimateExportService', () => {
   let estimateExportService: any;
@@ -165,5 +167,67 @@ describe('EstimateExportService', () => {
         jasmine.objectContaining(expectedFinalPricingData.subContractors_adjustment)
       );
     });
+
+    using
+      .cases(
+        [
+          {
+            laborPricing_total: <any>{
+              cellValue: '12',
+              translatedHeader: 'Labor'
+            },
+            laborUnits: <any>{
+              cellValue: 'laborTest',
+              translatedHeader: 'Labor total',
+              removableRowForRegion: ['UK']
+            }
+          },
+          'CH'
+        ],
+        [
+          {
+            estimateTotal: <any>{
+              cellValue: '13',
+              translatedHeader: 'Estimate Total'
+            },
+            measurementUnits: <any>{
+              cellValue: null,
+              translatedHeader: 'Measurement Units',
+              removableRowForRegion: ['UK']
+            }
+          },
+          'UK'
+        ]
+      )
+      .it(
+        'should update final pricing worksheet with final pricing and estimate information',
+        (finalPricingData, region) => {
+          const workbook: Workbook = new Workbook();
+          const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
+          const keys = Object.keys(finalPricingData);
+          worksheet.getCell('A3').name = keys[0];
+          worksheet.getCell('A3').value = finalPricingData[keys[0]].translatedHeader;
+          worksheet.getCell('A4').name = keys[1];
+          worksheet.getCell('A4').value = finalPricingData[keys[1]].translatedHeader;
+
+          const estimateExportService = TestBed.inject(EstimateExportService);
+          spyOn(estimateExportService, 'getFinalPricingData').and.returnValue(finalPricingData);
+          const closeoutState = <any>{};
+          const estimate = <any>{ region: region };
+
+          estimateExportService.exportFinalPricing(worksheet, closeoutState, estimate);
+
+          expect(worksheet).toBeTruthy();
+
+          let i = 0;
+          worksheet.eachRow((row, rowNumber) => {
+            const valueCell = worksheet.getCell('B' + rowNumber);
+            const headerCell = worksheet.getCell('A' + rowNumber);
+            expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
+            expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
+            ++i;
+          });
+        }
+      );
   });
 });
