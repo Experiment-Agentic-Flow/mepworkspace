@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
-import { provideMockStore, MockState } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
 import { ToastService } from '@hcworkspace/utils-common';
@@ -33,6 +33,7 @@ import {
 } from '../models';
 import { LaborSection } from './closeout.reducer';
 import { EstimateExportService } from '../services/estimate-export.service';
+import { CloseoutFacade } from './closeout.facade';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -151,6 +152,13 @@ describe('CloseoutEffects', () => {
       downloadEstimateReport() {}
     };
 
+    const closeoutFacadeStub = <any>{
+      get closeoutState$() {
+        return of(<any>{});
+      },
+      raiseApiError() {}
+    };
+
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
@@ -158,6 +166,7 @@ describe('CloseoutEffects', () => {
         DataPersistence,
         { provide: ToastService, useFactory: () => { } },
         { provide: CloseoutService, useValue: closeoutServiceStub },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
