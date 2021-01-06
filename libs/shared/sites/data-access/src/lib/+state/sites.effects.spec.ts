@@ -339,13 +339,25 @@ describe('SitesEffects', () => {
       expect(router.navigate).toHaveBeenCalledWith(['/sites']);
     });
 
-    it('should redirect to sites overview after DeleteSiteSuccess dispatched when not using contacts on a popup', () => {
+    it('should redirect to sites overview after DeleteSiteSuccess dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
 
       effects = TestBed.inject(SitesEffects);
-      const action = SitesActions.deleteSiteSuccess({ payload: 'id' });
+
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+
+      const action = SitesActions.deleteSiteSuccess({ payload: site.id });
 
       actions$ = hot('-a', { a: action });
 
