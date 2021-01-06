@@ -90,7 +90,18 @@ describe('Sites Reducer', () => {
       stateProvince: '__TestProvince1__',
       postalCode: '__TestPostalCode1__'
     }
+    const siteNotUpdated:Site={
+      id: '3000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
     initialState.sites.push(site);
+    initialState.sites.push(siteNotUpdated);
     initialState.isBusy = true;
     const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
     site.name='__ModifiedName__';
