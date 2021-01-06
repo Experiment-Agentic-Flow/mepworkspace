@@ -43,7 +43,6 @@ export class WbsOrganizerService {
       TC.ServiceResponse<WbsTreeResponse>
     >;
     return from(createTreeResult);
-
   }
 
   private validateConfiguration() {

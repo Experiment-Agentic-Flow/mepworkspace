@@ -22,7 +22,6 @@ describe('Wbs Selectors', () => {
       treeName: 'Work Breakdown'
     }
   ];
-
   beforeEach(() => {
     storeState = {
       workBreakdownStructures: {

@@ -133,7 +133,7 @@ describe('WbsOrganizerService', () => {
       const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
       orgClient.config.credentials = { token: '12345' };
 
-     service.wbsReferenceTreeId = treeId;
+      service.wbsReferenceTreeId = treeId;
 
       expect(() => service.createCustomerForest('testForestId')).toThrowError(
         'Workbreakdown Reference Tree Id is not defined'
