@@ -20,9 +20,9 @@ export class WbsOrganizerService {
     private organizerClient: OrganizerClient,
     private logsFacade: LogsFacade,
     private wbsFacade: WbsFacade
-  ) 
+  )
   {
-    this.wbsFacade.getReferenceDataTree(this.wbsReferenceTreeName).pipe(
+    this.wbsFacade.getReferenceDataEntry(this.wbsReferenceTreeName).pipe(
       filter(data => data != null),
       take(1)).subscribe(data => this.wbsReferenceTreeId = data.treeId );
   }
@@ -43,7 +43,7 @@ export class WbsOrganizerService {
       TC.ServiceResponse<WbsTreeResponse>
     >;
     return from(createTreeResult);
-    
+
   }
 
   private validateConfiguration() {
