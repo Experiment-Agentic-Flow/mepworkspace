@@ -26,12 +26,12 @@ describe('Wbs Selectors', () => {
     storeState = {
       workBreakdownStructures: {
         customerHasWbsForest: false,
-        wbsReferenceData: wbsReferenceDataStub
+        wbsReferenceDataList: wbsReferenceDataStub
       }
     };
   });
 
-  it('getWbsReferenceData should return the current wbsReferenceData', () => {
+  it('getWbsReferenceData should return the current wbsReferenceDataList', () => {
     const result = wbsQuery.getAllWbsReferenceData(storeState);
     expect(result).toEqual(wbsReferenceDataStub);
   });
