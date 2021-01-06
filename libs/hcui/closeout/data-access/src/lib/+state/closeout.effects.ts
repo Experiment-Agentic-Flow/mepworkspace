@@ -18,7 +18,7 @@ import { map, concatMap } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { EstimateExport } from './../services/estimate-export.service';
+import { EstimateExportService } from './../services/estimate-export.service';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 
 @Injectable()
@@ -565,7 +565,7 @@ export class CloseoutEffects {
   constructor(private closeoutFacade: CloseoutFacade,
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService,
-    private estimateExportService: EstimateExport,
+    private estimateExportService: EstimateExportService,
     private actions$: Actions) { }
 
   errorMessage = { customText: '', error: '' }

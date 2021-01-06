@@ -2,26 +2,168 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EstimateExport } from './estimate-export.service';
+import { EstimateExportService } from './estimate-export.service';
+import {
+  FinalPricingPayloadModel,
+  GeneralExpensePricingModel,
+  LaborPricingModel,
+  MaterialPricingModel,
+  RentalEquipmentPricingModel,
+  SubContractorsPricingModel
+} from '../models/finalPricing';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
+import { CloseoutState } from './../+state/closeout.reducer';
 
 describe('EstimateExportService', () => {
-  let httpTestingController: HttpTestingController;
   let estimateExportService: any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [EstimateExport]
+      providers: [EstimateExportService]
     });
-    httpTestingController = TestBed.inject(HttpTestingController);
-    estimateExportService = TestBed.inject(EstimateExport);
+    estimateExportService = TestBed.inject(EstimateExportService);
   });
-  describe('getExcelTemplate() ', () => {
+
+  describe('getExcelTemplate()', () => {
     it('should get the Excel template from the assets folder', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
       estimateExportService.getExcelTemplate().subscribe();
 
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const req = httpTestingController.expectOne('/assets/excel_templates/EstimateExportTemplate.xlsx');
       expect(req.request.method).toEqual('GET');
+      expect(req.request.url).toEqual('/assets/excel_templates/EstimateExportTemplate.xlsx');
+    });
+  });
+
+  describe('export final pricing', () => {
+    it('should get final pricing and estimate information for estimate export', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      const closeoutState: CloseoutState = <any>{
+        labor: <any>{
+          totalHours: 2
+        },
+        finalPricing: <FinalPricingPayloadModel>{
+          footerTax: 0.3,
+          footerOverhead: 0.2,
+          footerMarkup: 0.1,
+          footerProjectTotal: 0.5,
+          materialPricing: <MaterialPricingModel>{
+            tax: 0.1,
+            overhead: 0.2,
+            markup: 0,
+            subtotal: 1,
+            total: 2
+          },
+          laborPricing: <LaborPricingModel>{
+            tax: 0.1,
+            overhead: 0.2,
+            markup: 0,
+            subtotal: 1,
+            total: 2
+          },
+          rentalEquipmentPricing: <RentalEquipmentPricingModel>{
+            adjustment: 0.1,
+            subtotal: 1,
+            total: 2
+          },
+          generalExpensePricing: <GeneralExpensePricingModel>{
+            adjustment: 0.1,
+            subtotal: 1,
+            total: 2
+          },
+          subContractorsPricing: <SubContractorsPricingModel>{
+            adjustment: 0.1,
+            subtotal: 1,
+            total: 2
+          }
+        }
+      };
+      const estimate: Estimate = <any>{
+        name: 'test',
+        estimateid: '1234test',
+        measurementSystem: 'measurementTest',
+        laborUnits: 'laborTest',
+        contentLanguage: 'en',
+        createdDate: '2020-07-30T08:16:22.164Z',
+        currency: 'USD'
+      };
+      const finalPricingData = estimateExportService.getFinalPricingData(closeoutState, estimate);
+      const expectedFinalPricingData = <any>{
+        estimateName: <any>{
+          cellValue: 'test'
+        },
+        contentLanguage: <any>{
+          cellValue: 'en'
+        },
+        laborUnits: <any>{
+          cellValue: 'laborTest'
+        },
+        measurementUnits: <any>{
+          cellValue: 'measurementTest'
+        },
+        totalLabourHours: <any>{
+          cellValue: 2
+        },
+        estimateTotal: <any>{
+          cellValue: '0.5'
+        },
+        footerOverhead: <any>{
+          cellValue: 0.2
+        },
+        materialPricing_subtotal: <any>{
+          cellValue: '1'
+        },
+        materialPricing_tax: <any>{
+          cellValue: 0.1
+        },
+        laborPricing_total: <any>{
+          cellValue: '2'
+        },
+        equipment_total: <any>{
+          cellValue: '2'
+        },
+        expenses_subtotal: <any>{
+          cellValue: '1'
+        },
+        subContractors_adjustment: <any>{
+          cellValue: 0.1
+        }
+      };
+      expect(finalPricingData.estimateName).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateName));
+      expect(finalPricingData.contentLanguage).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.contentLanguage)
+      );
+      expect(finalPricingData.laborUnits).toEqual(jasmine.objectContaining(expectedFinalPricingData.laborUnits));
+      expect(finalPricingData.measurementUnits).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.measurementUnits)
+      );
+      expect(finalPricingData.totalLabourHours).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.totalLabourHours)
+      );
+      expect(finalPricingData.estimateTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateTotal));
+      expect(finalPricingData.footerOverhead).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.footerOverhead)
+      );
+      expect(finalPricingData.materialPricing_subtotal).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.materialPricing_subtotal)
+      );
+      expect(finalPricingData.materialPricing_tax).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.materialPricing_tax)
+      );
+      expect(finalPricingData.laborPricing_total).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.laborPricing_total)
+      );
+      expect(finalPricingData.equipment_total).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.equipment_total)
+      );
+      expect(finalPricingData.expenses_subtotal).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.expenses_subtotal)
+      );
+      expect(finalPricingData.subContractors_adjustment).toEqual(
+        jasmine.objectContaining(expectedFinalPricingData.subContractors_adjustment)
+      );
     });
   });
 });
