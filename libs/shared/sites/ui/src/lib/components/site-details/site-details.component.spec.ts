@@ -391,7 +391,7 @@ describe('SiteDetailsComponent', () => {
       expect(expectedSiteAddress.stateProvince).toEqual(sites[1].stateProvince);
     }));
 
-    fit('should call deleteSite on confirming delete action', fakeAsync(() => {
+    it('should call deleteSite on confirming delete action', fakeAsync(() => {
       const sites: Site[] = [
         {
           id: '2000',
