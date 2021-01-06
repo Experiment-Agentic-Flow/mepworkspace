@@ -10,7 +10,7 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 describe('WbsFacade', () => {
   const initialState: WbsState = {
     customerHasWbsForest: false,
-    wbsReferenceData: null
+    wbsReferenceDataList: null
   };
 
   let store: MockStore<WbsPartialState>;
