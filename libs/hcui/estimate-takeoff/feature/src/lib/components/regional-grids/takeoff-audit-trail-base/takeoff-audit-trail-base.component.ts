@@ -26,8 +26,8 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
 
   onOptionChanged(e){
     if(e.fullName.indexOf("filterValue") !== -1){
-      let dataGrid = e.component;
-      let selectedKeys = dataGrid.getSelectedRowKeys();
+      const dataGrid = e.component;
+      const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
       this.selectedItemKeys = [];
       this.showDeleteButton = false;
