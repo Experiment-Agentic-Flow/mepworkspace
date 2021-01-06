@@ -2,20 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
-import { SummaryGridColumnDefinition } from '../common/summary-grid-column-definition';
-import { SummaryGridUkConfig } from './summary-grid-uk.config';
+import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
+import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 
-describe('SummaryGridUkConfig', () => {
+describe('SummaryGridSwissConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {}
     };
     const stateServiceStub = <any>{
-      currencySymbol$: of('£')
+      currencySymbol$: of('CHF')
     };
     TestBed.configureTestingModule({
       providers: [
-        SummaryGridUkConfig,
+        SummaryGridSwissConfig,
         SummaryGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub }
@@ -24,16 +24,14 @@ describe('SummaryGridUkConfig', () => {
   });
 
   it('should provide currency to summary grid for NA Electrical', () => {
-    const config = TestBed.inject(SummaryGridUkConfig);
-    expect(config.options.currencySymbol).toEqual('£');
+    const config = TestBed.inject(SummaryGridSwissConfig);
+    expect(config.options.currencySymbol).toEqual('CHF');
   });
 
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
-      'itemType',
       'catalogueNumber',
       'itemDescription',
-      'size',
       'manufacturer',
       'vendor',
       'quantity',
@@ -45,7 +43,7 @@ describe('SummaryGridUkConfig', () => {
       'totalPrice',
       'totalLabor'
     ];
-    const config = TestBed.inject(SummaryGridUkConfig);
+    const config = TestBed.inject(SummaryGridSwissConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
