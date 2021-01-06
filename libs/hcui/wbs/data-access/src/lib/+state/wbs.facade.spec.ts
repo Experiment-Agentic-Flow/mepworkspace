@@ -1,8 +1,11 @@
+import { wbsQuery } from './wbs.selectors';
 import { WbsFacade } from './wbs.facade';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
+import { EMPTY, of } from 'rxjs';
+import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -24,4 +27,20 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     expect(subject).toBeTruthy();
   });
+
+  it('should be created', () => {
+    const subject = TestBed.inject(WbsFacade);
+
+    spyOn(store, 'select').and.callFake(selector => {
+      if (selector === wbsQuery.getWbsReferenceData) {
+        return of(<WbsReferenceData> {treeName: 'Work Breakdown'});
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getReferenceDataTree('Work Breakdown').subscribe(data => emits.push(data));
+    expect(emits).not.toBeNull();
+  });
+  
 });
