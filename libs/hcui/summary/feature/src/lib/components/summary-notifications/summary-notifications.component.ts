@@ -1,9 +1,21 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { StateService } from '../../application-services/state.service';
-import { combineLatest, EMPTY, merge, Observable, of } from 'rxjs';
-import { mergeMap, filter, distinct, count, map, withLatestFrom, flatMap } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, EMPTY, merge, Observable, of } from 'rxjs';
+import {
+  mergeMap,
+  filter,
+  distinct,
+  count,
+  map,
+  withLatestFrom,
+  flatMap,
+  tap,
+  take,
+  switchMap,
+  mapTo
+} from 'rxjs/operators';
 import { SummaryNotificationModel } from './summary-notification.model';
 
 @Component({
@@ -40,11 +52,9 @@ export class SummaryNotificationsComponent implements OnInit {
       })
     );
 
+    const uniqueItemSelector = item => item.fittingId + item.size;
     const missingPriceNotification$ = summaryFacade.pricedItems$.pipe(
-      mergeMap(items => items),
-      filter(item => !item.netPrice),
-      distinct(x => x.fittingId + x.size),
-      count(),
+      switchMap(items => this.distinctCount(items.filter(item => !item.netPrice), uniqueItemSelector)),
       map(missingPriceCount => {
         return missingPriceCount
           ? [
@@ -60,10 +70,7 @@ export class SummaryNotificationsComponent implements OnInit {
     );
 
     const missingLaborNotification$ = summaryFacade.pricedItems$.pipe(
-      mergeMap(items => items),
-      filter(item => !item.laborHours),
-      distinct(x => x.fittingId + x.size),
-      count(),
+      switchMap(items => this.distinctCount(items.filter(item => !item.laborHours), uniqueItemSelector)),
       map(missingLaborCount => {
         return missingLaborCount
           ? [
@@ -89,6 +96,14 @@ export class SummaryNotificationsComponent implements OnInit {
           .concat(priceUpdate)
           .sort((a, b) => a.priority - b.priority)
       )
+    );
+  }
+
+  private distinctCount(items: PricedItem[], selector) {
+    return of(items).pipe(
+      mergeMap(filteredItems => filteredItems),
+      distinct(selector),
+      count()
     );
   }
 

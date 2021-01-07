@@ -8,18 +8,35 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../../testreports',
+      outputFile: 'shared-content-providers-luckins-feature.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/shared/content-providers/luckins/feature'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../../testreports/shared-content-providers-luckins-feature/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 95,
-          branches: 95,
-          functions: 95,
-          lines: 95,
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml']
   });
 };
