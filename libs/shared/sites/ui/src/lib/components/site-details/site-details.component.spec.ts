@@ -974,4 +974,76 @@ describe('SiteDetailsComponent', () => {
     const deleteAnchor = fixture.debugElement.query(By.css('#deleteAnchor')).nativeElement;
     expect(deleteAnchor.hidden).toBeFalsy();
   });
+
+  it('should fill the form with the loaded site values if the id from query params corresponds to the loaded site', () => {
+    const sites: Site[] = [
+      {
+        id: '2000',
+        name: '__Test1__',
+        addressLine1: '__TestAddressLine1__',
+        addressLine2: '__TestAddressLine12__',
+        city: '__TestCity1__',
+        country: '__TestCountry1__',
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
+      },
+      {
+        id: '3',
+        name: '__Test2__',
+        addressLine1: '__TestAddressLine12__',
+        addressLine2: '__TestAddressLine22__',
+        city: '__TestCity2__',
+        country: '__TestCountry2__',
+        stateProvince: '__TestProvince2__',
+        postalCode: '__TestPostalCode2__'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+    const expectedSiteAddress: Site = component.siteForm.value.address;
+    expect(expectedSiteAddress.addressLine1).toEqual(sites[1].addressLine1);
+    expect(expectedSiteAddress.addressLine2).toEqual(sites[1].addressLine2);
+    expect(expectedSiteAddress.city).toEqual(sites[1].city);
+    expect(expectedSiteAddress.country).toEqual(sites[1].country);
+    expect(expectedSiteDetails.name).toEqual(sites[1].name);
+    expect(expectedSiteAddress.postalCode).toEqual(sites[1].postalCode);
+    expect(expectedSiteAddress.stateProvince).toEqual(sites[1].stateProvince);
+  });
+
+  it('should fill the form with empty values when the id from query params is not associated with any loaded contacts', () => {
+    const sites: Site[] = [
+      {
+        id: '2000',
+        name: '__Test1__',
+        addressLine1: '__TestAddressLine1__',
+        addressLine2: '__TestAddressLine12__',
+        city: '__TestCity1__',
+        country: '__TestCountry1__',
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emptySite: Site={id: '', name: '', addressLine1: '', addressLine2: '', city: '', country: '', stateProvince: '', postalCode: ''}
+
+    const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+    const expectedSiteAddress: Site = component.siteForm.value.address;
+    expect(expectedSiteAddress.addressLine1).toEqual(emptySite.addressLine1);
+    expect(expectedSiteAddress.addressLine2).toEqual(emptySite.addressLine2);
+    expect(expectedSiteAddress.city).toEqual(emptySite.city);
+    expect(expectedSiteAddress.country).toEqual(emptySite.country);
+    expect(expectedSiteDetails.name).toEqual(emptySite.name);
+    expect(expectedSiteAddress.postalCode).toEqual(emptySite.postalCode);
+    expect(expectedSiteAddress.stateProvince).toEqual(emptySite.stateProvince);
+  });
 });
