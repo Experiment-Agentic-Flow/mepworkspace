@@ -289,11 +289,12 @@ export class TakeoffTicksheetComponent implements OnInit, AfterViewInit, OnChang
     });
 
     merge(this.contentDataService.fittingId$, this.contentDataService.tsiItemCode$)
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(itemId => {
-        this.createCustomItemService.createCustomItemFromCatalog(itemId);
-        this.contentDataService.setSearchItemStatus(false);
-      });
+    .pipe(takeWhile(() => this.alive))
+    .subscribe(itemId => {
+      console.log("this is being called");
+      //this.createCustomItemService.createCustomItemFromCatalog(itemId);
+      this.contentDataService.setSearchItemStatus(false);
+    });
 
     this.picklistFacade.isGettingPricing$.pipe(takeWhile(() => this.alive)).subscribe(result => {
       this.isGettingPricing = result;

@@ -7,7 +7,7 @@ export class ContentSearchOptions {
   constructor() { }
 
   showFilterPanel = true;
-  /** Option that will allow search results to be retained after the search window/screen is no longer displayed  */
+  /** Allow search results to be retained after the search window/screen is no longer displayed  */
   persistSearchState = false;
 
   private _searchTerm = '';

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
-  ContentSearchProvider,
+  ContentSearchAdapter,
   ContentProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { of } from 'rxjs';
@@ -23,7 +23,7 @@ import { ContentSearchOptions } from '../models/content-search-options';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
-class MockContentSearchProvider implements ContentSearchProvider {
+class MockContentSearchProvider implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
   filterCategoriesSupported = true;
