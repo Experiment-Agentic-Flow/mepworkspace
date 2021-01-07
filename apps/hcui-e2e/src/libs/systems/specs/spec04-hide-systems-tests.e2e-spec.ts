@@ -69,15 +69,15 @@ describe('Spec04 - Hide Systems and picklists Tests - ' + browser.params.login.r
         switch (browser.params.login.region) {
             case 'UK':
             case 'CH':
-                expect(await drawingsPage.getNextButtonTextText()).toEqual("Next: Begin Takeoff");
+                expect(await drawingsPage.getNextButtonText()).toEqual("Next: Begin Takeoff");
                 break;
             case 'US':
                 switch (browser.params.login.industry) {
                     case 'Electrical':
-                        expect(await drawingsPage.getNextButtonTextText()).toEqual("Next: Begin Takeoff");
+                        expect(await drawingsPage.getNextButtonText()).toEqual("Next: Begin Takeoff");
                         break;
                     case 'Mechanical':
-                        expect(await drawingsPage.getNextButtonTextText()).toEqual("Next: Systems");
+                        expect(await drawingsPage.getNextButtonText()).toEqual("Next: Systems");
                         break;
                 }
         }

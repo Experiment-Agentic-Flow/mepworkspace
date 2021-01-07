@@ -8,9 +8,25 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../testreports',
+      outputFile: 'hcui-wbs-data-access.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui/wbs/data-access'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/hcui-wbs-data-access/coverage'),
       thresholds: {
         emitWarning: true,
         global: {
@@ -20,6 +36,7 @@ module.exports = function(config) {
           lines: 100
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml']
   });
 };

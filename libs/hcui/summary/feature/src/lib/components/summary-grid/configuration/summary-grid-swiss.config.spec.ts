@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { SummaryGridColumnDefinition } from '../components/summary-grid/common/summary-grid-column-definition';
+import { StateService } from '../../../application-services/state.service';
+import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 
 describe('SummaryGridSwissConfig', () => {
