@@ -24,7 +24,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
   safeForDeactivate = true;
   alive = true;
   isSubmitted: boolean;
-  country: { code: string; name: any } = { code: '', name: '' };
+  country: { code: string; name: any } = { code: null, name: null };
 
   constructor(
     private formBuilder: FormBuilder,
