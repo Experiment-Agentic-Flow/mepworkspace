@@ -127,13 +127,13 @@ describe('SitesEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      //const translocoService = TestBed.inject(TranslocoService);
-      //const translocoSpy = spyOn(translocoService, 'translate');
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
 
       const expected = cold('--b', { b: outcome });
       expect(effects.loadSites$).toBeObservable(expected);
       expect(toastSpy).toHaveBeenCalledTimes(1);
-      // expect(translocoSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
