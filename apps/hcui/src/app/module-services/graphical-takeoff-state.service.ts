@@ -53,7 +53,7 @@ export class GraphicalTakeoffStateService extends StateService {
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale.id, activeDrawing?.scaleId);
+      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
     }
   }
 }
