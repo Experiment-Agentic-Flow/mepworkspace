@@ -59,6 +59,12 @@ export class GraphicalTakeoffComponent implements OnInit {
   ngOnInit(){
     this.streamSelectedDrawing();
 
+    this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe(data => {
+      if(data) {
+        this.isScaleSet = true;
+      }
+    });
+
     if (this.isScaleSet) {
       this.onTakeOffToolbarSearch();
       this.isBottomPanelOpen = true;
@@ -100,7 +106,10 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //canvas toolbar related
-  onScaleChanged = (selectedScale) => this.stateService.setScale(selectedScale, this.activeDrawing);
+  onScaleChanged = (selectedScale) => {
+    this.stateService.setScale(selectedScale, this.activeDrawing);
+    this.isScaleSet = true;
+  }
 
   setActiveCommand(command: CanvasCommand){
     if (!command) {
