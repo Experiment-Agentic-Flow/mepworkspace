@@ -9,7 +9,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.model';
-
+import * as fs from 'file-saver';
 @Injectable({
   providedIn: 'root'
 })
@@ -282,14 +282,7 @@ export class EstimateExportService {
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });
-    const downloadLink = document.createElement('a');
-    downloadLink.href = window.URL.createObjectURL(blob);
     const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
-    downloadLink.setAttribute('download', fileName);
-    document.body.appendChild(downloadLink);
-
-    downloadLink.click();
-
-    downloadLink.parentNode.removeChild(downloadLink);
+    fs.saveAs(blob,fileName);
   }
 }
