@@ -9,7 +9,7 @@
         </div>
         <div class="uploader-holder">
 
-        <mep-file-upload *ngIf="!(serverlessConversionFeatureFlag$ | async)"
+<!--         <mep-file-upload *ngIf="!(serverlessConversionFeatureFlag$ | async)"
             [uploadUrl]="uploadUrl"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
@@ -18,9 +18,9 @@
             (uploadError)="fileUploadError($event)"
             (uploadInvalidType)="fileUploadInvalidType($event)"
           >
-          </mep-file-upload> 
+          </mep-file-upload> PUT BACK AFTER FEATURE FLAGS ARE FIXED  *ngIf="serverlessConversionFeatureFlag$ | async"-->
 
-          <mep-file-upload-serverless *ngIf="serverlessConversionFeatureFlag$ | async"
+          <mep-file-upload-serverless 
             [uploadUrl]="uploadUrl"
             [estimateId]="selectedEstimateId$ | async"
             [pendingConversions]="pendingConversions$ | async"
