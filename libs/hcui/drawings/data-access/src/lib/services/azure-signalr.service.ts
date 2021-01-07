@@ -69,7 +69,7 @@ export class AzureSignalRService {
           Object.entries(httpOptions.headers).forEach(itm => {
             httpHeaders = httpHeaders.append(itm[0], itm[1])
           });
-          httpHeaders = httpHeaders.append('Skip-Intercept', 'true');
+          httpHeaders = httpHeaders.append('skipIntercept', 'true');
         }
 
         return this._httpClient.post(url, null, {

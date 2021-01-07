@@ -94,7 +94,7 @@ export class DrawingsService {
       if (Object.prototype.hasOwnProperty.call(response, prop)) {
         var secureUrl = response[prop].sharedUploadUrl
         const headers = new HttpHeaders({
-          'Skip-Intercept': 'true',
+          'skipIntercept': 'true',
           'x-ms-blob-type': 'BlockBlob',
           'x-ms-meta-drawingdata': JSON.stringify(response[prop].metadata)
         });
