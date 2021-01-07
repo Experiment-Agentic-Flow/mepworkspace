@@ -50,31 +50,29 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       discountMultiplier: 0,
       labor: 5,
       laborTotal: 0,
-      laborUnits: 'test',
+      priceLaborUnit: '1',
       netPrice: 10,
       pricePerUnit: 'Ft',
       quantity: 2,
       sizeId: '6',
-      unitLabor: 'test',
       unitPrice: 0
     };
 
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.netPrice,
-        priceLaborUnit: this.estimateLineItem.unitLabor
+        price: this.estimateLineItem.netPrice
       },
       labor: {
-        labor: this.estimateLineItem.labor,
-        priceLaborUnit: this.estimateLineItem.laborUnits
+        labor: this.estimateLineItem.labor
       },
-      quantity: this.estimateLineItem.quantity
+      quantity: this.estimateLineItem.quantity,
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit
     };
   }
 
   onQuantityEdited(quantity: number) {
-    const { price, labor } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity };
+    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit };
   }
 
   onQuantitySubmitted(quantity: number) {

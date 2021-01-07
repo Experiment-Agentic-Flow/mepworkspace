@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { EstimatesFacade} from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { custom } from 'devextreme/ui/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -7,13 +7,12 @@ import { Observable, BehaviorSubject } from 'rxjs';
 import * as _ from 'lodash';
 import { DxPopupComponent } from 'devextreme-angular';
 import { TranslocoService } from '@ngneat/transloco';
-import { ScheduleItemsFacade } from 'libs/schedule-items/src/lib/+state/schedule-items/schedule-items.facade';
 import { takeWhile, take, withLatestFrom, map } from 'rxjs/operators';
 import { Estimate, DuplicateEstimateViewModel, estimateStatus, EstimateCard, EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
+import { StateService } from '../../application-services/state.service';
 import compareDesc from 'date-fns/compareDesc';
 import parseJSON from 'date-fns/parseJSON';
 import isValid from 'date-fns/isValid';
-import { StateService } from '../../application-services/state.service';
 
 type dateFnsType = { isValid: Function, parseJSON: Function, compareDesc: Function };
 
@@ -67,14 +66,13 @@ export class ViewComponent implements OnInit, OnDestroy {
   private showBusySpinner: BehaviorSubject<boolean> = new BehaviorSubject(false);
   showBusySpinner$ = this.showBusySpinner.asObservable();
 
-  constructor(private scheduleItemsFacade: ScheduleItemsFacade, readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
+  constructor(readonly estimatesFacade: EstimatesFacade, private logsFacade: LogsFacade, private route: ActivatedRoute,
     private translocoService: TranslocoService, private stateService: StateService, private router: Router) {
     this.translationEstimates = translocoService.translateObject('estimates');
     this.stateService.featureScheduleItems$.pipe(
       takeWhile(() => this.alive)).subscribe(flagSet => {
         this.scheduledItemsFlag = flagSet;
       })
-
   }
 
   ngOnInit() {
@@ -128,7 +126,7 @@ export class ViewComponent implements OnInit, OnDestroy {
 
   selectEstimate(id: string) {
     // when user goes estimate1 -> estimates -> estimate2: reset this so UnassignedScheduleItemsGuard can determine if user should be forced to /systems
-    this.scheduleItemsFacade.resetUnassignedScheduleItems();
+    this.stateService.resetUnassignedScheduleItems();
     this.estimatesFacade.selectEstimate(id);
   }
 

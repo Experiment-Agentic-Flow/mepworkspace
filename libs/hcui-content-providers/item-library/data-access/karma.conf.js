@@ -8,9 +8,26 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../testreports',
+      outputFile: 'hcui-content-providers-item-library-data-access.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui-content-providers/item-library/data-access')
-    }
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/hcui-content-providers-item-library-data-access/coverage')
+    },
+    reporters: ['progress', 'junit', 'kjhtml']
   });
 };

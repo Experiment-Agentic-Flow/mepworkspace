@@ -12,6 +12,7 @@ export const environment: IEnvironment = {
   productId: "763d129c-b42c-492c-b42e-0f87315069e9",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "mep",
+  topazTag: "EstimationMEP",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },

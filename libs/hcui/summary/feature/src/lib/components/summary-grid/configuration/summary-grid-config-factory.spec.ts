@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { of } from 'rxjs';
-import { SummaryGridNaElectricalConfig } from '../summary-grid-na-electrical.config';
-import { SummaryGridNaMechanicalConfig } from '../summary-grid-na-mechanical.config';
-import { SummaryGridSwissConfig } from '../summary-grid-swiss.config';
-import { SummaryGridUkConfig } from '../summary-grid-uk.config';
+import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
+import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.config';
+import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
+import { SummaryGridUkConfig } from './summary-grid-uk.config';
 import { SummaryGridConfigFactory } from './summary-grid-config-factory';
 
 describe('SummaryGridNaElectricalConfig', () => {
