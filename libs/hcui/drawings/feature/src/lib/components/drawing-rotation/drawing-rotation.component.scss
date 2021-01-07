@@ -13,6 +13,13 @@ button.btn.btn-light{
     &:hover{
         background-color: rgb(234, 236, 239);
     }
+    &:focus{
+        box-shadow: none;
+        outline: none;
+    }
+    &:active:focus{
+        box-shadow: none;
+    }
 }
 
 button.btn.btn-light.btn-disabled{
