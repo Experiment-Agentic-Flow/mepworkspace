@@ -125,15 +125,6 @@ describe('ItemQuantityComponent', () => {
     expect(component.quantityNumericRepresentation).toEqual(undefined);
   });
 
-  //TODO: find why karma has issues when calling this function with provided parameters
-  xit('should not set the quantity if there are errors', () => {
-    component.quantity.setValue(99999999999999999999999);
-
-    component.formatQuantity();
-
-    expect(component.quantity.value).not.toEqual(99999999999999999999999);
-  });
-
   it('should return undefined if the form does not have a quantity key', () => {
     component.quantityForm = formBuilder.group({});
 
