@@ -5,27 +5,7 @@
       <input type="file" multiple class="form-control" id="file" (change)="handleFileInput($event.target.files)">
     </div>
   </div>
-  <fieldset class="form-group">
-    <div class="row">
-      <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Cloud Provider</legend>
-      <div class="col-sm-4">
-        <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAws" [(ngModel)]="selectedCloud"
-            [value]="'AWS'">
-          <label class="form-check-label" for="cloudTypeAws">
-            AWS
-          </label>
-        </div>
-        <div class="form-check form-check-inline">
-          <input type="radio" class="form-check-input" name="cloudType" id="cloudTypeAzure" [(ngModel)]="selectedCloud"
-            [value]="'Azure'">
-          <label class="form-check-label" for="cloudTypeAzure">
-            Azure
-          </label>
-        </div>
-      </div>
-    </div>
-  </fieldset>
+
   <fieldset class="form-group">
     <div class="row">
       <legend class="col-form-label col-sm-4 pt-0 text-left" style="color: #8C8896">Convert To</legend>
@@ -112,24 +92,3 @@
 </div>
 
 <br />
-
-
-
-
-  <!-- <dx-file-uploader
-  labelText="{{ 'drawings.dragAndDrop' | transloco }}"
-  selectButtonText="{{ 'drawings.browseFiles' | transloco }}"
-  [uploadUrl]="uploadUrl"
-  multiple="true"
-  accept="*"
-  uploadMode="instantly"
-  uploadMethod="PUT"
-  [allowedFileExtensions]="['.pdf']"
-  [uploadHeaders]="httpHeaders"
-  maxFileSize="524288000"
-  (onUploadStarted)="onUploadStarted($event)"
-  (onUploaded)="onUploaded($event)"
-  (onUploadError)="onUploadError($event)"
-  (onUploadAborted)="onUploadAborted($event)"
-  (onValueChanged)="onValueChanged($event)">
-</dx-file-uploader> -->

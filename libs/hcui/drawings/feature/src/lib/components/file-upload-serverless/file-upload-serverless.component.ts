@@ -35,18 +35,17 @@ export class FileUploadServerlessComponent implements OnInit {
   pagesDoneMessage: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
   fileArray = [];
-  selectedCloud = 'AWS';
   selectedConvertType = 'PNG';
   filesToUpload = null;
 
-  awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrl = 'https://mepapimanagement.azure-api.net/conversionserverless/';
+  //awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
+  azureUrl = 'https://dev-mepplatform.azure-api.net/conversionserverless/';
   //azureUrl = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
   selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
   constructor(
-    private azureSignalRService: AzureSignalRService,
+    private azureSignalRService: AzureSignalRService, 
     private changeDetectorRef: ChangeDetectorRef) { }
 
   async ngOnInit() {
@@ -62,7 +61,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
     this.selectedConversionId.next(this.pendingConversions[0].conversionId);
 
-    if (this.selectedCloud === 'AWS' || !this.hubConnection) {
+    if (!this.hubConnection) {
       return;
     }
 
@@ -133,7 +132,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
   requestNewUpload() {
     var uploadRequest: UploadRequest = {
-      cloudUrl: this.selectedCloud === 'AWS' ? this.awsUrl + 'upload' : this.azureUrl + 'UploadRequest',
+      cloudUrl: this.azureUrl + 'UploadRequest',
       files: this.filesToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
@@ -143,7 +142,7 @@ export class FileUploadServerlessComponent implements OnInit {
 
   queryUploadedDrawing(conversionId: string) {
     var queryUploadRequest = {
-      url: this.selectedCloud === 'AWS' ? this.awsUrl + 'conversionrecords' : this.azureUrl + 'GetConversionRecords',
+      url: this.azureUrl + 'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }

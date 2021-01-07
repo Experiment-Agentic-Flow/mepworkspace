@@ -45,6 +45,8 @@ export class LicenseFacade {
   featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
   featureContracts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contracts));
 
+  featureServerlessConversion$ = this.featureFlagData$.pipe(map(data => data.TruEst_ServerlessConversion));
+
   constructor(private store: Store<{ license: LicenseState }>) { }
 
   checkout(sku: string) {
