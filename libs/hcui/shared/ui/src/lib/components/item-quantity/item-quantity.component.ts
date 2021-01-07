@@ -13,7 +13,7 @@ export class ItemQuantityComponent implements OnInit {
 
   @Input() submitButtonText: string;
   @Input() cancelButtonText: string;
-  @Input() showCancelButton: boolean = true;
+  @Input() showCancelButton = true;
 
   @Output() quantitySubmitted = new EventEmitter();
   @Output() quantityEdited = new EventEmitter();

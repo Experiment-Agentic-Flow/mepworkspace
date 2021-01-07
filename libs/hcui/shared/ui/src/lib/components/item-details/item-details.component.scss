@@ -1,13 +1,13 @@
 @import 'theme.scss';
 
 .item-details {
-  padding: 10px;
+  padding-top: 8px;
+  padding-right: 15px;
+  padding-left: 15px;
 
   :host .row {
     display: flex;
     flex-wrap: wrap;
-    margin-right: -15px;
-    margin-left: -15px;
   }
 
   .size-box {
@@ -37,12 +37,16 @@
   .size-container {
     max-width: 77px;
   }
+}
 
-  ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-    display: none;
-  }
+:host #item-details ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
+  display: none;
+}
 
-  ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-    display: none;
-  }
+:host #item-details ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
+  display: none;
+}
+
+:host #item-details ::ng-deep .form-group {
+  margin-bottom: 9px;
 }

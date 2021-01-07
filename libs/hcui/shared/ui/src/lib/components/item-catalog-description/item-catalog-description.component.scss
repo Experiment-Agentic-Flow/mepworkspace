@@ -1,7 +1,9 @@
 @import 'theme.scss';
 
 .item-catalog-description {
-  padding: 10px;
+  padding-right: 15px;
+  padding-left: 15px;
+  padding-top: 8px;
 
   #txtItemDescription {
     text-overflow: ellipsis;
@@ -12,4 +14,8 @@
   .item-required-mark {
     color: $col_red;
   }
+}
+
+:host #item-catalog-description ::ng-deep .form-group {
+  margin-bottom: 3px;
 }
