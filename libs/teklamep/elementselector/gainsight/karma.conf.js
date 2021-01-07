@@ -2,15 +2,21 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../../karma.conf');
+const getBaseKarmaConfig = require('../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../testreports'),
+      outputFile: 'teklamep-elementselector-gainsight.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/elementselector/gainsight'),
+      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-gainsight/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

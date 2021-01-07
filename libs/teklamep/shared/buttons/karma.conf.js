@@ -8,15 +8,21 @@
  */
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../../karma.conf');
+const getBaseKarmaConfig = require('../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../testreports'),
+      outputFile: 'teklamep-shared-buttons.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/buttons'),
+      dir: join(__dirname, '../../../../testreports/teklamep-shared-buttons/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
