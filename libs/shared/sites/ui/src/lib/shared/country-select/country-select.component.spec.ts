@@ -49,12 +49,12 @@ describe('CountrySelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
+    component.currentCountry = { code:null, name:null };
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-
   });
 
 

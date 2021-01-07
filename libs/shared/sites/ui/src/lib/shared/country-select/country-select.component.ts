@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CountrySelectComponent implements OnInit {
 
-  @Input() currentCountry: string;
+  @Input() currentCountry: { code: string; name: any };
   @Output() selectedCountryChange = new EventEmitter<{ code:string, name:any }>();
 
   countries: { code:string, name:any }[];
@@ -17,6 +17,10 @@ export class CountrySelectComponent implements OnInit {
 
   ngOnInit() {
     this.countries = Object.entries(this.translocoService.translateObject("countries")).map(([key, value]) => ({code: key, name: value}));
+    if(this.currentCountry.code==null || this.currentCountry.name==null)
+    {
+      this.currentCountry = null;
+    }
   }
 
   onSelectionChanged(event) {
