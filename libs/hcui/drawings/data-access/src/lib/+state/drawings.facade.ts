@@ -101,8 +101,8 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingRotation(drawingId, newRotation, oldRotation));
   }
 
-  editDrawingScale(drawingId: string, newScale: any, oldScale: any) {
-    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScale));
+  editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
+    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
   }
 
   selectDrawingScale(scaleId: string) {

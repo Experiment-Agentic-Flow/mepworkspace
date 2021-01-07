@@ -194,7 +194,7 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings};
-      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', 'b', 'a'));
+      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', {id: 'b'}, 'a'));
       expect(result.drawingsList[0].scaleId ).toBe('b');
     });
 
