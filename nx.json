@@ -388,18 +388,6 @@
     "hangers-data-access": {
       "tags": []
     },
-    "hcui-content-providers-item-library-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
-    },
-    "hcui-content-providers-item-library-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
-    },
     "hcui-wbs-data-access": {
       "tags": [
         "scope:hcui",
@@ -482,6 +470,18 @@
       "tags": [
         "scope:hcui",
         "type:feature"
+      ]
+    },
+    "hcui-content-providers-item-library-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-content-providers-item-library-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
       ]
     }
   }

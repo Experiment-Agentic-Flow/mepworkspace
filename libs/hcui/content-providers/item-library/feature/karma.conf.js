@@ -2,14 +2,14 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../../../karma.conf');
+const getBaseKarmaConfig = require('../../../../../../karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
     junitReporter: {
-      outputDir: '../../../../testreports',
+      outputDir: '../../../../../testreports',
       outputFile: 'hcui-content-providers-item-library-feature.xml',
       suite: '',
       useBrowserName: false,
@@ -26,7 +26,7 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/hcui-content-providers-item-library-feature/coverage')
+      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-item-library-feature/coverage')
     },
     reporters: ['progress', 'junit', 'kjhtml']
   });
