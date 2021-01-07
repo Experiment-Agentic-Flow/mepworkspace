@@ -1,15 +1,15 @@
-import { Injectable } from "@angular/core";
+import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { StateService } from "../../../application-services/state.service";
-import { SummaryGridColumnDefinition } from "../common/summary-grid-column-definition";
+import { StateService } from '../../../application-services/state.service';
+import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 
 /**
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-    providedIn: 'root'
-  })
-export class SummaryGridSwissConfig {
+  providedIn: 'root'
+})
+export class SummaryGridNaElectricalConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
@@ -23,8 +23,10 @@ export class SummaryGridSwissConfig {
 
   private getGridColumns() {
     return [
+      this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
+      this.columnDefinitions.size,
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.vendor,
       this.columnDefinitions.quantity,

@@ -41,13 +41,13 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: '1' };
+    const expectedResult = { result: 1 };
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
 
     component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual('1');
+    expect(component.numberOfSelectedElements).toEqual(1);
   });
 
   it('should send no selection', () => {
@@ -55,7 +55,7 @@ describe('SelectionComponent', () => {
       selectedItem: null
     };
 
-    const expectedNumberOfSelectedElement = '0';
+    const expectedNumberOfSelectedElement = 0;
     const router = TestBed.inject<DistributionRouter>(DistributionRouter);
     const routerSpy = spyOn(router, 'onSelectionCommand');
 

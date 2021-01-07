@@ -181,18 +181,20 @@ describe('SummaryNotificationsComponent', () => {
   });
 
   describe('price missing notification', () => {
-    it('should display the price missing notification heading', () => {
+    it('should display the notification heading', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 0, laborHours: 1, fittingId: 1, size: '' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'Price Missing Heading';
-      }
+      transloco.translate = () => <any>'Price Missing Heading';
+
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
   
@@ -200,31 +202,90 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.heading).toEqual('Price Missing Heading');
     });
 
-    it('should display the price missing notification message that includes the count of items', () => {
+    it('should display the notification message that includes the count of items', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 0, laborHours: 1, fittingId: '1', size: '' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => <any>'Price Missing Message';
+
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
   
       const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
-      console.log(notification.message);
       expect(notification.message).toEqual('1 Price Missing Message');
     });
 
-    it('should display the price missing notification as a warning notification', () => {
+    it('should update the count of items when the missing count changes', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 0, laborHours: 1, fittingId: '1', size: '' }
+      ]);
+
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+      
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => <any>'Price Missing Message';
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+
+      // Act
+      pricedItemsSubject.next(<any>[
+        { netPrice: 0, laborHours: 0, fittingId: '1', size: '' },
+        { netPrice: 0, laborHours: 0, fittingId: '2', size: '' }
+      ])
+
+      fixture.detectChanges();
+  
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      expect(notification.message).toEqual('2 Price Missing Message');
+    });
+
+    it('should NOT count items that are the same based on fittingId and Size more than once', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 0, laborHours: 1, fittingId: '1', size: 'A' },
+        { netPrice: 0, laborHours: 1, fittingId: '1', size: 'A' },
+        { netPrice: 0, laborHours: 1, fittingId: '2', size: 'A' }
+      ]);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => <any>'Price Missing Message';
+
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+  
+      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent)).map(e => e.componentInstance as NotificationBoxComponent);
+      expect(notifications.length).toEqual(1);
+      expect(notifications[0].message).toEqual('2 Price Missing Message');
+    });
+
+    it('should display the notification as a warning notification', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 0, laborHours: 1, fittingId: 1, size: '' }
+      ]);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
@@ -233,13 +294,16 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.boxType).toEqual('warning');
     });
 
-    it('should NOT display the price missing notification when there are no prices missing', () => {
+    it('should NOT display the notification when there are no prices missing', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 1, fittingId: 1, size: '' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 1, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
@@ -247,39 +311,23 @@ describe('SummaryNotificationsComponent', () => {
       const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
       expect(notifications.length).toEqual(0);
     });
-
-    it('should NOT provide duplicate missing price notificaions for items that are the same based on fittingId and Size', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isPriceUpdateAvailable$ = of(false);
-      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[
-        { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-        { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }
-      ]);
-
-      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
-      fixture.detectChanges();
-  
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
-      expect(notifications.length).toEqual(1);
-    });
   });
 
   describe('labor hours missing notification', () => {
-    it('should display the labor missing notification heading', () => {
+    it('should display the notification heading', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: '' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = () => {
-        return <any>'Labor Missing Heading';
-      }
+      transloco.translate = () => <any>'Labor Missing Heading';
+      
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
   
@@ -287,14 +335,17 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.heading).toEqual('Labor Missing Heading');
     });
 
-    it('should display the labor missing notification message that includes the count of items', () => {
+    it('should display the notification message that includes the count of items', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: '' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }]);
-
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+      
       const transloco = TestBed.inject(TranslocoService);
       transloco.translate = () => <any>'Labor Missing Message';
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
@@ -304,14 +355,69 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.message).toEqual('1 Labor Missing Message');
     });
 
-    it('should display the labor missing notification as a warning notification', () => {
+    it('should update the count of items when the missing count changes', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }]);
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: '' }
+      ]);
 
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+      
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => <any>'Labor Missing Message';
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+      
+      // Act
+      pricedItemsSubject.next(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: '' },
+        { netPrice: 1, laborHours: 0, fittingId: '2', size: '' }
+      ])
+      fixture.detectChanges();
+
+      const notification = fixture.debugElement.query(By.directive(NotificationBoxComponent)).componentInstance as NotificationBoxComponent;
+      expect(notification.message).toEqual('2 Labor Missing Message');
+    });
+
+    it('should NOT count items that are the same based on fittingId and Size more than once', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: 'A' },
+        { netPrice: 1, laborHours: 0, fittingId: '1', size: 'A' },
+        { netPrice: 1, laborHours: 0, fittingId: '2', size: 'A' }
+      ]);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = () => <any>'Labor Missing Message';
+      
+      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
+      fixture.detectChanges();
+  
+      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent)).map(e => e.componentInstance);
+      expect(notifications.length).toEqual(1);
+      expect(notifications[0].message).toEqual('2 Labor Missing Message');
+    });
+
+    it('should display the notification as a warning notification', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isPriceUpdateAvailable$ = of(false);
+      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
+
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }
+      ]);
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
+      
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
   
@@ -319,37 +425,22 @@ describe('SummaryNotificationsComponent', () => {
       expect(notification.boxType).toEqual('warning');
     });
 
-    it('should NOT display the labor missing notification when there is no labor missing', () => {
+    it('should NOT display the notification when there is no labor missing', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isPriceUpdateAvailable$ = of(false);
       stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
+      const pricedItemsSubject = new BehaviorSubject(<any>[
+        { netPrice: 1, laborHours: 1, fittingId: 1, size: 'A' }
+      ]);
       const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[{ netPrice: 1, laborHours: 1, fittingId: 1, size: 'A' }]);
+      summaryFacade.pricedItems$ = pricedItemsSubject.asObservable();
 
       const fixture = TestBed.createComponent(SummaryNotificationsComponent);
       fixture.detectChanges();
   
       const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
       expect(notifications.length).toEqual(0);
-    });
-
-    it('should NOT provide duplicate missing labor for items that are the same based on fittingId and Size', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isPriceUpdateAvailable$ = of(false);
-      stateService.isLuckinsPriceUpdateAvailable$ = of(false);
-
-      const summaryFacade = TestBed.inject(SummaryFacade);
-      summaryFacade.pricedItems$ = of(<any>[
-        { netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' },
-        { netPrice: 1, laborHours: 0, fittingId: 1, size: 'A' }
-      ]);
-
-      const fixture = TestBed.createComponent(SummaryNotificationsComponent);
-      fixture.detectChanges();
-  
-      const notifications = fixture.debugElement.queryAll(By.directive(NotificationBoxComponent));
-      expect(notifications.length).toEqual(1);
     });
   });
   

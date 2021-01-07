@@ -5,6 +5,7 @@
     type="default"
     [text]="placeButtonTextName | transloco"
     [focusStateEnabled]="placeButtonEnableState"
+    (onClick)="sendPlaceCommand()"
   >
   </dx-button>
 
