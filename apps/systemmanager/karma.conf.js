@@ -2,15 +2,22 @@
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
 const { join } = require('path');
-const getBaseKarmaConfig = require('../../karma.conf');
+const getBaseKarmaConfig = require('../../libs/teklamep/karma.conf');
 
 module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../testreports'),
+      outputFile: 'systemmanager.xml'
+    },
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/systemmanager'),
+      dir: join(__dirname, '../../testreports/systemmanager/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
