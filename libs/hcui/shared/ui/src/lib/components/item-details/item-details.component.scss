@@ -1,6 +1,6 @@
 @import 'theme.scss';
 
-.item-details {
+#item-details {
   padding-top: 8px;
   padding-right: 15px;
   padding-left: 15px;
@@ -49,4 +49,8 @@
 
 :host #item-details ::ng-deep .form-group {
   margin-bottom: 9px;
+}
+
+:host #item-details ::ng-deep .mb-3 {
+  margin-bottom: 9px !important;
 }
