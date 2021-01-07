@@ -17,7 +17,7 @@ module.exports = function(config) {
 
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: join(__dirname, '../../testreports'),
+      outputDir: join(__dirname, '../../../../testreports'),
       outputFile: 'teklamep-shared-buttons.xml'
     },
     coverageIstanbulReporter: {
