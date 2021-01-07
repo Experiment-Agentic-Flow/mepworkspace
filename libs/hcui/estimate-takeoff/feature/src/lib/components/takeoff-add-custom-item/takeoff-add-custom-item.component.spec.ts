@@ -180,8 +180,19 @@ describe('TakeoffAddCustomItemComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    component.onQuantityEdited(1);
+    const price = 0;
+    const labor = 0;
+    const priceLaborUnit = 'test';
 
-    expect(component.priceLaborQuantity.quantity).toEqual(1);
+    const newQuantity = 2;
+
+    component.onQuantityEdited(newQuantity);
+
+    expect(component.priceLaborQuantity).toBeDefined();
+    expect(component.priceLaborQuantity.quantity).toEqual(newQuantity);
+    expect(component.priceLaborQuantity.price.price).toEqual(price);
+    expect(component.priceLaborQuantity.price.priceLaborUnit).toEqual(priceLaborUnit);
+    expect(component.priceLaborQuantity.labor.labor).toEqual(labor);
+    expect(component.priceLaborQuantity.labor.priceLaborUnit).toEqual(priceLaborUnit);
   });
 });
