@@ -17,12 +17,12 @@ export class ContentSearchConfigurationService {
   validateProviderConfig(providerConfig: ContentProviderConfig) {
     if (!providerConfig) { throw new Error('Invalid provider configuration'); }
     if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
-    if (!providerConfig.searchProvider) { throw new Error('Invalid provider configuration. No search provider'); }
-    if (providerConfig.searchProvider.paginationMode === 'client' && !providerConfig.searchProvider.runSearchQuery) {
-      throw new Error('Invalid provider configuration. A client provider must be specified');
+    if (!providerConfig.searchAdapter) { throw new Error('Invalid provider configuration. No search adapter provided'); }
+    if (providerConfig.searchAdapter.paginationMode === 'client' && !providerConfig.searchAdapter.runSearchQuery) {
+      throw new Error('Invalid adapter configuration. A client adapter must be specified');
     }
-    if (providerConfig.searchProvider.paginationMode === 'server' && !providerConfig.searchProvider.runPagedSearchQuery) {
-      throw new Error('Invalid provider configuration. A paged provider must be specified');
+    if (providerConfig.searchAdapter.paginationMode === 'server' && !providerConfig.searchAdapter.runPagedSearchQuery) {
+      throw new Error('Invalid adapter configuration. A paged adapter must be specified');
     }
   }
 
