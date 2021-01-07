@@ -4634,6 +4634,11 @@
             "main": "libs/hcui/graphical-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/graphical-takeoff/feature/karma.conf.js"
+          },
+          "stylePreprocessorOptions": {
+            "includePaths": [
+              "apps/hcui/src/styles"
+            ]
           }
         }
       },
