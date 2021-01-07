@@ -231,7 +231,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Closes window
    */
   closeWindow() {
-    this.windowHandler.closeWindow();
+    this.windowHandler.closeWindow(this.dataManager.getJSONDataAsString());
   }
 
   /**
