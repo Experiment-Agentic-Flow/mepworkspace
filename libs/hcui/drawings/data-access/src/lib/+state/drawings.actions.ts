@@ -137,12 +137,12 @@ export class EditDrawingRotationError implements Action {
 //TODO verify that drawing scales should be included with drawings or placed somewhere else...
 export class EditDrawingScale implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScale;
-  constructor(public drawingId: string, public newScale: any, public oldScale: any) {}
+  constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) {}
 }
 
 export class EditDrawingScaleError implements Action {
   readonly type = DrawingsActionTypes.EditDrawingScaleError;
-  constructor(public drawingId: string, public oldScale: any) {}
+  constructor(public drawingId: string, public oldScaleId: string) {}
 }
 
 export class LoadDrawingScales implements Action {
