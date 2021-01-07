@@ -43,6 +43,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Dev_BaseWBS: boolean;
   TruEst_Contracts: boolean;
   TruEst_Dev_EstimateExport: boolean;
+  TruEst_ServerlessConversion: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -67,5 +68,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Summary: false,
   TruEst_Dev_BaseWBS: false,
   TruEst_Contracts: false,
-  TruEst_Dev_EstimateExport: false
+  TruEst_Dev_EstimateExport: false,
+  TruEst_ServerlessConversion: false
 };

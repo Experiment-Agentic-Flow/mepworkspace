@@ -43,6 +43,8 @@ export class DrawingComponent implements OnInit {
 
   scheduleItemsFeatureFlag$: Observable<boolean>;
 
+  serverlessConversionFeatureFlag$: Observable<boolean>;
+
   uploadingDrawings$ = new BehaviorSubject<number>(0);
 
   showContinueWithoutDrawings$: Observable<boolean>;
@@ -117,6 +119,7 @@ export class DrawingComponent implements OnInit {
     }))
 
     this.scheduleItemsFeatureFlag$ = this.stateService.featureScheduleItems$;
+    this.serverlessConversionFeatureFlag$ = this.stateService.featureServerlessConversion$;
     this.loadDrawingsBusy$ = this.drawingsFacade.loaded$.pipe(map(hasloaded => !hasloaded));
     this._drawings$ = combineLatest([this.drawingsFacade.allDrawings$, this.drawingsFacade.convertingDrawings$]).pipe(
       map(([all, converting]) => [...all.filter(d => d.isDigitalDrawing), ...converting])

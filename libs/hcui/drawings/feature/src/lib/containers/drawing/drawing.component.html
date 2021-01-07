@@ -8,7 +8,8 @@
           </div>
         </div>
         <div class="uploader-holder">
-          <!-- <mep-file-upload
+
+        <mep-file-upload *ngIf="!(serverlessConversionFeatureFlag$ | async)"
             [uploadUrl]="uploadUrl"
             [httpHeaders]="headers$ | async"
             (uploadStarted)="fileUploadStarted()"
@@ -17,8 +18,9 @@
             (uploadError)="fileUploadError($event)"
             (uploadInvalidType)="fileUploadInvalidType($event)"
           >
-          </mep-file-upload> -->
-          <mep-file-upload-serverless
+          </mep-file-upload> 
+
+          <mep-file-upload-serverless *ngIf="serverlessConversionFeatureFlag$ | async"
             [uploadUrl]="uploadUrl"
             [estimateId]="selectedEstimateId$ | async"
             [pendingConversions]="pendingConversions$ | async"
@@ -33,6 +35,7 @@
             (queryUpload)="queryUpload($event)"
           >
           </mep-file-upload-serverless>
+
         </div>
         <div class="row search-list-holder">
           <div class="col">

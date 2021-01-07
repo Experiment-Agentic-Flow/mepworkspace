@@ -13,6 +13,7 @@ export class DrawingsStateService extends StateService {
   physicalDrawings$: Observable<PhysicalDrawing[]>;
   featureFlags$: Observable<any>;
   featureScheduleItems$: Observable<boolean>;
+  featureServerlessConversion$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedEstimateLoaded$: Observable<boolean>;
@@ -39,6 +40,7 @@ export class DrawingsStateService extends StateService {
     this.selectedPhysicalDrawingId$ = estimatesFacade.selectedPhysicalDrawingId$;
     this.userId$ = this.authFacade.userId$;
     this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
+    this.featureServerlessConversion$ = licenseFacade.featureServerlessConversion$;
   }
 
   clearToken() {
