@@ -71,8 +71,11 @@ export enum CloseoutActionTypes {
   TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
 
   ReadExportEstimateTemplate = "[Closeout] ReadExportEstimateTemplate",
+  ReadExportEstimateTemplateError = "[Closeout] ReadExportEstimateTemplateError",
   ExportEstimate = "[Closeout] ExportEstimate",
-  ExportEstimateSuccess = "[Closeout] ExportEstimateSuccess"
+  ExportEstimateSuccess = "[Closeout] ExportEstimateSuccess",
+  ExportEstimateError = "[Closeout] ExportEstimateError"
+
 }
 
 
@@ -398,6 +401,16 @@ export class ExportEstimateSuccess implements Action {
   readonly type = CloseoutActionTypes.ExportEstimateSuccess;
 }
 
+export class ExportEstimateError implements Action {
+  readonly type = CloseoutActionTypes.ExportEstimateError;
+  constructor(public error: any, public estimateId: any) { }
+}
+
+export class ReadExportEstimateTemplateError implements Action {
+  readonly type = CloseoutActionTypes.ReadExportEstimateTemplateError;
+  constructor(public error: any) { }
+}
+
 export type CloseoutAction =
   ApiErrorCloseout |
   StartLabor |
@@ -473,8 +486,10 @@ export type CloseoutAction =
   FinalPricingTotalsUpdated |
 
   ReadExportEstimateTemplate |
+  ReadExportEstimateTemplateError |
   ExportEstimate |
-  ExportEstimateSuccess;
+  ExportEstimateSuccess |
+  ExportEstimateError;
 
 
 export const fromCloseoutActions = {
@@ -551,6 +566,8 @@ export const fromCloseoutActions = {
   FinalPricingTotalsUpdated,
 
   ReadExportEstimateTemplate,
+  ReadExportEstimateTemplateError,
   ExportEstimate,
-  ExportEstimateSuccess
+  ExportEstimateSuccess,
+  ExportEstimateError
 };

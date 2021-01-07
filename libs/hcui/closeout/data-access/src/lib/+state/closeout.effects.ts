@@ -11,15 +11,16 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, ExportEstimate, ExportEstimateSuccess, ReadExportEstimateTemplate
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, ExportEstimate, ExportEstimateSuccess, ReadExportEstimateTemplate, ExportEstimateError, ReadExportEstimateTemplateError
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
-import { map, concatMap } from 'rxjs/operators';
+import { map, concatMap, catchError } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
 import { EstimateExportService } from './../services/estimate-export.service';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { of } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
@@ -542,6 +543,9 @@ export class CloseoutEffects {
       return this.estimateExportService.getExcelTemplate().pipe(
         map(resource => {
           return new ExportEstimate(resource, action.selectedEstimate);
+        }),
+        catchError(error => {
+          return of(new ReadExportEstimateTemplateError(error))
         })
       );
     })
@@ -557,6 +561,9 @@ export class CloseoutEffects {
         map(data => {
           this.estimateExportService.downloadEstimateReport(data, action.resource.type);
           return new ExportEstimateSuccess();
+        }),
+        catchError(error => {
+          return of(new ExportEstimateError(error, action.selectedEstimate.estimateid))
         })
       );
     })
