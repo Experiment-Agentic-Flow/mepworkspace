@@ -1,3 +1,4 @@
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -38,11 +39,18 @@ describe('TakeoffAddCustomItemComponent', () => {
     }
   };
 
+  const estimateTakeoffFacade: EstimateTakeoffFacade = <any>{
+    addItem() {}
+  };
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacade }
+      ]
     }).compileComponents();
   }));
 
