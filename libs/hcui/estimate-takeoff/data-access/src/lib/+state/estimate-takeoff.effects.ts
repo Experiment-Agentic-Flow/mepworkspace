@@ -1,6 +1,49 @@
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
+import { EstimateItemService } from './../services/estimate-item.service';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable()
 export class EstimateTakeoffEffects {
+  constructor(
+    private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
+    private estimateItemService: EstimateItemService,
+    private logsFacade: LogsFacade
+  ) {}
 
+  $addItem = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.addItem),
+      switchMap(action =>
+        this.estimateItemService.addItem(action.estimateLineItem).pipe(
+          map(result => {
+            if (result && result.id) {
+              return EstimateTakeoffActions.addItemSuccess();
+            } else {
+              return EstimateTakeoffActions.estimateTakeoffError({
+                message: 'Adding Estimate Takeoff Item failed!',
+                error: { message: 'Server error' }
+              });
+            }
+          })
+        )
+      ),
+      catchError(async error =>
+        EstimateTakeoffActions.estimateTakeoffError({ message: 'Adding Estimate Takeoff Item failed!', error })
+      )
+    )
+  );
+
+  estimateTakeoffError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateTakeoffActions.estimateTakeoffError),
+        tap(result => {
+          this.logsFacade.saveLog(`${result.message}: ${result.error.message}`, 'error');
+        })
+      ),
+    { dispatch: false }
+  );
 }
