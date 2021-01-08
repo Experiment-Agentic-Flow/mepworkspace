@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   ComponentFactoryResolver,
   ContentChildren,
@@ -23,9 +22,24 @@ import { MEPGridOptions } from './options/grid-options';
 export class MEPGridComponent implements OnInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
+
   @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
+
+  @Input() set columnGroupingDataFields(columnGroupingDataFields: string[]) {
+    //!!!
+    console.log('mep-grid.component > set groupingIds');
+    console.dir(columnGroupingDataFields);
+
+    this._columnGroupingDataFields = columnGroupingDataFields;
+    this.applyColumnGroupings();
+  }
+  get groupingIds() {
+    return this._columnGroupingDataFields;
+  }
+
+  _columnGroupingDataFields: string[] = [];
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
@@ -61,5 +75,18 @@ export class MEPGridComponent implements OnInit {
       const component = this.componentFactoryResolver.resolveComponentFactory(template.component);
       templateViewContainerRef.createComponent(component);
     });
+  }
+
+  applyColumnGroupings() {
+    if (this.dxGrid) {
+      //!!!
+      console.log('mep-grid.component > applyColumnGroupings');
+      console.dir(this._columnGroupingDataFields);
+
+      this.dxGrid.instance.clearGrouping();
+      for (let i = 0; i < this._columnGroupingDataFields.length; i++) {
+        this.dxGrid.instance.columnOption(this._columnGroupingDataFields[i], 'groupIndex', i);
+      }
+    }
   }
 }

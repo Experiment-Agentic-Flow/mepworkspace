@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { PricedItem, SummaryFacade, Vendor } from '@hcworkspace/hcui/summary/data-access';
@@ -17,8 +17,20 @@ import * as $ from 'jquery';
   styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
+  @Input() set columnGroupingDataFields(columnGroupingDataFields: string[]) {
+    //!!!
+    console.log('summary-grid.component > set groupingIds');
+    console.dir(columnGroupingDataFields);
+
+    this._columnGroupingDataFields = columnGroupingDataFields;
+  }
+  get groupingIds() {
+    return this._columnGroupingDataFields;
+  }
+
   isAlive = true;
   gridOptions: MEPGridOptions;
+  _columnGroupingDataFields: string[] = [];
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   private readonly keyFieldName = 'id';
