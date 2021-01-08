@@ -1,6 +1,6 @@
 <div class="summary-container">
-  <mep-summary-toolbar></mep-summary-toolbar>
-  <mep-summary-grid></mep-summary-grid>
+  <mep-summary-toolbar [groupingIds]="toolbarColumnGroupingDataFields" (groupingIdsChange)="onGroupingIdsChanged($event)"></mep-summary-toolbar>
+  <mep-summary-grid [columnGroupingDataFields]="gridColumnGroupingDataFields"></mep-summary-grid>
   <mep-estimate-footer [buttonText]="'summary.footer.nextCloseout' | transloco" [buttonRouterLink]="['../closeout']">
   </mep-estimate-footer>
 </div>

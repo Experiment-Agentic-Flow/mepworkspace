@@ -1,7 +1,6 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
-import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -9,6 +8,14 @@ import { DxPopupComponent } from 'devextreme-angular';
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
+  @Input() set groupingIds(groupingIds: string[]) {
+    this.itemGroupingIds = groupingIds;
+  }
+  get groupingIds() {
+    return this.itemGroupingIds;
+  }
+  @Output() groupingIdsChange = new EventEmitter<string[]>();
+
   itemGroupingsList: SelectionGroupingModel[] = [];
   itemGroupingIds: string[] = [];
   itemGroupingsVisible = false;
@@ -16,7 +23,7 @@ export class SummaryToolbarComponent implements OnInit {
   activeToolbarPopupTarget;
   activeToolbarButton;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   ngOnInit() {
     this.itemGroupingsList = [
@@ -34,25 +41,31 @@ export class SummaryToolbarComponent implements OnInit {
     this.itemGroupingsVisible = true;
   }
 
-  onItemGroupingsChanged() {}
+  onItemGroupingsChanged() {
+    //!!!
+    console.log('summary-toolbar.component > onItemGroupingsChanged');
+    console.dir(this.itemGroupingIds);
+
+    this.groupingIdsChange.emit(this.itemGroupingIds);
+  }
 
   onItemGroupingsHidden() {
     this.itemGroupingsVisible = false;
   }
 
-  onToolbarButtonClicked = (event, toolbarButtonKey) => {
+  onToolbarButtonClicked = (_, toolbarButtonKey) => {
     this.activeToolbarButton = toolbarButtonKey;
     this.activeToolbarPopupTarget = '#' + toolbarButtonKey;
     this.toolbarPopupVisible = !this.toolbarPopupVisible;
   };
 
   onShown(event) {
-    setTimeout(_ => event.component.repaint()); // immediately re-draw popup in order to resize to contents.
+    setTimeout(_ => event.component.repaint()); // Immediately redraw popup in order to resize to contents
   }
 
   onContentReady(e) {
-    // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component.
+    // Unable to remove padding without use of ng-deep so having to force it here to keep change local to component
     const contentElement = e.component.content();
-    e.component['_$content'][0].style.padding = contentElement.style.padding = '0px';
+    e.component['_$content'][0].style.padding = contentElement.style.padding = '0';
   }
 }
