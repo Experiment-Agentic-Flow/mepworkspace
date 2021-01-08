@@ -7,26 +7,32 @@ import { TranslocoService } from '@ngneat/transloco';
   styleUrls: ['./country-select.component.scss']
 })
 export class CountrySelectComponent implements OnInit {
+  @Input() currentCountry: { code: string; name: any };
+  @Output() selectedCountryChange = new EventEmitter<{ code: string; name: any }>();
 
-  @Input() currentCountry: string;
-  @Output() selectedCountryChange = new EventEmitter<{ code:string, name:any }>();
-
-  countries: { code:string, name:any }[];
+  countries: { code: string; name: any }[];
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
-    this.countries = Object.entries(this.translocoService.translateObject("countries")).map(([key, value]) => ({code: key, name: value}));
+    this.countries = Object.entries(this.translocoService.translateObject('countries')).map(([key, value]) => ({
+      code: key,
+      name: value
+    }));
   }
 
   onSelectionChanged(event) {
     this.selectedCountryChange.emit(event.code);
+    this.currentCountry = event;
   }
 
-  searchCountryFn(term: string, item:any) {
+  onSearch(event) {
+    this.currentCountry = { code: '', name: '' };
+  }
+
+  searchCountryFn(term: string, item: any) {
     term = term.toLocaleLowerCase();
-    const translatedCountryName:string = item.name.toLocaleLowerCase()
+    const translatedCountryName: string = item.name.toLocaleLowerCase();
     return translatedCountryName.indexOf(term) > -1;
   }
-
 }
