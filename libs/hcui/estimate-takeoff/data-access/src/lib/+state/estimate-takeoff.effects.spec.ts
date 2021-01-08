@@ -1,25 +1,118 @@
-import { TestBed, async } from '@angular/core/testing';
-
-import { Observable } from 'rxjs';
-
+import { cold, hot } from '@nrwl/angular/testing';
+import { EstimateLineItem } from './../models/estimate-line-item';
+import { EstimateItemService } from './../services/estimate-item.service';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
-
-import { NxModule, DataPersistence } from '@nrwl/angular';
-
+import { NxModule } from '@nrwl/angular';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
-
+import { LogsFacade } from '@hcworkspace/logger';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 describe('EstimateTakeoffEffects', () => {
-  let actions: Observable<any>;
-  let effects: EstimateTakeoffEffects;
+  let actions$: Observable<any>;
+  let effect: EstimateTakeoffEffects;
+
+  let estimateItemService: EstimateItemService = <any>{
+    addItem() {}
+  };
+
+  const logsFacade: LogsFacade = <any>{
+    saveLog() {}
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot()],
-      providers: [EstimateTakeoffEffects, DataPersistence, provideMockActions(() => actions), provideMockStore()]
+      providers: [
+        EstimateTakeoffEffects,
+        { provide: EstimateItemService, useFactory: () => estimateItemService },
+        { provide: LogsFacade, useFactory: () => logsFacade },
+        provideMockActions(() => actions$)
+      ]
     });
 
-    effects = TestBed.get(EstimateTakeoffEffects);
+    effect = TestBed.inject(EstimateTakeoffEffects);
+  });
+
+  it('should be created', () => {
+    effect = TestBed.inject(EstimateTakeoffEffects);
+    expect(effect).toBeTruthy();
+  });
+
+  describe('addItem$', () => {
+    it('should call addItem() method and dispatch addItemSuccess() action when service result is valid', fakeAsync(() => {
+      let estimateItem: EstimateLineItem = <any>{};
+      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+      estimateItemService = TestBed.inject(EstimateItemService);
+
+      estimateItem.id = '123-inserted-in-db';
+      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(estimateItem));
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const result = [];
+      effect.$addItem.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess());
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should call addItem() method and dispatch estimateTakeoffError() action when service result is undefined', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      estimateItemService = TestBed.inject(EstimateItemService);
+      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      effect.$addItem.subscribe(res => {
+        const payloadError = {
+          message: 'Adding Estimate Takeoff Item failed!',
+          error: { message: 'Server error' }
+        };
+        expect(res).toEqual(EstimateTakeoffActions.estimateTakeoffError(payloadError));
+      });
+
+      tick();
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.addItem()', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      estimateItemService = TestBed.inject(EstimateItemService);
+
+      const errorMessage = { message: 'Server error' };
+      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(cold('#', {}, errorMessage));
+      const payloadError = { message: 'Adding Estimate Takeoff Item failed!', error: errorMessage };
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emissions = [];
+      effect.$addItem.subscribe(result => {
+        emissions.push(result);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError(payloadError));
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('estimateTakeoffError$', () => {
+    it('should call saveLog() and show "error" toast when estimateTakeoffError action is dispatched ', () => {
+      const payloadError = { message: 'error message', error: { message: 'server-error' } };
+      actions$ = hot('a', { a: EstimateTakeoffActions.estimateTakeoffError(payloadError) });
+
+      const logsFacade = TestBed.inject(LogsFacade);
+      const saveLogSpy = spyOn(logsFacade, 'saveLog');
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      expect(effect.estimateTakeoffError$).toBeObservable(actions$);
+      expect(saveLogSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`, 'error');
+    });
   });
 });
