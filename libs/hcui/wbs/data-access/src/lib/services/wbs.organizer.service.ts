@@ -1,4 +1,3 @@
-import { WbsFacade } from './../+state/wbs.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { from, Observable } from 'rxjs';
 import { WbsConfig } from './../config/wbsConfig';
@@ -7,35 +6,27 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import { CreateTreeRequest } from 'trimble-connect-sdk';
-import { filter, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WbsOrganizerService {
-  wbsReferenceTreeName = 'Work Breakdown';
-  wbsReferenceTreeId: string;
   constructor(
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private organizerClient: OrganizerClient,
-    private logsFacade: LogsFacade,
-    private wbsFacade: WbsFacade
+    private logsFacade: LogsFacade
   )
-  {
-    this.wbsFacade.getReferenceDataEntry(this.wbsReferenceTreeName).pipe(
-      filter(data => data != null),
-      take(1)).subscribe(data => this.wbsReferenceTreeId = data.treeId );
-  }
+  {}
 
-  createCustomerForest(forestId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+  createCustomerForest(forestId: string, treeId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
 
     this.validateConfiguration();
-    this.validateWbsReferenceTreeId(this.wbsReferenceTreeId);
+    this.validateWbsReferenceTreeId(treeId);
 
     const treeRequest: CreateTreeRequest = {
-      id: this.wbsReferenceTreeId, //use here the treeId from WBS Reference Data Trimble Forest WBS Tree
+      id: treeId,
       type: 'MEP Estimation WBS',
-      name: this.wbsReferenceTreeName
+      name: 'Work Breakdown'
     };
 
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
