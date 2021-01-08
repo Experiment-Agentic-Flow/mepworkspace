@@ -28,15 +28,8 @@ export class MEPGridComponent implements OnInit {
   @Input() gridOptions: MEPGridOptions;
 
   @Input() set columnGroupingDataFields(columnGroupingDataFields: string[]) {
-    //!!!
-    console.log('mep-grid.component > set groupingIds');
-    console.dir(columnGroupingDataFields);
-
     this._columnGroupingDataFields = columnGroupingDataFields;
     this.applyColumnGroupings();
-  }
-  get groupingIds() {
-    return this._columnGroupingDataFields;
   }
 
   _columnGroupingDataFields: string[] = [];
@@ -79,10 +72,6 @@ export class MEPGridComponent implements OnInit {
 
   applyColumnGroupings() {
     if (this.dxGrid) {
-      //!!!
-      console.log('mep-grid.component > applyColumnGroupings');
-      console.dir(this._columnGroupingDataFields);
-
       this.dxGrid.instance.clearGrouping();
       for (let i = 0; i < this._columnGroupingDataFields.length; i++) {
         this.dxGrid.instance.columnOption(this._columnGroupingDataFields[i], 'groupIndex', i);

@@ -6,17 +6,11 @@ import { Component } from '@angular/core';
   styleUrls: ['./summary-new.component.scss']
 })
 export class SummaryNewComponent {
-  toolbarColumnGroupingDataFields: string[] = [];
-  gridColumnGroupingDataFields: string[] = [];
+  columnGroupingDataFields: string[] = [];
 
   constructor() { }
 
   onGroupingIdsChanged(e) {
-    //!!!
-    console.log('summary-new.component > onItemGroupingsChanged');
-    console.dir(e);
-
-    this.toolbarColumnGroupingDataFields = e;
-    this.gridColumnGroupingDataFields = e;
+    this.columnGroupingDataFields = e;
   }
 }

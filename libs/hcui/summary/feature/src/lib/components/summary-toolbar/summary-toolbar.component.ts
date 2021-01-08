@@ -8,16 +8,11 @@ import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
   styleUrls: ['./summary-toolbar.component.scss']
 })
 export class SummaryToolbarComponent implements OnInit {
-  @Input() set groupingIds(groupingIds: string[]) {
-    this.itemGroupingIds = groupingIds;
-  }
-  get groupingIds() {
-    return this.itemGroupingIds;
-  }
-  @Output() groupingIdsChange = new EventEmitter<string[]>();
+  @Input() groupingIds: string[] = [];
+
+  @Output() groupingIdsChanged = new EventEmitter<string[]>();
 
   itemGroupingsList: SelectionGroupingModel[] = [];
-  itemGroupingIds: string[] = [];
   itemGroupingsVisible = false;
   toolbarPopupVisible = false;
   activeToolbarPopupTarget;
@@ -42,11 +37,7 @@ export class SummaryToolbarComponent implements OnInit {
   }
 
   onItemGroupingsChanged() {
-    //!!!
-    console.log('summary-toolbar.component > onItemGroupingsChanged');
-    console.dir(this.itemGroupingIds);
-
-    this.groupingIdsChange.emit(this.itemGroupingIds);
+    this.groupingIdsChanged.emit([...this.groupingIds]);
   }
 
   onItemGroupingsHidden() {
