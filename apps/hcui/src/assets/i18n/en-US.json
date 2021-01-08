@@ -1253,7 +1253,9 @@
       "adjustment": "Adjustment",
       "submitByDate": "submitByDate",
       "exportDate": "exportDate",
-      "subContractors": "Sub-contractors"
+      "subContractors": "Sub-contractors",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
     }
   }
 }

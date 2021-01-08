@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
@@ -25,7 +25,7 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
   CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError,
-  ReadExportEstimateTemplate, ExportEstimate, ExportEstimateSuccess
+  ReadExportEstimateTemplate, ExportEstimate, ExportEstimateSuccess, ExportEstimateError, ReadExportEstimateTemplateError
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
@@ -34,6 +34,7 @@ import {
 import { LaborSection } from './closeout.reducer';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { CloseoutFacade } from './closeout.facade';
+import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -724,5 +725,34 @@ describe('CloseoutEffects', () => {
       expect(effects.exportEstimate$).toBeObservable(hot('a', { a: new ExportEstimateSuccess() }));
       expect(downloadSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      const estimate: Estimate = <any>{
+        id: 'estimateId'
+        }
+      spyOn(estimateExportService, 'exportEstimate').and.returnValue(of(<any>{}));
+
+
+      actions = hot('a', {a: new ExportEstimate(<any>{}, estimate) });
+
+      const subject: CloseoutEffects = TestBed.inject(CloseoutEffects)
+      expect(effects.exportEstimate$).toBeObservable(
+        hot('a', {a: new ExportEstimateError('error!', 'estimateId') })
+      )
+    });
+    it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(cold ('#', {} , 'error!'));
+
+      const estimate: Estimate = <any>{
+        id: 'estimateId'
+      }
+      actions = hot('a', {a: new ReadExportEstimateTemplate(estimate)})
+      const subject: CloseoutEffects = TestBed.inject(CloseoutEffects)
+      expect(subject.readExportEstimateTemplate$).toBeObservable(
+        hot('a', {a: new ReadExportEstimateTemplateError('error!')})
+      );
+    })
   });
 });
