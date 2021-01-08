@@ -21,6 +21,8 @@ import { CloseoutFacade } from './closeout.facade';
 import { EstimateExportService } from './../services/estimate-export.service';
 import { switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class CloseoutEffects {
@@ -545,6 +547,7 @@ export class CloseoutEffects {
           return new ExportEstimate(resource, action.selectedEstimate);
         }),
         catchError(error => {
+          this.toastService.error(this.translocoService.translate('estimateExport.readExcelTemplateError'));
           return of(new ReadExportEstimateTemplateError(error))
         })
       );
@@ -563,6 +566,7 @@ export class CloseoutEffects {
           return new ExportEstimateSuccess();
         }),
         catchError(error => {
+          this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError'));
           return of(new ExportEstimateError(error, action.selectedEstimate.estimateid))
         })
       );
@@ -573,7 +577,9 @@ export class CloseoutEffects {
     private dataPersistence: DataPersistence<CloseoutPartialState>,
     private closeoutService: CloseoutService,
     private estimateExportService: EstimateExportService,
-    private actions$: Actions) { }
+    private actions$: Actions,
+    private toastService: ToastService,
+    private translocoService: TranslocoService) { }
 
   errorMessage = { customText: '', error: '' }
 
