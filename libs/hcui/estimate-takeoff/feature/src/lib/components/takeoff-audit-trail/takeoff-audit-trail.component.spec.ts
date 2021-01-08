@@ -6,6 +6,7 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import CustomStore from 'devextreme/data/custom_store';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -16,7 +17,7 @@ describe('TakeoffAuditTrailComponent', () => {
       return of();
     },
     get selectedEstimateId$() {
-      return of();
+      return of('test');
     },
     get accessToken$() {
       return of('testToken');
@@ -96,6 +97,52 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(result.headers['Authorization']).toEqual('testToken');
   });
 
+  it('should set the loadUrl on the onBeforeSend method', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    let loadResult;
+
+    component.auditTrail.store = <any>new CustomStore({
+      loadMode: 'raw',
+      load: function() {
+        return [
+          { g: 'g5', v: 'v5' },
+          { g: 'g4', v: 'v4' },
+          { g: 'g3', v: 'v3' },
+          { g: 'g2', v: 'v2' },
+          { g: 'g1', v: 'v1' }
+        ];
+      }
+    })
+      .load({
+        group: 'g',
+        sort: 'v',
+        filter: ['v', '<>', 'v3'],
+        skip: 1,
+        take: 2
+      })
+      .then(a => {
+        loadResult = a;
+      });
+
+    expect(loadResult).toEqual([
+      {
+        key: 'g2',
+        items: [{ g: 'g2', v: 'v2' }]
+      },
+      {
+        key: 'g4',
+        items: [{ g: 'g4', v: 'v4' }]
+      }
+    ]);
+
+    const options = { headers: {} };
+
+    const result = component.onBeforeSend('', options, 'testToken');
+
+    expect(result.headers['Authorization']).toEqual('testToken');
+  });
 
   it('onRowRemoved() should call refresh()', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
