@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { isEmpty, TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-country-select',
@@ -17,7 +17,7 @@ export class CountrySelectComponent implements OnInit {
 
   ngOnInit() {
     this.countries = Object.entries(this.translocoService.translateObject("countries")).map(([key, value]) => ({code: key, name: value}));
-    if(this.currentCountry.code==null || this.currentCountry.name==null)
+    if(isEmpty(this.currentCountry.code) || isEmpty(this.currentCountry.name))
     {
       this.currentCountry = null;
     }
