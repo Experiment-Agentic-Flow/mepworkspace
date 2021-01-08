@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-scroll-view', template: '' })
 export class DxScrollViewTestDoubleComponent {
