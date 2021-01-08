@@ -18,6 +18,7 @@ import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-mo
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { using } from 'jasmine-test-cases';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -45,7 +46,8 @@ describe('SettingsMenuComponent', () => {
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
       { path: 'mycontent', component: FakeComponent },
-      { path: 'contacts', component: FakeComponent }
+      { path: 'contacts', component: FakeComponent },
+      { path: 'sites', component: FakeComponent }
     ];
 
     const appSettingsFacadeStub = <any>{
@@ -177,7 +179,8 @@ describe('SettingsMenuComponent', () => {
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
-  it('clickContactsLink() should trigger a router navigation to /contacts ', fakeAsync(async () => {
+  using.cases('contacts', 'sites')
+  .it('clickLink() should trigger a router navigation to the received route', fakeAsync(async (route) => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
@@ -186,12 +189,12 @@ describe('SettingsMenuComponent', () => {
     const fakeEvent = { stopImmediatePropagation() { } } as Event;
 
     // Act
-    component.clickContactsLink(fakeEvent);
+    component.clickLink(fakeEvent, route);
     flush();
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith('/contacts');
+    expect(routerSpy).toHaveBeenCalledWith(`/${route}`);
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
@@ -215,7 +218,8 @@ describe('SettingsMenuComponent', () => {
     component.featureToggleData$ = <Observable<FeatureToggleData>>of({
       TruEst_MCAA_Labor: true,
       TRUEST_ITEMMANAGER: true,
-      TruEst_Contacts: true
+      TruEst_Contacts: true,
+      TruEst_Sites: true
     });
 
     fixture.detectChanges();
@@ -227,11 +231,12 @@ describe('SettingsMenuComponent', () => {
 
     expect(settingsCog).toBeTruthy();
     expect(userSettings).toBeTruthy();
-    expect(menuItemsUnderSettingsCog.length).toBe(4);
+    expect(menuItemsUnderSettingsCog.length).toBe(5);
     expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
     expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('contactsMenuLink');
-    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('itemManagerMenuLink');
-    expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('ampMenuLink');
+    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('sitesMenuLink');
+    expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('itemManagerMenuLink');
+    expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
   });
 
   describe('Aptrinsic Bot', () => {
