@@ -1,4 +1,5 @@
-import { map, switchMap, tap } from 'rxjs/operators';
+import { WbsFacade } from './wbs.facade';
+import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
@@ -12,12 +13,14 @@ import { of } from 'rxjs';
 
 @Injectable()
 export class WbsEffects {
+  wbsReferenceTreeName = 'Work Breakdown';
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
     private organizerService: WbsOrganizerService,
     private wbsService: WbsService,
     private toastService: ToastService,
-    private router: Router
+    private router: Router,
+    private wbsFacade: WbsFacade
   ) {}
 
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
@@ -25,8 +28,9 @@ export class WbsEffects {
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
-      switchMap(action =>
-        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`).pipe(
+      withLatestFrom(this.wbsFacade.getReferenceDataEntry(this.wbsReferenceTreeName)),
+      switchMap(([action, wbsReferenceData]) =>
+        this.organizerService.createCustomerForest(`${this.WBS_CUSTOMER_KEY}_${action.customerId}`,wbsReferenceData.treeId).pipe(
           map(result => {
             if (result.response.ok) {
               return WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: result.data });
