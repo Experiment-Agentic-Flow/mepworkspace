@@ -1,7 +1,5 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import {
-  EstimateTakeoffState,  ESTIMATETAKEOFF_FEATURE_KEY
-} from './estimate-takeoff.reducer';
+import { EstimateTakeoffState } from './estimate-takeoff.reducer';
 
 // Lookup the 'EstimateTakeoff' feature state managed by NgRx
 export const getEstimateTakeoffState = createFeatureSelector<EstimateTakeoffState>('estimateTakeoff');
@@ -13,6 +11,4 @@ export const getEstimateTakeoffActivated = createSelector(
 
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated
-}
-
-
+};
