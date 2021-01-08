@@ -49,7 +49,7 @@ describe('CountrySelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
-    component.currentCountry = { code:null, name:null };
+    component.currentCountry = { code: '', name: '' };
     fixture.detectChanges();
   });
 
@@ -86,4 +86,15 @@ describe('CountrySelectComponent', () => {
       expect(result).toEqual(isMatch);
     });
 
+    using
+      .cases(
+          { code: '', name: '' },
+          { code: undefined, name: undefined },
+          { code: null, name: null }
+      )
+      .it('should set the currentCountry variable for each case',(country) =>{
+        component.currentCountry = country;
+        component.ngOnInit();
+        expect(component.currentCountry).toEqual(null);
+      });
 });

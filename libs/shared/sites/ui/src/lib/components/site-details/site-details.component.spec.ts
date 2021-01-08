@@ -431,7 +431,7 @@ describe('SiteDetailsComponent', () => {
   });
 
   it('should set an empty country entry when loaded site has an invalid country code', () => {
-    const countryEntry = { code: null, name: null };
+    const countryEntry = { code: '', name: '' };
     const countries = {
       RO: 'Romania',
       UK: 'United Kingdom'
