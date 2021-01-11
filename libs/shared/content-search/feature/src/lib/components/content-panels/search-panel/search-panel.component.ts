@@ -72,7 +72,6 @@ export class SearchPanelComponent extends ContentPanelBase<ISearchPanelComponent
       takeWhile(_ => this.isAlive)
     )
       .subscribe(selectedContentProviderId => {
-        this.contentSearchFacade.cancelSearch();
         this.contentProviderFacade.selectContentProvider(selectedContentProviderId);
       });
   }
