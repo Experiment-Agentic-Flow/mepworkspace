@@ -1,10 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-<<<<<<< HEAD
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-=======
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
->>>>>>> 015d9633ac1024a1f7e4d8b745c2ce2707c40d05
 import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CreateCustomItemFormModel, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
