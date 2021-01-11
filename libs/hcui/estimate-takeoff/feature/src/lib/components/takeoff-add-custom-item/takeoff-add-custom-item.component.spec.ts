@@ -27,6 +27,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     get featureWBS$() {
       return of(false);
     },
+    currencySymbol$: of(),
     get isEUContent$() {
       return of();
     },
@@ -42,7 +43,9 @@ describe('TakeoffAddCustomItemComponent', () => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     }).compileComponents();
   }));
 

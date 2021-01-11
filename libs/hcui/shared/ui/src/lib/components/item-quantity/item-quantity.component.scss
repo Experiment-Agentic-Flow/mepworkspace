@@ -1,0 +1,37 @@
+@import 'theme.scss';
+
+#quantityForm {
+  .quantity-label {
+    color: $col_gray_8;
+  }
+
+  .quantity-form-inputs,
+  .quantity-form-controls {
+    margin: auto;
+  }
+
+  .quantity-form-controls {
+    margin-top: 2px;
+  }
+
+  #cancelQuantityForm {
+    margin-right: 8px;
+  }
+
+  #submitQuantityForm,
+  #cancelQuantityForm {
+    height: 32px;
+    padding: 4px 16px;
+  }
+
+  #btnClearQuantityInput {
+    font-size: 16px;
+    top: 31px;
+    right: 20px;
+  }
+
+  #quantityInput {
+    padding-left: 8px;
+    padding-right: 30px;
+  }
+}
