@@ -98,4 +98,21 @@ export class SummaryGridColumnDefinition {
     caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
     cellTemplate: 'precisionThreeCell'
   });
+
+  // Hidden columns (rqd for grouping)
+  drawing = createColumnOptions({
+    dataField: 'drawing',
+    caption: this.translocoService.translate('newSummary.grouping.drawing'),
+    visible: false
+  });
+  material = createColumnOptions({
+    dataField: 'material',
+    caption: this.translocoService.translate('newSummary.grouping.material'),
+    visible: false
+  });
+  system = createColumnOptions({
+    dataField: 'system',
+    caption: this.translocoService.translate('newSummary.grouping.system'),
+    visible: false
+  });
 }

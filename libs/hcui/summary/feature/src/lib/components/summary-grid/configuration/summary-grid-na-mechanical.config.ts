@@ -7,8 +7,8 @@ import { SummaryGridColumnDefinition } from "./summary-grid-column-definition";
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-    providedIn: 'root'
-  })
+  providedIn: 'root'
+})
 export class SummaryGridNaMechanicalConfig {
   options: MEPGridOptions;
 
@@ -36,7 +36,12 @@ export class SummaryGridNaMechanicalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
+
+      // Hidden columns (rqd for grouping)
+      this.columnDefinitions.drawing,
+      this.columnDefinitions.material,
+      this.columnDefinitions.system
     ];
   }
 }
