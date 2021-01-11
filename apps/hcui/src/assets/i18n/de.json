@@ -283,7 +283,8 @@
     "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -548,7 +549,13 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
-    "loading": "Laden"
+    "loading": "Laden",
+    "footer": {
+      "scale": "Masstab"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
