@@ -11,16 +11,30 @@ module.exports = function(config) {
 
     junitReporter: {
       ...baseConfig.junitReporter,
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
       outputDir: join(__dirname, '../../../../testreports'),
       outputFile: 'teklamep-systemmanager-shell.xml'
     },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       dir: join(__dirname, '../../../../testreports/teklamep-systemmanager-shell/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 98,
+          statements: 99,
           branches: 100,
           functions: 100,
           lines: 99
