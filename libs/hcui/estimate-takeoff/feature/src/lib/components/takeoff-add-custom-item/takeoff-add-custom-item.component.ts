@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { CreateCustomItemFormModel, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
@@ -87,27 +87,26 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
-    const item = <EstimateLineItem>{
-      id: '1',
-      estimateId: '0000-1111-2222',
-      itemId: 'itemId100',
-      catalogueNumber: 'WA180',
-      itemName: 'item Name',
-      discountMultiplier: 1,
-      labor: 5,
-      laborTotal: 1,
-      priceLaborUnit: '1',
-      netPrice: 10,
-      pricePerUnit: 'Ft',
-      quantity: 2,
-      sizeId: '6',
-      unitPrice: 0
-    };
-    this.estimateTakeoffFacade.addItem(item);
-
-    this.isFormSubmitted = true;
-
     if (this.itemForm.valid) {
+      const item = <EstimateLineItem>{
+        estimateId: '0000-1111-2222',
+        itemId: 'itemId100',
+        catalogueNumber: 'WA180',
+        itemName: 'item Name',
+        discountMultiplier: 1,
+        labor: 5,
+        laborTotal: 1,
+        priceLaborUnit: '1',
+        netPrice: 10,
+        pricePerUnit: 'Ft',
+        quantity: 2,
+        sizeId: '6',
+        unitPrice: 0,
+        catalog: Catalog.Custom
+      };
+      this.estimateTakeoffFacade.addItem(item);
+      this.isFormSubmitted = true;
+
       this.clearForm();
     }
   }
