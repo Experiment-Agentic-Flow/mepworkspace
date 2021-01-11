@@ -29,12 +29,14 @@ describe('Content Search Effects', () => {
   });
 
   describe('selectContentProvider$', () => {
-    it('should call the loadFilterCategories when content provider is selected', () => {
+    it('should dispatch the cancelSearch and loadFilterCategories when content provider is selected', () => {
       const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
       let emits = [];
       subject.selectContentProvider$.subscribe(x => emits.push(x));
       actions$.next(ContentSearchActions.selectContentProvider('test'));
-      expect(emits[0]).toEqual(ContentSearchActions.loadFilterCategories());
+      expect(emits[0]).toEqual(ContentSearchActions.cancelSearch());
+      expect(emits[1]).toEqual(ContentSearchActions.loadFilterCategories());
+      expect(emits.length).toEqual(2);
     })
   });
 
@@ -622,7 +624,7 @@ describe('Content Search Effects', () => {
 
       // Assert
       expect(dispatchedActions[0]).toEqual(ContentSearchActions.updateFilterLoading(false));
-      expect(dispatchedActions.length).toEqual(3);
+      expect(dispatchedActions.length).toEqual(1);
     }));
   });
 
