@@ -22,26 +22,47 @@ export class CreateCustomItemService {
     this.picklistFacade.createNewJobItem(item);
   }
 
-  public createBuildingDataItem(id: string) {
-    this.picklistFacade.createNewBDItem(id);
+  createCustomItemFromCatalog(itemId: string, catalogKey: string) {
+    switch (catalogKey) {
+      case 'building-data':
+        this.createBuildingDataItem(itemId);
+        break;
+      case 'item-library':
+        this.createItemLibraryItem(itemId);
+        break;
+      case 'luckins-uk':
+        this.createLuckinsItem(itemId, true);
+        break;
+      case 'luckins-igh':
+        this.createLuckinsItem(itemId, false);
+        break;
+      case 'topaz-electrical-us':
+      case 'topaz-electrical-ca':
+        this.createTopazItem(itemId);
+        break;
+    }
   }
 
-  public createLuckinsItem(id: string, includeProductDetails: boolean) {
+  private createBuildingDataItem(itemId: string) {
+    this.picklistFacade.createNewBDItem(itemId);
+  }
+
+  private createLuckinsItem(itemId: string, includeProduct: boolean) {
     this.luckinsSearchService
-      .getItemDetails(id)
+      .getItemDetails(itemId)
       .pipe(
         filter(details => !!details),
         map(luckinsFitting => {
           const item: CreateJobItemModel = <any>{
             itemName: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
-            shortDescription: luckinsFitting.sizes[0]?.priceUnit, // item length-based when the shortDescription contains a value of "M"
+            shortDescription: luckinsFitting.sizes[0]?.priceUnit, // item becomes length-based when the shortDescription contains a value of "M"
             pricePerUnit: luckinsFitting.sizes[0]?.priceQuantity?.toString(),
             fittingEntryId: luckinsFitting.tsiItemCode,
             luckinsManufacturerName: luckinsFitting.manufacturerName,
             catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
           };
-          if(includeProductDetails) {
+          if(includeProduct) {
             item.product = luckinsFitting.basicDetails.product;
           }
           return item;
@@ -52,8 +73,8 @@ export class CreateCustomItemService {
       });
   }
 
-  public createTopazItem(id: string) {
-    this.topazSearchService.getItemDetails(id).pipe(
+  private createTopazItem(itemId: string) {
+    this.topazSearchService.getItemDetails(itemId).pipe(
       filter(details => !!details),
       map(topazFitting => {
         const item: CreateJobItemModel = <any>{
@@ -62,7 +83,7 @@ export class CreateCustomItemService {
           shortDescription: topazFitting.measureType || undefined,
           laborHours : topazFitting.trimbleLabor,
           unitPrice : topazFitting.usPrice,
-          fittingEntryId: id,
+          fittingEntryId: itemId,
           luckinsManufacturerName : topazFitting.manufacturerName,
           catalogueNumber: topazFitting.usCatalogueNumber,
           product: topazFitting.product,
@@ -77,8 +98,8 @@ export class CreateCustomItemService {
     });
   }
 
-  public createItemLibraryItem(id: string) {
-    this.itemLibrarySearchService.getItemDetails(id)
+  private createItemLibraryItem(itemId: string) {
+    this.itemLibrarySearchService.getItemDetails(itemId)
     .pipe(
       filter(details => !!details),
       map(itemLibraryItem => {

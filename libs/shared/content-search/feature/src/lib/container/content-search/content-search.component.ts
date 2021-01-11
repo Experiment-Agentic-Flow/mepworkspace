@@ -61,7 +61,6 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   onActionClicked = (e: { actionKey: string; args: any }) => {
-    console.dir({...e.args})
     this.eventPublisherService.publishEvent(e.actionKey, e.args);
   };
 }
