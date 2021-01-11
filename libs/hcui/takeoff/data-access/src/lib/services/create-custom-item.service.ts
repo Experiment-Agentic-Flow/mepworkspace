@@ -8,7 +8,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { combineLatest } from 'rxjs';
 import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
-import { ItemLibrarySearchService } from '@hcworkspace/hcui-content-providers/item-library/data-access';
+import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 
 @Injectable({
   providedIn: 'root'

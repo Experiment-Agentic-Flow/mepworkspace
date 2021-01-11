@@ -283,7 +283,8 @@
     "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -547,8 +548,14 @@
     },
     "auditTrail": "Stückliste"
   },
-  "graphicalTakeoff": {
-    "loading": "Laden"
+  "graphicalTakeoff":{
+    "loading": "Laden",
+    "footer": {
+      "scale": "Masstab"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -953,7 +960,10 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "Fehler beim Laden der Standorte",
-    "failedSaveSite": "Fehler beim Speichern des Standorts"
+    "failedSaveSite": "Fehler beim Speichern des Standorts",
+    "failedDeleteSite": "Fehler beim Löschen des Standorts",
+    "deleteSite":"Baustelle löschen",
+    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",

@@ -12,9 +12,16 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../testreports'),
+      outputFile: 'productselector.xml'
+    },
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/apps/productselector'),
+      dir: join(__dirname, '../../testreports/productselector/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

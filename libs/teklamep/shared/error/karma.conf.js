@@ -8,9 +8,15 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-shared-error.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/error')
+      dir: join(__dirname, '../../../../testreports/teklamep-shared-error/coverage')
     }
   });
 };

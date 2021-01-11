@@ -84,16 +84,12 @@ export class TopazSearchService {
   }
 
   private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
-    // HON-5514 in some cases (dev) topaz does not have tags
-    const tagsParameter = !!this.config.topazTag ? `&tags=${this.config.topazTag}` : ""; 
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}${tagsParameter}`;
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
     return this.httpClient.get<any[]>(url);
   }
 
   getEntitySetByType<T>(typeName, recordCount: number, startRecordIndex: number): Observable<any> {
-    // HON-5514 in some cases (dev) topaz does not have tags
-    const tagsParameter = !!this.config.topazTag ? `&tags=${this.config.topazTag}` : ""; 
-    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}${tagsParameter}`;
+    const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
     return this.httpClient.get<any[]>(url);
   }
 

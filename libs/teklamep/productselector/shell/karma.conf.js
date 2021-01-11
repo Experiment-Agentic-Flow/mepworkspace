@@ -12,9 +12,15 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-productselector-shell.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/productselector/shell'),
+      dir: join(__dirname, '../../../../testreports/teklamep-productselector-shell/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

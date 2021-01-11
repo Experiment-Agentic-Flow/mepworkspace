@@ -50,7 +50,7 @@ describe('DrawingsEffects', () => {
     }
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate(key) {return key},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -336,18 +336,18 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingScale$', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id:"2"}, "1") });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingScale$).toBeObservable(hot('-'));
-      expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', "2");
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
@@ -359,9 +359,24 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', 1) }));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('it should show a toast error when an error occurs. The error should include the scale name', () => {
+      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', {id: "2", name: "new scale"}, "1") });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingScale').and.returnValue(cold('#', {}));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');      
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', "1") }));
+      expect(toastSpy).toHaveBeenCalledWith("drawings.editDrawingScalenew scale");
+      
     });
   });
 

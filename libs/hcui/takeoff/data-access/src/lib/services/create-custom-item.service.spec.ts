@@ -9,7 +9,7 @@ import { TopazSearchService } from "@hcworkspace/shared/content-providers/topaz/
 import { EstimatesFacade } from "@hcworkspace/hcui/estimates/data-access";
 import { Catalog } from "@hcworkspace/data-models/estimate-models";
 import { ContentProviderFacade } from "@hcworkspace/shared/content-search/data-access";
-import { ItemLibrarySearchService } from "@hcworkspace/hcui-content-providers/item-library/data-access";
+import { ItemLibrarySearchService } from "@hcworkspace/hcui/content-providers/item-library/data-access";
 import { TranslocoService } from "@ngneat/transloco";
 
 describe('CreateCustomItemService', () => {
