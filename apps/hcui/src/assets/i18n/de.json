@@ -548,7 +548,13 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
-    "loading": "Laden"
+    "loading": "Laden",
+    "footer": {
+      "scale": "Masstab"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
