@@ -11,7 +11,7 @@ module.exports = function(config) {
 
     junitReporter: {
       ...baseConfig.junitReporter,
-      outputDir: join(__dirname, '../../testreports'),
+      outputDir: '../../testreports',
       outputFile: 'systemmanager.xml'
     },
 
