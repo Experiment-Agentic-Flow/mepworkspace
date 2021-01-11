@@ -20,12 +20,8 @@ export class ContentSearchEffects {
   selectContentProvider$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.selectContentProvider),
-      withLatestFrom(
-        this.contentSearchFacade.filterCategories$,
-        this.contentSearchFacade.isLoadingfilters$),
       mergeMap(() => of(ContentSearchActions.loadFilterCategories()))
   ));
-
 
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
