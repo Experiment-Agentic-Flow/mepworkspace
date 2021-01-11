@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
 import { DxPopupComponent } from 'devextreme-angular';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -16,7 +17,9 @@ export class SummaryToolbarComponent implements OnInit {
   activeToolbarPopupTarget;
   activeToolbarButton;
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor(
+    private translocoService: TranslocoService,
+    public notificationService: NotificationService) {}
 
   ngOnInit() {
     this.itemGroupingsList = [
