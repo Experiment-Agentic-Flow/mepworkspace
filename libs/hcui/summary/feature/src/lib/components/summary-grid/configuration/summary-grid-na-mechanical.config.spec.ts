@@ -8,7 +8,7 @@ import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.conf
 describe('SummaryGridNaMechanicalConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {}
+      translate() { }
     };
     const stateServiceStub = <any>{
       currencySymbol$: of('$m')
@@ -43,7 +43,11 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'laborHours',
       'pricePerUnit',
       'totalPrice',
-      'totalLabor'
+      'totalLabor',
+      // Hidden columns (rqd for grouping)
+      'drawing',
+      'material',
+      'system'
     ];
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 
