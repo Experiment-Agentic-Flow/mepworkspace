@@ -20,6 +20,8 @@ module.exports = function(config) {
       xmlVersion: null
     },
 
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
@@ -38,8 +40,6 @@ module.exports = function(config) {
           lines: 100
         }
       }
-    },
-
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    }
   });
 };
