@@ -945,7 +945,10 @@
     "postalCode": "CP / Code postal",
     "country": "Pays",
     "failedLoadSites": "Erreur lors du chargement des sites",
-    "failedSaveSite": "Erreur lors de l'enregistrement du site"
+    "failedSaveSite": "Erreur lors de l'enregistrement du site",
+    "failedDeleteSite": "Erreur lors de la suppression du site",
+    "deleteSite":"Supprimer le site",
+    "warningDelete":"Voulez-vous vraiment supprimer ce site?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Description de l'article",
