@@ -602,7 +602,8 @@
       "catalogNumber": "Katalognummer"
     },
     "customItem": {
-      "customItemTitle": "Artikel erstellen und hinzufügen"
+      "customItemTitle": "Artikel erstellen und hinzufügen",
+      "commit": "Erstellen und festlegen"
     }
   },
   "takeoff": {

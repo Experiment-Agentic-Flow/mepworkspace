@@ -602,7 +602,8 @@
       "catalogNumber": "Référence catalogue"
     },
     "customItem": {
-      "customItemTitle": "Créer et ajouter un article"
+      "customItemTitle": "Créer et ajouter un article",
+      "commit": "Créer et valider"
     }
   },
   "takeoff": {

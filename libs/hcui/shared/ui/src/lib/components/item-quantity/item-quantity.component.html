@@ -41,7 +41,7 @@
   </div>
   <div class="row quantity-form-controls">
     <div class="col-12 text-right">
-      <button id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
+      <button *ngIf="showCancelButton" id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
         {{ cancelButtonText }}
       </button>
       <button
