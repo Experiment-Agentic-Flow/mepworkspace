@@ -21,6 +21,13 @@
       [form]="itemForm"
       [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
+      <div *ngIf="featureWBS$ | async">
+        <mep-work-breakdown-selection
+          #workBreakdownSelection
+          [form]="itemForm"
+          [items]="wbsSetItems$ | async">
+        </mep-work-breakdown-selection>
+      </div>
       <mep-item-details
         #itemDetails
         [industry]="companyIndustry$ | async"
@@ -32,13 +39,6 @@
         [form]="itemForm"
       >
       </mep-item-details>
-      <div *ngIf="featureWBS$ | async">
-        <mep-work-breakdown-selection
-          #workBreakdownSelection
-          [form]="itemForm"
-          [items]="wbsSetItems$ | async">
-        </mep-work-breakdown-selection>
-      </div>
       <div class="panel-footer">
         <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
           Submit
