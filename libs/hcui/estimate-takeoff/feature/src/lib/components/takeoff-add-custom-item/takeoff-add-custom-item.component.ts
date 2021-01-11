@@ -3,7 +3,13 @@ import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms'
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '../../models/estimate-line-item';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, PriceLaborQuantity, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
+import {
+  CreateCustomItemFormModel,
+  PriceLaborQuantity,
+  sizeValidator,
+  wbsSetMockItems$,
+  WbsSet
+} from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 
@@ -22,9 +28,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   materialsList: string[] = [];
   itemTypesList: string[] = [];
   manufacturersList: string[] = [];
-
-  @Output() public closeEvent = new EventEmitter<boolean>();
-
   createCustomItemViewModel: CreateCustomItemFormModel;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
@@ -143,5 +146,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onQuantityEdited(quantity: number) {
+    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit };
   }
 }
