@@ -9,7 +9,10 @@ import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.model';
-import * as fs from 'file-saver';
+import { saveAs } from 'file-saver';
+
+type fileSaverType = { saveAs: Function };
+
 @Injectable({
   providedIn: 'root'
 })
@@ -19,6 +22,8 @@ export class EstimateExportService {
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService
   ) {}
+
+  fileSaver: fileSaverType = { saveAs };
 
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
@@ -283,6 +288,6 @@ export class EstimateExportService {
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });
     const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
-    fs.saveAs(blob,fileName);
+    this.fileSaver.saveAs(blob, fileName);
   }
 }

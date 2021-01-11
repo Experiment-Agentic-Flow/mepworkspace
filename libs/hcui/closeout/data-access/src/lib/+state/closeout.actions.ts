@@ -403,7 +403,7 @@ export class ExportEstimateSuccess implements Action {
 
 export class ExportEstimateError implements Action {
   readonly type = CloseoutActionTypes.ExportEstimateError;
-  constructor(public error: any, public estimateId: any) { }
+  constructor(public error: any) { }
 }
 
 export class ReadExportEstimateTemplateError implements Action {

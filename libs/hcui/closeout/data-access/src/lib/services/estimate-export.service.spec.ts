@@ -15,10 +15,9 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutState } from './../+state/closeout.reducer';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
-import * as fs from 'file-saver';
 
 describe('EstimateExportService', () => {
-  let estimateExportService: any;
+  let estimateExportService: EstimateExportService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -26,7 +25,6 @@ describe('EstimateExportService', () => {
       providers: [EstimateExportService]
     });
     estimateExportService = TestBed.inject(EstimateExportService);
-    spyOn(fs, 'saveAs').and.stub();
   });
 
   describe('getExcelTemplate()', () => {
@@ -231,13 +229,17 @@ describe('EstimateExportService', () => {
           });
         }
       );
-      describe("downloadEstimate", () => {
-        it("should download the estimate report" , () => {
-          const estimateExportService = TestBed.inject(EstimateExportService);
-          const spy = spyOn(estimateExportService, 'downloadEstimateReport');
-          expect(spy).toHaveBeenCalled();
-        })
-      })
-  });
+    describe('downloadEstimate', () => {
+      it('should download the estimate report', () => {
+        const buffer = new ArrayBuffer(8);
 
+        const estmateExportService = TestBed.inject(EstimateExportService);
+
+        const spy = spyOn(estimateExportService.fileSaver, 'saveAs');
+        estmateExportService.downloadEstimateReport(buffer, 'application/json');
+
+        expect(spy).toHaveBeenCalled();
+      });
+    });
+  });
 });

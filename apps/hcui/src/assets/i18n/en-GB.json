@@ -1251,9 +1251,11 @@
       "markup": "Markup",
       "total": "Total",
       "adjustment": "Adjustment",
-      "submitByDate": "submitByDate",
-      "exportDate": "exportDate",
-      "subContractors": "Sub-contractors"
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sub-contractors",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
     }
   }
 }
