@@ -1,3 +1,4 @@
+import { WbsFacade } from './../+state/wbs.facade';
 import { LogsFacade } from '@hcworkspace/logger';
 import { from, Observable } from 'rxjs';
 import { WbsConfig } from './../config/wbsConfig';
@@ -6,11 +7,14 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import { CreateTreeRequest } from 'trimble-connect-sdk';
+import { filter, take } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WbsOrganizerService {
+  wbsReferenceTreeName = 'Work Breakdown';
+  wbsReferenceTreeId: string;
   constructor(
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private organizerClient: OrganizerClient,
@@ -26,7 +30,7 @@ export class WbsOrganizerService {
     const treeRequest: CreateTreeRequest = {
       id: treeId,
       type: 'MEP Estimation WBS',
-      name: 'Work Breakdown'
+      name: this.wbsReferenceTreeName
     };
 
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
