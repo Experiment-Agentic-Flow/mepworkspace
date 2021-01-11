@@ -548,7 +548,13 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
-    "loading": "Loading"
+    "loading": "Loading",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScaleSet": "No Scale Set"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",

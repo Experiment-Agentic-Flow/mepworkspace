@@ -548,7 +548,13 @@
     "auditTrail": "Liste d'articles"
   },
   "graphicalTakeoff":{
-    "loading": "Chargement"
+    "loading": "Chargement",
+    "footer": {
+      "scale": "Échelle"
+    },
+    "drawingScale": {
+      "noScaleSet": "Aucune échelle définie"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
