@@ -11,12 +11,14 @@ export class DrawingTabComponent implements OnInit {
 
   @Input() drawings: any[];
   selectedDrawingId$;
-  isDrawingSelectOpen: boolean = false;
   allScales = [];
   alive = true;
+  selectedDrawing;
 
   constructor(private drawingsFacade: DrawingsFacade) {
-    this.selectedDrawingId$ = drawingsFacade.selectedId$;
+
+    drawingsFacade.selectedDrawing$.subscribe(drawing => this.selectedDrawing = drawing);
+    
     this.drawingsFacade.allScales$
       .pipe(takeWhile(() => this.alive))
       .subscribe(scales => this.allScales = scales);
@@ -31,10 +33,6 @@ export class DrawingTabComponent implements OnInit {
       return foundScale.name;
     }
     return "No Scale";
-  }
-
-  toggleDrawingSelect() {
-    this.isDrawingSelectOpen = !this.isDrawingSelectOpen;
   }
 
   ngOnDestroy() {
