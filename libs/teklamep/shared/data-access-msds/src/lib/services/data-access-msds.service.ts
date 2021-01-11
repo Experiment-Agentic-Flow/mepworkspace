@@ -404,10 +404,10 @@ export class DataAccessMsdsService {
     let url =
       this.baseUrl +
       'ComponentCollections/list?CurrentPage=' +
-      this.firstPage +
+      this.firstPage.toString() +
       '&' +
       'ItemsOnPage=' +
-      this.maxStep +
+      this.maxStep.toString() +
       '&Fields=' +
       msdsAttributes.d1 +
       ',' +
@@ -573,7 +573,7 @@ export class DataAccessMsdsService {
   getOnePage({ url, httpClient, httpGet, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
-    url = url.replace(regex, 'CurrentPage=' + pageNumber);
+    url = url.replace(regex, 'CurrentPage=' + String(pageNumber));
 
     return httpGet(url, httpClient).pipe(
       map((data: any) => {
