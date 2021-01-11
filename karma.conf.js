@@ -1,6 +1,7 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
+const { join } = require('join');
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
 
@@ -25,8 +26,6 @@ module.exports = () => {
 
     junitReporter: {
       junitReporter: {
-        outputDir: '%outputDir%/testreports', // '<outputDir>/testreports', where <outputDir> is the build directory (root folder of your repository)
-        outputFile: '%appName%.xml', //<appName>.xml', where <appName> is the project name in angular.json. In case of libs, is the lib name
         suite: '',
         useBrowserName: false,
         nameFormatter: undefined,
@@ -37,7 +36,7 @@ module.exports = () => {
     },
 
     coverageIstanbulReporter: {
-      dir: '%outputDir%/testreports/%appName%/coverage',
+      dir: join(__dirname, '../../coverage'),
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
       'report-config': {
         html: {
