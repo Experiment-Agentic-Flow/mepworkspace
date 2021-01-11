@@ -20,7 +20,8 @@ export class ContentSearchEffects {
   selectContentProvider$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentSearchActions.selectContentProvider),
-      mergeMap(() => of(ContentSearchActions.loadFilterCategories()))
+      mergeMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
+      )
   ));
 
   loadSearchResults$ = createEffect(() =>
@@ -138,7 +139,7 @@ export class ContentSearchEffects {
     this.actions$.pipe(
       ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
-      mergeMap(([action, selectedContent, filterCategories]) => {
+      switchMap(([action, selectedContent, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type ||
           action.type === ContentSearchActions.clearState.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
@@ -150,18 +151,16 @@ export class ContentSearchEffects {
             )
           );
         } else {
-
-          //NOTE: selectedContent.searchProvider.loadFilterCategories() - causes a console error because loadFilterCategories() isn't defined for TradeService content provider
-          return typeof selectedContent.searchProvider.loadFilterCategories === 'function' //call only if the function exists on the search provider
+          return selectedContent.searchProvider.loadFilterCategories
             ? selectedContent.searchProvider.loadFilterCategories().pipe(
               mergeMap(results => {
-            return [
-              ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
-              ContentSearchActions.updatedSelectedFilters(
-                results.filter(category => category.expanded).map(category => category.id)
-              )
-            ];
-          }),
+                return [
+                  ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
+                  ContentSearchActions.updatedSelectedFilters(
+                    results.filter(category => category.expanded).map(category => category.id)
+                  )
+                ];
+              }),
               catchError(() => {
                 return of(ContentSearchActions.loadFilterCategoriesFailed());
               }))
