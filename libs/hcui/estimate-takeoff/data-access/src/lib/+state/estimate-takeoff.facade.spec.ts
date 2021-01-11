@@ -6,6 +6,7 @@ import { EstimateLineItem } from '../models/estimate-line-item';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
+import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
@@ -17,6 +18,39 @@ describe('EstimateTakeoffFacade', () => {
   it('should be created', () => {
     const subject = TestBed.inject(EstimateTakeoffFacade);
     expect(subject).toBeTruthy();
+  });
+
+  describe('isAddTakeoffItemSliderOpened$', () => {
+    it('should return the toggle status of the add takeoff slider', () => {
+      const mockStore = TestBed.inject(Store);
+      spyOn(mockStore, 'select').and.callFake(selector => {
+        if (selector === estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened) {
+          return of(true);
+        }
+
+        return EMPTY;
+      });
+
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+
+      const emits = [];
+      subject.isAddTakeoffItemSliderOpened$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('toggleAddTakeoffItemSlider', () => {
+    it('should dispatch an action to toggle the Add Takeoff Item Slider', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(EstimateTakeoffFacade);
+
+      subject.toggleAddTakeoffItemSlider(true);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened: true })
+      );
+    });
   });
 
   it('addItem() should dispatch an addItem() action to add a new estimateLineItem', () => {

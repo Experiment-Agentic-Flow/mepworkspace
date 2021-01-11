@@ -13,7 +13,11 @@ import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 export class EstimateTakeoffFacade {
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
   activated$ = this.store.select(EstimateTakeoffSelectors.getEstimateTakeoffActivated);
+
   addItem(estimateItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+  }
+  toggleAddTakeoffItemSlider(opened: boolean) {
+    this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
   }
 }
