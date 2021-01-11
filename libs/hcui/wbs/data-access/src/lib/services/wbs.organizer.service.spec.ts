@@ -1,4 +1,3 @@
-import { WbsFacade } from './../+state/wbs.facade';
 import { OrganizerClient } from './organizer.client';
 import { TestBed } from '@angular/core/testing';
 import { WbsConfig } from '../config/wbsConfig';
@@ -8,9 +7,6 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { CreateTreeRequest } from 'trimble-connect-sdk';
 import { LogsFacade } from '@hcworkspace/logger';
 import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
-import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('WbsOrganizerService', () => {
   const wbsConfig: WbsConfig = <any>{
@@ -27,21 +23,6 @@ describe('WbsOrganizerService', () => {
     saveLog() {}
   };
 
-  const wbsReferenceData: WbsReferenceData = {
-    forestId: 'testForest2',
-    id: '4567',
-    industry: DiscriminatorIndustry.Mechanical,
-    region: 'US',
-    treeId: '3',
-    treeName: 'Work Breakdown'
-  };
-
-  const wbsFacade: WbsFacade = <any> {
-    getReferenceDataEntry() {
-      return of(wbsReferenceData)
-    }
-  }
-
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [],
@@ -49,8 +30,7 @@ describe('WbsOrganizerService', () => {
         WbsOrganizerService,
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: OrganizerClient, useFactory: () => orgClientStub },
-        { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: WbsFacade, useFactory: () => wbsFacade }
+        { provide: LogsFacade, useFactory: () => logsFacade }
       ]
     })
   );
