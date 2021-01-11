@@ -991,8 +991,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Gliederung",
-      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+      "workBreakdownSection": "Gliederung",
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
     }
   },
   "countries": {
