@@ -4,16 +4,17 @@
   background-color: $col_gray_light;
 }
 
-::ng-deep #customItemSidePanel .side-panel {
+::ng-deep #customItemSidePanel .side-panel-right.open {
+  width: 385px;
   margin-top: 95px;
   height: calc(100% - 155px);
 }
 
-.panel-footer{
+.panel-footer {
   display: flex;
   justify-content: flex-end;
   position: fixed;
-  width: 300px;
+  width: 384px;
   bottom: 0;
   margin-left: -1px;
   padding: 10px;

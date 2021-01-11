@@ -1,0 +1,87 @@
+import { DecimalPipe } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+
+@Component({
+  selector: 'mep-item-quantity',
+  templateUrl: './item-quantity.component.html',
+  styleUrls: ['./item-quantity.component.scss']
+})
+export class ItemQuantityComponent implements OnInit {
+  quantityForm: FormGroup;
+  quantityNumericRepresentation: number;
+
+  @Input() submitButtonText: string;
+  @Input() cancelButtonText: string;
+
+  @Output() quantitySubmitted = new EventEmitter();
+  @Output() quantityEdited = new EventEmitter();
+  @Output() cancelFormEvent = new EventEmitter();
+
+  constructor(private formBuilder: FormBuilder, private decimalPipe: DecimalPipe) {}
+
+  ngOnInit() {
+    this.quantityForm = this.formBuilder.group({
+      quantity: [this.quantityNumericRepresentation, [Validators.min(-9999999999.999), Validators.max(9999999999.999)]]
+    });
+  }
+
+  // this is used in order to update the create model when the user is done editing
+  onFormSubmit() {
+    this.quantity.setValue(this.quantityNumericRepresentation);
+
+    if (this.quantityForm.valid) {
+      this.quantitySubmitted.emit(this.quantityForm.value.quantity);
+    }
+
+    this.clearQuantityInput();
+  }
+
+  // this is used to send intermediate values when the user types in order to update the pricing section on the fly
+  emitCurrentQuantity() {
+    if (this.quantityForm.valid) {
+      this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
+      this.quantityEdited.emit(this.quantityNumericRepresentation);
+    }
+  }
+
+  cancelForm() {
+    this.clearQuantityInput();
+    this.cancelFormEvent.emit();
+  }
+
+  clearQuantityInput() {
+    this.quantityForm.reset();
+  }
+
+  onlyNumbers(event) {
+    const allowed = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '.', ',', '-'];
+    if (!allowed.includes(event.key)) {
+      event.preventDefault();
+    }
+  }
+
+  formatQuantity() {
+    this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
+
+    if (isNaN(this.quantityNumericRepresentation)) {
+      this.quantityNumericRepresentation = undefined;
+    }
+
+    if (!this.quantity.errors) {
+      //TODO: find how to localize this for other regions, using any other locale apart from en-US doesn't seem to work
+      this.quantity.setValue(this.decimalPipe.transform(this.quantityNumericRepresentation, '1.1-2'));
+    }
+  }
+
+  // this will eventually need to work for different locales, right now it's working only for en-US
+  private convertFormattedRepresentationToNumber(formattedQuantity: string): number {
+    const priceString: string = (formattedQuantity || '').replace(/,/g, '');
+
+    return Number.parseFloat(priceString);
+  }
+
+  public get quantity() {
+    return this.quantityForm.get('quantity') || undefined;
+  }
+}

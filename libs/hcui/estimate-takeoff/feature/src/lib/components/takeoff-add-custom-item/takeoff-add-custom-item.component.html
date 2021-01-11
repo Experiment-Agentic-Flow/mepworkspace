@@ -39,6 +39,12 @@
           [items]="wbsSetItems$ | async">
         </mep-work-breakdown-selection>
       </div>
+      <mep-pricing-labor
+        [currencySymbol]="currencySymbol$ | async"
+        [editable]="true"
+        [priceLaborQuantity]="priceLaborQuantity"
+      >
+      </mep-pricing-labor>
       <div class="panel-footer">
         <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
           Submit
