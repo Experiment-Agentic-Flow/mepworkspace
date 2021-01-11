@@ -24,25 +24,9 @@ module.exports = () => {
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
 
-    junitReporter: {
-      junitReporter: {
-        suite: '',
-        useBrowserName: false,
-        nameFormatter: undefined,
-        classNameFormatter: undefined,
-        properties: {},
-        xmlVersion: null
-      }
-    },
-
     coverageIstanbulReporter: {
       dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
-      'report-config': {
-        html: {
-          subdir: 'html'
-        }
-      },
+      reports: ['html', 'lcovonly', 'text-summary'],
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
       thresholds: {
@@ -55,7 +39,7 @@ module.exports = () => {
         }
       }
     },
-    reporters: ['progress', 'kjhtml', 'verbose', 'junit'],
+    reporters: ['progress', 'kjhtml', 'verbose'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
