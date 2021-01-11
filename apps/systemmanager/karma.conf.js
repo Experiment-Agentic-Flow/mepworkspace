@@ -8,7 +8,6 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
-
     junitReporter: {
       outputDir: '../../testreports',
       outputFile: 'systemmanager.xml',
@@ -19,9 +18,6 @@ module.exports = function(config) {
       properties: {},
       xmlVersion: null
     },
-
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
@@ -40,6 +36,7 @@ module.exports = function(config) {
           lines: 100
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };
