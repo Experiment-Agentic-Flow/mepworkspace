@@ -8,9 +8,15 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-shared-devextreme-imports.xml'
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/shared/devextreme-imports'),
+      dir: join(__dirname, '../../../../testreports/teklamep-shared-devextreme-imports/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
