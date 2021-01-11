@@ -1,3 +1,4 @@
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { EstimateItemService } from './../services/estimate-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -18,7 +19,7 @@ export class EstimateTakeoffEffects {
       ofType(EstimateTakeoffActions.addItem),
       switchMap(action =>
         this.estimateItemService.addItem(action.estimateLineItem).pipe(
-          map(result => {
+          map((result: EstimateLineItem) => {
             if (result && result.id) {
               return EstimateTakeoffActions.addItemSuccess();
             } else {
