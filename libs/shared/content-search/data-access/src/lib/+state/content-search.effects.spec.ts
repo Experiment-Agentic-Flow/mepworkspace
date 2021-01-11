@@ -28,6 +28,16 @@ describe('Content Search Effects', () => {
     });
   });
 
+  describe('selectContentProvider$', () => {
+    it('should call the loadFilterCategories when content provider is selected', () => {
+      const subject = <ContentSearchEffects>TestBed.inject(ContentSearchEffects);
+      let emits = [];
+      subject.selectContentProvider$.subscribe(x => emits.push(x));
+      actions$.next(ContentSearchActions.selectContentProvider('test'));
+      expect(emits[0]).toEqual(ContentSearchActions.loadFilterCategories());
+    })
+  });
+
   describe('loadSearchResults$', () => {
     it('should perform a search on the currently selected content provider when the search term is updated', () => {
       const providerFacade: ContentProviderFacade = TestBed.inject(ContentProviderFacade);
