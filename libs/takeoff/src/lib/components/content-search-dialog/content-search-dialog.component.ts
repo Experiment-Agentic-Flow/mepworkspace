@@ -56,7 +56,7 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
     });
 
     this.contentSearchService.events.searchItemAdded$.subscribe(itemAdded => {
-      this.createCustomItemFromCatalog(itemAdded.data.id, itemAdded.providerKey);
+      this.customItemService.createCustomItemFromCatalog(itemAdded.data.id, itemAdded.providerKey);
       this.closeDialog();
     });
     this.contentSearchService.events.createNewItem$.subscribe(() => {
@@ -68,26 +68,5 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
   closeDialog() {
     this.visible = false;
     this.visibleChange.emit(this.visible);
-  }
-
-  createCustomItemFromCatalog(itemId: string, catalogKey: string) {
-    switch (catalogKey) {
-      case 'building-data':
-        this.customItemService.createBuildingDataItem(itemId);
-        break;
-      case 'item-library':
-        this.customItemService.createItemLibraryItem(itemId);
-        break;
-      case 'luckins-uk':
-        this.customItemService.createLuckinsItem(itemId, true);
-        break;
-      case 'luckins-igh':
-        this.customItemService.createLuckinsItem(itemId, false);
-        break;
-      case 'topaz-electrical-us':
-      case 'topaz-electrical-ca':
-        this.customItemService.createTopazItem(itemId);
-        break;
-    }
   }
 }
