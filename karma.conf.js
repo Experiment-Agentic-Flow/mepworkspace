@@ -22,9 +22,28 @@ module.exports = () => {
     client: {
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
+
+    junitReporter: {
+      junitReporter: {
+        outputDir: '%outputDir%/testreports', // '<outputDir>/testreports', where <outputDir> is the build directory (root folder of your repository)
+        outputFile: '%appName%.xml', //<appName>.xml', where <appName> is the project name in angular.json. In case of libs, is the lib name
+        suite: '',
+        useBrowserName: false,
+        nameFormatter: undefined,
+        classNameFormatter: undefined,
+        properties: {},
+        xmlVersion: null
+      }
+    },
+
     coverageIstanbulReporter: {
-      dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly', 'text-summary'],
+      dir: '%outputDir%/testreports/%appName%/coverage',
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
       thresholds: {
@@ -37,14 +56,14 @@ module.exports = () => {
         }
       }
     },
-    reporters: ['progress', 'kjhtml', 'verbose'],
+    reporters: ['progress', 'kjhtml', 'verbose', 'junit'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
-    autoWatch: true,
+    autoWatch: false,
     browserNoActivityTimeout: 60000,
     failOnEmptyTestSuite: false,
-    singleRun: false,
+    singleRun: true,
     captureTimeout: 50000,
     browserDisconnectTolerance: 1,
     browserDisconnectTimeout: 100000,
