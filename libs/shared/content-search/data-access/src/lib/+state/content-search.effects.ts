@@ -17,15 +17,25 @@ export class ContentSearchEffects {
     private contentSearchFacade: ContentSearchFacade
   ) { }
 
+  selectContentProvider$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentSearchActions.selectContentProvider),
+      withLatestFrom(
+        this.contentSearchFacade.filterCategories$,
+        this.contentSearchFacade.isLoadingfilters$),
+      mergeMap(() => of(ContentSearchActions.loadFilterCategories()))
+  ));
+
+
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ContentSearchActions.updateSearchTerm,       
+        ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([action, selectedContent, pageSize, filterCategories]) => {
@@ -48,9 +58,9 @@ export class ContentSearchEffects {
 
 
   private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchProvider.runSearchQuery({ 
+    return contentProvider.searchProvider.runSearchQuery({
       searchTerm: searchTerm,
-      filters: searchFilters         
+      filters: searchFilters
     }).pipe(
       map(results => {
         return ContentSearchActions.loadSearchResultsSuccess(results.data);
@@ -63,13 +73,13 @@ export class ContentSearchEffects {
 
   loadFilterSearchResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(    
+      ofType(
         ContentSearchActions.loadFilterSearch,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.searchTerm$
        ),
@@ -132,7 +142,7 @@ export class ContentSearchEffects {
     this.actions$.pipe(
       ofType(ContentSearchActions.loadFilterCategories, ContentSearchActions.cancelSearch, ContentSearchActions.clearState),
       withLatestFrom(this.contentProviderFacade.selectedContentProvider$, this.contentSearchFacade.filterCategories$),
-      switchMap(([action, selectedContent, filterCategories]) => {
+      mergeMap(([action, selectedContent, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type ||
           action.type === ContentSearchActions.clearState.type) {
           return of(ContentSearchActions.updateFilterLoading(false));
@@ -144,19 +154,22 @@ export class ContentSearchEffects {
             )
           );
         } else {
-          return selectedContent.searchProvider.loadFilterCategories().pipe(
-            mergeMap(results => {
-              return [
-                ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
-                ContentSearchActions.updatedSelectedFilters(
-                  results.filter(category => category.expanded).map(category => category.id)
-                )
-              ];
-            }),
-            catchError(() => {
-              return of(ContentSearchActions.loadFilterCategoriesFailed());
-            })
-          );
+
+          //NOTE: selectedContent.searchProvider.loadFilterCategories() - causes a console error because loadFilterCategories() isn't defined for TradeService content provider
+          return typeof selectedContent.searchProvider.loadFilterCategories === 'function' //call only if the function exists on the search provider
+            ? selectedContent.searchProvider.loadFilterCategories().pipe(
+              mergeMap(results => {
+            return [
+              ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
+              ContentSearchActions.updatedSelectedFilters(
+                results.filter(category => category.expanded).map(category => category.id)
+              )
+            ];
+          }),
+              catchError(() => {
+                return of(ContentSearchActions.loadFilterCategoriesFailed());
+              }))
+            : EMPTY;
         }
       })
     )
