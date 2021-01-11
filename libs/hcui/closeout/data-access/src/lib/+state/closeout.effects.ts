@@ -567,7 +567,7 @@ export class CloseoutEffects {
         }),
         catchError(error => {
           this.toastService.error(this.translocoService.translate('estimateExport.estimateExportError'));
-          return of(new ExportEstimateError(error, action.selectedEstimate.estimateid))
+          return of(new ExportEstimateError(error))
         })
       );
     })

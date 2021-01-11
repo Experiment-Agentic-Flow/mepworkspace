@@ -1252,9 +1252,11 @@
       "markup": "Zuschlag",
       "total": "Total",
       "adjustment": "Anpassung",
-      "submitByDate": "submitByDate",
-      "exportDate": "exportDate",
-      "subContractors": "Subunternehmer"
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Subunternehmer",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
     }
   }
 }
