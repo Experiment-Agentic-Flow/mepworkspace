@@ -283,7 +283,8 @@
     "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -548,7 +549,13 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
-    "loading": "Loading"
+    "loading": "Loading",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScaleSet": "No Scale Set"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
