@@ -12,10 +12,11 @@ describe('CountrySelectComponent', () => {
   let component: CountrySelectComponent;
   let fixture: ComponentFixture<CountrySelectComponent>;
 
-  const mockedCountries: { code: string; name }[] = [
+  const mockedCountries = [
     { code: 'AF', name: 'test' },
     { code: 'AX', name: 'test' },
-    { code: 'AL', name: 'test' }
+    { code: 'AL', name: 'test' },
+    { code: 'RO', name: 'Romania'}
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -66,12 +67,23 @@ describe('CountrySelectComponent', () => {
     expect(component.currentCountry).toEqual(country);
   });
 
-  it('should reset selected country on search', () => {
+  it('should reset selected country when search term is empty', () => {
     const emptyCountry = { code: '', name: '' };
+    const searchTerm = { term: ''};
 
-    component.onSearch({});
+    component.onSearch(searchTerm);
 
     expect(component.currentCountry).toEqual(emptyCountry);
+  });
+
+  it('should not reset selected country when search term is not empty', () => {
+    const selectedCountry = { code: 'RO', name: 'Romania' };
+    const searchTerm = { term: 'Rom'};
+    component.currentCountry = selectedCountry;
+
+    component.onSearch(searchTerm);
+
+    expect(component.currentCountry).toEqual(selectedCountry);
   });
 
   using

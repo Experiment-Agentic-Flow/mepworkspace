@@ -27,7 +27,10 @@ export class CountrySelectComponent implements OnInit {
   }
 
   onSearch(event) {
-    this.currentCountry = { code: '', name: '' };
+    const searchTerm = event.term;
+    if(searchTerm === ''){
+      this.currentCountry = { code: '', name: '' };
+    }
   }
 
   searchCountryFn(term: string, item: any) {
