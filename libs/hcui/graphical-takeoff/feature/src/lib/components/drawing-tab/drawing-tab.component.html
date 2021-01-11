@@ -1,3 +1,43 @@
 <div class="drawing-tab" *transloco="let t; read:'graphicalTakeoff'">
-    {{drawings && drawings.length > 0 ? drawings[0].name : t('loading')+"..."}} <i class="ticons ticons-arrow_drop_down"></i>
+    {{drawings && drawings.length > 0 ? drawings[0].name : t('loading')+"..."}} 
+    <i class="ticons ticons-arrow_drop_down drawing-select-toggle" (click)="toggleDrawingSelect()"></i>
+
+    <div class="drawing-select-popup" *ngIf="isDrawingSelectOpen">
+        <div class="drawing-select-options">
+            <div class="drawing-select-filter">
+                <div class="t-input-icon ticons ticons-filter"></div>
+                <input type="text" class="t-input input-with-icon" placeholder="Filter list" />
+            </div>
+            <div class="drawing-option" *ngFor="let drawing of drawings" [ngClass]="{ 'drawing-option-selected' : drawing.id == (selectedDrawingId$ | async) }">
+                <div class="drawing-option-namescale">
+                    <div class="drawing-option-name">
+                        {{drawing.name}}
+                    </div>
+                    <div class="drawing-option-scale">
+                        {{t('footer.scale')}}: 
+                        <span *ngIf="drawing.scaleId && drawing.scaleId != 'Not Set'" class="drawing-option-scale-value">
+                            {{getScaleStringById(drawing.scaleId)}}
+                        </span>
+                        <span *ngIf="!drawing.scaleId || drawing.scaleId == 'Not Set'" class="drawing-option-scale-value no-scale">
+                            {{t('drawingScale.noScaleSet')}}
+                        </span>
+
+                    </div>
+                </div>
+                <div class="drawing-option-selected" *ngIf="drawing.id == (selectedDrawingId$ | async)">
+                    <i class="ticons ticons-check"></i>
+                </div>
+                <!-- THIS IS OUT OF SCOPE OF MY TICKET HON-6377 BUT I ALREADY DID IT
+                    WHEN YOU GET THE TICKET TO IMPLEMENT DELETE JUST UNCOMMENT THIS, THE CSS SHOULD ALREADY BE THERE
+                <div class="drawing-option-delete">
+                    <i class="ticons ticons-solid_trash"></i>
+                </div> -->
+            </div>
+        </div>
+
+        <div class="drawing-select-footer">
+            ? drawings <div class="drawing-select-footer-upload"><i class="ticons ticons-add_circle_outline"></i> Upload</div>
+        </div>
+        
+    </div>
 </div>
