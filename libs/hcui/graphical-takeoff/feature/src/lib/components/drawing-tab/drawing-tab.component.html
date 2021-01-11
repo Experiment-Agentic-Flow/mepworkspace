@@ -8,6 +8,7 @@
         [(ngModel)]="selectedDrawing"
         [searchable]="false"
     >
+        <!-- FILTER WAS IMPLEMENTED BUT OUT OF SCOPE FOR THE TICKET AFTER TALKING TO BROOKE
         <ng-template ng-header-tmp>
             <div class="drawing-select-filter">
                 <div class="t-input-icon ticons ticons-filter"></div>
@@ -17,7 +18,7 @@
                 placeholder="Filter list"
                 />
             </div>
-        </ng-template>
+        </ng-template> -->
         <!-- <ng-template ng-label-tmp let-item="item">
             <img height="15" width="15" [src]="item.avatar" />
             <b>{{ item.name }}</b> is cool
@@ -51,7 +52,7 @@
         </ng-template>
         <ng-template ng-footer-tmp>
             <div class="drawing-select-footer">
-                ? drawings <div class="drawing-select-footer-upload"><i class="ticons ticons-add_circle_outline"></i> Upload</div>
+                <div class="drawing-select-footer-upload"><i class="ticons ticons-add_circle_outline"></i> Upload</div>
             </div>
         </ng-template>
     </ng-select>
