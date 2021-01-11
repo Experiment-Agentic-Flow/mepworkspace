@@ -36,7 +36,12 @@ export class SummaryGridNaElectricalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
+
+      // Hidden columns (rqd for grouping)
+      this.columnDefinitions.drawing,
+      this.columnDefinitions.material,
+      this.columnDefinitions.system
     ];
   }
 }
