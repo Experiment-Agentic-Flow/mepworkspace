@@ -283,7 +283,8 @@
     "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
