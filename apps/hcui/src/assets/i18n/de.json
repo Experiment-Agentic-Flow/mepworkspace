@@ -551,7 +551,7 @@
   "graphicalTakeoff":{
     "loading": "Laden",
     "footer": {
-      "scale": "Masstab"
+      "scale": "Massstab"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
