@@ -25,10 +25,16 @@ import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.co
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
+import { Component, Input } from '@angular/core';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+
+  @Component({selector: 'mep-drawing-tab', template: ''})
+  class MockDrawingTabComponent{
+    @Input() drawings: any[];
+  }
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -204,8 +210,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
-                      DrawingRotationComponent],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, 
+                      DrawingRotationComponent, MockDrawingTabComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },

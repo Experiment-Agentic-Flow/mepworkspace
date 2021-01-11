@@ -11,7 +11,6 @@ export interface IEnvironment {
     readonly productId: string,
     readonly aptrinsicKey: string,
     readonly topazDB: string,
-    readonly topazTag: string,
     readonly honeycombProductSKU?: string,
     readonly productSKUs: Array<Product>,
     readonly trialproductSKUs: Array<Product>,
