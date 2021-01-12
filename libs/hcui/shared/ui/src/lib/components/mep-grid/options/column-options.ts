@@ -35,6 +35,7 @@ export interface DxColumnOptions {
   headerCellTemplate?: MEPHeaderCellTemplate;
   lookup?: DxLookupOptions;
   minWidth?: number;
+  summaryDecimalPlaces?: number;
   visible?: boolean;
   width?: number
 }
