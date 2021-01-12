@@ -50,9 +50,3 @@ export class SharedContentSearchFeatureModule {
     overrideTranslations(translation);
   }
 }
-
-@NgModule({
-  exports: [ContentSearchTestDoubleComponent],
-  declarations: [ContentSearchTestDoubleComponent]
-})
-export class SharedContentSearchTestDoublesModule {}
