@@ -65,10 +65,13 @@
               "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+              "includePaths": ["apps/hcui/src/styles"]
+            },
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "dev": {
@@ -313,31 +316,19 @@
             "polyfills": "apps/hcui/src/polyfills.ts",
             "tsConfig": "apps/hcui/tsconfig.spec.json",
             "karmaConfig": "apps/hcui/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "scripts": [],
-            "assets": [
-              "apps/hcui/src/favicon.ico",
-              "apps/hcui/src/assets"
-            ],
+            "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/hcui/tsconfig.app.json",
-              "apps/hcui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["apps/hcui/tsconfig.app.json", "apps/hcui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -367,9 +358,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/hcui-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -392,13 +381,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/takeoff/tsconfig.lib.json",
-              "libs/takeoff/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/takeoff/tsconfig.lib.json", "libs/takeoff/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -420,13 +404,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/persist/tsconfig.lib.json",
-              "libs/persist/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/persist/tsconfig.lib.json", "libs/persist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -443,10 +422,7 @@
             "main": "libs/devextreme-test-doubles/src/test.ts",
             "tsConfig": "libs/devextreme-test-doubles/tsconfig.spec.json",
             "karmaConfig": "libs/devextreme-test-doubles/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.test-double.ts",
-              "**/*.test-double.ts"
-            ]
+            "codeCoverageExclude": ["**/*.test-double.ts", "**/*.test-double.ts"]
           }
         },
         "lint": {
@@ -456,9 +432,7 @@
               "libs/devextreme-test-doubles/tsconfig.lib.json",
               "libs/devextreme-test-doubles/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -480,13 +454,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/schedule-items/tsconfig.lib.json",
-              "libs/schedule-items/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/schedule-items/tsconfig.lib.json", "libs/schedule-items/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -513,13 +482,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/adminpicklist/tsconfig.lib.json",
-              "libs/adminpicklist/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/adminpicklist/tsconfig.lib.json", "libs/adminpicklist/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -541,13 +505,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/share/tsconfig.lib.json",
-              "libs/share/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/share/tsconfig.lib.json", "libs/share/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -569,13 +528,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/ui-common/tsconfig.lib.json",
-              "libs/ui-common/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/ui-common/tsconfig.lib.json", "libs/ui-common/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -598,13 +552,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/utils-common/tsconfig.lib.json",
-              "libs/utils-common/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/utils-common/tsconfig.lib.json", "libs/utils-common/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -627,13 +576,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/logger/tsconfig.lib.json",
-              "libs/logger/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/logger/tsconfig.lib.json", "libs/logger/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -656,13 +600,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/luckinsmodule/tsconfig.lib.json",
-              "libs/luckinsmodule/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/luckinsmodule/tsconfig.lib.json", "libs/luckinsmodule/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -681,14 +620,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/content-data/tsconfig.lib.json",
-              "libs/content-data/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/content-data/**"
-            ]
+            "tsConfig": ["libs/content-data/tsconfig.lib.json", "libs/content-data/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/content-data/**/*"]
           }
         },
         "test": {
@@ -723,13 +656,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/mepauthenticate/tsconfig.lib.json",
-              "libs/mepauthenticate/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/mepauthenticate/tsconfig.lib.json", "libs/mepauthenticate/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       }
@@ -743,14 +671,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/canvas/tsconfig.lib.json",
-              "libs/canvas/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/canvas/**"
-            ]
+            "tsConfig": ["libs/canvas/tsconfig.lib.json", "libs/canvas/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/canvas/**/*"]
           }
         },
         "test": {
@@ -772,13 +694,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/meplicense/tsconfig.lib.json",
-              "libs/meplicense/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/meplicense/tsconfig.lib.json", "libs/meplicense/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -805,14 +722,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/mepfeature/tsconfig.lib.json",
-              "libs/mepfeature/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/mepfeature/**"
-            ]
+            "tsConfig": ["libs/mepfeature/tsconfig.lib.json", "libs/mepfeature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/mepfeature/**/*"]
           }
         },
         "test": {
@@ -839,14 +750,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/ipaddress/tsconfig.lib.json",
-              "libs/ipaddress/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/ipaddress/**"
-            ]
+            "tsConfig": ["libs/ipaddress/tsconfig.lib.json", "libs/ipaddress/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/ipaddress/**/*"]
           }
         },
         "test": {
@@ -869,14 +774,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/gainsight/tsconfig.lib.json",
-              "libs/gainsight/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/gainsight/**"
-            ]
+            "tsConfig": ["libs/gainsight/tsconfig.lib.json", "libs/gainsight/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/gainsight/**/*"]
           }
         },
         "test": {
@@ -907,10 +806,7 @@
               "libs/data-models/estimate-models/tsconfig.lib.json",
               "libs/data-models/estimate-models/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/data-models/estimate-models/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/data-models/estimate-models/**/*"]
           }
         },
         "test": {
@@ -937,14 +833,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/symbol-points/tsconfig.lib.json",
-              "libs/symbol-points/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/symbol-points/**"
-            ]
+            "tsConfig": ["libs/symbol-points/tsconfig.lib.json", "libs/symbol-points/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/symbol-points/**/*"]
           }
         },
         "test": {
@@ -983,14 +873,13 @@
             "polyfills": "apps/livecountcustomelements/src/polyfills.ts",
             "tsConfig": "apps/livecountcustomelements/tsconfig.app.json",
             "aot": false,
-            "assets": [
-              "apps/livecountcustomelements/src/assets"
-            ],
-            "styles": [
-              "apps/livecountcustomelements/src/styles.scss"
-            ],
-            "scripts": [
-              "canvaslib/dist/mep.canvas.js"
+            "assets": ["apps/livecountcustomelements/src/assets"],
+            "styles": ["apps/livecountcustomelements/src/styles.scss"],
+            "scripts": ["canvaslib/dist/mep.canvas.js"],
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
             ]
           },
           "configurations": {
@@ -1110,10 +999,7 @@
               "apps/livecountcustomelements/tsconfig.app.json",
               "apps/livecountcustomelements/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/livecountcustomelements/**"
-            ]
+            "exclude": ["**/node_modules/**", "!apps/livecountcustomelements/**/*"]
           }
         },
         "test": {
@@ -1143,10 +1029,7 @@
               "libs/teklamep/shared/utils/helpers/tsconfig.lib.json",
               "libs/teklamep/shared/utils/helpers/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/helpers/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/helpers/**/*"]
           }
         },
         "test": {
@@ -1177,10 +1060,7 @@
               "libs/teklamep/shared/utils/nameof/tsconfig.lib.json",
               "libs/teklamep/shared/utils/nameof/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/nameof/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/nameof/**/*"]
           }
         },
         "test": {
@@ -1211,10 +1091,7 @@
               "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.lib.json",
               "libs/teklamep/shared/utils/pipes/virtual-array/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/pipes/virtual-array/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/pipes/virtual-array/**/*"]
           }
         },
         "test": {
@@ -1245,10 +1122,7 @@
               "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.lib.json",
               "libs/teklamep/shared/utils/pipes/mark-text/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/pipes/mark-text/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/pipes/mark-text/**/*"]
           }
         },
         "test": {
@@ -1279,10 +1153,7 @@
               "libs/teklamep/shared/user-info/tsconfig.lib.json",
               "libs/teklamep/shared/user-info/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/user-info/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/user-info/**/*"]
           }
         },
         "test": {
@@ -1313,10 +1184,7 @@
               "libs/teklamep/shared/gainsight/tsconfig.lib.json",
               "libs/teklamep/shared/gainsight/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/gainsight/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/gainsight/**/*"]
           }
         },
         "test": {
@@ -1347,10 +1215,7 @@
               "libs/teklamep/shared/loading-screen/tsconfig.lib.json",
               "libs/teklamep/shared/loading-screen/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/loading-screen/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/loading-screen/**/*"]
           }
         },
         "test": {
@@ -1359,10 +1224,7 @@
             "main": "libs/teklamep/shared/loading-screen/src/test.ts",
             "tsConfig": "libs/teklamep/shared/loading-screen/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/loading-screen/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1385,10 +1247,7 @@
               "libs/teklamep/elementselector/gainsight/tsconfig.lib.json",
               "libs/teklamep/elementselector/gainsight/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/elementselector/gainsight/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/gainsight/**/*"]
           }
         },
         "test": {
@@ -1419,10 +1278,7 @@
               "libs/teklamep/shared/utils/user-config/tsconfig.lib.json",
               "libs/teklamep/shared/utils/user-config/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/user-config/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/user-config/**/*"]
           }
         },
         "test": {
@@ -1431,10 +1287,7 @@
             "main": "libs/teklamep/shared/utils/user-config/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/user-config/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/user-config/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1457,10 +1310,7 @@
               "libs/teklamep/shared/data-access-msds/tsconfig.lib.json",
               "libs/teklamep/shared/data-access-msds/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/data-access-msds/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/data-access-msds/**/*"]
           }
         },
         "test": {
@@ -1469,10 +1319,7 @@
             "main": "libs/teklamep/shared/data-access-msds/src/test.ts",
             "tsConfig": "libs/teklamep/shared/data-access-msds/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/data-access-msds/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1495,10 +1342,7 @@
               "libs/teklamep/elementselector/util/tsconfig.lib.json",
               "libs/teklamep/elementselector/util/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/elementselector/util/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/util/**/*"]
           }
         },
         "test": {
@@ -1507,10 +1351,7 @@
             "main": "libs/teklamep/elementselector/util/src/test.ts",
             "tsConfig": "libs/teklamep/elementselector/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/elementselector/util/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1533,10 +1374,7 @@
               "libs/teklamep/shared/buttons/tsconfig.lib.json",
               "libs/teklamep/shared/buttons/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/buttons/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/buttons/**/*"]
           }
         },
         "test": {
@@ -1545,10 +1383,7 @@
             "main": "libs/teklamep/shared/buttons/src/test.ts",
             "tsConfig": "libs/teklamep/shared/buttons/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/buttons/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1571,10 +1406,7 @@
               "libs/teklamep/shared/utils/error-config/tsconfig.lib.json",
               "libs/teklamep/shared/utils/error-config/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/utils/error-config/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/utils/error-config/**/*"]
           }
         },
         "test": {
@@ -1583,10 +1415,7 @@
             "main": "libs/teklamep/shared/utils/error-config/src/test.ts",
             "tsConfig": "libs/teklamep/shared/utils/error-config/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/utils/error-config/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1609,10 +1438,7 @@
               "libs/teklamep/shared/error/tsconfig.lib.json",
               "libs/teklamep/shared/error/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/error/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/error/**/*"]
           }
         },
         "test": {
@@ -1621,10 +1447,7 @@
             "main": "libs/teklamep/shared/error/src/test.ts",
             "tsConfig": "libs/teklamep/shared/error/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/shared/error/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1647,10 +1470,7 @@
               "libs/teklamep/elementselector/shell/tsconfig.lib.json",
               "libs/teklamep/elementselector/shell/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/elementselector/shell/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/elementselector/shell/**/*"]
           }
         },
         "test": {
@@ -1659,10 +1479,7 @@
             "main": "libs/teklamep/elementselector/shell/src/test.ts",
             "tsConfig": "libs/teklamep/elementselector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/elementselector/shell/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -1685,10 +1502,7 @@
               "libs/teklamep/shared/state/tsconfig.lib.json",
               "libs/teklamep/shared/state/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/state/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/state/**/*"]
           }
         },
         "test": {
@@ -1737,15 +1551,15 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "apps/elementselector/src/styles.scss"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ],
+            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/elementselector/src/styles"
-              ]
-            }
+              "includePaths": ["apps/elementselector/src/styles"]
+            },
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "production": {
@@ -1959,13 +1773,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/elementselector/tsconfig.app.json",
-              "apps/elementselector/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["apps/elementselector/tsconfig.app.json", "apps/elementselector/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -1978,10 +1787,7 @@
             "styles": [],
             "scripts": [],
             "assets": [],
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       }
@@ -2066,15 +1872,15 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "apps/productselector/src/styles.scss"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.js"
-            ],
+            "scripts": ["node_modules/jquery/dist/jquery.min.js", "node_modules/bootstrap/dist/js/bootstrap.bundle.js"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/productselector/src/styles"
-              ]
-            }
+              "includePaths": ["apps/productselector/src/styles"]
+            },
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "production": {
@@ -2288,13 +2094,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/productselector/tsconfig.app.json",
-              "apps/productselector/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["apps/productselector/tsconfig.app.json", "apps/productselector/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         },
         "test": {
@@ -2307,10 +2108,7 @@
             "styles": [],
             "scripts": [],
             "assets": [],
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       }
@@ -2362,10 +2160,7 @@
               "libs/teklamep/productselector/gainsight/tsconfig.lib.json",
               "libs/teklamep/productselector/gainsight/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/productselector/gainsight/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/gainsight/**/*"]
           }
         },
         "test": {
@@ -2396,10 +2191,7 @@
               "libs/teklamep/productselector/shell/tsconfig.lib.json",
               "libs/teklamep/productselector/shell/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/productselector/shell/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/shell/**/*"]
           }
         },
         "test": {
@@ -2408,10 +2200,7 @@
             "main": "libs/teklamep/productselector/shell/src/test.ts",
             "tsConfig": "libs/teklamep/productselector/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/productselector/shell/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2434,10 +2223,7 @@
               "libs/teklamep/productselector/util/tsconfig.lib.json",
               "libs/teklamep/productselector/util/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/productselector/util/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/productselector/util/**/*"]
           }
         },
         "test": {
@@ -2446,10 +2232,7 @@
             "main": "libs/teklamep/productselector/util/src/test.ts",
             "tsConfig": "libs/teklamep/productselector/util/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/productselector/util/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -2472,10 +2255,7 @@
               "libs/shared/content-search/data-access/tsconfig.lib.json",
               "libs/shared/content-search/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-search/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/data-access/**/*"]
           }
         },
         "test": {
@@ -2506,10 +2286,7 @@
               "libs/shared/content-search/feature/tsconfig.lib.json",
               "libs/shared/content-search/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-search/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/feature/**/*"]
           }
         },
         "test": {
@@ -2540,10 +2317,7 @@
               "libs/shared/content-search/ui/tsconfig.lib.json",
               "libs/shared/content-search/ui/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-search/ui/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-search/ui/**/*"]
           }
         },
         "test": {
@@ -2570,14 +2344,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/application-settings/tsconfig.lib.json",
-              "libs/application-settings/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/application-settings/**"
-            ]
+            "tsConfig": ["libs/application-settings/tsconfig.lib.json", "libs/application-settings/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/application-settings/**/*"]
           }
         },
         "test": {
@@ -2608,10 +2376,7 @@
               "libs/teklamep/shared/devextreme-imports/tsconfig.lib.json",
               "libs/teklamep/shared/devextreme-imports/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/devextreme-imports/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/devextreme-imports/**/*"]
           }
         },
         "test": {
@@ -2642,10 +2407,7 @@
               "libs/hcui/closeout/data-access/tsconfig.lib.json",
               "libs/hcui/closeout/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/closeout/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/closeout/data-access/**/*"]
           }
         },
         "test": {
@@ -2672,10 +2434,7 @@
               "libs/shared/content-providers/luckins/data-access/tsconfig.lib.json",
               "libs/shared/content-providers/luckins/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/luckins/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/luckins/data-access/**/*"]
           }
         },
         "test": {
@@ -2706,10 +2465,7 @@
               "libs/shared/content-providers/luckins/feature/tsconfig.lib.json",
               "libs/shared/content-providers/luckins/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/luckins/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/luckins/feature/**/*"]
           }
         },
         "test": {
@@ -2740,10 +2496,7 @@
               "libs/hcui/estimates/data-access/tsconfig.lib.json",
               "libs/hcui/estimates/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/estimates/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimates/data-access/**/*"]
           }
         },
         "test": {
@@ -2770,10 +2523,7 @@
               "libs/hcui/estimates/feature/tsconfig.lib.json",
               "libs/hcui/estimates/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/estimates/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimates/feature/**/*"]
           }
         },
         "test": {
@@ -2816,7 +2566,12 @@
               "apps/systemmanager/src/styles.scss",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "production": {
@@ -3033,14 +2788,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/systemmanager/tsconfig.app.json",
-              "apps/systemmanager/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/systemmanager/**"
-            ]
+            "tsConfig": ["apps/systemmanager/tsconfig.app.json", "apps/systemmanager/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/systemmanager/**/*"]
           }
         },
         "test": {
@@ -3053,10 +2802,7 @@
             "styles": [],
             "scripts": [],
             "assets": [],
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       }
@@ -3091,10 +2837,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/systemmanager-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/systemmanager-e2e/**"
-            ]
+            "exclude": ["**/node_modules/**", "!apps/systemmanager-e2e/**/*"]
           }
         }
       }
@@ -3112,10 +2855,7 @@
               "libs/teklamep/systemmanager/shell/tsconfig.lib.json",
               "libs/teklamep/systemmanager/shell/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/systemmanager/shell/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/shell/**/*"]
           }
         },
         "test": {
@@ -3124,10 +2864,7 @@
             "main": "libs/teklamep/systemmanager/shell/src/test.ts",
             "tsConfig": "libs/teklamep/systemmanager/shell/tsconfig.spec.json",
             "karmaConfig": "libs/teklamep/systemmanager/shell/karma.conf.js",
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       },
@@ -3150,10 +2887,7 @@
               "libs/teklamep/shared/button/tsconfig.lib.json",
               "libs/teklamep/shared/button/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/button/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/button/**/*"]
           }
         },
         "test": {
@@ -3184,10 +2918,7 @@
               "libs/teklamep/shared/single-option-list/tsconfig.lib.json",
               "libs/teklamep/shared/single-option-list/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/single-option-list/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/single-option-list/**/*"]
           }
         },
         "test": {
@@ -3234,7 +2965,12 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "apps/quickconnector/src/styles.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "production": {
@@ -3353,14 +3089,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/quickconnector/tsconfig.app.json",
-              "apps/quickconnector/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/quickconnector/**"
-            ]
+            "tsConfig": ["apps/quickconnector/tsconfig.app.json", "apps/quickconnector/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/quickconnector/**/*"]
           }
         },
         "test": {
@@ -3373,10 +3103,7 @@
             "styles": [],
             "scripts": [],
             "assets": [],
-            "codeCoverageExclude": [
-              "**/*.mocks.ts",
-              "**/*.mock.ts"
-            ]
+            "codeCoverageExclude": ["**/*.mocks.ts", "**/*.mock.ts"]
           }
         }
       }
@@ -3407,10 +3134,7 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": "apps/quickconnector-e2e/tsconfig.e2e.json",
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/quickconnector-e2e/**"
-            ]
+            "exclude": ["**/node_modules/**", "!apps/quickconnector-e2e/**/*"]
           }
         }
       }
@@ -3428,10 +3152,7 @@
               "libs/hcui/estimate-takeoff/data-access/tsconfig.lib.json",
               "libs/hcui/estimate-takeoff/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/estimate-takeoff/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/data-access/**/*"]
           }
         },
         "test": {
@@ -3462,10 +3183,7 @@
               "libs/hcui/estimate-takeoff/feature/tsconfig.lib.json",
               "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/estimate-takeoff/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/feature/**/*"]
           }
         },
         "test": {
@@ -3474,13 +3192,9 @@
             "main": "libs/hcui/estimate-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -3504,10 +3218,7 @@
               "libs/hcui/estimate-takeoff/ui/tsconfig.lib.json",
               "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/estimate-takeoff/ui/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-takeoff/ui/**/*"]
           }
         },
         "test": {
@@ -3516,13 +3227,9 @@
             "main": "libs/hcui/estimate-takeoff/ui/src/test.ts",
             "tsConfig": "libs/hcui/estimate-takeoff/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-takeoff/ui/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -3546,10 +3253,7 @@
               "libs/shared/content-providers/topaz/data-access/tsconfig.lib.json",
               "libs/shared/content-providers/topaz/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/topaz/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/data-access/**/*"]
           }
         },
         "test": {
@@ -3580,10 +3284,7 @@
               "libs/teklamep/systemmanager/util/tsconfig.lib.json",
               "libs/teklamep/systemmanager/util/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/systemmanager/util/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/systemmanager/util/**/*"]
           }
         },
         "test": {
@@ -3614,10 +3315,7 @@
               "libs/hcui/picklist/data-access/tsconfig.lib.json",
               "libs/hcui/picklist/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/picklist/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/picklist/data-access/**/*"]
           }
         },
         "test": {
@@ -3648,10 +3346,7 @@
               "libs/hcui/picklist/feature/tsconfig.lib.json",
               "libs/hcui/picklist/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/picklist/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/picklist/feature/**/*"]
           }
         },
         "test": {
@@ -3682,10 +3377,7 @@
               "libs/teklamep/shared/warning-message-box/tsconfig.lib.json",
               "libs/teklamep/shared/warning-message-box/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/teklamep/shared/warning-message-box/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/teklamep/shared/warning-message-box/**/*"]
           }
         },
         "test": {
@@ -3716,10 +3408,7 @@
               "libs/hcui/takeoff/data-access/tsconfig.lib.json",
               "libs/hcui/takeoff/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/takeoff/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/takeoff/data-access/**/*"]
           }
         },
         "test": {
@@ -3750,10 +3439,7 @@
               "libs/hcui/item-manager/data-access/tsconfig.lib.json",
               "libs/hcui/item-manager/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/item-manager/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/data-access/**/*"]
           }
         },
         "test": {
@@ -3780,10 +3466,7 @@
               "libs/hcui/item-manager/feature/tsconfig.lib.json",
               "libs/hcui/item-manager/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/item-manager/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/item-manager/feature/**/*"]
           }
         },
         "test": {
@@ -3792,13 +3475,9 @@
             "main": "libs/hcui/item-manager/feature/src/test.ts",
             "tsConfig": "libs/hcui/item-manager/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/item-manager/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -3818,10 +3497,7 @@
               "libs/shared/terms-of-service/data-access/tsconfig.lib.json",
               "libs/shared/terms-of-service/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/terms-of-service/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/data-access/**/*"]
           }
         },
         "test": {
@@ -3852,10 +3528,7 @@
               "libs/shared/terms-of-service/feature/tsconfig.lib.json",
               "libs/shared/terms-of-service/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/terms-of-service/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/feature/**/*"]
           }
         },
         "test": {
@@ -3886,10 +3559,7 @@
               "libs/shared/terms-of-service/ui/tsconfig.lib.json",
               "libs/shared/terms-of-service/ui/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/terms-of-service/ui/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/terms-of-service/ui/**/*"]
           }
         },
         "test": {
@@ -3920,10 +3590,7 @@
               "libs/shared/content-providers/topaz/feature/tsconfig.lib.json",
               "libs/shared/content-providers/topaz/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/topaz/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/topaz/feature/**/*"]
           }
         },
         "test": {
@@ -3950,14 +3617,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/ui/tsconfig.lib.json",
-              "libs/shared/ui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/ui/**"
-            ]
+            "tsConfig": ["libs/shared/ui/tsconfig.lib.json", "libs/shared/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/ui/**/*"]
           }
         },
         "test": {
@@ -3988,10 +3649,7 @@
               "libs/shared/content-providers/building-data/feature/tsconfig.lib.json",
               "libs/shared/content-providers/building-data/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/building-data/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/building-data/feature/**/*"]
           }
         },
         "test": {
@@ -4022,10 +3680,7 @@
               "libs/shared/content-providers/building-data/data-access/tsconfig.lib.json",
               "libs/shared/content-providers/building-data/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/content-providers/building-data/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/building-data/data-access/**/*"]
           }
         },
         "test": {
@@ -4056,10 +3711,7 @@
               "libs/hcui/closeout/feature/tsconfig.lib.json",
               "libs/hcui/closeout/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/closeout/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/closeout/feature/**/*"]
           }
         },
         "test": {
@@ -4090,10 +3742,7 @@
               "libs/hcui/drawings/data-access/tsconfig.lib.json",
               "libs/hcui/drawings/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/drawings/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/data-access/**/*"]
           }
         },
         "test": {
@@ -4124,10 +3773,7 @@
               "libs/hcui/drawings/feature/tsconfig.lib.json",
               "libs/hcui/drawings/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/drawings/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/drawings/feature/**/*"]
           }
         },
         "test": {
@@ -4165,16 +3811,18 @@
             "polyfills": "apps/hangers/src/polyfills.ts",
             "tsConfig": "apps/hangers/tsconfig.app.json",
             "aot": true,
-            "assets": [
-              "apps/hangers/src/favicon.ico",
-              "apps/hangers/src/assets"
-            ],
+            "assets": ["apps/hangers/src/favicon.ico", "apps/hangers/src/assets"],
             "styles": [
               "apps/hangers/src/styles.scss",
               "node_modules/devextreme/dist/css/dx.common.css",
               "node_modules/devextreme/dist/css/dx.light.css"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies" : [
+              "devextreme",
+              "devextreme-angular",
+              "jquery"
+            ]
           },
           "configurations": {
             "production": {
@@ -4388,14 +4036,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "apps/hangers/tsconfig.app.json",
-              "apps/hangers/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!apps/hangers/**"
-            ]
+            "tsConfig": ["apps/hangers/tsconfig.app.json", "apps/hangers/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!apps/hangers/**/*"]
           }
         },
         "test": {
@@ -4455,14 +4097,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hangers/data-access/tsconfig.lib.json",
-              "libs/hangers/data-access/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hangers/data-access/**"
-            ]
+            "tsConfig": ["libs/hangers/data-access/tsconfig.lib.json", "libs/hangers/data-access/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hangers/data-access/**/*"]
           }
         },
         "test": {
@@ -4492,26 +4128,17 @@
             "main": "libs/hcui/summary/feature/src/test.ts",
             "tsConfig": "libs/hcui/summary/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/summary/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hcui/summary/feature/tsconfig.lib.json",
-              "libs/hcui/summary/feature/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
+            "tsConfig": ["libs/hcui/summary/feature/tsconfig.lib.json", "libs/hcui/summary/feature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
           }
         }
       },
@@ -4534,10 +4161,7 @@
               "libs/hcui/summary/data-access/tsconfig.lib.json",
               "libs/hcui/summary/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/summary/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/summary/data-access/**/*"]
           }
         },
         "test": {
@@ -4568,10 +4192,7 @@
               "libs/hcui/graphical-takeoff/feature/tsconfig.lib.json",
               "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/graphical-takeoff/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/feature/**/*"]
           }
         },
         "test": {
@@ -4602,10 +4223,7 @@
               "libs/hcui/graphical-takeoff/data-access/tsconfig.lib.json",
               "libs/hcui/graphical-takeoff/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/graphical-takeoff/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/graphical-takeoff/data-access/**/*"]
           }
         },
         "test": {
@@ -4632,14 +4250,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hcui/wbs/data-access/tsconfig.lib.json",
-              "libs/hcui/wbs/data-access/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/wbs/data-access/**"
-            ]
+            "tsConfig": ["libs/hcui/wbs/data-access/tsconfig.lib.json", "libs/hcui/wbs/data-access/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/wbs/data-access/**/*"]
           }
         },
         "test": {
@@ -4666,14 +4278,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/sites/feature/tsconfig.lib.json",
-              "libs/shared/sites/feature/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/sites/feature/**"
-            ]
+            "tsConfig": ["libs/shared/sites/feature/tsconfig.lib.json", "libs/shared/sites/feature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/sites/feature/**/*"]
           }
         },
         "test": {
@@ -4704,10 +4310,7 @@
               "libs/shared/sites/data-access/tsconfig.lib.json",
               "libs/shared/sites/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/sites/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/sites/data-access/**/*"]
           }
         },
         "test": {
@@ -4734,14 +4337,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/sites/ui/tsconfig.lib.json",
-              "libs/shared/sites/ui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/sites/ui/**"
-            ]
+            "tsConfig": ["libs/shared/sites/ui/tsconfig.lib.json", "libs/shared/sites/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/sites/ui/**/*"]
           }
         },
         "test": {
@@ -4768,14 +4365,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/util/tsconfig.lib.json",
-              "libs/shared/util/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/util/**"
-            ]
+            "tsConfig": ["libs/shared/util/tsconfig.lib.json", "libs/shared/util/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/util/**/*"]
           }
         },
         "test": {
@@ -4806,10 +4397,7 @@
               "libs/shared/contacts/data-access/tsconfig.lib.json",
               "libs/shared/contacts/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/contacts/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/contacts/data-access/**/*"]
           }
         },
         "test": {
@@ -4840,10 +4428,7 @@
               "libs/shared/contacts/feature/tsconfig.lib.json",
               "libs/shared/contacts/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/contacts/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/shared/contacts/feature/**/*"]
           }
         },
         "test": {
@@ -4870,14 +4455,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/shared/contacts/ui/tsconfig.lib.json",
-              "libs/shared/contacts/ui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/shared/contacts/ui/**"
-            ]
+            "tsConfig": ["libs/shared/contacts/ui/tsconfig.lib.json", "libs/shared/contacts/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/shared/contacts/ui/**/*"]
           }
         },
         "test": {
@@ -4904,14 +4483,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hcui/shared/ui/tsconfig.lib.json",
-              "libs/hcui/shared/ui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/shared/ui/**"
-            ]
+            "tsConfig": ["libs/hcui/shared/ui/tsconfig.lib.json", "libs/hcui/shared/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/shared/ui/**/*"]
           }
         },
         "test": {
@@ -4920,13 +4493,9 @@
             "main": "libs/hcui/shared/ui/src/test.ts",
             "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/shared/ui/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -4950,10 +4519,7 @@
               "libs/hcui/mcaa/data-access/tsconfig.lib.json",
               "libs/hcui/mcaa/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/mcaa/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/mcaa/data-access/**/*"]
           }
         },
         "test": {
@@ -4980,14 +4546,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hcui/mcaa/feature/tsconfig.lib.json",
-              "libs/hcui/mcaa/feature/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/mcaa/feature/**"
-            ]
+            "tsConfig": ["libs/hcui/mcaa/feature/tsconfig.lib.json", "libs/hcui/mcaa/feature/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/mcaa/feature/**/*"]
           }
         },
         "test": {
@@ -5018,10 +4578,7 @@
               "libs/hcui/contracts/data-access/tsconfig.lib.json",
               "libs/hcui/contracts/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/contracts/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/contracts/data-access/**/*"]
           }
         },
         "test": {
@@ -5048,14 +4605,8 @@
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
-            "tsConfig": [
-              "libs/hcui/contracts/ui/tsconfig.lib.json",
-              "libs/hcui/contracts/ui/tsconfig.spec.json"
-            ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/contracts/ui/**"
-            ]
+            "tsConfig": ["libs/hcui/contracts/ui/tsconfig.lib.json", "libs/hcui/contracts/ui/tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**", "!libs/hcui/contracts/ui/**/*"]
           }
         },
         "test": {
@@ -5086,10 +4637,7 @@
               "libs/hcui/contracts/feature/tsconfig.lib.json",
               "libs/hcui/contracts/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/contracts/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/contracts/feature/**/*"]
           }
         },
         "test": {
@@ -5098,13 +4646,9 @@
             "main": "libs/hcui/contracts/feature/src/test.ts",
             "tsConfig": "libs/hcui/contracts/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/contracts/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -5128,10 +4672,7 @@
               "libs/hcui/content-providers/item-library/feature/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/content-providers/item-library/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/feature/**/*"]
           }
         },
         "test": {
@@ -5162,10 +4703,7 @@
               "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/content-providers/item-library/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
           }
         },
         "test": {
