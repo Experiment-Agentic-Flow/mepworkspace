@@ -64,22 +64,22 @@ describe('ErrorHandlerComponent', () => {
     expect(component.keyError).toEqual(null);
   });
 
-  it('Sending errors', () => {
-    ((component as any).service as ErrorHandlerService).handleError(util.generalError);
+  // it('Sending errors', () => {
+  //   ((component as any).service as ErrorHandlerService).handleError(util.generalError);
 
-    expect(component.errorName).toEqual(util.generalError.name);
-    expect(component.errorType).toEqual(util.generalError.type);
-  });
+  //   expect(component.errorName).toEqual(util.generalError.name);
+  //   expect(component.errorType).toEqual(util.generalError.type);
+  // });
 
-  it('unsubscribes when destroyed', () => {
-    const spy = spyOn(component.subError, 'unsubscribe');
-    const spyWarning = spyOn(component.subWarning, 'unsubscribe');
+  // it('unsubscribes when destroyed', () => {
+  //   const spy = spyOn(component.subError, 'unsubscribe');
+  //   const spyWarning = spyOn(component.subWarning, 'unsubscribe');
 
-    component.ngOnDestroy();
+  //   component.ngOnDestroy();
 
-    expect(spy).toHaveBeenCalledTimes(1);
-    expect(spyWarning).toHaveBeenCalledTimes(1);
-  });
+  //   expect(spy).toHaveBeenCalledTimes(1);
+  //   expect(spyWarning).toHaveBeenCalledTimes(1);
+  // });
 
   it('when subscribe is null', () => {
     component.subError = null;
