@@ -1,83 +1,62 @@
 <div class="header" *ngIf="formTitle">
   <h2 class="title">{{ formTitle }}</h2>
 </div>
-<div id="create-item-form" *transloco="let t; read: 'createCustomItem'">
-    <form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off"
-    [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
+<form [formGroup] ="customItemForm" (change)="onChange($event)" autocomplete="off"
+    [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()" *transloco="let t; read: 'createCustomItem'">
 
       <!--Item Description-->
-      <div class="form-group">
-        <label for="txtItemDescription">{{ t('itemDescription') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label>
-        <div class="description-box">
-          <input #txtItemDescription 
-          id="txtItemDescription" 
-          class="t-input input-with-clear" 
-          name="description"
-          formControlName="description" 
-          [placeholder]="t('itemDescriptionPlaceholder')" 
-          maxlength="100" 
-          type="search"
-          title="{{description.value}}" 
-          [class.invalid]="(description.errors && isFormSubmitted)"/>
-            <button
-                  id="btnClear"
-                  *ngIf="!!description.value"
-                  class="t-input-icon clear ticons ticons-clear"
-                  (click)="clearDescription()"
-                  placement="top" 
-                  tabindex="-1"
-                  ngbTooltip="{{ t('clearButtonText') }}"
-          ></button>
-        </div>
-        <div class="t-input-error-message" *ngIf="(description.errors && isFormSubmitted) && description.errors.required">
-          {{t('itemNameRequired')}}
-        </div>
-      </div>
-
+      <mep-item-catalog-description
+          #itemCatalogDescription
+          [form]="customItemForm"
+          [isFormSubmitted]="isFormSubmitted">
+      </mep-item-catalog-description>
       <!--Pricing And Labor-->
-      <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>
-      <div class="row">
-        <div class="form-group col-md-6">
-          <label for="txtPrice">{{ t('priceLabel') }}</label>
-          <input id="txtPrice"
-            class="t-input"
-            [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
-            formControlName="price"
-            [placeholder]="t('pricePlaceholder')"
-            (keypress)="numericOnly($event)"
-            (change)="formatPrice()"
-          />
-          <div class="t-input-error-message" *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)">
-            <div>{{t('priceValidationRangeMessage')}}</div>
-          </div>
-        </div>
+     <div id="pricing-and-labor">
+       <h3 class="pt-3 mb-1">{{ t('pricingSectionHeader') }}</h3>
+       <div class="row">
+         <div class="form-group col-md-6">
+           <label for="txtPrice">{{ t('priceLabel') }}</label>
+           <input id="txtPrice"
+                  class="t-input"
+                  [class.invalid]="price.errors && (isFormSubmitted || price.dirty || price.touched)"
+                  formControlName="price"
+                  [placeholder]="t('pricePlaceholder')"
+                  (keypress)="numericOnly($event)"
+                  (change)="formatPrice()"
+           />
+           <div class="t-input-error-message" *ngIf="price.invalid && price.errors && (isFormSubmitted || price.dirty || price.touched)">
+             <div>{{t('priceValidationRangeMessage')}}</div>
+           </div>
+         </div>
 
-        <div class="form-group col-md-6">
-          <label for="txtLabor">{{ t('laborLabel') }}</label>
-          <input id="txtLabor"
-            class="t-input"
-            [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
-            formControlName="labor"
-            [placeholder]="t('laborPlaceholder')"
-            (keypress)="numericOnly($event)"
-            (change)="formatLabor()"
-          />
-          <div class="t-input-error-message" *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)">
-            <div>{{t('laborValidationMessage')}}</div>
-        </div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="form-group col-md-6">
-          <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
-          <input id="txtPricePer" class="t-input" name="pricePer" type="number" formControlName="pricePer"
-          [placeholder]="t('pricePerPlaceholder')"
-            (change)="formatPricePer()"
-          />
+         <div class="form-group col-md-6">
+           <label for="txtLabor">{{ t('laborLabel') }}</label>
+           <input id="txtLabor"
+                  class="t-input"
+                  [class.invalid]="labor.errors && (isFormSubmitted || labor.dirty || labor.touched)"
+                  formControlName="labor"
+                  [placeholder]="t('laborPlaceholder')"
+                  (keypress)="numericOnly($event)"
+                  (change)="formatLabor()"
+           />
+           <div class="t-input-error-message" *ngIf="labor.invalid && labor.errors && (isFormSubmitted || labor.dirty || labor.touched)">
+             <div>{{t('laborValidationMessage')}}</div>
+           </div>
+         </div>
+       </div>
+       <div class="row">
+         <div class="form-group col-md-6">
+           <label for="txtPricePer">{{ t('pricePerLabel') }}</label>
+           <input id="txtPricePer" class="t-input" name="pricePer" type="number" formControlName="pricePer"
+                  [placeholder]="t('pricePerPlaceholder')"
+                  (change)="formatPricePer()"
+           />
 
-        </div>
-      </div>
+         </div>
+       </div>
+     </div>
 
+    <div id="item-details">
       <!--Details: -->
       <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
 
@@ -86,13 +65,13 @@
         <div class="size-container">
           <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
           <div class="search-container">
-              <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"
-                (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
+            <input id="txtSizeOne" class="form-control size-box" name="sizeOne" formControlName="sizeOne" autocomplete="false" [placeholder]="t('sizeOnePlaceholder')"
+                   (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
             <button
-              id="btnClearSizeOne"
-              *ngIf="!!customItemForm.value.sizeOne"
-              class="t-input-icon clear ticons ticons-clear"
-              (click)="resetSize('sizeOne')"
+                    id="btnClearSizeOne"
+                    *ngIf="!!customItemForm.value.sizeOne"
+                    class="t-input-icon clear ticons ticons-clear"
+                    (click)="resetSize('sizeOne')"
             ></button>
           </div>
         </div>
@@ -103,12 +82,12 @@
           <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
           <div class="search-container">
             <input id="txtSizeTwo" class="form-control size-box" name="sizeTwo" formControlName="sizeTwo" autocomplete="false" [placeholder]="t('sizeTwoPlaceholder')"
-            (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
-        <button
-              id="btnClearsizeTwo"
-              *ngIf="!!customItemForm.value.sizeTwo"
-              class="t-input-icon clear ticons ticons-clear"
-              (click)="resetSize('sizeTwo')"
+                   (keyup)="setSizeFieldsDisabled()" [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }" />
+            <button
+                    id="btnClearsizeTwo"
+                    *ngIf="!!customItemForm.value.sizeTwo"
+                    class="t-input-icon clear ticons ticons-clear"
+                    (click)="resetSize('sizeTwo')"
             ></button>
           </div>
         </div>
@@ -119,12 +98,12 @@
           <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
           <div class="search-container">
             <input id="txtSizeThree" class="form-control size-box" name="sizeThree" formControlName="sizeThree" autocomplete="false" [placeholder]="t('sizeThreePlaceholder')"
-            [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }"/>
-        <button
-              id="btnClearSizeThree"
-              *ngIf="!!customItemForm.value.sizeThree"
-              class="t-input-icon clear ticons ticons-clear"
-              (click)="resetSize('sizeThree')"
+                   [ngClass]="{ 'invalid': customItemForm.errors?.sizeFormatError }"/>
+            <button
+                    id="btnClearSizeThree"
+                    *ngIf="!!customItemForm.value.sizeThree"
+                    class="t-input-icon clear ticons ticons-clear"
+                    (click)="resetSize('sizeThree')"
             ></button>
           </div>
         </div>
@@ -133,22 +112,22 @@
           {{t('sizeInvalidFormatError')}}
         </div>
 
-    </div>
+      </div>
 
       <!-- Material: Show only when industry is not electrical and region is not EU -->
       <div class="form-group"  *ngIf="!isElectricalIndustry && !isEUContent">
         <label for="txtMaterial">{{ t('materialLabel') }}</label>
 
         <ng-select
-          [items]="materialsList"
-          [placeholder]="t('materialPlaceholder')"
-          [addTag]="true"
-          [selectOnTab]="true"
-          addTagText=""
-          (change)="onChange($event)"
-          id="txtMaterial"
-          formControlName="material"
-          name="material">
+                [items]="materialsList"
+                [placeholder]="t('materialPlaceholder')"
+                [addTag]="true"
+                [selectOnTab]="true"
+                addTagText=""
+                (change)="onChange($event)"
+                id="txtMaterial"
+                formControlName="material"
+                name="material">
         </ng-select>
 
       </div>
@@ -158,15 +137,15 @@
         <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
 
         <ng-select
-          [items]="itemTypesList"
-          [placeholder]="t('itemTypePlaceholder')"
-          [addTag]="true"
-          [selectOnTab]="true"
-          addTagText=""
-          (change)="onChange($event)"
-          id="txtItemType"
-          name="itemType"
-          formControlName="itemType">
+                [items]="itemTypesList"
+                [placeholder]="t('itemTypePlaceholder')"
+                [addTag]="true"
+                [selectOnTab]="true"
+                addTagText=""
+                (change)="onChange($event)"
+                id="txtItemType"
+                name="itemType"
+                formControlName="itemType">
         </ng-select>
       </div>
 
@@ -174,40 +153,43 @@
         <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
 
         <ng-select
-          [items]="manufacturersList"
-          [placeholder]="t('manufacturerPlaceholder')"
-          [addTag]="true"
-          [selectOnTab]="true"
-          addTagText=""
-          (change)="onChange($event)"
-          id="txtManufacturer"
-          name="manufacturer"
-          formControlName="manufacturer">
+                [items]="manufacturersList"
+                [placeholder]="t('manufacturerPlaceholder')"
+                [addTag]="true"
+                [selectOnTab]="true"
+                addTagText=""
+                (change)="onChange($event)"
+                id="txtManufacturer"
+                name="manufacturer"
+                formControlName="manufacturer">
         </ng-select>
 
       </div>
 
+    </div>
+
+    <div id="takeoff-section">
       <h3 class="pt-3 mb-1">{{ t('takeoffSectionHeader') }}</h3>
       <div class="form-group">
         <label for="quantity-is">{{ t('quantityIs') }}</label>
         <ng-select
-          (change)="onChange($event)"
-          [clearable]="false"
-          [searchable]="false"
-          bindLabel="{{ t('quantityIs')}}"
-          bindValue="region"
-          id="quantity-is"
-          formControlName="quantityIs">
+                (change)="onChange($event)"
+                [clearable]="false"
+                [searchable]="false"
+                bindLabel="{{ t('quantityIs')}}"
+                bindValue="region"
+                id="quantity-is"
+                formControlName="quantityIs">
           <ng-option [value]="item.value" *ngFor="let item of quantityIs">
             <span id="{{item.localizedLabelKey}}">{{ t(item.localizedLabelKey) }}</span>
           </ng-option>
         </ng-select>
       </div>
+    </div>
 
-      <div class="panel-footer">
-        <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
-        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> {{ t('submitButtonText') }}</button>
-      </div>
+    <div class="panel-footer">
+      <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
+      <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> {{ t('submitButtonText') }}</button>
+    </div>
 
     </form>
-  </div>

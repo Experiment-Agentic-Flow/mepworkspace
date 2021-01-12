@@ -1,7 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('path');
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
 
@@ -23,9 +22,26 @@ module.exports = () => {
     client: {
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
+
+    junitReporter: {
+      outputDir: 'testreports',
+      outputFile: 'appname.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
+
     coverageIstanbulReporter: {
-      dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly', 'text-summary'],
+      dir: 'testreports/appname/coverage',
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
       thresholds: {
@@ -34,21 +50,21 @@ module.exports = () => {
           statements: 85,
           branches: 85,
           functions: 85,
-          lines: 85,
+          lines: 85
         }
       }
     },
-    reporters: ['progress', 'kjhtml', 'verbose'],
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
-    autoWatch: true,
+    autoWatch: false,
     browserNoActivityTimeout: 60000,
     failOnEmptyTestSuite: false,
-    singleRun: false,
+    singleRun: true,
     captureTimeout: 50000,
     browserDisconnectTolerance: 1,
-    browserDisconnectTimeout : 100000,
+    browserDisconnectTimeout: 100000,
     browsers: ['ChromeHeadless'],
     customLaunchers: {
       ChromeHeadless: {

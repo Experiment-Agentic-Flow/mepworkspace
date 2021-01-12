@@ -9,13 +9,14 @@ import { SitesService } from '../sites.service';
 import * as SitesActions from './sites.actions';
 import { hot, cold } from 'jasmine-marbles';
 import { RouterTestingModule } from '@angular/router/testing';
-
 import { SitesEffects } from './sites.effects';
 import { Router } from '@angular/router';
+import { HttpResponse } from '@angular/common/http';
 
 describe('SitesEffects', () => {
   let actions$: Observable<any>;
   let effects: SitesEffects;
+  let sitesService: jasmine.SpyObj<SitesService>;
 
   const toastServiceStub = <any>{
     error(message: string) {}
@@ -41,7 +42,8 @@ describe('SitesEffects', () => {
           provide: SitesService,
           useValue: {
             getSites: jasmine.createSpy(),
-            saveSite: jasmine.createSpy()
+            saveSite: jasmine.createSpy(),
+            deleteSite: jasmine.createSpy()
           }
         },
         { provide: SitesFacade, useFactory: () => sitesFacadeStub }
@@ -125,13 +127,13 @@ describe('SitesEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = spyOn(toastServiceStub, 'error');
 
-      //const translocoService = TestBed.inject(TranslocoService);
-      //const translocoSpy = spyOn(translocoService, 'translate');
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
 
       const expected = cold('--b', { b: outcome });
       expect(effects.loadSites$).toBeObservable(expected);
       expect(toastSpy).toHaveBeenCalledTimes(1);
-      // expect(translocoSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -273,6 +275,46 @@ describe('SitesEffects', () => {
     });
   });
 
+  describe('deleteSite$',()=>{
+    it('should dispatch a delete site success action when service returns a no content response', () => {
+      effects = TestBed.inject(SitesEffects);
+      sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
+      const siteId = "id";
+      const action = SitesActions.deleteSite({ payload: siteId });
+      const outcome = SitesActions.deleteSiteSuccess({ payload: siteId });
+
+      actions$ = hot('-a', { a: action });
+      const response = cold('-a|', new HttpResponse({ status: 204, statusText: 'No Content' }));
+      sitesService.deleteSite.and.returnValue(response);
+
+      const expected = cold('--b', { b: outcome });
+      expect(effects.deleteSite$).toBeObservable(expected);
+    });
+
+    it('should dispatch a delete site failure action when service returns an error and notify the user', () => {
+      effects = TestBed.inject(SitesEffects);
+      sitesService = TestBed.inject(SitesService) as jasmine.SpyObj<SitesService>;
+      const error = 'Not Found';
+      const action = SitesActions.deleteSite({ payload: 'id' });
+      const outcome = SitesActions.deleteSiteFailure();
+
+      actions$ = hot('-a', { a: action });
+      const response = cold('-#|', {}, error);
+      sitesService.deleteSite.and.returnValue(response);
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const expected = cold('--b', { b: outcome });
+      expect(effects.deleteSite$).toBeObservable(expected);
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  })
+
   describe('operationSuccess$', () => {
     it('should redirect to sites overview after SaveSiteSuccess dispatched', () => {
       const router = TestBed.inject(Router);
@@ -290,6 +332,32 @@ describe('SitesEffects', () => {
         stateProvince: 'my region'
       };
       const action = SitesActions.saveSiteSuccess({ payload: site });
+
+      actions$ = hot('-a', { a: action });
+
+      expect(effects.operationSuccess$).toBeObservable(actions$);
+      expect(router.navigate).toHaveBeenCalledWith(['/sites']);
+    });
+
+    it('should redirect to sites overview after DeleteSiteSuccess dispatched', () => {
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOnProperty(router, 'url', 'get').and.returnValue('/sites/details');
+
+      effects = TestBed.inject(SitesEffects);
+
+      const site: Site = {
+        id: '1232',
+        name: 'site name',
+        addressLine1: 'address 1',
+        addressLine2: 'address 2',
+        city: 'City example',
+        country: 'Country example',
+        postalCode: '2321',
+        stateProvince: 'my region'
+      };
+
+      const action = SitesActions.deleteSiteSuccess({ payload: site.id });
 
       actions$ = hot('-a', { a: action });
 
