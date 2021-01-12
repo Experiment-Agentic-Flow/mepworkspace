@@ -1,9 +1,13 @@
 <div id="drawing-tabs-container">
-    <mep-drawing-tab
-      *ngFor="let tab of tabs"
-      [drawings]="(drawings$ | async)"
-    >
-    </mep-drawing-tab>
+  <mep-drawing-tab
+    *ngFor="let tab of tabs"
+    [drawings]="(drawings$ | async)"
+    [uploadHeaders]="headers$ | async"
+    [uploadUrl]="uploadUrl"
+    (fileUploadComplete)="onDrawingUploadComplete($event)"
+    (fileUploadError)="onDrawingUploadFailed($event)"
+  >
+  </mep-drawing-tab>
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
 <mep-canvas-toolbar
