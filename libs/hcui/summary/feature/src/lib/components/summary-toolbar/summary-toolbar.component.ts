@@ -1,6 +1,9 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { SelectionGroupingModel } from '@hcworkspace/shared/ui';
+import { NotificationService } from '../../services/notification.service';
+import { SummaryNotificationModel } from '../../models/summary-notification.model';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-summary-toolbar',
@@ -17,8 +20,11 @@ export class SummaryToolbarComponent implements OnInit {
   toolbarPopupVisible = false;
   activeToolbarPopupTarget;
   activeToolbarButton;
-
-  constructor(private translocoService: TranslocoService) { }
+  notifications$: Observable<SummaryNotificationModel[]>;
+  
+  constructor(
+    private translocoService: TranslocoService,
+    private notificationService: NotificationService) { }
 
   ngOnInit() {
     this.itemGroupingsList = [
@@ -30,6 +36,7 @@ export class SummaryToolbarComponent implements OnInit {
       { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
     ];
     this.itemGroupingsList.sort((a, b) => (a.name > b.name ? 1 : -1));
+    this.notifications$ = this.notificationService.notifications$;
   }
 
   onItemGroupingsClick() {
