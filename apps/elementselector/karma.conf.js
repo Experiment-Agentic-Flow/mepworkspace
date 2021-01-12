@@ -14,13 +14,26 @@ module.exports = function(config) {
     ...baseConfig,
 
     junitReporter: {
-      ...baseConfig.junitReporter,
-      outputDir: join(__dirname, '../../testreports'),
-      outputFile: 'elementselector.xml'
+      outputDir: '../../testreports',
+      outputFile: 'elementselector.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
     },
+
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
 
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       dir: join(__dirname, '../../testreports/elementselector/coverage'),
       thresholds: {
         emitWarning: false,
