@@ -1,7 +1,4 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { takeWhile } from 'rxjs/operators';
-
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
@@ -14,10 +11,9 @@ export class DrawingTabComponent implements OnInit {
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
   @Input() selectedDrawing: any;
 
-  selectedDrawingId$;
-  alive = true;
+  selectedDrawingId$; 
   
-  constructor(private drawingsFacade: DrawingsFacade) {    
+  constructor() {    
   }
 
   ngOnInit() {
@@ -31,14 +27,11 @@ export class DrawingTabComponent implements OnInit {
     return "No Scale";
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  ngOnDestroy() {   
   }
 
   onSelectedDrawingChanged($event) {
     this.selectedDrawingChanged.emit($event);
   }
-
-
 
 }
