@@ -409,18 +409,6 @@
       "projectType": "library",
       "prefix": "mep",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/persist/tsconfig.lib.json",
-            "project": "libs/persist/ng-package.json"
-          },
-          "configurations": {
-            "production": {
-              "project": "libs/persist/ng-package.prod.json"
-            }
-          }
-        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
@@ -724,13 +712,6 @@
       "sourceRoot": "libs/mepauthenticate/src",
       "prefix": "hcworkspace",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/mepauthenticate/tsconfig.lib.json",
-            "project": "libs/mepauthenticate/ng-package.json"
-          }
-        },
         "test": {
           "builder": "@angular-devkit/build-angular:karma",
           "options": {
@@ -759,13 +740,6 @@
       "sourceRoot": "libs/canvas/src",
       "prefix": "hcworkspace",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/canvas/tsconfig.lib.json",
-            "project": "libs/canvas/ng-package.json"
-          }
-        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
@@ -795,13 +769,6 @@
       "sourceRoot": "libs/meplicense/src",
       "prefix": "hcworkspace",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/meplicense/tsconfig.lib.json",
-            "project": "libs/meplicense/ng-package.json"
-          }
-        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
@@ -835,13 +802,6 @@
       "sourceRoot": "libs/mepfeature/src",
       "prefix": "mep",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/mepfeature/tsconfig.lib.json",
-            "project": "libs/mepfeature/ng-package.json"
-          }
-        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
@@ -906,13 +866,6 @@
       "sourceRoot": "libs/gainsight/src",
       "prefix": "mep",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/gainsight/tsconfig.lib.json",
-            "project": "libs/gainsight/ng-package.json"
-          }
-        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
@@ -981,13 +934,6 @@
       "sourceRoot": "libs/symbol-points/src",
       "prefix": "hcworkspace",
       "architect": {
-        "build": {
-          "builder": "@angular-devkit/build-ng-packagr:build",
-          "options": {
-            "tsConfig": "libs/symbol-points/tsconfig.lib.json",
-            "project": "libs/symbol-points/ng-package.json"
-          }
-        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
