@@ -171,7 +171,7 @@ describe('MEPGridComponent', () => {
 
       const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
       const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-      component.columnGroupingDataFields = ['material'];
+      component.groupByColumns = ['material'];
       fixture.detectChanges();
 
       expect(clearGroupingSpy).not.toHaveBeenCalled();
@@ -186,13 +186,13 @@ describe('MEPGridComponent', () => {
       component.dxGrid = <any>dxGrid;
 
       const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-      component.columnGroupingDataFields = ['material'];
+      component.groupByColumns = ['material'];
       fixture.detectChanges();
 
       expect(clearGroupingSpy).toHaveBeenCalled();
     })
 
-    it(`should setup the grid based on the columnGroupingDataFields input`, () => {
+    it(`should setup the grid based on the groupByColumns input`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = <any>{ columns: [{}] };
@@ -201,7 +201,7 @@ describe('MEPGridComponent', () => {
       component.dxGrid = <any>dxGrid;
 
       const columnOptionSpy = spyOn(dxGrid.instance, 'columnOption');
-      component.columnGroupingDataFields = ['material', 'vendor'];
+      component.groupByColumns = ['material', 'vendor'];
       fixture.detectChanges();
 
       expect(columnOptionSpy).toHaveBeenCalledTimes(2);

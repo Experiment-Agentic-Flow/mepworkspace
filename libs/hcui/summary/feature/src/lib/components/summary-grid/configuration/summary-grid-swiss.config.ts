@@ -36,7 +36,7 @@ export class SummaryGridSwissConfig {
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
 
-      // Hidden columns (rqd for grouping)
+      // Hidden columns (required for grouping)
       this.columnDefinitions.drawing,
       this.columnDefinitions.material,
       this.columnDefinitions.system

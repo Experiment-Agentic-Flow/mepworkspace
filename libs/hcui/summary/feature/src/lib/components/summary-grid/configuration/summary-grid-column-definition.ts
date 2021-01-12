@@ -101,7 +101,7 @@ export class SummaryGridColumnDefinition {
     summaryDecimalPlaces: 3
   });
 
-  // Hidden columns (rqd for grouping)
+  // Hidden columns (required for grouping)
   drawing = createColumnOptions({
     dataField: 'drawing',
     caption: this.translocoService.translate('newSummary.grouping.drawing'),
