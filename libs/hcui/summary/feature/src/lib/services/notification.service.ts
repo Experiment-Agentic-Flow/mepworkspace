@@ -10,22 +10,7 @@ import { SummaryNotificationModel } from '../models/summary-notification.model';
   providedIn: 'root'
 })
 export class NotificationService {
-  constructor(
-    private summaryFacade: SummaryFacade,
-    private stateService: StateService,
-    private transloco: TranslocoService
-  ) { }
-
-  private distinctCount(items: PricedItem[], selector) {
-    return of(items).pipe(
-      mergeMap(filteredItems => filteredItems),
-      distinct(selector),
-      count()
-    );
-  }
-
-  private uniqueItemSelector = item => item.fittingId + item.size;
-
+  
   priceUpdateNotification$ = combineLatest([
     this.stateService.isPriceUpdateAvailable$,
     this.stateService.isLuckinsPriceUpdateAvailable$
@@ -91,4 +76,20 @@ export class NotificationService {
         .sort((a, b) => a.priority - b.priority)
     )
   );
+
+  constructor(
+    private summaryFacade: SummaryFacade,
+    private stateService: StateService,
+    private transloco: TranslocoService
+  ) { }
+
+  private distinctCount(items: PricedItem[], selector) {
+    return of(items).pipe(
+      mergeMap(filteredItems => filteredItems),
+      distinct(selector),
+      count()
+    );
+  }
+
+  private uniqueItemSelector = item => item.fittingId + item.size;  
 }

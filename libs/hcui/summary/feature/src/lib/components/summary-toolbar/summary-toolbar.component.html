@@ -1,7 +1,7 @@
 <div class="summary-toolbar-container">
   <dx-toolbar class="summary-toolbar" [height]="32" *transloco="let t; read: 'newSummary.grouping'">
     <dxi-item [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'showNotificationsTemplate'" location="before" [visible]= "(notificationService.notifications$ | async)?.length>=1"></dxi-item>
+    <dxi-item [template]="'showNotificationsTemplate'" location="before" [visible]= "(notifications$ | async).length>=1"></dxi-item>
 
     <div *dxTemplate="let data of 'itemsGroupingTemplate'">
       <a id="itemGroupingBtn" class="btn btn-light toolbar-button" (click)="onItemGroupingsClick()">
