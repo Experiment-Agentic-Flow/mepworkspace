@@ -25,16 +25,14 @@ module.exports = () => {
     },
 
     junitReporter: {
-      junitReporter: {
-        outputDir: '%outputDir%/testreports',
-        outputFile: '%appName%.xml',
-        suite: '',
-        useBrowserName: false,
-        nameFormatter: undefined,
-        classNameFormatter: undefined,
-        properties: {},
-        xmlVersion: null
-      }
+      outputDir: '',
+      outputFile: '',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
     },
 
     coverageIstanbulReporter: {
