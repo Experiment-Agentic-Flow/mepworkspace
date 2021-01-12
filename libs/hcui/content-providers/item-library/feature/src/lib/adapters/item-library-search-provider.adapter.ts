@@ -6,8 +6,7 @@ import {
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
 import { Observable} from "rxjs";
-import { mergeMap } from "rxjs/internal/operators/mergeMap";
-import { map, toArray } from "rxjs/operators";
+import { map, mergeMap, toArray } from "rxjs/operators";
 import {ItemLibrarySearchService, FolderViewModel } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { Guid } from "guid-typescript";
 

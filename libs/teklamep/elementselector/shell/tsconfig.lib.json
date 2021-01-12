@@ -16,5 +16,10 @@
     "strictInjectionParameters": true,
     "enableResourceInlining": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"]
+  "exclude": ["src/test.ts", "**/*.spec.ts"],
+  "include": [
+    "**\\*.ts",
+    "..\\..\\shared\\error\\src\\lib\\error-service\\error-handler.service.spec.ts",
+    "..\\..\\shared\\error\\src\\lib\\error-service\\error-handler.service.ts"
+  ]
 }
