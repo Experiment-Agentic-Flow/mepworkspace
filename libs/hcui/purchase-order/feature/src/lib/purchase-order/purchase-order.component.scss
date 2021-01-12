@@ -1,0 +1,11 @@
+@import 'theme.scss';
+
+#purchaseOrderTitle {
+  line-height: 27px;
+  margin-top: 16px;
+  color: $col_trimble_gray;
+}
+
+.purchase-order-header-space {
+  padding-left: 16px;
+}
