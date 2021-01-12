@@ -312,6 +312,15 @@
       ],
       "@hcworkspace/hcui/content-providers/item-library/data-access": [
         "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-order/data-access": [
+        "libs/hcui/purchase-order/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-order/feature": [
+        "libs/hcui/purchase-order/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-order/ui": [
+        "libs/hcui/purchase-order/ui/src/index.ts"
       ]
     }
   },
