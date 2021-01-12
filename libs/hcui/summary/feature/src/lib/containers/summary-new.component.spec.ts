@@ -35,7 +35,7 @@ describe('SummaryNewComponent', () => {
     expect(summaryGrid).toBeTruthy();
   });
 
-  it('should set columnGroupingDataFields when onGroupingIdsChanged() is fired', () => {
+  it('should set groupByColumns when onGroupingIdsChanged() is fired', () => {
     const fixture = TestBed.createComponent(SummaryNewComponent);
     fixture.detectChanges();
 
@@ -43,6 +43,6 @@ describe('SummaryNewComponent', () => {
     const ids = ['id-1', 'id-2'];
     component.onGroupingIdsChanged(ids);
     
-    expect(component.columnGroupingDataFields).toEqual(ids);
+    expect(component.groupByColumns).toEqual(ids);
   });
 });
