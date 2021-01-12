@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { takeWhile } from 'rxjs/operators';
 
@@ -9,19 +9,15 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class DrawingTabComponent implements OnInit {
 
-  @Input() drawings: any[];
+  @Input() drawings: any[] = [];
+  @Input() allScales: any[] = [];
+  @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Input() selectedDrawing: any;
+
   selectedDrawingId$;
-  allScales = [];
   alive = true;
-  selectedDrawing;
-
-  constructor(private drawingsFacade: DrawingsFacade) {
-
-    drawingsFacade.selectedDrawing$.subscribe(drawing => this.selectedDrawing = drawing);
-    
-    this.drawingsFacade.allScales$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(scales => this.allScales = scales);
+  
+  constructor(private drawingsFacade: DrawingsFacade) {    
   }
 
   ngOnInit() {
@@ -38,5 +34,11 @@ export class DrawingTabComponent implements OnInit {
   ngOnDestroy() {
     this.alive = false;
   }
+
+  onSelectedDrawingChanged($event) {
+    this.selectedDrawingChanged.emit($event);
+  }
+
+
 
 }
