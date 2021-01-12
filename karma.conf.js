@@ -26,8 +26,8 @@ module.exports = () => {
 
     junitReporter: {
       junitReporter: {
-        outputDir: '',
-        outputFile: '',
+        outputDir: '%outputDir%/testreports',
+        outputFile: '%appName%.xml',
         suite: '',
         useBrowserName: false,
         nameFormatter: undefined,
