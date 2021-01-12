@@ -34,7 +34,16 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-helpers/coverage')
+      dir: join(__dirname, '../../../../../testreports/teklamep-shared-utils-helpers/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 98,
+          branches: 97,
+          functions: 100,
+          lines: 98
+        }
+      }
     }
   });
 };
