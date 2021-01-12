@@ -1249,6 +1249,23 @@
     "ZM": "Zambie",
     "ZW": "Zimbabwe"
   },
+  "itemQuantity": {
+    "quantity": "Quantité",
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+    "clear": "Supprimer"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Prix et Main-d'œuvre",
+    "price": "Prix",
+    "priceLaborUnit": "Unité Main d'œuvre / Prix",
+    "totalPrice": "Prix total",
+    "labor": "Main d'oeuvre",
+    "totalLabor": "Total de la main d'œuvre",
+    "hrs": "hrs",
+    "noData": "Pas de données",
+    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Prix final",
@@ -1276,23 +1293,6 @@
       "subContractors": "Sous-traitants",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
-    },
-  "itemQuantity": {
-    "quantity": "Quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "clear": "Supprimer"
-  },
-  "pricingLabor": {
-    "pricingAndLabor": "Prix et Main-d'œuvre",
-    "price": "Prix",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix",
-    "totalPrice": "Prix total",
-    "labor": "Main d'oeuvre",
-    "totalLabor": "Total de la main d'œuvre",
-    "hrs": "hrs",
-    "noData": "Pas de données",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+    }
   }
-}
 }
