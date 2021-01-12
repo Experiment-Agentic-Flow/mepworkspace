@@ -1,5 +1,5 @@
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
@@ -73,7 +73,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;
-
+  selectedEstimate: Estimate;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -513,6 +513,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   // ** end aptrinsic
+
+  exportEstimate() {
+    this.exportEstimateFacade.exportEstimate(this.selectedEstimate)
+  }
 
   ngOnDestroy() {
     // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
