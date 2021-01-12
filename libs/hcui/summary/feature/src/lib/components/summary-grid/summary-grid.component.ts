@@ -17,7 +17,7 @@ import * as $ from 'jquery';
   styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
-  @Input() columnGroupingDataFields: string[] = [];
+  @Input() groupByColumns: string[] = [];
 
   isAlive = true;
   gridOptions: MEPGridOptions;
