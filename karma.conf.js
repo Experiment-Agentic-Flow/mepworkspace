@@ -24,6 +24,19 @@ module.exports = () => {
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
 
+    junitReporter: {
+      junitReporter: {
+        outputDir: '',
+        outputFile: '',
+        suite: '',
+        useBrowserName: false,
+        nameFormatter: undefined,
+        classNameFormatter: undefined,
+        properties: {},
+        xmlVersion: null
+      }
+    },
+
     coverageIstanbulReporter: {
       dir: join(__dirname, '../../coverage'),
       reports: ['html', 'lcovonly', 'text-summary'],
