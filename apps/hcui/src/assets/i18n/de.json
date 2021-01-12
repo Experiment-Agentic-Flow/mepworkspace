@@ -1249,6 +1249,23 @@
     "CF": "Zentralafrikanische Republik",
     "CY": "Zypern"
   },
+  "itemQuantity": {
+    "quantity": "Menge",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "clear": "Löschen"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "totalPrice": "Gesamtpreis",
+    "labor": "Arbeit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "noData": "Keine Daten",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
+  },
   "estimateExport": {
     "finalPricing": {
       "finalPricingSheet": "Endgültige Preisgestaltung",
@@ -1276,23 +1293,6 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
-    },
-  "itemQuantity": {
-    "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "clear": "Löschen"
-  },
-  "pricingLabor": {
-    "pricingAndLabor": "Preisgestaltung und Arbeit",
-    "price": "Preis",
-    "priceLaborUnit": "Preis / Arbeitseinheit",
-    "totalPrice": "Gesamtpreis",
-    "labor": "Arbeit",
-    "totalLabor": "Gesamtarbeit",
-    "hrs": "Std",
-    "noData": "Keine Daten",
-    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
-    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
+    }
   }
-}
 }
