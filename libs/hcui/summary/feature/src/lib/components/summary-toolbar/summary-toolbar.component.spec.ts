@@ -1,6 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DevextremeTestDoublesModule, DxoPositionTestDoubleComponent, DxPopupTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
+import {
+  DevextremeTestDoublesModule,
+  DxoPositionTestDoubleComponent,
+  DxPopupTestDoubleComponent
+} from '@hcworkspace/devextreme-test-doubles';
 import { TranslocoTestingModule, TranslocoService, TranslocoPipe } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -16,14 +20,14 @@ describe('SummaryToolbarComponent', () => {
   let fixture: ComponentFixture<SummaryToolbarComponent>;
 
   beforeEach(async(() => {
-    const translocoServceStub = {
-      translate() { },
+    const translocoServiceStub = {
+      translate() {},
       config: {
         reRenderOnLangChange: false
       },
       langChanges$: of()
     };
-    const translocoPipeStub = <any>{ transform() { } };
+    const translocoPipeStub = <any>{ transform() {} };
 
     const notificationServiceStub = {
       notifications$: new Subject().asObservable()
@@ -34,8 +38,8 @@ describe('SummaryToolbarComponent', () => {
       declarations: [SummaryToolbarComponent, MockComponent(SummaryNotificationsComponent)],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
-        { provide: TranslocoService, useFactory: () => translocoServceStub },
-        { provide: NotificationService, useFactory: () => notificationServiceStub }
+        { provide: NotificationService, useFactory: () => notificationServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
     }).compileComponents();
   }));
@@ -88,7 +92,8 @@ describe('SummaryToolbarComponent', () => {
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance as DxPopupTestDoubleComponent;
+    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+      .componentInstance as DxPopupTestDoubleComponent;
     expect(popup.visible).toBeTruthy();
   });
 
@@ -111,7 +116,8 @@ describe('SummaryToolbarComponent', () => {
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance as DxPopupTestDoubleComponent;
+    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+      .componentInstance as DxPopupTestDoubleComponent;
     expect(popup.visible).toBeFalsy();
   });
 
@@ -131,35 +137,25 @@ describe('SummaryToolbarComponent', () => {
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent)).componentInstance as DxoPositionTestDoubleComponent;
+    const poisition = fixture.debugElement.query(By.directive(DxoPositionTestDoubleComponent))
+      .componentInstance as DxoPositionTestDoubleComponent;
     expect(poisition.of).toEqual('#notificationBtn');
   });
 
-  it('should resize the the popup after it is shown to auto fit the projected content', () => {
-
-    const notificationService = TestBed.inject(NotificationService);
-    notificationService.notifications$ = of([
-      {
-        heading: 'Price Update Heading',
-        message: 'Price Update Message',
-        type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
-    ]);
-
+  it('should resize the the popup after it is shown to auto fit the projected content', fakeAsync(() => {
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
     const component = fixture.componentInstance;
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance as DxPopupTestDoubleComponent;
+    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+      .componentInstance as DxPopupTestDoubleComponent;
     const args = { component: { repaint: jasmine.createSpy('repaint') } };
     popup.onShown.emit(args);
 
-    setTimeout(() => {
-      expect(args.component.repaint).toHaveBeenCalled();
-    });
-  });
+    tick();
+    expect(args.component.repaint).toHaveBeenCalled();
+  }));
 
   it('should remove all padding from the the the popup', () => {
     const notificationService = TestBed.inject(NotificationService);
@@ -177,7 +173,8 @@ describe('SummaryToolbarComponent', () => {
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent)).componentInstance as DxPopupTestDoubleComponent;
+    const popup = fixture.debugElement.query(By.directive(DxPopupTestDoubleComponent))
+      .componentInstance as DxPopupTestDoubleComponent;
     const args = { component: { content: jasmine.createSpy('repaint') } };
     popup.onContentReady.emit(args);
 
