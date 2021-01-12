@@ -28,6 +28,6 @@ module.exports = function(config) {
       },
       dir: join(__dirname, '../../../../testreports/hcui-estimate-takeoff-ui/coverage')
     },
-    reporters: ['progress', 'junit', 'kjhtml']
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };

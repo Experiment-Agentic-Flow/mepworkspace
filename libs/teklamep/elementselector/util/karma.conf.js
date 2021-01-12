@@ -8,9 +8,29 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-elementselector-util.xml'
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/elementselector/util'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-util/'),
       thresholds: {
         emitWarning: false,
         global: {

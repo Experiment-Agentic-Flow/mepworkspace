@@ -283,7 +283,8 @@
     "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -548,7 +549,13 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
-    "loading": "Laden"
+    "loading": "Laden",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -586,8 +593,17 @@
         "between": "Zwischen"
       }
     },
+    "addItem": {
+      "takeoffItem": "Artikel hinzufügen",
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "catalogNumber": "Katalognummer"
+    },
     "customItem": {
-      "customItemTitle": "Artikel erstellen und hinzufügen"
+      "customItemTitle": "Artikel erstellen und hinzufügen",
+      "commit": "Erstellen und festlegen"
     }
   },
   "takeoff": {
@@ -945,7 +961,10 @@
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
     "failedLoadSites": "Fehler beim Laden der Standorte",
-    "failedSaveSite": "Fehler beim Speichern des Standorts"
+    "failedSaveSite": "Fehler beim Speichern des Standorts",
+    "failedDeleteSite": "Fehler beim Löschen des Standorts",
+    "deleteSite":"Baustelle löschen",
+    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
@@ -1257,6 +1276,23 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
-    }
+    },
+  "itemQuantity": {
+    "quantity": "Menge",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "clear": "Löschen"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "totalPrice": "Gesamtpreis",
+    "labor": "Arbeit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "noData": "Keine Daten",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
   }
+}
 }

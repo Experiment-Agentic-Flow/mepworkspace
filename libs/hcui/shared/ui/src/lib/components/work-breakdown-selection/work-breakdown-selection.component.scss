@@ -1,10 +1,16 @@
 @import 'theme.scss';
 
-.work-breakdown-selection {
-  padding: 0px 10px 10px 10px;
+#work-breakdown-selection {
+  padding-right: 15px;
+  padding-left: 15px;
+  padding-top: 2px;
 }
 
-:host ::ng-deep .work-breakdown-selection .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+:host #work-breakdown-selection ::ng-deep .form-group {
+  margin-bottom: 8px;
+}
+
+:host #work-breakdown-selection ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
   font-style: italic;
   color: $col_gray_5;
 }
