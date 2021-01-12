@@ -1,7 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('join');
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
 
@@ -25,8 +24,8 @@ module.exports = () => {
     },
 
     junitReporter: {
-      outputDir: '',
-      outputFile: '',
+      outputDir: 'testreports',
+      outputFile: 'appname.xml',
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
@@ -36,8 +35,13 @@ module.exports = () => {
     },
 
     coverageIstanbulReporter: {
-      dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly', 'text-summary'],
+      dir: 'testreports/appname/coverage',
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
       thresholds: {
@@ -50,7 +54,7 @@ module.exports = () => {
         }
       }
     },
-    reporters: ['progress', 'kjhtml', 'verbose'],
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
     port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
