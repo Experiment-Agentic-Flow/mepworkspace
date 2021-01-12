@@ -1265,5 +1265,15 @@
     "noData": "Pas de données",
     "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Nom",
+      "description": "Description",
+      "creationDate": "Date de création",
+      "status": "Statut"
+    },
+    "failedLoadContracts": "Erreur lors du chargement des contrats"
   }
 }
