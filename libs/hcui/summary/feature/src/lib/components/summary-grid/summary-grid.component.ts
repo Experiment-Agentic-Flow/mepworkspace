@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { PricedItem, SummaryFacade, Vendor } from '@hcworkspace/hcui/summary/data-access';
@@ -17,6 +17,8 @@ import * as $ from 'jquery';
   styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
+  @Input() groupByColumns: string[] = [];
+
   isAlive = true;
   gridOptions: MEPGridOptions;
 

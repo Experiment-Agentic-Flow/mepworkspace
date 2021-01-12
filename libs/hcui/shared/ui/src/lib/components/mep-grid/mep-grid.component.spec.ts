@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { async, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
-import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
@@ -12,13 +12,13 @@ import { By } from '@angular/platform-browser';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
 
 @Component({ selector: 'mock-cell-template' })
-class MockCellTemplateComponent {}
+class MockCellTemplateComponent { }
 
 @Component({ selector: 'mock-edit-cell-template' })
-class MockEditCellTemplateComponent {}
+class MockEditCellTemplateComponent { }
 
 @Component({ selector: 'mock-header-cell-template' })
-class MockHeaderCellTemplateComponent {}
+class MockHeaderCellTemplateComponent { }
 
 @Component({
   selector: 'wrapper-component',
@@ -30,7 +30,7 @@ class MockHeaderCellTemplateComponent {}
     </mep-grid>
   `
 })
-class GridWrapperComponent {}
+class GridWrapperComponent { }
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -161,5 +161,50 @@ describe('MEPGridComponent', () => {
         expect(fixture.componentInstance.gridOptions.columns[0].headerCellTemplate).toEqual('header-cell-template');
       });
     });
+  });
+
+  describe('grouping', () => {
+    it(`should not clear groupings when the grid is not configured`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{ columns: [{}] };
+
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
+      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
+      component.groupByColumns = ['material'];
+      fixture.detectChanges();
+
+      expect(clearGroupingSpy).not.toHaveBeenCalled();
+    })
+
+    it(`should clear groupings when the grid is configured`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{ columns: [{}] };
+
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
+      component.dxGrid = <any>dxGrid;
+
+      const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
+      component.groupByColumns = ['material'];
+      fixture.detectChanges();
+
+      expect(clearGroupingSpy).toHaveBeenCalled();
+    })
+
+    it(`should setup the grid based on the groupByColumns input`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = <any>{ columns: [{}] };
+
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
+      component.dxGrid = <any>dxGrid;
+
+      const columnOptionSpy = spyOn(dxGrid.instance, 'columnOption');
+      component.groupByColumns = ['material', 'vendor'];
+      fixture.detectChanges();
+
+      expect(columnOptionSpy).toHaveBeenCalledTimes(2);
+    })
   });
 });
