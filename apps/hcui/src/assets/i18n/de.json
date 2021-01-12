@@ -551,7 +551,7 @@
   "graphicalTakeoff":{
     "loading": "Laden",
     "footer": {
-      "scale": "Masstab"
+      "scale": "Massstab"
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
@@ -593,8 +593,17 @@
         "between": "Zwischen"
       }
     },
+    "addItem": {
+      "takeoffItem": "Artikel hinzufügen",
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "catalogNumber": "Katalognummer"
+    },
     "customItem": {
-      "customItemTitle": "Artikel erstellen und hinzufügen"
+      "customItemTitle": "Artikel erstellen und hinzufügen",
+      "commit": "Erstellen und festlegen"
     }
   },
   "takeoff": {
@@ -1239,5 +1248,22 @@
     "EH": "Western Sahara",
     "CF": "Zentralafrikanische Republik",
     "CY": "Zypern"
+  },
+  "itemQuantity": {
+    "quantity": "Menge",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "clear": "Löschen"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "totalPrice": "Gesamtpreis",
+    "labor": "Arbeit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "noData": "Keine Daten",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
   }
 }

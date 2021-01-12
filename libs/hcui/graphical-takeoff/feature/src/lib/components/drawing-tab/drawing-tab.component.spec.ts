@@ -14,7 +14,10 @@ describe('DrawingTabComponent', () => {
   beforeEach(async(() => {
 
     drawingsFacadeStub = <any>{
-      selectedId$: of("selected"),
+      selectedDrawing$: of({
+        id: "selected drawing",
+        name: "first drawing"
+      }),
       allScales$: of([
         {
           id: "scale-1",
@@ -59,16 +62,5 @@ describe('DrawingTabComponent', () => {
 
   it('getScaleStringById should return "No Scale" if the given string does not match any id in the scales array', () => {
     expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
-  });
-
-  it('toggleDrawingSelect() should switch the value of component isDrawingSelectOpen', () => {
-    component.isDrawingSelectOpen = true;
-    component.toggleDrawingSelect();
-
-    expect(component.isDrawingSelectOpen).toBeFalsy();
-
-    component.toggleDrawingSelect();
-
-    expect(component.isDrawingSelectOpen).toBeTruthy();
   });
 });

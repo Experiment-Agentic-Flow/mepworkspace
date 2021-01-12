@@ -593,8 +593,17 @@
         "between": "Between"
       }
     },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalog Number"
+    },
     "customItem": {
-      "customItemTitle": "Create and Takeoff Item"
+      "customItemTitle": "Create and Takeoff Item",
+      "commit": "Create and Commit"
     }
   },
   "takeoff": {
@@ -1238,5 +1247,22 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "itemQuantity": {
+    "quantity": "Quantity",
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "clear": "Clear"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Pricing and Labor",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labor Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labor",
+    "totalLabor": "Total Labor",
+    "hrs": "Hrs",
+    "noData": "No data",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater"
   }
 }
