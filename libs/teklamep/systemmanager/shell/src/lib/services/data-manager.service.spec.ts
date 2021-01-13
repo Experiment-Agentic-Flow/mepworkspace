@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved.
  */
+
 import '@angular/localize/init';
 
 import { TestBed } from '@angular/core/testing';
@@ -10,7 +11,10 @@ import { DataManagerService } from './data-manager.service';
 import { ErrorHandlerService } from '@hcworkspace/teklamep/shared/error';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
-import { ReceiveMessageHandlerMock, SystemManagerRequestControllerMock } from '../system-manager-controllers/system-manager.controllers.mocks';
+import {
+  ReceiveMessageHandlerMock,
+  SystemManagerRequestControllerMock
+} from '../system-manager-controllers/system-manager.controllers.mocks';
 
 describe('DataManagerService', () => {
   let service: DataManagerService;
@@ -95,13 +99,13 @@ describe('DataManagerService', () => {
     }
   ];
 
-  const mockListWithoutNamesAndCodes =[
+  const mockListWithoutNamesAndCodes = [
     {
       localization: 'string',
       discipline: 'Empty',
       disciplineKey: '13',
       systemKey: '13',
-      systemType: 'Empty',
+      systemType: 'Empty'
     },
     {
       localization: 'string',
@@ -119,10 +123,11 @@ describe('DataManagerService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ErrorHandlerService,
+      providers: [
+        ErrorHandlerService,
         { provide: ReceiveMessageHandler, useClass: ReceiveMessageHandlerMock },
         { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
-      ],
+      ]
     });
     service = TestBed.inject(DataManagerService);
   });
@@ -136,10 +141,12 @@ describe('DataManagerService', () => {
   });
 
   using
-    .cases([undefined, '', 1, 0],
-    [JSON.stringify(mockListProperties), undefined, 0, 1],
-    [JSON.stringify(mockListWithoutNamesAndCodes), undefined, 0, 1],
-    [undefined, JSON.stringify(mockListProperties), 0, 1])
+    .cases(
+      [undefined, '', 1, 0],
+      [JSON.stringify(mockListProperties), undefined, 0, 1],
+      [JSON.stringify(mockListWithoutNamesAndCodes), undefined, 0, 1],
+      [undefined, JSON.stringify(mockListProperties), 0, 1]
+    )
     .it('get Data', (dataString, returnValue, expectedHandleErrorCalls, expectedMapDataCalls) => {
       spyOn((service as any).controller, 'getSystemProperties').and.returnValue(dataString);
       spyOn(JSON, 'stringify').and.returnValue(returnValue);
