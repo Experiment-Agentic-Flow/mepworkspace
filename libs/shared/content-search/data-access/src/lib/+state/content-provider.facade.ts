@@ -5,15 +5,15 @@ import { contentSearchQuery } from '../+state/content-search.selectors';
 import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from './content-search.actions';
 import { Guid } from 'guid-typescript';
-import { ContentSearchProvider } from '../models/content-search-provider';
+import { ContentSearchAdapter } from '../models/content-search-adapter';
 import { ContentProvider } from '../models/content-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProviderFacade {
-  private searchProviderMap = new Map<string, ContentSearchProvider>();
+  private searchAdapterMap = new Map<string, ContentSearchAdapter>();
 
   contentProviders$ = this.store.select(contentSearchQuery.getContentProviders).pipe(
-    map(providers => providers.map(p => <ContentProvider>{ ...p, searchProvider: this.searchProviderMap.get(p.id) }))
+    map(providers => providers.map(p => <ContentProvider>{ ...p, searchAdapter: this.searchAdapterMap.get(p.id) }))
   );
 
   selectedContentProvider$ = this.store.select(contentSearchQuery.getSelectedProvider).pipe(
@@ -24,12 +24,10 @@ export class ContentProviderFacade {
 
   constructor(private store: Store<ContentSearchPartialState>) { }
 
-  addContentProvider(providerName: string, searchProvider: ContentSearchProvider): string {
+  addContentProvider(providerName: string, providerKey: string, searchAdapter: ContentSearchAdapter): string {
     const providerId = Guid.create().toString();
-    
-    this.searchProviderMap.set(providerId, searchProvider);
-
-    this.store.dispatch(ContentSearchActions.addContentProvider({ id: providerId, name: providerName }));
+    this.searchAdapterMap.set(providerId, searchAdapter);
+    this.store.dispatch(ContentSearchActions.addContentProvider({ id: providerId, name: providerName, key: providerKey}));
 
     return providerId;
   }
@@ -39,7 +37,7 @@ export class ContentProviderFacade {
   }
 
   public removeContentProviders(){
-    this.searchProviderMap.clear();
+    this.searchAdapterMap.clear();
     this.store.dispatch(ContentSearchActions.removeContentProviders())
   }
 }

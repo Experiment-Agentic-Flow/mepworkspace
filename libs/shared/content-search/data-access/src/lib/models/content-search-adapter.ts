@@ -4,10 +4,9 @@ import { PagedSearchResults } from './paged-search-results';
 import { SearchFilterCategory } from './search-filter-category';
 import { SearchResults } from './search-results';
 
-export interface ContentSearchProvider {
+export interface ContentSearchAdapter {
   paginationMode: 'client' | 'server';
   filterCategoriesSupported: boolean;
-  providerType: string;
 
   runSearchQuery?: (searchParams: SearchParams) => Observable<SearchResults>;
   runPagedSearchQuery?: (pagedSearchParams: PagedSearchParams) => Observable<PagedSearchResults>;

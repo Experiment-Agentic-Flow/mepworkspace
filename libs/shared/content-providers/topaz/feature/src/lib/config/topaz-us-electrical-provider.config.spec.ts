@@ -34,17 +34,23 @@ describe('Topaz US Electrical Provider Config', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content name', () => {
+  it('should configure the content provider name', () => {
     const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
     expect(subject.providerName).toEqual('topazProvider.providerName');
   });
 
-  it('should configure the content search provider', () => {
+  it('should configure the content provider key', () => {
+    const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
+
+    expect(subject.providerKey).toEqual('topaz-electrical-us');
+  });
+
+  it('should configure the content search adapter', () => {
     const mockSearchProvider = TestBed.inject(TopazSearchProvider);
     const subject = TestBed.inject(TopazUsElectricalProviderConfig) as TopazUsElectricalProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockSearchProvider);
+    expect(subject.searchAdapter).toBe(mockSearchProvider);
   });
 
   describe('Results Component Configuration for US', () => {
