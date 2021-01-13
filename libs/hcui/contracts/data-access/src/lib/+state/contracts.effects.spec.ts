@@ -5,7 +5,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { ContractsService } from '../services/contracts.service';
 import { ContractsFacade } from './contracts.facade';
 import { Contract } from '../models/contract';
-import { Status } from '../models/status';
+import { ContractStatus } from '../models/contract-status';
 import * as ContractsActions from './contracts.actions';
 import { hot, cold } from '@nrwl/angular/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -54,14 +54,14 @@ describe('ContractsEffects', () => {
           name: 'test 1',
           description: 'description 1',
           creationDate: new Date('02/01/2021'),
-          status: Status.InProgress
+          status: ContractStatus.InProgress
         },
         {
           id: '2',
           name: 'test 2',
           description: 'description 2',
           creationDate: new Date('02/03/2021'),
-          status: Status.Done
+          status: ContractStatus.Done
         }
       ];
 
@@ -81,7 +81,7 @@ describe('ContractsEffects', () => {
       contractsService = TestBed.inject(ContractsService) as jasmine.SpyObj<ContractsService>;
       const error = 'Network communication error';
       const action = ContractsActions.loadContracts();
-      const outcome = ContractsActions.loadContractsFailure();
+      const outcome = ContractsActions.contractsError();
 
       actions$ = hot('-a', { a: action });
       const response = cold('-#|', {}, error);

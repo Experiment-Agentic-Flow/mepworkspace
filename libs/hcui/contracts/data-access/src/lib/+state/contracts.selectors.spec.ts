@@ -1,5 +1,5 @@
 import { Contract } from '../models/contract';
-import { Status } from '../models/status';
+import { ContractStatus } from '../models/contract-status';
 import { contractsQuery } from './contracts.selectors';
 
 describe('Contracts Selectors', () => {
@@ -7,7 +7,8 @@ describe('Contracts Selectors', () => {
   beforeEach(() => {
     storeState = {
       contracts: {
-        contracts: []
+        contracts: [],
+        contractsLoaded: false
       }
     };
   });
@@ -19,14 +20,14 @@ describe('Contracts Selectors', () => {
         name: 'test 1',
         description: 'description 1',
         creationDate: new Date('02/01/2021'),
-        status: Status.InProgress
+        status: ContractStatus.InProgress
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
         creationDate: new Date('02/03/2021'),
-        status: Status.Done
+        status: ContractStatus.Done
       }
     ];
     storeState.contracts.contracts = dummyContracts;
@@ -35,7 +36,7 @@ describe('Contracts Selectors', () => {
   });
 
   it('getLoadedContractsStatus should return the current loaded contracts status', () => {
-    storeState.contracts.loadedContractsStatus = true;
+    storeState.contracts.contractsLoaded = true;
     const result = contractsQuery.getLoadedContractsStatus(storeState);
     expect(result).toEqual(true);
   });

@@ -6,12 +6,12 @@ export const CONTRACTS_FEATURE_KEY = 'contracts';
 
 export interface ContractsState {
   contracts: Contract[];
-  loadedContractsStatus: boolean;
+  contractsLoaded: boolean;
 }
 
 export const initialContractsState: ContractsState = {
   contracts: [],
-  loadedContractsStatus: false
+  contractsLoaded: false
 };
 
 export interface ContractsPartialState {
@@ -23,11 +23,11 @@ const reducer = createReducer(
   on(ContractsActions.loadContractsSuccess, (state, action) => ({
     ...state,
     contracts: action.payload,
-    loadedContractsStatus: true
+    contractsLoaded: true
   })),
-  on(ContractsActions.loadContractsFailure, (state, action) => ({
+  on(ContractsActions.contractsError, (state, action) => ({
     ...state,
-    loadedContractsStatus: false
+    contractsLoaded: false
   }))
 );
 

@@ -25,7 +25,7 @@ export class ContractsEffects {
           map((contracts: Contract[]) => ContractsActions.loadContractsSuccess({ payload: contracts })),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('contracts.failedLoadContracts'));
-            return of(ContractsActions.loadContractsFailure());
+            return of(ContractsActions.contractsError());
           })
         );
       })

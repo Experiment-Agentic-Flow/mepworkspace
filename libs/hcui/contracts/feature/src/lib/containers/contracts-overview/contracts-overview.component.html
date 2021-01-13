@@ -6,8 +6,46 @@
   <div class="row contracts-header-space">
     <trimble-button className="btn-primary" id="createNewContract">Create</trimble-button>
   </div>
+  <div class="row" *transloco="let t; read: 'contracts'">
+    <dx-data-grid
+      #gridContainerContracts
+      id="gridContracts"
+      [dataSource]="contracts$ | async"
+      [showColumnLines]="false"
+      [showRowLines]="true"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+    >
+      <dxi-column [width]="64" id="spacer"></dxi-column>
+      <dxi-column dataField="id" caption="{{ t('grid.id') }}" [allowSorting]="false" cssClass="header-column">
+      </dxi-column>
 
-  <div class="contracts-grid-container">
-    <mep-contracts-grid> </mep-contracts-grid>
+      <dxi-column dataField="name" caption="{{ t('grid.name') }}" [allowSorting]="false" cssClass="header-column">
+      </dxi-column>
+
+      <dxi-column
+        dataField="description"
+        caption="{{ t('grid.description') }}"
+        [allowSorting]="false"
+        cssClass="header-column"
+      >
+      </dxi-column>
+
+      <dxi-column
+        dataField="creationDate"
+        sortOrder="desc"
+        caption="{{ t('grid.creationDate') }}"
+        [allowSorting]="false"
+        cssClass="header-column"
+        [editorOptions]="{
+          type: 'date',
+          displayFormat: dateFormatter
+        }"
+      >
+      </dxi-column>
+
+      <dxi-column dataField="status" caption="{{ t('grid.status') }}" [allowSorting]="false" cssClass="header-column">
+      </dxi-column>
+    </dx-data-grid>
   </div>
 </div>

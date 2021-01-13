@@ -23,6 +23,37 @@
   }
 }
 
-.contracts-grid-container {
-  padding-top: 16px;
+:host ::ng-deep #gridContracts {
+  margin-top: 16px;
 }
+
+:host ::ng-deep #gridContracts .dx-datagrid .dx-row > td {
+  background-color: $col_white;
+  .dx-sort-indicator {
+    max-width: 100%;
+    margin-right: 0px;
+  }
+
+  .dx-column-indicators {
+    display: none;
+  }
+}
+
+:host ::ng-deep #gridContracts .dx-datagrid .dx-header-row {
+  height: 40px;
+}
+
+:host ::ng-deep #gridContracts .dx-row {
+  height: 48px;
+  font-size: $font-size-regular;
+  line-height: 19px;
+}
+:host 
+  ::ng-deep
+  #gridContracts
+  .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row)
+  > td:not(.dx-focused) {
+  background-color: $col_blue_pale_2;
+  cursor: pointer;
+}
+

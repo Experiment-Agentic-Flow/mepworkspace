@@ -4,7 +4,7 @@ import { Contract } from '../models/contract';
 export enum ContractsActionTypes {
   LoadContracts = '[Contracts] Load Contracts',
   LoadContractsSuccess = '[Contracts] Load Contracts Success',
-  LoadContractsFailure = '[Contracts] Load Contracts Failure'
+  ContractsError = '[Contracts] Error'
 }
 
 export const loadContracts = createAction(ContractsActionTypes.LoadContracts);
@@ -14,4 +14,4 @@ export const loadContractsSuccess = createAction(
   props<{ payload: Contract[] }>()
 );
 
-export const loadContractsFailure = createAction(ContractsActionTypes.LoadContractsFailure);
+export const contractsError = createAction(ContractsActionTypes.ContractsError);

@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { Contract } from '../models/contract';
-import { Status } from '../models/status';
+import { ContractStatus } from '../models/contract-status';
 import { ContractsActionTypes } from './contracts.actions';
 import { contractsReducer, ContractsState } from './contracts.reducer';
 
@@ -10,7 +10,7 @@ describe('Contracts Reducer', () => {
   beforeEach(() => {
     initialState = {
       contracts: [],
-      loadedContractsStatus: false
+      contractsLoaded: false
     };
   });
 
@@ -21,14 +21,14 @@ describe('Contracts Reducer', () => {
         name: 'test 1',
         description: 'description 1',
         creationDate: new Date('02/01/2021'),
-        status: Status.InProgress
+        status: ContractStatus.InProgress
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
         creationDate: new Date('02/03/2021'),
-        status: Status.Done
+        status: ContractStatus.Done
       }
     ];
     const loadContractsSuccessAction = createAction(
@@ -38,13 +38,13 @@ describe('Contracts Reducer', () => {
 
     const newState = contractsReducer(initialState, loadContractsSuccessAction({ payload: dummyContracts }));
 
-    expect(newState).toEqual({ ...initialState, contracts: dummyContracts, loadedContractsStatus: true });
+    expect(newState).toEqual({ ...initialState, contracts: dummyContracts, contractsLoaded: true });
   });
 
   it('LoadContractsFailure - should fail the load of contracts', () => {
-    const loadContractsFailureAction = createAction(ContractsActionTypes.LoadContractsFailure);
+    const loadContractsFailureAction = createAction(ContractsActionTypes.ContractsError);
 
     const newState = contractsReducer(initialState, loadContractsFailureAction());
-    expect(newState).toEqual({ ...initialState, loadedContractsStatus: false });
+    expect(newState).toEqual({ ...initialState, contractsLoaded: false });
   });
 });
