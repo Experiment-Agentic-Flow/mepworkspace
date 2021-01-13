@@ -17,13 +17,15 @@ describe('Content Search Reducer', () => {
 
   describe('addContentProvider', () => {
     it('should update the content providers list to be a new list that contains both the existing content providers and the one being added', () => {
-      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'provider 1' }] };
-      const payload = { id: '2', name: 'provider 2' };
+      const initialState: ContentSearchState = <any>{ contentProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }] };
+      const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
       const action = ContentSearchActions.addContentProvider(payload);
       const newState: ContentSearchState = contentSearchReducer(initialState, action);
 
       expect(newState.contentProviders).not.toBe(initialState.contentProviders);
-      expect(newState.contentProviders).toEqual([{ id: '1', name: 'provider 1' }, { id: '2', name: 'provider 2' }]);
+      expect(newState.contentProviders).toEqual([
+        { id: '1', name: 'provider 1', key: 'provider-1-key' }, 
+        { id: '2', name: 'provider 2', key: 'provider-2-key'}]);
     });
   });
 
