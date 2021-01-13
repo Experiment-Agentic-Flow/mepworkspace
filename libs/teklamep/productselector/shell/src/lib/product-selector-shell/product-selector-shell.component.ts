@@ -114,7 +114,8 @@ export class ProductSelectorShellComponent implements OnInit {
    */
   private sendSelectedIndexInfo() {
     const itemIndex = (this.selectedItem as any).index;
-    const pageNumber = Math.trunc(itemIndex / ProductListComponent.pageSize) + 1;
+    let pageNumber = Math.trunc(itemIndex / ProductListComponent.pageSize);
+    pageNumber++; // Cannot increment in initialization because you cannot increment a function
     this.aptrinsicService.aptrinsicTrack(AptrinsicService.tagScrollBarUsed, {
       [AptrinsicService.tagPageNumber]: pageNumber,
       [AptrinsicService.tagSelectedElementIndex]: itemIndex
