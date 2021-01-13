@@ -1,0 +1,7 @@
+@import 'theme.scss';
+
+:host ::ng-deep #mepGrid .dx-datagrid-content .dx-datagrid-table .dx-row > td,
+.dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
+  vertical-align: middle;
+  color: $col_trimble_gray;
+}

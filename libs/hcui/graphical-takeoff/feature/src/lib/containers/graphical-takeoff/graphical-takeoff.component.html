@@ -2,6 +2,9 @@
     <mep-drawing-tab
       *ngFor="let tab of tabs"
       [drawings]="(drawings$ | async)"
+      [allScales]="(scales$ | async)"
+      [selectedDrawing]="(activeDrawing$ | async)"
+      (selectedDrawingChanged)="onselectedDrawingChanged($event)"
     >
     </mep-drawing-tab>
 </div>

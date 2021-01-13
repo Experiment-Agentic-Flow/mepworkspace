@@ -458,4 +458,20 @@ describe('GraphicalTakeoffComponent', () => {
 
   });
 
+  describe('onselectedDrawingChanged', () => {
+    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {     
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'selectDrawing');     
+     
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({id: "selectedDrawingId_1234"})
+
+      expect(stateService.selectDrawing).toHaveBeenCalledWith("selectedDrawingId_1234");
+    });
+
+    
+
+  });
+
 });

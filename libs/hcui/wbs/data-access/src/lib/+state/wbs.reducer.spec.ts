@@ -29,6 +29,6 @@ describe('Wbs Reducer', () => {
     const action = WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse);
     const newState = reducer(initialState, action);
 
-    expect(newState.wbsReferenceData).toEqual(wbsReferenceDataResponse);
+    expect(newState.wbsReferenceDataList).toEqual(wbsReferenceDataResponse);
   });
 });

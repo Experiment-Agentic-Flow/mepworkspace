@@ -1,4 +1,4 @@
-import { Component, Input } from "@angular/core";
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dxo-row-dragging', template: '' })
 export class DxDxoRowDraggingTestDoubleComponent {

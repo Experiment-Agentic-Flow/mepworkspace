@@ -43,6 +43,7 @@ import { SummaryGridComponent } from './components/summary-grid/summary-grid.com
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
+import { NotificationService } from './services/notification.service';
 
 export const summaryRoutes: Route[] = [
   {
@@ -97,6 +98,6 @@ export const summaryRoutes: Route[] = [
     SummaryNotificationsComponent
   ],
   exports: [SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent],
-  providers: [SummaryResolverService, PricedItemsOrderService]
+  providers: [SummaryResolverService, PricedItemsOrderService, NotificationService]
 })
 export class HcuiSummaryFeatureModule {}
