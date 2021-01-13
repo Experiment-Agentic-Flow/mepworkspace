@@ -2,7 +2,6 @@ import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angula
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { fromEvent} from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
@@ -11,7 +10,7 @@ import { takeWhile } from 'rxjs/operators';
   styleUrls: ['./drawing-tab.component.scss']
 })
 export class DrawingTabComponent implements OnInit {
-  @ViewChild('drawingsDropDown') drawingsDropDown: NgSelectComponent;
+  @ViewChild(NgSelectComponent) drawingsDropDown: NgSelectComponent;
   @Input() drawings: any[];
   @Input() uploadHeaders;
   @Input() uploadUrl;
@@ -23,7 +22,7 @@ export class DrawingTabComponent implements OnInit {
   alive = true;
   selectedDrawing;
   popupUploadDrawingVisible = false;
-  isOpen = false;
+  isOpen = undefined;
 
   constructor(private drawingsFacade: DrawingsFacade) {
 
@@ -34,17 +33,7 @@ export class DrawingTabComponent implements OnInit {
       .subscribe(scales => this.allScales = scales);
   }
 
-  ngOnInit() {
-    fromEvent(document.querySelector('.ng-arrow-wrapper'), 'click')
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(event => {
-        this.isOpen = !this.isOpen;
-        console.log('fromEvent- isOpen = ', this.isOpen);
-        // if (this.drawingsDropDown.isOpen) {
-        //   this.drawingsDropDown.close();
-        // }
-      });
-  }
+  ngOnInit() { }
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
@@ -58,7 +47,10 @@ export class DrawingTabComponent implements OnInit {
     this.alive = false;
   }
 
-  onOpenUploadModal = () => this.popupUploadDrawingVisible = true;
+  onOpenUploadModal = () => {
+    this.popupUploadDrawingVisible = true;
+    this.isOpen = true;
+  }
 
   handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
     this.fileUploadComplete.emit(event);
@@ -67,23 +59,10 @@ export class DrawingTabComponent implements OnInit {
   handleFileUploadError(event: FileUploadErrorEvent) {
     this.fileUploadError.emit(event)
   }
-  //
-  // public toggleOpen(){
-  //   this.isOpen = true;
-  //   console.log(this.isOpen);
-  // }
-  public openDropDown(){
-    console.log('I am open');
-    this.drawingsDropDown.isOpen = true;
-  }
 
-  public closeDropDown(){
-    console.log('I am closed');
-    this.drawingsDropDown.isOpen = false;
-  }
+  onCloseUploadModal = () => {
+    this.isOpen = undefined;
 
-  public handleUploadStarted(event){
-    event.preventDefault();
-    console.log('upload started. file open dialog should be open');
+    setTimeout(() => this.drawingsDropDown.open());
   }
 }
