@@ -65,7 +65,7 @@
     </ng-select>
 
   <dx-popup [width]="670" [height]="425" [showTitle]="true" [dragEnabled]="false" [closeOnOutsideClick]="true"
-            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal($event)">
+            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal()">
 
     <div *dxTemplate="let data of 'content'" class="fill-modal-space">
         <div class="card upload-card">

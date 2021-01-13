@@ -19,7 +19,7 @@ export class DrawingTabComponent implements OnInit {
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
 
   selectedDrawingId$;
-  alive = true;
+
   popupUploadDrawingVisible = false;
   isOpen = undefined;
 
@@ -34,8 +34,6 @@ export class DrawingTabComponent implements OnInit {
     }
     return "No Scale";
   }
-
-  ngOnDestroy() {  }
 
   onSelectedDrawingChanged($event) {
     this.selectedDrawingChanged.emit($event);

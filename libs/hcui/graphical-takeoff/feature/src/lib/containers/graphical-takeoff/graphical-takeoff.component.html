@@ -3,7 +3,7 @@
     *ngFor="let tab of tabs"
     [allScales]="(scales$ | async)"
     [drawings]="(drawings$ | async)"
-    [allScales]="(scales$ | async)"
+    [selectedDrawing]="(activeDrawing$ | async)"
     [uploadHeaders]="headers$ | async"
     [uploadUrl]="uploadUrl"
     (fileUploadComplete)="onDrawingUploadComplete($event)"
