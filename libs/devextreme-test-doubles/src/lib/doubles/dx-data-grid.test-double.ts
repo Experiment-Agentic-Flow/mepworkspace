@@ -58,7 +58,7 @@ export class DxDataGridTestDoubleComponent {
     pageIndex() { return 0; }
   };
 
-  summary = undefined;
+  summary = {};
 
   constructor() { }
 }

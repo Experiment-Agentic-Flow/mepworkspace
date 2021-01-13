@@ -43,7 +43,7 @@ export class MEPGridComponent implements OnInit {
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {
     this.locale = navigator.language;
     switch (this.locale) {
-      case 'en-UK': {
+      case 'en-GB': {
         registerLocaleData(localeGbEnglish);
         break;
       }
@@ -118,9 +118,7 @@ export class MEPGridComponent implements OnInit {
     });
 
     setTimeout(() => {
-      if (this.dxGrid.summary) {
-        this.dxGrid.summary.groupItems = groupItems;
-      }
+      this.dxGrid.summary.groupItems = groupItems;
     });
   }
 
