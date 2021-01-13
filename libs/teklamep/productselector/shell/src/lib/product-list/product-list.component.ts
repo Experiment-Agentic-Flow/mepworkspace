@@ -172,7 +172,7 @@ export class ProductListComponent implements OnInit {
     this.selectedRowItem.classList.add(util.selectedItemCss);
 
     this.validationLoadData.firstTimeEdit = false;
-    editProductIndex = ++editProductIndex;
+    editProductIndex++;
 
     // dispacth the selected element
     this.dispatchSelectedElement({
