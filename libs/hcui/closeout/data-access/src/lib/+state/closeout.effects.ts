@@ -26,6 +26,15 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class CloseoutEffects {
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private dataPersistence: DataPersistence<CloseoutPartialState>,
+    private closeoutService: CloseoutService,
+    private estimateExportService: EstimateExportService,
+    private actions$: Actions,
+    private toastService: ToastService,
+    private translocoService: TranslocoService
+    ) { }
 
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
@@ -573,13 +582,6 @@ export class CloseoutEffects {
     })
   );
 
-  constructor(private closeoutFacade: CloseoutFacade,
-    private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private closeoutService: CloseoutService,
-    private estimateExportService: EstimateExportService,
-    private actions$: Actions,
-    private toastService: ToastService,
-    private translocoService: TranslocoService) { }
 
   errorMessage = { customText: '', error: '' }
 
