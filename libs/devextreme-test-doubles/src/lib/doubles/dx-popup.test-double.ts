@@ -1,18 +1,34 @@
-import { Component, Input, TemplateRef, ContentChildren, QueryList, EventEmitter, Output, forwardRef } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import {
+  Component,
+  Input,
+  TemplateRef,
+  ContentChildren,
+  QueryList,
+  EventEmitter,
+  Output,
+  forwardRef
+} from '@angular/core';
 import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'dx-popup',
   template: `
     <ng-container *ngIf="visible">
-      <ng-template *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()" [ngTemplateOutlet]="contentTemplateRef"></ng-template>
+      <ng-template
+        *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+        [ngTemplateOutlet]="contentTemplateRef"
+      ></ng-template>
     </ng-container>
     <ng-content></ng-content>
   `,
   providers: [
     {
       provide: DxPopupComponent,
-      useExisting: forwardRef(() => DxPopupTestDoubleComponent),
+      useExisting: forwardRef(() => DxPopupTestDoubleComponent)
     }
   ]
 })

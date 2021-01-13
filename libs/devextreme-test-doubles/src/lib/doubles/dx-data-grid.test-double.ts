@@ -1,12 +1,17 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
-@Component({ 
-  selector: 'dx-data-grid', template: '<ng-content></ng-content>',
+@Component({
+  selector: 'dx-data-grid',
+  template: '<ng-content></ng-content>',
   providers: [
     {
       provide: DxDataGridComponent,
-      useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
+      useExisting: forwardRef(() => DxDataGridTestDoubleComponent)
     }
   ]
 })
@@ -36,28 +41,30 @@ export class DxDataGridTestDoubleComponent {
 
   instance = {
     option() {}, //: jasmine.createSpy('option'),
-    on() { },
-    columnOption() { },
-    cellValue() { },
-    addRow() { },
-    deleteRow() { },
-    filter() { },
-    clearFilter() { },
-    clearGrouping() { },
+    on() {},
+    columnOption() {},
+    cellValue() {},
+    addRow() {},
+    deleteRow() {},
+    filter() {},
+    clearFilter() {},
+    clearGrouping() {},
     getDataSource() {
-      return { load() { } };
+      return { load() {} };
     },
-    saveEditData() { },
+    saveEditData() {},
     hasEditData() {
       return false;
     },
-    totalCount() { },
+    totalCount() {},
     getVisibleRows() {
       return [{ row: { rowIndex: null }, rowIndex: null }];
     },
-    pageIndex() { return 0; }
+    pageIndex() {
+      return 0;
+    }
   };
-  constructor() { }
+  constructor() {}
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })
