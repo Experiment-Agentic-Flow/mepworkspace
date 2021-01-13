@@ -29,9 +29,9 @@ describe('ContentProviderFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
 
-      const providerId = subject.addContentProvider('provider-name', <any>{});
+      const providerId = subject.addContentProvider('provider-name', 'provider-key', <any>{});
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.addContentProvider(<any>{ id: providerId, name: 'provider-name' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.addContentProvider(<any>{ id: providerId, name: 'provider-name', key: 'provider-key' }));
     });
   });
 
@@ -53,7 +53,7 @@ describe('ContentProviderFacade', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
         if (selector === contentSearchQuery.getContentProviders) {
-          return of([{ id: providerId, name: 'content-provider-name' }]).pipe(
+          return of([{ id: providerId, name: 'content-provider-name', key: 'content-provider-key' }]).pipe(
             tap((providers) => providers[0].id = providerId)
           );
         } else {
@@ -62,13 +62,14 @@ describe('ContentProviderFacade', () => {
       });
 
       const subject = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      providerId = subject.addContentProvider('content-provider-name', <any>{});
+      providerId = subject.addContentProvider('content-provider-name', 'content-provider-key', <any>{});
 
       const emits = [];
       subject.contentProviders$.subscribe(result => emits.push(result));
 
       expect(emits[0][0].name).toEqual('content-provider-name');
-      expect(emits[0][0].searchProvider).toEqual({});
+      expect(emits[0][0].key).toEqual('content-provider-key');
+      expect(emits[0][0].searchAdapter).toEqual({});
     });
   });
 
