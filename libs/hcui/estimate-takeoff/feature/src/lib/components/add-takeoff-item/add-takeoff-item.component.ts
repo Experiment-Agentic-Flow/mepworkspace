@@ -44,7 +44,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       id: 'test',
       estimateId: 'test',
       itemId: 'test',
-      catalogueNumber: 'WA180',
+      catalogNumber: 'WA180',
       itemName: 'test',
       discountMultiplier: 0,
       labor: 5,

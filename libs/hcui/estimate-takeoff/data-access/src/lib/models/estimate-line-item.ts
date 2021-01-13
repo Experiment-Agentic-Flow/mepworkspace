@@ -2,17 +2,22 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
   catalog: Catalog;
-  catalogueNumber?: string;
+  catalogNumber?: string;
+  description: string;
   discountMultiplier: number;
   estimateId: string;
   id: string;
   itemId: string;
   itemName: string;
-  netPrice: number;
+  itemType: string;
   labor: number;
   laborTotal: number;
+  manufacturer: string;
+  netPrice: number;
   pricePerUnit: string;
   priceLaborUnit: string;
+  priceTotal: number;
+  sizes: string[];
   sizeId?: string;
   unitPrice: number;
   quantity: number;
