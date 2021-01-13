@@ -1,3 +1,4 @@
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
@@ -15,4 +16,6 @@ export abstract class StateService {
   abstract companyIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
+  abstract isItemAdded$: Observable<boolean>;
+  abstract addEstimateLineItem(estimateItem: EstimateLineItem);
 }

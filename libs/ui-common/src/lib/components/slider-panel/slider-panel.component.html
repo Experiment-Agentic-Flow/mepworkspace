@@ -1,4 +1,4 @@
-<div id="sidePanel" [class]="slideDirectionClassCss" [class.open]="isOpen" [cdkTrapFocus]="isOpen && canTrapFocus">
+<div id="sidePanel" [class]="slideDirectionClassCss" [class.open]="isOpen" [cdkTrapFocus]="isOpen && canTrapFocus" [mepBusy]="showMepBusy" mepBusySize="mepBusySize" mepBusyPosition="mepBusyPosition">
   <!-- mepFocusTrap [canActivate]="isOpen && canTrapFocus" [initialFocus]="this.initialFocusOn"-->
   <div class="header" [hidden]="isHeaderHidden">
     <ng-template [ngTemplateOutlet]="headerTitleTemplate"></ng-template>

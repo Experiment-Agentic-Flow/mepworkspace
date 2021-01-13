@@ -21,7 +21,7 @@ export class EstimateTakeoffEffects {
         this.estimateItemService.addItem(action.estimateLineItem).pipe(
           map((result: EstimateLineItem) => {
             if (result && result.id) {
-              return EstimateTakeoffActions.addItemSuccess();
+              return EstimateTakeoffActions.addItemSuccess({ isItemAdded: true });
             } else {
               return EstimateTakeoffActions.estimateTakeoffError({
                 message: 'Adding Estimate Takeoff Item failed!',
