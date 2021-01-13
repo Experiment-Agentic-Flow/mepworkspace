@@ -58,7 +58,7 @@ export class ProductListComponent implements OnInit {
   };
   private editProduct: util.Product;
   private middleAditionalIndex: number;
-  
+
   ngOnInit() {
     this.isPumpSelector = UserConfig.Category === util.pumpBaseCategory;
     const halfDivider = 2;
@@ -136,8 +136,8 @@ export class ProductListComponent implements OnInit {
     let selectedItem = this.selectedRowItem ? event.data : null;
 
     if (selectedItem && event && event.component) {
-      let editProductIndex = event.component.getRowIndexByKey(selectedItem.id);
-      selectedItem = { ...selectedItem, index: ++editProductIndex };
+      const editProductIndex = event.component.getRowIndexByKey(selectedItem.id) + 1;
+      selectedItem = { ...selectedItem, index: editProductIndex };
     }
 
     this.dispatchSelectedElement(selectedItem);
@@ -172,11 +172,12 @@ export class ProductListComponent implements OnInit {
     this.selectedRowItem.classList.add(util.selectedItemCss);
 
     this.validationLoadData.firstTimeEdit = false;
+    editProductIndex = ++editProductIndex;
 
     // dispacth the selected element
     this.dispatchSelectedElement({
       ...preselectRowData,
-      index: ++editProductIndex
+      index: editProductIndex
     });
 
     if (editProductIndex <= this.middleAditionalIndex) {
@@ -312,7 +313,7 @@ export class ProductListComponent implements OnInit {
 
           entities = entities.concat(result.entitiesResulted);
           validationLoadData.isNextPage = result.isNextPage;
-          resetPage = false;     
+          resetPage = false;
         }
         store.dispatch(
           fromPSShellAction.loadProductsSuccess({
@@ -361,7 +362,7 @@ export class ProductListComponent implements OnInit {
     } else {
       // show warning
       handlerService.toggleWarning(errorUtil.noDataWarning);
-    }    
+    }
     return { entitiesResulted, isNextPage };
   }
 }

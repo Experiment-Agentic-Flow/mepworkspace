@@ -201,7 +201,9 @@ export class SingleOptionListComponent implements OnInit {
    * @returns An array of strings
    */
   private stringifyData(data: any[], properties: string[]): string[] {
-    if (!properties) return [];
+    if (!properties) {
+      return [];
+    }
 
     const arrayStr = [];
     data.forEach(element => {
