@@ -8,16 +8,19 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
     junitReporter: {
-      outputDir: '../../../../testreports',
-      outputFile: 'hcui-closeout-feature.xml',
+      ...baseConfig.junitReporter,
       suite: '',
       useBrowserName: false,
       nameFormatter: undefined,
       classNameFormatter: undefined,
       properties: {},
-      xmlVersion: null
+      xmlVersion: null,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-elementselector-gainsight.xml'
     },
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
@@ -26,7 +29,7 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/hcui-closeout-feature/coverage'),
+      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-gainsight/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
@@ -37,6 +40,6 @@ module.exports = function(config) {
         }
       }
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
