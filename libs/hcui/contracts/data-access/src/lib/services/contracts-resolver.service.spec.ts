@@ -62,7 +62,7 @@ describe('ContractsResolverService', () => {
     let hasError = false;
     contractsResolverService.resolve(<any>{}, <any>{}).subscribe(() => {}, () => (hasError = true));
 
-    actions$.next(ContractsActions.loadContractsFailure());
+    actions$.next(ContractsActions.contractsError());
 
     expect(hasError).toEqual(true);
   });

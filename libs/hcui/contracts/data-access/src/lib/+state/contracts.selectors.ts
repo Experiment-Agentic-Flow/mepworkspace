@@ -8,7 +8,7 @@ const getContracts = createSelector(
 );
 const getLoadedContractsStatus = createSelector(
   getContractsState,
-  state => state.loadedContractsStatus
+  state => state.contractsLoaded
 );
 
 export const contractsQuery = {

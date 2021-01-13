@@ -6,13 +6,13 @@ import { ContractsPartialState, ContractsState } from './contracts.reducer';
 import { Contract } from '../models/contract';
 import { contractsQuery } from './contracts.selectors';
 import { EMPTY, of } from 'rxjs';
-import { Status } from '../models/status';
+import { ContractStatus } from '../models/contract-status';
 import * as ContractsActions from './contracts.actions';
 
 describe('ContractsFacade', () => {
   const initialState: ContractsState = {
     contracts: [],
-    loadedContractsStatus: false
+    contractsLoaded: false
   };
 
   let store: MockStore<ContractsPartialState>;
@@ -37,14 +37,14 @@ describe('ContractsFacade', () => {
         name: 'test 1',
         description: 'description 1',
         creationDate: new Date('02/01/2021'),
-        status: Status.InProgress
+        status: ContractStatus.InProgress
       },
       {
         id: '2',
         name: 'test 2',
         description: 'description 2',
         creationDate: new Date('02/03/2021'),
-        status: Status.Done
+        status: ContractStatus.Done
       }
     ];
     spyOn(store, 'select').and.callFake(selector => {
