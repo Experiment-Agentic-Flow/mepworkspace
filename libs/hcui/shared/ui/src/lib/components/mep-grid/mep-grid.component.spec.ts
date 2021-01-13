@@ -207,4 +207,24 @@ describe('MEPGridComponent', () => {
       expect(columnOptionSpy).toHaveBeenCalledTimes(2);
     })
   });
+
+  xdescribe('column summaries', () => {
+    it(`should setup grid summaries based on the specified column configuration`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [
+          { datafield: 'col-1', summaryDecimalPlaces: 2 },
+          { datafield: 'col-2' },
+          { datafield: 'col-3', summaryDecimalPlaces: 3 },
+        ]
+      };
+      fixture.detectChanges();
+
+      const groupItems = fixture.componentInstance.dxGrid.summary.groupItems;
+      const groupItemsCols = groupItems.map(gi => gi.column);
+      console.log('Here 1'); //!!!
+      console.dir(groupItemsCols); //!!!
+      expect(groupItemsCols).toEqual([{ column: 'col-1' }, { column: 'col-2' }]);
+    });
+  });
 });
