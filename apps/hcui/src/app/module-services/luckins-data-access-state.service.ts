@@ -20,7 +20,7 @@ export class LuckinsDataAccessStateService extends StateService {
         map(([companySettings, selectedEstimate]) => {
           let customerIdentifier = '';
 
-          if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).every(key => key === 'DECH' || key === 'FRCH')) {            
+          if (companySettings.region === 'CH' && Object.keys(companySettings.regionSettings).filter(key => key === 'DECH' || key === 'FRCH').length == 2) {            
             const settings = companySettings.regionSettings as CHSettings;
             const estimateLanguage = selectedEstimate.contentLanguage === 'fr-CH' ? 'FRCH' : 'DECH';
             if (settings && !!settings[estimateLanguage].luckinsIdentifier) {
