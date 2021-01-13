@@ -265,23 +265,25 @@ describe('MEPGridComponent', () => {
     });
 
     it(`should support 2 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
       fixture.detectChanges();
 
-      const value = fixture.componentInstance.format2DecimalPlaces({ value: 0 });
+      const value = fixture.componentInstance.format2DecimalPlaces({ value: 1234 });
 
-      expect(value).toEqual('0.00');
+      expect(value).toEqual('1,234.00');
     });
 
     it(`should support 3 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
       fixture.detectChanges();
 
-      const value = fixture.componentInstance.format3DecimalPlaces({ value: 0 });
+      const value = fixture.componentInstance.format3DecimalPlaces({ value: 1234 });
 
-      expect(value).toEqual('0.000');
+      expect(value).toEqual('1,234.000');
     });
   });
 });
