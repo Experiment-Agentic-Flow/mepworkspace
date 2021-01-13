@@ -1,50 +1,20 @@
-import { StateService } from '../application-services/state.service';
 import { take, map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { combineLatest } from 'rxjs';
-import { DiscriminatorIndustry, Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
-
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 @Injectable({
   providedIn: 'root'
 })
 export class CreateCustomItemService {
   constructor(
-    private takeoffStateService: StateService,
     public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
-    private estimatesFacade: EstimatesFacade,
     private topazSearchService: TopazSearchService,
-    private contentProviderFacade: ContentProviderFacade,
     private itemLibrarySearchService: ItemLibrarySearchService   
-  ) {}
-
-  createCustomItemFromCatalog(itemId: string) {
-    combineLatest([this.takeoffStateService.isUkLicense$, this.takeoffStateService.isCHLicense$, 
-      this.estimatesFacade.selectedEstimates$, this.contentProviderFacade.selectedContentProvider$])
-      .pipe(take(1))
-      .subscribe(([isUkLicense, isCHLicense, selectedEstimate, selectedContentProvider]) => {
-        
-        if (selectedContentProvider && selectedContentProvider?.searchProvider?.providerType === "ItemLibrarySearchProvider"){
-          this.createItemLibraryCustomItem(itemId);
-        }
-        else{
-          if (isUkLicense || isCHLicense) {
-            this.createLuckinsCustomItem(itemId, isUkLicense);
-          }
-          else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
-            this.createTopazCustomItem(itemId);
-          }
-          else {
-            this.createBuildingDataCustomItem(itemId);
-          }
-        }
-      });
+  ) {
   }
 
   createNewCustomItem(item: CreateJobItemModel) {
@@ -52,27 +22,47 @@ export class CreateCustomItemService {
     this.picklistFacade.createNewJobItem(item);
   }
 
-  private createBuildingDataCustomItem(id: string) {
-    this.picklistFacade.createNewBDItem(id);
+  createCustomItemFromCatalog(itemId: string, catalogKey: string) {
+    switch (catalogKey) {
+      case 'building-data':
+        this.createBuildingDataItem(itemId);
+        break;
+      case 'item-library':
+        this.createItemLibraryItem(itemId);
+        break;
+      case 'luckins-uk':
+        this.createLuckinsItem(itemId, true);
+        break;
+      case 'luckins-igh':
+        this.createLuckinsItem(itemId, false);
+        break;
+      case 'topaz-electrical-us':
+      case 'topaz-electrical-ca':
+        this.createTopazItem(itemId);
+        break;
+    }
   }
 
-  private createLuckinsCustomItem(id: string, isUkLicense: boolean) {
+  private createBuildingDataItem(itemId: string) {
+    this.picklistFacade.createNewBDItem(itemId);
+  }
+
+  private createLuckinsItem(itemId: string, includeProduct: boolean) {
     this.luckinsSearchService
-      .getItemDetails(id)
+      .getItemDetails(itemId)
       .pipe(
         filter(details => !!details),
         map(luckinsFitting => {
           const item: CreateJobItemModel = <any>{
             itemName: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
-            // item is marked as length based if the shortDescription contains a value of "M". This needs to re-worked to be sensible.
-            shortDescription: luckinsFitting.sizes[0]?.priceUnit,
+            shortDescription: luckinsFitting.sizes[0]?.priceUnit, // item becomes length-based when the shortDescription contains a value of "M"
             pricePerUnit: luckinsFitting.sizes[0]?.priceQuantity?.toString(),
             fittingEntryId: luckinsFitting.tsiItemCode,
             luckinsManufacturerName: luckinsFitting.manufacturerName,
             catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
           };
-          if(isUkLicense) {
+          if(includeProduct) {
             item.product = luckinsFitting.basicDetails.product;
           }
           return item;
@@ -83,36 +73,22 @@ export class CreateCustomItemService {
       });
   }
 
-  private createTopazCustomItem(id: string) {
-    this.topazSearchService.getItemDetails(id).pipe(
+  private createTopazItem(itemId: string) {
+    this.topazSearchService.getItemDetails(itemId).pipe(
       filter(details => !!details),
       map(topazFitting => {
-
-        const {
-          longDescription: itemName,
-          size,
-          measureType: shortDescription,
-          trimbleLabor: laborHours,
-          usPrice: unitPrice,
-          manufacturerName: luckinsManufacturerName,
-          usCatalogueNumber: catalogueNumber,
-          product,
-          pricePerUnit
-
-        } = topazFitting;
-
         const item: CreateJobItemModel = <any>{
-          itemName,
-          size,
-          shortDescription: shortDescription || undefined,
-          laborHours,
-          unitPrice,
-          fittingEntryId: id,
-          luckinsManufacturerName,
-          catalogueNumber,
+          itemName : topazFitting.longDescription,
+          size : topazFitting.size,
+          shortDescription: topazFitting.measureType || undefined,
+          laborHours : topazFitting.trimbleLabor,
+          unitPrice : topazFitting.usPrice,
+          fittingEntryId: itemId,
+          luckinsManufacturerName : topazFitting.manufacturerName,
+          catalogueNumber: topazFitting.usCatalogueNumber,
+          product: topazFitting.product,
+          pricePerUnit : topazFitting.pricePerUnit,
           catalog: Catalog.Topaz,
-          product,
-          pricePerUnit
         };
         return item;
       })
@@ -122,8 +98,8 @@ export class CreateCustomItemService {
     });
   }
 
-  private createItemLibraryCustomItem(id: string) {
-    this.itemLibrarySearchService.getItemDetails(id)
+  private createItemLibraryItem(itemId: string) {
+    this.itemLibrarySearchService.getItemDetails(itemId)
     .pipe(
       filter(details => !!details),
       map(itemLibraryItem => {
@@ -136,9 +112,9 @@ export class CreateCustomItemService {
           luckinsManufacturerName: itemLibraryItem.manufacturer,
           laborHours: itemLibraryItem.labor,
           unitPrice: itemLibraryItem.price,
-          catalog: Catalog.Custom,
           product: itemLibraryItem.itemType,
-          materialName: itemLibraryItem.material
+          materialName: itemLibraryItem.material,
+          catalog: Catalog.Custom,
         };
         return item;
       })
