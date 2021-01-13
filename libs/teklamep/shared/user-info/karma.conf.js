@@ -11,12 +11,35 @@ module.exports = function(config) {
 
     junitReporter: {
       ...baseConfig.junitReporter,
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
       outputDir: join(__dirname, '../../../../testreports'),
       outputFile: 'teklamep-shared-user-info.xml'
     },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../testreports/teklamep-shared-user-info/coverage')
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/teklamep-shared-user-info/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100
+        }
+      }
     }
   });
 };

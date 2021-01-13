@@ -17,15 +17,22 @@ export class ContentSearchEffects {
     private contentSearchFacade: ContentSearchFacade
   ) { }
 
+  selectContentProvider$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentSearchActions.selectContentProvider),
+      mergeMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
+      )
+  ));
+
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ContentSearchActions.updateSearchTerm,       
+        ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([action, selectedContent, pageSize, filterCategories]) => {
@@ -48,9 +55,9 @@ export class ContentSearchEffects {
 
 
   private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchProvider.runSearchQuery({ 
+    return contentProvider.searchProvider.runSearchQuery({
       searchTerm: searchTerm,
-      filters: searchFilters         
+      filters: searchFilters
     }).pipe(
       map(results => {
         return ContentSearchActions.loadSearchResultsSuccess(results.data);
@@ -63,13 +70,13 @@ export class ContentSearchEffects {
 
   loadFilterSearchResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(    
+      ofType(
         ContentSearchActions.loadFilterSearch,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.searchTerm$
        ),
@@ -144,19 +151,20 @@ export class ContentSearchEffects {
             )
           );
         } else {
-          return selectedContent.searchProvider.loadFilterCategories().pipe(
-            mergeMap(results => {
-              return [
-                ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
-                ContentSearchActions.updatedSelectedFilters(
-                  results.filter(category => category.expanded).map(category => category.id)
-                )
-              ];
-            }),
-            catchError(() => {
-              return of(ContentSearchActions.loadFilterCategoriesFailed());
-            })
-          );
+          return selectedContent.searchProvider.loadFilterCategories
+            ? selectedContent.searchProvider.loadFilterCategories().pipe(
+              mergeMap(results => {
+                return [
+                  ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
+                  ContentSearchActions.updatedSelectedFilters(
+                    results.filter(category => category.expanded).map(category => category.id)
+                  )
+                ];
+              }),
+              catchError(() => {
+                return of(ContentSearchActions.loadFilterCategoriesFailed());
+              }))
+            : EMPTY;
         }
       })
     )

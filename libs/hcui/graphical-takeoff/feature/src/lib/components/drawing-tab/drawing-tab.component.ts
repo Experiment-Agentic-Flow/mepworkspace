@@ -1,7 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { takeWhile } from 'rxjs/operators';
-
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 @Component({
   selector: 'mep-drawing-tab',
   templateUrl: './drawing-tab.component.html',
@@ -9,17 +6,14 @@ import { takeWhile } from 'rxjs/operators';
 })
 export class DrawingTabComponent implements OnInit {
 
-  @Input() drawings: any[];
-  selectedDrawingId$;
-  isDrawingSelectOpen: boolean = false;
-  allScales = [];
-  alive = true;
+  @Input() drawings: any[] = [];
+  @Input() allScales: any[] = [];
+  @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Input() selectedDrawing: any;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
-    this.selectedDrawingId$ = drawingsFacade.selectedId$;
-    this.drawingsFacade.allScales$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(scales => this.allScales = scales);
+  selectedDrawingId$; 
+  
+  constructor() {    
   }
 
   ngOnInit() {
@@ -33,12 +27,11 @@ export class DrawingTabComponent implements OnInit {
     return "No Scale";
   }
 
-  toggleDrawingSelect() {
-    this.isDrawingSelectOpen = !this.isDrawingSelectOpen;
+  ngOnDestroy() {   
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onSelectedDrawingChanged($event) {
+    this.selectedDrawingChanged.emit($event);
   }
 
 }
