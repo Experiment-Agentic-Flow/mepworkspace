@@ -6,12 +6,17 @@ import { SharedContentProvidersLuckinsFeatureModule } from '../shared-content-pr
 import { LuckinsSearchProvider } from '../adapters/luckins-search-provider.adapter';
 import { take, filter } from 'rxjs/operators';
 import { scopeNameUK } from '../transloco.scope';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: SharedContentProvidersLuckinsFeatureModule })
 export class LuckinsProviderConfig extends ContentProviderConfig {
+  providerName: string;
+  providerKey: string = 'luckins-uk';
+  searchAdapter: ContentSearchAdapter;
+
   constructor(searchProvider: LuckinsSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.searchProvider = searchProvider;
+    this.searchAdapter = searchProvider;
 
     this.translocoService.events$
       .pipe(
