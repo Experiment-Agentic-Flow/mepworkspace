@@ -32,7 +32,7 @@ export class EstimateTakeoffEffects {
         )
       ),
       catchError(async error =>
-        EstimateTakeoffActions.estimateTakeoffError({ message: 'Adding Estimate Takeoff Item failed!', error })
+        EstimateTakeoffActions.estimateTakeoffError({ message: 'Adding Estimate Takeoff Item failed!', error: error })
       )
     )
   );
@@ -42,7 +42,7 @@ export class EstimateTakeoffEffects {
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.estimateTakeoffError),
         tap(result => {
-          this.logsFacade.saveLog(`${result.message}: ${result.error}`, 'error');
+          this.logsFacade.saveLog(`${result.message}: ${result.error.message}`, 'error');
         })
       ),
     { dispatch: false }
