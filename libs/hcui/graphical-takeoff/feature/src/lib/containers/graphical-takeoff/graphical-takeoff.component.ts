@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest, Observable, of } from 'rxjs';
@@ -37,6 +37,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   isScaleSet = false;
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
+  activeDrawing$: Observable<any>;
 
   tools: Array<CanvasCommand>;
 
@@ -54,6 +55,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
+    this.activeDrawing$ = this.stateService.selectedDrawing$;
   }
 
   ngOnInit(){
@@ -109,6 +111,10 @@ export class GraphicalTakeoffComponent implements OnInit {
   onScaleChanged = (selectedScale) => {
     this.stateService.setScale(selectedScale, this.activeDrawing);
     this.isScaleSet = true;
+  }
+
+  onselectedDrawingChanged = (selectedDrawing) => {
+    this.stateService.selectDrawing(selectedDrawing.id);    
   }
 
   setActiveCommand(command: CanvasCommand){
