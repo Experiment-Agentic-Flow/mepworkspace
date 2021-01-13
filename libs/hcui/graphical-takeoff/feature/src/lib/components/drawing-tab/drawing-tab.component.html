@@ -1,6 +1,5 @@
 <div class="drawing-tab" *transloco="let t; read:'graphicalTakeoff'">
     <ng-select
-        #drawingsDropDown
         [items]="drawings"
         bindLabel="name"
         [multiple]="false"
@@ -8,6 +7,8 @@
         placeholder="loading..."
         [(ngModel)]="selectedDrawing"
         [searchable]="false"
+        [isOpen] ="isOpen"
+        [closeOnSelect]="false"
     >
         <!-- FILTER WAS IMPLEMENTED BUT OUT OF SCOPE FOR THE TICKET AFTER TALKING TO BROOKE
         <ng-template ng-header-tmp>
@@ -62,8 +63,8 @@
         </ng-template>
     </ng-select>
 
-  <dx-popup [width]="670" [height]="425" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true"
-            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true">
+  <dx-popup [width]="670" [height]="425" [showTitle]="true" [dragEnabled]="false" [closeOnOutsideClick]="true"
+            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal($event)">
 
     <div *dxTemplate="let data of 'content'" class="fill-modal-space">
         <div class="card upload-card">
@@ -77,7 +78,6 @@
                 [httpHeaders]="uploadHeaders"
                 (uploaded)="handleFileUploadComplete($event)"
                 (uploadError)="handleFileUploadError($event)"
-                (uploadStarted)="handleUploadStarted($event)"
               >
               </mep-file-upload>
             </div>
