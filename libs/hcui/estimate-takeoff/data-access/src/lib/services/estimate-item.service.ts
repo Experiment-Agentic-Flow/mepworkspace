@@ -8,12 +8,13 @@ import { HttpClient } from '@angular/common/http';
   providedIn: 'root'
 })
 export class EstimateItemService {
+  headers = { headers: { 'No-Toast-On-Error': 'true' } };
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private httpClient: HttpClient
   ) {}
 
   addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
-    return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem);
+    return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
   }
 }
