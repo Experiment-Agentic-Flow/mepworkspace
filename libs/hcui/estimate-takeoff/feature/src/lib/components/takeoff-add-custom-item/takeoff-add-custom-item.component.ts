@@ -32,25 +32,26 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
-  estimateLineItem: EstimateLineItem;
-
   currencySymbol$ = this.stateService.currencySymbol$;
-
   featureWBS$: Observable<boolean>;
   alive = true;
   wbsSetItems$: Observable<WbsSet[]>;
+  selectedEstimateId: string;
 
+  //tODO: remove this?
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
       catalogNumber: '',
+      price: 0,
+      pricePer: '',
       sizeOne: '',
       sizeTwo: '',
       sizeThree: '',
       sizes: [],
       material: null,
       itemType: null,
-      manufacturer: null
+      manufacturer: ''
     };
   }
 
@@ -59,50 +60,37 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+    this.priceLaborQuantity = {
+      price: {
+        price: 0
+      },
+      labor: {
+        labor: 0
+      },
+      quantity: 0,
+      priceLaborUnit: '1'
+    };
+
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
 
-    // this is used for testing purposed so QA can be done on develop
-    // once the task to integrate the value from search is done, this can be removed
-    this.estimateLineItem = <EstimateLineItem>{
-      id: 'test',
-      estimateId: 'test',
-      itemId: 'test',
-      catalogueNumber: 'WA180',
-      itemName: 'test',
-      discountMultiplier: 0,
-      labor: 0,
-      laborTotal: 0,
-      priceLaborUnit: '1',
-      netPrice: 0,
-      pricePerUnit: 'Ft',
-      quantity: 1,
-      sizeId: '6',
-      unitPrice: 0
-    };
-
-    this.priceLaborQuantity = {
-      price: {
-        price: this.estimateLineItem.netPrice
-      },
-      labor: {
-        labor: this.estimateLineItem.labor
-      },
-      quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit
-    };
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
         this.wbsSetItems$ = wbsSetMockItems$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });
+
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
+
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
+        this.selectedEstimateId = selectedId;
+    });
   }
 
-  public createFormObject(viewModel: CreateCustomItemFormModel) {
+  public createFormObject(viewModel: CreateCustomItemFormModel): FormGroup {
     if (!viewModel) {
       return null;
     }
@@ -114,7 +102,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         sizeOne: viewModel.sizeOne,
         sizeTwo: { value: viewModel.sizeTwo, disabled: !viewModel.sizeOne },
         sizeThree: { value: viewModel.sizeThree, disabled: !viewModel.sizeTwo || !viewModel.sizeOne },
-        material: viewModel.material,
         itemType: viewModel.itemType,
         manufacturer: viewModel.manufacturer
       },
@@ -123,26 +110,36 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
+    this.isFormSubmitted = true;
+    debugger
     if (this.itemForm.valid) {
-      const item = <EstimateLineItem>{
-        estimateId: '0000-1111-2222',
-        itemId: 'itemId100',
-        catalogueNumber: 'WA180',
-        itemName: 'item Name',
-        discountMultiplier: 1,
-        labor: 5,
-        laborTotal: 1,
-        priceLaborUnit: '1',
-        netPrice: 10,
-        pricePerUnit: 'Ft',
-        quantity: 2,
-        sizeId: '6',
-        unitPrice: 0,
-        catalog: Catalog.Custom
-      };
-      this.estimateTakeoffFacade.addItem(item);
-      this.isFormSubmitted = true;
+      const { sizeOne, sizeTwo, sizeThree } = this.itemForm.value;
+      this.itemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
 
+      let estimateItem: EstimateLineItem = {
+        catalog: Catalog.Custom,
+        catalogNumber: this.itemForm.value.catalogNumber,
+        description: this.itemForm.value.description,
+        discountMultiplier: 0,
+        estimateId: this.selectedEstimateId,
+        id: null,
+        itemId: null,
+        itemName: null,
+        itemType: this.itemForm.value.itemType,
+        labor: this.priceLaborQuantity.labor.labor,
+        laborTotal: this.priceLaborQuantity.labor.totalLabor,
+        manufacturer: this.itemForm.value.manufacturer,
+        netPrice: 0,
+        pricePerUnit: 'E',
+        priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
+        priceTotal: this.priceLaborQuantity.price.totalPrice,
+        sizeId: null,
+        sizes: this.itemForm.value.sizes,
+        unitPrice: 0,
+        quantity: this.priceLaborQuantity.quantity
+      };
+
+      this.estimateTakeoffFacade.addItem(estimateItem);
       this.clearForm();
     }
   }

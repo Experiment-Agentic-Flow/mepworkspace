@@ -9,7 +9,7 @@ export class ColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   catalogNumber: GridColumn = {
-    dataField: 'catalogueNumber',
+    dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     allowFiltering: true,
     allowEditing: false
@@ -65,8 +65,8 @@ export class ColumnDefinition {
     headerCellTemplate: 'netPriceHeaderTemplate'
   };
 
-  unitLabor: GridColumn = {
-    dataField: 'unitLabor',
+  labor: GridColumn = {
+    dataField: 'labor',
     caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
       'estimateTakeoff.grid.hrs'
     )})`,

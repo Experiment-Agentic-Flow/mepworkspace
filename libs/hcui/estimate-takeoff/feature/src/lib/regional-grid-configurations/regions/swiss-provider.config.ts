@@ -22,7 +22,7 @@ export class SwissProviderConfig {
       this.gridDefinition.unitPrice,
       this.gridDefinition.discountMultiplier,
       this.gridDefinition.netPrice,
-      this.gridDefinition.unitLabor,
+      this.gridDefinition.labor,
       this.gridDefinition.pricePerUnit,
       this.gridDefinition.priceTotal,
       this.gridDefinition.laborTotal

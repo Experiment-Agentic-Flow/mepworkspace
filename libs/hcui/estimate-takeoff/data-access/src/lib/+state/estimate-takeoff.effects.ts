@@ -42,7 +42,7 @@ export class EstimateTakeoffEffects {
       this.actions$.pipe(
         ofType(EstimateTakeoffActions.estimateTakeoffError),
         tap(result => {
-          this.logsFacade.saveLog(`${result.message}: ${result.error.message}`, 'error');
+          this.logsFacade.saveLog(`${result.message}: ${result.error}`, 'error');
         })
       ),
     { dispatch: false }
