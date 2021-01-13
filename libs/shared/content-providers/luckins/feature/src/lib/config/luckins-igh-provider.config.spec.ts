@@ -34,17 +34,23 @@ describe('LuckinsIghProviderConfig', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content name', () => {
+  it('should configure the content provider name', () => {
     const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
     expect(subject.providerName).toBeDefined();
   });
 
-  it('should configure the content search provider', () => {
+  it('should configure the content provider key', () => {
+    const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+    expect(subject.providerName).toBeDefined();
+  });
+
+  it('should configure the content search adapter', () => {
     const mockAdapter = TestBed.inject(LuckinsIghSearchProvider);
     const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockAdapter);
+    expect(subject.searchAdapter).toBe(mockAdapter);
   });
 
   describe('Results Component Configuration', () => {

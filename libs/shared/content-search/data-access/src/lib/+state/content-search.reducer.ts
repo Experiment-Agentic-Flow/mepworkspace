@@ -5,7 +5,7 @@ import { ContentProvider } from '../models/content-provider';
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
-  contentProviders: Pick<ContentProvider, 'id' | 'name'>[];
+  contentProviders: Pick<ContentProvider, 'id' | 'name' | 'key'>[];
   selectedProviderId: string;
   isSearching: boolean;
   searchTerm: string;

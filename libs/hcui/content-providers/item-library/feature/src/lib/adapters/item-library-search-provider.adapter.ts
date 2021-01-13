@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import {
-  ContentSearchProvider,
+  ContentSearchAdapter,
   SearchFilterCategory,
     SearchParams,
   SearchResults
@@ -12,10 +12,9 @@ import {ItemLibrarySearchService, FolderViewModel } from '@hcworkspace/hcui/cont
 import { Guid } from "guid-typescript";
 
 @Injectable({ providedIn: 'root' })
-export class ItemLibrarySearchProvider implements ContentSearchProvider {
+export class ItemLibrarySearchProvider implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = true;
-  providerType = "ItemLibrarySearchProvider";
 
   constructor(private itemLibrarySearchService: ItemLibrarySearchService) { }
 
@@ -32,7 +31,6 @@ export class ItemLibrarySearchProvider implements ContentSearchProvider {
         map(results => ({ data: results}))
     );
   }
-
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.itemLibrarySearchService.getChildFolders()
@@ -66,7 +64,4 @@ export class ItemLibrarySearchProvider implements ContentSearchProvider {
       id: Guid.create().toString()
     };
   }
-
-  
-
 }

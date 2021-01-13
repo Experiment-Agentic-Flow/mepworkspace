@@ -9,6 +9,7 @@ import { Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 import { take } from 'rxjs/operators';
+import { ItemAddedEvent } from '../models/events/item-added-event';
 
 /**
  * Service that provides all interactions with Content Search
@@ -34,7 +35,7 @@ export class ContentSearchService {
   get events() {
     const eventService = this.eventPublisherService;
     return {
-      get searchItemAdded$(): Observable<any> {
+      get searchItemAdded$(): Observable<ItemAddedEvent> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItem);
       },
       get createNewItem$(): Observable<any> {
@@ -64,14 +65,12 @@ export class ContentSearchService {
     this.contentProviderFacade.contentProviders$.pipe(
       take(1)
     ).subscribe(providers => {
-      const provider = providers.find(provider => provider.name === providerConfig.providerName);
+      const exsitingPovider = providers.find(provider => provider.name === providerConfig.providerName);
 
-      if (provider) {
-        this.contentProviderFacade.selectContentProvider(provider.id);
+      if (exsitingPovider) {
+        this.contentProviderFacade.selectContentProvider(exsitingPovider.id);
       } else {
-        const providerId = this.contentProviderFacade.addContentProvider(
-          providerConfig.providerName,
-          providerConfig.searchProvider);
+        const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.providerKey, providerConfig.searchAdapter);
 
         this.componentRegistrationService.registerComponent(
           providerId,
