@@ -1,6 +1,6 @@
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -109,8 +109,7 @@ export const estimateTakeoffRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule.init(),
     DxButtonModule,
-    UiCommonModule,
-    HcuiSharedUiModule
+    UtilsCommonModule
   ],
   declarations: [
     EstimateTakeoffComponent,

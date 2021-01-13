@@ -55,6 +55,10 @@ export class SliderPanelComponent implements OnInit {
   @Input('width') public panelWidth: string = '300px';
   @Input('showCloseBtn') public showCloseBtn = true;
 
+  @Input() public showMepBusy = false;
+  @Input() public mepBusySize: string = 'small';
+  @Input() public mepBusyPosition: string = 'centre';
+
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();
 

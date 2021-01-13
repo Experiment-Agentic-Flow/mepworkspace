@@ -14,7 +14,7 @@ export const toggleAddTakeoffItemSlider = createAction(
 
 export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
 
-export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success');
+export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,

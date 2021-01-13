@@ -25,10 +25,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
-  materialsList: string[] = [];
-  itemTypesList: string[] = [];
-  manufacturersList: string[] = [];
-  createCustomItemViewModel: CreateCustomItemFormModel;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
@@ -37,26 +33,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   alive = true;
   wbsSetItems$: Observable<WbsSet[]>;
   selectedEstimateId: string;
+  showBusy: boolean;
 
-  //tODO: remove this?
-  public static getEmptyCreateCustomItemViewModel() {
-    return <CreateCustomItemFormModel>{
-      description: '',
-      catalogNumber: '',
-      price: 0,
-      pricePer: '',
-      sizeOne: '',
-      sizeTwo: '',
-      sizeThree: '',
-      sizes: [],
-      material: null,
-      itemType: null,
-      manufacturer: ''
-    };
-  }
-
-  constructor(private formBuilder: FormBuilder, private stateService: StateService, private estimateTakeoffFacade: EstimateTakeoffFacade) {
+  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.featureWBS$ = this.stateService.featureWBS$;
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
+      this.selectedEstimateId = selectedId;
+    });
   }
 
   ngOnInit() {
@@ -71,8 +54,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       priceLaborUnit: '1'
     };
 
-    this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.itemForm = this.createFormObject(this.createCustomItemViewModel);
+    this.itemForm = this.createFormObject();
 
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
@@ -84,26 +66,18 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
-
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
-        this.selectedEstimateId = selectedId;
-    });
   }
 
-  public createFormObject(viewModel: CreateCustomItemFormModel): FormGroup {
-    if (!viewModel) {
-      return null;
-    }
-
+  public createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
-        catalogNumber: viewModel.catalogNumber,
-        sizeOne: viewModel.sizeOne,
-        sizeTwo: { value: viewModel.sizeTwo, disabled: !viewModel.sizeOne },
-        sizeThree: { value: viewModel.sizeThree, disabled: !viewModel.sizeTwo || !viewModel.sizeOne },
-        itemType: viewModel.itemType,
-        manufacturer: viewModel.manufacturer
+        description: [Validators.required, Validators.maxLength(100)],
+        catalogNumber: '',
+        sizeOne: '',
+        sizeTwo: { value: '', disabled: true },
+        sizeThree: { value: '', disabled: true },
+        itemType: '',
+        manufacturer: ''
       },
       { validators: sizeValidator }
     );
@@ -111,10 +85,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    debugger
+    debugger;
     if (this.itemForm.valid) {
       const { sizeOne, sizeTwo, sizeThree } = this.itemForm.value;
-      this.itemForm.value.sizes = [sizeOne, sizeTwo, sizeThree]
+      this.itemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
 
       let estimateItem: EstimateLineItem = {
         catalog: Catalog.Custom,
@@ -139,13 +113,19 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         quantity: this.priceLaborQuantity.quantity
       };
 
-      this.estimateTakeoffFacade.addItem(estimateItem);
-      this.clearForm();
+      this.stateService.addEstimateLineItem(estimateItem);
+      this.showBusy = true;
     }
+
+    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe(isItemAdded => {
+      if (isItemAdded) {
+        this.showBusy = false;
+        this.clearForm();
+      }
+    });
   }
 
   clearForm() {
-    this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm.reset();
     this.isFormSubmitted = false;
     setTimeout(() => {

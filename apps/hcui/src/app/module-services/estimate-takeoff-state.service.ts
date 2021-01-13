@@ -12,9 +12,11 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
+import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
+
   alive = true;
 
   accessToken$: Observable<string>;
@@ -27,12 +29,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   companyIndustry$: Observable<DiscriminatorIndustry>;
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
+  isItemAdded$: Observable<boolean>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private authFacade: AuthFacade,
     private contentViewTypeService: ContentViewTypeService
   ) {
@@ -78,12 +82,17 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         }
       })
     );
-    this.contentViewType$ = contentViewTypeService.viewType$;
+    this.contentViewType$ = this.contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
+  }
+
+  addEstimateLineItem(estimateItem: EstimateLineItem) {
+    this.estimateTakeoffFacade.addItem(estimateItem);
   }
 
   ngOnDestroy() {
