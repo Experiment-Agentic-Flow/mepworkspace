@@ -34,18 +34,25 @@ describe('Topaz CA Electrical Provider Config', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content name', () => {
+  it('should configure the content provider name', () => {
 
     const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
-    expect(subject.providerName).toEqual('topazProvider.providerName');
+    expect(subject.providerName).toBeDefined()
   });
 
-  it('should configure the content search provider', () => {
+  it('should configure the content provider key', () => {
+
+    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
+
+    expect(subject.providerKey).toBeDefined()
+  });
+
+  it('should configure the content search adapter', () => {
     const mockSearchProvider = TestBed.inject(TopazSearchProvider);
     const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockSearchProvider);
+    expect(subject.searchAdapter).toBe(mockSearchProvider);
   });
 
   describe('Results Component Configuration for Canada', () => {
