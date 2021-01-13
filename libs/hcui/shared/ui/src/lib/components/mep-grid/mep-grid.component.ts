@@ -118,7 +118,7 @@ export class MEPGridComponent implements OnInit {
     });
 
     setTimeout(() => {
-      if (this.dxGrid) {
+      if (this.dxGrid.summary) {
         this.dxGrid.summary.groupItems = groupItems;
       }
     });
