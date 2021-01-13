@@ -52,7 +52,6 @@
               "node_modules/devextreme/dist/css/dx.light.css",
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css",
               "node_modules/@ng-select/ng-select/themes/default.theme.css",
-              "node_modules/ng-busy/src/style/busy.css",
               "apps/hcui/src/styles.scss"
             ],
             "scripts": [
@@ -70,6 +69,7 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
+              "devextreme-aspnet-data-nojquery",
               "jquery"
             ]
           },
