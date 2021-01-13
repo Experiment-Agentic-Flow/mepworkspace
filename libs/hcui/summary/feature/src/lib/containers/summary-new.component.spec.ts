@@ -34,4 +34,15 @@ describe('SummaryNewComponent', () => {
     const summaryGrid = fixture.debugElement.query(By.directive(SummaryGridComponent));
     expect(summaryGrid).toBeTruthy();
   });
+
+  it('should set groupByColumns when onGroupingIdsChanged() is fired', () => {
+    const fixture = TestBed.createComponent(SummaryNewComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    const ids = ['id-1', 'id-2'];
+    component.onGroupingIdsChanged(ids);
+    
+    expect(component.groupByColumns).toEqual(ids);
+  });
 });

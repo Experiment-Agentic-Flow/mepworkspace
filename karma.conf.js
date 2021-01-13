@@ -57,7 +57,7 @@ module.exports = () => {
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
     port: 9876,
     colors: true,
-    logLevel: constants.LOG_DEBUG,
+    logLevel: constants.LOG_INFO,
     autoWatch: true,
     browserNoActivityTimeout: 60000,
     failOnEmptyTestSuite: false,

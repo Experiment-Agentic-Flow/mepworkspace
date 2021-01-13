@@ -17,8 +17,9 @@ export class SelectionGroupingComponent implements OnInit {
 
   @Input() availableList: SelectionGroupingModel[] = [];
   @Input() selectedIds: string[] = [];
+  @Output() selectedIdsChange = new EventEmitter<string[]>();
 
-  @Output() selectionChanged = new EventEmitter<string[]>();
+  @Output() selectionChanged = new EventEmitter<void>();
   @Output() dialogHidden = new EventEmitter<void>();
 
   @ViewChild(DxPopupComponent, { static: true }) dxPopup: DxPopupComponent;
@@ -56,6 +57,7 @@ export class SelectionGroupingComponent implements OnInit {
   onItemSelectionChanged(e: GroupItemChange) {
     this.selectedIds[e.index] = e.newId;
     this.buildDropdownLists();
+    this.selectedIdsChange.emit(this.selectedIds);
     this.selectionChanged.emit();
   }
 
@@ -65,6 +67,7 @@ export class SelectionGroupingComponent implements OnInit {
     setTimeout(() => {  // Note: Necessary to prevent DX console errors
       this.buildDropdownLists();
       this.resizePopup();
+      this.selectedIdsChange.emit(this.selectedIds);
       this.selectionChanged.emit();
     }, 100);
   }
@@ -76,6 +79,7 @@ export class SelectionGroupingComponent implements OnInit {
       setTimeout(() => {  // Note: Necessary to prevent DX console errors
         this.buildDropdownLists();
         this.resizePopup();
+        this.selectedIdsChange.emit(this.selectedIds);
         this.selectionChanged.emit();
       }, 100);
     }
@@ -87,6 +91,7 @@ export class SelectionGroupingComponent implements OnInit {
     setTimeout(() => {  // Note: Necessary to prevent DX console errors
       this.buildDropdownLists();
       this.resizePopup();
+      this.selectedIdsChange.emit(this.selectedIds);
       this.selectionChanged.emit();
     }, 100);
   }

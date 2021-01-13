@@ -278,7 +278,7 @@ export class SystemManagerShellComponent implements OnInit {
         continue;
       } else if (target.name === current.name) {
         if (target.index === current.index) {
-          target.index = target.index === -1 ? this.startIndex : target.index + 1;
+          target.index = target.index === -1 ? this.startIndex : Number(target.index) + 1;
         } else if (current.index < this.startIndex) {
           continue;
         } else {
