@@ -3,8 +3,9 @@ import { async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core
 import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListModel } from 'libs/hcui/drawings/feature/src/lib/components/drawing-list/drawing-list.model';
 import { DxPopupModule } from 'devextreme-angular';
-
 
 import { DrawingTabComponent } from './drawing-tab.component';
 
@@ -94,7 +95,6 @@ describe('DrawingTabComponent', () => {
 
   });
 
-
   it('onUploadModal opens the modal and keeps the dropdown open', () => {
     component.popupUploadDrawingVisible = false;
     component.isOpen = undefined;
@@ -112,4 +112,16 @@ describe('DrawingTabComponent', () => {
     fixture.detectChanges();
     expect(drawingsDropDownSpy).toHaveBeenCalled();
   }))
+
+  it('onDeleteClicked should emit the drawing when clicked', () => {
+    const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');
+    component.onDeleteClicked(
+        new DrawingListModel({name: "test"} as Drawing), {stopPropagation: function(){}}
+    );
+   
+    expect(deleteDrawingSpy).toHaveBeenCalledWith(
+      new DrawingListModel({name: "test"} as Drawing)
+    );
+  });
+  
 });

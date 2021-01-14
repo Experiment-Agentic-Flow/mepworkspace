@@ -46,11 +46,10 @@
                 <div class="drawing-option-selected">
                     <i class="ticons ticons-check"></i>
                 </div>
-                <!-- THIS IS OUT OF SCOPE OF MY TICKET HON-6377 BUT I ALREADY DID IT
-                    WHEN YOU GET THE TICKET TO IMPLEMENT DELETE JUST UNCOMMENT THIS, THE CSS SHOULD ALREADY BE THERE
                 <div class="drawing-option-delete">
-                    <i class="ticons ticons-solid_trash"></i>
-                </div>-->
+                    <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
+                    </i>
+                </div>
             </div>
         </ng-template>
         <ng-template ng-footer-tmp>

@@ -261,6 +261,7 @@
     "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
+    "delete": "Supprimer",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
     "removeDrawing": "Supprimer le dessin",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",

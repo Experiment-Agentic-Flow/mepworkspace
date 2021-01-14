@@ -138,6 +138,10 @@ i.drawing-select-toggle {
         font-size: 10px;
         color: $col_gray_8;
         cursor: pointer;
+
+        &:hover {
+            color: $col_blue_dark;
+        }
     }
 }
 
