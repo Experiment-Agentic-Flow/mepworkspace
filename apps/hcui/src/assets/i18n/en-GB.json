@@ -283,7 +283,8 @@
     "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -474,7 +475,7 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton" : "Download Estimate"
+      "estimateExportButton": "Download Estimate"
     },
     "grid": {
       "noData": "No data"
@@ -592,8 +593,17 @@
         "between": "Between"
       }
     },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalogue Number"
+    },
     "customItem": {
-      "customItemTitle": "Create and Takeoff Item"
+      "customItemTitle": "Create and Takeoff Item",
+      "commit": "Create and Commit"
     }
   },
   "takeoff": {
@@ -1237,5 +1247,22 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "itemQuantity": {
+    "quantity": "Quantity",
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "clear": "Clear"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Pricing and Labour",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labour Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labour",
+    "totalLabor": "Total Labour",
+    "hrs": "Hrs",
+    "noData": "No data",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater"
   }
 }

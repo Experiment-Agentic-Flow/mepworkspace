@@ -8,7 +8,7 @@ import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 describe('SummaryGridSwissConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {}
+      translate() { }
     };
     const stateServiceStub = <any>{
       currencySymbol$: of('CHF')
@@ -41,7 +41,11 @@ describe('SummaryGridSwissConfig', () => {
       'laborHours',
       'pricePerUnit',
       'totalPrice',
-      'totalLabor'
+      'totalLabor',
+      // Hidden columns (rqd for grouping)
+      'drawing',
+      'material',
+      'system'
     ];
     const config = TestBed.inject(SummaryGridSwissConfig);
 

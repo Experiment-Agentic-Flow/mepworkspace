@@ -31,5 +31,12 @@
 </div>
 
 
-<!--Lookups -->
+<!-- Lookups -->
 
+
+<!-- Grouping -->
+<div *dxTemplate="let cell of 'groupedHeaderCell'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key">
+  &nbsp; {{cell.text}}
+</div>

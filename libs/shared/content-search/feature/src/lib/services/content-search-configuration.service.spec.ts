@@ -2,7 +2,11 @@ import { TestBed } from "@angular/core/testing";
 import { ContentSearchConfigurationService } from "./content-search-configuration.service";
 import { ContentSearchOptions } from "../models/content-search-options";
 import { ContentProviderConfig } from "../models/content-provider-config";
-class MockProviderConfig extends ContentProviderConfig { }
+class MockProviderConfig extends ContentProviderConfig { 
+  providerName = '';
+  providerKey = '';
+  searchAdapter = undefined;
+}
 
 describe('ContentSearchConfigurationService', () => {
   beforeEach(() => {
@@ -39,7 +43,8 @@ describe('ContentSearchConfigurationService', () => {
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider'
-      providerConfig.searchProvider = <any>{};
+      providerConfig.providerKey = 'mock-provider-key'
+      providerConfig.searchAdapter = <any>{};
 
       expect(() => subject.validateProviderConfig(providerConfig)).not.toThrowError();
     });
@@ -58,14 +63,24 @@ describe('ContentSearchConfigurationService', () => {
       );
     });
 
-    it('should error when provider configuration does not specify a search provider', () => {
+    it('should error when provider configuration does not specify a key for the provider', () => {
       const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
-
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
-        'Invalid provider configuration. No search provider'
+        'Invalid provider configuration. A key for the provider must be specified'
+      );
+    });
+
+    it('should error when provider configuration does not specify a search adapter', () => {
+      const subject = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
+
+      const providerConfig = new MockProviderConfig();
+      providerConfig.providerName = 'MockProvider';
+      providerConfig.providerKey = 'MockProviderKey';
+      expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
+        'Invalid provider configuration. No search adapter provided'
       );
     });
 
@@ -74,14 +89,14 @@ describe('ContentSearchConfigurationService', () => {
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
-      providerConfig.searchProvider = {
+      providerConfig.providerKey = 'MockProviderKey';
+      providerConfig.searchAdapter = {
         paginationMode: 'client',
         filterCategoriesSupported: true,
-        providerType: "MockProviderType"
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
-        'Invalid provider configuration. A client provider must be specified'
+        'Invalid adapter configuration. Adapter implementation missing: runSearchQuery'
       );
     });
 
@@ -90,15 +105,14 @@ describe('ContentSearchConfigurationService', () => {
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'MockProvider';
-      providerConfig.searchProvider = {
+      providerConfig.providerKey = 'MockProviderKey';
+      providerConfig.searchAdapter = {
         paginationMode: 'server',
         filterCategoriesSupported: true,
-        providerType: "MockProviderType"
-
       }
 
       expect(() => subject.validateProviderConfig(providerConfig)).toThrowError(
-        'Invalid provider configuration. A paged provider must be specified'
+        'Invalid adapter configuration. Adapter implementation missing: runPagedSearchQuery'
       );
     });
   });

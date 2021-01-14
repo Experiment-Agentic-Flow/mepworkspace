@@ -91,7 +91,7 @@ describe('BreadcrumbPanelComponent', () => {
   describe('Breadcrumb Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
@@ -111,7 +111,7 @@ describe('BreadcrumbPanelComponent', () => {
 
     it('should update the selected filters when breadcrumb item is clicked', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(breadcrumbComponentMock);
