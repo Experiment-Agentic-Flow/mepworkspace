@@ -68,13 +68,11 @@ export class ContentSearchService {
       const exsitingPovider = providers.find(provider => provider.name === providerConfig.providerName);
 
       if (exsitingPovider) {
-        this.contentProviderFacade.selectedContentProvider$.pipe(
-          take(1)
-        ).subscribe(selectedProvider => {
+        this.contentProviderFacade.selectedContentProvider$.pipe(take(1)).subscribe(selectedProvider => {
           if (!selectedProvider) {
             this.contentProviderFacade.selectContentProvider(exsitingPovider.id);
           }
-        })
+        });
 
       } else {
         const providerId = this.contentProviderFacade.addContentProvider(providerConfig.providerName, providerConfig.providerKey, providerConfig.searchAdapter);

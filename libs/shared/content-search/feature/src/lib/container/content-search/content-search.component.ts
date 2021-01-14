@@ -37,15 +37,14 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-
     if (!this.contentSearchOptions.persistSearchState) {
       this.contentSearchFacade.clearState();
     }
 
     this.contentSearchFacade.searchTerm$.pipe(takeWhile(() => !this.isSearchPerformed)).subscribe(searchTerm => {
-       if (searchTerm !== "") {
-        this.isSearchPerformed =true;
-       }
+      if (searchTerm !== '') {
+        this.isSearchPerformed = true;
+      }
     });
 
     if (this.contentSearchOptions.searchTerm) {
