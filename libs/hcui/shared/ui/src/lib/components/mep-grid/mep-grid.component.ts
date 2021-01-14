@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   Component,
   ComponentFactoryResolver,
   ContentChildren,
@@ -6,7 +7,8 @@ import {
   OnInit,
   QueryList,
   Type,
-  ViewChild
+  ViewChild,
+  ɵSWITCH_COMPILE_NGMODULE__POST_R3__
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeGbEnglish from '@angular/common/locales/en-GB';
@@ -18,13 +20,14 @@ import { MEPColumnOptions } from './options/column-options';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
 import { MEPGridOptions } from './options/grid-options';
 import { formatNumber } from '@angular/common';
+import * as _ from 'lodash';
 
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss']
 })
-export class MEPGridComponent implements OnInit {
+export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
 
@@ -59,11 +62,16 @@ export class MEPGridComponent implements OnInit {
         this.locale = 'en-US';
     }
   }
+  private cloneGridOptions: MEPGridOptions;
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
 
     this.loadCustomCellTemplates(this.gridOptions.columns);
+  }
+
+  ngAfterViewInit() {
+    this.cloneGridOptions = _.cloneDeep(this.gridOptions);
   }
 
   /**
@@ -136,6 +144,10 @@ export class MEPGridComponent implements OnInit {
       this.dxGrid.instance.clearGrouping();
       for (let i = 0; i < this._groupByColumns.length; i++) {
         this.dxGrid.instance.columnOption(this._groupByColumns[i], 'groupIndex', i);
+      }
+
+      if (this.cloneGridOptions.editing.allowUpdating) {
+        this.dxGrid.editing.allowUpdating = !(this._groupByColumns.length > 0);
       }
     }
   }

@@ -9,6 +9,6 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionTwoCell' | 'precisionThr
   templateUrl: './common-cell-templates.component.html',
   styleUrls: ['./common-cell-templates.component.scss']
 })
-export class CommonCellTemplatesComponent implements BaseCellTemplateComponent {
+export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
