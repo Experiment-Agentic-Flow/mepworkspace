@@ -52,7 +52,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   enableColumnFilter: true;
 }
 
-class MockProviderConfig extends ContentProviderConfig { 
+class MockProviderConfig extends ContentProviderConfig {
   providerKey = '';
   providerName = '';
   searchAdapter = undefined
@@ -167,13 +167,9 @@ describe('ContentSearchService', () => {
     it('should select a provider that has already been added if there is no provider selected', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderStub.contentProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider'}]);
-<<<<<<< HEAD
-      contentProviderStub.selectedContentProvider$ =of(null);
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
-=======
+      contentProviderStub.contentProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider' }]);
+      contentProviderStub.selectedContentProvider$ = of(null);
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
->>>>>>> develop
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
