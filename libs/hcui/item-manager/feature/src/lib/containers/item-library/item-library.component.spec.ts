@@ -302,6 +302,32 @@ describe('ItemLibraryComponent', () => {
       fixture.detectChanges();
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("", Origin.ItemManager, "UK");
     });
+
+    it('should set the region from the regionService', () => {
+      const regionService = TestBed.inject(MepFeatureApi);
+      regionService.region$ = of('TestRegion')
+
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.region = '';
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      expect(component.region).toEqual('TestRegion');
+    })
+  });
+
+  it('should sort the folders and item lists', () =>{
+    const fixture = TestBed.createComponent(ItemLibraryComponent);
+    const component = fixture.componentInstance;
+    component.createdItemIdentifier = 'Mock Item List 1' + 1;
+
+    const setHasNewElementSpy = spyOn(component, 'setHasNewElement');
+    const setActiveElementSpy = spyOn(component, 'setActiveElement');
+    component.populateChildFolders(mockFolderInfo.childFolders);
+
+    expect(setHasNewElementSpy).toHaveBeenCalled();
+    expect(setActiveElementSpy).toHaveBeenCalled();
   });
 
   describe('ngOnDestroy', () => {
@@ -539,6 +565,19 @@ describe('ItemLibraryComponent', () => {
       isItemList: true,
       sortOrder: 3
     });
+  });
+
+  it('showDeleteConfirmationDialog sets the correct title, message and labels for folders and item lists', () => {
+    const fixture = TestBed.createComponent(ItemLibraryComponent);
+    const component = fixture.componentInstance;
+    const translateService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translateService, 'translate');
+
+    component.showDeleteConfirmationDialog('itemList', 'listName');
+
+    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.title');
+    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
+
   });
 
   describe('setHasNewElement', () => {

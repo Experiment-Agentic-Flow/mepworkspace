@@ -8,7 +8,7 @@ export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
 
-  abstract isPriceUpdateAvailable$: Observable<Boolean>;
+  abstract isPriceUpdateAvailable$: Observable<boolean>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;

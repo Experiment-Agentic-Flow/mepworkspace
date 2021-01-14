@@ -1,0 +1,57 @@
+@import 'theme.scss';
+
+:host ::ng-deep #addTakeoffItemSlider {
+  .side-panel-right.open {
+    width: 382px;
+    min-height: 845px;
+    margin-top: 97px;
+  }
+
+  .header {
+    background-color: $col_gray_light;
+    height: 48px;
+    padding: 12px 8px;
+
+    .title {
+      margin-bottom: 0px;
+      padding: initial;
+    }
+  }
+
+  .row {
+    margin: auto;
+  }
+
+  .item-details {
+    margin-top: 6px;
+    margin-bottom: 8px;
+
+    .item-description-title,
+    .size-title,
+    .catalog-number-title {
+      font-size: 10px;
+    }
+
+    .item-description,
+    .size,
+    .catalog-number {
+      font-weight: bold;
+    }
+
+    .size-title,
+    .size,
+    .catalog-number-title,
+    .catalog-number {
+      text-align: right;
+    }
+  }
+
+  #takeoffPricingGrid,
+  #takeoffLaborGrid {
+    width: 100%;
+  }
+
+  .quantity-form-container {
+    margin-bottom: 22px;
+  }
+}

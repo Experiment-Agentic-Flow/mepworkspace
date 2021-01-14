@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   ComponentFactoryResolver,
   ContentChildren,
@@ -23,9 +22,17 @@ import { MEPGridOptions } from './options/grid-options';
 export class MEPGridComponent implements OnInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
+
   @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
+
+  @Input() set groupByColumns(groupByColumns: string[]) {
+    this._groupByColumns = groupByColumns;
+    this.applyColumnGroupings();
+  }
+
+  _groupByColumns: string[] = [];
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
 
@@ -35,7 +42,11 @@ export class MEPGridComponent implements OnInit {
     this.loadCustomCellTemplates(this.gridOptions.columns);
   }
 
-  loadCustomCellTemplates(columns: MEPColumnOptions[]) {
+  /**
+   * Dynamically load any custom templates defined in the specified column options and set 
+   * the appropriate cellTemplate name to match that of the custom template.
+   **/
+  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
     columns.forEach(column => {
       if (column.customCellTemplate) {
@@ -57,5 +68,14 @@ export class MEPGridComponent implements OnInit {
       const component = this.componentFactoryResolver.resolveComponentFactory(template.component);
       templateViewContainerRef.createComponent(component);
     });
+  }
+
+  applyColumnGroupings() {
+    if (this.dxGrid) {
+      this.dxGrid.instance.clearGrouping();
+      for (let i = 0; i < this._groupByColumns.length; i++) {
+        this.dxGrid.instance.columnOption(this._groupByColumns[i], 'groupIndex', i);
+      }
+    }
   }
 }

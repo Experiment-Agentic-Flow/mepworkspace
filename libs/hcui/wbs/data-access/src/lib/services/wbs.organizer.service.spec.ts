@@ -57,7 +57,7 @@ describe('WbsOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(resultResponse));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST).subscribe(serviceResponse => {
+    service.createCustomerForest(WBS_FOREST, "3").subscribe(serviceResponse => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
@@ -66,7 +66,7 @@ describe('WbsOrganizerService', () => {
     expect(logsFacadeSpy).not.toHaveBeenCalled();
 
     const expectedTreeRequest: CreateTreeRequest = {
-      id: null,
+      id: '3',
       type: 'MEP Estimation WBS',
       name: 'Work Breakdown'
     };
@@ -82,7 +82,7 @@ describe('WbsOrganizerService', () => {
 
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    expect(() => service.createCustomerForest('forestId1001')).toThrowError(
+    expect(() => service.createCustomerForest('forestId1001', '3')).toThrowError(
       'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!'
     );
 
@@ -100,10 +100,21 @@ describe('WbsOrganizerService', () => {
 
       const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-      expect(() => service.createCustomerForest('forestId1000')).toThrowError(
+      expect(() => service.createCustomerForest('forestId1000', '3')).toThrowError(
         'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!'
       );
 
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
+    });
+
+    using.cases(null, undefined).it('createCustomerForest should throw error when treeId is not defined', treeId => {
+      const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+
+      const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+      orgClient.config.credentials = { token: '12345' };
+
+      expect(() => service.createCustomerForest('testForestId', treeId)).toThrowError(
+        'Workbreakdown Reference Tree Id is not defined'
+      );
     });
 });

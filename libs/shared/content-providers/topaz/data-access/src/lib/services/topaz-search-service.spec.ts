@@ -33,15 +33,6 @@ describe('TopazSearchService', () => {
 
     it('should call getAllEntitiesByType and return a list of productlines if productLinesLoded is false', () => {
       const subject = TestBed.inject(TopazSearchService);
-      const resultToReturn = <any>[
-        {
-          id: 'TEST_12345',
-          attributeSets: [
-
-          ]
-        }
-      ];
-
       const getAllEntitiesByTypeSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([]));
 
       subject.productLines$.subscribe(() => expect(getAllEntitiesByTypeSpy).toHaveBeenCalledTimes(1));
@@ -108,7 +99,6 @@ describe('TopazSearchService', () => {
         }
       ];
 
-
       const manaufacturerSpy = spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
         {
           id: "PROD_123456",
@@ -143,7 +133,6 @@ describe('TopazSearchService', () => {
         }
       ];
 
-
       spyOn<any>(subject, 'getAllEntitiesByType').and.returnValue(of([
         {
           id: "PROD_123456",
@@ -173,35 +162,20 @@ describe('TopazSearchService', () => {
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
 
-
       let searchData: any;
       subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
+      const result1 = { id: 'TEST_12345', attributeSets: [] };
       const resultToReturnFromTopaz = <any>{
         first: 0,
         count: 500,
         more: false,
-        data: [
-          {
-            id: 'TEST_12345',
-            attributeSets: [
-
-            ]
-          }
-        ]
+        data: [ result1 ]
       };
 
       const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=100&offset=5&searchterms=search-term&backend=testDB');
       testRequest.flush(resultToReturnFromTopaz);
 
-      expect(searchData).toEqual([
-        {
-          id: 'TEST_12345',
-          attributeSets: [
-
-          ]
-        }
-      ]);
-
+      expect(searchData).toEqual([ {...result1} ]);
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=5&searchterms=search-term&backend=testDB');
 
@@ -215,35 +189,23 @@ describe('TopazSearchService', () => {
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
 
-
       let searchData: any;
       subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 500, startRecordIndex: 0 }).subscribe(result => (searchData = result));
+      const result1 = { id: 'TEST_12345', attributeSets: [] };
+      const result2 = { id: 'TEST_56761', attributeSets: [] };
+
       const firstResultToReturnFromTopaz = <any>{
         first: 0,
         count: 100,
         more: true,
-        data: [
-          {
-            id: 'TEST_12345',
-            attributeSets: [
-
-            ]
-          }
-        ]
+        data: [ result1 ]
       };
 
       const secondResultToReturnFromTopaz = <any>{
         first: 101,
         count: 100,
         more: false,
-        data: [
-          {
-            id: 'TEST_56761',
-            attributeSets: [
-
-            ]
-          }
-        ]
+        data: [ result2 ]
       };
 
       const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=0&searchterms=search-term&backend=testDB');
@@ -251,21 +213,8 @@ describe('TopazSearchService', () => {
 
       const testRequest2 = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=100&searchterms=search-term&backend=testDB');
       testRequest2.flush(secondResultToReturnFromTopaz);
-      expect(searchData).toEqual([
-        {
-          id: 'TEST_12345',
-          attributeSets: [
 
-          ]
-        },
-        {
-          id: 'TEST_56761',
-          attributeSets: [
-
-          ]
-        }
-      ]);
-
+      expect(searchData).toEqual([ {...result1}, {...result2} ]);
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest2.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&searchterms=search-term&backend=testDB');
@@ -284,32 +233,18 @@ describe('TopazSearchService', () => {
       let searchData: any;
 
       subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
+      const result1 = { id: 'MAN_123456', attributeSets: [{ data: { name: "Test Manufacturer" } }] };
       const resultToReturnFromTopaz = <any>{
         first: 0,
         count: 500,
         more: false,
-        data: [
-          {
-            id: "MAN_123456",
-            attributeSets: [{
-              data: { name: "Test Manufacturer" }
-            }]
-          }
-        ]
+        data: [ result1 ]
       };
 
       const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
       testRequest.flush(resultToReturnFromTopaz);
 
-      expect(searchData).toEqual([
-        {
-          id: "MAN_123456",
-          attributeSets: [{
-            data: { name: "Test Manufacturer" }
-          }]
-        }
-      ]);
-
+      expect(searchData).toEqual([ {...result1} ]);
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=500&offset=0&query=item.metadata.typeName==TEST.TYPE&backend=testDB');
 
@@ -322,7 +257,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-
 
       let searchData: any;
       subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
@@ -417,35 +351,16 @@ describe('TopazSearchService', () => {
       const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB');
       testRequest.flush(resultToReturnFromTopaz);
 
-      expect(itemSetData).toEqual(<any>[{
-        id: 'ITEM_123456',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      },
-      {
-        id: 'ITEM_567894',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      }
-      ]);
+      expect(itemSetData).toEqual([...resultToReturnFromTopaz]);
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB');
     });
 
-
   });
 
   describe('getEntitySetByType', () => {
-    it('should call the Topaz service with the passed in parameters and returning a set of entity types', () => {
+    it('should call the Topaz service with the passed in parameters', () => {
 
       const config = TestBed.inject(TopazDataAccessConfig);
       const subject = TestBed.inject(TopazSearchService);
@@ -467,6 +382,7 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB');
     });
+
   });
 
   describe('getEntityDetails', () => {
@@ -494,23 +410,12 @@ describe('TopazSearchService', () => {
       const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities/1234567891011?backend=testDB');
       testRequest.flush(resultToReturnFromTopaz);
 
-      expect(itemTypeSetData).toEqual(<any>{
-
-        id: '1234567891011',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      });
+      expect(itemTypeSetData).toEqual({...resultToReturnFromTopaz});
 
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities/1234567891011?backend=testDB');
     });
   });
-
-
 
   describe('getItemDetails', () => {
     it('should return a specific item from the Topaz API by its id and call getEntityDetails with the productLineId to set the ProductLine value', () => {
@@ -567,10 +472,7 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities/ITEM_123456?backend=testDB');
 
     });
-
-
   });
-
 
   describe('mapTopazToSearchResultViewModel', () => {
     it('should return an empty TopazSearchResultsViewModel object if topazItem is null, ', () => {

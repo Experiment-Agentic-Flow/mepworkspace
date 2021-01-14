@@ -1,4 +1,4 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { PricedItem, SummaryFacade, Vendor } from '@hcworkspace/hcui/summary/data-access';
@@ -7,7 +7,7 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { SummaryGridConfigFactory } from '../../regional-grid-configurations/factories/summary-grid-config-factory';
+import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { PricedItemViewModel } from '../priced-items/priced-item.view-model';
 import * as $ from 'jquery';
 
@@ -17,6 +17,8 @@ import * as $ from 'jquery';
   styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
+  @Input() groupByColumns: string[] = [];
+
   isAlive = true;
   gridOptions: MEPGridOptions;
 

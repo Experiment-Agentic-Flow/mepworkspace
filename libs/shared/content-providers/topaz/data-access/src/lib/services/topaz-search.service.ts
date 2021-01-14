@@ -85,14 +85,12 @@ export class TopazSearchService {
 
   private getItemSetBySearchTerm<T>(searchWords: string, recordCount: number, startRecordIndex: number): Observable<any> {
     const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&searchterms=${searchWords}&backend=${this.config.topazDB}`;
-
     return this.httpClient.get<any[]>(url);
   }
 
   getEntitySetByType<T>(typeName, recordCount: number, startRecordIndex: number): Observable<any> {
     const url = `${this.config.topazURI}/Entities?count=${recordCount}&offset=${startRecordIndex}&query=item.metadata.typeName==${typeName}&backend=${this.config.topazDB}`;
-
-    return this.httpClient.get<any[]>(url)
+    return this.httpClient.get<any[]>(url);
   }
 
   getEntityDetails(entityId: string): Observable<any> {

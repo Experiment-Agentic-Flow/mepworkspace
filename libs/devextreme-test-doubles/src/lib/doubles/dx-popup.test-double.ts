@@ -1,12 +1,36 @@
-import { Component, Input, TemplateRef, ContentChildren, QueryList, EventEmitter, Output } from '@angular/core';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import {
+  Component,
+  Input,
+  TemplateRef,
+  ContentChildren,
+  QueryList,
+  EventEmitter,
+  Output,
+  forwardRef
+} from '@angular/core';
+import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'dx-popup',
   template: `
     <ng-container *ngIf="visible">
-      <ng-template *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()" [ngTemplateOutlet]="contentTemplateRef"></ng-template>
+      <ng-template
+        *ngFor="let contentTemplateRef of contentTemplateRefs.toArray()"
+        [ngTemplateOutlet]="contentTemplateRef"
+      ></ng-template>
     </ng-container>
-  `
+    <ng-content></ng-content>
+  `,
+  providers: [
+    {
+      provide: DxPopupComponent,
+      useExisting: forwardRef(() => DxPopupTestDoubleComponent)
+    }
+  ]
 })
 export class DxPopupTestDoubleComponent {
   @Input() title: any;
@@ -24,9 +48,13 @@ export class DxPopupTestDoubleComponent {
   @Input() elementAttr;
   @Input() fullScreen;
   @Output() onInitialized = new EventEmitter();
+  @Output() onShown = new EventEmitter();
+  @Output() onContentReady = new EventEmitter();
 
   @ContentChildren(TemplateRef) contentTemplateRefs: QueryList<TemplateRef<any>>;
 }
 
 @Component({ selector: 'dxo-position', template: '' })
-export class DxoPositionTestDoubleComponent {}
+export class DxoPositionTestDoubleComponent {
+  @Input() of;
+}

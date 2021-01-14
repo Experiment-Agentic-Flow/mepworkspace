@@ -5,15 +5,20 @@ import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
 import { scopeName } from '../transloco.scope';
 import { SharedContentProvidersTopazFeatureModule } from '../shared-content-providers-topaz-feature.module';
+import { ContentSearchAdapter} from '@hcworkspace/shared/content-search/data-access';
 
 
 @Injectable({ providedIn: SharedContentProvidersTopazFeatureModule })
 export class TopazUsElectricalProviderConfig extends ContentProviderConfig {
+  providerName: string;
+  providerKey: string = 'topaz-electrical-us'
+  searchAdapter: ContentSearchAdapter;
+
   constructor(
     searchProvider: TopazSearchProvider,
     private translocoService: TranslocoService) {
     super();
-    this.searchProvider = searchProvider;
+    this.searchAdapter = searchProvider;
 
     this.translocoService.events$
       .pipe(

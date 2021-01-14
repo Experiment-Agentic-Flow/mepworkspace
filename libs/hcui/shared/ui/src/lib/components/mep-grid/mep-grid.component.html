@@ -1,4 +1,6 @@
-<dx-data-grid #grid [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
+<dx-data-grid #grid id="mepGrid" [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
+  <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick" [autoExpandAll]="false"></dxo-grouping>
+
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
   <mep-common-cell-templates></mep-common-cell-templates>
 
@@ -11,6 +13,6 @@
     </div>
   </ng-container>
 
-  <!-- Provides the host viewContainerRef where we can inject dxTemplates dynamically that are wrapped in a MEPCellTemplateComponent -->
+  <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
   <ng-template content-host></ng-template>
 </dx-data-grid>
