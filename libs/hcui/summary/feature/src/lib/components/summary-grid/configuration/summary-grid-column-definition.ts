@@ -100,8 +100,8 @@ export class SummaryGridColumnDefinition {
   });
 
   // Hidden columns (required for grouping)
-  drawing = createColumnOptions({
-    dataField: 'drawing',
+  drawingName = createColumnOptions({
+    dataField: 'drawingName',
     caption: this.translocoService.translate('newSummary.grouping.drawing'),
     visible: false
   });
