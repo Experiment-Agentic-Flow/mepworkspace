@@ -484,22 +484,22 @@
         "type:data-access"
       ]
     },
-    "hcui-purchase-order-data-access": {
+    "hcui-purchase-orders-ui": {
       "tags": [
         "scope:hcui",
-        "type:data-access"
+        "type:ui"
       ]
     },
-    "hcui-purchase-order-feature": {
+    "hcui-purchase-orders-feature": {
       "tags": [
         "scope:hcui",
         "type:feature"
       ]
     },
-    "hcui-purchase-order-ui": {
+    "hcui-purchase-orders-data-access": {
       "tags": [
         "scope:hcui",
-        "type:ui"
+        "type:data-access"
       ]
     }
   }
