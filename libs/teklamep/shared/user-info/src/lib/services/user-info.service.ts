@@ -25,7 +25,7 @@ export class UserInfoService {
 
   private convertToUserDetails(userInfo: IUserInfo): UserDetails {
     if (userInfo === undefined) {
-      return undefined;
+      return null;
     }
     const date = new Date(userInfo.userCreateTimeStamp);
 
