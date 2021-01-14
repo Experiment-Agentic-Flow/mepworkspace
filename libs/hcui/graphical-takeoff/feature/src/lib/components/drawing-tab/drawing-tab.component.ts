@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
+import { DrawingListModel } from 'libs/hcui/drawings/feature/src/lib/components/drawing-list/drawing-list.model';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -17,6 +18,7 @@ export class DrawingTabComponent implements OnInit {
   @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
   @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
 
   selectedDrawingId$;
 
@@ -33,6 +35,12 @@ export class DrawingTabComponent implements OnInit {
       return foundScale.name;
     }
     return "No Scale";
+  }
+
+  onDeleteClicked(item, $event){
+    const drawing : DrawingListModel = item;
+    this.deleteDrawing.emit(drawing);
+    $event.stopPropagation();
   }
 
   onSelectedDrawingChanged($event) {
