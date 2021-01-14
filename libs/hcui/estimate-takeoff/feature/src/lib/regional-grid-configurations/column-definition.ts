@@ -15,8 +15,8 @@ export class ColumnDefinition {
     allowEditing: false
   };
 
-  itemName: GridColumn = {
-    dataField: 'itemName',
+  itemDescription: GridColumn = {
+    dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowFiltering: true,
     allowEditing: false,
@@ -75,9 +75,9 @@ export class ColumnDefinition {
     cellTemplate: 'precisionThreeCell'
   };
 
-  pricePerUnit: GridColumn = {
-    dataField: 'pricePerUnit',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.pricePerUnit')}`,
+  priceLaborUnit: GridColumn = {
+    dataField: 'priceLaborUnit',
+    caption: `${this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')}`,
     allowFiltering: true,
     allowEditing: false
   };
