@@ -1,9 +1,8 @@
-import { Store, StoreModule} from 'node_modules/@ngrx/store';
-import { AuthFacade } from '@hcworkspace/persist';
+import { Store, StoreModule } from 'node_modules/@ngrx/store';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimatesComponent } from './estimates.component';
-import { RouterTestingModule} from '@angular/router/testing';
+import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from "@angular/router";
 import { of } from 'rxjs';
 import { Component, Input } from '@angular/core';
@@ -12,12 +11,12 @@ import { hot, getTestScheduler } from 'jasmine-marbles';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { StateService } from '../../application-services/state.service';
 
-
-class MockRouter { public navigate() {}; }
+class MockRouter { public navigate() { }; }
 
 @Component({ selector: 'mep-create', template: 'content' })
-  class CreateEstimateStubComponent { }
+class CreateEstimateStubComponent { }
 
 @Component({ selector: 'mep-view', template: 'content' })
 class ViewEstimatesStubComponent { @Input() allEstimatesCopy: Estimate[]; }
@@ -30,25 +29,25 @@ describe('EstimatesComponent', () => {
     const estimateFacadeStub = <any>{
       get allEstimates$() { return of(); },
       get loaded$() { return of(); },
-      fetchThumbNails(a)  {}
+      fetchThumbNails(a) { }
     };
 
-    const authFacadeStub = <any>{
+    const stateServiceStub = <any>{
       get isAuthenticated$() { return of(); }
     };
 
     TestBed.configureTestingModule({
-      imports: [ RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule ],
-      declarations: [ EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent],
+      imports: [RouterTestingModule, DevextremeTestDoublesModule, StoreModule.forRoot({}), TranslocoTestingModule],
+      declarations: [EstimatesComponent, CreateEstimateStubComponent, ViewEstimatesStubComponent],
       providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }} },
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         Store,
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub},
-        { provide: AuthFacade, useFactory: () => authFacadeStub},
-        { provide: Router,  useClass: MockRouter }
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: Router, useClass: MockRouter }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -65,9 +64,8 @@ describe('EstimatesComponent', () => {
     const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([]));
 
-
-    const authFacadeStub = TestBed.inject(AuthFacade);
-    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    const stateServiceStub = TestBed.inject(StateService);
+    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();
@@ -83,7 +81,7 @@ describe('EstimatesComponent', () => {
 
   it('should NOT display the create estimate view when there are existing estimates', () => {
     const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -96,13 +94,13 @@ describe('EstimatesComponent', () => {
     expect(createEstimateStub).toBeUndefined();
   });
 
-  it('SHOULD display the create estimate view when estimates are subsequently marked as not loaded or empty', ()=> {
+  it('SHOULD display the create estimate view when estimates are subsequently marked as not loaded or empty', () => {
     const estimateFacadeStub = TestBed.inject(EstimatesFacade);
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(hot('-a--b', { a: true, b: false }));
     spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(hot('-a--b', { a: [{}], b: [] }));
 
-    const authFacadeStub = TestBed.inject(AuthFacade);
-    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    const stateServiceStub = TestBed.inject(StateService);
+    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges() // Initial subscription
@@ -118,11 +116,11 @@ describe('EstimatesComponent', () => {
 
   it('should display the estimates list view when there are existing estimates', () => {
     const estimateFacadeStub = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id'}]));
+    spyOnProperty(estimateFacadeStub, 'allEstimates$').and.returnValue(of([{ id: 'estimate-id' }]));
     spyOnProperty(estimateFacadeStub, 'loaded$').and.returnValue(of(true));
 
-    const authFacadeStub = TestBed.inject(AuthFacade);
-    spyOnProperty(authFacadeStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
+    const stateServiceStub = TestBed.inject(StateService);
+    spyOnProperty(stateServiceStub, 'isAuthenticated$').and.returnValue(hot('-a--', { a: true }));
 
     const testfixture = TestBed.createComponent(EstimatesComponent);
     testfixture.detectChanges();

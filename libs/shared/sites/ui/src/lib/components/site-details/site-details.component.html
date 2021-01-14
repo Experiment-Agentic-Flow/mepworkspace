@@ -74,7 +74,7 @@
 
           <div class="site-buttons-spacing">
             <div id="siteFormTextDanger" class="left">
-              <a *ngIf="siteForm.get('id').value" id="deleteAnchor"> {{ t('delete') }} </a>
+              <a *ngIf="siteForm.get('id').value" (click)="deleteSite()" id="deleteAnchor"> {{ t('delete') }} </a>
             </div>
             <div  class="right">
               <button class="t-button secondary-color --small" type="button" id="cancelSiteButton" (click)="onCancel()">

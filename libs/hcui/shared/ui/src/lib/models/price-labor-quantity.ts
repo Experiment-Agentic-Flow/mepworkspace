@@ -1,0 +1,10 @@
+import { Labor } from './labor';
+import { Price } from './price';
+
+export interface PriceLaborQuantity {
+  price: Price;
+  labor: Labor;
+  quantity: number;
+  priceLaborUnit: string;
+  priceLaborUnitDisplayValue?: number;
+}

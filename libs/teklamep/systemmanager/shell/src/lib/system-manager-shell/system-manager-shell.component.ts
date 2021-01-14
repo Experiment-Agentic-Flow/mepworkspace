@@ -43,7 +43,11 @@ export class SystemManagerShellComponent implements OnInit {
   sortListsProperty = 'name';
   sortListsCriteria = SortingCriteria.Ascending;
 
-  constructor(private readonly dataManager: DataManagerService, private windowHandler: WindowHandlerService, private cdr: ChangeDetectorRef) {}
+  constructor(
+    private readonly dataManager: DataManagerService,
+    private readonly windowHandler: WindowHandlerService,
+    private readonly cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit() {
     this.populateLists();
@@ -231,7 +235,7 @@ export class SystemManagerShellComponent implements OnInit {
    * Closes window
    */
   closeWindow() {
-    this.windowHandler.closeWindow();
+    this.windowHandler.closeWindow(this.dataManager.getJSONDataAsString());
   }
 
   /**
@@ -239,13 +243,17 @@ export class SystemManagerShellComponent implements OnInit {
    * @param listProperty The list property that will be added or modified
    */
   private setUniqueSystemName(listProperty: SystemManagerItem) {
-    if (!this.systemNameAndCodeList) return;
+    if (!this.systemNameAndCodeList) {
+      return;
+    }
 
     // verify if value already exists, if not leave it unchanged
     const exists = this.systemNameAndCodeList.find(systemNameCode => {
       return systemNameCode.name === listProperty.name;
     });
-    if (!exists) return;
+    if (!exists) {
+      return;
+    }
 
     // else, ensure that the cloned systemNameCodeList is sorted in ascending order by name property
     const systemNameCodeListClone = this.systemNameAndCodeList.slice();
@@ -278,7 +286,7 @@ export class SystemManagerShellComponent implements OnInit {
         continue;
       } else if (target.name === current.name) {
         if (target.index === current.index) {
-          target.index = target.index === -1 ? this.startIndex : target.index + 1;
+          target.index = target.index === -1 ? this.startIndex : Number(target.index) + 1;
         } else if (current.index < this.startIndex) {
           continue;
         } else {
@@ -301,7 +309,7 @@ export class SystemManagerShellComponent implements OnInit {
     const indexSlot = +splitString[splitString.length - 1];
 
     if (isNaN(indexSlot)) {
-      return { name: name, index: -1 }; // no index
+      return { name, index: -1 }; // no index
     }
 
     const indexLength = indexSlot.toString().length;

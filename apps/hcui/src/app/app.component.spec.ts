@@ -16,10 +16,13 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { HttpClientModule } from '@angular/common/http';
 import { ProductSetupService } from './services/product-setup.service';
 import * as specLocalization from 'devextreme/localization';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettingsConfigService } from '@hcworkspace/application-settings';
+import {
+  ApplicationSettingsFacade,
+  ApplicationSettingsConfig,
+  ApplicationSettingsConfigService
+} from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -40,10 +43,10 @@ class BusyStubDirective {
 }
 
 @Component({ selector: 'hotkeys-cheatsheet', template: '' })
-class CheatSheetStubComponent { }
+class CheatSheetStubComponent {}
 
 @Component({ template: '' })
-class StubComponent { }
+class StubComponent {}
 
 describe('AppComponent', () => {
   let subject: AppComponent;
@@ -62,12 +65,13 @@ describe('AppComponent', () => {
       { path: 'ticksheet', component: StubComponent },
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
-      { path: 'customers', component: StubComponent }
+      { path: 'customers', component: StubComponent },
+      { path: 'estimate-takeoff', component: StubComponent } 
     ];
 
     const storeStub = {
       select: () => of(),
-      dispatch: () => { },
+      dispatch: () => {},
       pipe: () => of()
     };
     const navigationServiceStub: NavigationService = <any>{
@@ -95,15 +99,15 @@ describe('AppComponent', () => {
       }
     };
     const productSetupStub: ProductSetupService = <any>{
-      setFavicon() { },
-      getHeaderIcon() { },
-      setGenericPage() { },
-      getProduct() { }
+      setFavicon() {},
+      getHeaderIcon() {},
+      setGenericPage() {},
+      getProduct() {}
     };
 
     const aptrinsicServiceStub = {
       initializeGainsight() {}
-    }
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -170,7 +174,9 @@ describe('AppComponent', () => {
 
     it('should set locale to en-US when region is undefined', () => {
       const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(of(<any>{ region: undefined, industry: '' }));
+      spyOnProperty(appSettingsFacade, 'companySettings$').and.returnValue(
+        of(<any>{ region: undefined, industry: '' })
+      );
 
       const translocoLocale: TranslocoLocaleService = TestBed.inject(TranslocoLocaleService);
       const localeSpy = spyOn(translocoLocale, 'setLocale');
@@ -207,6 +213,63 @@ describe('AppComponent', () => {
       expect(subject.isMenuHidden).toBe(false);
       done();
     });
+  });
+
+  it('should set isMenuHidden false when route url starts with /estimate-takeoff', async done => {
+    const router: Router = TestBed.inject(Router);
+
+    router.navigate(['/estimate-takeoff']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isMenuHidden).toBe(false);
+      done();
+    });
+  });
+
+  [
+    '/drawings',
+    '/picklist',
+    '/summary',
+    '/closeout',
+    '/estimate-setup',
+    '/systems',
+    '/scheduleitems'
+  ].forEach(route => {
+    it(`should set isMenuHidden and showTopNav true when route url is ${route}`, () => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.onCurrentRouteChanged(route);
+
+      expect(subject.isMenuHidden).toBe(true);
+      expect(subject.showTopNav).toBe(true);
+    });
+  });
+
+  it('should set clickedInside false when click() is called', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    subject.clickedInside = true;
+
+    fixture.detectChanges();
+    subject.click({ event: "e" });
+
+    expect(subject.clickedInside).toBeFalsy();
+  });
+
+  it('should set clickedInside and popupVisible false when clickout() is called and clickedInside is false', () => {
+    fixture = TestBed.createComponent(AppComponent);
+    subject = fixture.componentInstance;
+    subject.clickedInside = false;
+
+    fixture.detectChanges();
+    subject.click({ event: "e" });
+
+    expect(subject.clickedInside).toBeFalsy();
+    expect(subject.showVerticalMenu).toBeFalsy();
   });
 
   it('should set isMenuHidden true when route url is not /ticksheet or /takeoff', async done => {
@@ -317,12 +380,12 @@ describe('AppComponent', () => {
     const activeLangSpyOn = spyOn(translation, 'getActiveLang');
     activeLangSpyOn.and.returnValue('de');
     subject.loadDxMessages();
-    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'de': { 'dxCalendar-todayButtonText': 'today' } });
+    expect(loadMessagesSpyOn).toHaveBeenCalledWith({ de: { 'dxCalendar-todayButtonText': 'today' } });
 
     activeLangSpyOn.and.returnValue(' ');
     subject.loadDxMessages();
     expect(loadMessagesSpyOn).toHaveBeenCalledWith({ 'en-US': { 'dxCalendar-todayButtonText': 'today' } });
-  })
+  });
 
   it('should enable gainsight tracking when logging is enabled', () => {
     const authFacade = TestBed.inject(AuthFacade) as AuthFacade;
@@ -336,7 +399,6 @@ describe('AppComponent', () => {
     fixture.detectChanges();
 
     expect(aptrinsicService.initializeGainsight).toHaveBeenCalled();
-
   });
 
   it('should disable gainsight tracking when logging is disabled', () => {
@@ -352,5 +414,4 @@ describe('AppComponent', () => {
 
     expect(aptrinsicService.initializeGainsight).not.toHaveBeenCalled();
   });
-
 });

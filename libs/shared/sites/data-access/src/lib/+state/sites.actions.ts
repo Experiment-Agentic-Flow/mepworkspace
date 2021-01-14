@@ -8,7 +8,11 @@ export enum SitesActionTypes {
 
   SaveSite = '[Sites] Save Site',
   SaveSiteSuccess = '[Sites] Save Site Success',
-  SaveSiteFailure = '[Sites] Save Site Failure'
+  SaveSiteFailure = '[Sites] Save Site Failure',
+
+  DeleteSite = '[Sites] Delete Site',
+  DeleteSiteSuccess = '[Sites] Delete Site Success',
+  DeleteSiteFailure = '[Sites] Delete Site Failure'
 }
 
 export const loadSites = createAction(SitesActionTypes.LoadSites);
@@ -22,3 +26,9 @@ export const saveSite = createAction(SitesActionTypes.SaveSite, props<{ payload:
 export const saveSiteSuccess = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
 
 export const saveSiteFailure = createAction(SitesActionTypes.SaveSiteFailure);
+
+export const deleteSite = createAction(SitesActionTypes.DeleteSite, props<{ payload: string }>());
+
+export const deleteSiteSuccess = createAction(SitesActionTypes.DeleteSiteSuccess, props<{ payload: string }>());
+
+export const deleteSiteFailure = createAction(SitesActionTypes.DeleteSiteFailure);

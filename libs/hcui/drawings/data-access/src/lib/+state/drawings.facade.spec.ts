@@ -248,9 +248,9 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingScale('drawing-id','new-scale','old-scale');
+      subject.editDrawingScale('drawing-id',{id:'new-scale'},'old-scale');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id','new-scale','old-scale'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingScale('drawing-id',{id:'new-scale'},'old-scale'));
     });
   });
 

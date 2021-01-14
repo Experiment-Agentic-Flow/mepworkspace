@@ -217,6 +217,11 @@
   },
   "newSummary": {
     "loadSummaryError": "Failed to load items",
+    "grid": {
+      "noDataText1": "There are no items to display. Go to",
+      "noDataTextNavigateLink": "Takeoff",
+      "noDataText2": "to add items."
+    },
     "grouping": {
       "itemsGrouping": "Items Grouping",
       "addGrouping": "Add grouping",
@@ -228,10 +233,14 @@
       "vendor": "Supplier",
       "material": "Material"
     },
-    "grid": {
-      "noDataText1": "There are no items to display. Go to",
-      "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items."
+    "notifications": {
+      "notificationsHeading" : "Notifications",
+      "pricingUpdateHeading": "Pricing Update",
+      "pricingUpdateMessage": "item(s) with an updated price",
+      "missingLaborHeading": "Missing Labor",
+      "missingLaborMessage": "item(s) without labor",
+      "missingPriceHeading": "Missing Price",
+      "missingPriceMessage": "item(s) without price"
     }
   },
   "error": {
@@ -274,7 +283,8 @@
     "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -539,7 +549,13 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
-    "loading": "Loading"
+    "loading": "Loading",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScaleSet": "No Scale Set"
+    }
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
@@ -577,8 +593,17 @@
         "between": "Between"
       }
     },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalog Number"
+    },
     "customItem": {
-      "customItemTitle": "Create and Takeoff Item"
+      "customItemTitle": "Create and Takeoff Item",
+      "commit": "Create and Commit"
     }
   },
   "takeoff": {
@@ -942,7 +967,10 @@
     "postalCodePlaceholder":"Enter ZIP / postal code",
     "countryPlaceholder":"Enter country",
     "failedLoadSites": "Failed to load sites",
-    "failedSaveSite": "Failed to save the site"
+    "failedSaveSite": "Failed to save the site",
+    "failedDeleteSite": "Failed to delete the site",
+    "deleteSite":"Delete Site",
+    "warningDelete":"Are you sure you want to delete this site?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -1226,5 +1254,22 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "itemQuantity": {
+    "quantity": "Quantity",
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "clear": "Clear"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Pricing and Labor",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labor Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labor",
+    "totalLabor": "Total Labor",
+    "hrs": "Hrs",
+    "noData": "No data",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater"
   }
 }

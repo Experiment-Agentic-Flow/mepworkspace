@@ -9,22 +9,13 @@
     notFoundText=""
     bindLabel="name"
     (change)="onSelectionChanged($event)"
+    (search)="onSearch($event)"
     [ngModel]="currentCountry"
   >
     <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
       <div class="country-dropdown" [ngOptionHighlight]="search">
-        {{item.name}}
-      </div>
-    </ng-template>
-    <ng-template ng-label-tmp let-item="item">
-      <div class="country-tag">
-        <div class="country-tag-wrapper">
-          <div class="ng-value-label" id="countryDisplayValue">
-            {{item.name}}
-          </div>
-        </div>
+        {{ item.name }}
       </div>
     </ng-template>
   </ng-select>
 </div>
-

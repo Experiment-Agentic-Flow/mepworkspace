@@ -12,12 +12,26 @@ export interface DxColumnOptions {
   allowResizing?: boolean;
   allowSorting?: boolean;
   caption: string;
+  /** 
+  * Specify a MEPCellTemplate type. 
+  * 
+  * For custom templates use the customCellTemplate property or declare a template
+  * inline using the *mepCellTemplate directive.
+  **/
   cellTemplate?: MEPCellTemplate
   cssClass?: string;
   customizeText?: any;
   dataField: string;
   editCellTemplate?: string;
   editorOptions?: {};
+  groupIndex?: number;
+  groupCellTemplate?: string;
+  /** 
+   * Specify a MEPHeaderCellTemplate type. 
+   * 
+   * For custom templates use the customHeaderCellTemplate property or declare a template
+   * inline using the *mepCellTemplate directive.
+   **/
   headerCellTemplate?: MEPHeaderCellTemplate;
   lookup?: DxLookupOptions;
   minWidth?: number;
@@ -36,6 +50,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   caption: '',
   cellTemplate: 'defaultCell',
   dataField: undefined,
+  groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
   allowSorting: false

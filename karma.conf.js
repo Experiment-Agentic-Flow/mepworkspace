@@ -1,7 +1,6 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
-const { join } = require('path');
 const { constants } = require('karma');
 const puppeteer = require('puppeteer');
 
@@ -17,14 +16,32 @@ module.exports = () => {
       require('karma-jasmine-html-reporter'),
       require('karma-coverage-istanbul-reporter'),
       require('karma-verbose-reporter'),
+      require('karma-junit-reporter'),
       require('@angular-devkit/build-angular/plugins/karma')
     ],
     client: {
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
+
+    junitReporter: {
+      outputDir: 'testreports',
+      outputFile: 'appname.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
+
     coverageIstanbulReporter: {
-      dir: join(__dirname, '../../coverage'),
-      reports: ['html', 'lcovonly', 'text-summary'],
+      dir: 'testreports/appname/coverage',
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
       fixWebpackSourcePaths: true,
       skipFilesWithNoCoverage: true,
       thresholds: {
@@ -33,25 +50,34 @@ module.exports = () => {
           statements: 85,
           branches: 85,
           functions: 85,
-          lines: 85,
+          lines: 85
         }
       }
     },
-    reporters: ['progress', 'kjhtml', 'verbose'],
-    port: 9877,
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+    port: 9876,
     colors: true,
     logLevel: constants.LOG_INFO,
     autoWatch: true,
-    browsers: ['ChromeHeadlessNoSandbox'],
-    customLaunchers: {
-      ChromeHeadlessNoSandbox: {
-        base: 'ChromeHeadless',
-        flags: ['--no-sandbox']
-      }
-    },
-    //exclude: ["/**/*.module.ts"],
-    browserNoActivityTimeout: 100000,
+    browserNoActivityTimeout: 60000,
     failOnEmptyTestSuite: false,
-    singleRun: false
+    singleRun: false,
+    captureTimeout: 50000,
+    browserDisconnectTolerance: 1,
+    browserDisconnectTimeout: 100000,
+    browsers: ['ChromeHeadless'],
+    customLaunchers: {
+      ChromeHeadless: {
+        base: 'Chrome',
+        flags: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--headless',
+          '--disable-gpu',
+          '--remote-debugging-port=9222',
+          '--disable-dev-shm-usage'
+        ]
+      }
+    }
   };
 };

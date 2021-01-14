@@ -16,12 +16,12 @@ export class DrawingsPage {
     searchBox = this.drawingList.element(by.className('dx-texteditor-input'));
     clearSearchBoxIcon = this.drawingList.element(by.className('dx-icon dx-icon-clear'));
     allDrawings = this.drawingList.all(by.css('[id*="drawing_"]'));
-    selectSystemsButton = browser.element(by.id('select-systems-button')); 
     selectDrawingsLink = browser.element(by.id('drawings-link'));
     selectScheduledItemsButton = browser.element(by.id('select-systems-button'));
     selectSystemsLink = browser.element(by.id('systems-link'));
-    nextScheduleItemsButton = browser.element(by.id('select-systems-button'));  // This id does not seem to be relevant in naming, need to ask developer to get this rectified ASAP
-    nextSystemsButton = browser.element(by.id('btnNextSystems'));
+    nextScheduleItemsButton = browser.element(by.id('nextScheduleItemsButton'));
+    nextSystemsButton = browser.element(by.id('nextSystemsButton'));
+    nextTakeoffButton = browser.element(by.id('nextTakeOffButton'));
     uploadSelectedFilesInput = browser.element(by.css('input[type="file"]'));
     browseFilesButton = browser.element(by.cssContainingText('span.dx-button-text', 'Browse files'));
     allDrawingRows = this.drawingList.element(by.css('div[class="dx-scrollable-wrapper"]')).element(by.css('div[class="dx-scrollable-container"]')).element(by.css('div[class="dx-scrollable-content"]')).element(by.css('div[class="dx-scrollview-content"]')).all(by.css('div[class="dx-item dx-list-item"]'));
@@ -300,8 +300,19 @@ export class DrawingsPage {
         }
     }
 
-    async getNextButtonTextText(): Promise<string> {
-        return await this.selectSystemsButton.getText();
+    async getNextButtonText(): Promise<string> {
+        switch (browser.params.login.region) {
+            case 'UK':
+            case 'CH':
+                return await this.nextTakeoffButton.getText();
+            case 'US':
+                switch (browser.params.login.industry) {
+                    case 'Electrical':
+                        return await this.nextTakeoffButton.getText();
+                    case 'Mechanical':
+                        return await this.nextSystemsButton.getText();
+                }
+        }
     }
 
 }
