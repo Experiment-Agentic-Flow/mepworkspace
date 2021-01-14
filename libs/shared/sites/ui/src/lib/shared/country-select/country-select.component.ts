@@ -8,9 +8,9 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class CountrySelectComponent implements OnInit {
   @Input() currentCountry: { code: string; name: any };
-  @Output() selectedCountryChange = new EventEmitter<{ code: string; name: any }>();
+  @Output() selectedCountryChange = new EventEmitter<string>();
 
-  countries: { code:string, name:any }[];
+  countries: { code: string; name: any }[];
 
   constructor(private translocoService: TranslocoService) {}
 
@@ -28,8 +28,10 @@ export class CountrySelectComponent implements OnInit {
 
   onSearch(event) {
     const searchTerm = event.term;
-    if(searchTerm === ''){
-      this.currentCountry = { code: '', name: '' };
+    if (searchTerm === '') {
+      this.currentCountry = null;
+      const emptyCode = '';
+      this.selectedCountryChange.emit(emptyCode);
     }
   }
 
