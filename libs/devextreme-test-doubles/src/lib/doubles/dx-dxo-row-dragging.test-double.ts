@@ -1,4 +1,8 @@
-import { Component, Input } from "@angular/core";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dxo-row-dragging', template: '' })
 export class DxDxoRowDraggingTestDoubleComponent {

@@ -34,7 +34,7 @@ describe('ContentSearchComponent', () => {
     };
 
     const contentProviderFacadeStub = {
-      selectedContentProvider$: of({ searchProvider: { filterCategoriesSupported: true } }),
+      selectedContentProvider$: of({ searchAdapter: { filterCategoriesSupported: true } }),
       contentProviders$: of()
     };
 
@@ -93,7 +93,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -112,7 +112,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -131,7 +131,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -150,7 +150,7 @@ describe('ContentSearchComponent', () => {
     });
 
     const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-    contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: false } });
+    contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: false } });
 
     const testFixture = TestBed.createComponent(ContentSearchComponent);
     component = testFixture.componentInstance;
@@ -407,10 +407,10 @@ describe('ContentSearchComponent', () => {
         .injector.get(ActionPanelComponent);
 
       // Act
-      actionPanelComponent.actionClicked.emit({ actionKey: 'addSearchItem', data: { id: '1' } });
+      actionPanelComponent.actionClicked.emit({ actionKey: 'addSearchItem', args: { providerKey: 'provider-key',  data: { id: '1' } } });
 
       // Assert
-      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { id: '1' });
+      expect(eventService.publishEvent).toHaveBeenCalledWith('addSearchItem', { providerKey: 'provider-key',  data: { id: '1' } });
     });
 
     it('should ensure all events are completed when the component is destroyed', () => {
@@ -436,7 +436,7 @@ describe('ContentSearchComponent', () => {
       });
 
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([{ filterHeading: 'test' }]);
@@ -459,7 +459,7 @@ describe('ContentSearchComponent', () => {
       });
 
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([{ name: 'filter-heading' }]);
@@ -482,7 +482,7 @@ describe('ContentSearchComponent', () => {
       });
 
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = <any>of({ searchProvider: { filterCategoriesSupported: true } });
+      contentProviderFacade.selectedContentProvider$ = <any>of({ searchAdapter: { filterCategoriesSupported: true } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       contentSearchFacade.selectedFilterCategories$ = <any>of([]);

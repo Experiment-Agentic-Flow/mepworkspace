@@ -65,11 +65,11 @@ describe('content search selectors', () => {
     it('should return a list of available content providers', () => {
       const storeState = {
         contentSearch: {
-          contentProviders: [{ id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2' }]
+          contentProviders: [{ id: '1', name: 'provider-1', key: 'provider-1-key' }, { id: '2', name: 'provider-2',  key: 'provider-2-key' }]
         }
       };
       const result = contentSearchQuery.getContentProviders(storeState);
-      expect(result).toEqual([{ id: '1', name: 'provider-1' }, { id: '2', name: 'provider-2' }]);
+      expect(result).toEqual([{ id: '1', name: 'provider-1', key: 'provider-1-key' }, { id: '2', name: 'provider-2', key: 'provider-2-key' }]);
     });
   });
 
