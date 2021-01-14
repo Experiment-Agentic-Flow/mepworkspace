@@ -10,9 +10,9 @@ import {
   MaterialPricingModel,
   RentalEquipmentPricingModel,
   SubContractorsPricingModel
-} from '../models/finalPricing';
+} from './../../../../../closeout/data-access/src/lib/models/finalPricing';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutState } from './../+state/closeout.reducer';
+import { CloseoutState } from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 
