@@ -8,9 +8,28 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
+      outputDir: join(__dirname, '../../../../testreports'),
+      outputFile: 'teklamep-elementselector-gainsight.xml'
+    },
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/teklamep/elementselector/gainsight'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-gainsight/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
@@ -20,6 +39,7 @@ module.exports = function(config) {
           lines: 100
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
