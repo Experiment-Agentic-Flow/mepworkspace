@@ -17,6 +17,9 @@ export class ItemManagerPage {
   AddNewFolderButton = element(by.id('addNewFolderOption'));
   AddNewItemListButton = element(by.id('addNewItemListOption'));
   AddNewTakeoffListButton = element(by.id('Takeoff Lists'));
+  AllFoldersDisplayed = element.all(by.css('[class^="folder-text sort-order"]'));
+  AllInactiveBreadcrumbs = element.all(by.css('[class="breadcrumb-inactive"]'));
+  AllItemListDisplayed = element.all(by.css('[class^="list-text no-selection"]'));
   DeleteButton = element(by.id('deleteButton'));
   DeleteButtonPopup = element(by.css('[aria-label="Delete"]'));
   EditNameButton = element(by.id('editNameButton'));
@@ -56,14 +59,46 @@ export class ItemManagerPage {
     await this.EventHandler.Click(this.FirstFolderDisplayed);
   }
 
-  public async DoubleClickFirstFolderDisplayed() {    
+  public async ClickAnyInactiveBreadcrumb(inactiveBreadcrumbName) {
+    const countOfAllInactiveBreadcrumbsFound = await this.EventHandler.CountOfElements(this.AllInactiveBreadcrumbs);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllInactiveBreadcrumbsFound; i++) {
+      const inactiveBreadcrumbFound = await this.EventHandler.GetElementText(this.AllInactiveBreadcrumbs, i);
+      if (inactiveBreadcrumbFound === inactiveBreadcrumbName) {
+        await this.EventHandler.Click(this.AllInactiveBreadcrumbs.get(i));
+      }
+    }
+  }
+
+  public async DoubleClickAnyFolderDisplayed(folderName) {
+    const countOfAllFoldersFound = await this.EventHandler.CountOfElements(this.AllFoldersDisplayed);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllFoldersFound; i++) {
+      const folderFound = await this.EventHandler.GetElementText(this.AllFoldersDisplayed, i);
+      if (folderFound === folderName) {
+        await browser
+          .actions()
+          .mouseMove(this.AllFoldersDisplayed.get(i))
+          .perform()
+          .then(async function(x) {
+            await browser
+              .actions()
+              .doubleClick(protractor.Button.LEFT)
+              .perform();
+          });
+        break;
+      }
+    }
+  }
+
+  public async DoubleClickFirstFolderDisplayed() {
     await browser
       .actions()
       .mouseMove(this.FirstFolderDisplayed)
       .perform()
       .then(async function(x) {
         await browser
-          .actions()          
+          .actions()
           .doubleClick(protractor.Button.LEFT)
           .perform();
       });
@@ -80,10 +115,31 @@ export class ItemManagerPage {
       .perform()
       .then(async function(x) {
         await browser
-          .actions()          
+          .actions()
           .doubleClick(protractor.Button.LEFT)
           .perform();
       });
+  }
+
+  public async DoubleClickSpecificItemListDisplayed(itemListName) {
+    const countOfAllItemsFound = await this.EventHandler.CountOfElements(this.AllItemListDisplayed);
+    await browser.sleep(1000);
+    for (let i = 0; i < countOfAllItemsFound; i++) {
+      const itemFound = await this.EventHandler.GetElementText(this.AllItemListDisplayed, i);
+      if (itemFound === itemListName) {
+        await browser
+          .actions()
+          .mouseMove(this.AllItemListDisplayed.get(i))
+          .perform()
+          .then(async function(x) {
+            await browser
+              .actions()
+              .doubleClick(protractor.Button.LEFT)
+              .perform();
+          });
+        break;
+      }
+    }
   }
 
   public async IsAddNewButtonDisplayed() {

@@ -1,6 +1,10 @@
-import { Component, Input } from "@angular/core";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-scroll-view', template: '' })
 export class DxScrollViewTestDoubleComponent {
-    @Input() useNative;
+  @Input() useNative;
 }

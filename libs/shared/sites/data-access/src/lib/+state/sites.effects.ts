@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import {
+  deleteSite,
+  deleteSiteFailure,
+  deleteSiteSuccess,
   loadSitesFailure,
   loadSitesSuccess,
   saveSite,
@@ -60,10 +63,26 @@ export class SitesEffects {
       })
     )
   );
+
+  deleteSite$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(deleteSite),
+      switchMap(action => {
+        return this.sitesService.deleteSite(action.payload).pipe(
+          map(() => deleteSiteSuccess({ payload: action.payload })),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('sites.failedDeleteSite'));
+            return of(deleteSiteFailure());
+          })
+        );
+      })
+    )
+  );
+
   operationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(saveSiteSuccess),
+        ofType(saveSiteSuccess, deleteSiteSuccess),
         tap(() => {
           this.router.navigate(['/sites']);
         })

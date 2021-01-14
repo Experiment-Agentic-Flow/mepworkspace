@@ -5,7 +5,7 @@ export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
   customerHasWbsForest: boolean;
-  wbsReferenceData: WbsReferenceData[];
+  wbsReferenceDataList: WbsReferenceData[];
 }
 
 export interface WbsPartialState {
@@ -14,7 +14,7 @@ export interface WbsPartialState {
 
 export const initialState: WbsState = {
   customerHasWbsForest: false,
-  wbsReferenceData: null
+  wbsReferenceDataList: null
 };
 
 export const reducer = createReducer(
@@ -26,6 +26,6 @@ export const reducer = createReducer(
 
   on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
     ...state,
-    wbsReferenceData: action.payload
+    wbsReferenceDataList: action.payload
   }))
 );

@@ -25,10 +25,16 @@ import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.co
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
+import { Component, Input } from '@angular/core';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+
+  @Component({selector: 'mep-drawing-tab', template: ''})
+  class MockDrawingTabComponent{
+    @Input() drawings: any[];
+  }
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -204,8 +210,8 @@ describe('GraphicalTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
-                      DrawingRotationComponent],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, 
+                      DrawingRotationComponent, MockDrawingTabComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },
@@ -305,6 +311,38 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    describe('isScaleSet', () => {
+      it('should not set isScaleSet to true if activeDrawingScale$ has no data', () => {
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isScaleSet).toBe(false);
+      });
+
+      it('should set isScaleSet to true if activeDrawingScale$ has data', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of({id: '123'});
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isScaleSet).toBe(true);
+      });
+
+      it('should not set isScaleSet to true if activeDrawingScale$ has falsey data', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.activeDrawingScale$ = of(null);
+
+        fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.isScaleSet).toBe(false);
+      });
     });
 
     describe('canvas toolbar', () => {
@@ -417,6 +455,22 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component).toBeTruthy();
     });
+
+  });
+
+  describe('onselectedDrawingChanged', () => {
+    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {     
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'selectDrawing');     
+     
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({id: "selectedDrawingId_1234"})
+
+      expect(stateService.selectDrawing).toHaveBeenCalledWith("selectedDrawingId_1234");
+    });
+
+    
 
   });
 

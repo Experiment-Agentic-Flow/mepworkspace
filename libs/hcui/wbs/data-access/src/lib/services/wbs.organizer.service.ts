@@ -15,12 +15,16 @@ export class WbsOrganizerService {
     @Inject(WbsConfig) private wbsConfig: WbsConfig,
     private organizerClient: OrganizerClient,
     private logsFacade: LogsFacade
-  ) {}
+  )
+  {}
 
-  createCustomerForest(forestId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+  createCustomerForest(forestId: string, treeId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+
     this.validateConfiguration();
+    this.validateWbsReferenceTreeId(treeId);
+
     const treeRequest: CreateTreeRequest = {
-      id: null, //use here the treeId from WBS Reference Data Trimble Forest WBS Tree
+      id: treeId,
       type: 'MEP Estimation WBS',
       name: 'Work Breakdown'
     };
@@ -30,6 +34,7 @@ export class WbsOrganizerService {
       TC.ServiceResponse<WbsTreeResponse>
     >;
     return from(createTreeResult);
+    
   }
 
   private validateConfiguration() {
@@ -37,6 +42,12 @@ export class WbsOrganizerService {
       const errorMessage = 'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!';
       this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);
+    }
+  }
+
+  private validateWbsReferenceTreeId(treeId) {
+    if (!treeId) {
+      throw new Error('Workbreakdown Reference Tree Id is not defined');
     }
   }
 }
