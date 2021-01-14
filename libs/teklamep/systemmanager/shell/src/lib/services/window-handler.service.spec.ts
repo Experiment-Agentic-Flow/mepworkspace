@@ -25,7 +25,7 @@ describe('WindowHandlerService', () => {
 
   it('closeWindow',()=>{
     const spy = spyOn((service as any).controller, 'closeWindow');
-    service.closeWindow();
+    service.closeWindow('test');
     expect(spy).toHaveBeenCalledTimes(1);
   })
 });

@@ -31,8 +31,7 @@ export class SystemManagerRequestController {
   /**
    * Closes window
    */
-  public closeWindow() {
-    //TODO: Uncomment when functionality is done
-    this.messageHandler.sendRequest('closeWindow');
+  public closeWindow(output: string) {
+    this.messageHandler.sendRequest('closeWindow', [output]);
   }
 }

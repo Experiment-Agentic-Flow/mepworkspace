@@ -161,7 +161,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let searchData: any;
       subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 100, startRecordIndex: 5 }).subscribe(result => (searchData = result));
@@ -189,7 +188,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let searchData: any;
       subject.getAllItemsBySearchTerm(<any>{ searchWords: 'search-term', recordCount: 500, startRecordIndex: 0 }).subscribe(result => (searchData = result));
@@ -232,7 +230,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
       let searchData: any;
 
       subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
@@ -260,7 +257,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let searchData: any;
       subject.getAllEntitiesByType("TEST.TYPE").subscribe(result => (searchData = result));
@@ -328,7 +324,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let itemSetData;
 
@@ -362,52 +357,10 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB');
     });
 
-    it('should call the Topaz service passing in parameters and use the supplied tags parameter', () => {
-
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const subject: any = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-      config.topazTag = "abc123";
-
-      let itemSetData;
-
-      subject.getItemSetBySearchTerm("test", 100, 52).subscribe(result => (itemSetData = result));
-      const resultToReturnFromTopaz = <any>[{
-        id: 'ITEM_123456',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      },
-      {
-        id: 'ITEM_567894',
-        attributeSets: [
-          {
-            metaData: {},
-            data: { productLine: "PROD_123456", typeName: "Common.Product" }
-          }
-        ]
-      }
-      ];
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB&tags=abc123');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(itemSetData).toEqual([...resultToReturnFromTopaz]);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=100&offset=52&searchterms=test&backend=testDB&tags=abc123');
-    });
-
   });
 
   describe('getEntitySetByType', () => {
-    it('should call the Topaz service with the passed in parameters and not use the tags parameter', () => {
+    it('should call the Topaz service with the passed in parameters', () => {
 
       const config = TestBed.inject(TopazDataAccessConfig);
       const subject = TestBed.inject(TopazSearchService);
@@ -415,7 +368,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let itemTypeSetData;
 
@@ -431,29 +383,6 @@ describe('TopazSearchService', () => {
       expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB');
     });
 
-    it('should call the Topaz service with the passed in parameters and use the tags parameter', () => {
-
-      const config = TestBed.inject(TopazDataAccessConfig);
-      const subject = TestBed.inject(TopazSearchService);
-      const httpTestingController = TestBed.inject(HttpTestingController);
-
-      config.topazURI = 'https://dev-topazserviceTest';
-      config.topazDB = "testDB";
-      config.topazTag = "abc123";
-
-      let itemTypeSetData;
-
-      subject.getEntitySetByType("test_type", 57, 102).subscribe(result => (itemTypeSetData = result));
-      const resultToReturnFromTopaz = <any>["type_1", "type_2"];
-
-      const testRequest = httpTestingController.expectOne(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB&tags=abc123');
-      testRequest.flush(resultToReturnFromTopaz);
-
-      expect(itemTypeSetData).toEqual(<any>["type_1", "type_2"]);
-
-      expect(testRequest.request.method).toEqual('GET');
-      expect(testRequest.request.url).toEqual(config.topazURI + '/Entities?count=57&offset=102&query=item.metadata.typeName==test_type&backend=testDB&tags=abc123');
-    });
   });
 
   describe('getEntityDetails', () => {
@@ -464,7 +393,7 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
+
       let itemTypeSetData;
 
       subject.getEntityDetails("1234567891011").subscribe(result => (itemTypeSetData = result));
@@ -497,7 +426,6 @@ describe('TopazSearchService', () => {
 
       config.topazURI = 'https://dev-topazserviceTest';
       config.topazDB = "testDB";
-      config.topazTag = "";
 
       let searchData;
 

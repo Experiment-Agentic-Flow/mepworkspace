@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { GridConfig } from '../../../models/grid-config';
 @Component({
   selector: 'mep-takeoff-audit-trail-base',
@@ -22,6 +22,16 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onOptionChanged(e){
+    if(e.fullName.indexOf("filterValue") !== -1){
+      const dataGrid = e.component;
+      const selectedKeys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(selectedKeys);
+      this.selectedItemKeys = [];
+      this.showDeleteButton = false;
+    }
   }
 
   onToolbarPreparing(e) {

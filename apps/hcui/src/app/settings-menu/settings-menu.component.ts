@@ -211,7 +211,7 @@ export class SettingsMenuComponent {
     this.hideGainsightBot();
   }
 
-  clickContactsLink(e: Event) {
+  clickLink(e: Event, route: string) {
     this.closeSettingsPopover();
 
     // Avoid the clickInside/clickOut HostListeners
@@ -219,8 +219,8 @@ export class SettingsMenuComponent {
 
     // Timeout allows the dropdown to actually close (render on screen)
     setTimeout(() => {
-      if (!this.router.url.toLowerCase().includes("contacts") || this.router.url.toLowerCase().includes("contacts/")) {
-        this.router.navigateByUrl("/contacts");
+      if (!this.router.url.toLowerCase().includes(route) || this.router.url.toLowerCase().includes(`${route}/`)) {
+        this.router.navigateByUrl(`/${route}`);
         this.closePopover();
       }
       else {

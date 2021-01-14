@@ -12,7 +12,6 @@ export const environment: IEnvironment = {
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   topazDB: 'pocbd',
-  topazTag: "EstimationMEP",
   honeycombProductSKU: 'HON-LCC-PROD-D',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }

@@ -14,7 +14,7 @@ import ArrayStore from 'devextreme/data/array_store';
   styleUrls: ['./selection.component.scss']
 })
 export class SelectionComponent implements OnInit {
-  numberOfSelectedElements: string;
+  numberOfSelectedElements: number;
   options: SelectionOptions[];
 
   constructor(
@@ -23,7 +23,7 @@ export class SelectionComponent implements OnInit {
     private messageHandler: DotNetRequestMessageService
   ) {
     this.options = selectionService.getSelectionOptions();
-    this.numberOfSelectedElements = '0';
+    this.numberOfSelectedElements = 0;
   }
 
   ngOnInit() {}
@@ -33,8 +33,12 @@ export class SelectionComponent implements OnInit {
       return;
     }
 
-    this.numberOfSelectedElements = this.messageHandler.sendRequest('OnSelectionCommand', [
-      event.selectedItem.ID
-    ]).result;
+    var requestResponse = this.messageHandler.sendRequest('OnSelectionCommand', [event.selectedItem.ID]);
+
+    if (requestResponse === null) {
+      return;
+    }
+    
+    this.numberOfSelectedElements = requestResponse.result;
   }
 }

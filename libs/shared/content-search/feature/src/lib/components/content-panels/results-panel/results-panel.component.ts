@@ -60,7 +60,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         withLatestFrom(this.contentProviderFacade.selectedContentProvider$)
       )
       .subscribe(([[pageNumber, totalCount, searchResults], provider]) => {
-        if (provider.searchProvider.paginationMode === 'server') {
+        if (provider.searchAdapter.paginationMode === 'server') {
           component.setPagedSearchResults(searchResults, pageNumber, totalCount);
         } else {
           component.setSearchResults(searchResults);
@@ -80,7 +80,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         } else {
           component.pageSize = currentPageSize;
         }
-        component.paginationMode = provider.searchProvider.paginationMode;
+        component.paginationMode = provider.searchAdapter.paginationMode;
       });
 
     component.enableColumnFilter = options.searchResultComponent.enableColumnFilter
@@ -91,7 +91,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       .pipe(
         takeWhile(() => this.isAlive),
         withLatestFrom(this.contentProviderFacade.selectedContentProvider$),
-        filter(([_, provider]) => provider.searchProvider.paginationMode === 'server'),
+        filter(([_, provider]) => provider.searchAdapter.paginationMode === 'server'),
         map(([pageParams, _]) => pageParams)
       )
       .subscribe(pageParams => {

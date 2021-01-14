@@ -1,24 +1,22 @@
 import { TestBed, async } from '@angular/core/testing';
-
-import { UserResolverService } from './user-resolver.service';
-import { AuthFacade } from '@hcworkspace/persist';
 import { of } from 'rxjs';
+import { UserResolverService } from './user-resolver.service';
+import { StateService } from '../application-services/state.service';
 
 describe('UserResolverService', () => {
-
-  const authFacadeStub = <any> {
+  const stateServiceStub = <any> {
     userName$: of('smokey')
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [  ],
-      declarations: [  ],
+      imports: [],
+      declarations: [],
       providers: [
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: StateService, useFactory: () => stateServiceStub }
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   it('should be created', () => {

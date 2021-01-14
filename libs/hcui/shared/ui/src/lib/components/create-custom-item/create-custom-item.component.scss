@@ -68,9 +68,21 @@
   margin-right: -15px;
   margin-left: -15px;
 }
-#create-item-form {
-  margin-bottom: 20px;
+
+::ng-deep {
+  .item-catalog-description {
+    padding: 0 10px !important;
+  }
+
+  .item-details {
+    padding: 0 !important;
+  }
 }
+
+#pricing-and-labor, #item-details, #takeoff-section {
+  padding: 0 10px;
+}
+
 .btn-light-border {
   background-color: $col-white;
   border: 1px solid $col_gray_2;
@@ -179,7 +191,7 @@ input::-webkit-inner-spin-button {
   position: fixed;
   width: 300px;
   bottom: 0;
-  margin-left: -11px;
+  margin-left: -1px;
   padding: 10px;
   background-color: $col_white;
   border-left: 1px solid $col_gray_2;

@@ -31,7 +31,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       subject.setScale({id: "ScaleId"}, {id: "activeDrawId", scaleId: "activeDrawScaleId"});
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith("activeDrawId","ScaleId","activeDrawScaleId");
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith("activeDrawId",{id: "ScaleId"},"activeDrawScaleId");
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {

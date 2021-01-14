@@ -1,5 +1,5 @@
-import { TranslocoService, DefaultFallbackStrategy } from '@ngneat/transloco';
-import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy, Inject } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { Component, OnInit, Input, ViewChild, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { takeWhile, map, take } from 'rxjs/operators';
 import { of, combineLatest } from 'rxjs';
@@ -10,13 +10,10 @@ import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import * as moment from 'moment';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
 import { Region, AuthState, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AuthFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
-import { ApplicationSettingsFacade, ApplicationSettingsConfig } from '@hcworkspace/application-settings';
-import { ApplicationSettingsConfigService } from 'libs/application-settings/src/lib/config/application-settings-config.service';
 import { StateService } from '../../application-services/state.service';
-import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 
 @Component({
   selector: 'mep-newestimate',
@@ -24,10 +21,9 @@ import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access'
   styleUrls: ['./newestimate.component.scss']
 })
 export class NewestimateComponent implements OnInit, OnDestroy {
-
   @ViewChild(DxFormComponent) estimateForm: DxFormComponent;
-  @ViewChild("nameTextBox") nameTextBoxInstance: DxSelectBoxComponent;
-  @ViewChild("mcaaExpiredWarning") mcaaExpiredWarning;
+  @ViewChild('nameTextBox') nameTextBoxInstance: DxSelectBoxComponent;
+  @ViewChild('mcaaExpiredWarning') mcaaExpiredWarning;
 
   alive = true;
   authState: Observable<AuthState>;
@@ -75,7 +71,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @Output() saved: EventEmitter<boolean> = new EventEmitter();
   @Output() canceled: EventEmitter<boolean> = new EventEmitter();
 
-
   dateFormatter = {
     formatter: (date) => {
       const options = { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" };
@@ -88,15 +83,14 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   };
 
   constructor(private estimateFacade: EstimatesFacade, private logsFacade: LogsFacade,
-    private mcaaFacade: McaaFacade, private estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService,
-    private appSettingsFacade: ApplicationSettingsFacade, @Inject(ApplicationSettingsConfigService) private appSettingsConfig: ApplicationSettingsConfig) {
+    private estimateStateService: StateService, private dateUtilsService: DateutilsService, private translocoService: TranslocoService) {
     this.translationEstimates = translocoService.translateObject('estimates');
     //devnote: needed so devextreme callback method can see the component properties
     this.validateCallBackEstimateIdNotTaken = this.validateCallBackEstimateIdNotTaken.bind(this);
     this.validateCallBackEstimateNameNotTaken = this.validateCallBackEstimateNameNotTaken.bind(this);
     this.validateCallBackDateRangeValid = this.validateCallBackDateRangeValid.bind(this);
     this.validateCallBackContentLanguageSet = this.validateCallBackContentLanguageSet.bind(this);
-    this.mcaaAuthDetails$ = this.mcaaFacade.mcaaAuthDetails$;
+    this.mcaaAuthDetails$ = this.estimateStateService.mcaaAuthDetails$;
     this.mcaaLaborFeatureFlag$ = this.estimateStateService.featureMCAALabor$;
 
     this.estimateStateService.isUkLicense$.pipe(
@@ -105,7 +99,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.isCHLicense$.pipe(
       take(1)).subscribe(result => this.isCHLicense = result);
 
-    this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings) => {
+    this.estimateStateService.companySettings$.pipe(take(1)).subscribe((companySettings) => {
       this.region = companySettings.region;
       this.industry = companySettings.industry;
     });
@@ -115,7 +109,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
     // show Mcaa Labor in list but disabled if the Mcaa feature flag is set, the user has expired authentication token and it is a new estimate (HON-1926)
     this.showDisabledMcaaLabor$ = combineLatest([this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$]).pipe
       (map(([mcaaLaborFeatureFlag, mcaaAuthDetails]) => {
-
         if (mcaaLaborFeatureFlag && mcaaAuthDetails.mcaaTokenExpired && !this.isExistingEstimate && !this.isUkLicense && !this.isCHLicense) {
           return true;
         }
@@ -124,7 +117,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
 
     this.allowedLaborUnits$ = combineLatest(this.mcaaLaborFeatureFlag$, this.mcaaAuthDetails$, this.showDisabledMcaaLabor$, of(this.laborUnits)).pipe(
       map(([mcaaLaborFeatureFlag, mcaaAuthDetails, disableMcaaLabor, laborUnits]) => {
-
         // Default new estimates to "Trimble Labor" (for US) and "UK Labour" (for UK) if "MCAA Labour" is unavailable
         if (!mcaaLaborFeatureFlag || !mcaaAuthDetails.mcaaToken || mcaaAuthDetails.mcaaTokenExpired) {
           if (this.estimateViewModel && !this.isExistingEstimate) {
@@ -365,7 +357,7 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.alive = false;
     // moved this line from resetLocale to be able to test the default case
-    const language = this.appSettingsConfig.regionLocales[this.region] || 'en-US';
+    const language = this.estimateStateService.regionLocales[this.region] || 'en-US';
     this.resetLocale(language);
   }
 }

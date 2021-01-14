@@ -65,7 +65,8 @@ describe('AppComponent', () => {
       { path: 'ticksheet', component: StubComponent },
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
-      { path: 'customers', component: StubComponent }
+      { path: 'customers', component: StubComponent },
+      { path: 'estimate-takeoff', component: StubComponent } 
     ];
 
     const storeStub = {
@@ -205,6 +206,19 @@ describe('AppComponent', () => {
     const router: Router = TestBed.inject(Router);
 
     router.navigate(['/ticksheet']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isMenuHidden).toBe(false);
+      done();
+    });
+  });
+
+  it('should set isMenuHidden false when route url starts with /estimate-takeoff', async done => {
+    const router: Router = TestBed.inject(Router);
+
+    router.navigate(['/estimate-takeoff']).then(() => {
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
