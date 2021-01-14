@@ -28,6 +28,7 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
+import { CustomItemsOverviewComponent } from './containers/custom-items-overview/custom-items-overview.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -124,7 +125,8 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
     AddTakeoffItemComponent,
-    CustomItemGridComponent
+    CustomItemGridComponent,
+    CustomItemsOverviewComponent
   ],
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
