@@ -555,7 +555,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
-    }
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
