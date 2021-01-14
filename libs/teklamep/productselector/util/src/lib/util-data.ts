@@ -19,17 +19,12 @@ export const valvesSubcategories: string[] = [
   // 'SAFETYVALVE'
 ];
 
-export const pumpsSubcategories: string[] = [
-  'DOUBLEPUMP',
-  'PUMP',
-  'FOUNDATIONPUMP'
-];
+export const pumpsSubcategories: string[] = ['DOUBLEPUMP', 'PUMP', 'FOUNDATIONPUMP'];
 
 // Css classes
 export const selectedItemCss = 'selected-item';
 export const stateDisabled = 'dx-state-disabled';
-export const dropdownContent =
-  '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
+export const dropdownContent = '.dx-dropdownlist-popup-wrapper.dx-popup-wrapper .dx-overlay-content';
 export const redMarginDropdown = 'red-margins';
 export const noTopMarginDropdown = 'no-top-margin';
 
@@ -40,14 +35,12 @@ export const inchUnit = 'Inch';
 export const mmUnit = 'Milimeter';
 export const dnUnit = 'DN';
 
-export const inchesDataBaseExtension = '\'\'';
+export const inchesDataBaseExtension = "''";
 export const mmExtension = ' mm';
 
-export const displayDnDiameters = (value: string) =>
-  value.replace(/[^0-9](?=[0-9])/g, '$& ');
+export const displayDnDiameters = (value: string) => value.replace(/[^0-9](?=[0-9])/g, '$& ');
 
-export const displayInchesDiameters = (value: string) =>
-  value.replace(inchesDataBaseExtension, ' in');
+export const displayInchesDiameters = (value: string) => value.replace(inchesDataBaseExtension, ' in');
 
 export const keyCodes = {
   Tab: 9
