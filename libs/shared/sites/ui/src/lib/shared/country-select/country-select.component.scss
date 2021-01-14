@@ -15,11 +15,20 @@
     border-radius: 0px;
     box-shadow: none;
 
-    & .ng-value-container{
+    & .ng-value-container {
       border-radius: 0px;
       padding-left: 8px;
-      & .ng-value{
+      & .ng-value {
         border-radius: 0px;
+      }
+
+      & .ng-input {
+        padding-left: 8px;
+        padding-right: 0px;
+      }
+
+      & .ng-input > input {
+        font-size: $font-size-regular;
       }
 
       & .ng-placeholder {
@@ -32,11 +41,3 @@
     }
   }
 }
-
-.country-tag {
-  font-size: $font-size-regular;
-  margin-top: auto;
-  margin-bottom: auto;
-  text-align: left;
-}
-
