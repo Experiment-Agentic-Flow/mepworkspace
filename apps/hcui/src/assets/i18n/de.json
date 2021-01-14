@@ -572,7 +572,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
