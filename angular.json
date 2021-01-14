@@ -70,7 +70,8 @@
               "devextreme",
               "devextreme-angular",
               "devextreme-aspnet-data-nojquery",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -879,7 +880,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -1558,7 +1560,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -1879,7 +1882,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -2570,7 +2574,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -2969,7 +2974,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
@@ -3821,7 +3827,8 @@
             "allowedCommonJsDependencies" : [
               "devextreme",
               "devextreme-angular",
-              "jquery"
+              "jquery",
+              "flat"
             ]
           },
           "configurations": {
