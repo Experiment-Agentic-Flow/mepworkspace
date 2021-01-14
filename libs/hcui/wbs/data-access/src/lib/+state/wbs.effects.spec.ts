@@ -2,7 +2,7 @@ import { WbsConfig } from './../config/wbsConfig';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/utils-common';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
@@ -13,8 +13,9 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as TC from 'trimble-connect-sdk';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
+import { WbsStateService } from '../application-services/wbs-state.service';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
@@ -42,11 +43,23 @@ describe('WbsEffects', () => {
     treeName: 'Work Breakdown'
   };
 
-  const wbsFacade: WbsFacade = <any> {
+  const wbsFacade: WbsFacade = <any>{
     getReferenceDataEntry() {
-      return of(wbsReferenceData)
+      return of(wbsReferenceData);
     }
-  }
+  };
+
+  const wbsStateService: WbsStateService = <any>{
+    get companyRegion$() {
+      return EMPTY;
+    },
+    get companyIndustry$() {
+      return EMPTY;
+    },
+    get companySettings$() {
+      return EMPTY;
+    }
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -58,6 +71,7 @@ describe('WbsEffects', () => {
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
+        { provide: WbsStateService, useFactory: () => wbsStateService },
         provideMockActions(() => actions$)
       ]
     });
@@ -70,7 +84,7 @@ describe('WbsEffects', () => {
 
   describe('createCustomerForest$', () => {
     it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess action when service result is Ok', fakeAsync(() => {
-      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeId: '' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const treeResponse: WbsTreeResponse = <any>{
@@ -95,7 +109,7 @@ describe('WbsEffects', () => {
     }));
 
     it('should dispatch wbsError action when response.ok is false ', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeId: '' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const treeResponse: WbsTreeResponse = <any>{
@@ -119,7 +133,7 @@ describe('WbsEffects', () => {
     });
 
     it('should dispatch wbsError action when there is an error from WbsOrganizerService', () => {
-      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId', referenceTreeId: '' }));
       organizerServiceStub = TestBed.inject(WbsOrganizerService);
 
       const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(cold('#', {}, 'error'));
@@ -181,22 +195,63 @@ describe('WbsEffects', () => {
         result.push(response);
       });
       tick();
-      
+
       expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch wbsError action when there is an error from WbsService', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData()});
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData() });
       wbsServiceStub = TestBed.inject(WbsService);
 
       const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(cold('#', {}, 'error'));
       const payloadError = { message: 'Load Wbs Reference Data request failed!', error: 'error' };
 
       effects = TestBed.inject(WbsEffects);
-      
+
       expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsError(payloadError) }));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('checkforCustomerWbsForest$', () => {
+    it('should dispatch [Wbs] Create Customer Wbs Forest when wbsForestId is null', () => {
+      const wbsStateService = TestBed.inject(WbsStateService);
+      wbsStateService.companySettings$ = of(<any>{ tenant: '12345678' });
+
+      const referenceTreeId = '12';
+
+      actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest({ referenceTreeId: referenceTreeId }) });
+
+      const subject: WbsEffects = TestBed.inject(WbsEffects);
+
+      expect(subject.checkForCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.createCustomerWbsForest({ customerId: '12345678', referenceTreeId: referenceTreeId })
+        })
+      );
+    });
+
+    it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when wbsForestId is not null ', () => {
+      const estimationSettings: EstimationSettings = {
+        wbsForestId: 'forestID'
+      };
+      const wbsStateService = TestBed.inject(WbsStateService);
+      wbsStateService.companySettings$ = of(<any>{ estimationSettings: estimationSettings });
+      const referenceTreeId = '12';
+
+      actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest({ referenceTreeId: referenceTreeId }) });
+
+      const subject: WbsEffects = TestBed.inject(WbsEffects);
+
+      expect(subject.checkForCustomerWbsForest$).toBeObservable(
+        hot('a', {
+          a: WbsActions.customerHasWbsForest({
+            forestId: estimationSettings.wbsForestId,
+            referenceTreeId: referenceTreeId
+          })
+        })
+      );
     });
   });
 });

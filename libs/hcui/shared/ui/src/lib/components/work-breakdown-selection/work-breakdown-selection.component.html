@@ -1,5 +1,5 @@
 <div id="workBreakdownSection" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
-  <div class="wbs-title-section">
+  <div class="wbs-section">
     <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
   </div>
 
@@ -14,12 +14,15 @@
       [addTag]="onCreateNewWbs"
       addTagText=""
       [selectOnTab]="true"
+      [clearable]="false"
       (change)="onChanges($event)">
       <ng-template ng-label-tmp let-item="item" let-clear="clear">
         <div class="wbs-tag">
           <div class="wbs-tag-wrapper">
-            {{item.nodeName}}
-            <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            <div class="ng-value-label text-truncate" id="wbsDisplayValue">
+              {{item.nodeName}}
+              <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            </div>
           </div>
         </div>
       </ng-template>
