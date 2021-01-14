@@ -15,7 +15,8 @@ export interface EstimateLineItem {
   netPrice: number;
   priceLaborUnit: string;
   priceTotal: number;
-  sizes: string[];
+  size: string; // used for size property from a Content Source
+  sizes: string[]; // used to store size1, size2, size3
   unitPrice: number;
   quantity: number;
 }
