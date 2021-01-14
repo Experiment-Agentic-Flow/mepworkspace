@@ -144,10 +144,12 @@ export class GraphicalTakeoffComponent implements OnInit {
     
     if(canDeleteDrawing) {
       this.isDeleteDialogVisible = true;
+      this.isRemoveDialogVisible = false;
       this.drawingToDelete = drawing;
     }
     else {
       this.isRemoveDialogVisible = true;
+      this.isDeleteDialogVisible = false;
     }
   }
 

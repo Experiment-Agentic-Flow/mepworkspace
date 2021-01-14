@@ -427,6 +427,15 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.isDeleteDialogVisible).toBe(true);
       }));
 
+      it('should set isDeleteDialogVisible to false if canDeleteDrawing is false', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(false));
+        component.isDeleteDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isDeleteDialogVisible).toBe(false);
+      }));
+
       it('should set drawingToDelete if canDeleteDrawing is true', ( async () => {
         const stateService = TestBed.inject(StateService);
         spyOn(stateService, "canDeleteDrawing").and.returnValue(of(true));
@@ -444,6 +453,15 @@ describe('GraphicalTakeoffComponent', () => {
         await component.onDeleteDrawing({id: "id"} as DrawingListModel);
         fixture.detectChanges();
         expect(component.isRemoveDialogVisible).toBe(true);
+      }));
+
+      it('should set isRemoveDialogVisible to false if canDeleteDrawing is true', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(true));
+        component.isRemoveDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isRemoveDialogVisible).toBe(false);
       }));
   
     });
