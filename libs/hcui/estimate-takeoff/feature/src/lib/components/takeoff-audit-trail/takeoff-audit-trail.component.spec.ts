@@ -97,12 +97,12 @@ describe('TakeoffAuditTrailComponent', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      let d = $.Deferred();
+      const deferred = $.Deferred();
       const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then(value =>
-        d.resolve(value)
+        deferred.resolve(value)
       );
 
-      return d.promise();
+      return deferred.promise();
     });
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -133,10 +133,10 @@ describe('TakeoffAuditTrailComponent', () => {
 
     component.auditTrail = <any>{ reload() {} };
     const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => {
-      const d = $.Deferred();
-      d.resolve();
+      const deferred = $.Deferred();
+      deferred.resolve();
 
-      const promiseWithFinally = d.promise() as any;
+      const promiseWithFinally = deferred.promise() as any;
       promiseWithFinally.finally = () => {};
 
       return promiseWithFinally;
