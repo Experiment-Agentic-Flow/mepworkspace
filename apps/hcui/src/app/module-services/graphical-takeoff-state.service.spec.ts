@@ -3,19 +3,42 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import {AuthFacade} from '@hcworkspace/persist';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, TakeoffConfig, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 describe('GraphicalTakeoffStateService', () => {
+  
+  const storeStub = {
+    select: () => of(),
+    dispatch: () => {},
+    pipe: () => of()
+
+  }
+
+  const stateServiceStub: StateService = <any> {
+    isUkLicenseFlag$: of(false),
+    isEUContent$: of(false)
+  };
+
+  const config: TakeoffConfig = <any>{};
+
   beforeEach(() => {
 
     TestBed.configureTestingModule({
+      imports:[HttpClientTestingModule],
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
         { provide: AuthFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
-        { provide: ContentProviderFactory, useValue: {}}
+        { provide: ContentProviderFactory, useValue: {}},
+        { provide: TakeoffConfig, useFactory: () => config },
+        { provide: Store, useFactory: () => storeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AuthFacade, useValue: {} }
       ]
     });
   });
