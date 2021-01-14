@@ -18,17 +18,17 @@ import {
 } from './extensions/extension-methods';
 
 @Component({ selector: 'mock-cell-template' })
-class MockCellTemplateComponent implements BaseCellTemplateComponent {
+class MockCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
 @Component({ selector: 'mock-edit-cell-template' })
-class MockEditCellTemplateComponent implements BaseCellTemplateComponent {
+class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
 @Component({ selector: 'mock-header-cell-template' })
-class MockHeaderCellTemplateComponent implements BaseCellTemplateComponent {
+class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
@@ -42,7 +42,7 @@ class MockHeaderCellTemplateComponent implements BaseCellTemplateComponent {
     </mep-grid>
   `
 })
-class GridWrapperComponent { }
+class GridWrapperComponent {}
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -242,45 +242,64 @@ describe('MEPGridComponent', () => {
     it(`should not clear groupings when the grid is not configured`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}] };
+      component.gridOptions = <any>{ columns: [{}], editing: {} };
 
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+        .componentInstance as DxDataGridTestDoubleComponent;
       const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
+
       component.groupByColumns = ['material'];
       fixture.detectChanges();
 
       expect(clearGroupingSpy).not.toHaveBeenCalled();
-    })
+    });
 
     it(`should clear groupings when the grid is configured`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}] };
+      component.gridOptions = <any>{ columns: [{}], editing: {} };
 
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
-      component.dxGrid = <any>dxGrid;
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+        .componentInstance as DxDataGridTestDoubleComponent;
 
       const clearGroupingSpy = spyOn(dxGrid.instance, 'clearGrouping');
-      component.groupByColumns = ['material'];
       fixture.detectChanges();
 
+      component.groupByColumns = ['material'];
+
       expect(clearGroupingSpy).toHaveBeenCalled();
-    })
+    });
 
     it(`should setup the grid based on the groupByColumns input`, () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
-      component.gridOptions = <any>{ columns: [{}] };
+      component.gridOptions = <any>{ columns: [{}], editing: {} };
 
-      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent)).componentInstance as DxDataGridTestDoubleComponent;
-      component.dxGrid = <any>dxGrid;
+      const dxGrid = fixture.debugElement.query(By.directive(DxDataGridTestDoubleComponent))
+        .componentInstance as DxDataGridTestDoubleComponent;
 
       const columnOptionSpy = spyOn(dxGrid.instance, 'columnOption');
+      fixture.detectChanges();
+
+      component.groupByColumns = ['material', 'vendor'];
+
+      expect(columnOptionSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('should disable editing/updating grid while grouping applied', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+
+      component.gridOptions = <any>{ columns: [{}], editing: { allowUpdating: true } };
+      fixture.detectChanges();
+
+      component.dxGrid.editing = { allowUpdating: true };
+
       component.groupByColumns = ['material', 'vendor'];
       fixture.detectChanges();
 
-      expect(columnOptionSpy).toHaveBeenCalledTimes(2);
-    })
+      expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
+    });
   });
 
   describe('column summaries', () => {
