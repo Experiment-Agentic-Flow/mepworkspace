@@ -18,7 +18,7 @@ export class NorthAmericaMechanicalProviderConfig {
     return <GridColumn[]>[
       this.gridDefinition.catalogNumber,
       this.gridDefinition.itemDescription,
-      this.gridDefinition.sizeId,
+      this.gridDefinition.size,
       this.gridDefinition.quantity,
       this.gridDefinition.unitPrice,
       this.gridDefinition.discountMultiplier,
