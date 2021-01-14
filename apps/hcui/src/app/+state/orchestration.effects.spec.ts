@@ -635,14 +635,14 @@ describe('Orchestration effects', () => {
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
 
-  it('should dispatch [Wbs] Check for Customer Wbs Forest on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
+  it('should dispatch [Wbs] Load Wbs Reference Data on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureWBS$ = of(true);
     actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{})});
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: WbsActions.checkforCustomerWbsForest()}));
+    expect(subject.loadWbsReferenceData$).toBeObservable(hot('a', { a: WbsActions.loadWbsReferenceData()}));
   });
 
   it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is false', () => {
@@ -652,7 +652,7 @@ describe('Orchestration effects', () => {
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.checkforCustomerWbsForest$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    expect(subject.loadWbsReferenceData$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
   });
 
   it('should dispatch [Contacts] loadContacts action on [Summary] loadContacts action', () => {
@@ -673,23 +673,7 @@ describe('Orchestration effects', () => {
     );
   });
 
-  it('should dispatch LoadCompanySettings and loadWbsReferenceData on InitialFeatureFlagSuccess action when TruEst_Dev_BaseWBS is true', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = <any>of({ TruEst_Dev_BaseWBS: true });
-
-    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-    actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
-
-    expect(subject.loadSettings$).toBeObservable(
-      hot('(ab)', { a: new LoadCompanySettings(), b: WbsActions.loadWbsReferenceData() })
-    );
-  });
-
-  it('should dispatch only LoadCompanySettings on InitialFeatureFlagSuccess action when TruEst_Dev_BaseWBS is false', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = <any>of({ TruEst_Dev_BaseWBS: false });
-
+  it('should dispatch LoadCompanySettings on InitialFeatureFlagSuccess action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new InitialFeatureFlagSuccess(<any>{}) });
@@ -859,37 +843,6 @@ describe('Orchestration effects', () => {
       expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).not.toHaveBeenCalled();
     })
   })
-
-  describe('createCustomerWbsForest$', () => {
-    it('should dispatch [Wbs] Create Customer Wbs Forest when wbsForestId is null', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-
-      appSettingsFacade.companySettings$ = of(<any>{ tenant: '12345678' });
-
-      actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest() });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createCustomerWbsForest$).toBeObservable(
-        hot('a', { a: WbsActions.createCustomerWbsForest({ customerId: '12345678' }) })
-      );
-    });
-
-    it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when wbsForestId is not null ', () => {
-      const estimationSettings: EstimationSettings = {
-        wbsForestId: 'forestID'
-      };
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-
-      appSettingsFacade.companySettings$ = of(<any>{ estimationSettings: estimationSettings });
-
-      actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest() });
-
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createCustomerWbsForest$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
-    });
-  });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
     it('should dispatch SaveCompanyWbsForest and Redirect to estimates actions', () => {

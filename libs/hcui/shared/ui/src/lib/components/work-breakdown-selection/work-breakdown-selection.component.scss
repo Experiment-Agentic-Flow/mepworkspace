@@ -13,7 +13,7 @@
   padding-left: 8px;
 }
 
-:host #workBreakdownSection ::ng-deep .wbs-title-section {
+:host #workBreakdownSection ::ng-deep .wbs-section {
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -35,22 +35,23 @@
   font-size: 14px;
   line-height: 21px;
   display: flex;
+  flex: 1;
   align-items: center;
 
   color: $col_gray_8;
 }
 
 .wbs-tag-wrapper {
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding-top: 3px;
+  display: flex;
 }
 
 .wbs-tag {
   height: 24px;
   border-radius: 12px;
   font-size: $font-size-small;
-  padding-left: 8px;
-  padding-right: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
   margin-top: auto;
   margin-bottom: auto;
   cursor: pointer;

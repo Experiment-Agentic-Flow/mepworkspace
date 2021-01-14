@@ -1,7 +1,7 @@
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType, WbsNode } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export abstract class StateService {
@@ -15,4 +15,5 @@ export abstract class StateService {
   abstract companyIndustry$: Observable<DiscriminatorIndustry>;
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
+  abstract customerWbsNodes$: Observable<WbsNode[]>;
 }

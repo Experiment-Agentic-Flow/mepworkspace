@@ -7,8 +7,7 @@ import {
   CreateCustomItemFormModel,
   PriceLaborQuantity,
   sizeValidator,
-  wbsSetMockItems$,
-  WbsSet
+  WbsNode
 } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -38,7 +37,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   featureWBS$: Observable<boolean>;
   alive = true;
-  wbsSetItems$: Observable<WbsSet[]>;
+  wbsSetItems$: Observable<WbsNode[]>;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
@@ -93,7 +92,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     };
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
-        this.wbsSetItems$ = wbsSetMockItems$;
+        this.wbsSetItems$ = this.stateService.customerWbsNodes$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });

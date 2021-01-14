@@ -1,5 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsSet } from '../../models/wbs-set.model';
+import { WbsNode } from '../../models/wbs-node.model';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
 
 describe('WorkBreakdownSelectionComponent', () => {
@@ -74,15 +74,13 @@ describe('WorkBreakdownSelectionComponent', () => {
     fixture.detectChanges();
 
     const nodeName = 'zorro';
-    const expectedWbsSet: WbsSet = {
+    const expectedWbsSet: WbsNode = {
       nodeId: '',
       nodeName: nodeName,
       treeId: '',
-      treeName: '',
-      forestId: '',
-      context: ''
+      forestId: ''
     };
-    const actualWbsSet: WbsSet = component.onCreateNewWbs(nodeName);
+    const actualWbsSet: WbsNode = component.onCreateNewWbs(nodeName);
 
     expect(actualWbsSet).toEqual(expectedWbsSet);
   });
@@ -93,7 +91,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     component.items = wbsMockData;
     fixture.detectChanges();
 
-    const newWbsSet: WbsSet = <any>{
+    const newWbsSet: WbsNode = <any>{
       nodeName: 'Area 5',
       treeId: '',
       treeName: ''
@@ -110,7 +108,7 @@ describe('WorkBreakdownSelectionComponent', () => {
     component.items = wbsMockData;
     fixture.detectChanges();
 
-    const existingWbsSet: WbsSet = wbsMockData[0];
+    const existingWbsSet: WbsNode = wbsMockData[0];
     const expectedWbsSet = wbsMockData;
     component.onChanges(existingWbsSet);
 

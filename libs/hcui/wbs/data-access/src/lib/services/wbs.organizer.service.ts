@@ -5,7 +5,7 @@ import { Inject, Injectable } from '@angular/core';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
-import { CreateTreeRequest } from 'trimble-connect-sdk';
+import { CreateTreeRequest, ListNodesResponse } from 'trimble-connect-sdk';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +19,6 @@ export class WbsOrganizerService {
   {}
 
   createCustomerForest(forestId: string, treeId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
-
     this.validateConfiguration();
     this.validateWbsReferenceTreeId(treeId);
 
@@ -34,7 +33,13 @@ export class WbsOrganizerService {
       TC.ServiceResponse<WbsTreeResponse>
     >;
     return from(createTreeResult);
-    
+  }
+
+  listNodes(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>>{
+    const nodes = this.organizerClient.listNodes(forestId, treeId) as Promise<
+      TC.ServiceResponse<ListNodesResponse>
+    >;
+    return from(nodes);
   }
 
   private validateConfiguration() {
