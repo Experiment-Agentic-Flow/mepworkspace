@@ -70,7 +70,7 @@ export class ContentSearchService {
       if (exsitingPovider) {
         this.contentProviderFacade.selectedContentProvider$.pipe(
           take(1)
-        ).subscribe(selectedProvider => { selectedProvider
+        ).subscribe(selectedProvider => {
           if (!selectedProvider) {
             this.contentProviderFacade.selectContentProvider(exsitingPovider.id);
           }
