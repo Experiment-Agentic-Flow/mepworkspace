@@ -555,7 +555,10 @@
     },
     "drawingScale": {
       "noScaleSet": "No Scale Set"
-    }
+    },
+    "upload": "Upload",
+    "uploadYourDrawingsModalTitle": "Upload your drawings"
+
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",

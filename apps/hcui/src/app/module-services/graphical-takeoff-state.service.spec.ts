@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import {AuthFacade} from '@hcworkspace/persist';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
@@ -10,13 +11,14 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} }
+        { provide: TakeoffFacade, useValue: {} },
+        { provide: AuthFacade, useValue: {} }
       ]
     });
   });
 
   it('should be created', () => {
-   
+
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     expect(subject).toBeDefined();
   });
@@ -45,7 +47,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-    
+
     it('Should not call drawingsFacade.editDrawingScale if scale is truthy and activedrawing is falsy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -57,6 +59,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-  
+
   });
 });

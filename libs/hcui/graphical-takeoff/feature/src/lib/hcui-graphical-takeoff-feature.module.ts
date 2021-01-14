@@ -8,6 +8,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
+import { DxPopupModule } from 'devextreme-angular';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { GraphicalPanelBottomComponent } from './components/graphical-panel-bottom/graphical-panel-bottom.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -25,7 +26,7 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, HcuiEstimateTakeoffUiModule.forRoot(), UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, NgSelectModule, FormsModule],
+  imports: [CommonModule, HcuiEstimateTakeoffUiModule.forRoot(), UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, NgSelectModule, FormsModule, DxPopupModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
