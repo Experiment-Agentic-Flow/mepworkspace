@@ -2,13 +2,12 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
-import { PurchaseOrderComponent } from './purchase-order/purchase-order.component';
+import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
 
-
-export const purchaseOrderRoutes: Route[] = [
+export const purchaseOrdersRoutes: Route[] = [
   {
     path: '',
-    component: PurchaseOrderComponent,
+    component: PurchaseOrdersComponent,
     canActivate: [FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_PurchaseOrders', redirectTo: 'estimates' } }
   }
@@ -16,6 +15,6 @@ export const purchaseOrderRoutes: Route[] = [
 
 @NgModule({
   imports: [CommonModule],
-  declarations: [PurchaseOrderComponent]
+  declarations: [PurchaseOrdersComponent]
 })
-export class HcuiPurchaseOrderFeatureModule {}
+export class HcuiPurchaseOrdersFeatureModule {}
