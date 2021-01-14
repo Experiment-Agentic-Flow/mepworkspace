@@ -158,10 +158,11 @@ describe('ContentSearchService', () => {
       expect(contentProviderStub.addContentProvider).not.toHaveBeenCalled();
     });
 
-    it('should select a provider that has already been added', () => {
+    it('should select a provider that has already been added if there is no provider selected', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderStub.contentProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider'}]);
+      contentProviderStub.selectedContentProvider$ =of(null);
       const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
       const providerConfig = new MockProviderConfig();
