@@ -80,4 +80,21 @@ describe('EstimateTakeoffFacade', () => {
 
     expect(emits[0]).toBeTruthy();
   });
+
+  it('isItemAdded$ should return true if an item has been added', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake(selector => {
+      if (selector === EstimateTakeoffSelectors.getIsItemAdded) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isItemAdded$.subscribe(result => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
 });

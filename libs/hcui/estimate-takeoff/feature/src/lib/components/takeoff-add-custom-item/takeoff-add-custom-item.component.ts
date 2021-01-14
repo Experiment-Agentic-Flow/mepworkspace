@@ -2,16 +2,10 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  CreateCustomItemFormModel,
-  PriceLaborQuantity,
-  sizeValidator,
-  wbsSetMockItems$,
-  WbsSet
-} from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -43,17 +37,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.priceLaborQuantity = {
-      price: {
-        price: 0
-      },
-      labor: {
-        labor: 0
-      },
-      quantity: 0,
-      priceLaborUnit: '1'
-    };
-
+    this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
 
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
@@ -66,6 +50,19 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
+  }
+
+  initPriceLaborQuantity() {
+    this.priceLaborQuantity = {
+      price: {
+        price: 0,
+      },
+      labor: {
+        labor: 0
+      },
+      quantity: 0,
+      priceLaborUnit: '1'
+    };
   }
 
   public createFormObject(): FormGroup {
@@ -85,7 +82,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   onFormSubmit() {
     this.isFormSubmitted = true;
-    debugger;
+
     if (this.itemForm.valid) {
       const { sizeOne, sizeTwo, sizeThree } = this.itemForm.value;
       this.itemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];

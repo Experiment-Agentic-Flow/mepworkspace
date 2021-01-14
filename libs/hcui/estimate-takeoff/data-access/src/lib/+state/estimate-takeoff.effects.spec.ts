@@ -54,7 +54,7 @@ describe('EstimateTakeoffEffects', () => {
       const result = [];
       effect.$addItem.subscribe(res => {
         result.push(res);
-        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess());
+        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({isItemAdded:true}));
       });
       tick();
 
