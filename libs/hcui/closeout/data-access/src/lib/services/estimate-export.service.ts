@@ -141,7 +141,8 @@ export class EstimateExportService {
       },
       estimateTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateTotal')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateTotal') +
+        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       finalTotalMarkup: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup')
