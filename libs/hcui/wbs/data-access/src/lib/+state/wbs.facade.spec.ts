@@ -5,12 +5,13 @@ import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { EMPTY, of } from 'rxjs';
-import { WbsReferenceData } from '../models/wbsReferenceData';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
-    customerHasWbsForest: false,
-    wbsReferenceDataList: null
+    customerForest: undefined,
+    customerReferenceTreeId: undefined,
+    wbsReferenceDataList: null,
+    nodes: []
   };
 
   let store: MockStore<WbsPartialState>;
@@ -28,19 +29,21 @@ describe('WbsFacade', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('getReferenceDataEntry should return WbsReferenceData by treeName', () => {
+  it('getWbsByRegionIndustryName should return WbsReferenceData by region, industry and treeName', () => {
     const subject = TestBed.inject(WbsFacade);
 
     const treeName = 'Wbs test tree';
+    const region = 'UK';
+    const industry = 'Electrical';
     spyOn(store, 'select').and.callFake(selector => {
-      if (selector === wbsQuery.getReferenceDataEntry) {
-        return of(<WbsReferenceData>{ treeName: treeName });
+      if (selector === wbsQuery.getWbsByRegionIndustryName) {
+        return of(<any>{ treeName: treeName, region: region, industry: industry });
       }
       return EMPTY;
     });
 
     const emits = [];
-    subject.getReferenceDataEntry(treeName).subscribe(data => emits.push(data));
-    expect(emits).not.toBeNull();
+    subject.getWbsByRegionIndustryName(region, industry, treeName).subscribe(data => emits.push(data));
+    expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry });
   });
 });

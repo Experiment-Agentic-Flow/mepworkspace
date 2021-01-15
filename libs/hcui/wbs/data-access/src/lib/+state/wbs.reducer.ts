@@ -41,6 +41,10 @@ export const reducer = createReducer(
     ...state,
     customerForest: action.forestId
   })),
+  on(WbsActions.loadNodes, (state) => ({
+    ...state,
+    nodes: []
+  })),
   on(WbsActions.loadNodesSuccess, (state, action) => ({
     ...state,
     nodes: action.payload

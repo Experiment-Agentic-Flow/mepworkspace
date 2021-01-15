@@ -61,7 +61,6 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -77,8 +76,7 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
-    private appSettingsFacade: ApplicationSettingsFacade,
-    private wbsFacade: WbsFacade
+    private appSettingsFacade: ApplicationSettingsFacade
   ) {}
 
   @Effect()

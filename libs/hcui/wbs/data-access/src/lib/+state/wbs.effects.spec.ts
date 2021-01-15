@@ -16,12 +16,15 @@ import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
+import { ListNodesResponse } from 'trimble-connect-sdk';
+import { using } from 'jasmine-test-cases';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
   let effects: WbsEffects;
   let organizerServiceStub: WbsOrganizerService = <any>{
-    createCustomerForest() {}
+    createCustomerForest() {},
+    listNodes() {}
   };
 
   const wbsConfig: WbsConfig = <any>{};
@@ -34,18 +37,9 @@ describe('WbsEffects', () => {
     loadReferenceData() {}
   };
 
-  const wbsReferenceData: WbsReferenceData = {
-    forestId: 'testForest2',
-    id: '4567',
-    industry: DiscriminatorIndustry.Mechanical,
-    region: 'US',
-    treeId: '3',
-    treeName: 'Work Breakdown'
-  };
-
   const wbsFacade: WbsFacade = <any>{
-    getReferenceDataEntry() {
-      return of(wbsReferenceData);
+    getWbsByRegionIndustryName() {
+      return of();
     }
   };
 
@@ -152,25 +146,26 @@ describe('WbsEffects', () => {
   });
 
   describe('wbsError$', () => {
-    it('should redirect to /apiError and show toast error when wbsError action is dispatched ', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+    using
+      .cases([{ message: 'error message', error: { message: 'error-stack' } }], [{ message: 'error message' }])
+      .it('should redirect to /apiError and show toast error when wbsError action is dispatched ', payloadError => {
+        const router = TestBed.inject(Router);
+        const routerSpy = spyOn(router, 'navigate');
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = spyOn(toastServiceStub, 'error');
+        const toastServiceStub = TestBed.inject(ToastService);
+        const toastSpy = spyOn(toastServiceStub, 'error');
 
-      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
-      actions$ = hot('a', { a: WbsActions.wbsError(payloadError) });
+        actions$ = hot('a', { a: WbsActions.wbsError(payloadError) });
 
-      effects = TestBed.inject(WbsEffects);
+        effects = TestBed.inject(WbsEffects);
 
-      expect(effects.wbsError$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
-    });
+        expect(effects.wbsError$).toBeObservable(actions$);
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+        expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error?.message}`);
+      });
   });
 
-  describe('wbsReferenceData', () => {
+  describe('loadReferenceData$', () => {
     it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
       actions$ = of(WbsActions.loadWbsReferenceData());
       wbsServiceStub = TestBed.inject(WbsService);
@@ -215,10 +210,9 @@ describe('WbsEffects', () => {
   });
 
   describe('checkforCustomerWbsForest$', () => {
-    it('should dispatch [Wbs] Create Customer Wbs Forest when wbsForestId is null', () => {
+    it('should dispatch [Wbs] Create Customer Wbs Forest on checkforCustomerWbsForest action when wbsForestId is null', () => {
       const wbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.companySettings$ = of(<any>{ tenant: '12345678' });
-
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(<any>{ tenant: '12345678' }));
       const referenceTreeId = '12';
 
       actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest({ referenceTreeId: referenceTreeId }) });
@@ -232,12 +226,14 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when wbsForestId is not null ', () => {
+    it('should dispatch [Wbs] Customer Has Wbs Forest on checkforCustomerWbsForest action when wbsForestId is not null ', () => {
       const estimationSettings: EstimationSettings = {
         wbsForestId: 'forestID'
       };
       const wbsStateService = TestBed.inject(WbsStateService);
-      wbsStateService.companySettings$ = of(<any>{ estimationSettings: estimationSettings });
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ estimationSettings: estimationSettings })
+      );
       const referenceTreeId = '12';
 
       actions$ = hot('a', { a: WbsActions.checkforCustomerWbsForest({ referenceTreeId: referenceTreeId }) });
@@ -252,6 +248,90 @@ describe('WbsEffects', () => {
           })
         })
       );
+    });
+  });
+
+  describe('loadReferenceDataSuccess$', () => {
+    it('should return checkforCustomerWbsForest action when a reference data wbs is defined', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companyIndustry$').and.returnValue(of('Electrical'));
+      spyOnProperty(wbsStateService, 'companyRegion$').and.returnValue(of('UK'));
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const wbsReferenceData: WbsReferenceData = {
+        forestId: 'testForestId',
+        id: 'testId',
+        industry: DiscriminatorIndustry.Electrical,
+        region: 'US',
+        treeId: 'testTreeId',
+        treeName: 'testTreeName'
+      };
+      const selectorSpy = spyOn(wbsFacade, 'getWbsByRegionIndustryName').and.returnValue(of(wbsReferenceData));
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(
+        hot('a', { a: WbsActions.checkforCustomerWbsForest({ referenceTreeId: wbsReferenceData.treeId }) })
+      );
+      expect(selectorSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return wbsError action when a reference data wbs is not defined', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
+
+      const wbsStateService = TestBed.inject(WbsStateService);
+      spyOnProperty(wbsStateService, 'companyIndustry$').and.returnValue(of('Electrical'));
+      spyOnProperty(wbsStateService, 'companyRegion$').and.returnValue(of('UK'));
+
+      const wbsFacade = TestBed.inject(WbsFacade);
+      const selectorSpy = spyOn(wbsFacade, 'getWbsByRegionIndustryName').and.returnValue(of(null));
+
+      effects = TestBed.inject(WbsEffects);
+      const payloadError = { message: 'Setup work breakdown for customer failed!' };
+
+      expect(effects.loadReferenceDataSuccess$).toBeObservable(cold('a', { a: WbsActions.wbsError(payloadError) }));
+      expect(selectorSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('loadNodes$', () => {
+    it('should return loadNodesSuccess action with the nodes payload', () => {
+      const forestId = 'testForest';
+      const treeId = 'testtreeId';
+
+      actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) });
+
+      const nodes = [
+        <any>{
+          forestId: forestId,
+          treeId: treeId,
+          name: 'testNodeName',
+          id: 'testNodeId'
+        }
+      ];
+      const serviceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
+        data: { items: nodes },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' }
+      };
+      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
+      const listNodesSpy = spyOn(wbsOrganizerService, 'listNodes').and.returnValue(of(serviceResponse));
+
+      effects = TestBed.inject(WbsEffects);
+      const expectedNodes = [
+        <any>{
+          forestId: forestId,
+          treeId: treeId,
+          nodeName: nodes[0].name,
+          nodeId: nodes[0].id
+        }
+      ];
+
+      expect(effects.loadNodes$).toBeObservable(
+        hot('a', { a: WbsActions.loadNodesSuccess({ payload: expectedNodes }) })
+      );
+      expect(listNodesSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -25,7 +25,12 @@ export class WbsOrganizerService {
     const treeRequest: CreateTreeRequest = {
       id: treeId,
       type: 'MEP Estimation WBS',
-      name: 'Work Breakdown'
+      name: 'Work Breakdown',
+      policy: {
+        statements: [{
+          effect: "Allow", principal: "*", action: "*", resource: "*"
+        }]
+      }
     };
 
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;

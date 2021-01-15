@@ -1,17 +1,16 @@
-import { DiscriminatorIndustry, RegionIndustryOption } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
 
 describe('Wbs Actions', () => {
   it('should return createCustomerWbsForest action', () => {
-    expect(fromWbs.createCustomerWbsForest({ customerId: 'customerId123' }).type).toBe(
+    expect(fromWbs.createCustomerWbsForest({ customerId: 'customerId123', referenceTreeId: '' }).type).toBe(
       '[Wbs] Create Customer Wbs Forest'
     );
   });
 
   it('should return checkforCustomerWbsForest action', () => {
-    expect(fromWbs.checkforCustomerWbsForest().type).toBe('[Wbs] Check for Customer Wbs Forest');
+    expect(fromWbs.checkforCustomerWbsForest({referenceTreeId: ''}).type).toBe('[Wbs] Check for Customer Wbs Forest');
   });
 
   it('should return createCustomerForestWbsSuccess action', () => {
