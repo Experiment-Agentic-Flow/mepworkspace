@@ -245,11 +245,10 @@ export class DataAccessMsdsService {
    */
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
-      const url = `${this.baseUrl}ComponentCollections/list?CurrentPage=${this.firstPage}&ItemsOnPage=${
-        this.maxStep
-      }&Filters=${encodeURIComponent(
-        `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
-      )}`;
+      const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+      const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
+      const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
+      const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${categoryFilter}${productLineFilter}`;
       return this.getBatchData(url);
     }
     return EMPTY;
@@ -401,23 +400,10 @@ export class DataAccessMsdsService {
   }
 
   getDiameters(categories: string[], manufacturers: string[]): Observable<Array<Value>> {
-    let url =
-      this.baseUrl +
-      'ComponentCollections/list?CurrentPage=' +
-      this.firstPage.toString() +
-      '&' +
-      'ItemsOnPage=' +
-      this.maxStep.toString() +
-      '&Fields=' +
-      msdsAttributes.d1 +
-      ',' +
-      msdsAttributes.d1Description +
-      ',' +
-      msdsAttributes.category +
-      ',' +
-      msdsAttributes.manufacturerItemData +
-      ',' +
-      'item.data.productLine&Filters=';
+    const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
+    const otherFields = `Fields=${msdsAttributes.d1},${msdsAttributes.d1Description},
+    ${msdsAttributes.category},${msdsAttributes.manufacturerItemData}`;
+    let url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${otherFields},item.data.productLine&Filters=`;
 
     let filters = this.stringEmpty;
 
@@ -573,7 +559,7 @@ export class DataAccessMsdsService {
   getOnePage({ url, httpClient, httpGet, pageToken, pageNumber }): Observable<any> {
     const regex = /CurrentPage=(\w+)/gi;
 
-    url = url.replace(regex, 'CurrentPage=' + String(pageNumber));
+    url = url.replace(regex, `CurrentPage=${String(pageNumber)}`);
 
     return httpGet(url, httpClient).pipe(
       map((data: any) => {

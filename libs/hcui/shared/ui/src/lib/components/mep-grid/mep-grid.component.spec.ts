@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { async, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
@@ -10,15 +10,27 @@ import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
 import { By } from '@angular/platform-browser';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
+import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
+import {
+  createExtensionMethods,
+  defaultMEPExtensionMethods,
+  MEPExtensionMethods
+} from './extensions/extension-methods';
 
 @Component({ selector: 'mock-cell-template' })
-class MockCellTemplateComponent { }
+class MockCellTemplateComponent implements BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+}
 
 @Component({ selector: 'mock-edit-cell-template' })
-class MockEditCellTemplateComponent { }
+class MockEditCellTemplateComponent implements BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+}
 
 @Component({ selector: 'mock-header-cell-template' })
-class MockHeaderCellTemplateComponent { }
+class MockHeaderCellTemplateComponent implements BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+}
 
 @Component({
   selector: 'wrapper-component',
@@ -111,7 +123,19 @@ describe('MEPGridComponent', () => {
         const commonHeaderCellTemplates = fixture.debugElement
           .query(By.directive(CommonHeaderCellTemplatesComponent))
           .injector.get(CommonHeaderCellTemplatesComponent);
-        expect(commonHeaderCellTemplates.currencySymbol).toBe('$');
+        expect(commonHeaderCellTemplates.currencySymbol).toEqual('$');
+      });
+
+      it(`should configure the common cell templates with the specified extension methods`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+
+        fixture.componentInstance.gridOptions = <any>{ extensionMethods: createExtensionMethods(), columns: [{}] };
+        fixture.detectChanges();
+
+        const commonCellTemplates = fixture.debugElement
+          .query(By.directive(CommonCellTemplatesComponent))
+          .injector.get(CommonCellTemplatesComponent);
+        expect(commonCellTemplates.extensionMethods).toEqual(defaultMEPExtensionMethods);
       });
     });
 
@@ -160,6 +184,57 @@ describe('MEPGridComponent', () => {
         expect(templateElement).toBeTruthy();
         expect(fixture.componentInstance.gridOptions.columns[0].headerCellTemplate).toEqual('header-cell-template');
       });
+
+      it(`should create the cell template with extension methods`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+          extensionMethods: createExtensionMethods()
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement
+          .query(By.directive(MockCellTemplateComponent))
+          .injector.get(MockCellTemplateComponent);
+        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
+      });
+
+      it(`should create the editCellTemplate with extension methods`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            { customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent } }
+          ],
+          extensionMethods: createExtensionMethods()
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement
+          .query(By.directive(MockEditCellTemplateComponent))
+          .injector.get(MockEditCellTemplateComponent);
+        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
+      });
+
+      it(`should create the headerCellTemplate with extension methods`, () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        fixture.componentInstance.gridOptions = <any>{
+          columns: [
+            {
+              customHeaderCellTemplate: {
+                templateName: 'header-cell-template',
+                component: MockHeaderCellTemplateComponent
+              }
+            }
+          ],
+          extensionMethods: createExtensionMethods()
+        };
+        fixture.detectChanges();
+
+        const templateElement = fixture.debugElement
+          .query(By.directive(MockHeaderCellTemplateComponent))
+          .injector.get(MockHeaderCellTemplateComponent);
+        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
+      });
     });
   });
 
@@ -206,5 +281,83 @@ describe('MEPGridComponent', () => {
 
       expect(columnOptionSpy).toHaveBeenCalledTimes(2);
     })
+  });
+
+  describe('column summaries', () => {
+    it(`should register locale data for UK English`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for US English`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-US' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for Swiss French`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'fr-CH' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for Swiss German`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'de-CH' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should setup grid summaries based on the specified column configuration`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [
+          { dataField: 'col-1', summaryDecimalPlaces: 2 },
+          { dataField: 'col-2' },
+          { dataField: 'col-3', summaryDecimalPlaces: 3 },
+        ]
+      };
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
+        expect(groupItemsCols).toEqual(['col-1', 'col-3']);
+      });
+      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
+    });
+
+    it(`should support 2 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      const value = fixture.componentInstance.format2DecimalPlaces({ value: 1234 });
+
+      expect(value).toEqual('1,234.00');
+    });
+
+    it(`should support 3 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      const value = fixture.componentInstance.format3DecimalPlaces({ value: 1234 });
+
+      expect(value).toEqual('1,234.000');
+    });
   });
 });
