@@ -1,10 +1,11 @@
-import { ContentSearchProvider } from "./content-search-provider";
+import { ContentSearchAdapter } from "./content-search-adapter";
 
 /**
- * Internal wrapper for the the content search provider adapter
+ * Internal interface for the the content search provider
  */
 export interface ContentProvider {
   id: string;
   name: string;
-  searchProvider: ContentSearchProvider;
+  key: string;
+  searchAdapter: ContentSearchAdapter;
 }

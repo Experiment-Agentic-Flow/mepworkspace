@@ -8,9 +8,29 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+
+    junitReporter: {
+      ...baseConfig.junitReporter,
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null,
+      outputDir: join(__dirname, '../../../../../../testreports'),
+      outputFile: 'teklamep-shared-utils-pipes-mark-text.xml'
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../../coverage/libs/teklamep/shared/utils/pipes/mark-text'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../../../testreports/teklamep-shared-utils-pipes-mark-text/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

@@ -17,22 +17,29 @@ export class ContentSearchEffects {
     private contentSearchFacade: ContentSearchFacade
   ) { }
 
+  selectContentProvider$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContentSearchActions.selectContentProvider),
+      mergeMap(() => [ContentSearchActions.cancelSearch(), ContentSearchActions.loadFilterCategories()]
+      )
+  ));
+
   loadSearchResults$ = createEffect(() =>
     this.actions$.pipe(
       ofType(
-        ContentSearchActions.updateSearchTerm,       
+        ContentSearchActions.updateSearchTerm,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.selectedFilterCategories$),
       switchMap(([action, selectedContent, pageSize, filterCategories]) => {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
-        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+        } else if (selectedContent.searchAdapter.paginationMode === 'server') {
           return of(
             ContentSearchActions.loadPagedSearchResults({
               pageNumber: 1,
@@ -48,9 +55,9 @@ export class ContentSearchEffects {
 
 
   private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchProvider.runSearchQuery({ 
+    return contentProvider.searchAdapter.runSearchQuery({ 
       searchTerm: searchTerm,
-      filters: searchFilters         
+      filters: searchFilters
     }).pipe(
       map(results => {
         return ContentSearchActions.loadSearchResultsSuccess(results.data);
@@ -63,13 +70,13 @@ export class ContentSearchEffects {
 
   loadFilterSearchResults$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(    
+      ofType(
         ContentSearchActions.loadFilterSearch,
         ContentSearchActions.cancelSearch,
         ContentSearchActions.clearState
       ),
       withLatestFrom(
-        this.contentProviderFacade.selectedContentProvider$, 
+        this.contentProviderFacade.selectedContentProvider$,
         this.contentSearchFacade.pageSize$,
         this.contentSearchFacade.searchTerm$
        ),
@@ -77,7 +84,7 @@ export class ContentSearchEffects {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
-        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+        } else if (selectedContent.searchAdapter.paginationMode === 'server') {
           return of(
             ContentSearchActions.loadPagedSearchResults({
               pageNumber: 1,
@@ -105,7 +112,7 @@ export class ContentSearchEffects {
           action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else {
-          return selectedContent.searchProvider
+          return selectedContent.searchAdapter
             .runPagedSearchQuery(<PagedSearchParams>{
               searchTerm: searchTerm,
               pageNumber: action.payload.pageNumber,
@@ -144,19 +151,20 @@ export class ContentSearchEffects {
             )
           );
         } else {
-          return selectedContent.searchProvider.loadFilterCategories().pipe(
-            mergeMap(results => {
-              return [
-                ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
-                ContentSearchActions.updatedSelectedFilters(
-                  results.filter(category => category.expanded).map(category => category.id)
-                )
-              ];
-            }),
-            catchError(() => {
-              return of(ContentSearchActions.loadFilterCategoriesFailed());
-            })
-          );
+          return selectedContent.searchAdapter.loadFilterCategories
+            ? selectedContent.searchAdapter.loadFilterCategories().pipe(
+              mergeMap(results => {
+                return [
+                  ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
+                  ContentSearchActions.updatedSelectedFilters(
+                    results.filter(category => category.expanded).map(category => category.id)
+                  )
+                ];
+              }),
+              catchError(() => {
+                return of(ContentSearchActions.loadFilterCategoriesFailed());
+              }))
+            : EMPTY;
         }
       })
     )
@@ -211,7 +219,7 @@ export class ContentSearchEffects {
         ) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else {
-          return selectedContent.searchProvider
+          return selectedContent.searchAdapter
             .loadFilterSubCategories(action.payload.filterKey, action.payload.filterValue, action.payload.parentFilters)
             .pipe(
               map(results => {

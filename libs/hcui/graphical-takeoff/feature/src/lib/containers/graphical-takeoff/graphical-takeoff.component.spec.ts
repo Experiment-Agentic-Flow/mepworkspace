@@ -10,7 +10,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import {DrawingsDataAccessConfig, DrawingsFacade} from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -25,10 +25,21 @@ import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.co
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
+import {Component, EventEmitter, Input, Output} from '@angular/core';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
   let fixture: ComponentFixture<GraphicalTakeoffComponent>;
+
+  @Component({selector: 'mep-drawing-tab', template: ''})
+  class MockDrawingTabComponent{
+    @Input() drawings: any[];
+    @Input() uploadHeaders: any;
+    @Input() uploadUrl: any;
+    @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
+    @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
+  }
 
   beforeEach(async(() => {
     const toolsServiceStub = <any>{
@@ -78,6 +89,7 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     const stateServiceStub = <any>{
+      accessToken$: of(),
       activeDrawingScale$: of(),
       auditTrail$ : of([]),
       allTakeoffs$: of([]),
@@ -137,6 +149,10 @@ describe('GraphicalTakeoffComponent', () => {
       setScale(scale, drawing) {},
       loadAll(selectedDrawingId: any){},
       unloadTakeoff() {},
+      convertDrawing(){},
+      clearSession(){},
+      userId$: of(),
+      contentProviders$: of([{}])
     };
 
     const MEPCanvasStub = {
@@ -202,10 +218,20 @@ describe('GraphicalTakeoffComponent', () => {
       editDrawingScale() {}
     };
 
+    const mockDrawingConfig = <any> {
+      drawingsConvertURI: 'test-url'
+    }
+    const contentSearchServiceStub = {
+      options: {
+        persistSearchState: false
+      },
+      addContentProvider() {}
+    };
+
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, DrawingTabComponent,
-                      DrawingRotationComponent],
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent,
+                      DrawingRotationComponent, MockDrawingTabComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         { provide: ToolsService, useFactory: () => toolsServiceStub },
@@ -213,7 +239,9 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: MEPCanvas, useFactory: () => MEPCanvasStub }
+        { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub},
       ]
     })
     .compileComponents();
@@ -305,6 +333,54 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should set the selected estimate id on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of( 'Estimate123');
+      component.selectedEstimateId = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should set the User Id on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.userId$ = of( 'booya');
+      component.selectedEstimateId = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.userId).toEqual('booya');
+    });
+
+    it('should call convertDrawing on drawingUploadComplete', () => {
+      const stateService = TestBed.inject(StateService);
+      const convertDrawingSpy = spyOn(stateService, 'convertDrawing').and.callThrough();
+      component.onDrawingUploadComplete(<any>{ response: { convertId: '123'}, file: { name:'test-file'}});
+      fixture.detectChanges();
+      expect(convertDrawingSpy).toHaveBeenCalled();
+    });
+
+    it('should call clearSession on drawingUploadFailed when http status is 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onDrawingUploadFailed(<any>{ httpStatus: 401 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).toHaveBeenCalled();
+    });
+
+    it('get headers$ should return the auth token', () => {
+      const mockAuthObj = of({Authorization: 'test-token'});
+      const getHeaderSpy = spyOnProperty(component, 'headers$', 'get').and.returnValue(mockAuthObj);
+      const headers = component.headers$;
+      expect(headers).toEqual(mockAuthObj);
+    });
+
+    it('get uploadUrl() should return the upload url', () => {
+      const uploadUrlSpy = spyOnProperty(component, 'uploadUrl', 'get').and.returnValue('mock-upload-url');
+      const uploadUrl = component.uploadUrl;
+      fixture.detectChanges();
+      expect(uploadUrl).toEqual('mock-upload-url');
     });
 
     describe('isScaleSet', () => {
@@ -449,6 +525,22 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component).toBeTruthy();
     });
+
+  });
+
+  describe('onselectedDrawingChanged', () => {
+    it('should call selectDrawing from the drawingsFacade passing the id of the selectedDrawing', () => {     
+      const stateService = TestBed.inject(StateService);
+      spyOn(stateService, 'selectDrawing');     
+     
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      component.onselectedDrawingChanged({id: "selectedDrawingId_1234"})
+
+      expect(stateService.selectDrawing).toHaveBeenCalledWith("selectedDrawingId_1234");
+    });
+
+    
 
   });
 

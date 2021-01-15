@@ -1,10 +1,17 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { StateService } from '../../application-services/state.service';
+import { EstimateLineItem } from '../../models/estimate-line-item';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
+import {
+  CreateCustomItemFormModel,
+  PriceLaborQuantity,
+  sizeValidator,
+  wbsSetMockItems$,
+  WbsSet
+} from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -21,12 +28,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   materialsList: string[] = [];
   itemTypesList: string[] = [];
   manufacturersList: string[] = [];
-
-  @Output() public closeEvent = new EventEmitter<boolean>();
-
   createCustomItemViewModel: CreateCustomItemFormModel;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
+  priceLaborQuantity: PriceLaborQuantity;
+  estimateLineItem: EstimateLineItem;
+
+  currencySymbol$ = this.stateService.currencySymbol$;
 
   featureWBS$: Observable<boolean>;
   alive = true;
@@ -54,7 +62,36 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.createCustomItemViewModel = TakeoffAddCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.itemForm = this.createFormObject(this.createCustomItemViewModel);
 
-    this.stateService.featureWBS$.pipe(takeWhile(()=>this.alive)).subscribe(featureWBS => {
+    // this is used for testing purposed so QA can be done on develop
+    // once the task to integrate the value from search is done, this can be removed
+    this.estimateLineItem = <EstimateLineItem>{
+      id: 'test',
+      estimateId: 'test',
+      itemId: 'test',
+      catalogueNumber: 'WA180',
+      itemName: 'test',
+      discountMultiplier: 0,
+      labor: 0,
+      laborTotal: 0,
+      priceLaborUnit: '1',
+      netPrice: 0,
+      pricePerUnit: 'Ft',
+      quantity: 1,
+      sizeId: '6',
+      unitPrice: 0
+    };
+
+    this.priceLaborQuantity = {
+      price: {
+        price: this.estimateLineItem.netPrice
+      },
+      labor: {
+        labor: this.estimateLineItem.labor
+      },
+      quantity: this.estimateLineItem.quantity,
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit
+    };
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
         this.wbsSetItems$ = wbsSetMockItems$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -109,5 +146,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
+  }
+
+  onQuantityEdited(quantity: number) {
+    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit };
   }
 }
