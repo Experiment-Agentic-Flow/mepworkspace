@@ -12,16 +12,19 @@ describe('SystemManagerReceiveController', () => {
   let service: DataManagerService;
 
   beforeEach(() => {
-     controller = TestBed.configureTestingModule({
-       providers: [
+    controller = TestBed.configureTestingModule({
+      providers: [
         ErrorHandlerService,
         DataManagerService,
-        { provide: SystemManagerReceiveController, useFactory: (a: DataManagerService) => new SystemManagerReceiveController(a) }
-       ],
-     }).inject(SystemManagerReceiveController);
+        {
+          provide: SystemManagerReceiveController,
+          useFactory: (a: DataManagerService) => new SystemManagerReceiveController(a)
+        }
+      ]
+    }).inject(SystemManagerReceiveController);
 
-     service = TestBed.inject(DataManagerService);
-     (controller as any).dataService = service;
+    service = TestBed.inject(DataManagerService);
+    (controller as any).dataService = service;
   });
 
   afterEach(() => {
@@ -33,7 +36,7 @@ describe('SystemManagerReceiveController', () => {
   });
 
   it('requestSystemProperties test', () => {
-    spyOn(service, "getJSONDataAsString").and.returnValue("Mocked");
+    spyOn(service, 'getJSONDataAsString').and.returnValue('Mocked');
     const systemPropertiesJson = controller.requestSystemProperties();
 
     expect(systemPropertiesJson).toEqual('Mocked');
