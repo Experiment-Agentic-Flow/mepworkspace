@@ -79,7 +79,7 @@ export const estimateTakeoffRoutes: Route[] = [
         children: [
           {
             path: '',
-            component: TakeoffAddCustomItemComponent
+            component: CustomItemsOverviewComponent
           }
         ],
         data: {
