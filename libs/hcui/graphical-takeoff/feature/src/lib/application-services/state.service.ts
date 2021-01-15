@@ -23,4 +23,5 @@ export abstract class StateService {
   abstract selectDrawing(drawing: any): any;
   abstract loadAll(selectedDrawingId: any): any;
   abstract unloadTakeoff();
+  abstract contentProviders$;
 }

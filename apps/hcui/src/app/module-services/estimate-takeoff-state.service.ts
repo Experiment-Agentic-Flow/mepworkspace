@@ -37,7 +37,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private contentViewTypeService: ContentViewTypeService
   ) {
     super();
-    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$; // Check here future self
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = this.authFacade.token$;
 

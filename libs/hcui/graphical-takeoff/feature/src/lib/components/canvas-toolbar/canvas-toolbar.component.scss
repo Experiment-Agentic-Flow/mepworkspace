@@ -47,7 +47,7 @@
   }
 }
 
-::ng-deep {
+:host ::ng-deep {
   //override the styles of all *buttons* within the mep-toolbar
   button.btn.btn-light {
     height: 31px !important;

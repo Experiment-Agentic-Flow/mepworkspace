@@ -2,15 +2,38 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphicalPanelBottomComponent } from './graphical-panel-bottom.component';
 import { UiCommonModule } from "@hcworkspace/ui-common";
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+import { Component } from '@angular/core';
+
+@Component({selector: 'mep-content-search', template: ''})
+class MockContentSearchComponent{
+}
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: GraphicalPanelBottomComponent;
   let fixture: ComponentFixture<GraphicalPanelBottomComponent>;
 
   beforeEach(async(() => {
+    const contentSearchServiceStub = {
+      options: {
+        persistSearchState: false
+      },
+      addContentProvider() {}
+    };
+
+    const stateServiceStub = <any>{
+      contentProviders$: of([{}])
+    }
+
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ GraphicalPanelBottomComponent ]
+      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub}
+      ]
     })
     .compileComponents();
   }));
