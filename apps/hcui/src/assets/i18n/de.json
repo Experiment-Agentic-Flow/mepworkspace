@@ -555,7 +555,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
-    }
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -960,6 +962,13 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
+    "siteNamePlaceholder":"[Enter site name]",
+    "addressLine1Placeholder":"[Enter address line 1]",
+    "addressLine2Placeholder":"[Enter address line 2]",
+    "cityPlaceholder":"[Enter city]",
+    "stateProvincePlaceholder":"[Enter state / province / region]",
+    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "countryPlaceholder":"[Enter country]",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",

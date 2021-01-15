@@ -451,7 +451,11 @@ const selectedItemReducer = createReducer(
   on(ESActions.changeSelectedItemProperties, (state, { item }) => {
     const index = state.properties.findIndex(prop => prop.property === item.property);
     const resultedProperties = state.properties.slice();
-    index === -1 ? resultedProperties.push(item) : (resultedProperties[index] = item);
+    if (index === -1) {
+      resultedProperties.push(item);
+    } else {
+      resultedProperties[index] = item;
+    }
     return { ...state, properties: resultedProperties };
   })
 );

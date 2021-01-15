@@ -45,7 +45,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'totalPrice',
       'totalLabor',
       // Hidden columns (rqd for grouping)
-      'drawing',
+      'drawingName',
       'material',
       'system'
     ];
