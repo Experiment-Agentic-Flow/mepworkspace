@@ -136,7 +136,7 @@ export class DrawingsFacade {
     this.store.dispatch(new RequestUploadDrawing(request));
   }
 
-  queryDrawings(cloudUrl: string, conversionId: string, estimateId: string) {
-    this.store.dispatch(new QueryUploadedDrawings(cloudUrl, conversionId, estimateId));
+  queryDrawings(conversionId: string, estimateId: string) {
+    this.store.dispatch(new QueryUploadedDrawings(conversionId, estimateId));
   }
 }

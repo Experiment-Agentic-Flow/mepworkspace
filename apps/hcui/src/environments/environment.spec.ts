@@ -69,6 +69,11 @@ describe('environment', () => {
     expect(environment.drawingConvertURI).toEqual(expectedUri);
   });
 
+  it('should get drawingConvertServerlessURI', () => {
+    const expectedUri = 'hhttps://dev-mepplatform.azure-api.net/conversionserverless';
+    expect(environment.drawingConvertServerlessURI).toEqual(expectedUri);
+  });
+
   it('should get drawingScalesURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/canvasutilities';
     expect(environment.drawingScalesURI).toEqual(expectedUri);

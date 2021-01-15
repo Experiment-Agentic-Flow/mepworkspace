@@ -266,7 +266,7 @@ export class UploadDrawingSuccess implements Action {
 
 export class QueryUploadedDrawings implements Action {
   readonly type = DrawingsActionTypes.QueryUploadedDrawings;
-  constructor(public cloudUrl: string, public conversionId: string, public estimateId: string ) {}
+  constructor(public conversionId: string, public estimateId: string ) {}
 }
 
 export class QueryUploadedDrawingsError implements Action {

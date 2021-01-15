@@ -35,6 +35,7 @@ export const environment: IEnvironment = {
     contractManagementAppURI: 'https://contractmanagement.trimble.com',
     contractManagementURI: 'https://cmeuservices.trimbleplatform.com/jasper/legacy/estimating/api',
     drawingConvertURI : "https://services.trimbleplatform.com/conversions",
+    drawingConvertServerlessURI : "https://mepplatform.azure-api.net/conversionserverless",
     drawingScalesURI : "https://services.trimbleplatform.com/canvasutilities",
     drawingsURI : "https://services.trimbleplatform.com/drawings",
     estimateURI : "https://services.trimbleplatform.com/estimates/estimate",

@@ -38,9 +38,6 @@ export class FileUploadServerlessComponent implements OnInit {
   selectedConvertType = 'PNG';
   filesToUpload = null;
 
-  //awsUrl = 'https://dev-conversionserverless.trimbleplatform.ninja/';
-  azureUrl = 'https://dev-mepplatform.azure-api.net/conversionserverless/';
-  //azureUrl = 'http://localhost:7071/api/';
   hubConnection: HubConnection;
   selectedConversionId: BehaviorSubject<string> = new BehaviorSubject<string>("");
 
@@ -132,7 +129,6 @@ export class FileUploadServerlessComponent implements OnInit {
 
   requestNewUpload() {
     var uploadRequest: UploadRequest = {
-      cloudUrl: this.azureUrl + 'UploadRequest',
       files: this.filesToUpload,
       estimateId: this.estimateId,
       convertTo: this.selectedConvertType
@@ -142,7 +138,6 @@ export class FileUploadServerlessComponent implements OnInit {
 
   queryUploadedDrawing(conversionId: string) {
     var queryUploadRequest = {
-      url: this.azureUrl + 'GetConversionRecords',
       conversionId: conversionId,
       estimateId: this.estimateId
     }
