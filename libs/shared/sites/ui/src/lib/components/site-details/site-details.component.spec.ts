@@ -466,7 +466,6 @@ describe('SiteDetailsComponent', () => {
     }));
   });
 
-
   describe('canDeactivate', () => {
     it('should return true if the component was just created', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
@@ -620,7 +619,7 @@ describe('SiteDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(translation.translateObject).toHaveBeenCalled();
-    expect(component.country).toEqual(countryEntry);
+    expect(component.country).toEqual(undefined);
   });
 
   it('should assign "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
@@ -677,13 +676,13 @@ describe('SiteDetailsComponent', () => {
 
   it('should assign "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded site', () => {
     const activatedRouteWithInvalidQueryParamsMock = <any>{
-      snapshot:{
-        queryParams:{
-          id:'4'
+      snapshot: {
+        queryParams: {
+          id: '4'
         }
       }
     };
-    TestBed.overrideProvider(ActivatedRoute,{useValue:activatedRouteWithInvalidQueryParamsMock});
+    TestBed.overrideProvider(ActivatedRoute, { useValue: activatedRouteWithInvalidQueryParamsMock });
     const sites: Site[] = [
       {
         id: '1',
@@ -1034,7 +1033,16 @@ describe('SiteDetailsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const emptySite: Site={id: '', name: '', addressLine1: '', addressLine2: '', city: '', country: '', stateProvince: '', postalCode: ''}
+    const emptySite: Site = {
+      id: '',
+      name: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      country: '',
+      stateProvince: '',
+      postalCode: ''
+    };
 
     const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
     const expectedSiteAddress: Site = component.siteForm.value.address;

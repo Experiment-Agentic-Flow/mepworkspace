@@ -82,6 +82,8 @@ export class TicksheetService {
           .pipe(catchError(this.handleError('getConfigureMaterialParts', null)));
       }),
       map(data => {
+        //change to an empty array if data is null
+        data = data ?? [];
         data.forEach(x => {
           x.base64Image = 'data:image/png;base64,' + x.base64Image;
         });
@@ -96,7 +98,7 @@ export class TicksheetService {
    * @param operation - name of the operation that failed
    * @param result - optional value to return as the observable result
    */
-  private handleError<T>(operation = 'operation', result?: T) {
+  private handleError<T>(operation, result?: T) {
     return (error: any): Observable<T> => {
       // TODO: send the error to remote logging infrastructure
       console.error(error); // log to console instead

@@ -40,23 +40,23 @@ export class DxDataGridTestDoubleComponent {
   @Output() onContentReady = new EventEmitter<any>();
 
   instance = {
-    option() {}, //: jasmine.createSpy('option'),
-    on() {},
-    columnOption() {},
-    cellValue() {},
-    addRow() {},
-    deleteRow() {},
-    filter() {},
-    clearFilter() {},
-    clearGrouping() {},
+    option() { }, //: jasmine.createSpy('option'),
+    on() { },
+    columnOption() { },
+    cellValue() { },
+    addRow() { },
+    deleteRow() { },
+    filter() { },
+    clearFilter() { },
+    clearGrouping() { },
     getDataSource() {
-      return { load() {} };
+      return { load() { } };
     },
-    saveEditData() {},
+    saveEditData() { },
     hasEditData() {
       return false;
     },
-    totalCount() {},
+    totalCount() { },
     getVisibleRows() {
       return [{ row: { rowIndex: null }, rowIndex: null }];
     },
@@ -64,7 +64,10 @@ export class DxDataGridTestDoubleComponent {
       return 0;
     }
   };
-  constructor() {}
+
+  summary = {};
+
+  constructor() { }
 }
 
 @Component({ selector: 'dxo-header-filter', template: '' })
