@@ -45,7 +45,7 @@ describe('SummaryGridUkConfig', () => {
       'totalPrice',
       'totalLabor',
       // Hidden columns (rqd for grouping)
-      'drawing',
+      'drawingName',
       'material',
       'system'
     ];

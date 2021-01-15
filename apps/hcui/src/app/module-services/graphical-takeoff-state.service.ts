@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { AuthFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -8,6 +9,8 @@ import {
   AuditTrailRecord, CanvasCommand,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -23,18 +26,24 @@ export class GraphicalTakeoffStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   canvasMetrics$: any;
   selectedEstimateId$: Observable<string>;
+  accessToken$: Observable<string>;
+  userId$: Observable<string>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
-
+  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+  clearSession = () => this.authFacade.clearSession();
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade
+    private takeoffFacade: TakeoffFacade,
+    private authFacade: AuthFacade,
+    private contentProviderFactory: ContentProviderFactory
   ) {
     super();
 
@@ -48,7 +57,10 @@ export class GraphicalTakeoffStateService extends StateService {
     this.runActive$ = this.takeoffFacade.runActive$
     this.canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.accessToken$ = authFacade.token$;
+    this.userId$ = this.authFacade.userId$;
 
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
   }
 
   public setScale(scale, activeDrawing): void {

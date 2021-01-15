@@ -39,7 +39,7 @@ export class SummaryGridNaElectricalConfig {
       this.columnDefinitions.totalLabor,
 
       // Hidden columns (required for grouping)
-      this.columnDefinitions.drawing,
+      this.columnDefinitions.drawingName,
       this.columnDefinitions.material,
       this.columnDefinitions.system
     ];

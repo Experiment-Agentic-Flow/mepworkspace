@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import '@angular/localize/init';
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';

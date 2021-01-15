@@ -304,7 +304,7 @@ export class SystemManagerShellComponent implements OnInit {
    * @param separator Separator to be considered when splitting the string (default = " ")
    * @returns A tuple of string and number, representing the name and the index of the given string (index = -1 if inexistent)
    */
-  private getNameIndex(name: string, separator: string = ' '): { [key: string]: any } {
+  private getNameIndex(name: string, separator = ' '): { [key: string]: any } {
     const splitString = name.split(separator);
     const indexSlot = +splitString[splitString.length - 1];
 
