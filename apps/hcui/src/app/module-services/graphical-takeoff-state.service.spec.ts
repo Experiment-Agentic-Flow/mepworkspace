@@ -4,15 +4,18 @@ import {AuthFacade} from '@hcworkspace/persist';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 describe('GraphicalTakeoffStateService', () => {
   beforeEach(() => {
+
     TestBed.configureTestingModule({
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
+        { provide: AuthFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
-        { provide: AuthFacade, useValue: {} }
+        { provide: ContentProviderFactory, useValue: {}}
       ]
     });
   });
