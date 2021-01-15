@@ -1,0 +1,126 @@
+import { createAction, props } from '@ngrx/store';
+import { Site } from '../models/site';
+import { SitesActionTypes } from './sites.actions';
+import { SitesState, sitesReducer } from './sites.reducer';
+
+describe('Sites Reducer', () => {
+  let initialState: SitesState;
+
+  beforeEach(() => {
+    initialState = {
+      sites: [],
+      loadedSitesStatus: undefined,
+      isBusy: false
+    };
+  });
+
+  it('LoadSitesSuccess - should load successfully the sites', () => {
+    const dummySites: Site[] = [
+      {
+        id: '2000',
+        name: '__Test1__',
+        addressLine1: '__TestAddressLine1__',
+        addressLine2: '__TestAddressLine12__',
+        city: '__TestCity1__',
+        country: '__TestCountry1__',
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
+      },
+      {
+        id: '5000',
+        name: '__Test2__',
+        addressLine1: '__TestAddressLine12__',
+        addressLine2: '__TestAddressLine22__',
+        city: '__TestCity2__',
+        country: '__TestCountry2__',
+        stateProvince: '__TestProvince2__',
+        postalCode: '__TestPostalCode2__'
+      }
+    ];
+    const loadSitesSuccessAction = createAction(SitesActionTypes.LoadSitesSuccess, props<{ payload: Site[] }>());
+
+    const newState = sitesReducer(initialState, loadSitesSuccessAction({ payload: dummySites }));
+
+    expect(newState).toEqual({ ...initialState, sites: dummySites, loadedSitesStatus: true });
+  });
+
+  it('LoadSitesFailure - should fail the load of sites', () => {
+    const loadSitesFailureAction = createAction(SitesActionTypes.LoadSitesFailure);
+
+    const newState = sitesReducer(initialState, loadSitesFailureAction());
+    expect(newState).toEqual({ ...initialState, loadedSitesStatus: false });
+  });
+
+  it('SaveSite - should update status to busy', ()=>{
+    const saveSiteAction = createAction(SitesActionTypes.SaveSite);
+
+    const newState= sitesReducer(initialState, saveSiteAction);
+
+    expect(newState).toEqual({...initialState, isBusy:true});
+  });
+
+  it('SaveSiteSuccess - should update sites list when a new site is created', ()=>{
+    const newSite:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+    initialState.isBusy = true;
+    const updatedSitesList = [...initialState.sites, newSite];
+    const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
+
+    const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: newSite }));
+
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false})
+  });
+
+  it('SaveSiteSuccess - should update sites list when an existent site is updated', ()=>{
+    const site:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+    initialState.sites.push(site);
+    initialState.isBusy = true;
+    const saveSiteSuccessAction = createAction(SitesActionTypes.SaveSiteSuccess, props<{ payload: Site }>());
+    site.name='__ModifiedName__';
+    const updatedSitesList = initialState.sites.map(item=>(item.id===site.id? site:item));
+
+    const newState= sitesReducer(initialState, saveSiteSuccessAction({ payload: site }));
+
+    expect(newState).toEqual({...initialState, sites:updatedSitesList, isBusy:false})
+  });
+
+  it('SaveSiteFailure - should not update sites list and put the busy status on false', () => {
+    const newSite:Site={
+      id: '2000',
+      name: '__Test1__',
+      addressLine1: '__TestAddressLine1__',
+      addressLine2: '__TestAddressLine12__',
+      city: '__TestCity1__',
+      country: '__TestCountry1__',
+      stateProvince: '__TestProvince1__',
+      postalCode: '__TestPostalCode1__'
+    }
+    initialState.isBusy = true;
+    const updatedSitesList = [...initialState.sites, newSite];
+    const saveSiteFailureAction = createAction(SitesActionTypes.SaveSiteFailure);
+
+    const newState = sitesReducer(initialState, saveSiteFailureAction);
+
+    expect(newState).toEqual({ ...initialState, isBusy: false });
+    expect(newState).not.toEqual({ ...initialState, sites:updatedSitesList });
+  });
+});
+
+

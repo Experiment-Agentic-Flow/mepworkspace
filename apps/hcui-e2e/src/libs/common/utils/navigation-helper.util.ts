@@ -66,7 +66,7 @@ export async function navigateToDrawingsPage(): Promise<void> {
   const drawingsPage = new DrawingsPage();
 
   await browser.get(browser.baseUrl + '/drawings');
-  await browserWaitUntilElementIsClickable(drawingsPage.selectSystemsButton, 10000);
+  await browserWaitUntilElementIsClickable(drawingsPage.browseFilesButton, 10000);
 }
 
 export async function navigateToScheduleItemsPage(): Promise<void> {

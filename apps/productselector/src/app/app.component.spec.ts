@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { TeklamepProductselectorShellModule } from '@hcworkspace/teklamep/productselector/shell';
 import { RouterModule } from '@angular/router';
@@ -13,6 +13,9 @@ import { TeklamepSharedErrorModule } from '@hcworkspace/teklamep/shared/error';
 import { environment } from '../environments/environment';
 
 describe('AppComponent', () => {
+  let app: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -44,19 +47,29 @@ describe('AppComponent', () => {
     }).compileComponents();
   });
 
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AppComponent);
+    app = fixture.debugElement.componentInstance;
+  });
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
 
   it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
     expect(app).toBeTruthy();
   });
 
   it(`should have as title 'productselector'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.debugElement.componentInstance;
     expect(app.title).toEqual('productselector');
+  });
+
+  it('test right click event', () => {
+    const event = { preventDefault: () => {} };
+    const spy = spyOn(event, 'preventDefault');
+
+    app.onRightClick(event);
+
+    expect(spy).toHaveBeenCalledTimes(1);
   });
 });

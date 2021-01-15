@@ -194,6 +194,16 @@ describe('ItemLibraryComponent', () => {
 
   describe('ngOnInit', () => {
 
+    it('should call addEventListener to add the selectstart listener', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      window.addEventListener = jasmine.createSpy('addEventListener');
+
+      component.ngOnInit();
+
+      expect(window.addEventListener).toHaveBeenCalledWith("selectstart", component.preventTextSelection);
+    });
+
     it('should NOT subscribe if the incoming folder info is initial/empty', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       itemManagerFacadeStub.currentFolderInfo$ = of(<any>initFolderInfo);
@@ -292,6 +302,32 @@ describe('ItemLibraryComponent', () => {
       fixture.detectChanges();
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith("", Origin.ItemManager, "UK");
     });
+
+    it('should set the region from the regionService', () => {
+      const regionService = TestBed.inject(MepFeatureApi);
+      regionService.region$ = of('TestRegion')
+
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      component.region = '';
+      component.ngOnInit();
+
+      fixture.detectChanges();
+      expect(component.region).toEqual('TestRegion');
+    })
+  });
+
+  it('should sort the folders and item lists', () =>{
+    const fixture = TestBed.createComponent(ItemLibraryComponent);
+    const component = fixture.componentInstance;
+    component.createdItemIdentifier = 'Mock Item List 1' + 1;
+
+    const setHasNewElementSpy = spyOn(component, 'setHasNewElement');
+    const setActiveElementSpy = spyOn(component, 'setActiveElement');
+    component.populateChildFolders(mockFolderInfo.childFolders);
+
+    expect(setHasNewElementSpy).toHaveBeenCalled();
+    expect(setActiveElementSpy).toHaveBeenCalled();
   });
 
   describe('ngOnDestroy', () => {
@@ -318,7 +354,7 @@ describe('ItemLibraryComponent', () => {
       expect(component.alive).toEqual(false);
     });
 
-    it('should call removeEventListener and remove the click event from teh window ', () => {
+    it('should call removeEventListener and remove the click event from the window ', () => {
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
 
@@ -327,6 +363,16 @@ describe('ItemLibraryComponent', () => {
       component.ngOnDestroy();
 
       expect(window.removeEventListener).toHaveBeenCalledWith("click", component.handleWindowClick);
+    });
+
+    it('should call removeEventListener to remove the selectstart listener', () => {
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+      window.removeEventListener = jasmine.createSpy('removeEventListener');
+
+      component.ngOnDestroy();
+
+      expect(window.removeEventListener).toHaveBeenCalledWith("selectstart", component.preventTextSelection);
     });
   });
 
@@ -394,6 +440,42 @@ describe('ItemLibraryComponent', () => {
       component.handleWindowClick(eventSub);
 
       expect(eventSub.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('preventTextSelection()', () => {
+    it('should prevent selectstart events from propagating', () => {
+      const eventStub = <any>{
+        target: { className: "abc list-item 123"},
+        preventDefault() { },
+        stopImmediatePropagation() { }
+      }
+      const preventSpy = spyOn(eventStub, 'preventDefault');
+      const stopSpy = spyOn(eventStub, 'stopImmediatePropagation');
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      component.preventTextSelection(eventStub);
+
+      expect(stopSpy).toHaveBeenCalled();
+      expect(preventSpy).toHaveBeenCalled();
+    });
+
+    it('should NOT prevent selectstart events from propagating', () => {
+      const eventStub = <any>{
+        target: { className: "abc 123"},
+        preventDefault() { },
+        stopImmediatePropagation() { }
+      }
+      const preventSpy = spyOn(eventStub, 'preventDefault');
+      const stopSpy = spyOn(eventStub, 'stopImmediatePropagation');
+      const fixture = TestBed.createComponent(ItemLibraryComponent);
+      const component = fixture.componentInstance;
+
+      component.preventTextSelection(eventStub);
+
+      expect(stopSpy).not.toHaveBeenCalled();
+      expect(preventSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -483,6 +565,19 @@ describe('ItemLibraryComponent', () => {
       isItemList: true,
       sortOrder: 3
     });
+  });
+
+  it('showDeleteConfirmationDialog sets the correct title, message and labels for folders and item lists', () => {
+    const fixture = TestBed.createComponent(ItemLibraryComponent);
+    const component = fixture.componentInstance;
+    const translateService = TestBed.inject(TranslocoService);
+    const translateSpy = spyOn(translateService, 'translate');
+
+    component.showDeleteConfirmationDialog('itemList', 'listName');
+
+    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.title');
+    expect(translateSpy).toHaveBeenCalledWith('itemManager.deleteItemListDialog.message', { itemListName: 'listName' });
+
   });
 
   describe('setHasNewElement', () => {

@@ -1,11 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { TranslocoService } from '@ngneat/transloco';
-import { Contact } from '@hcworkspace/contacts/data-access';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
-import { ContactSelectComponent } from '@hcworkspace/contacts/ui';
+import { ContactSelectComponent } from '@hcworkspace/shared/contacts/ui';
 import { MantaEmailRequest, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { Router } from '@angular/router';
 

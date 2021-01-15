@@ -22,9 +22,18 @@ describe('TrimbleButtonComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('Should emit the event on click', () => {
+   spyOn(component.onClick, 'emit').and.callThrough();
 
-  // it('should call function on click', () => {
-  //   component.onButtonClick();
-  //   expect(component.popupVisible).toEqual(true);
-  // });
+    const button = fixture.debugElement.nativeElement.querySelector('button');
+    button.click();
+
+    fixture.detectChanges();
+
+    expect(button).not.toBeNull();
+
+    fixture.whenStable().then(() => {
+      expect(component.onClick.emit).toHaveBeenCalled();
+    });
+  });
 });

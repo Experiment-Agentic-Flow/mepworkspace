@@ -9,7 +9,7 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
 import { Currency } from '@hcworkspace/utils-common';
-import { Contact, ContactsFacade } from '@hcworkspace/contacts/data-access';
+import { Contact, ContactsFacade } from '@hcworkspace/shared/contacts/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
@@ -21,7 +21,7 @@ export class SummaryFeatureStateService extends StateService {
   sessionToken$: Observable<SessionToken>;
   contentViewType$: Observable<ContentViewType>;
   datePriceUpdateAvailable$: Observable<Date>;
-  isPriceUpdateAvailable$: Observable<Boolean>;
+  isPriceUpdateAvailable$: Observable<boolean>;
   selectedEstimateId$: Observable<string>;
   userId$: Observable<string>;
   userName$: Observable<string>;
@@ -84,7 +84,7 @@ export class SummaryFeatureStateService extends StateService {
     );
     this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.priceUpdateAvailable)
+      map(e => e.priceUpdateAvailable as boolean)
     );
 
     this.contacts$ = contactsFacade.contacts$;

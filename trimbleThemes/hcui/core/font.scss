@@ -1,0 +1,23 @@
+@import url('https://fonts.googleapis.com/css?family=Open+Sans:400,600,700');
+
+$sans-serif: "Open Sans", Arial, sans-serif;
+
+h3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.sub-title {
+    font-family: $sans-serif;
+    color: $col_trimble_gray;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.3125;
+}
+.body-1 {
+    font-family: $sans-serif;
+    color: $col_trimble_gray;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 1.3125;
+}

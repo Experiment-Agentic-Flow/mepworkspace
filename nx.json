@@ -14,9 +14,6 @@
     "hcui-e2e": {
       "tags": []
     },
-    "authenticate": {
-      "tags": []
-    },
     "takeoff": {
       "tags": []
     },
@@ -205,18 +202,6 @@
         "type:feature"
       ]
     },
-    "contacts-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
-    },
-    "contacts-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
-    },
     "hcui-estimates-data-access": {
       "tags": [
         "scope:hcui",
@@ -340,12 +325,6 @@
         "type:ui"
       ]
     },
-    "contacts-ui": {
-      "tags": [
-        "scope:hcui",
-        "type:ui"
-      ]
-    },
     "shared-content-providers-topaz-feature": {
       "tags": [
         "scope:shared",
@@ -421,6 +400,12 @@
         "type:data-access"
       ]
     },
+    "hcui-wbs-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
     "shared-sites-feature": {
       "tags": [
         "scope:shared",
@@ -445,13 +430,55 @@
         "type:util"
       ]
     },
+    "shared-contacts-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "shared-contacts-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "shared-contacts-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
     "hcui-shared-ui": {
       "tags": [
         "scope:hcui",
         "type:ui"
       ]
     },
-    "hcui-mcaa-authentication-feature": {
+    "hcui-mcaa-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-mcaa-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-contracts-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-contracts-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
+    "hcui-contracts-feature": {
       "tags": [
         "scope:hcui",
         "type:feature"

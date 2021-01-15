@@ -3,6 +3,7 @@ import {TakeoffList} from '../models/takeoff-list.model';
 import { ItemManagerService } from './item-manager.service';
 import { ItemManagerConfig } from '../config/item-manager.config';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { Discriminator, ItemManagerObject, Origin } from '../models/item-manager.model';
 
 describe('ItemManagerService', () => {
   beforeEach(() => TestBed.configureTestingModule({
@@ -18,6 +19,99 @@ describe('ItemManagerService', () => {
   it('should be created', () => {
     const service: ItemManagerService = TestBed.inject(ItemManagerService);
     expect(service).toBeTruthy();
+  });
+
+  describe('Load Folder', () => {
+    it('should emit the Folder when successfully fetched from API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      const parentId = "1";
+      const origin = Origin.ItemManager;
+      const discriminator = Discriminator.US;
+
+      subject.loadFolder(parentId, origin, discriminator).subscribe();
+
+      const req = httpTestingController.expectOne(`http://itemmanager.service/${discriminator}/${origin}/${parentId}`);
+      expect(req.request.method).toEqual('GET');
+    });
+  });
+
+  describe('Save Folder', () => {
+    it('should emit the added folder', () =>{
+      const mockFolder : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service/';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.saveFolder(<any> mockFolder).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service/');
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('Edit Folder', () => {
+    it('should emit the edited takeoff list', () =>{
+      const mockFolder : ItemManagerObject = new ItemManagerObject("US");
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      subject.editFolder(mockFolder).subscribe();
+
+      const req = httpTestingController.expectOne('http://itemmanager.service');
+      expect(req.request.method).toEqual('POST');
+    });
+  });
+
+  describe('Delete Folder', () => {
+    it('should emit the deleted takeoff list id', () =>{
+      const mockFolderId = "1";
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      let result: string = null;
+
+      subject.deleteFolder(mockFolderId).subscribe(res => { result = res;});
+
+      const req = httpTestingController.expectOne(`http://itemmanager.service/${mockFolderId}`);
+      req.flush(mockFolderId);
+
+      subject.deleteCustomItem(mockFolderId).subscribe(res => { result = res;});
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.url).toEqual('http://itemmanager.service' + '/' + mockFolderId);
+
+      expect(result).toEqual(mockFolderId);
+    });
+  });
+
+  describe('Load Item List', () => {
+    it('should emit the Item List when successfully fetched from API endpoint', () => {
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+
+      const parentId = "1";
+      const origin = Origin.ItemManager;
+      const discriminator = Discriminator.US;
+
+      subject.loadItemList(parentId, origin, discriminator).subscribe();
+
+      const req = httpTestingController.expectOne(`http://itemmanager.service/${discriminator}/${origin}/${parentId}`);
+      expect(req.request.method).toEqual('GET');
+    });
   });
 
   describe('Load Takeoff Lists', () => {
@@ -214,5 +308,29 @@ describe('ItemManagerService', () => {
     });
   });
 
+  describe('checkUserPermission', () => {
+    it('should call the web service and emit the whether the user has access to the folder', () =>{
+      const folderId = 'folderId';
+
+      const config: ItemManagerConfig = TestBed.inject(ItemManagerConfig);
+      config.itemManagerFolderURI = 'http://itemmanager.service/itemmanager/folder';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: ItemManagerService = TestBed.inject(ItemManagerService);
+      let result = null;
+
+      subject.checkUserPermission(folderId).subscribe(res => { result = res;});
+
+      const testRequest = httpTestingController.expectOne(config.itemManagerFolderURI + '/checkUserPermission/' + folderId);
+      testRequest.flush("true");
+
+      subject.checkUserPermission(folderId).subscribe(res => { result = res;});
+
+      expect(testRequest.request.url).toEqual(config.itemManagerFolderURI + '/checkUserPermission/' + folderId);
+
+      expect(result).toEqual("true");
+      
+    });
+  });
 
 });

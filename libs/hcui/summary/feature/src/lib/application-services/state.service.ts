@@ -1,14 +1,14 @@
 import { Observable } from 'rxjs';
 import { Currency } from '@hcworkspace/utils-common';
 import { SessionToken } from '@hcworkspace/data-models/estimate-models';
-import { Contact } from '@hcworkspace/contacts/data-access';
+import { Contact } from '@hcworkspace/shared/contacts/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
   abstract userId$: Observable<string>;
   abstract sessionToken$: Observable<SessionToken>;
 
-  abstract isPriceUpdateAvailable$: Observable<Boolean>;
+  abstract isPriceUpdateAvailable$: Observable<boolean>;
   abstract datePriceUpdateAvailable$: Observable<Date>;
   abstract currency$: Observable<Currency>;
   abstract currencySymbol$: Observable<string>;

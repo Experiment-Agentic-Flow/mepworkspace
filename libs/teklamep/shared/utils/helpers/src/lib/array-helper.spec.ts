@@ -3,7 +3,7 @@
  */
 
 import { using } from 'jasmine-test-cases';
-import { sortObjectsArrayByProperties, findArrayInAnotherArray } from './array-helper';
+import { sortObjectsArrayByProperties, findArrayInAnotherArray, compareSplitWords } from './array-helper';
 const propertiesArray = [
   {
     category: 'BUTTERFLYVALVE',
@@ -139,4 +139,25 @@ describe('Array helper', () => {
         ).toEqual(expectedArray);
       }
     );
+
+  using
+    .cases(
+      [['Condensation', 'pressure', '2'], ['condensation', 'pressure', '11'], -1],
+      [['Condensation', 'pressure', '2'], ['condensation', 'pressure', '11'], -1],
+      [['condensation', 'pressure', '2'], ['Condensation', 'pressure', '22'], -1],
+      [['condensation', 'pressure', '2'], ['Condensation', 'pressure', '22'], -1],
+      [['condensation', 'pressure', '2'], ['condensation', 'pressure', '1'], 1],
+      [['condensation', 'pressure', '2'], ['Condensation', 'pressure', '1'], 1],
+      [['Condensation', 'pressure', '2'], ['coMdensation', 'pressure', '11'], 1],
+      [['Condensation', 'pressure', '2'], ['coMdensation', 'pressure', '22'], 1],
+      [['Condensation', 'pressure', '2'], ['condensation', 'prIssure', '11'], -1],
+      [['Condensation', 'pressure', '2'], ['condensation', 'prIssure', '22'], -1],
+      [['Condensation', 'pressure', '2'], ['condensation', 'pressure', '2', '33'], -1],
+      [['Condensation', 'pressure', '2', '33'], ['condensation', 'pressure', '2'], 1],
+      [['Cool', 'water', '2'], ['Cool', 'water'], 1],
+      [['Cool', 'water'], ['Cool', 'water', '2'], -1]
+    )
+    .it('test comparer', (firstArray, secondArray, expectedResult) => {
+      expect(compareSplitWords(firstArray, secondArray)).toEqual(expectedResult);
+    });
 });

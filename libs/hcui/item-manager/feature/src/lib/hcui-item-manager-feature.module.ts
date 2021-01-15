@@ -21,7 +21,6 @@ import {
   DxValidationGroupModule,
   DxValidatorModule
 } from 'devextreme-angular';
-import { AuthenticateModule } from '@hcworkspace/authenticate';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ItemManagerModalComponent } from './components/item-manager-modal/item-manager-modal.component';
 import { ItemLibraryComponent } from './containers/item-library/item-library.component';
@@ -36,6 +35,8 @@ import { NoItemsComponent } from './components/no-items/no-items.component';
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
+import { MyContentGuard } from './my-content.guard';
+import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -47,7 +48,7 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists/:id',
         pathMatch: 'full',
         component: TakeoffListComponent,
-        canActivate: [FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard, MepAuthGuard],
         resolve: [TakeoffListsResolverService],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
@@ -55,19 +56,21 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists',
         component: TakeoffListsComponent,
         data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
-        canActivate: [FeatureFlagGuard],
+        canActivate: [FeatureFlagGuard, MepAuthGuard],
         resolve: [TakeoffListsResolverService]
       },
 
       {
         path: ':folderId',
         pathMatch: 'full',
-        component: ItemLibraryComponent
+        component: ItemLibraryComponent,
+        canActivate: [MyContentGuard, MepAuthGuard]
       },
       {
         path: 'lists/:listId',
         pathMatch: 'full',
-        component: ItemManagerListComponent
+        component: ItemManagerListComponent,
+        canActivate: [MyContentGuard, MepAuthGuard]
       },
 
       {
@@ -82,7 +85,6 @@ export const itemManagerRoutes: Routes = [
   imports: [
     CommonModule,
     ShareModule,
-    AuthenticateModule,
     TranslocoModule,
     DxPopupModule,
     DxTreeListModule,

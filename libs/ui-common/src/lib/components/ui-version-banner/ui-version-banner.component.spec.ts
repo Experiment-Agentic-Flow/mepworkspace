@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { UiVersionBannerComponent, BannerLocationProvider } from './ui-version-banner.component';
+import { UiVersionBannerComponent, BannerLocationProvider, WindowBannerLocationProvider } from './ui-version-banner.component';
 import { By } from '@angular/platform-browser';
 
 interface TestLocation {
@@ -32,7 +32,8 @@ describe('UiVersionBannerComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [ UiVersionBannerComponent ]
+      declarations: [ UiVersionBannerComponent ],
+      providers: [WindowBannerLocationProvider]
     })
     .overrideProvider(BannerLocationProvider, { useValue: new TestBannerLocationProvider(locationMock)})
     .compileComponents()
@@ -140,4 +141,27 @@ describe('UiVersionBannerComponent', () => {
     expect(banner).not.toBeUndefined();
     expect(window.getComputedStyle(banner.nativeElement).display).toBe("none");
   });
+
+  it('getLocation() should return the location',  async () => {
+    await initTestBed();
+
+    const locationProvider = TestBed.inject(WindowBannerLocationProvider);
+
+    const location = locationProvider.getLocation();
+
+    expect(location).toBeTruthy();
+
+    httpMock.expectOne("testing/version.json").flush({});
+  });
+
+  it('httpClient.get should return the error if it occurs', async () => {
+    await initTestBed();
+    
+    const mockRequest = httpMock.expectOne("testing/version.json");
+    
+    const error = new ErrorEvent('ERROR');
+    mockRequest.error(error, {status: 403, statusText: 'Invalid'});
+
+    httpMock.verify();
+  })
 });

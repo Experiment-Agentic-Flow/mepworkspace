@@ -6,4 +6,3 @@ export abstract class StateService {
   abstract isCHLicense$: Observable<boolean>;
   abstract selectedEstimates$: Observable<any>;
 }
-

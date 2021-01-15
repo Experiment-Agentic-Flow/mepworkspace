@@ -2,8 +2,8 @@
   <dx-popup id="groupingPopup"
     class="grouping-popup"
     data-test="grouping-popup"
-    [width]="400"
-    [height]="auto"
+    [width]="280"
+    [height]="'auto'"
     [showTitle]="false"
     [dragEnabled]="false"
     [shading]="true"
@@ -17,7 +17,7 @@
     
     <div *dxTemplate="let data of 'content'">
       <div id="groupingContainer">
-        <h1 class="grouping-heading">{{title}}</h1>
+        <h3 class="grouping-heading">{{title}}</h3>
 
         <dx-list id="groupingList" *ngIf="selectedIds.length > 0"
           data-test="grouping-list"
@@ -62,9 +62,10 @@
           </dx-select-box>
         </div>
 
-        <hr class="button-divider" />
-        <div id="buttonContainer">
-          <button id="clearAllButton" class="t-button cancel delete-button" [disabled]="selectedIds.length === 0" (click)="onClearAll()">
+        <hr class="button-divider-1" *ngIf="addGroupingList.length > 0 && selectedIds.length > 0" />
+        <hr class="button-divider-2" *ngIf="addGroupingList.length === 0 && selectedIds.length > 0" />
+        <div id="buttonContainer" *ngIf="selectedIds.length > 0">
+          <button id="clearAllButton" class="btn t-button delete-button --small" data-test="clear-all-button" (click)="onClearAll()">
             {{clearAllButtonLabel}}
           </button>
         </div>

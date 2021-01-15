@@ -3,6 +3,7 @@
  */
 
 import { Component, OnInit } from '@angular/core';
+import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -15,7 +16,7 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor() {}
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
@@ -24,12 +25,8 @@ export class FooterComponent implements OnInit {
     this.cancelButtonEnableState = true;
   }
 
-  placeMethod() {
-    console.log('Placing hanger');
+  sendPlaceCommand() {
+    this.messageHandler.sendRequest('OnPlaceCommand', [
+      "fitting=x;equaldistance=true/false"]);
   }
-
-  cancelMethod() {
-    console.log('Cancel');
-  }
-
 }

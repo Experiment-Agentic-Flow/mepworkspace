@@ -35,7 +35,6 @@ export class LicenseFacade {
   featureItemManager$ = this.featureFlagData$.pipe(map(data => data.TRUEST_ITEMMANAGER));
   featureTakeoffListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
   featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
-  showSwissRegion$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_ShowSwissRegion));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
   featureContacts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contacts));
   featureSites$ = this.featureFlagData$.pipe(map(data => data.TruEst_Sites));
@@ -44,6 +43,7 @@ export class LicenseFacade {
   hideSystems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Hide_Systems));
   featureNewSummary$ = this.featureFlagData$.pipe(map(data => data.TruEst_Summary));
   featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
+  featureContracts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contracts));
 
   constructor(private store: Store<{ license: LicenseState }>) { }
 

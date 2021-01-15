@@ -127,7 +127,7 @@ export function licenseReducer(
       break;
     }
 
-    case LicenseActionTypes.FeatureFlagSuccess: {
+    case LicenseActionTypes.FeatureFlagsByGroupSuccess: {
       state = {
         ...state,
         flagsByGroupLoaded: true,

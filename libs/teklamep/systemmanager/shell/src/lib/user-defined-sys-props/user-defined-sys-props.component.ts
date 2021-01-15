@@ -3,7 +3,7 @@
  */
 
 import { Component, OnInit, Input, EventEmitter, Output, ViewChild, ElementRef, AfterViewChecked } from '@angular/core';
-import { ListProperty } from '@hcworkspace/teklamep/systemmanager/util';
+import { SystemManagerItem } from '@hcworkspace/teklamep/systemmanager/util';
 
 @Component({
   selector: 'hcworkspace-user-defined-sys-props',
@@ -19,7 +19,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
   @Input() shellNewButtonDisabled = false;
 
   @Output() deleteButtonDisabledChange = new EventEmitter<boolean>();
-  @Output() saveChanges: EventEmitter<ListProperty> = new EventEmitter();
+  @Output() saveChanges: EventEmitter<SystemManagerItem> = new EventEmitter();
   @Output() cancelChanges = new EventEmitter<boolean>();
 
   @ViewChild('systemNameInput') systemNameInputElement: ElementRef;
@@ -95,12 +95,7 @@ export class UserDefinedSysPropsComponent implements OnInit, AfterViewChecked {
     this.currentSystemCode = code;
     this.inputsBorderEnabled = true;
 
-    if (
-      this.currentSystemName &&
-      this.currentSystemCode &&
-      this.currentSystemName.trim() &&
-      this.currentSystemCode.trim()
-    ) {
+    if (this.currentSystemName && this.currentSystemName.trim()) {
       this.areValuesChanged = true;
       this.deleteButtonDisabledChange.emit(true);
     } else {

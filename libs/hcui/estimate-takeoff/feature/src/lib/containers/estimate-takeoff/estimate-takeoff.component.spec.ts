@@ -4,6 +4,7 @@ import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { Router } from '@angular/router';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -11,7 +12,12 @@ describe('EstimateTakeoffComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [UiCommonTestDoublesModule, RouterTestingModule, HcuiEstimateTakeoffUiModule, HttpClientTestingModule],
+      imports: [
+        UiCommonTestDoublesModule,
+        RouterTestingModule,
+        HcuiEstimateTakeoffUiModule.forRoot(),
+        HttpClientTestingModule
+      ],
       declarations: [EstimateTakeoffComponent]
     }).compileComponents();
   }));
@@ -27,48 +33,36 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('custom item side panel', () => {
-    it('should set activeSliderPanel to addCustomItem on onTakeOffToolbarCustomItem call', () => {
-      component.activeSliderPanel = null;
-
+    it('should navigate to /estimate-takeoff/custom-item on onTakeOffToolbarCustomItem call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
       component.onTakeoffToolbarCustomItem();
 
-      expect(component.activeSliderPanel).toBe('addCustomItem');
-      expect(component.isCustomItemPanelOpen).toBeTruthy();
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
     });
 
-    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
-      component.activeSliderPanel = null;
-
-      component.onTakeoffToolbarCustomItem();
-      fixture.detectChanges();
-      component.onTakeoffToolbarCustomItem();
-
-      expect(component.activeSliderPanel).toBeNull();
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
-
-    it('should set isCustomItemPanelOpen to false on closeActiveSliderPanel call', () => {
-      component.isCustomItemPanelOpen = true;
-
-      component.closeActiveSliderPanel();
-
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
-    });
-
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarSearch call', () => {
-      component.isCustomItemPanelOpen = true;
+    it('should navigate to /estimate-takeoff/search on onTakeoffToolbarSearch call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeoffToolbarSearch();
 
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/search');
     });
+    it('should set isCustomItemPanelOpen to false on second onTakeOffToolbarCustomItem call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
+      component.onTakeoffToolbarCustomItem();
 
-    it('should set isCustomItemPanelOpen to false on onTakeoffToolbarAuditTrail call', () => {
-      component.isCustomItemPanelOpen = true;
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/custom-item');
+    });
+    it('should navigate to /estimate-takeoff/audit-trail on onTakeoffToolbarAuditTrail call', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigateByUrl');
 
       component.onTakeoffToolbarAuditTrail();
 
-      expect(component.isCustomItemPanelOpen).toBeFalsy();
+      expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
     });
   });
 });

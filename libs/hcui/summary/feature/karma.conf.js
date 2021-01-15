@@ -10,7 +10,7 @@ module.exports = function(config) {
     ...baseConfig,
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/summary'),
+      dir: join(__dirname, '../../../../coverage/libs/hcui/summary/feature'),
       thresholds: {
         emitWarning: false,
         global: {

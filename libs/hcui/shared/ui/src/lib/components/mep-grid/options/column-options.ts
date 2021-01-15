@@ -10,13 +10,26 @@ export interface DxColumnOptions {
   allowHeaderFiltering?: boolean;
   allowReordering?: boolean;
   allowResizing?: boolean;
+  allowSorting?: boolean;
   caption: string;
+   /** 
+   * Specify a MEPCellTemplate type. 
+   * 
+   * For custom templates use the customCellTemplate property or declare a template
+   * inline using the *mepCellTemplate directive.
+   **/
   cellTemplate?: MEPCellTemplate
   cssClass?: string;
   customizeText?: any;
   dataField: string;
   editCellTemplate?: string;
   editorOptions?: {};
+  /** 
+   * Specify a MEPHeaderCellTemplate type. 
+   * 
+   * For custom templates use the customHeaderCellTemplate property or declare a template
+   * inline using the *mepCellTemplate directive.
+   **/
   headerCellTemplate?: MEPHeaderCellTemplate;
   lookup?: DxLookupOptions;
   minWidth?: number;
@@ -33,15 +46,16 @@ export interface MEPColumnOptions extends DxColumnOptions {
 export const defaultColumnOptions: MEPColumnOptions = {
   alignment: 'left',
   caption: '',
-  cellTemplate : 'defaultCell',
+  cellTemplate: 'defaultCell',
   dataField: undefined,
   headerCellTemplate: 'defaultHeaderCell',
-  visible: true
+  visible: true,
+  allowSorting: false
 }
 
 /**
  * Create default column options for the MEP Grid.
- * @praram options: Grid Column Options. Overlapping options will override their defaults.
+ * @param options: Grid Column Options. Overlapping options will override their defaults.
  **/
 export const createColumnOptions = (options: Partial<MEPColumnOptions>): MEPColumnOptions => {
   if (!options.dataField) throw new Error("specified column options missing property 'dataField'");

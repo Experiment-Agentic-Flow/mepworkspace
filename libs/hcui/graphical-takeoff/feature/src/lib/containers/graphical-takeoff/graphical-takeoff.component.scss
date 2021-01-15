@@ -1,23 +1,25 @@
-.canvas-container{
-  display: flex;
-  flex-direction: column;
-  margin-top: 1px;
-}
-.canvas-holder {
-  height: calc(100%);
-  margin-right: 0;
-  margin-left: 0;
-  background-color: burlywood;
-  position: relative;
-}
+@import '../../../../styles.scss';
 
 #drawing-tabs-container{
-  border: 2px solid #bc0911;
+  border: 1px solid $col_gray_2;
+  background-color: $col_gray_light;
   width: 100%;
   height: 30px;
 }
 #canvas-toolbar{
-  border: 2px solid green;
   width: 100%;
-  height: 30px;
+  height: 33px;
+  background-color: white;
+  border: 1px solid $col_gray_2;
+}
+
+#takeoffMasterContainer {
+  height: 100%;
+  width: 100%;
+  background-color: white;
+  position: relative;
+}
+
+.disabled {
+  pointer-events: none;
 }

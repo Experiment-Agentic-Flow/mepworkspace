@@ -6,7 +6,7 @@ import { Actions, Effect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
 import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom } from 'rxjs/operators';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
@@ -24,7 +24,9 @@ import {
   UserAppSettingsSaveError,
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  SaveCompanyWbsForestSuccess,
+  SaveCompanyWbsForest
 } from './application-settings.actions';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
@@ -101,6 +103,22 @@ export class ApplicationSettingsEffects {
     map((action: SetDefaultIndustrySetting) => {
       action.payload.industry = 'Mechanical';
       return new SaveCompanySettings(action.payload);
+    })
+  );
+
+  @Effect()
+  updateWbsForest$ = this.actions$.pipe(
+    ofType<SaveCompanyWbsForest>(AppSettingsActionTypes.SaveCompanyWbsForest),
+    exhaustMap(action => {
+      return this.companySettingsService.saveCompanySettings(action.payload).pipe(
+        map(settings => {
+          return new SaveCompanyWbsForestSuccess(settings);
+        }),
+        catchError(error => {
+          this.handleError('Set Wbs Forest Success', error);
+          return of(new ApplicationSettingsError(error));
+        })
+      );
     })
   );
 

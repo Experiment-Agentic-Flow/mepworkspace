@@ -1,21 +1,52 @@
 <div id="drawing-tabs-container">
-  <h4>Drawing Tabs</h4>
+    <mep-drawing-tab
+      *ngFor="let tab of tabs"
+      [drawings]="(drawings$ | async)"
+    >
+    </mep-drawing-tab>
 </div>
-<div id="canvas-toolbar">
-  <h4>Canvas Toolbar</h4>
+<div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
+<mep-canvas-toolbar
+  [tools]="tools"
+  [activeDrawing]="activeDrawing"
+  [availableScales]="scales$ | async"
+  [selectedScale]="stateService.activeDrawingScale$ | async"
+  [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+  [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+  [canRotate]="true"
+  (rotationChangedEvent)="onRotationChangedEvent($event)"
+  (toolSelected)="onToolSelected($event)"
+  (scaleChanged)="onScaleChanged($event)"
+>
+
+</mep-canvas-toolbar>
+
 </div>
-<div class="container-fluid canvas-holder">
-  <h2>CANVAS</h2>
+<div id="takeoffMasterContainer">
+  <!-- Canvas -->
+  <mep-canvas [activeDrawing]="activeDrawing"
+    [appSettings]="appSettings"
+    [isListExpanded]="false"
+    [userSettings]="activeUserSettings"
+    [activeAnnotations]="activeAnnotations">
+  </mep-canvas>
+
+  <!-- For reference, these are the inputs to canvas currently unused from old takeoff:
+  [canvasCommand]="activeCommand" [runValid]="runValid$ | async" [userSettings]="activeUserSettings" [appSettings]="appSettings"
+  [activeAnnotations]="activeAnnotations"  [rotationChange]="currentRotation"
+  (dataChangedEvent)="onDataChanged($event)" (inputRequiredEvent)="onInputRequired($event)"
+  (notificationEvent)="onNotifyUser($event)" [tempAnnotations]="(allTakeoffs$ | async)"
+  [isListExpanded]="collapseVisible" -->
 </div>
-<div id="takeoff-toolbar">
+<div id="takeoff-toolbar" [class.disabled]="!isScaleSet">
   <mep-takeoff-toolbar #takeofftoolbar
-    defaultActiveItem='search'
+    [defaultActiveItem]='defaultTakeoffToolbarActiveItem'
     (searchClicked)="onTakeOffToolbarSearch()"
     (addCustomItemClicked)="onTakeOffToolbarAddCustomItem()"
     (auditTrailClicked)="onTakeOffToolbarAuditTrail()"
   ></mep-takeoff-toolbar>
 </div>
-<hcworkspace-graphical-panel-bottom 
+<hcworkspace-graphical-panel-bottom
   [isPanelOpen]="isBottomPanelOpen"
   (close)="closeActiveBottomPanel()">
 </hcworkspace-graphical-panel-bottom>
