@@ -13,7 +13,7 @@ import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
   providedIn: 'root'
 })
 export class UserInfoService {
-  private identityUrl: string;
+  private readonly identityUrl: string;
 
   constructor(private readonly httpClient: HttpClient, @Inject('trimbleIdentityUrl') trimbleIdentityUrl: string) {
     this.identityUrl = trimbleIdentityUrl;
@@ -23,13 +23,13 @@ export class UserInfoService {
     return this.httpClient.get<IUserInfo>(this.identityUrl).pipe(map(userInfo => this.convertToUserDetails(userInfo)));
   }
 
-  private convertToUserDetails(userInfo: IUserInfo) {
+  private convertToUserDetails(userInfo: IUserInfo): UserDetails {
     if (userInfo === undefined) {
-      return;
+      return null;
     }
     const date = new Date(userInfo.userCreateTimeStamp);
 
-    const userDetails: UserDetails = {
+    return {
       country: userInfo.address.country,
       id: userInfo.uuid,
       firstName: userInfo.given_name,
@@ -37,6 +37,5 @@ export class UserInfoService {
       email: userInfo.email,
       signUpDate: date.getTime()
     };
-    return userDetails;
   }
 }

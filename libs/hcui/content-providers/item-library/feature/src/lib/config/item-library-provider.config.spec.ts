@@ -59,17 +59,23 @@ describe('Item Library Provider Config', () => {
       expect(subject).toBeDefined();
     });
 
-    it('should configure the content name', () => {
+    it('should configure the content provider name', () => {
       const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
-      expect(subject.providerName).toEqual('itemLibraryProvider.providerName');
+      expect(subject.providerName).toBeDefined();
+    });
+
+    it('should configure the content provider key', () => {
+      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
+
+      expect(subject.providerKey).toBeDefined();
     });
 
     it('should configure the content search provider', () => {
       const mockSearchProvider = TestBed.inject(ItemLibrarySearchProvider);
       const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
 
-      expect(subject.searchProvider).toBe(mockSearchProvider);
+      expect(subject.searchAdapter).toBe(mockSearchProvider);
     });
 
     it('leave selectedEstimateIndustry as undefined if selectedEstimate is null', () => {
