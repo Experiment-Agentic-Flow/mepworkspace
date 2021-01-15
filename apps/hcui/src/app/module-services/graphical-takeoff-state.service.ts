@@ -9,6 +9,8 @@ import {
   AuditTrailRecord, CanvasCommand,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -26,6 +28,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   accessToken$: Observable<string>;
   userId$: Observable<string>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
@@ -40,6 +43,7 @@ export class GraphicalTakeoffStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private takeoffFacade: TakeoffFacade,
     private authFacade: AuthFacade,
+    private contentProviderFactory: ContentProviderFactory
   ) {
     super();
 
@@ -55,6 +59,8 @@ export class GraphicalTakeoffStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.accessToken$ = authFacade.token$;
     this.userId$ = this.authFacade.userId$;
+
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
   }
 
   public setScale(scale, activeDrawing): void {
