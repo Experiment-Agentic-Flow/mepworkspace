@@ -166,13 +166,11 @@ export class ProductHelper {
         enumTypeOf: this.controlTypeEnum,
         dataType: EType.Number
       }),
-      portToPortLength: ((((((Number(dataService.getJsonProperty(
-        elementQueryResult,
-        msdsAttributes.length1,
-        EType.Number
-      ))) + Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.length2, EType.Number)))) +
-        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.externalLength1, EType.Number)))) +
-        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.externalLength2, EType.Number))),
+      portToPortLength:
+        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.length1, EType.Number)) +
+        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.length2, EType.Number)) +
+        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.externalLength1, EType.Number)) +
+        Number(dataService.getJsonProperty(elementQueryResult, msdsAttributes.externalLength2, EType.Number)),
       portToPortLengthDisplayingValue: undefined,
       nominalVolumeFlowRate: this.getParsedProductProperty(
         dataService,

@@ -12,13 +12,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { ErrorHandlerService } from './error-service/error-handler.service';
 
 @NgModule({
-  imports: [
-    CommonModule,
-    TeklamepSharedDevextremeImportsModule,
-    NgbModule,
-    HttpClientModule,
-    TranslocoModule
-  ],
+  imports: [CommonModule, TeklamepSharedDevextremeImportsModule, NgbModule, HttpClientModule, TranslocoModule],
   declarations: [MessageAlertComponent],
   providers: [ErrorHandlerService],
   exports: [MessageAlertComponent]

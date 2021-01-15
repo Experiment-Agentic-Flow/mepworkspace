@@ -136,7 +136,7 @@ export class ProductListComponent implements OnInit {
     let selectedItem = this.selectedRowItem ? event.data : null;
 
     if (selectedItem && event && event.component) {
-      const editProductIndex = event.component.getRowIndexByKey(selectedItem.id) + 1;
+      const editProductIndex = Number(event.component.getRowIndexByKey(selectedItem.id)) + 1;
       selectedItem = { ...selectedItem, index: editProductIndex };
     }
 
