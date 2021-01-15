@@ -247,7 +247,7 @@ export class DrawingsEffects {
   @Effect()
   queryUploadedDrawings$ = this.dataPersistence.fetch(DrawingsActionTypes.QueryUploadedDrawings, {
     run: (action: QueryUploadedDrawings, state: DrawingsState) => {
-      return this.drawingService.queryUploadedDrawing(action.cloudUrl, action.conversionId, action.estimateId)
+      return this.drawingService.queryUploadedDrawing(action.conversionId, action.estimateId)
         .pipe(map((data: Page[]) => new QueryUploadedDrawingsSuccess(data)))
     },
     onError: (action: QueryUploadedDrawings, error) => {

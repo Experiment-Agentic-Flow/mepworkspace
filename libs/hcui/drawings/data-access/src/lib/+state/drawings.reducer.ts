@@ -208,7 +208,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
 
     //Conversion Serverless PoC
     case DrawingsActionTypes.RequestUploadDrawingBatch: {
-
       state = {
         ...state,
         pendingConversions: null,
@@ -226,9 +225,6 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
     }
 
     case DrawingsActionTypes.UploadDrawingSuccess: {
-
-      
-
      var results = action.uploadedList;
      var updatedConversions: UploadRequestResponse[]=[];
 

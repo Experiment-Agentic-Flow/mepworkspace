@@ -83,7 +83,7 @@ export class DrawingsService {
       const filename = request.files[index].name;
       body.push(filename);
     }
-    return this.httpClient.post<UploadRequestResponse[]>(`${request.cloudUrl}/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`, body);
+    return this.httpClient.post<UploadRequestResponse[]>(`${this.drawingsConfig.drawingsConvertServerlessURI}/UploadRequest/?estimate-id=${request.estimateId}&convert-to=${request.convertTo}`, body);
   }
 
   uploadDrawings(response: UploadRequestResponse[], files: File[]) {
@@ -113,7 +113,7 @@ export class DrawingsService {
     return forkJoin(requests);
   }
 
-  queryUploadedDrawing(cloudUrl: string, conversionId: string, estimateId: string) {
-    return this.httpClient.get(`${cloudUrl}/?conversion-id=${conversionId}`);
+  queryUploadedDrawing(conversionId: string, estimateId: string) {
+    return this.httpClient.get(`${this.drawingsConfig.drawingsConvertServerlessURI}/GetConversionRecords/?conversion-id=${conversionId}`);
   }
 }

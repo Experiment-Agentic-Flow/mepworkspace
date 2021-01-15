@@ -74,7 +74,7 @@ export class DrawingComponent implements OnInit {
   }
 
   queryUpload(event){
-    this.drawingsFacade.queryDrawings(event.url, event.conversionId, event.estimateId);
+    this.drawingsFacade.queryDrawings(event.conversionId, event.estimateId);
   }
 
 

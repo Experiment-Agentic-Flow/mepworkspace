@@ -28,6 +28,7 @@ export interface IEnvironment {
     readonly contractManagementAppURI: string,
     readonly contractManagementURI: string,
     readonly drawingConvertURI: string,
+    readonly drawingConvertServerlessURI: string,
     readonly drawingScalesURI: string,
     readonly drawingsURI: string,
     readonly estimateURI: string,

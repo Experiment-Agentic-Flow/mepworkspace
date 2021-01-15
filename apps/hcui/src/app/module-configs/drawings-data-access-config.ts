@@ -5,5 +5,6 @@ export const drawingsConfig: DrawingsDataAccessConfig = {
   production: environment.production,
   drawingsURI: environment.drawingsURI,
   drawingsConvertURI: environment.drawingConvertURI,
+  drawingsConvertServerlessURI: environment.drawingConvertServerlessURI,
   drawingScalesURI: environment.drawingScalesURI
 }
