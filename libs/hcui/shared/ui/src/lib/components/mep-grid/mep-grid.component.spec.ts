@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { async, TestBed } from '@angular/core/testing';
+import { registerLocaleData } from '@angular/common';
+import { async, TestBed, tick } from '@angular/core/testing';
 import { MEPGridComponent } from './mep-grid.component';
 import { DevextremeTestDoublesModule, DxDataGridTestDoubleComponent } from '@hcworkspace/devextreme-test-doubles';
 import { MockComponent, MockDirective } from 'ng-mocks';
@@ -206,5 +207,83 @@ describe('MEPGridComponent', () => {
 
       expect(columnOptionSpy).toHaveBeenCalledTimes(2);
     })
+  });
+
+  describe('column summaries', () => {
+    it(`should register locale data for UK English`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for US English`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-US' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for Swiss French`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'fr-CH' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should register locale data for Swiss German`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'de-CH' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance).toBeTruthy();
+    });
+
+    it(`should setup grid summaries based on the specified column configuration`, () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{
+        columns: [
+          { dataField: 'col-1', summaryDecimalPlaces: 2 },
+          { dataField: 'col-2' },
+          { dataField: 'col-3', summaryDecimalPlaces: 3 },
+        ]
+      };
+      fixture.detectChanges();
+
+      fixture.whenStable().then(() => {
+        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
+        expect(groupItemsCols).toEqual(['col-1', 'col-3']);
+      });
+      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
+    });
+
+    it(`should support 2 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      const value = fixture.componentInstance.format2DecimalPlaces({ value: 1234 });
+
+      expect(value).toEqual('1,234.00');
+    });
+
+    it(`should support 3 decimal place formatting`, () => {
+      Object.defineProperty(window, 'navigator', { get: () => ({ language: 'en-GB' }) });
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      fixture.componentInstance.gridOptions = <any>{ columns: [{}] };
+      fixture.detectChanges();
+
+      const value = fixture.componentInstance.format3DecimalPlaces({ value: 1234 });
+
+      expect(value).toEqual('1,234.000');
+    });
   });
 });

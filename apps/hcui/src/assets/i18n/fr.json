@@ -555,7 +555,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
-    }
+    },
+    "upload": "Télécharger",
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",

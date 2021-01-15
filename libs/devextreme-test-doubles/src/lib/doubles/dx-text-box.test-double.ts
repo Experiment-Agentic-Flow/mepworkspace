@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input, Directive } from '@angular/core';
 import { NG_VALUE_ACCESSOR, DefaultValueAccessor } from '@angular/forms';
 

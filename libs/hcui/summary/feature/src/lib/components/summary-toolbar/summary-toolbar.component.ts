@@ -28,7 +28,7 @@ export class SummaryToolbarComponent implements OnInit {
 
   ngOnInit() {
     this.itemGroupingsList = [
-      { id: 'drawing', name: this.translocoService.translate('newSummary.grouping.drawing') },
+      { id: 'drawingName', name: this.translocoService.translate('newSummary.grouping.drawing') },
       { id: 'itemType', name: this.translocoService.translate('newSummary.grouping.itemType') },
       { id: 'manufacturer', name: this.translocoService.translate('newSummary.grouping.manufacturer') },
       { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') },
