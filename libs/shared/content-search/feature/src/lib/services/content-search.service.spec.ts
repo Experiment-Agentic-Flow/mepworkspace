@@ -62,6 +62,7 @@ describe('ContentSearchService', () => {
   beforeEach(() => {
     const contentProviderFacadeStub: ContentProviderFacade = <any>{
       contentProviders$: of([]),
+      selectedContentProviderId$: of(''),
       selectedContentProvider$: of(),
       addContentProvider() { },
       addContentProviders() { },
@@ -168,7 +169,7 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderStub.contentProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider' }]);
-      contentProviderStub.selectedContentProvider$ = of(null);
+      contentProviderStub.selectedContentProviderId$ = of('');
       const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
       const providerConfig = new MockProviderConfig();
