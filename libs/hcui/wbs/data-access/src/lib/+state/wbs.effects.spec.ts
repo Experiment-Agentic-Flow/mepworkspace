@@ -1,0 +1,185 @@
+import { WbsConfig } from './../config/wbsConfig';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ToastService } from '@hcworkspace/utils-common';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Observable, of } from 'rxjs';
+import { WbsOrganizerService } from '../services/wbs.organizer.service';
+import { RouterTestingModule } from '@angular/router/testing';
+import { Router } from '@angular/router';
+import { WbsEffects } from './wbs.effects';
+import { cold, hot } from 'jasmine-marbles';
+import * as WbsActions from './wbs.actions';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
+import * as TC from 'trimble-connect-sdk';
+import { WbsService } from '../services/wbs.service';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+
+describe('WbsEffects', () => {
+  let actions$: Observable<any>;
+  let effects: WbsEffects;
+  let organizerServiceStub: WbsOrganizerService = <any>{
+    createCustomerForest() {}
+  };
+
+  const wbsConfig: WbsConfig = <any>{};
+
+  const toastServiceStub = <any>{
+    error(message: string) {}
+  };
+
+  let wbsServiceStub: WbsService = <any>{
+    loadReferenceData() {}
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [RouterTestingModule],
+      providers: [
+        WbsEffects,
+        { provide: ToastService, useFactory: () => toastServiceStub },
+        { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
+        { provide: WbsConfig, useFactory: () => wbsConfig },
+        { provide: WbsService, useFactory: () => wbsServiceStub },
+        provideMockActions(() => actions$)
+      ]
+    });
+  });
+
+  it('should be created', () => {
+    effects = TestBed.inject(WbsEffects);
+    expect(effects).toBeTruthy();
+  });
+
+  describe('createCustomerForest$', () => {
+    it('should call createCustomerForest() method and dispatch createCustomerForestWbsSuccess action when service result is Ok', fakeAsync(() => {
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId'
+      };
+      const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
+        data: treeResponse,
+        response: <any>{ ok: true, status: 200, statusText: 'OK' }
+      };
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse }));
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch wbsError action when response.ok is false ', () => {
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const treeResponse: WbsTreeResponse = <any>{
+        forestId: 'testForestId'
+      };
+      const serviceResponse: TC.ServiceResponse<WbsTreeResponse> = <any>{
+        data: treeResponse,
+        response: <any>{ ok: false, status: 404, statusText: 'Not found' }
+      };
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(of(serviceResponse));
+      const payloadError = { message: 'Create Customer Wbs Forest request failed. Status: 404', error: 'Not found' };
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.wbsError(payloadError));
+      });
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch wbsError action when there is an error from WbsOrganizerService', () => {
+      actions$ = of(WbsActions.createCustomerWbsForest({ customerId: 'testForestId' }));
+      organizerServiceStub = TestBed.inject(WbsOrganizerService);
+
+      const serviceSpy = spyOn(organizerServiceStub, 'createCustomerForest').and.returnValue(cold('#', {}, 'error'));
+
+      const payloadError = { message: 'Create Customer Wbs Forest request failed!', error: 'error' };
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.createCustomerForest$.subscribe(res => {
+        result.push(res);
+        expect(res).toEqual(WbsActions.wbsError(payloadError));
+      });
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('wbsError$', () => {
+    it('should redirect to /apiError and show toast error when wbsError action is dispatched ', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const payloadError = { message: 'error message', error: { message: 'error-stack' } };
+      actions$ = hot('a', { a: WbsActions.wbsError(payloadError) });
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.wbsError$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+      expect(toastSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`);
+    });
+  });
+
+  describe('wbsReferenceData', () => {
+    it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
+      actions$ = of(WbsActions.loadWbsReferenceData());
+      wbsServiceStub = TestBed.inject(WbsService);
+
+      const wbsReferenceDataResponse: WbsReferenceData[] = [
+        {
+          forestId: 'testForestId',
+          id: 'testId',
+          industry: DiscriminatorIndustry.Electrical,
+          region: 'US',
+          treeId: 'testTreeId',
+          treeName: 'testTreeName'
+        }
+      ];
+
+      const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(of(wbsReferenceDataResponse));
+
+      effects = TestBed.inject(WbsEffects);
+
+      const result = [];
+      effects.loadReferenceData$.subscribe(response => {
+        result.push(response);
+      });
+      tick();
+      
+      expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should dispatch wbsError action when there is an error from WbsService', () => {
+      actions$ = hot('a', { a: WbsActions.loadWbsReferenceData()});
+      wbsServiceStub = TestBed.inject(WbsService);
+
+      const serviceSpy = spyOn(wbsServiceStub, 'loadReferenceData').and.returnValue(cold('#', {}, 'error'));
+      const payloadError = { message: 'Load Wbs Reference Data request failed!', error: 'error' };
+
+      effects = TestBed.inject(WbsEffects);
+      
+      expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsError(payloadError) }));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+});

@@ -37,6 +37,7 @@ yarn-error.log
 debug.log
 testem.log
 /typings
+/testreports
 
 # System Files
 .DS_Store

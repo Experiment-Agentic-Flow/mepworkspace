@@ -1,12 +1,14 @@
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoModule } from '@ngneat/transloco';
 import { RouterModule } from '@angular/router';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffToolbarComponent } from './components/takeoff-toolbar/takeoff-toolbar.component';
 import { DxDataGridModule, DxToolbarModule } from 'devextreme-angular';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
+import { PricePerUnitCellTemplateComponent } from './components/templates/price-per-unit-cell-template.component';
+import { windowProvider, WindowToken } from './window';
 
 @NgModule({
   imports: [
@@ -18,7 +20,19 @@ import { DiscountMultiplierCellTemplateComponent } from './components/templates/
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent]
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent]
 })
-export class HcuiEstimateTakeoffUiModule {}
+export class HcuiEstimateTakeoffUiModule {
+  public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {
+    return {
+      ngModule: HcuiEstimateTakeoffUiModule,
+      providers: [
+        {
+          provide: WindowToken,
+          useFactory: windowProvider
+        }
+      ]
+    };
+  }
+}

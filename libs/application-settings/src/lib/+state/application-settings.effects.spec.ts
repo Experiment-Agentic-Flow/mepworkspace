@@ -20,7 +20,9 @@ import {
   SelectRegionForCompanySettings,
   SetDefaultIndustrySetting,
   SaveCompanySettings,
-  CompanySettingsSaved
+  CompanySettingsSaved,
+  SaveCompanyWbsForest,
+  SaveCompanyWbsForestSuccess
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { CompanySettings, EUSettings, UserData, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -374,6 +376,56 @@ describe('ApplicationSettings Effects', () => {
 
       expect(resultActions.length).toEqual(1);
       expect(resultActions[0]).toEqual(new SaveCompanySettings(expectedSettings));
+    });
+  });
+
+  describe('updateWbsForest$', () => {
+    it('should return SaveCompanyWbsForestSuccess action', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false
+      };
+
+      actions$ = of(new SaveCompanyWbsForest(settings));
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      const serviceSpy = spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
+
+      const resultActions = [];
+      subject.updateWbsForest$.subscribe(res => {
+        resultActions.push(res);
+        expect(res).toEqual(new SaveCompanyWbsForestSuccess(settings));
+      });
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should catchError when an error happens', () => {
+      const euSettings: EUSettings = {
+        luckinsIdentifier: '1222222222222',
+        contractManagementEnabled: true
+      };
+      const settings: CompanySettings = <any>{
+        region: 'UK',
+        industry: 'Mechanical',
+        tenant: 'customer accountId',
+        regionSettings: euSettings,
+        isEditMode: false
+      };
+
+      actions$ = hot('a', { a: new SaveCompanyWbsForest(settings) });
+
+      const companySettingsService = TestBed.inject(CompanySettingsService);
+      const error = 'error!';
+      spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
+      expect(subject.updateWbsForest$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
     });
   });
 });

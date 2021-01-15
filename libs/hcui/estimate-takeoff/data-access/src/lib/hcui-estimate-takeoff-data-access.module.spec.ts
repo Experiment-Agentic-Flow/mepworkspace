@@ -4,7 +4,7 @@ import { HcuiEstimateTakeoffDataAccessModule } from './hcui-estimate-takeoff-dat
 describe('HcuiEstimateTakeoffDataAccessModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffDataAccessModule]
+      imports: [HcuiEstimateTakeoffDataAccessModule.forRoot(<any>{})]
     }).compileComponents();
   }));
 

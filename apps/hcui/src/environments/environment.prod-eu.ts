@@ -3,6 +3,7 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   production: true,
+  type: "prod",
   showToasts: true,
   tpassUrl: 'https://identity.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://metrics.trimble.com/login',
@@ -11,6 +12,7 @@ export const environment: IEnvironment = {
   productId: '425c7ca5-3b90-424e-920a-db835b6a2005',
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2',
   topazDB: 'pocbd',
+  topazTag: "EstimationMEP",
   honeycombProductSKU: 'HON-LCC-PROD-D',
   productSKUs: [
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] }
@@ -53,9 +55,12 @@ export const environment: IEnvironment = {
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
+  estimateLineItemURI: "https://euservices.trimbleplatform.com/estimatelineitem/estimatelineitem",
   termsURI: 'https://services.trimbleplatform.com/termsofservices',
   toolsURI: '',
   topazURI: 'https://topaz-dev.mepdevops.com/v2.0',
+  organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
   trimbleEcom:
-    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com'
+    'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
+  wbsReferenceDataURI: 'https://euservices.trimbleplatform.com/wbsreferencedata'
 };

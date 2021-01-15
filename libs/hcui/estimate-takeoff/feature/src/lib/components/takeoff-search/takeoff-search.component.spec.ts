@@ -25,7 +25,7 @@ describe('TakeoffSearchComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [SharedContentSearchTestDoublesModule, HcuiEstimateTakeoffUiModule],
+      imports: [SharedContentSearchTestDoublesModule, HcuiEstimateTakeoffUiModule.forRoot()],
       declarations: [TakeoffSearchComponent],
       providers: [
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },

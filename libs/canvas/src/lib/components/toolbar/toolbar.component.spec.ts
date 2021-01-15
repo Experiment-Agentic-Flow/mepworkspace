@@ -179,22 +179,100 @@ describe('ToolbarComponent', () => {
     expect(window.console.log).toHaveBeenCalledWith('toolchanged');
   });
 
+  describe('activateTool()', ()=>{
 
-  it('should emit an event on drawPaths', ()=>{
-    const mockCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.setDrawingScale,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'setDrawingScale',
-      cssIcon: 'far fa-meh'
-    };
+    describe('toggle tool', ()=>{
 
-    component.activateTool(mockCommand, null);
-    expect(component.toolSelectedEvent.emit).toHaveBeenCalled();
+      it('should build active tool based on true state and emit', ()=>{
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          state: true, // gets toggled to false
+          offName: "offname",
+          offCssIcon: "offcss"
+        };
+        const mockActiveTool: CanvasCommand = { ...mockCommand, state: false, name: "offname", cssIcon: "offcss" };
+  
+        component.activateTool(mockCommand, null);
 
-  })
+        expect(component.localActiveToolId).toBeNull();
+        expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith(mockActiveTool);
+      });
 
+      it('should build active tool based on false state and emit', ()=>{
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.toggle,
+          category: TOOL_CATEGORY.commands,
+          state: false, // gets toggled to true
+          onName: "onname",
+          onCssIcon: "oncss",
+          id: "aaa"
+        };
+        const mockActiveTool: CanvasCommand = {...mockCommand, state: true, name: "onname", cssIcon: "oncss" };
+  
+        component.activateTool(mockCommand, null);
 
+        expect(component.localActiveToolId).toEqual("aaa");
+        expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith(mockActiveTool);
+      });
+
+    });
+
+    describe('other tool', ()=>{
+      it('should set local ID and emit', ()=>{
+        const mockCommand: CanvasCommand = {
+          type: TOOL_TYPE.annotation,
+          category: TOOL_CATEGORY.commands,
+          id: "bbb"
+        };
+
+        component.activateTool(mockCommand, null);
+
+        expect(component.localActiveToolId).toEqual("bbb");
+        expect(component.toolSelectedEvent.emit).toHaveBeenCalledWith({...mockCommand});
+      });
+    });
+
+  });
+
+  describe('resetToolState()', ()=>{
+
+    it('should toggle tool based on true state and reset active tool', ()=>{
+      const mockCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        category: TOOL_CATEGORY.commands,
+        state: true, // gets toggled to false
+        offName: "offname",
+        offCssIcon: "offcss"
+      };
+
+      component.resetToolState(mockCommand);
+
+      expect(component.activeTool).toBeNull();
+      expect(component.localActiveToolId).toBeNull();
+      expect(mockCommand.state).toEqual(false);
+      expect(mockCommand.name).toEqual("offname");
+      expect(mockCommand.cssIcon).toEqual("offcss");
+    });
+
+    it('should toggle tool based on false state and reset active tool', ()=>{
+      const mockCommand: CanvasCommand = {
+        type: TOOL_TYPE.toggle,
+        category: TOOL_CATEGORY.commands,
+        state: false, // gets toggled to true
+        onName: "onname",
+        onCssIcon: "oncss"
+      };
+
+      component.resetToolState(mockCommand);
+
+      expect(component.activeTool).toBeNull();
+      expect(component.localActiveToolId).toBeNull();
+      expect(mockCommand.state).toEqual(true);
+      expect(mockCommand.name).toEqual("onname");
+      expect(mockCommand.cssIcon).toEqual("oncss");
+    });
+
+  });
 
 });

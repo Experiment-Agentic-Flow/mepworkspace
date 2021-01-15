@@ -343,6 +343,8 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.editSingleSystem.emit(e);
   }
 
+  // This code doesn't run: HON-5771 HON-6780 "allowItemReordering" deprecated in DevExtreme v20.2
+  // Removed as acceptable breaking change because adminpicklist will be retired after moving to WBS
   itemReordered(e: { fromIndex: number; toIndex: number }) {
     const originalSystems = this.systems;
     this.systems = this.reorderSystemsArray(e, originalSystems);

@@ -1,17 +1,49 @@
+<div class="custom-item-grid-container">
+  <mep-custom-item-grid></mep-custom-item-grid>
+</div>
 <mep-ui-slider-panel
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
-  [isOpen]="isPanelOpen"
+  [isOpen]="true"
   [showCloseBtn]="false"
-  (close)="this.closePanel()"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
+  (open)="onOpen()"
 >
   <ng-template #headerTitleTemplate *transloco="let t; read: 'estimateTakeoff.customItem'">
     <h2 class="title">{{ t('customItemTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent>
-    <mep-create-custom-item #createCustomItem [shouldClearForm]="true"></mep-create-custom-item>
+    <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
+      <mep-item-catalog-description
+      #itemCatalogDescription
+      [form]="itemForm"
+      [isFormSubmitted]="isFormSubmitted">
+      </mep-item-catalog-description>
+      <mep-item-details
+        #itemDetails
+        [industry]="companyIndustry$ | async"
+        [isSwissRegion]="isSwissRegion$ | async"
+        [isEUContent]="isEUContent$ | async"
+        [materialsList]="materialsList"
+        [itemTypesList]="itemTypesList"
+        [manufacturersList]="manufacturersList"
+        [form]="itemForm"
+      >
+      </mep-item-details>
+      <div *ngIf="featureWBS$ | async">
+        <mep-work-breakdown-selection
+          #workBreakdownSelection
+          [form]="itemForm"
+          [items]="wbsSetItems$ | async">
+        </mep-work-breakdown-selection>
+      </div>
+      <div class="panel-footer">
+        <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()">
+          Submit
+        </button>
+      </div>
+    </form>
   </ng-template>
 </mep-ui-slider-panel>

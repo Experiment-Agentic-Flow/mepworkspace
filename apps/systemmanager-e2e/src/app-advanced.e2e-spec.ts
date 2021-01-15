@@ -57,7 +57,7 @@ describe('System Manager Advanced', async () => {
       await browserWaitHelper.verifyElementTextPresence(lastSystemNameCode, newSystemNameTest);
       await browserWaitHelper.verifyElementTextPresence(lastSystemNameCode, newSystemCodeTest);
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
-      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getCancelButton());
       await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementClickability(page.getDeleteButton());
     });
@@ -132,7 +132,7 @@ describe('System Manager Advanced', async () => {
       await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemNameTest);
       await browserWaitHelper.verifyElementTextPresence(page.getSelectedSystemNameAndCode(), newSystemCodeTest);
       await browserWaitHelper.verifyElementToBeDisabled(saveButton);
-      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getCancelButton());
       await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementClickability(page.getDeleteButton());
 
@@ -181,52 +181,6 @@ describe('System Manager Advanced', async () => {
       expect(page.getSystemNameInput().getAttribute(value)).toEqual(newSystemNameTest);
       expect(page.getSystemCodeInput().getAttribute(value)).toEqual(newSystemCodeTest);
     });
-
-    it('Test if the user can edit then save system name & code (white spaces only)', async () => {
-      const systemNameInput = page.getSystemNameInput();
-      const systemCodeInput = page.getSystemCodeInput();
-      await systemNameInput.clear();
-      await systemCodeInput.clear();
-      await systemNameInput.sendKeys(whiteSpacesValue);
-      await systemCodeInput.sendKeys(whiteSpacesValue);
-      const saveButton = page.getSaveButton();
-      await browserWaitHelper.verifyElementToBeDisabled(saveButton);
-
-      await systemNameInput.sendKeys(newSystemNameTest);
-      await browserWaitHelper.verifyElementToBeDisabled(saveButton);
-
-      await systemCodeInput.sendKeys(newSystemCodeTest);
-      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
-      await browserWaitHelper.verifyElementClickability(page.getNewButton());
-      await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
-      await browserWaitHelper.verifyElementClickability(saveButton);
-    });
-  });
-
-  describe('System Manager Edit (without changes)', async () => {
-    beforeEach(async () => {
-      const selectFirstSystemNameCode = page.getSystemNameCode(0);
-      await browserWaitHelper.verifyElementClickability(selectFirstSystemNameCode);
-      await selectFirstSystemNameCode.click();
-      await browser.driver.sleep(defaultTime);
-    });
-
-    it('Test if the user can cancel system name & code', async () => {
-      const cancelButton = page.getCancelButton();
-      await browserWaitHelper.verifyElementClickability(cancelButton);
-      await cancelButton.click();
-      await browser.driver.sleep(defaultTime);
-
-      await browserWaitHelper.verifyElementToNotBePresent(page.getSaveButton());
-      await browserWaitHelper.verifyElementToNotBePresent(cancelButton);
-      await browserWaitHelper.verifyElementClickability(page.getNewButton());
-      await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
-      await browserWaitHelper.verifyElementToBeDisabled(page.getSystemNameInput());
-      await browserWaitHelper.verifyElementToBeDisabled(page.getSystemCodeInput());
-
-      expect(page.getSystemNameInput().getAttribute(value)).toEqual('');
-      expect(page.getSystemCodeInput().getAttribute(value)).toEqual('');
-    });
   });
 
   describe('System Manager Delete', async () => {
@@ -271,7 +225,7 @@ describe('System Manager Advanced', async () => {
       await browser.driver.sleep(defaultTime);
 
       await browserWaitHelper.verifyElementToBeDisabled(page.getSaveButton());
-      await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+      await browserWaitHelper.verifyElementToBeDisabled(page.getCancelButton());
       await browserWaitHelper.verifyElementClickability(page.getNewButton());
       await browserWaitHelper.verifyElementClickability(page.getDeleteButton());
       expect(await page.getSystemNameInput().getAttribute(value)).toEqual(firstSystemName);
@@ -295,7 +249,7 @@ describe('System Manager Advanced', async () => {
     const firstSystemCode = await page.getUserEditableProperty(0, 1).getText();
 
     await browserWaitHelper.verifyElementToBeDisabled(page.getSaveButton());
-    await browserWaitHelper.verifyElementClickability(page.getCancelButton());
+    await browserWaitHelper.verifyElementToBeDisabled(page.getCancelButton());
     await browserWaitHelper.verifyElementClickability(page.getNewButton());
     await browserWaitHelper.verifyElementToBeDisabled(page.getDeleteButton());
     expect(await page.getSystemNameInput().getAttribute(value)).toEqual(firstSystemName);

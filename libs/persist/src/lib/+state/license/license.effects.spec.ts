@@ -12,7 +12,7 @@ import {
   InitialFeatureFlagSuccess,
   LicenseLoadError,
   LoadFeatureFlagsByGroup,
-  FeatureFlagSuccess,
+  FeatureFlagsByGroupSuccess,
   CheckoutLicense,
   LicenseCheckedOut,
   FeatureFlagError
@@ -108,7 +108,7 @@ describe('LicenseEffects', () => {
 
       actions$ = hot('a', { a: new LoadFeatureFlagsByGroup(<any>{}) });
 
-      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagSuccess(expectedFlags) }));
+      expect(subject.loadFeatureFlagsByGroup$).toBeObservable(hot('a', { a: new FeatureFlagsByGroupSuccess(expectedFlags) }));
     });
 
     it('should emit a FeatureFlagError when an error occurs', () => {

@@ -15,12 +15,6 @@ export class HttpService {
   private url: any;
   constructor(private httpClient: HttpClient) {}
 
-  public downloadFile(request: HttpRequest): Observable<any> {
-    return this.httpClient.get(request.path, {
-      responseType: 'arraybuffer'
-    });
-  }
-
   public executeRequest<T>(request: HttpRequest): Observable<T> {
     switch (request.httpMethod) {
       case HttpMethod.GET: {

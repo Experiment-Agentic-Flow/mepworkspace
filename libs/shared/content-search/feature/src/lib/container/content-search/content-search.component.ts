@@ -1,6 +1,6 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map, withLatestFrom, take } from 'rxjs/operators';
+import { map, withLatestFrom, takeWhile } from 'rxjs/operators';
 import { ContentSearchOptions } from '../../models/content-search-options';
 import { ContentSearchFacade, ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { EventPublisherService } from '../../services/event-publisher.service';
@@ -16,7 +16,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
   providerSupportsFiltering = false;
   showFilterPanel$: Observable<boolean>;
   showBreadcrumb$: Observable<boolean>;
-  isSearchPerformed$: Observable<boolean>;
+  isSearchPerformed = false;
 
   constructor(
     private contentSearchFacade: ContentSearchFacade,
@@ -45,9 +45,11 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
 
-    /*Take 2 because the first value that comes is 'false', so we only need to wait for the next one,
-    which will be a 'true' when the client performs a search.*/
-    this.isSearchPerformed$ = this.contentSearchFacade.isSearching$.pipe(take(2)); 
+    this.contentSearchFacade.isSearching$
+      .pipe(takeWhile(() => !this.isSearchPerformed))
+      .subscribe(isSearchPerformed => {
+        this.isSearchPerformed = isSearchPerformed;
+      });
   }
 
   ngOnDestroy() {

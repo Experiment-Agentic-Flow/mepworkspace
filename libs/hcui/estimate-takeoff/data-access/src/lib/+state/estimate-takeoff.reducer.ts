@@ -30,7 +30,6 @@ export function estimatesTakeoffReducer(
       break;
     };
 
-
   }
   return state;
 }

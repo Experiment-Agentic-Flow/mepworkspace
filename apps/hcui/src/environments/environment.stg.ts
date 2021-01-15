@@ -3,6 +3,7 @@ import { IEnvironment } from "./ienvironment";
 
 export const environment: IEnvironment = {
   production: true,
+  type: "stg",
   showToasts: true,
   tpassUrl: "https://identity-stg.trimble.com/i/oauth2/authorize?scope=openid&response_type=code&redirect_uri=",
   redirectUrl: "https://stg-hcui.trimbleplatform.ninja/login",
@@ -11,6 +12,7 @@ export const environment: IEnvironment = {
   productId: "763d129c-b42c-492c-b42e-0f87315069e9",
   aptrinsicKey: 'AP-X1AUUBWKZXTL-2-2',
   topazDB: "mep",
+  topazTag: "EstimationMEP",
   productSKUs: [
     <Product>{ sku: 'SUB-TRUEST-12M', product: 'TRUEST', type: 'SUBSCRIPTION', regions: ['US', 'CA'] },
     <Product>{ sku: 'SUB-TRIMMET-BR-12M', product: 'TRIMMET', type: 'SUBSCRIPTION', regions: ['UK', 'CH'] },
@@ -55,8 +57,11 @@ export const environment: IEnvironment = {
   summaryV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary",
   systemURI: "https://stg-services.trimbleplatform.ninja/estimates/system",
   takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",
+  estimateLineItemURI: "https://stg-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem",
   termsURI: "https://stg-services.trimbleplatform.ninja/termsofservices",
   toolsURI: "",
   topazURI: "https://stg.mepwarehouse.trimble.com/v2.0",
+  organizerURI: 'https://org-api.connect.trimble.com/v1/',
   trimbleEcom: "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fstg-hcui.trimbleplatform.ninja",
+  wbsReferenceDataURI: 'https://stg-services.trimbleplatform.ninja/wbsreferencedata'
 };

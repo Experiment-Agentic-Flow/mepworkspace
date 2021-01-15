@@ -2,22 +2,41 @@ import { using } from 'jasmine-test-cases';
 import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
+import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
-  let estimateTakeoffStateService: StateService;
 
-  estimateTakeoffStateService = <any>{
+  const estimateTakeoffStateServiceStub: StateService = <any>{
+    get currency$() {
+      return of();
+    },
+    get selectedEstimateId$() {
+      return of();
+    },
+    get accessToken$() {
+      return of('testToken');
+    },
     region$: of()
+  };
+
+  const config: EstimateTakeoffConfig = <any>{
+    estimateItemURI: 'http://service/estimateLineItem'
   };
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffAuditTrailComponent],
-      providers: [{ provide: StateService, useValue: estimateTakeoffStateService }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
+        { provide: EstimateTakeoffConfig, useFactory: () => config }
+      ]
     }).compileComponents();
   }));
 
@@ -52,5 +71,44 @@ describe('TakeoffAuditTrailComponent', () => {
     fixture.detectChanges();
 
     expect(component.alive).toBeFalsy();
+  });
+
+  it('should use selectedEstimateId to create the custom store for the audit trail datagrid', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('selectedEstimateId'));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.auditTrail).toBeDefined();
+    expect(component.auditTrail.key()).toEqual('id');
+  });
+
+  it('should set the accessToken and content type on the onBeforeSend method', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const options = { headers: {} };
+    const result = component.onBeforeSend('', options, 'testToken');
+
+    expect(result.headers['Authorization']).toEqual('testToken');
+  });
+
+
+  it('onRowRemoved() should call refresh()', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    component.auditTrail = <any>{ reload() {} };
+    const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => Promise.resolve());
+
+    // Act
+    component.onRowRemoved();
+
+    // Assert
+    expect(refreshSpy).toHaveBeenCalled();
   });
 });

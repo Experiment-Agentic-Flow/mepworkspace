@@ -17,7 +17,7 @@ export enum LicenseActionTypes {
   TrialRequestSuccess = "[License] Trial Request Success",
   TrialRequestError = "[License] Trial Request Error",
   RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
-  FeatureFlagSuccess = "[License] Feature Flag Success",
+  FeatureFlagsByGroupSuccess = "[License] Feature Flag By Group Success",
   InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
   FeatureFlagError = "[License] Feature Flag Error",
   SameCustomerSelection = "[License] Same Customer Selection",
@@ -88,8 +88,8 @@ export class RequestInitialFeatureFlags implements Action {
   readonly type = LicenseActionTypes.RequestInitialFeatureFlags;
 }
 
-export class FeatureFlagSuccess implements Action {
-  readonly type = LicenseActionTypes.FeatureFlagSuccess;
+export class FeatureFlagsByGroupSuccess implements Action {
+  readonly type = LicenseActionTypes.FeatureFlagsByGroupSuccess;
   constructor(public payload: FeatureToggleData) {}
 }
 
@@ -120,7 +120,7 @@ export type LicenseAction = LicenseLoaded
 | LicenseLoadError | LicenseSelected | CheckoutLicense | LicenseCheckedOut | CustomerClaimAdded
 | ValidateLicense | ValidationError | LicenseValid | RequestTrial
 | TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
-| FeatureFlagSuccess | InitialFeatureFlagSuccess | FeatureFlagError
+| FeatureFlagsByGroupSuccess | InitialFeatureFlagSuccess | FeatureFlagError
 | SameCustomerSelection | NewCustomerSelection | LoadFeatureFlagsByGroup
 
 
@@ -144,5 +144,5 @@ export const fromLicenseActions = {
   SameCustomerSelection,
   NewCustomerSelection,
   LoadFeatureFlagsByGroup,
-  FeatureFlagSuccess
+  FeatureFlagsByGroupSuccess
 };

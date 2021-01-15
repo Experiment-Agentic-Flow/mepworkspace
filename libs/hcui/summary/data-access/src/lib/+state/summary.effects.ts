@@ -17,7 +17,7 @@ import {
   RequestVendorQuoteError
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
-import { map, take, mergeMap, flatMap, concatMap, switchMap, tap } from 'rxjs/operators';
+import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
 import { combineLatest, of } from 'rxjs';
 import { TakeoffSummaryModel } from '../models/takeoff-summary.model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -50,7 +50,6 @@ export class SummaryEffects {
         map(data => new SummaryLoaded(data)));
     },
     onError: (action: LoadSummary, error) => {
-      this.logsFacade.saveLog(this.translocoService.translate('summary.loadSummary'), 'error');
       return new SummaryLoadError(error);
     }
   });

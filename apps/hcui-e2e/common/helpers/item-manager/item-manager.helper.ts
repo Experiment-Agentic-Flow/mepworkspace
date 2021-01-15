@@ -58,11 +58,16 @@ export class ItemManagerHelper {
     Material,
     ItemType,
     Manufacturer,
-    QuantityIs
+    QuantityIs,
+    ItemListName?
   ) {
     await browser.sleep(2000);
-    await this.ItemManagerPage.DoubleClickFirstItemListDisplayed();
-    await browser.sleep(1000);
+
+    ItemListName == null 
+    ? await this.ItemManagerPage.DoubleClickFirstItemListDisplayed()
+    : await this.ItemManagerPage.DoubleClickSpecificItemListDisplayed(ItemListName);   
+    
+    await browser.sleep(8000);
     await this.CustomItemPage.ClickCreateItemButton();
     await this.CustomItemPage.EnterValueInItemDescriptionTextbox(ItemDescription);
     await this.CustomItemPage.EnterValueInPriceTextbox(Price);
@@ -119,6 +124,20 @@ export class ItemManagerHelper {
     await this.CustomItemPage.ClickCreateItemButton();
   }
 
+  public async CreateItemList(listName) {
+    await this.DisplayAddNewItemListModal();
+    await browser.sleep(3000);
+    await this.ModalHelper.AddNewItemList(listName);
+    await browser.sleep(3000);
+  }
+
+  public async CreateFolder(folderName) {
+    await this.DisplayAddNewFolderModal();
+    await browser.sleep(3000);
+    await this.ModalHelper.AddNewFolder(folderName);
+    await browser.sleep(3000);
+  }
+
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
     await this.ItemManagerPage.ClickAddNewFolderButton();
@@ -136,17 +155,17 @@ export class ItemManagerHelper {
 
   public async AddCustomItemInFolderAndCustomItemAtRoot(company) {
     await this.HeaderPage.ClickUserSettings();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.HeaderPage.ClickItemManagerLink();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.DisplayAddNewFolderModal();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.ModalHelper.AddNewFolder(CustomItemListsResources.CustomFolder1);
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.ItemManagerPage.DoubleClickFirstFolderDisplayed();
-    await browser.sleep(2000);
+    await browser.sleep(8000);
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList1);
     await browser.sleep(2000);
     await this.CreateCustomItem(
@@ -163,14 +182,14 @@ export class ItemManagerHelper {
       CustomItemListsResources.CustomManufacturer1,
       CustomItemListsResources.LengthBased
     );
-    await browser.sleep(2000);
+    await browser.sleep(3000);
 
     await this.CustomItemPage.ClickItemLibraryBreadcrumb();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.DisplayAddNewItemListModal();
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.ModalHelper.AddNewItemList(CustomItemListsResources.CustomItemList2);
-    await browser.sleep(2000);
+    await browser.sleep(3000);
     await this.CreateCustomItem(
       company,
       CustomItemListsResources.CustomItemDescription2,
@@ -185,7 +204,7 @@ export class ItemManagerHelper {
       CustomItemListsResources.CustomManufacturer2,
       CustomItemListsResources.LengthBased
     );
-    await browser.sleep(2000);
+    await browser.sleep(3000);
   }
 
   public async GraphicalTakeoffWithCustomItems(company, _estimate) {
@@ -196,7 +215,7 @@ export class ItemManagerHelper {
     await this.AddCustomItemInFolderAndCustomItemAtRoot(company);
     await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
     const estimate = new Estimate(_estimate);
-
+    await browser.sleep(3000);
     switch (company) {
       case CompanySettingsResources.SwitzerlandCompanyMechanical:
       case CompanySettingsResources.SwitzerlandCompanyElectrical:
@@ -281,7 +300,7 @@ export class ItemManagerHelper {
     await this.SearchPage.ClickFirstItemReturnedFromSearch();
     await browser.sleep(5000);
     await this.SearchPage.ClickTakeoffItemButton();
-    await browser.sleep(3000);
+    await browser.sleep(5000);
     if (graphical === CustomItemListsResources.Graphical) {
       const xArray = [
         CoordinatesResources.XCoord687,
@@ -308,9 +327,9 @@ export class ItemManagerHelper {
       await this.TicksheetPage.ClickDoneButton();
     }
 
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.TicksheetPage.ClickNextSummaryButton();
-    await browser.sleep(1000);
+    await browser.sleep(3000);
     await this.TicksheetPage.ClickNextCloseoutButton();
     await browser.sleep(3000);
   }
@@ -330,5 +349,368 @@ export class ItemManagerHelper {
     await browser.sleep(1000);
     await this.ItemManagerPage.ClickDeleteButtonPopup();
     await browser.sleep(1000);
+  }
+
+
+
+
+
+
+
+
+
+
+
+  public async DrilldownSearchGraphicalTakeoff(company, _estimate, graphical) {
+    // step 1
+    await this.NavigateToMyContent();
+    await this.CreateFolder('Folder1');
+    await this.CreateFolder('Folder5');
+    await this.CreateFolder('Folder2');
+    await this.CreateFolder('Folder4');
+    await this.CreateFolder('Folder3');
+    
+    await this.CreateItemList('List4');
+    await this.CreateItemList('List1');
+    await this.CreateItemList('List3');
+    await this.CreateItemList('List2');
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'List4',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'List4'
+    );
+    await browser.sleep(3000);
+
+    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'List1',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'List1'
+    );
+    await browser.sleep(3000);
+
+    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'List3',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'List3'
+    );
+    await browser.sleep(3000);
+
+    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'List2',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'List2'
+    );
+    await browser.sleep(3000);
+
+    await new NavigationHelper().DirectlyTo(PagesResources.ItemManager);
+
+
+    // Step 2
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('Folder5');
+    await browser.sleep(3000);
+
+    await this.CreateFolder('F5L1Folder3');
+    await this.CreateFolder('F5L1Folder1');
+    await this.CreateFolder('F5L1Folder2');
+
+    await this.CreateItemList('F5L1List3');
+    await this.CreateItemList('F5L1List1');
+    await this.CreateItemList('F5L1List4');
+    await this.CreateItemList('F5L1List2');
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5L1List3',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5L1List3'
+    );
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
+    await browser.sleep(3000);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5L1List1',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5L1List1'
+    );
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
+    await browser.sleep(3000);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5L1List4',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5L1List4'
+    );
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
+    await browser.sleep(3000);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5L1List2',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5L1List2'
+    );
+    await browser.sleep(3000);
+
+    // Step 3
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('Folder5');
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.DoubleClickAnyFolderDisplayed('F5L1Folder1');
+    await browser.sleep(3000);
+
+    await this.CreateFolder('F5F1L2Folder3');
+    await this.CreateFolder('F5F1L2Folder2');
+    await this.CreateFolder('F5F1L2Folder1');
+
+    
+    await this.CreateItemList('F5F1L2List3');
+    await this.CreateItemList('F5F1L2List1');    
+    await this.CreateItemList('F5F1L2List2');    
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5F1L2List3',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5F1L2List3'
+    );
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('F5L1Folder1');
+    await browser.sleep(3000);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5F1L2List1',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5F1L2List1'
+    );
+    await browser.sleep(3000);
+
+    await this.ItemManagerPage.ClickAnyInactiveBreadcrumb('F5L1Folder1');
+    await browser.sleep(3000);
+
+    await this.CreateCustomItem(
+      company,
+      CustomItemListsResources.CustomItemDescription1 + 'F5F1L2List2',
+      CustomItemListsResources.Price,
+      CustomItemListsResources.Labor,
+      CustomItemListsResources.PriceLaborUnit,
+      CustomItemListsResources.SizeOne,
+      CustomItemListsResources.SizeTwo,
+      CustomItemListsResources.SizeThree,
+      CustomItemListsResources.CustomMaterial1,
+      CustomItemListsResources.CustomItemType1,
+      CustomItemListsResources.CustomManufacturer1,
+      CustomItemListsResources.LengthBased,
+      'F5F1L2List2'
+    );
+    await browser.sleep(3000);
+
+    await this.NavigationHelper.DirectlyTo(PagesResources.Estimates);
+    const estimate = new Estimate(_estimate);
+    await browser.sleep(3000);
+    switch (company) {
+      case CompanySettingsResources.SwitzerlandCompanyMechanical:
+      case CompanySettingsResources.SwitzerlandCompanyElectrical:
+      case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+      case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+        await new EstimatesHelper().CreateFirstEstimate(estimate, company);
+        break;
+      default:
+        await new EstimatesHelper().CreateFirstEstimate(estimate);
+        break;
+    }
+
+    if (graphical === CustomItemListsResources.Graphical) {
+      await new DrawingsHelper().UploadAnyDrawingFile(DrawingsResources.WCO);
+    }
+
+    switch (company) {
+      case CompanySettingsResources.UnitedStatesCompanyMechanical:
+      case CompanySettingsResources.CanadaCompanyMechanical:
+        await this.SystemsPage.ClickNextSystemsButton();
+        await browser.sleep(5000);
+        await this.SystemsPage.ClickAddNewSystemButton();
+        await browser.sleep(5000);
+        const countOfAllSystemsFound = await this.SystemsPage.ReturnCountOfAllSystems();
+        await browser.sleep(5000);
+        await this.SystemsPage.ClickSpecificSystem(SystemsResources.SanitaryVent);
+        await browser.sleep(5000);
+        await this.SystemsPage.ClickCreateNewSystemButton();
+        await browser.sleep(5000);
+        await this.SystemsPage.ClickAddThisSystemButton();
+        await browser.sleep(5000);
+        break;
+      default:
+        break;
+    }
+
+    await this.SystemsPage.ClickNextBeginTakeoffButton();
+    await browser.sleep(5000);
+    if (graphical === CustomItemListsResources.Graphical) {
+      switch (company) {
+        case CompanySettingsResources.UnitedStatesCompanyMechanical:
+        case CompanySettingsResources.UnitedStatesCompanyElectrical:
+        case CompanySettingsResources.CanadaCompanyMechanical:
+        case CompanySettingsResources.CanadaCompanyElectrical:
+          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.Scale);
+          break;
+        case CompanySettingsResources.UnitedKingdomCompanyMechanical:
+        case CompanySettingsResources.UnitedKingdomCompanyElectrical:
+        case CompanySettingsResources.SwitzerlandCompanyMechanical:
+        case CompanySettingsResources.SwitzerlandCompanyElectrical:
+          await new GraphicalTakeoffHelper().SelectScaleAndClickStartTakeoff(PotableWaterColdResources.MetricScale);
+          break;
+        default:
+          break;
+      }
+      await browser.sleep(3000);
+    } else {
+      await this.TicksheetPage.ClickStartTakeoffButton();
+      await browser.sleep(5000);
+    }
+
+    switch (company) {
+      case CompanySettingsResources.UnitedStatesCompanyMechanical:
+      case CompanySettingsResources.CanadaCompanyMechanical:
+        await this.TicksheetPage.SelectCopperTakeoffList();
+        await browser.sleep(5000);
+        break;
+      default:
+        break;
+    }
+
+    await this.TicksheetPage.ClickSearchAndCreateItemLink();
+    await browser.sleep(5000);
+    await this.SearchPage.ClickContentSourcesDropdownArrow();
+    await browser.sleep(1000);
+    await this.SearchPage.ClickItemLibraryContent();
+    await browser.sleep(3000);
+
+    // Drilldown stuff
+    await new SearchPage().ClickAllItemLibraryToggleArrowChevronsByName('Folder5');
+    await browser.sleep(5000);
+
+    await new SearchPage().ClickAllItemLibraryCategoryChildSubFoldersByName('F5L1Folder1')
+    await browser.sleep(5000);
+
+    await new SearchPage().ClickAllItemLibraryCategoryChildSubFoldersByName('F5F1L2List3')
+    await browser.sleep(5000);
+  }
+
+  public async NavigateToMyContent() {
+    await this.HeaderPage.ClickUserSettings();
+    await browser.sleep(3000);
+    await this.HeaderPage.ClickItemManagerLink();
+    await browser.sleep(3000);
   }
 }
