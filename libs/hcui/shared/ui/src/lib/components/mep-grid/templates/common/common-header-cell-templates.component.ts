@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 
-export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell'
+export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell';
 
 @Component({
   selector: 'mep-common-header-cell-templates',
@@ -9,6 +9,6 @@ export type MEPHeaderCellTemplate = 'defaultHeaderCell' | 'currencyHeaderCell'
 })
 export class CommonHeaderCellTemplatesComponent {
   @Input() currencySymbol: string;
-  
+
   constructor() {}
 }

@@ -7,9 +7,13 @@ import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provi
 import { filter, take } from 'rxjs/operators';
 import { LicenseFacade } from '@hcworkspace/persist';
 import { combineLatest } from 'rxjs';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryProviderConfig extends ContentProviderConfig {
+  providerName: string;
+  providerKey: string = 'item-library';
+  searchAdapter: ContentSearchAdapter;
   isUKLicence = false;
   isCHLicence = false;
   selectedEstimateIndustry: DiscriminatorIndustry = undefined;
@@ -40,7 +44,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
         }
       });
 
-    this.searchProvider = searchProvider;
+    this.searchAdapter = searchProvider;
     this.translocoService.events$
       .pipe(
         filter(event => event.type === 'translationLoadSuccess' && event.payload.scope == null),

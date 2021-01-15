@@ -15,7 +15,13 @@ import {
   FeatureFlagsByGroupSuccess,
   CheckoutLicense,
   LicenseCheckedOut,
-  FeatureFlagError
+  FeatureFlagError,
+  ValidateLicense,
+  LicenseValid,
+  ValidationError,
+  RequestTrial,
+  TrialRequestSuccess,
+  TrialRequestError
 } from './license.actions';
 import { PersistConfigService } from '../../config/services/persist-config.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -44,7 +50,14 @@ describe('LicenseEffects', () => {
       },
       checkoutLicense() {
         return of();
+      },
+      validateLicense(){
+        return of();
+      },
+      requestTrial(){
+        return of();
       }
+
     };
 
     const restEstimateServiceStub: RestEstimateService = <any>{};
@@ -123,7 +136,7 @@ describe('LicenseEffects', () => {
   });
 
   describe('checkoutLicense$', () => {
-    it('should return LicenseCheckedOut on CheckoutLicense when the service returns results', () => {
+    it('should return LicenseCheckedOut when the service returns results', () => {
       const restLicenseService = TestBed.inject(RestLicenseService);
       spyOn(restLicenseService, 'checkoutLicense').and.returnValue(of(<any>{}));
 
@@ -142,4 +155,56 @@ describe('LicenseEffects', () => {
       expect(subject.checkoutLicense$).toBeObservable(hot('a', { a: new LicenseLoadError(error) }));
     });
   });
+
+  describe('validateLicense$', () => {
+    it('should return LicenseValid action when the service returns a result that hasnt a ValidationError ', () => {
+      const restLicenseService = TestBed.inject(RestLicenseService);
+      spyOn(restLicenseService, 'validateLicense').and.returnValue(of(<any>{}));
+
+      actions$ = hot('a', { a: new ValidateLicense() });
+
+      expect(subject.validateLicense$).toBeObservable(hot('a', { a: new LicenseValid() }));
+    });
+
+    it('should return a ValidationError action when the service returns a result that has a ValidationError ', () => {
+      const restLicenseService = TestBed.inject(RestLicenseService);
+      spyOn(restLicenseService, 'validateLicense').and.returnValue(of(<any>{name: "ValidationError"}));
+
+      actions$ = hot('a', { a: new ValidateLicense() });
+
+      expect(subject.validateLicense$).toBeObservable(hot('a', { a: new ValidationError() }));
+    });
+
+    it('should emit a LicenseLoadError when an error occurs', () => {
+      const restLicenseService = TestBed.inject(RestLicenseService);
+      const error = 'error!';
+      spyOn(restLicenseService, 'validateLicense').and.returnValue(cold('#', {}, error));
+
+      actions$ = hot('a', { a: new ValidateLicense() });
+
+      expect(subject.validateLicense$).toBeObservable(hot('a', { a: new LicenseLoadError('') }));
+    });
+  });
+
+  describe('requestTrial$', () => {
+    it('should return a TrialRequestSuccess when the service returns results', () => {
+      const restLicenseService = TestBed.inject(RestLicenseService);
+      spyOn(restLicenseService, 'requestTrial').and.returnValue(of(<any>{}));
+
+      actions$ = hot('a', { a: new RequestTrial() });
+
+      expect(subject.requestTrial$).toBeObservable(hot('a', { a: new TrialRequestSuccess()}));
+    });
+
+    it('should emit a TrialRequestError when an error occurs', () => {
+      actions$ = hot('a', { a: new RequestTrial() });
+
+      const restLicenseService = TestBed.inject(RestLicenseService);
+      const error = 'error!';
+      spyOn(restLicenseService, 'requestTrial').and.returnValue(cold('#', {}, error));
+
+      expect(subject.requestTrial$).toBeObservable(hot('a', { a: new TrialRequestError(error) }));
+    });
+  });
+
 });

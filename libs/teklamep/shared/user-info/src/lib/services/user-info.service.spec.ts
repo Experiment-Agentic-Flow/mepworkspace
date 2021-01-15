@@ -49,7 +49,7 @@ describe('UserInfoService', () => {
 
   using
     .cases(
-      [undefined, undefined],
+      [undefined, null],
       [
         {
           uuid: 'uuid',
