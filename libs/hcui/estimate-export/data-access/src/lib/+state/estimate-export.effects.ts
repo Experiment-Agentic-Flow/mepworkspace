@@ -1,3 +1,4 @@
+import { Injectable } from "@angular/core";
 import { CloseoutFacade } from "@hcworkspace/hcui/closeout/data-access";
 import { ToastService } from "@hcworkspace/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
@@ -14,6 +15,7 @@ import {
   ReadExportEstimateTemplateError
 } from './estimate-export.actions';
 
+@Injectable()
 export class ExportEstimateEffects {
 @Effect()
   readExportEstimateTemplate$ = this.actions$.pipe(

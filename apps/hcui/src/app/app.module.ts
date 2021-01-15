@@ -1,3 +1,4 @@
+import { HcuiEstimateExportDataAccessModule } from './../../../../libs/hcui/estimate-export/data-access/src/lib/hcui-estimate-export-data-access.module';
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -280,7 +281,8 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
     EffectsModule.forFeature([AuthEffects]),
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
-    HcuiWbsDataAccessModule.forRoot(wbsConfig)
+    HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    HcuiEstimateExportDataAccessModule
   ],
   bootstrap: [AppComponent]
 })

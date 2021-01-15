@@ -30,7 +30,7 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('CloseoutEffects', () => {
+describe('EstimateExportEffects', () => {
   let actions: Observable<any>;
   let effects: ExportEstimateEffects;
   const toastServiceStub = <any> {

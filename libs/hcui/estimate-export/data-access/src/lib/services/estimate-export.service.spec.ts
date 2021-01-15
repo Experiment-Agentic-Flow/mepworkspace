@@ -12,7 +12,7 @@ import {
   SubContractorsPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutState} from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
+import { CloseoutState } from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 
