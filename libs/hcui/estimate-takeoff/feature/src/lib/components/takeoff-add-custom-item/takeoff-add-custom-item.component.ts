@@ -74,7 +74,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         sizeTwo: { value: '', disabled: true },
         sizeThree: { value: '', disabled: true },
         itemType: '',
-        manufacturer: ''
+        manufacturer: '',
+        material: ''
       },
       { validators: sizeValidator }
     );
@@ -99,6 +100,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         labor: this.priceLaborQuantity.labor.labor,
         laborTotal: this.priceLaborQuantity.labor.totalLabor,
         manufacturer: this.itemForm.value.manufacturer,
+        material: this.itemForm.value.material,
         netPrice: 0,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceTotal: this.priceLaborQuantity.price.totalPrice,

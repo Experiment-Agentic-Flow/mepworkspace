@@ -12,6 +12,7 @@ export interface EstimateLineItem {
   labor: number;
   laborTotal: number;
   manufacturer: string;
+  material: string;
   netPrice: number;
   priceLaborUnit: string;
   priceTotal: number;

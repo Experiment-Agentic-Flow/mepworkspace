@@ -97,6 +97,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       labor: 0,
       laborTotal: undefined,
       manufacturer: 'manufacturerTest',
+      material: 'materialTest',
       netPrice: 0,
       priceLaborUnit: '1',
       priceTotal: undefined,
@@ -113,7 +114,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       sizeTwo: '10',
       sizeThree: '100',
       itemType: expectedItem.itemType,
-      manufacturer: expectedItem.manufacturer
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material
     });
 
     component.onFormSubmit();
