@@ -86,8 +86,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
-    private closeoutStateService: CloseoutStateService,
-    private estimateExportFacade: EstimateExportFacade) {}
+    private closeoutStateService: CloseoutStateService) {}
 
   ngOnInit() {
     this.closeoutFacade.equipment$
