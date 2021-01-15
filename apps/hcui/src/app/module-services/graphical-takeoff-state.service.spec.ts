@@ -5,14 +5,9 @@ import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service'
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { of } from 'rxjs';
 
 describe('GraphicalTakeoffStateService', () => {
   beforeEach(() => {
-    
-    const contentProviderFactoryStub: ContentProviderFactory = <any>{
-      contentProviders$: of([])
-    };
 
     TestBed.configureTestingModule({
       providers: [GraphicalTakeoffStateService,
@@ -20,7 +15,7 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: DrawingsFacade, useValue: {} },
         { provide: AuthFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
-        { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub}
+        { provide: ContentProviderFactory, useValue: {}}
       ]
     });
   });

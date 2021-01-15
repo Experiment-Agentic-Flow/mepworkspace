@@ -16,6 +16,8 @@
 :host ::ng-deep ng-select.ng-select > .ng-select-container {
     border: none !important;
     background-color: $col_gray_half;
+    height: 28px;
+    min-height: 28px;
 
     & .ng-value {
         padding-left: 0;
