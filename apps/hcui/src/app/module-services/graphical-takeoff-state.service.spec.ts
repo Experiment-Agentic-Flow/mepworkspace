@@ -18,7 +18,7 @@ describe('GraphicalTakeoffStateService', () => {
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
-        { provide: AuthFacade, useValue: {} }
+        { provide: AuthFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub}
       ]
