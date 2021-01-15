@@ -246,10 +246,9 @@ export class DataAccessMsdsService {
   getCollectionList(fitting: string, productLine: string): Observable<any> {
     if (fitting && productLine) {
       const pageFilters = `CurrentPage=${this.firstPage}&ItemsOnPage=${this.maxStep}`;
-      const otherFilters = `Filters=${encodeURIComponent(
-        `item.data.category="${fitting.toUpperCase()}"&&item.data.productLine="${productLine}"`
-      )}`;
-      const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${otherFilters}`;
+      const categoryFilter = `Filters=${encodeURIComponent(`item.data.category="${fitting.toUpperCase()}"`)}`;
+      const productLineFilter = `${encodeURIComponent(`&&item.data.productLine="${productLine}"`)}`;
+      const url = `${this.baseUrl}ComponentCollections/list?${pageFilters}&${categoryFilter}${productLineFilter}`;
       return this.getBatchData(url);
     }
     return EMPTY;
