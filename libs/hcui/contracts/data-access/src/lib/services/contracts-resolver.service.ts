@@ -14,8 +14,7 @@ export class ContractsResolverService implements Resolve<boolean> {
     this.contractsFacade.loadContracts();
 
     const success$ = this.contractsFacade.loadedContractsStatus$.pipe(
-      filter(loaded => loaded),
-      take(1)
+      filter(loaded => loaded)
     );
 
     const error$ = this.actions$.pipe(

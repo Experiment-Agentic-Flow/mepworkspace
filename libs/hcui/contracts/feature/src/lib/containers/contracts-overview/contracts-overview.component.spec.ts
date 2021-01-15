@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { Contract, ContractsFacade } from '@hcworkspace/hcui/contracts/data-access';
+import { Contract, ContractsFacade, ContractStatus } from '@hcworkspace/hcui/contracts/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { ContractStatus } from 'libs/hcui/contracts/data-access/src/lib/models/contract-status';
 import { of } from 'rxjs';
 
 import { ContractsOverviewComponent } from './contracts-overview.component';
@@ -75,6 +74,10 @@ describe('ContractsOverviewComponent', () => {
 
   it('should return date if date is valid while parsing it', () => {
     const date = new Date(2020, 8, 24);
+    spyOn(component.dateFns, "parse").and.returnValues(date);
+    spyOn(component.dateFns, "isValid").and.returnValues(true);
+    spyOn(component.dateFns, "toDate").and.callThrough();
+
     const result = component.dateFormatter.parser(date);
 
     expect(result).toEqual(date);
@@ -82,6 +85,9 @@ describe('ContractsOverviewComponent', () => {
 
   it('should return empty string if date is not valid while parsing it', () => {
     const date = 'invalid date';
+    spyOn(component.dateFns, "parse").and.returnValues(date);
+    spyOn(component.dateFns, "isValid").and.returnValues(false);
+    spyOn(component.dateFns, "toDate").and.callThrough();
 
     const result = component.dateFormatter.parser(date);
 

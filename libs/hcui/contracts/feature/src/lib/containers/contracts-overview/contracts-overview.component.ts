@@ -3,8 +3,9 @@ import { Contract, ContractsFacade } from '@hcworkspace/hcui/contracts/data-acce
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable } from 'rxjs';
 import { locale } from 'devextreme/localization';
-import * as moment from 'moment';
+import { parse, toDate, isValid } from 'date-fns'
 
+type dateFnsType = { isValid: Function, parse: Function, toDate: Function };
 @Component({
   selector: 'mep-contracts-overview',
   templateUrl: './contracts-overview.component.html',
@@ -13,7 +14,8 @@ import * as moment from 'moment';
 export class ContractsOverviewComponent implements OnInit {
   contracts$: Observable<Contract[]>;
   localizationLanguage = 'en-US';
-
+  dateFns: dateFnsType = {isValid, parse, toDate};
+  
   dateFormatter = {
     formatter: date => {
       const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
@@ -21,8 +23,8 @@ export class ContractsOverviewComponent implements OnInit {
       return value;
     },
     parser: value => {
-      const date: moment.Moment = moment(value, 's', this.localizationLanguage, true);
-      return date.isValid() ? date.toDate() : '';
+      const date = this.dateFns.parse(value,'s',new Date());
+      return this.dateFns.isValid(date) ? this.dateFns.toDate(date) : '';
     }
   };
 

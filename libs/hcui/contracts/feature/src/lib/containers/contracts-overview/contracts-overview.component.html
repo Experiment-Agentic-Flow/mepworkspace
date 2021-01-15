@@ -8,7 +8,6 @@
   </div>
   <div class="row" *transloco="let t; read: 'contracts'">
     <dx-data-grid
-      #gridContainerContracts
       id="gridContracts"
       [dataSource]="contracts$ | async"
       [showColumnLines]="false"
