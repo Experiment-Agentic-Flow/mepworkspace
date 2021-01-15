@@ -6,24 +6,13 @@ import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService, TakeoffConfig, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('GraphicalTakeoffStateService', () => {
   
   const storeStub = {
-    select: () => of(),
-    dispatch: () => {},
-    pipe: () => of()
-
+    select: () => of()
   }
-
-  const stateServiceStub: StateService = <any> {
-    isUkLicenseFlag$: of(false),
-    isEUContent$: of(false)
-  };
-
-  const config: TakeoffConfig = <any>{};
 
   beforeEach(() => {
 
@@ -34,10 +23,9 @@ describe('GraphicalTakeoffStateService', () => {
         { provide: DrawingsFacade, useValue: {} },
         { provide: AuthFacade, useValue: {} },
         { provide: TakeoffFacade, useValue: {} },
-        { provide: ContentProviderFactory, useValue: {}},
-        { provide: TakeoffConfig, useFactory: () => config },
+        { provide: TakeoffConfig, useValue: {} },
         { provide: Store, useFactory: () => storeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: StateService, useValue: {} },
         { provide: AuthFacade, useValue: {} }
       ]
     });

@@ -4,7 +4,7 @@ import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListModel } from 'libs/hcui/drawings/feature/src/lib/components/drawing-list/drawing-list.model';
+import { DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { DxPopupModule } from 'devextreme-angular';
 
 import { DrawingTabComponent } from './drawing-tab.component';
