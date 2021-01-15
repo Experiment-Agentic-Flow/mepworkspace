@@ -9,7 +9,6 @@ import { combineLatest, Observable, of } from 'rxjs';
 import {  map, take, takeWhile} from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
-import { custom } from 'devextreme/ui/dialog';
 import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
