@@ -36,10 +36,7 @@
         caption="{{ t('grid.creationDate') }}"
         [allowSorting]="false"
         cssClass="header-column"
-        [editorOptions]="{
-          type: 'date',
-          displayFormat: dateFormatter
-        }"
+        [format]="dateFormatter"
       >
       </dxi-column>
 
