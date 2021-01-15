@@ -89,19 +89,21 @@ export class SummaryGridColumnDefinition {
     dataField: 'totalPrice',
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell'
+    cellTemplate: 'precisionTwoCell',
+    summaryDecimalPlaces: 2
   });
 
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
     caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
-    cellTemplate: 'precisionThreeCell'
+    cellTemplate: 'precisionThreeCell',
+    summaryDecimalPlaces: 3
   });
 
   // Hidden columns (required for grouping)
-  drawing = createColumnOptions({
-    dataField: 'drawing',
+  drawingName = createColumnOptions({
+    dataField: 'drawingName',
     caption: this.translocoService.translate('newSummary.grouping.drawing'),
     visible: false
   });
