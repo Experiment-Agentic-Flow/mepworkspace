@@ -263,7 +263,7 @@
     "deleteDrawing": "Supprimer le dessin",
     "delete": "Supprimer",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "removeDrawing": "Supprimer le dessin",
+    "removeDrawing": "Unable to delete drawing",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",

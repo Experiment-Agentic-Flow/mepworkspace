@@ -25,7 +25,7 @@ import { HotkeysService } from 'angular2-hotkeys';
 import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
 import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.component';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import { DrawingListModel } from 'libs/hcui/drawings/feature/src/lib/components/drawing-list/drawing-list.model';

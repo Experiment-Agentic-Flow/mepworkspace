@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import { FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
+import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { DrawingListModel } from 'libs/hcui/drawings/feature/src/lib/components/drawing-list/drawing-list.model';
 
 @Component({
   selector: 'mep-drawing-tab',
