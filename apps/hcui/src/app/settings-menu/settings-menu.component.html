@@ -15,7 +15,10 @@
         <div class="settings-menu">
           <a id="companySettingsMenuLink" [routerLink]="['/companysettings']" (click)="closeSettingsPopover()" >{{ t('companySettings') }}</a>
           <ng-container *featureToggle="'TruEst_Contacts'">
-            <a id="contactsMenuLink" (click)="clickContactsLink($event)">{{ t('contacts') }}</a>
+            <a id="contactsMenuLink" (click)="clickLink($event, 'contacts')">{{ t('contacts') }}</a>
+          </ng-container>
+          <ng-container *featureToggle="'TruEst_Sites'">
+            <a id="sitesMenuLink" (click)="clickLink($event, 'sites')">{{ t('sites') }}</a>
           </ng-container>
           <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('myContent') }}</a>

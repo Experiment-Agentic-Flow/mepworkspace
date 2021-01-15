@@ -9,6 +9,10 @@
   [attr.data-test-field]="cell.column.dataField"
   class="text-truncate"
   [title]="cell.text"
+  [ngClass]="{
+    'cell-value-manually-changed':
+      extensionMethods?.isCellManuallyChanged && extensionMethods.isCellManuallyChanged(cell.data, cell.column)
+  }"
 >
   {{ cell.text }}
 </div>
@@ -18,6 +22,10 @@
   *dxTemplate="let cell of 'precisionTwoCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  [ngClass]="{
+    'cell-value-manually-changed':
+      extensionMethods?.isCellManuallyChanged && extensionMethods.isCellManuallyChanged(cell.data, cell.column)
+  }"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
 </div>
@@ -26,10 +34,21 @@
   *dxTemplate="let cell of 'precisionThreeCell'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  [ngClass]="{
+    'cell-value-manually-changed':
+      extensionMethods?.isCellManuallyChanged && extensionMethods.isCellManuallyChanged(cell.data, cell.column)
+  }"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
 </div>
 
 
-<!--Lookups -->
+<!-- Lookups -->
 
+
+<!-- Grouping -->
+<div *dxTemplate="let cell of 'groupedHeaderCell'"
+  [attr.data-test-group-header]="cell.column.dataField"
+  [attr.data-test-group-value]="cell.key">
+  &nbsp; {{cell.text}}
+</div>

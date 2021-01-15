@@ -22,7 +22,8 @@ import { sizeValidator } from '../../validators/size-validator';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateCustomItemComponent implements OnInit, OnDestroy {
-  @ViewChild('txtItemDescription') txtItemDescription;
+  @ViewChild('itemCatalogDescription') itemCatalogDescription;
+  @ViewChild('itemDetails') itemDetails;
 
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
@@ -50,6 +51,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
       description: '',
+      catalogNumber:'',
       price: null,
       pricePer: '1',
       labor: null,
@@ -122,7 +124,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       quantityIs: this.createCustomItemViewModel.quantityIs
     });
     this.setSizeFieldsDisabled();
-    this.txtItemDescription.nativeElement.focus();
+    this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
     this.updateCreateItemFormState.emit(this.customItemForm.value);
     this.setClearForm.emit(false);
   }
@@ -132,8 +134,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onOpen() {
-    if (this.txtItemDescription) {
-      this.txtItemDescription.nativeElement.focus();
+    const { txtItemDescription } = this.itemCatalogDescription;
+    if (txtItemDescription) {
+      txtItemDescription.nativeElement.focus();
     }
   }
 
@@ -191,6 +194,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
+      catalogNumber: viewModel.catalogNumber,
       price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],

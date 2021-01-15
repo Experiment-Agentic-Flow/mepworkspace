@@ -397,7 +397,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
       case CANVAS_CALLBACK.objectsSelectedCallBack:
         this.openSelectedObjectBar(event.data);
         this.loading = false;
-        console.log('loading ended');
         break;
       case CANVAS_CALLBACK.selectionClearedCallBack:
         this.closeSelectedObjectBar();
@@ -425,11 +424,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
           this.clearActiveCommand(this.activeCommandId);
         }
         if (event.data.groupId) {
-          console.log('takeoff onNotifyUser row calling facade deleteTakeoff');
           this.takeoffFacade.deleteTakeoff(this.activeDrawing.id, event.data.groupId);
         }
         this.clearNotificationMessage();
-        console.log('Run cancelled');
         if (!event.data.external) {
           this.takeoffFacade.runCancelled();
         }
@@ -450,11 +447,9 @@ export class TakeoffComponent implements OnInit, OnDestroy {
         break;
       case CANVAS_CALLBACK.startLoadScreenCallBack:
         this.loading = true;
-        console.log('loading started');
         break;
       case CANVAS_CALLBACK.completeLoadScreenCallBack:
         this.loading = false;
-        console.log('loading ended');
         break;
       case CANVAS_CALLBACK.getCurrentRunCallBack:
         this.activeRun = event.data.currentRun;
@@ -482,7 +477,6 @@ export class TakeoffComponent implements OnInit, OnDestroy {
   }
 
   onNotificationPanelEvent(event: any) {
-    console.log('notification panel event occured');
   }
 
   setScale(scale: Scale) {

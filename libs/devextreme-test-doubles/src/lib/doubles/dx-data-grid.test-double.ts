@@ -1,12 +1,17 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input, Output, EventEmitter, forwardRef } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 
-@Component({ 
-  selector: 'dx-data-grid', template: '<ng-content></ng-content>',
+@Component({
+  selector: 'dx-data-grid',
+  template: '<ng-content></ng-content>',
   providers: [
     {
       provide: DxDataGridComponent,
-      useExisting: forwardRef(() => DxDataGridTestDoubleComponent),
+      useExisting: forwardRef(() => DxDataGridTestDoubleComponent)
     }
   ]
 })
@@ -35,7 +40,7 @@ export class DxDataGridTestDoubleComponent {
   @Output() onContentReady = new EventEmitter<any>();
 
   instance = {
-    option() {}, //: jasmine.createSpy('option'),
+    option() { }, //: jasmine.createSpy('option'),
     on() { },
     columnOption() { },
     cellValue() { },
@@ -55,8 +60,13 @@ export class DxDataGridTestDoubleComponent {
     getVisibleRows() {
       return [{ row: { rowIndex: null }, rowIndex: null }];
     },
-    pageIndex() { return 0; }
+    pageIndex() {
+      return 0;
+    }
   };
+
+  summary = {};
+
   constructor() { }
 }
 
