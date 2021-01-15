@@ -50,7 +50,9 @@ export const defaultColumnOptions: MEPColumnOptions = {
   dataField: undefined,
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
-  allowSorting: false
+  allowSorting: false,
+  allowResizing: true,
+  allowReordering:true
 }
 
 /**

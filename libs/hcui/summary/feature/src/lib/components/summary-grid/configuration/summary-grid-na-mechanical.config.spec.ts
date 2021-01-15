@@ -1,17 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.config';
 
 describe('SummaryGridNaMechanicalConfig', () => {
+  let currencySymbolSubject: ReplaySubject<string>;
+  let userIdSubject:ReplaySubject<string>;
   beforeEach(() => {
     const translocoServiceStub = {
       translate() {}
     };
+    currencySymbolSubject = new ReplaySubject(1);
+    userIdSubject = new ReplaySubject(1);
+
     const stateServiceStub = <any>{
-      currencySymbol$: of('$m')
+      currencySymbol$: currencySymbolSubject.asObservable(),
+      userId$: userIdSubject.asObservable()
     };
     TestBed.configureTestingModule({
       providers: [
@@ -24,6 +30,8 @@ describe('SummaryGridNaMechanicalConfig', () => {
   });
 
   it('should provide currency to summary grid for NA Electrical', () => {
+    currencySymbolSubject.next('$m');
+
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
     expect(config.options.currencySymbol).toEqual('$m');
   });
@@ -51,5 +59,11 @@ describe('SummaryGridNaMechanicalConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+  it('should provide an id to the summary grid when key is defined ', () => {
+    userIdSubject.next('user-id-1');
+
+    const config = TestBed.inject(SummaryGridNaMechanicalConfig);
+    expect(config.options.stateStoring.storageKey).toEqual('summary-grid-user-state-user-id-1');
   });
 });

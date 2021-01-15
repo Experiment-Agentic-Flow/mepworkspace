@@ -112,7 +112,6 @@ export class SummaryGridComponent implements OnDestroy {
       }, 100);
     }
   }
-
   ngOnDestroy() {
     this.isAlive = false;
   }

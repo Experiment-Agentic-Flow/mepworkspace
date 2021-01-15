@@ -3,6 +3,7 @@ import { createGridOptions } from './grid-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
+import {defaultStateStoreOptions} from './state-store-options';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -16,7 +17,7 @@ describe('createGridOptions', () => {
 
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
-    expect(options.allowColumnResizing).toEqual(false);
+    expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual("100%");
@@ -32,6 +33,7 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual({});
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -74,5 +76,6 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual(null);
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
   });
 });
