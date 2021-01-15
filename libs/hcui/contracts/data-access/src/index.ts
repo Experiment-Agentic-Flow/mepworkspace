@@ -7,3 +7,4 @@ export * from './lib/+state/contracts.actions';
 export * from './lib/+state/contracts.effects';
 export * from './lib/+state/contracts.selectors';
 export * from './lib/+state/contracts.reducer';
+export * from './lib/models/contract-status';
