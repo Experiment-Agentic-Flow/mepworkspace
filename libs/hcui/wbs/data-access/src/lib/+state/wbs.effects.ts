@@ -4,8 +4,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
-
-import { catchError } from 'rxjs/operators';
+import { catchError, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsService } from '../services/wbs.service';
@@ -91,6 +90,7 @@ export class WbsEffects {
       withLatestFrom(this.wbsStateService.companyRegion$, this.wbsStateService.companyIndustry$),
       switchMap(([_, region, industry]) => {
         return this.wbsFacade.getWbsByRegionIndustryName(region, industry, this.wbsReferenceTreeName).pipe(
+          take(1),
           map(data => {
             if (data != null) {
               return WbsActions.checkforCustomerWbsForest({ referenceTreeId: data.treeId });
