@@ -124,26 +124,15 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(addItemSpy).toHaveBeenCalledWith(expectedItem);
   });
 
-  it('onFormSubmit() should not call addEstimateLineItem() and clearForm() if the form is not valid', () => {
+  it('onFormSubmit() should not call clearForm() if isItemAdded$ is false', () => {
     component.itemForm = component.createFormObject();
-    component.itemForm.setValue({
-        description: '',
-        catalogNumber: '',
-        sizeOne: '',
-        sizeTwo: '',
-        sizeThree: '',
-        itemType: null,
-        manufacturer: null
-    });
-
     const stateService: StateService = TestBed.inject(StateService);
-    const addItemSpy = spyOn(stateService, 'addEstimateLineItem');
     stateService.isItemAdded$ = of(false);
+    const clearFormSpy = spyOn(component, 'clearForm');
 
-    fixture.detectChanges();
     component.onFormSubmit();
 
-    expect(addItemSpy).not.toHaveBeenCalled();
+    expect(clearFormSpy).not.toHaveBeenCalled();
   });
 
   it('clearForm() should set isFormSubmitted to false', () => {
