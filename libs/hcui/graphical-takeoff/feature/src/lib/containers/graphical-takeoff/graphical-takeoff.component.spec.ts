@@ -26,6 +26,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import {Component, EventEmitter, Input, Output} from '@angular/core';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -150,7 +151,8 @@ describe('GraphicalTakeoffComponent', () => {
       unloadTakeoff() {},
       convertDrawing(){},
       clearSession(){},
-      userId$: of()
+      userId$: of(),
+      contentProviders$: of([{}])
     };
 
     const MEPCanvasStub = {
@@ -219,6 +221,13 @@ describe('GraphicalTakeoffComponent', () => {
     const mockDrawingConfig = <any> {
       drawingsConvertURI: 'test-url'
     }
+    const contentSearchServiceStub = {
+      options: {
+        persistSearchState: false
+      },
+      addContentProvider() {}
+    };
+
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
       declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent,
@@ -232,7 +241,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
         { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
-
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub},
       ]
     })
     .compileComponents();
