@@ -38,9 +38,11 @@ export class EstimateExportService {
         .then(data => workbook.xlsx.load(data))
         .then(() => {
           const finalPricingWorksheet: Worksheet = workbook.getWorksheet('Final Pricing');
+          const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
           this.exportFinalPricing(finalPricingWorksheet, closeoutState, estimate);
           finalPricingWorksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
-
+          this.exportDrawings(drawingsWorksheet, closeoutState, estimate);
+          drawingsWorksheet.name = 'Drawings'
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -96,6 +98,10 @@ export class EstimateExportService {
     //set columns width
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
+  }
+
+  exportDrawings(worksheet: Worksheet, closeoutState: CloseoutState, estimate: Estimate){
+
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
@@ -287,7 +293,7 @@ export class EstimateExportService {
   }
 
   getDrawingData(closeoutState: CloseoutState, estimate: Estimate){
-    
+
   }
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
