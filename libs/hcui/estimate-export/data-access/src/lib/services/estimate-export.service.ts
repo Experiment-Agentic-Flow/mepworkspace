@@ -286,8 +286,11 @@ export class EstimateExportService {
     return data;
   }
 
+  getDrawingData(closeoutState: CloseoutState, estimate: Estimate){
+    
+  }
+
   downloadEstimateReport(data: ArrayBuffer, type: string) {
-    console.log("did it reach here?");
     const blob = new Blob([data], { type: type });
     const fileName = this.translocoService.translate('estimateExport.finalPricing.estimateExport');
     this.fileSaver.saveAs(blob, fileName);
