@@ -18,7 +18,6 @@ export class SpinnerDirective implements OnChanges {
       .map(() => renderer.createElement('div'));
 
     for (let child of this.spinnerChildren) {
-      debugger;
       renderer.setAttribute(child, 'data-test', `mep-spinner div:nth-child(${this.spinnerChildren.indexOf(child)})`);
       renderer.setAttribute(child, 'class', `mep-spinner div:nth-child(${this.spinnerChildren.indexOf(child)})`);
       renderer.appendChild(this.spinner, child);
@@ -79,7 +78,6 @@ export class SpinnerDirective implements OnChanges {
   }
 
   private setSpinnerPosition(position: 'centre' | 'top') {
-    debugger;
     let positionY: string;
     const positionX = '50%';
 
