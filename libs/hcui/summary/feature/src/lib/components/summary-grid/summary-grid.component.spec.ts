@@ -16,19 +16,19 @@ describe('SummaryGridComponent', () => {
   const summaryFacadeStub = {
     pricedItems$: of([]),
     vendors$: of(undefined),
-    updatePricedItemDiscountMultiplier() {},
-    updatePricedItemNetPrice() {},
-    updatePricedItemLaborHours() {},
-    updatePricedItemVendor() {},
-    saveSummary() {}
+    updatePricedItemDiscountMultiplier() { },
+    updatePricedItemNetPrice() { },
+    updatePricedItemLaborHours() { },
+    updatePricedItemVendor() { },
+    saveSummary() { }
   };
 
   const translocoServiceStub = {
-    translate() {}
+    translate() { }
   };
 
   const routerStub = {
-    navigate() {}
+    navigate() { }
   };
 
   const gridConfig = {
@@ -331,7 +331,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 0 } },
-        component: { cancelEditData() {} }
+        component: { cancelEditData() { } }
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -348,7 +348,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() {} }
+        component: { cancelEditData() { } }
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
