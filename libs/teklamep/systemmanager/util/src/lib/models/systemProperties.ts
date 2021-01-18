@@ -1,6 +1,7 @@
 /*!
  * Copyright (c) Trimble Inc. All rights reserved
  */
+
 import { nameof } from '@hcworkspace/teklamep/shared/utils/nameof';
 
 export class SystemProperties {

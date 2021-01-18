@@ -8,7 +8,7 @@ import { SummaryGridUkConfig } from './summary-grid-uk.config';
 describe('SummaryGridUkConfig', () => {
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {}
+      translate() { }
     };
     const stateServiceStub = <any>{
       currencySymbol$: of('£')
@@ -43,7 +43,11 @@ describe('SummaryGridUkConfig', () => {
       'laborHours',
       'pricePerUnit',
       'totalPrice',
-      'totalLabor'
+      'totalLabor',
+      // Hidden columns (rqd for grouping)
+      'drawingName',
+      'material',
+      'system'
     ];
     const config = TestBed.inject(SummaryGridUkConfig);
 

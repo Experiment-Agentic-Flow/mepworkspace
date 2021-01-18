@@ -1,6 +1,10 @@
-import { Component, Input } from "@angular/core";
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
 
-@Component({ selector: 'dxi-validation-rule', template : '' })
+import { Component, Input } from '@angular/core';
+
+@Component({ selector: 'dxi-validation-rule', template: '' })
 export class DxiValidationRuleTestDoubleComponent {
   @Input() type;
   @Input() message;

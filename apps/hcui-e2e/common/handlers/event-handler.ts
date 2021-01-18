@@ -87,6 +87,22 @@ export class EventHandler {
     }
   }
 
+  public async LoopThroughElements(element, nameToFind, getText?) {
+    const cound = await this.CountOfElements(element);
+    let x;
+    for (let i = 0; i < cound; i++) {
+      const nameFound = await this.GetElementText(element, i);
+      if (nameFound === nameToFind) {
+        if (getText == null) {
+          await this.Click(element.get(i));
+          break;
+        } else {
+          return await this.GetElementText(element.get(i));
+        }
+      }
+    }
+  }
+
   public async MouseDown(element: any) {
     await browser
       .actions()

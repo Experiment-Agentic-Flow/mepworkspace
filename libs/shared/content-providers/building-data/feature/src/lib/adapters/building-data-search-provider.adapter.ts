@@ -1,18 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { ContentSearchProvider, SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
+import { ContentSearchAdapter, SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
 import { SharedContentProvidersBuildingDataFeatureModule } from '../shared-content-providers-building-data-feature.module';
 import { BuildingDataSearchService, FittingDataFilter } from '@hcworkspace/shared/content-providers/building-data/data-access'
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: SharedContentProvidersBuildingDataFeatureModule })
-export class BuildingDataSearchProvider implements ContentSearchProvider {
-  constructor(private buildingDataSearchService: BuildingDataSearchService) {
+export class BuildingDataSearchProvider implements ContentSearchAdapter {
 
+  constructor(private buildingDataSearchService: BuildingDataSearchService) {
   }
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
-  providerType = "BuildingDataSearchProvider";
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
     const fittingDataFilter: FittingDataFilter = {

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export * from './lib/devextreme-test-doubles.module';
 export * from './lib/doubles/dx-button.test-double';
 export * from './lib/doubles/dx-data-grid.test-double';

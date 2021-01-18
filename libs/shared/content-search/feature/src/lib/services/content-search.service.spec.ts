@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContentSearchService } from './content-search.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
-  ContentSearchProvider,
+  ContentSearchAdapter,
   ContentProviderFacade,
 } from '@hcworkspace/shared/content-search/data-access';
 import { of } from 'rxjs';
@@ -23,11 +23,10 @@ import { ContentSearchOptions } from '../models/content-search-options';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
 
-class MockContentSearchProvider implements ContentSearchProvider {
+class MockContentSearchAdapter implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   pageSize = 7;
   filterCategoriesSupported = true;
-  providerType = "MockContentSearchProvider";
 }
 
 class MockSearchBarComponent implements ISearchPanelComponent {
@@ -53,7 +52,11 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   enableColumnFilter: true;
 }
 
-class MockProviderConfig extends ContentProviderConfig { }
+class MockProviderConfig extends ContentProviderConfig { 
+  providerKey = '';
+  providerName = '';
+  searchAdapter = undefined
+}
 
 describe('ContentSearchService', () => {
   beforeEach(() => {
@@ -99,18 +102,19 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
 
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.addContentProvider  = jasmine.createSpy('addContentProvider');
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.providerKey = 'mock-provider-key';
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       const providerConfigs = [providerConfig];
 
       subject.addContentProviders(providerConfigs);
 
-      expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', mockContentSearchProvider);
+      expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
     });
   });
 
@@ -132,26 +136,28 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
 
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.addContentProvider = jasmine.createSpy('addContentProvider');
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.providerKey = 'mock-provider-key';
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
 
-      expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', mockContentSearchProvider);
+      expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
     });
 
     it('should NOT re-register providers that have already been added', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderStub.contentProviders$ = of(<any>[{ name: 'mock-provider'}]);
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.addContentProvider = jasmine.createSpy('addContentProvider');
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.providerKey = 'mock-provider-key';
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
 
@@ -162,11 +168,11 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
       contentProviderStub.contentProviders$ = of(<any>[{ id: 'provider-id', name: 'mock-provider'}]);
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
 
@@ -177,12 +183,12 @@ describe('ContentSearchService', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
 
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentProvider');
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
 
@@ -192,16 +198,16 @@ describe('ContentSearchService', () => {
     it('should NOT set subsequent registered providers as being selected by default', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+      const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
       contentProviderStub.selectContentProvider = jasmine.createSpy('selectContentCatalog');
 
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'first-mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
       providerConfig.providerName = 'second-mock-provider';
-      providerConfig.searchProvider = mockContentSearchProvider;
+      providerConfig.searchAdapter = mockContentSearchAdapter;
 
       subject.addContentProvider(providerConfig);
 
@@ -219,11 +225,11 @@ describe('ContentSearchService', () => {
 
         const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
 
-        const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
 
         const providerConfig = new MockProviderConfig();
         providerConfig.providerName = 'mock-provider';
-        providerConfig.searchProvider = mockContentSearchProvider;
+        providerConfig.searchAdapter = mockContentSearchAdapter;
         providerConfig.components.searchComponent.componentOverride = MockSearchBarComponent;
 
         subject.addContentProvider(providerConfig);
@@ -245,11 +251,11 @@ describe('ContentSearchService', () => {
 
         const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
 
-        const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
 
         const providerConfig = new MockProviderConfig();
         providerConfig.providerName = 'mock-provider';
-        providerConfig.searchProvider = mockContentSearchProvider;
+        providerConfig.searchAdapter = mockContentSearchAdapter;
 
         subject.addContentProvider(providerConfig);
 
@@ -270,11 +276,11 @@ describe('ContentSearchService', () => {
 
         const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
 
-        const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
 
         const providerConfig = {
           providerName: 'mock-provider',
-          searchProvider: mockContentSearchProvider,
+          searchAdapter: mockContentSearchAdapter,
           components: {
             searchComponent: {},
             filterComponent: {},
@@ -304,11 +310,11 @@ describe('ContentSearchService', () => {
 
         const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
 
-        const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
 
         const providerConfig = {
           providerName: 'mock-provider',
-          searchProvider: mockContentSearchProvider,
+          searchAdapter: mockContentSearchAdapter,
           components: {
             searchComponent: {},
             filterComponent: {},
@@ -336,11 +342,11 @@ describe('ContentSearchService', () => {
 
         const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
 
-        const mockContentSearchProvider: MockContentSearchProvider = new MockContentSearchProvider();
+        const mockContentSearchAdapter: MockContentSearchAdapter = new MockContentSearchAdapter();
 
         const providerConfig = {
           providerName: 'mock-provider',
-          searchProvider: mockContentSearchProvider,
+          searchAdapter: mockContentSearchAdapter,
           components: {
             searchComponent: {},
             filterComponent: {},
