@@ -12,13 +12,19 @@ import { PricedItemViewModel } from '../priced-items/priced-item.view-model';
 import * as $ from 'jquery';
 import { BehaviorSubject } from 'rxjs';
 
+type PricedItemField = keyof PricedItem;
+
 @Component({
   selector: 'mep-summary-grid',
   templateUrl: './summary-grid.component.html',
   styleUrls: ['./summary-grid.component.scss']
 })
 export class SummaryGridComponent implements OnDestroy {
-  @Input() groupByColumns: string[] = [];
+  groupByColumns: PricedItemField[] = [];
+  @Input('groupByColumns') set setGroupByColumns(value: PricedItemField[]) {
+    this.groupByColumns = value || [];
+    this.buildDataSource();
+  }
 
   isAlive = true;
   gridOptions: MEPGridOptions;
@@ -27,6 +33,7 @@ export class SummaryGridComponent implements OnDestroy {
   private readonly keyFieldName = 'id';
   private isUpdating$ = new BehaviorSubject(false);
   private vendorList = Array<Vendor>();
+  private pricedItems: PricedItem[] = [];
 
   constructor(
     private stateService: StateService,
@@ -49,22 +56,11 @@ export class SummaryGridComponent implements OnDestroy {
     this.summaryFacade.pricedItems$
       .pipe(
         delayWhen(() => this.isUpdating$.pipe(filter(inProgress => !inProgress))),
-        takeWhile(() => this.isAlive),
-        map(items => {
-          const rolledUpItems = this.itemRollUp(items, 'fittingId', 'size');
-          return new DataSource({
-            store: new ArrayStore({
-              data: rolledUpItems,
-              key: this.keyFieldName,
-              onUpdating: (key, update) => {
-                this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key));
-              }
-            })
-          });
-        })
+        takeWhile(() => this.isAlive)
       )
-      .subscribe(dataSource => {
-        this.gridOptions.dataSource = dataSource;
+      .subscribe(pricedItems => {
+        this.pricedItems = pricedItems;
+        this.buildDataSource();
       });
 
     this.summaryFacade.vendors$.pipe(takeWhile(() => this.isAlive)).subscribe(v => {
@@ -93,7 +89,20 @@ export class SummaryGridComponent implements OnDestroy {
     };
   }
 
-  private itemRollUp = <k extends keyof PricedItem>(items: PricedItem[], ...keys: k[]) => {
+  private buildDataSource() {
+    const rolledUpItems = this.itemRollUp(this.pricedItems, 'fittingId', 'size', ...this.groupByColumns);
+    this.gridOptions.dataSource = new DataSource({
+      store: new ArrayStore({
+        data: rolledUpItems,
+        key: this.keyFieldName,
+        onUpdating: (key, update) => {
+          this.dataSourceUpdating(update, rolledUpItems.find(x => x.id === key));
+        }
+      })
+    });
+  }
+
+  private itemRollUp = (items: PricedItem[], ...keys: PricedItemField[]) => {
     const modelMap: { [key: string]: PricedItemViewModel } = {};
     items.forEach(item => {
       const mapKey = keys.reduce((key, rollUpKey) => (key += item[rollUpKey]), '');

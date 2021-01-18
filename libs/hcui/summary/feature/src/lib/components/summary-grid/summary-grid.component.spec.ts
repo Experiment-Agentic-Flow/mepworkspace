@@ -201,24 +201,6 @@ describe('SummaryGridComponent', () => {
     }));
   });
 
-  it('should rolled up times which has same fittingId, size', async () => {
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of([
-      <any>{ fittingId: 1, size: '1', quantity: 10 },
-      <any>{ fittingId: 1, size: '1', quantity: 20 },
-      <any>{ fittingId: 1, size: '2', quantity: 10 },
-      <any>{ fittingId: 1, size: '2', quantity: 20 },
-      <any>{ fittingId: 1, size: '3', quantity: 10 },
-      <any>{ fittingId: 2, size: '2', quantity: 20 }
-    ]);
-
-    const fixture = TestBed.createComponent(SummaryGridComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(await component.gridOptions.dataSource.store().totalCount()).toEqual(4);
-  });
-
   it('should stop the streaming if component is destroyed', async () => {
     const pricedItemsSource = new BehaviorSubject<any>([]);
     const vendorsSource = new BehaviorSubject<Array<Vendor>>(undefined);
@@ -373,6 +355,77 @@ describe('SummaryGridComponent', () => {
       mepGrid.gridOptions.onEditorPreparing(editingEvent);
 
       expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Rolled up items', () => {
+    it('should rolled up times which has same fittingId, size', async () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = of([
+        <any>{ fittingId: 1, catalogueNumber: 1, size: '1', quantity: 10 },
+        <any>{ fittingId: 1, catalogueNumber: 1, size: '1', quantity: 20 },
+        <any>{ fittingId: 1, catalogueNumber: 1, size: '2', quantity: 10 },
+        <any>{ fittingId: 1, catalogueNumber: 1, size: '2', quantity: 20 },
+        <any>{ fittingId: 1, catalogueNumber: 1, size: '3', quantity: 10 },
+        <any>{ fittingId: 2, catalogueNumber: 2, size: '2', quantity: 20 }
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.setGroupByColumns = undefined;
+
+      const expected = [
+        { catalogueNumber: 1, size: '1', quantity: 30 },
+        { catalogueNumber: 1, size: '2', quantity: 30 },
+        { catalogueNumber: 1, size: '3', quantity: 10 },
+        { catalogueNumber: 2, size: '2', quantity: 20 }
+      ];
+
+      const dataSource = await component.gridOptions.dataSource.store().load();
+      expect(dataSource.length).toEqual(expected.length);
+      expected.forEach((result, index) => {
+        console.log(dataSource[index]);
+        Object.keys(result).forEach(key => {
+          expect(dataSource[index][key]).toEqual(result[key]);
+        });
+      });
+    });
+
+    it('should rolled up times based on grouping, fittingId, size', async () => {
+      const summaryFacade = TestBed.inject(SummaryFacade);
+      summaryFacade.pricedItems$ = of([
+        <any>{ fittingId: 1, system: 'system 1', catalogueNumber: 1, size: '1', quantity: 10 },
+        <any>{ fittingId: 1, system: 'system 1', catalogueNumber: 1, size: '1', quantity: 20 },
+        <any>{ fittingId: 1, system: 'system 2', catalogueNumber: 1, size: '2', quantity: 10 },
+        <any>{ fittingId: 1, system: 'system 1', catalogueNumber: 1, size: '2', quantity: 20 },
+        <any>{ fittingId: 1, system: 'system 3', catalogueNumber: 1, size: '3', quantity: 10 },
+        <any>{ fittingId: 2, system: 'system 3', catalogueNumber: 2, size: '2', quantity: 20 }
+      ]);
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.setGroupByColumns = ['system'];
+
+      const expected = [
+        { system: 'system 1', catalogueNumber: 1, size: '1', quantity: 30 },
+        { system: 'system 2', catalogueNumber: 1, size: '2', quantity: 10 },
+        { system: 'system 1', catalogueNumber: 1, size: '2', quantity: 20 },
+        { system: 'system 3', catalogueNumber: 1, size: '3', quantity: 10 },
+        { system: 'system 3', catalogueNumber: 2, size: '2', quantity: 20 }
+      ];
+
+      const dataSource = await component.gridOptions.dataSource.store().load();
+      expect(dataSource.length).toEqual(expected.length);
+      expected.forEach((result, index) => {
+        console.log(dataSource[index]);
+        Object.keys(result).forEach(key => {
+          expect(dataSource[index][key]).toEqual(result[key]);
+        });
+      });
     });
   });
 });
