@@ -1284,5 +1284,34 @@
       "status": "Status"
     },
     "failedLoadContracts": "Failed to load contracts"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Final Pricing",
+      "estimateExport": "Estimate Export",
+      "estimateName": "Estimate name",
+      "estimateNumber": "Estimate ID",
+      "laborUnits": "Labour Units",
+      "measurementUnits": "Measurement Units",
+      "contentLanguage": "Content language",
+      "totalLaborHours": "Total Labour Hours",
+      "estimateTotal": "Estimate Total",
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "material": "Material",
+      "labor": "Labour",
+      "equipment": "Prelims",
+      "expenses": "Overheads",
+      "tax": "Tax",
+      "subtotal": "Sub-Total",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "total": "Total",
+      "adjustment": "Adjustment",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sub-contractors",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }
