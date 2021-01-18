@@ -7,7 +7,7 @@ import { wbsSetMockItems$ } from '@hcworkspace/hcui/shared/ui';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
-fdescribe('TakeoffAddCustomItemComponent', () => {
+describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
   let fixture: ComponentFixture<TakeoffAddCustomItemComponent>;
 
