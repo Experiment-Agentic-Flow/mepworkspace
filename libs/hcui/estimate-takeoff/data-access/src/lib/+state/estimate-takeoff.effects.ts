@@ -1,6 +1,6 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { catchError, map, switchMap, tap } from 'rxjs/operators';
-import { EstimateItemService } from './../services/estimate-item.service';
+import { catchError, exhaustMap, map, switchMap, tap } from 'rxjs/operators';
+import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
@@ -10,14 +10,14 @@ import { LogsFacade } from '@hcworkspace/logger';
 export class EstimateTakeoffEffects {
   constructor(
     private actions$: Actions<EstimateTakeoffActions.EstimateTakeoffActionsUnion>,
-    private estimateItemService: EstimateItemService,
+    private estimateItemService: EstimateLineItemService,
     private logsFacade: LogsFacade
   ) {}
 
   $addItem = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.addItem),
-      switchMap(action =>
+      exhaustMap(action =>
         this.estimateItemService.addItem(action.estimateLineItem).pipe(
           map((result: EstimateLineItem) => {
             if (result && result.id) {

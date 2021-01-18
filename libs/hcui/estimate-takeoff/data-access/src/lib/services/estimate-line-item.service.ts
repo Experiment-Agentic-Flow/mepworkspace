@@ -7,7 +7,7 @@ import { HttpClient } from '@angular/common/http';
 @Injectable({
   providedIn: 'root'
 })
-export class EstimateItemService {
+export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,

@@ -1,27 +1,27 @@
-import { EstimateLineItem } from './../models/estimate-line-item';
+import { EstimateLineItem } from '../models/estimate-line-item';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { EstimateTakeoffConfig } from './../config/estimate-takeoff.config';
+import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
-import { EstimateItemService } from './estimate-item.service';
+import { EstimateLineItemService } from './estimate-line-item.service';
 
-describe('EstimateItemService', () => {
+describe('EstimateLineItemService', () => {
   const config: EstimateTakeoffConfig = <any>{};
 
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [EstimateItemService, { provide: EstimateTakeoffConfig, useFactory: () => config }]
+      providers: [EstimateLineItemService, { provide: EstimateTakeoffConfig, useFactory: () => config }]
     })
   );
 
   it('should be created', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     expect(service).toBeTruthy();
   });
 
   it('addItem() should POST the estimateItem object by calling the /estimatelineitem endpoint', fakeAsync(() => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     config.estimateLineItemURI = 'http://estimateItemUriTest';
 
