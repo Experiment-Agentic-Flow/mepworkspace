@@ -13,7 +13,7 @@ import { EventPublisherService } from './event-publisher.service';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
-import { map } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { ItemAddedEvent } from '../models/events/item-added-event';
 
 /**
@@ -68,9 +68,9 @@ export class ContentSearchService {
 
     combineLatest([this.contentProviderFacade.contentProviders$, this.contentProviderFacade.selectedContentProviderId$])
       .pipe(
+        take(1),
         map(([contentProviders, selectedContentProviderId]) => {
           const existingProvider = contentProviders.find(provider => provider.name === providerConfig.providerName);
-
           if (existingProvider) {
             if (selectedContentProviderId === '') {
               this.contentProviderFacade.selectContentProvider(existingProvider.id);
