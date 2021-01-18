@@ -42,7 +42,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
     </mep-grid>
   `
 })
-class GridWrapperComponent {}
+class GridWrapperComponent { }
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -290,7 +290,7 @@ describe('MEPGridComponent', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
 
-      component.gridOptions = <any>{ columns: [{}], editing: { allowUpdating: true } };
+      component.gridOptions = <any>{ columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }], editing: { allowUpdating: true } };
       fixture.detectChanges();
 
       component.dxGrid.editing = { allowUpdating: true };
@@ -298,7 +298,13 @@ describe('MEPGridComponent', () => {
       component.groupByColumns = ['material', 'vendor'];
       fixture.detectChanges();
 
+      const templateElement = fixture.debugElement
+        .query(By.directive(MockCellTemplateComponent))
+        .injector.get(MockCellTemplateComponent);
+
       expect(component.dxGrid.editing.allowUpdating).toBeFalsy();
+      expect(component.isGroupingApplied).toBeTruthy();
+      expect(templateElement.isGroupingApplied).toBeTruthy();
     });
   });
 
