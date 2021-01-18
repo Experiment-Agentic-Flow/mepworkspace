@@ -73,8 +73,7 @@ export const drawingRoutes: Route[] = [
     DrawingRotationComponent,
     DrawingListComponent,
     FileUploadComponent,
-    DrawingSelectComponent,
-    DrawingListModel
+    DrawingSelectComponent
   ]
   
 })
