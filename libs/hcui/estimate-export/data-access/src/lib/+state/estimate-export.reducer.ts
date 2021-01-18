@@ -13,4 +13,4 @@ export const initialState: EstimateExportState = {
   wbsReferenceDataList: null
 };
 
-export const reducer = createReducer(initialState);
+export const estimateExportReducer = createReducer(initialState);
