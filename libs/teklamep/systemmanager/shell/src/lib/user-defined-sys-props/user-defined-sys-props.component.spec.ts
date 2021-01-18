@@ -322,7 +322,7 @@ describe('UserDefinedSysPropsComponent IT', () => {
     expect(component.deleteButtonDisabledChange.emit).toHaveBeenCalled();
   });
 
-  it('the user clears inputs', async() => {
+  it('the user clears inputs', async () => {
     spyOn(component, 'inputChanged').and.callThrough();
     component.buttonsRemoved = true;
     component.systemName = testName;

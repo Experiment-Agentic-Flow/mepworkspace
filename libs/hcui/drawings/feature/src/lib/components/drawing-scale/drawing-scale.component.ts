@@ -155,7 +155,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
   setScale() {
     //active scale is set by redux when scale drop down is changed, setScale just emits that value to the parent container (takeoff)
     if (this.selectedScale) {
-      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale.id, this.activeDrawing.scaleId);
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.selectedScale, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.selectedScale);
     }
   }
@@ -198,7 +198,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
       this.calculatedScale.id = Guid.create().toString();
       this.calculatedScale.drawingId = this.activeDrawing.id;
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
-      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale.id, this.activeDrawing.scaleId);
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.calculatedScale);
       this.cancelCalibrate();
     }
@@ -206,7 +206,7 @@ export class DrawingScaleComponent implements OnInit, OnDestroy, OnChanges {
 
   setSuggestedScale() {
     if (this.suggestedScale && this.suggestedScale.name) {
-      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.suggestedScale.id, this.activeDrawing.scaleId);
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.suggestedScale, this.activeDrawing.scaleId);
       this.scaleChangedEvent.emit(this.suggestedScale);
       this.cancelCalibrate();
     }

@@ -6,7 +6,7 @@ import { Store } from '@ngrx/store';
 import { Site } from '../models/site';
 import { sitesQuery } from './sites.selectors';
 import { EMPTY, of } from 'rxjs';
-import { loadSites, saveSite } from './sites.actions';
+import { deleteSite, loadSites, saveSite } from './sites.actions';
 
 describe('SitesFacade', () => {
   const initialState: SitesState = {
@@ -121,4 +121,15 @@ describe('SitesFacade', () => {
 
     expect(action).toEqual(saveSite({ payload: site }));
   });
+
+  it('deleteSite() shoud dispatch a delete site action', ()=>{
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new SitesFacade(store);
+    const siteId = 'id';
+
+    facade.deleteSite(siteId);
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(deleteSite({ payload: siteId }));
+  })
 });

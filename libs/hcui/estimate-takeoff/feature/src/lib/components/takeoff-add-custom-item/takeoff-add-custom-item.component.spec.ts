@@ -27,6 +27,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     get featureWBS$() {
       return of(false);
     },
+    currencySymbol$: of(),
     get isEUContent$() {
       return of();
     },
@@ -42,7 +43,9 @@ describe('TakeoffAddCustomItemComponent', () => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub }
+      ]
     }).compileComponents();
   }));
 
@@ -170,5 +173,25 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.wbsSetItems$).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
+  });
+
+  it('should update quantity on onQuantityEdited()', () => {
+    const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const price = 0;
+    const labor = 0;
+    const priceLaborUnit = '1';
+
+    const newQuantity = 2;
+
+    component.onQuantityEdited(newQuantity);
+
+    expect(component.priceLaborQuantity).toBeDefined();
+    expect(component.priceLaborQuantity.quantity).toEqual(newQuantity);
+    expect(component.priceLaborQuantity.price.price).toEqual(price);
+    expect(component.priceLaborQuantity.priceLaborUnit).toEqual(priceLaborUnit);
+    expect(component.priceLaborQuantity.labor.labor).toEqual(labor);
   });
 });

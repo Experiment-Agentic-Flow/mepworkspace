@@ -658,8 +658,11 @@ describe('SystemManagerShellComponent - IT', () => {
   });
 
   it('closeWindow', () => {
-    const spy = spyOn((component as any).windowHandler,'closeWindow');
+    const spyCloseWindow = spyOn((component as any).windowHandler, 'closeWindow');
+    const spyGetJSONData = spyOn((component as any).dataManager as any, 'getJSONDataAsString');
+
     component.closeWindow();
-    expect(spy).toHaveBeenCalledTimes(1);
-  })
+    expect(spyCloseWindow).toHaveBeenCalledTimes(1);
+    expect(spyGetJSONData).toHaveBeenCalledTimes(1);
+  });
 });

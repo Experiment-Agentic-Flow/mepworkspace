@@ -259,12 +259,6 @@
       "@hcworkspace/hangers/data-access": [
         "libs/hangers/data-access/src/index.ts"
       ],
-      "@hcworkspace/hcui-content-providers/item-library/feature": [
-        "libs/hcui-content-providers/item-library/feature/src/index.ts"
-      ],
-      "@hcworkspace/hcui-content-providers/item-library/data-access": [
-        "libs/hcui-content-providers/item-library/data-access/src/index.ts"
-      ],
       "@hcworkspace/hcui/graphical-takeoff/feature": [
         "libs/hcui/graphical-takeoff/feature/src/index.ts"
       ],
@@ -312,6 +306,21 @@
       ],
       "@hcworkspace/hcui/contracts/feature": [
         "libs/hcui/contracts/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-providers/item-library/feature": [
+        "libs/hcui/content-providers/item-library/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-providers/item-library/data-access": [
+        "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/ui": [
+        "libs/hcui/purchase-orders/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/feature": [
+        "libs/hcui/purchase-orders/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/data-access": [
+        "libs/hcui/purchase-orders/data-access/src/index.ts"
       ]
     }
   },

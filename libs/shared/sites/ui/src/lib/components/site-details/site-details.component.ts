@@ -24,7 +24,7 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
   safeForDeactivate = true;
   alive = true;
   isSubmitted: boolean;
-  country: { code: string; name: any } = { code: '', name: '' };
+  country: { code: string; name: any };
 
   constructor(
     private formBuilder: FormBuilder,
@@ -164,5 +164,34 @@ export class SiteDetailsComponent implements OnInit, AfterViewInit, OnDestroy, C
 
   onSelectedCountryChanged(event) {
     this.siteForm.get('address.country').setValue(event);
+  }
+
+  deleteSite() {
+    const result = custom({
+      title: this.translocoService.translate('sites.deleteSite'),
+      messageHtml: this.translocoService.translate('sites.warningDelete'),
+      buttons: [
+        {
+          text: this.translocoService.translate('sites.cancel'),
+          onClick: e => {
+            return false;
+          }
+        },
+        {
+          text: this.translocoService.translate('sites.delete'),
+          elementAttr: { class: 'modal-delete-button' },
+          onClick: e => {
+            return true;
+          }
+        }
+      ],
+      showTitle: true
+    }).show();
+    result.then((dialogResult: any) => {
+      if (dialogResult) {
+        this.safeForDeactivate = true;
+        this.sitesFacade.deleteSite(this.siteForm.get('id').value);
+      }
+    });
   }
 }

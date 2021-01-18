@@ -1,5 +1,4 @@
 import {
-  AfterViewInit,
   Component,
   ComponentFactoryResolver,
   ContentChildren,
@@ -9,11 +8,16 @@ import {
   Type,
   ViewChild
 } from '@angular/core';
+import { registerLocaleData } from '@angular/common';
+import localeGbEnglish from '@angular/common/locales/en-GB';
+import localeSwissFrench from '@angular/common/locales/fr-CH';
+import localeSwissGerman from '@angular/common/locales/de-CH';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPColumnOptions } from './options/column-options';
 import { MEPCellTemplateDirective } from './templates/mep-cell-template.directive';
 import { MEPGridOptions } from './options/grid-options';
+import { formatNumber } from '@angular/common';
 
 @Component({
   selector: 'mep-grid',
@@ -23,11 +27,38 @@ import { MEPGridOptions } from './options/grid-options';
 export class MEPGridComponent implements OnInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
+
   @ContentChildren(MEPCellTemplateDirective) customCellTemplateDirectives: QueryList<MEPCellTemplateDirective>;
 
   @Input() gridOptions: MEPGridOptions;
 
-  constructor(private componentFactoryResolver: ComponentFactoryResolver) { }
+  @Input() set groupByColumns(groupByColumns: string[]) {
+    this._groupByColumns = groupByColumns;
+    this.applyColumnGroupings();
+  }
+
+  _groupByColumns: string[] = [];
+  locale = 'en-US';
+
+  constructor(private componentFactoryResolver: ComponentFactoryResolver) {
+    this.locale = navigator.language;
+    switch (this.locale) {
+      case 'en-GB': {
+        registerLocaleData(localeGbEnglish);
+        break;
+      }
+      case 'fr-CH': {
+        registerLocaleData(localeSwissFrench);
+        break;
+      }
+      case 'de-CH': {
+        registerLocaleData(localeSwissGerman);
+        break;
+      }
+      default:
+        this.locale = 'en-US';
+    }
+  }
 
   ngOnInit() {
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -41,6 +72,7 @@ export class MEPGridComponent implements OnInit {
    **/
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
+    const groupItems = [];
     columns.forEach(column => {
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
@@ -54,12 +86,57 @@ export class MEPGridComponent implements OnInit {
         customCellTemplates.push(column.customHeaderCellTemplate);
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
+
+      if (column.summaryDecimalPlaces) {
+        let formatFunc = null;
+        switch (column.summaryDecimalPlaces) {
+          case 2: {
+            formatFunc = this.format2DecimalPlaces;
+            break;
+          }
+          case 3: {
+            formatFunc = this.format3DecimalPlaces;
+            break;
+          }
+        }
+
+        groupItems.push({
+          column: column.dataField,
+          summaryType: 'sum',
+          alignByColumn: true,
+          showInColumn: column.dataField,
+          showInGroupFooter: false,
+          customizeText: formatFunc
+        })
+      }
     });
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
     customCellTemplates.forEach(template => {
-      const component = this.componentFactoryResolver.resolveComponentFactory(template.component);
-      templateViewContainerRef.createComponent(component);
+      const componentFactory = this.componentFactoryResolver.resolveComponentFactory(template.component);
+      const component = templateViewContainerRef.createComponent(componentFactory);
+      component.instance.extensionMethods = this.gridOptions.extensionMethods;
     });
+
+    setTimeout(() => {
+      this.dxGrid.summary.groupItems = groupItems;
+    });
+  }
+
+  format2DecimalPlaces = (e) => {
+    return formatNumber(parseFloat(e.value), this.locale, '1.2-2');
+  }
+
+  format3DecimalPlaces = (e) => {
+    return formatNumber(parseFloat(e.value), this.locale, '1.3-3');
+  }
+
+  applyColumnGroupings() {
+    if (this.dxGrid) {
+      this.dxGrid.instance.clearGrouping();
+      for (let i = 0; i < this._groupByColumns.length; i++) {
+        this.dxGrid.instance.columnOption(this._groupByColumns[i], 'groupIndex', i);
+      }
+    }
   }
 }

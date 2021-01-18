@@ -10,7 +10,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
   let userIdSubject:ReplaySubject<string>;
   beforeEach(() => {
     const translocoServiceStub = {
-      translate() {}
+      translate() { }
     };
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
@@ -51,7 +51,11 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'laborHours',
       'pricePerUnit',
       'totalPrice',
-      'totalLabor'
+      'totalLabor',
+      // Hidden columns (rqd for grouping)
+      'drawingName',
+      'material',
+      'system'
     ];
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
 

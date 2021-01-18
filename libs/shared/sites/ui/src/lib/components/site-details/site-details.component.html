@@ -24,7 +24,7 @@
             <h4 class="site-form-group-name">{{ t('siteDetails') }}</h4>
             <div class="site-form-group-item">
               <label class="t-input-label t-input-required-asterisk">{{ t('siteName') }}</label>
-              <input class="t-input" name="name" formControlName="name" />
+              <input class="t-input" name="name" formControlName="name" [placeholder]="t('siteNamePlaceholder')"/>
               <div>
                 <label
                   class="t-input-error-message"
@@ -40,27 +40,27 @@
             <h4 class="site-form-group-name">{{ t('address') }}</h4>
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('addressLine1') }}</label>
-              <input class="t-input" name="addressLine1" formControlName="addressLine1" />
+              <input class="t-input" name="addressLine1" formControlName="addressLine1"  [placeholder]="t('addressLine1Placeholder')" />
             </div>
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('addressLine2') }}</label>
-              <input class="t-input" name="addressLine2" formControlName="addressLine2" />
+              <input class="t-input" name="addressLine2" formControlName="addressLine2"  [placeholder]="t('addressLine2Placeholder')" />
             </div>
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('city') }}</label>
-              <input class="t-input" name="city" formControlName="city" />
+              <input class="t-input" name="city" formControlName="city"  [placeholder]="t('cityPlaceholder')" />
             </div>
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('stateProvince') }}</label>
-              <input class="t-input" name="stateProvince" formControlName="stateProvince" />
+              <input class="t-input" name="stateProvince" formControlName="stateProvince"  [placeholder]="t('stateProvincePlaceholder')" />
             </div>
 
             <div class="site-form-group-item">
               <label class="t-input-label">{{ t('postalCode') }}</label>
-              <input class="t-input" name="postalCode" formControlName="postalCode" />
+              <input class="t-input" name="postalCode" formControlName="postalCode" [placeholder]="t('postalCodePlaceholder')"/>
             </div>
 
             <div class="site-form-group-item">
@@ -74,7 +74,7 @@
 
           <div class="site-buttons-spacing">
             <div id="siteFormTextDanger" class="left">
-              <a *ngIf="siteForm.get('id').value" id="deleteAnchor"> {{ t('delete') }} </a>
+              <a *ngIf="siteForm.get('id').value" (click)="deleteSite()" id="deleteAnchor"> {{ t('delete') }} </a>
             </div>
             <div  class="right">
               <button class="t-button secondary-color --small" type="button" id="cancelSiteButton" (click)="onCancel()">

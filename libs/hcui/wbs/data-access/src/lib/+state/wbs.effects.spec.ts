@@ -14,6 +14,7 @@ import * as TC from 'trimble-connect-sdk';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WbsFacade } from './wbs.facade';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
@@ -32,6 +33,21 @@ describe('WbsEffects', () => {
     loadReferenceData() {}
   };
 
+  const wbsReferenceData: WbsReferenceData = {
+    forestId: 'testForest2',
+    id: '4567',
+    industry: DiscriminatorIndustry.Mechanical,
+    region: 'US',
+    treeId: '3',
+    treeName: 'Work Breakdown'
+  };
+
+  const wbsFacade: WbsFacade = <any> {
+    getReferenceDataEntry() {
+      return of(wbsReferenceData)
+    }
+  }
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [RouterTestingModule],
@@ -41,6 +57,7 @@ describe('WbsEffects', () => {
         { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
         { provide: WbsConfig, useFactory: () => wbsConfig },
         { provide: WbsService, useFactory: () => wbsServiceStub },
+        { provide: WbsFacade, useFactory: () => wbsFacade },
         provideMockActions(() => actions$)
       ]
     });

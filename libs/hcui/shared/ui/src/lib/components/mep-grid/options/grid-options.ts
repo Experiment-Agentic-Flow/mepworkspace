@@ -1,3 +1,4 @@
+import { createExtensionMethods, MEPExtensionMethods } from '../extensions/extension-methods';
 import { MEPColumnOptions } from './column-options';
 import { createEditingOptions, DxEditingOptions } from './editing-options';
 import { createPagingOptions, DxPagingOptions } from './paging-options';
@@ -30,10 +31,21 @@ export interface DxGridOptions {
   visible: boolean;
   width: number | string;
   onContentReady: (event) => void;
+  onEditorPreparing: (event) => void;
 }
 
 export interface MEPGridOptions extends DxGridOptions {
   currencySymbol?: string;
+  extensionMethods?: MEPExtensionMethods;
+}
+
+export const defaultEditorPreparing = (e) => {
+  if (e.editorOptions) {
+    e.editorOptions.onFocusIn = ({ element }) => {
+      const input = element.querySelector('.dx-texteditor-input');
+      if (input) input.select();
+    };
+  }
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -57,7 +69,9 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   stateStoring: createStateStoreOptions(),
   visible: true,
   width: undefined,
-  onContentReady: undefined
+  onContentReady: undefined,
+  onEditorPreparing: defaultEditorPreparing,
+  extensionMethods: createExtensionMethods()
 }
 
 /**

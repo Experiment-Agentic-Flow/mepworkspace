@@ -53,7 +53,11 @@ describe('SummaryGridUkConfig', () => {
       'laborHours',
       'pricePerUnit',
       'totalPrice',
-      'totalLabor'
+      'totalLabor',
+      // Hidden columns (rqd for grouping)
+      'drawingName',
+      'material',
+      'system'
     ];
     const config = TestBed.inject(SummaryGridUkConfig);
 
