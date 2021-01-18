@@ -34,7 +34,7 @@ export class SingleOptionListComponent implements OnInit {
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
   preselectedIndex = -1;
-  readonly whitespace = " ";
+  readonly whitespace = ' ';
 
   private _objects: [];
   private _selectedIndex: number;

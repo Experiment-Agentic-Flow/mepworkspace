@@ -113,8 +113,9 @@ export class MEPGridComponent implements OnInit {
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
     customCellTemplates.forEach(template => {
-      const component = this.componentFactoryResolver.resolveComponentFactory(template.component);
-      templateViewContainerRef.createComponent(component);
+      const componentFactory = this.componentFactoryResolver.resolveComponentFactory(template.component);
+      const component = templateViewContainerRef.createComponent(componentFactory);
+      component.instance.extensionMethods = this.gridOptions.extensionMethods;
     });
 
     setTimeout(() => {

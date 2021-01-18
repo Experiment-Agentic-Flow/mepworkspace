@@ -16,7 +16,7 @@ describe('CountrySelectComponent', () => {
     { code: 'AF', name: 'test' },
     { code: 'AX', name: 'test' },
     { code: 'AL', name: 'test' },
-    { code: 'RO', name: 'Romania'}
+    { code: 'RO', name: 'Romania' }
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -49,6 +49,7 @@ describe('CountrySelectComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
+    component.currentCountry = { code: '', name: '' };
     fixture.detectChanges();
   });
 
@@ -68,17 +69,19 @@ describe('CountrySelectComponent', () => {
   });
 
   it('should reset selected country when search term is empty', () => {
-    const emptyCountry = { code: '', name: '' };
-    const searchTerm = { term: ''};
+    const expectedCountryCode = '';
+    const searchTerm = { term: '' };
+    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
 
     component.onSearch(searchTerm);
 
-    expect(component.currentCountry).toEqual(emptyCountry);
+    expect(component.currentCountry).toEqual(null);
+    expect(spyCountryChanged).toHaveBeenCalledWith(expectedCountryCode);
   });
 
   it('should not reset selected country when search term is not empty', () => {
     const selectedCountry = { code: 'RO', name: 'Romania' };
-    const searchTerm = { term: 'Rom'};
+    const searchTerm = { term: 'Rom' };
     component.currentCountry = selectedCountry;
 
     component.onSearch(searchTerm);
