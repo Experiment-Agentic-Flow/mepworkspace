@@ -1,5 +1,5 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { catchError, exhaustMap, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
@@ -23,10 +23,7 @@ export class EstimateTakeoffEffects {
             if (result && result.id) {
               return EstimateTakeoffActions.addItemSuccess({ isItemAdded: true });
             } else {
-              return EstimateTakeoffActions.estimateTakeoffError({
-                message: 'Adding Estimate Takeoff Item failed!',
-                error: { message: 'Server error' }
-              });
+              throw new Error('There was a server error and takeoff item result is not valid.');
             }
           })
         )

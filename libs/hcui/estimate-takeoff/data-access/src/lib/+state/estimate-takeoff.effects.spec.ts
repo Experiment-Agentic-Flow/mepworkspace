@@ -54,29 +54,49 @@ describe('EstimateTakeoffEffects', () => {
       const result = [];
       effect.$addItem.subscribe(res => {
         result.push(res);
-        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({isItemAdded:true}));
+        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({ isItemAdded: true }));
       });
       tick();
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
-    it('should call addItem() method and dispatch estimateTakeoffError() action when service result is undefined', fakeAsync(() => {
+    it('should call addItem() method and throw an Error when service result is undefined', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
 
       effect = TestBed.inject(EstimateTakeoffEffects);
 
+      const errors = [];
       effect.$addItem.subscribe(res => {
-        const payloadError = {
-          message: 'Adding Estimate Takeoff Item failed!',
-          error: { message: 'Server error' }
-        };
-        expect(res).toEqual(EstimateTakeoffActions.estimateTakeoffError(payloadError));
+        errors.push(res);
       });
 
       tick();
+
+      expect(errors[0].error.message).toEqual('There was a server error and takeoff item result is not valid.');
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+    it('should call addItem() method and throw an Error when service result.id is undefined', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      estimateItemService = TestBed.inject(EstimateLineItemService);
+      const expectedResult = <EstimateLineItem>{
+        id: undefined
+      };
+      const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(expectedResult));
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const errors = [];
+      effect.$addItem.subscribe(res => {
+        errors.push(res);
+      });
+
+      tick();
+
+      expect(errors[0].error.message).toEqual('There was a server error and takeoff item result is not valid.');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
