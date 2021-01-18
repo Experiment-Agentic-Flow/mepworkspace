@@ -1285,5 +1285,34 @@
       "status": "Status"
     },
     "failedLoadContracts": "Fehler beim Laden der Aufträge"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Endgültige Preisgestaltung",
+      "estimateExport": "Offert Export",
+      "estimateName": "Offerten-Name",
+      "estimateNumber": "Offerten-ID",
+      "laborUnits": "Arbeitseinheiten",
+      "measurementUnits": "Mengeneinheiten",
+      "contentLanguage": "Katalogsprache",
+      "totalLaborHours": "Arbeitsstunden insgesamt",
+      "estimateTotal": "Projekt insgesamt",
+      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
+      "material": "Material",
+      "labor": "Arbeit",
+      "equipment": "Mietausrüstung",
+      "expenses": "Kosten",
+      "tax": "MWST",
+      "subTotal": "Zwischensumme",
+      "overhead": "Gemeinkosten",
+      "markup": "Zuschlag",
+      "total": "Total",
+      "adjustment": "Anpassung",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Subunternehmer",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }
