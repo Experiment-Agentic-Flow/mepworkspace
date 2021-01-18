@@ -2,9 +2,9 @@
   <div
     class="panel-content"
     data-test="busy-spinner"
-    [mepBusy]="isLoadingFilters$ | async"
-    mepBusySize="medium"
-    mepBusyPosition="centre"
+    [mepSpinner]="isLoadingFilters$ | async"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
   >
     <ng-template content-host></ng-template>
   </div>
