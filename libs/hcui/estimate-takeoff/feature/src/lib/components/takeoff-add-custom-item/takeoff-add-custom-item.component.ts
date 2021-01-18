@@ -109,7 +109,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
         size: null,
-        sizes: [this.itemForm.value.sizeOne,this.itemForm.value.sizeTwo,this.itemForm.value.sizeThree],
+        sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity
       };
