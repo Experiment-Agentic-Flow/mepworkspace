@@ -1,24 +1,16 @@
-import dxDataGrid, { dxDataGridColumn } from 'devextreme/ui/data_grid';
+import { dxDataGridColumn } from 'devextreme/ui/data_grid';
 
 export interface MEPExtensionMethods {
-  isCellManuallyChanged?: (cell: { data?: any; component?: dxDataGrid; column?: dxDataGridColumn }) => boolean;
+  isCellManuallyChanged?: (cell: { data?: any; column?: dxDataGridColumn }) => boolean;
 }
 
-export const isCellManuallyChanged = (cell: {
+export const defaultCellManuallyChanged = (cell: {
   data?: any;
-  component?: dxDataGrid;
   column?: dxDataGridColumn;
-}): boolean => !isGroupingApplied(cell.component) && cell.data[cell.column.dataField + 'ManuallyChanged'];
-
-export const isGroupingApplied = (component: dxDataGrid): boolean => {
-  const groups = Array.from(Array(component.columnCount()).keys()).filter(
-    (_, index) => component.columnOption(index).groupIndex != null
-  );
-  return groups.length > 0;
-};
+}): boolean => cell.data[cell.column.dataField + 'ManuallyChanged'];
 
 export const defaultMEPExtensionMethods: MEPExtensionMethods = {
-  isCellManuallyChanged: isCellManuallyChanged
+  isCellManuallyChanged: defaultCellManuallyChanged
 };
 
 export const createExtensionMethods = (methods?: Partial<MEPExtensionMethods>): MEPExtensionMethods => {

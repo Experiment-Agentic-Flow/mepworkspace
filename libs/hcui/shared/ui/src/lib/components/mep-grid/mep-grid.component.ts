@@ -7,8 +7,7 @@ import {
   OnInit,
   QueryList,
   Type,
-  ViewChild,
-  ɵSWITCH_COMPILE_NGMODULE__POST_R3__
+  ViewChild
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeGbEnglish from '@angular/common/locales/en-GB';
@@ -42,6 +41,8 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   _groupByColumns: string[] = [];
   locale = 'en-US';
+  private customCellTemplateComponents = [];
+  isGroupingApplied = false;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {
     this.locale = navigator.language;
@@ -124,6 +125,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       const componentFactory = this.componentFactoryResolver.resolveComponentFactory(template.component);
       const component = templateViewContainerRef.createComponent(componentFactory);
       component.instance.extensionMethods = this.gridOptions.extensionMethods;
+      this.customCellTemplateComponents.push(component);
     });
 
     setTimeout(() => {
@@ -147,7 +149,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       }
 
       if (this.cloneGridOptions.editing.allowUpdating) {
-        this.dxGrid.editing.allowUpdating = !(this._groupByColumns.length > 0);
+        this.isGroupingApplied = this._groupByColumns.length > 0;
+        this.dxGrid.editing.allowUpdating = !this.isGroupingApplied;
+        this.customCellTemplateComponents.forEach(component =>{
+          component.instance.isGroupingApplied = this.isGroupingApplied;
+        })
       }
     }
   }
