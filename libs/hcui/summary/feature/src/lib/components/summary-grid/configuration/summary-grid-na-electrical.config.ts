@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { map, take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 
@@ -19,6 +20,11 @@ export class SummaryGridNaElectricalConfig {
     this.stateService.currencySymbol$.subscribe(symbol => {
       this.options.currencySymbol = symbol;
     });
+    this.stateService.userId$.pipe(
+      take(1),
+      map(userId => `summary-grid-user-state-${userId}`)
+    ).subscribe(gridStorageKey => this.options.stateStoring.storageKey = gridStorageKey);
+
   }
 
   private getGridColumns() {
