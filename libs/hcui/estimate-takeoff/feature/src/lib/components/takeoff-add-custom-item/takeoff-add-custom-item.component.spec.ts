@@ -1,4 +1,3 @@
-import { EMPTY } from 'rxjs';
 import { of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -8,7 +7,7 @@ import { wbsSetMockItems$ } from '@hcworkspace/hcui/shared/ui';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
-describe('TakeoffAddCustomItemComponent', () => {
+fdescribe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
   let fixture: ComponentFixture<TakeoffAddCustomItemComponent>;
 
@@ -42,7 +41,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     },
     selectedEstimateId$: of('1234'),
     addEstimateLineItem() {},
-    isItemAdded$: EMPTY
+    isItemAdded$: of(false)
   };
 
   beforeEach(async(() => {
@@ -56,6 +55,11 @@ describe('TakeoffAddCustomItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
+
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+
     fixture.detectChanges();
   });
 
@@ -77,11 +81,9 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm).toBeDefined();
   });
 
-  it('onFormSubmit() should call addEstimateLineItem() and clearForm() when form is valid and isItemAdded is true', () => {
+  it('onFormSubmit() should call addEstimateLineItem() when form is valid', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const addItemSpy = spyOn(stateService, 'addEstimateLineItem');
-    const clearFormSpy = spyOn(component, 'clearForm');
-    stateService.isItemAdded$ = of(true);
 
     component.initPriceLaborQuantity();
 
@@ -89,7 +91,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       catalog: Catalog.Custom,
       catalogNumber: 'catalogNumber',
       itemDescription: 'description',
-      discountMultiplier: 0,
+      discountMultiplier: 1.0,
       estimateId: '1234',
       id: null,
       itemId: null,
@@ -121,20 +123,19 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(clearFormSpy).toHaveBeenCalledTimes(1);
     expect(addItemSpy).toHaveBeenCalledTimes(1);
     expect(addItemSpy).toHaveBeenCalledWith(expectedItem);
   });
 
-  it('onFormSubmit() should not call clearForm() if isItemAdded$ is false', () => {
-    component.itemForm = component.createFormObject();
+  it('clearForm() should be called only when isItemAdded$ is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    stateService.isItemAdded$ = of(false);
-    const clearFormSpy = spyOn(component, 'clearForm');
+    stateService.isItemAdded$ = of(true);
+    component.alive = true;
 
-    component.onFormSubmit();
+    fixture.detectChanges();
 
-    expect(clearFormSpy).not.toHaveBeenCalled();
+    expect(component.showBusy).toBeFalsy();
+    expect(component.isFormSubmitted).toBeFalsy();
   });
 
   it('clearForm() should set isFormSubmitted to false', () => {
@@ -187,6 +188,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should update quantity on onQuantityEdited()', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
+
     fixture.detectChanges();
 
     const price = 0;

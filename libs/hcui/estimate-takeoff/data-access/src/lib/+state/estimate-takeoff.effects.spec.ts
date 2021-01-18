@@ -1,6 +1,6 @@
 import { cold, hot } from '@nrwl/angular/testing';
 import { EstimateLineItem } from './../models/estimate-line-item';
-import { EstimateItemService } from './../services/estimate-item.service';
+import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -13,7 +13,7 @@ describe('EstimateTakeoffEffects', () => {
   let actions$: Observable<any>;
   let effect: EstimateTakeoffEffects;
 
-  let estimateItemService: EstimateItemService = <any>{
+  let estimateItemService: EstimateLineItemService = <any>{
     addItem() {}
   };
 
@@ -26,7 +26,7 @@ describe('EstimateTakeoffEffects', () => {
       imports: [NxModule.forRoot()],
       providers: [
         EstimateTakeoffEffects,
-        { provide: EstimateItemService, useFactory: () => estimateItemService },
+        { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: LogsFacade, useFactory: () => logsFacade },
         provideMockActions(() => actions$)
       ]
@@ -44,7 +44,7 @@ describe('EstimateTakeoffEffects', () => {
     it('should call addItem() method and dispatch addItemSuccess() action when service result is valid', fakeAsync(() => {
       let estimateItem: EstimateLineItem = <any>{};
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
-      estimateItemService = TestBed.inject(EstimateItemService);
+      estimateItemService = TestBed.inject(EstimateLineItemService);
 
       estimateItem.id = '123-inserted-in-db';
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(estimateItem));
@@ -63,7 +63,7 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should call addItem() method and dispatch estimateTakeoffError() action when service result is undefined', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateItemService);
+      estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
 
       effect = TestBed.inject(EstimateTakeoffEffects);
@@ -82,7 +82,7 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.addItem()', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
-      estimateItemService = TestBed.inject(EstimateItemService);
+      estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error' };
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(cold('#', {}, errorMessage));

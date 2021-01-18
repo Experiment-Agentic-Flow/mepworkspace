@@ -50,12 +50,19 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isSwissRegion$ = this.stateService.isSwissRegion$;
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
+
+    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe(isItemAdded => {
+      if (isItemAdded) {
+        this.showBusy = false;
+        this.clearForm();
+      }
+    });
   }
 
   initPriceLaborQuantity() {
     this.priceLaborQuantity = {
       price: {
-        price: 0,
+        price: 0
       },
       labor: {
         labor: 0
@@ -85,19 +92,16 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const { sizeOne, sizeTwo, sizeThree } = this.itemForm.value;
-      this.itemForm.value.sizes = [sizeOne, sizeTwo, sizeThree];
-
-      let estimateItem: EstimateLineItem = {
+      const estimateItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
-        discountMultiplier: 0,
+        discountMultiplier: 1.0,
         estimateId: this.selectedEstimateId,
         id: null,
         itemId: null,
         itemType: this.itemForm.value.itemType,
-        labor: Number(this.priceLaborQuantity.labor.labor),
+        labor: this.priceLaborQuantity.labor.labor,
         laborTotal: this.priceLaborQuantity.labor.totalLabor,
         manufacturer: this.itemForm.value.manufacturer,
         material: this.itemForm.value.material,
@@ -105,21 +109,14 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
         size: null,
-        sizes: this.itemForm.value.sizes,
-        unitPrice: Number(this.priceLaborQuantity.price.price),
+        sizes: [this.itemForm.value.sizeOne,this.itemForm.value.sizeTwo,this.itemForm.value.sizeThree],
+        unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity
       };
 
       this.stateService.addEstimateLineItem(estimateItem);
       this.showBusy = true;
     }
-
-    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe(isItemAdded => {
-      if (isItemAdded) {
-        this.showBusy = false;
-        this.clearForm();
-      }
-    });
   }
 
   clearForm() {
