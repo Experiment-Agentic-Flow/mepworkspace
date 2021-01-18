@@ -2,7 +2,6 @@ import { AfterViewInit, Directive, Input } from '@angular/core';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { MEPGridOptions } from '../options/grid-options';
 
-
 /**
  * MEPGridOptionsDirective provides the underlying dx-data-grid with the specified configuration options.
  **/
@@ -12,33 +11,28 @@ import { MEPGridOptions } from '../options/grid-options';
 export class MEPGridOptionsDirective implements AfterViewInit {
   @Input('mepGridOptions') options: MEPGridOptions
 
-  constructor(private host: DxDataGridComponent) {
-  }
-
+  constructor(private host: DxDataGridComponent) { }
 
   ngAfterViewInit() {
     this.options.stateStoring.customLoad = this.customLoad;
     this.options.stateStoring.customSave = this.customSave;
     this.host.instance.option(this.options);
-
   }
+
   customLoad = () => {
     const gridState = JSON.parse(localStorage.getItem(this.options.stateStoring.storageKey));
     const storedColumns = gridState?.columns?.map(column => column.dataField) as string[];
     if (!gridState || (storedColumns && this.options.columns.some(column => !storedColumns.includes(column.dataField)))) {
       return undefined;
     }
-      else {
+    else {
       return gridState;
     }
   }
+
   customSave = (state: { selectedRowKeys: string[], searchText: string }) => {
     delete state.selectedRowKeys;
     delete state.searchText;
     localStorage.setItem(this.options.stateStoring.storageKey, JSON.stringify(state));
-
   }
 }
-
-
-
