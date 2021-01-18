@@ -7,26 +7,22 @@ import { StateService, TakeoffConfig, TakeoffFacade } from '@hcworkspace/hcui/ta
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DrawingsStateService } from './drawings-state.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 describe('GraphicalTakeoffStateService', () => {
   
-  const storeStub = {
-    select: () => of()
-  }
-
   beforeEach(() => {
 
     TestBed.configureTestingModule({
-      imports:[HttpClientTestingModule],
+      
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
+        { provide: DrawingsStateService, useValue: {} },
+        { provide: TakeoffFacade, useValue: {} },        
         { provide: AuthFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },
-        { provide: TakeoffConfig, useValue: {} },
-        { provide: Store, useFactory: () => storeStub },
-        { provide: StateService, useValue: {} },
-        { provide: AuthFacade, useValue: {} }
+        { provide: ContentProviderFactory, useValue: {} }
       ]
     });
   });
@@ -34,7 +30,7 @@ describe('GraphicalTakeoffStateService', () => {
   it('should be created', () => {
 
     const subject = TestBed.inject(GraphicalTakeoffStateService);
-    expect(subject).toBeDefined();
+    expect(subject).toBeTruthy();
   });
 
   describe('SetScale', ()=> {
