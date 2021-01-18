@@ -962,6 +962,13 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
+    "siteNamePlaceholder":"Enter site name",
+    "addressLine1Placeholder":"Enter address line 1",
+    "addressLine2Placeholder":"Enter address line 2",
+    "cityPlaceholder":"Enter city",
+    "stateProvincePlaceholder":"Enter state / province / region",
+    "postalCodePlaceholder":"Enter ZIP / postal code",
+    "countryPlaceholder":"Enter country",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
@@ -1267,5 +1274,15 @@
     "noData": "No data",
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
     "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Name",
+      "description": "Description",
+      "creationDate": "Creation Date",
+      "status": "Status"
+    },
+    "failedLoadContracts": "Failed to load contracts"
   }
 }

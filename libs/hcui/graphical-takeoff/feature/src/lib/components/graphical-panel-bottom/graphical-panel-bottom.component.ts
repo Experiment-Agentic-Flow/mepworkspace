@@ -1,4 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'hcworkspace-graphical-panel-bottom',
@@ -7,18 +10,31 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class GraphicalPanelBottomComponent implements OnInit {
 
-  constructor() { }
+  alive: boolean = true;
+
+  constructor(private contentSearchService: ContentSearchService,
+    private stateService: StateService) { }
 
   @Input('isPanelOpen') public isPanelOpen = true;
+  @Input('activePanel') public activePanel = "search";
 
   @Output() public close = new EventEmitter<boolean>();
 
   ngOnInit() {
+    // Load contentProviders for the search (this is necessary to render the search bar)
+    this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
+      providers.forEach(provider => this.contentSearchService.addContentProvider(provider));
+    });
+    this.contentSearchService.options.persistSearchState = true;
   }
 
   closePanel() {
     this.isPanelOpen = false;
     this.close.emit(true);
+  }
+
+  ngOnDestroy() {
+    this.alive = false;
   }
 
 }

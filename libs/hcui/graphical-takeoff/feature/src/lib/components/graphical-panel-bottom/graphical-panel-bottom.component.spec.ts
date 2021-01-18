@@ -2,15 +2,38 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { GraphicalPanelBottomComponent } from './graphical-panel-bottom.component';
 import { UiCommonModule } from "@hcworkspace/ui-common";
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
+import { Component } from '@angular/core';
+
+@Component({selector: 'mep-content-search', template: ''})
+class MockContentSearchComponent{
+}
 
 describe('GraphicalPanelBottomComponent', () => {
   let component: GraphicalPanelBottomComponent;
   let fixture: ComponentFixture<GraphicalPanelBottomComponent>;
 
   beforeEach(async(() => {
+    const contentSearchServiceStub = {
+      options: {
+        persistSearchState: false
+      },
+      addContentProvider() {}
+    };
+
+    const stateServiceStub = <any>{
+      get contentProviders$() { return of([{}]) }
+    }
+
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ GraphicalPanelBottomComponent ]
+      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent ],
+      providers: [
+        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub}
+      ]
     })
     .compileComponents();
   }));
@@ -39,5 +62,19 @@ describe('GraphicalPanelBottomComponent', () => {
     component.closePanel();
 
     expect(component.isPanelOpen).toBe(false);
+  });
+
+  it('should add the content provider for each provider', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{ id: '1'},{ id: '2'}]));
+
+    const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
+    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
+
+    fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(addContentProviderSpy).toHaveBeenCalledTimes(2);
   });
 });
