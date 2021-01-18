@@ -4,6 +4,8 @@ import { createEditingOptions, DxEditingOptions } from './editing-options';
 import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions } from './selection-options';
+import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
+
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
@@ -25,6 +27,7 @@ export interface DxGridOptions {
   showColumnHeaders: boolean;
   scrolling: DxScrollOptions;
   sorting: {};
+  stateStoring: DxStateStoreOptions;
   visible: boolean;
   width: number | string;
   onContentReady: (event) => void;
@@ -48,7 +51,7 @@ export const defaultEditorPreparing = (e) => {
 export const defaultMEPGridOptions: MEPGridOptions = {
   dataSource: [],
   allowColumnReordering: true,
-  allowColumnResizing: false,
+  allowColumnResizing: true,
   columnAutoWidth: true,
   columns: [],
   editing: createEditingOptions(),
@@ -63,6 +66,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showColumnHeaders: true,
   scrolling: createScrollOptions(),
   sorting: {},
+  stateStoring: createStateStoreOptions(),
   visible: true,
   width: undefined,
   onContentReady: undefined,

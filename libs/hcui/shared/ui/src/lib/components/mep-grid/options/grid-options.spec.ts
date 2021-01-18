@@ -4,6 +4,7 @@ import { createGridOptions, defaultEditorPreparing } from './grid-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
+import { defaultStateStoreOptions } from './state-store-options';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -17,7 +18,7 @@ describe('createGridOptions', () => {
 
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
-    expect(options.allowColumnResizing).toEqual(false);
+    expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
@@ -33,12 +34,13 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual({});
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
     expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(defaultEditorPreparing);
   });
 
   it('should maintain configured column options over their defaults', () => {
-    const onContentReady = event => {};
+    const onContentReady = event => { };
 
     const options = createGridOptions({
       dataSource: [{}],
@@ -77,6 +79,7 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual(null);
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
     expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
     expect(options.onEditorPreparing).toEqual(defaultEditorPreparing);
   });
@@ -109,8 +112,8 @@ describe('createGridOptions', () => {
         columns: <any>[{}]
       });
       const editorPreparingEvent: any = { editorOptions: {} };
-      const focusInEvent: any = { element: { querySelector() {} } };
-      const cellInput = { select() {} };
+      const focusInEvent: any = { element: { querySelector() { } } };
+      const cellInput = { select() { } };
       spyOn(cellInput, 'select');
       spyOn(focusInEvent.element, 'querySelector')
         .withArgs('.dx-texteditor-input')
@@ -127,8 +130,8 @@ describe('createGridOptions', () => {
         columns: <any>[{}]
       });
       const editorPreparingEvent: any = { editorOptions: {} };
-      const focusInEvent: any = { element: { querySelector() {} } };
-      const cellInput = { select() {} };
+      const focusInEvent: any = { element: { querySelector() { } } };
+      const cellInput = { select() { } };
       spyOn(cellInput, 'select');
       spyOn(focusInEvent.element, 'querySelector')
         .withArgs('.dx-texteditor-input')
