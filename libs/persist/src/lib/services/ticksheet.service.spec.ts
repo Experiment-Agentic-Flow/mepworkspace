@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TicksheetService } from './ticksheet.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { GridColumn } from '@hcworkspace/content-data';
 import { NxModule } from '@nrwl/angular';
 import { StoreModule } from '@ngrx/store';
@@ -10,6 +10,7 @@ import { PersistConfig } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '../+state/license/license.facade';
 import { of } from 'rxjs';
 import { PersistConfigService } from '../config/services/persist-config.service';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('TicksheetService', () => {
   const config: PersistConfig = <any>{};
@@ -23,13 +24,20 @@ describe('TicksheetService', () => {
     saveLog() { }
   }
 
+  const estimatesFacade = <any>{
+    selectedEstimateMeasurementSystem$: of(<any>{})
+  }
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), HttpClientTestingModule],
-      providers: [TicksheetService,
+      providers: [
+        TicksheetService,
         { provide: PersistConfigService, useFactory: () => config },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }]
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacade}
+    ]
     })
   );
 
@@ -88,5 +96,81 @@ describe('TicksheetService', () => {
 
     expect(columns[8].dataField).toEqual('fittingUnitsName');
     expect(columns[8].caption).toEqual('Units');
+  });
+
+  describe('getContentData', () => {
+    it('should return an array of search results', () =>{
+      const searchTerm = {
+        searchWords: "test_search"
+      }
+      const config: PersistConfig = TestBed.inject(PersistConfigService);
+      config.consumerURI = 'http://ticksheet.service/';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TicksheetService = TestBed.inject(TicksheetService);
+
+      const results = [];
+      subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
+      
+      testRequest.flush(<any>[{manufacturerName: "test man",base64Image: "test base image"}]);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.consumerURI);
+      expect(testRequest.request.body).toEqual(searchTerm);
+
+      //expect(results.length).toEqual(1);
+      expect(results[0]).toEqual([{ manufacturerName: 'test man', base64Image: 'data:image/png;base64,test base image' }]);
+    });
+
+    it('should handle errors from the web service saving to a log and returning an empty result', () =>{
+      const searchTerm = {
+        searchWords: "test_search"
+      }
+      const config: PersistConfig = TestBed.inject(PersistConfigService);
+      config.consumerURI = 'http://ticksheet.service/';
+      let errResponse: any;
+      const logFacadeSpy = spyOn(logsFacade, 'saveLog');
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TicksheetService = TestBed.inject(TicksheetService);      
+      const results = [];
+      subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
+      const mockErrorResponse = { status: 400, statusText: 'Bad Request' };
+      testRequest.flush("Get Content Data error", mockErrorResponse);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.consumerURI);
+      expect(testRequest.request.body).toEqual(searchTerm);
+      expect(logFacadeSpy).toHaveBeenCalledWith("getConfigureMaterialParts failed: Http failure response for http://ticksheet.service/: 400 Bad Request", "error" );
+      expect(results[0]).toEqual([]);
+    });
+
+    it('should return an empty array if the data is null', () =>{
+      const searchTerm = {
+        searchWords: "test_search"
+      }
+      const config: PersistConfig = TestBed.inject(PersistConfigService);
+      config.consumerURI = 'http://ticksheet.service/';
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TicksheetService = TestBed.inject(TicksheetService);
+
+      const results = [];
+      subject.getContentData(<any>searchTerm).subscribe(result => results.push(result));
+
+      const testRequest = httpTestingController.expectOne('http://ticksheet.service/');      
+      
+      testRequest.flush(null);
+
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(config.consumerURI);
+      expect(testRequest.request.body).toEqual(searchTerm);
+
+      //expect(results.length).toEqual(1);
+      expect(results[0]).toEqual([]);
+    });
   });
 });

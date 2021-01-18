@@ -555,7 +555,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
-    }
+    },
+    "upload": "Télécharger",
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
@@ -960,6 +962,13 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
+    "siteNamePlaceholder":"[Enter site name]",
+    "addressLine1Placeholder":"[Enter address line 1]",
+    "addressLine2Placeholder":"[Enter address line 2]",
+    "cityPlaceholder":"[Enter city]",
+    "stateProvincePlaceholder":"[Enter state / province / region]",
+    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "countryPlaceholder":"[Enter country]",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
@@ -1265,6 +1274,16 @@
     "noData": "Pas de données",
     "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Nom",
+      "description": "Description",
+      "creationDate": "Date de création",
+      "status": "Statut"
+    },
+    "failedLoadContracts": "Erreur lors du chargement des contrats"
   },
   "estimateExport": {
     "finalPricing": {

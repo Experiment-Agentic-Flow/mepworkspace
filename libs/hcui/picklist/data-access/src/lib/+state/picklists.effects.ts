@@ -155,7 +155,7 @@ export class PicklistsEffects {
         pricePerUnit,
         materialName
       };
-
+      console.log("adding custom item");
       return this.picklistService.addCustomItem(payload).pipe(
         map(customId => {
           this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
