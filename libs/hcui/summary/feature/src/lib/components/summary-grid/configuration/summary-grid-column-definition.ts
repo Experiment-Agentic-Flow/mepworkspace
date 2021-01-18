@@ -56,8 +56,7 @@ export class SummaryGridColumnDefinition {
     dataField: 'price',
     caption: this.translocoService.translate('summary.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell',
-    allowResizing: true
+    cellTemplate: 'precisionTwoCell'
   });
 
   discountMultiplier = createColumnOptions({

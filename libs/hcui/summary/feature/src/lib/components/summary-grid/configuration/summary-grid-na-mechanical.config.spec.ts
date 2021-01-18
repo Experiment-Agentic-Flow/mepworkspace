@@ -7,7 +7,7 @@ import { SummaryGridNaMechanicalConfig } from './summary-grid-na-mechanical.conf
 
 describe('SummaryGridNaMechanicalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
-  let userIdSubject:ReplaySubject<string>;
+  let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
     const translocoServiceStub = {
       translate() { }
@@ -52,7 +52,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
       'pricePerUnit',
       'totalPrice',
       'totalLabor',
-      // Hidden columns (rqd for grouping)
+      // Hidden columns (required for grouping)
       'drawingName',
       'material',
       'system'
@@ -64,7 +64,8 @@ describe('SummaryGridNaMechanicalConfig', () => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
-  it('should provide an id to the summary grid when key is defined ', () => {
+
+  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
     userIdSubject.next('user-id-1');
 
     const config = TestBed.inject(SummaryGridNaMechanicalConfig);
