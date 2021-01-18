@@ -1274,7 +1274,6 @@
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
     "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater"
   },
-
   "contracts": {
     "grid": {
       "id": "ID",
