@@ -1,6 +1,6 @@
 import { Component, Input, OnDestroy, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { defaultEditorPreparing, DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { PricedItem, SummaryFacade, Vendor } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
@@ -172,8 +172,6 @@ export class SummaryGridComponent implements OnDestroy {
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData();
-    } else {
-      defaultEditorPreparing(e);
     }
   }
 
