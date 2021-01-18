@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-form', template: '<ng-content></ng-content>' })

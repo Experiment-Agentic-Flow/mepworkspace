@@ -46,7 +46,7 @@ export class BreadcrumbPanelComponent extends ContentPanelBase<IBreadcrumbPanelC
     this.contentSearchFacade.selectedFilterCategories$
       .pipe(
         takeWhile(() => this.isAlive),
-        map(selectedFilterCategories => selectedFilterCategories.map(filter => ({ name: filter.filterHeading })))
+        map(selectedFilterCategories => selectedFilterCategories.map(filter => ({ name: filter?.filterHeading })))
       )
       .subscribe(breadcrumbs => {
         component.breadcrumbList = breadcrumbs;

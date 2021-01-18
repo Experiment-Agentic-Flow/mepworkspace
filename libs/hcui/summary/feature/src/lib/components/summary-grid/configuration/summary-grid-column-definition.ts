@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
-import { DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  PricePerUnitCellTemplateComponent
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -12,7 +15,7 @@ export class SummaryGridColumnDefinition {
   itemType = createColumnOptions({
     dataField: 'itemType',
     caption: this.translocoService.translate('summary.grid.itemType')
-    });
+  });
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogueNumber',
@@ -38,6 +41,7 @@ export class SummaryGridColumnDefinition {
   vendor = createColumnOptions({
     dataField: 'vendor',
     caption: this.translocoService.translate('summary.grid.vendor'),
+    allowEditing: true
   });
 
   quantity = createColumnOptions({
@@ -60,7 +64,18 @@ export class SummaryGridColumnDefinition {
     alignment: 'right',
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('summary.grid.discountMultiplier'),
-    customCellTemplate: { templateName: 'discountMultiplierTemplate', component: DiscountMultiplierCellTemplateComponent },
+    customCellTemplate: {
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.discountMultiplierGreater')
+      })
+    ]
   });
 
   netPrice = createColumnOptions({
@@ -69,13 +84,32 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate('summary.netPrice')
+      })
+    ]
   });
 
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'laborHours',
-    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
+      'summary.grid.hrs'
+    )})`,
     cellTemplate: 'precisionThreeCell',
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.laborGreater')
+      })
+    ]
   });
 
   pricePerUnit = createColumnOptions({
@@ -91,6 +125,7 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    summaryDecimalPlaces: 2
   });
 
   totalLabor = createColumnOptions({
@@ -98,5 +133,23 @@ export class SummaryGridColumnDefinition {
     dataField: 'totalLabor',
     caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
     cellTemplate: 'precisionThreeCell',
+    summaryDecimalPlaces: 3
+  });
+
+  // Hidden columns (required for grouping)
+  drawingName = createColumnOptions({
+    dataField: 'drawingName',
+    caption: this.translocoService.translate('newSummary.grouping.drawing'),
+    visible: false
+  });
+  material = createColumnOptions({
+    dataField: 'material',
+    caption: this.translocoService.translate('newSummary.grouping.material'),
+    visible: false
+  });
+  system = createColumnOptions({
+    dataField: 'system',
+    caption: this.translocoService.translate('newSummary.grouping.system'),
+    visible: false
   });
 }

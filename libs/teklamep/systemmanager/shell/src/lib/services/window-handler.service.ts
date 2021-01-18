@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
 
@@ -7,7 +11,7 @@ import { SystemManagerRequestController } from '../system-manager-controllers/sy
 export class WindowHandlerService {
   constructor(private readonly controller: SystemManagerRequestController) {}
 
-  closeWindow() {
-    this.controller.closeWindow();
+  closeWindow(output: string) {
+    this.controller.closeWindow(output);
   }
 }

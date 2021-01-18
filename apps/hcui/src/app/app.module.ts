@@ -45,7 +45,7 @@ import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
 import { ItemLibraryContentProvidersStateService } from './module-services/item-library-content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
-import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui-content-providers/item-library/feature';
+import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
 import { MepAuthApiService } from './module-services/mep-auth-api.service';
@@ -137,7 +137,7 @@ import { SettingsMenuComponent } from './settings-menu/settings-menu.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
-import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui-content-providers/item-library/data-access';
+import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -149,6 +149,8 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbsConfig';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
+import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -280,7 +282,9 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
     EffectsModule.forFeature([AuthEffects]),
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
-    HcuiWbsDataAccessModule.forRoot(wbsConfig)
+    HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    HcuiContractsFeatureModule,
+    HcuiContractsDataAccessModule
   ],
   bootstrap: [AppComponent]
 })

@@ -28,7 +28,8 @@ describe('SiteDetailsComponent', () => {
     get sites$() {
       return of([]);
     },
-    saveSite(site) {}
+    saveSite(site) {},
+    deleteSite(site) {}
   };
   let component: SiteDetailsComponent;
   let fixture: ComponentFixture<SiteDetailsComponent>;
@@ -307,6 +308,164 @@ describe('SiteDetailsComponent', () => {
     });
   });
 
+  describe('onDelete', () => {
+    it('should remain on the same page (edit page) when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '5000',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const router = TestBed.inject(Router);
+      spyOn(router, 'navigate');
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(router.navigate).not.toHaveBeenCalled();
+    }));
+
+    it('should have the same form values when the cancel button from the delete pop-up is pressed', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupFalseDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+      const expectedSiteAddress: Site = component.siteForm.value.address;
+      expect(expectedSiteAddress.addressLine1).toEqual(sites[1].addressLine1);
+      expect(expectedSiteAddress.addressLine2).toEqual(sites[1].addressLine2);
+      expect(expectedSiteAddress.city).toEqual(sites[1].city);
+      expect(expectedSiteAddress.country).toEqual(sites[1].country);
+      expect(expectedSiteDetails.name).toEqual(sites[1].name);
+      expect(expectedSiteAddress.postalCode).toEqual(sites[1].postalCode);
+      expect(expectedSiteAddress.stateProvince).toEqual(sites[1].stateProvince);
+    }));
+
+    it('should call deleteSite on confirming delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(sitesFacadeStub.deleteSite).toHaveBeenCalledWith(sites[1].id);
+    }));
+
+    it('should set component as safe to be deactivated on confirming delete action', fakeAsync(() => {
+      const sites: Site[] = [
+        {
+          id: '2000',
+          name: '__Test1__',
+          addressLine1: '__TestAddressLine1__',
+          addressLine2: '__TestAddressLine12__',
+          city: '__TestCity1__',
+          country: '__TestCountry1__',
+          stateProvince: '__TestProvince1__',
+          postalCode: '__TestPostalCode1__'
+        },
+        {
+          id: '3',
+          name: '__Test2__',
+          addressLine1: '__TestAddressLine12__',
+          addressLine2: '__TestAddressLine22__',
+          city: '__TestCity2__',
+          country: '__TestCountry2__',
+          stateProvince: '__TestProvince2__',
+          postalCode: '__TestPostalCode2__'
+        }
+      ];
+      spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+      spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+      spyOn(sitesFacadeStub, 'deleteSite');
+      fixture = TestBed.createComponent(SiteDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      spyOn(dialog, 'custom').and.callFake(() => customPopupTrueDialogResultSub);
+
+      component.deleteSite();
+      tick();
+
+      expect(component.safeForDeactivate).toBeTruthy();
+    }));
+  });
+
   describe('canDeactivate', () => {
     it('should return true if the component was just created', () => {
       spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
@@ -460,7 +619,7 @@ describe('SiteDetailsComponent', () => {
     fixture.detectChanges();
 
     expect(translation.translateObject).toHaveBeenCalled();
-    expect(component.country).toEqual(countryEntry);
+    expect(component.country).toEqual(undefined);
   });
 
   it('should assign "create" translations to submitButton when on route snapshot there is no id query parameter present', () => {
@@ -517,13 +676,13 @@ describe('SiteDetailsComponent', () => {
 
   it('should assign "create" translations to submitButton when on route snapshot there is an id query parameter which is not associated with any loaded site', () => {
     const activatedRouteWithInvalidQueryParamsMock = <any>{
-      snapshot:{
-        queryParams:{
-          id:'4'
+      snapshot: {
+        queryParams: {
+          id: '4'
         }
       }
     };
-    TestBed.overrideProvider(ActivatedRoute,{useValue:activatedRouteWithInvalidQueryParamsMock});
+    TestBed.overrideProvider(ActivatedRoute, { useValue: activatedRouteWithInvalidQueryParamsMock });
     const sites: Site[] = [
       {
         id: '1',
@@ -813,5 +972,86 @@ describe('SiteDetailsComponent', () => {
 
     const deleteAnchor = fixture.debugElement.query(By.css('#deleteAnchor')).nativeElement;
     expect(deleteAnchor.hidden).toBeFalsy();
+  });
+
+  it('should fill the form with the loaded site values if the id from query params corresponds to the loaded site', () => {
+    const sites: Site[] = [
+      {
+        id: '2000',
+        name: '__Test1__',
+        addressLine1: '__TestAddressLine1__',
+        addressLine2: '__TestAddressLine12__',
+        city: '__TestCity1__',
+        country: '__TestCountry1__',
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
+      },
+      {
+        id: '3',
+        name: '__Test2__',
+        addressLine1: '__TestAddressLine12__',
+        addressLine2: '__TestAddressLine22__',
+        city: '__TestCity2__',
+        country: '__TestCountry2__',
+        stateProvince: '__TestProvince2__',
+        postalCode: '__TestPostalCode2__'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+    const expectedSiteAddress: Site = component.siteForm.value.address;
+    expect(expectedSiteAddress.addressLine1).toEqual(sites[1].addressLine1);
+    expect(expectedSiteAddress.addressLine2).toEqual(sites[1].addressLine2);
+    expect(expectedSiteAddress.city).toEqual(sites[1].city);
+    expect(expectedSiteAddress.country).toEqual(sites[1].country);
+    expect(expectedSiteDetails.name).toEqual(sites[1].name);
+    expect(expectedSiteAddress.postalCode).toEqual(sites[1].postalCode);
+    expect(expectedSiteAddress.stateProvince).toEqual(sites[1].stateProvince);
+  });
+
+  it('should fill the form with empty values when the id from query params is not associated with any loaded contacts', () => {
+    const sites: Site[] = [
+      {
+        id: '2000',
+        name: '__Test1__',
+        addressLine1: '__TestAddressLine1__',
+        addressLine2: '__TestAddressLine12__',
+        city: '__TestCity1__',
+        country: '__TestCountry1__',
+        stateProvince: '__TestProvince1__',
+        postalCode: '__TestPostalCode1__'
+      }
+    ];
+    spyOnProperty(sitesFacadeStub, 'loadedSitesStatus$').and.returnValue(of(true));
+    spyOnProperty(sitesFacadeStub, 'sites$').and.returnValue(of(sites));
+    fixture = TestBed.createComponent(SiteDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const emptySite: Site = {
+      id: '',
+      name: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      country: '',
+      stateProvince: '',
+      postalCode: ''
+    };
+
+    const expectedSiteDetails: Site = component.siteForm.value.siteDetails;
+    const expectedSiteAddress: Site = component.siteForm.value.address;
+    expect(expectedSiteAddress.addressLine1).toEqual(emptySite.addressLine1);
+    expect(expectedSiteAddress.addressLine2).toEqual(emptySite.addressLine2);
+    expect(expectedSiteAddress.city).toEqual(emptySite.city);
+    expect(expectedSiteAddress.country).toEqual(emptySite.country);
+    expect(expectedSiteDetails.name).toEqual(emptySite.name);
+    expect(expectedSiteAddress.postalCode).toEqual(emptySite.postalCode);
+    expect(expectedSiteAddress.stateProvince).toEqual(emptySite.stateProvince);
   });
 });

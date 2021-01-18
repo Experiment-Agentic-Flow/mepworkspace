@@ -3,12 +3,12 @@ import { Store } from '@ngrx/store';
 import { loadSites } from './sites.actions';
 import { SitesState } from './sites.reducer';
 import { sitesQuery } from './sites.selectors';
-import * as SitesActions from './sites.actions'
+import * as SitesActions from './sites.actions';
 import { Site } from '../models/site';
 
 @Injectable()
 export class SitesFacade {
-  constructor(private store: Store<SitesState>) { }
+  constructor(private store: Store<SitesState>) {}
 
   sites$ = this.store.select(sitesQuery.getSites);
   loadedSitesStatus$ = this.store.select(sitesQuery.getLoadedSitesStatus);
@@ -19,6 +19,10 @@ export class SitesFacade {
   }
 
   saveSite(site: Site) {
-    this.store.dispatch(SitesActions.saveSite({ payload: site }))
+    this.store.dispatch(SitesActions.saveSite({ payload: site }));
+  }
+
+  deleteSite(siteId: string) {
+    this.store.dispatch(SitesActions.deleteSite({ payload: siteId }));
   }
 }

@@ -15,7 +15,7 @@ describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
     const estimateFacadeStub = {
       selectedEstimates$: of()
-    }
+    };
 
     const providerFactoryStub = {
       getContentProvider() {
@@ -76,7 +76,7 @@ describe('ContentSearchDialogComponent', () => {
         { provide: TranslocoService, useFactory: () => translocoServceStub },
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
-        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
+        { provide: EstimatesFacade, useFactory: () => estimateFacadeStub }
       ]
     }).compileComponents();
   });
@@ -88,11 +88,10 @@ describe('ContentSearchDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit()', () => {
-
+  describe('Topaz Preloading', () => {
     it('should pre-load topaz data if estimate region and industry match', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Electrical'});
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Electrical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -105,7 +104,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate region matches but industry does not', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Mechanical'});
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Mechanical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -118,7 +117,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate industry matches but region does not', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'CH', industry: 'Electrical'});
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'CH', industry: 'Electrical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -131,7 +130,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate industry and region do not match', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'UK', industry: 'Mechanical'});
+      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -141,7 +140,6 @@ describe('ContentSearchDialogComponent', () => {
 
       expect(fetchSpy).not.toHaveBeenCalled();
     });
-
   });
 
   it('should show content search when specified to be visible', () => {
@@ -251,12 +249,37 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Act
-    addItemSubject.next({});
+    addItemSubject.next({ providerKey: '', data: {} });
     fixture.detectChanges();
 
     // Assert
     const contentSearch = fixture.debugElement.query(By.directive(ContentSearchComponent));
     expect(contentSearch).toBeNull();
+  });
+
+  it('should request to create a custom item for the item that was selected in content search', () => {
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
+    const addItemSubject = new Subject();
+    spyOnProperty(contentSearchService.events, 'searchItemAdded$').and.returnValue(addItemSubject.asObservable());
+
+    const createCustomItemService = TestBed.inject(CreateCustomItemService);
+    createCustomItemService.createCustomItemFromCatalog = jasmine.createSpy('createCustomItemFromCatalog');
+
+    const fixture = TestBed.createComponent(ContentSearchDialogComponent);
+    const component = fixture.componentInstance;
+    component.visible = true;
+    fixture.detectChanges();
+    const popup = fixture.debugElement
+      .query(By.directive(DxPopupTestDoubleComponent))
+      .injector.get(DxPopupTestDoubleComponent);
+    popup.onInitialized.emit();
+
+    // Act
+    addItemSubject.next({ providerKey: 'building-data', data: { id: '1' } });
+    fixture.detectChanges();
+
+    // Assert
+    expect(createCustomItemService.createCustomItemFromCatalog).toHaveBeenCalledWith('1', 'building-data');
   });
 
   it('should close the dialog when a new item is selected to be created.', () => {
