@@ -31,10 +31,9 @@ export class ContentProviderFactory {
     this.licenseFacade.isUkLicenseFlag$,
     this.licenseFacade.isCHLicenseFlag$,
     this.estimatesFacade.selectedEstimates$.pipe(filter(estimate => !!estimate)),
-    this.appSettingsFacade.companySettings$.pipe(map(x => x.region)),
-    this.licenseFacade.featureItemManager$
+    this.appSettingsFacade.companySettings$.pipe(map(x => x.region))
   ]).pipe(
-    map(([isUKLicense, isCHLicense, selectedEstimate, region, itemManagerFlag]) => {
+    map(([isUKLicense, isCHLicense, selectedEstimate, region]) => {
       const contentProviders: ContentProviderConfig[] = [];
       if (isUKLicense) {
         contentProviders.push(this.luckinsProviderConfig);
@@ -50,9 +49,7 @@ export class ContentProviderFactory {
         contentProviders.push(this.buildDataProviderConfig);
       }
 
-      if (itemManagerFlag) {
-        contentProviders.push(this.itemLibraryProviderConfig);
-      }
+      contentProviders.push(this.itemLibraryProviderConfig);
       return contentProviders;
     }),
 
