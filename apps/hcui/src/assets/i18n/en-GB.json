@@ -263,7 +263,7 @@
     "deleteDrawing": "Delete drawing",
     "delete": "Delete",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Unable to delete drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",

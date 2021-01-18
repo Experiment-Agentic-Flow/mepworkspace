@@ -146,7 +146,7 @@ export class DrawingListComponent implements OnInit {
     if (!canDeleteDrawing) {
       alert(
         this.translocoService.translate('drawings.cannotDeleteMessage'),
-        this.translocoService.translate('drawings.removeDrawing'));
+        this.translocoService.translate('drawings.cannotDeleteHeader'));
     }
     else {
       const confirmDelete: Promise<boolean> = custom({
