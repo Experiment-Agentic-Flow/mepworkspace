@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { SystemManagerRequestController } from '../system-manager-controllers/system-manager-request.controller';
 import { SystemManagerRequestControllerMock } from '../system-manager-controllers/system-manager.controllers.mocks';
@@ -8,9 +12,7 @@ describe('WindowHandlerService', () => {
   let service: WindowHandlerService;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }
-      ],
+      providers: [{ provide: SystemManagerRequestController, useClass: SystemManagerRequestControllerMock }]
     });
     service = TestBed.inject(WindowHandlerService);
   });
@@ -23,9 +25,9 @@ describe('WindowHandlerService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('closeWindow',()=>{
+  it('closeWindow', () => {
     const spy = spyOn((service as any).controller, 'closeWindow');
     service.closeWindow('test');
     expect(spy).toHaveBeenCalledTimes(1);
-  })
+  });
 });

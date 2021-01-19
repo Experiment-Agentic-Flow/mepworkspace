@@ -5,3 +5,7 @@
   vertical-align: middle;
   color: $col_trimble_gray;
 }
+
+:host ::ng-deep #mepGrid .dx-datagrid-summary-item {
+  margin-right: 12px;
+}

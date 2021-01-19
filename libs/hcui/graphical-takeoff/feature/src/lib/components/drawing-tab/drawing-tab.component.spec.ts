@@ -1,18 +1,31 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, Input } from '@angular/core';
+import { async, ComponentFixture, fakeAsync, flush, TestBed} from '@angular/core/testing';
+import { FormsModule} from '@angular/forms';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
+import { DxPopupModule } from 'devextreme-angular';
+
 import { DrawingTabComponent } from './drawing-tab.component';
+
+@Component({ selector: 'mep-file-upload', template: '' })
+class FileUploadStubComponent {
+  @Input() uploadUrl: string;
+  @Input() httpHeaders: { Authorization: string };
+}
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
   let fixture: ComponentFixture<DrawingTabComponent>;
- 
-  
+
+
 
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports:[ TranslocoTestingModule ],
-      declarations: [ DrawingTabComponent ],
+      imports:[ TranslocoTestingModule, NgSelectModule, DxPopupModule, FormsModule ],
+      declarations: [ DrawingTabComponent, FileUploadStubComponent ],
       providers: [
         {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}}
       ]
@@ -64,7 +77,7 @@ describe('DrawingTabComponent', () => {
         name: "scale 3"
       }
     ];
-   
+
     expect(component.getScaleStringById('fake scale')).toEqual("No Scale");
   });
 
@@ -74,12 +87,41 @@ describe('DrawingTabComponent', () => {
         id: "selected drawing",
         name: "first drawing"
       });
-   
+
     expect(selectedDrawingChangedSpy).toHaveBeenCalledWith({
       id: "selected drawing",
       name: "first drawing"
     });
-    
+
+  });
+
+  it('onUploadModal opens the modal and keeps the dropdown open', () => {
+    component.popupUploadDrawingVisible = false;
+    component.isOpen = undefined;
+    component.onOpenUploadModal();
+    fixture.detectChanges();
+    expect(component.popupUploadDrawingVisible).toBe(true);
+    expect(component.isOpen).toBe(true);
+  })
+
+  it('onCloseUploadModal should allow the dropdown to be closed.', fakeAsync(() =>{
+    const drawingsDropDown: NgSelectComponent = component.drawingsDropDown;
+    const drawingsDropDownSpy = spyOn(drawingsDropDown, 'open').and.callThrough();
+    component.onCloseUploadModal();
+    flush();
+    fixture.detectChanges();
+    expect(drawingsDropDownSpy).toHaveBeenCalled();
+  }))
+
+  it('onDeleteClicked should emit the drawing when clicked', () => {
+    const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');
+    component.onDeleteClicked(
+        new DrawingListModel({name: "test"} as Drawing), {stopPropagation: function(){}}
+    );
+   
+    expect(deleteDrawingSpy).toHaveBeenCalledWith(
+      new DrawingListModel({name: "test"} as Drawing)
+    );
   });
   
 });
