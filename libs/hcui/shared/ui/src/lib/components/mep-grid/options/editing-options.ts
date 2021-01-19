@@ -7,6 +7,7 @@ export interface DxEditingOptions {
     confirmDeleteMessage: string;
   };
   useIcons: boolean;
+  selectTextOnEditStart: boolean
 }
 
 export const defaultEditingOptions: DxEditingOptions = {
@@ -17,7 +18,8 @@ export const defaultEditingOptions: DxEditingOptions = {
   texts: {
     confirmDeleteMessage: null
   },
-  useIcons: true
+  useIcons: true,
+  selectTextOnEditStart: true
 };
 
 /**

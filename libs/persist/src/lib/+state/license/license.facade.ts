@@ -44,6 +44,7 @@ export class LicenseFacade {
   featureNewSummary$ = this.featureFlagData$.pipe(map(data => data.TruEst_Summary));
   featureWBS$ = this.featureFlagData$.pipe(map(data => data.TruEst_Dev_BaseWBS));
   featureContracts$ = this.featureFlagData$.pipe(map(data => data.TruEst_Contracts));
+  featurePurchaseOrders$ = this.featureFlagData$.pipe(map(data => data.TruEst_PurchaseOrders));
 
   constructor(private store: Store<{ license: LicenseState }>) { }
 

@@ -261,8 +261,9 @@
     "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
+    "delete": "Supprimer",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "removeDrawing": "Supprimer le dessin",
+    "removeDrawing": "Unable to delete drawing",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
@@ -555,7 +556,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Aucune échelle définie"
-    }
+    },
+    "upload": "Télécharger",
+    "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
@@ -960,6 +963,13 @@
     "stateProvince": "État / Province / Région",
     "postalCode": "CP / Code postal",
     "country": "Pays",
+    "siteNamePlaceholder":"[Enter site name]",
+    "addressLine1Placeholder":"[Enter address line 1]",
+    "addressLine2Placeholder":"[Enter address line 2]",
+    "cityPlaceholder":"[Enter city]",
+    "stateProvincePlaceholder":"[Enter state / province / region]",
+    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "countryPlaceholder":"[Enter country]",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
@@ -1265,5 +1275,44 @@
     "noData": "Pas de données",
     "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
     "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Nom",
+      "description": "Description",
+      "creationDate": "Date de création",
+      "status": "Statut"
+    },
+    "failedLoadContracts": "Erreur lors du chargement des contrats"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Prix final",
+      "estimateExport": "L'offre Export",
+      "estimateName": "Nom de l'offre",
+      "estimateNumber": "Numéro de l'offre",
+      "laborUnits": "Unités de main d'œuvre",
+      "measurementUnits": "Unités de mesure",
+      "contentLanguage": "Langue du catalogue",
+      "totalLaborHours": "Total des heures de main d'œuvre",
+      "estimateTotal": "Total de l'offre",
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "material": "Matériel",
+      "labor": "Main d'œuvre",
+      "equipment": "de location",
+      "expenses": "généraux",
+      "tax": "TVA",
+      "subTotal": "Sous-total",
+      "overhead": "Frais généraux",
+      "markup": "Supplément",
+      "total": "Total",
+      "adjustment": "Ajustement",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sous-traitants",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }

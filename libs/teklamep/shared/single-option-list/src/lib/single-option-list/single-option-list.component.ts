@@ -34,7 +34,7 @@ export class SingleOptionListComponent implements OnInit {
   @Output() selectedIndexChange: EventEmitter<number> = new EventEmitter<number>();
 
   preselectedIndex = -1;
-  readonly whitespace = " ";
+  readonly whitespace = ' ';
 
   private _objects: [];
   private _selectedIndex: number;
@@ -201,7 +201,9 @@ export class SingleOptionListComponent implements OnInit {
    * @returns An array of strings
    */
   private stringifyData(data: any[], properties: string[]): string[] {
-    if (!properties) return [];
+    if (!properties) {
+      return [];
+    }
 
     const arrayStr = [];
     data.forEach(element => {

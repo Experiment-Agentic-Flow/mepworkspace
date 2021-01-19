@@ -23,7 +23,7 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     SharedContentSearchUiModule,
     UtilsCommonModule
   ],
-  exports: [ContentSearchComponent],
+  exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
