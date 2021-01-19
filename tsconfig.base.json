@@ -25,6 +25,9 @@
       "jszip": [
         "node_modules/jszip/dist/jszip.min.js"
       ],
+      "exceljs": [
+        "node_modules/exceljs/dist/exceljs.js"
+      ],
       "@hcworkspace/takeoff": [
         "libs/takeoff/src/index.ts"
       ],
@@ -312,6 +315,15 @@
       ],
       "@hcworkspace/hcui/content-providers/item-library/data-access": [
         "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/ui": [
+        "libs/hcui/purchase-orders/ui/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/feature": [
+        "libs/hcui/purchase-orders/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/purchase-orders/data-access": [
+        "libs/hcui/purchase-orders/data-access/src/index.ts"
       ]
     }
   },

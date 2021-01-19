@@ -1,17 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridSwissConfig } from './summary-grid-swiss.config';
 
 describe('SummaryGridSwissConfig', () => {
+  let currencySymbolSubject: ReplaySubject<string>;
+  let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
     const translocoServiceStub = {
       translate() { }
     };
+    currencySymbolSubject = new ReplaySubject(1);
+    userIdSubject = new ReplaySubject(1);
+
     const stateServiceStub = <any>{
-      currencySymbol$: of('CHF')
+      currencySymbol$: currencySymbolSubject.asObservable(),
+      userId$: userIdSubject.asObservable()
     };
     TestBed.configureTestingModule({
       providers: [
@@ -24,6 +30,8 @@ describe('SummaryGridSwissConfig', () => {
   });
 
   it('should provide currency to summary grid for NA Electrical', () => {
+    currencySymbolSubject.next('CHF');
+
     const config = TestBed.inject(SummaryGridSwissConfig);
     expect(config.options.currencySymbol).toEqual('CHF');
   });
@@ -42,8 +50,8 @@ describe('SummaryGridSwissConfig', () => {
       'pricePerUnit',
       'totalPrice',
       'totalLabor',
-      // Hidden columns (rqd for grouping)
-      'drawing',
+      // Hidden columns (required for grouping)
+      'drawingName',
       'material',
       'system'
     ];
@@ -53,5 +61,12 @@ describe('SummaryGridSwissConfig', () => {
     dataFields.forEach((dataField, index) => {
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
+  });
+
+  it('should provide a storage key for saving grid state that is unique to the user and summary grid', () => {
+    userIdSubject.next('user-id-1');
+
+    const config = TestBed.inject(SummaryGridSwissConfig);
+    expect(config.options.stateStoring.storageKey).toEqual('summary-grid-user-state-user-id-1');
   });
 });

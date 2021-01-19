@@ -335,7 +335,28 @@
       "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-content-providers-item-library-data-access": {
-      "tags": ["scope:hcui", "type:data-access"]
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
+    },
+    "hcui-purchase-orders-ui": {
+      "tags": [
+        "scope:hcui",
+        "type:ui"
+      ]
+    },
+    "hcui-purchase-orders-feature": {
+      "tags": [
+        "scope:hcui",
+        "type:feature"
+      ]
+    },
+    "hcui-purchase-orders-data-access": {
+      "tags": [
+        "scope:hcui",
+        "type:data-access"
+      ]
     }
   }
 }

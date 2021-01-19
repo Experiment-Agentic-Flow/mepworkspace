@@ -23,6 +23,7 @@ import { sizeValidator } from '../../validators/size-validator';
 })
 export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
+  @ViewChild('itemDetails') itemDetails;
 
   @Input() materialsList: string[];
   @Input() itemTypesList: string[];
