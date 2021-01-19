@@ -14,7 +14,7 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-double';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -24,7 +24,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
     TranslocoModule,
     SharedContentSearchUiModule,
     UtilsCommonModule,
-    HcuiSharedUiModule
+    SharedUiModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [

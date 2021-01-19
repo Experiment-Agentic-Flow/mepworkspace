@@ -17,4 +17,3 @@ export * from './lib/models/wbs-set.model';
 export * from './lib/components/mep-grid/templates/common/base-cell-template.component';
 export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/extensions/extension-methods';
-export * from './lib/components/notifications/spinner.directive';
