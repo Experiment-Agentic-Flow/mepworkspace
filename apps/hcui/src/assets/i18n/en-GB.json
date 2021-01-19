@@ -261,8 +261,9 @@
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
+    "delete": "Delete",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "removeDrawing": "Remove Drawing",
+    "removeDrawing": "Unable to delete drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
@@ -1283,5 +1284,34 @@
       "status": "Status"
     },
     "failedLoadContracts": "Failed to load contracts"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Final Pricing",
+      "estimateExport": "Estimate Export",
+      "estimateName": "Estimate name",
+      "estimateNumber": "Estimate ID",
+      "laborUnits": "Labour Units",
+      "measurementUnits": "Measurement Units",
+      "contentLanguage": "Content language",
+      "totalLaborHours": "Total Labour Hours",
+      "estimateTotal": "Estimate Total",
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "material": "Material",
+      "labor": "Labour",
+      "equipment": "Prelims",
+      "expenses": "Overheads",
+      "tax": "Tax",
+      "subtotal": "Sub-Total",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "total": "Total",
+      "adjustment": "Adjustment",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sub-contractors",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }
