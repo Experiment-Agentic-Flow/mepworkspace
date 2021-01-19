@@ -1274,7 +1274,8 @@
     "hrs": "Hrs",
     "noData": "No data",
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater"
+    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater",
+    "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
     "grid": {
