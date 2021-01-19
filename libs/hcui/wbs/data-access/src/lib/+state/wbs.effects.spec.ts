@@ -38,18 +38,12 @@ describe('WbsEffects', () => {
   };
 
   const wbsFacade: WbsFacade = <any>{
-    getWbsByRegionIndustryName() {
+    getWbsReferenceData() {
       return of();
     }
   };
 
   const wbsStateService: WbsStateService = <any>{
-    get companyRegion$() {
-      return EMPTY;
-    },
-    get companyIndustry$() {
-      return EMPTY;
-    },
     get companySettings$() {
       return EMPTY;
     }
@@ -256,8 +250,9 @@ describe('WbsEffects', () => {
       actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companyIndustry$').and.returnValue(of('Electrical'));
-      spyOnProperty(wbsStateService, 'companyRegion$').and.returnValue(of('UK'));
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: 'Electrical', region: 'UK' })
+      );
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const wbsReferenceData: WbsReferenceData = {
@@ -268,7 +263,7 @@ describe('WbsEffects', () => {
         treeId: 'testTreeId',
         treeName: 'testTreeName'
       };
-      const selectorSpy = spyOn(wbsFacade, 'getWbsByRegionIndustryName').and.returnValue(of(wbsReferenceData));
+      const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(wbsReferenceData));
 
       effects = TestBed.inject(WbsEffects);
 
@@ -282,11 +277,12 @@ describe('WbsEffects', () => {
       actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companyIndustry$').and.returnValue(of('Electrical'));
-      spyOnProperty(wbsStateService, 'companyRegion$').and.returnValue(of('UK'));
+      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
+        of(<any>{ industry: 'Electrical', region: 'UK' })
+      );
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const selectorSpy = spyOn(wbsFacade, 'getWbsByRegionIndustryName').and.returnValue(of(null));
+      const selectorSpy = spyOn(wbsFacade, 'getWbsReferenceData').and.returnValue(of(null));
 
       effects = TestBed.inject(WbsEffects);
       const payloadError = { message: 'Setup work breakdown for customer failed!' };

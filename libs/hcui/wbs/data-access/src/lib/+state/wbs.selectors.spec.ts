@@ -29,7 +29,6 @@ describe('Wbs Selectors', () => {
     storeState = {
       workBreakdownStructures: <any>{
         wbsReferenceDataList: wbsReferenceDataStub,
-        customerReferenceTreeId: 'testTreeId',
         nodes: [<any>{ nodeName: 'testNode' }]
       }
     };
@@ -66,11 +65,6 @@ describe('Wbs Selectors', () => {
     expect(result.treeName).toEqual(treeName);
     expect(result.forestId).toEqual('testForest2');
     expect(result.id).toEqual('4567');
-  });
-
-  it('getReferenceDataTreeId should return the current wbsReferenceDataList', () => {
-    const result = wbsQuery.getReferenceDataTreeId(storeState);
-    expect(result).toEqual('testTreeId');
   });
 
   it('getNodes should return the nodes from state', () => {

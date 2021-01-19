@@ -1,6 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { WbsNode } from '../../models/wbs-node.model';
 import { WorkBreakdownSelectionComponent } from './work-breakdown-selection.component';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('WorkBreakdownSelectionComponent', () => {
   let component: WorkBreakdownSelectionComponent;
@@ -67,52 +67,52 @@ describe('WorkBreakdownSelectionComponent', () => {
     expect(component.items).toEqual(sortedItems);
   });
 
-  it('onCreateNewWbs should return a new wbs set with node name set by user', () => {
+  it('onCreateNewWbs should return a new wbs node with node name set by user', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
     component.items = wbsMockData;
     fixture.detectChanges();
 
     const nodeName = 'zorro';
-    const expectedWbsSet: WbsNode = {
+    const expectedWbsNode: WbsNode = {
       nodeId: '',
       nodeName: nodeName,
       treeId: '',
       forestId: ''
     };
-    const actualWbsSet: WbsNode = component.onCreateNewWbs(nodeName);
+    const actualWbsNode: WbsNode = component.onCreateNewWbs(nodeName);
 
-    expect(actualWbsSet).toEqual(expectedWbsSet);
+    expect(actualWbsNode).toEqual(expectedWbsNode);
   });
 
-  it('onChanges should sort the items list alphabetically when a new wbs set is created', () => {
+  it('onChanges should sort the items list alphabetically when a new wbs ndoe is created', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
     component.items = wbsMockData;
     fixture.detectChanges();
 
-    const newWbsSet: WbsNode = <any>{
+    const newWbsNode: WbsNode = <any>{
       nodeName: 'Area 5',
       treeId: '',
       treeName: ''
     };
-    const expectedWbsSet = [newWbsSet, ...wbsMockData];
-    component.onChanges(newWbsSet);
+    const expectedWbsNode = [newWbsNode, ...wbsMockData];
+    component.onChanges(newWbsNode);
 
-    expect(component.items).toEqual(expectedWbsSet);
+    expect(component.items).toEqual(expectedWbsNode);
   });
 
-  it('onChanges should not sort the items list alphabetically when an existing wbs set is selected', () => {
+  it('onChanges should not sort the items list alphabetically when an existing wbs node is selected', () => {
     fixture = TestBed.createComponent(WorkBreakdownSelectionComponent);
     component = fixture.componentInstance;
     component.items = wbsMockData;
     fixture.detectChanges();
 
-    const existingWbsSet: WbsNode = wbsMockData[0];
-    const expectedWbsSet = wbsMockData;
-    component.onChanges(existingWbsSet);
+    const existingWbsNode: WbsNode = wbsMockData[0];
+    const expectedWbsNode = wbsMockData;
+    component.onChanges(existingWbsNode);
 
-    expect(component.items).toEqual(expectedWbsSet);
+    expect(component.items).toEqual(expectedWbsNode);
   });
 
   it('onChanges should not sort the items list alphabetically when a clear change is detected', () => {
@@ -121,9 +121,9 @@ describe('WorkBreakdownSelectionComponent', () => {
     component.items = wbsMockData;
     fixture.detectChanges();
 
-    const expectedWbsSet = wbsMockData;
+    const expectedWbsNode = wbsMockData;
     component.onChanges(null);
 
-    expect(component.items).toEqual(expectedWbsSet);
+    expect(component.items).toEqual(expectedWbsNode);
   });
 });

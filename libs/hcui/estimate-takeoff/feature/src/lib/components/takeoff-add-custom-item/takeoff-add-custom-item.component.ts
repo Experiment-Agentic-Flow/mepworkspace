@@ -6,11 +6,11 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 import {
   CreateCustomItemFormModel,
   PriceLaborQuantity,
-  sizeValidator,
-  WbsNode
+  sizeValidator
 } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -37,7 +37,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   featureWBS$: Observable<boolean>;
   alive = true;
-  wbsSetItems$: Observable<WbsNode[]>;
+  wbsNodes$: Observable<WbsNode[]>;
 
   public static getEmptyCreateCustomItemViewModel() {
     return <CreateCustomItemFormModel>{
@@ -92,7 +92,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     };
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
-        this.wbsSetItems$ = this.stateService.customerWbsNodes$;
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });

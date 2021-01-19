@@ -1,8 +1,9 @@
 import { Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
-import { ContentViewType, WbsNode } from '@hcworkspace/hcui/shared/ui';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProviderConfig[]>;

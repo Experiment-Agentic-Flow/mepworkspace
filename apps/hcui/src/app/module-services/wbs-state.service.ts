@@ -8,15 +8,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 @Injectable({ providedIn: 'root' })
 export class WbsStateApiService extends WbsStateService {
   accessToken$: Observable<string>;
-  companyRegion$: Observable<string>;
-  companyIndustry$: Observable<string>;
   companySettings$: Observable<CompanySettings>;
 
   constructor(private authFacade: AuthFacade, private appSettingsFacade: ApplicationSettingsFacade) {
     super();
     this.accessToken$ = this.authFacade.token$;
-    this.companyRegion$ = this.appSettingsFacade.region$;
-    this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
     this.companySettings$ = this.appSettingsFacade.companySettings$;
   }
 }
