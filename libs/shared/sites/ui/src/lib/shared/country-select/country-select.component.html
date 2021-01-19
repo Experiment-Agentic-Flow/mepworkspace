@@ -6,7 +6,7 @@
     [clearable]="false"
     [searchFn]="searchCountryFn"
     [placeholder]="t('countryPlaceholder')"
-    notFoundText=""
+    [notFoundText]="t('noCountriesFound')"
     bindLabel="name"
     (change)="onSelectionChanged($event)"
     (search)="onSearch($event)"

@@ -15,7 +15,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, ReadExportEstimateTemplate } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -32,8 +32,7 @@ describe('CloseoutFacade', () => {
     @NgModule({
       imports: [
         HttpClientTestingModule,
-        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
-        EffectsModule.forFeature([CloseoutEffects])
+        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  })
       ],
       providers: [
         CloseoutFacade,
@@ -291,4 +290,9 @@ describe('CloseoutFacade', () => {
     }
   });
 
+  it('exportEstimate() should dispatch ReadExportEstimateTemplate', () => {
+    const spy = spyOn(store, 'dispatch');
+    facade.exportEstimate(<any>{});
+    expect(spy).toHaveBeenCalledWith(new ReadExportEstimateTemplate(<any>{}));
+  });
 });
