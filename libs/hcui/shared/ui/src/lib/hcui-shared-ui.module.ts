@@ -22,7 +22,6 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
-import { SpinnerDirective } from './components/notifications/spinner.directive';
 
 @NgModule({
   imports: [
@@ -51,8 +50,7 @@ import { SpinnerDirective } from './components/notifications/spinner.directive';
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
-    WorkBreakdownSelectionComponent,
-    SpinnerDirective
+    WorkBreakdownSelectionComponent
   ],
 
   exports: [
@@ -65,8 +63,7 @@ import { SpinnerDirective } from './components/notifications/spinner.directive';
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
-    WorkBreakdownSelectionComponent,
-    SpinnerDirective
+    WorkBreakdownSelectionComponent
   ]
 })
 export class HcuiSharedUiModule {}

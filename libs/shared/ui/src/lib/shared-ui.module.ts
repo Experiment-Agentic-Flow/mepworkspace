@@ -6,11 +6,12 @@ import { DxPopupModule, DxListModule, DxSelectBoxModule } from 'devextreme-angul
 import { NavigationBreadcrumbsComponent } from './components/navigation/breadcrumbs/navigation-breadcrumbs.component';
 import { SelectionGroupingComponent } from './components/selection/grouping/selection-grouping.component';
 import { GroupItemSelectorComponent } from './components/selection/grouping/group-item-selector/group-item-selector.component';
+import { SpinnerDirective } from './components/notifications/spinner.directive';
 
 @NgModule({
   imports: [CommonModule, FormsModule, DxPopupModule, DxListModule, DxSelectBoxModule],
-  exports: [NavigationBreadcrumbsComponent, SelectionGroupingComponent],
-  declarations: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, GroupItemSelectorComponent],
+  exports: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, SpinnerDirective],
+  declarations: [NavigationBreadcrumbsComponent, SelectionGroupingComponent, GroupItemSelectorComponent, SpinnerDirective],
   entryComponents: [NavigationBreadcrumbsComponent, SelectionGroupingComponent]
 })
 export class SharedUiModule {}

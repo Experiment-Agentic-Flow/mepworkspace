@@ -4989,15 +4989,7 @@
           "options": {
             "main": "libs/hcui/shared/ui/src/test.ts",
             "tsConfig": "libs/hcui/shared/ui/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/shared/ui/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
-            "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
-            }
+            "karmaConfig": "libs/hcui/shared/ui/karma.conf.js"
           }
         }
       },
