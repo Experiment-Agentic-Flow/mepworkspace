@@ -1,5 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { RouterTestingModule } from '@angular/router/testing';
 import { MockComponent } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -13,7 +14,8 @@ describe('SummaryComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [SummaryComponent, MockComponent(SummaryNewComponent)],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      imports: [RouterTestingModule]
     }).compileComponents();
   }));
 

@@ -1,24 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import {AuthFacade} from '@hcworkspace/persist';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { StateService, TakeoffConfig, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
+import { Store } from '@ngrx/store';
+import { of } from 'rxjs';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { DrawingsStateService } from './drawings-state.service';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
 describe('GraphicalTakeoffStateService', () => {
+  
   beforeEach(() => {
+
     TestBed.configureTestingModule({
+      
       providers: [GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} }
+        { provide: DrawingsStateService, useValue: {} },
+        { provide: TakeoffFacade, useValue: {} },        
+        { provide: AuthFacade, useValue: {} },
+        { provide: ContentProviderFactory, useValue: {} }
       ]
     });
   });
 
   it('should be created', () => {
-   
+
     const subject = TestBed.inject(GraphicalTakeoffStateService);
-    expect(subject).toBeDefined();
+    expect(subject).toBeTruthy();
   });
 
   describe('SetScale', ()=> {
@@ -45,7 +57,7 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-    
+
     it('Should not call drawingsFacade.editDrawingScale if scale is truthy and activedrawing is falsy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -57,6 +69,6 @@ describe('GraphicalTakeoffStateService', () => {
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
-  
+
   });
 });

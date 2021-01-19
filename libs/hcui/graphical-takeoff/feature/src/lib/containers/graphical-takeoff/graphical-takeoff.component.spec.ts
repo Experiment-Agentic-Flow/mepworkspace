@@ -1,7 +1,9 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
+import { DxPopupModule} from 'devextreme-angular';
 import {
   CanvasCommand,
   COMMAND,
@@ -10,7 +12,7 @@ import {
   TOOL_CATEGORY,
   TOOL_TYPE
 } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TRANSLOCO_CONFIG, TranslocoTestingModule } from '@ngneat/transloco';
@@ -21,11 +23,11 @@ import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-t
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { HotkeysService } from 'angular2-hotkeys';
 import { GraphicalPanelBottomComponent } from '../../components/graphical-panel-bottom/graphical-panel-bottom.component';
-import { DrawingTabComponent } from '../../components/drawing-tab/drawing-tab.component';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { DrawingRotationComponent } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
 import { UiCommonModule } from "@hcworkspace/ui-common";
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output} from '@angular/core';
+import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -34,6 +36,10 @@ describe('GraphicalTakeoffComponent', () => {
   @Component({selector: 'mep-drawing-tab', template: ''})
   class MockDrawingTabComponent{
     @Input() drawings: any[];
+    @Input() uploadHeaders: any;
+    @Input() uploadUrl: any;
+    @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
+    @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
 
   beforeEach(async(() => {
@@ -84,6 +90,7 @@ describe('GraphicalTakeoffComponent', () => {
     };
 
     const stateServiceStub = <any>{
+      accessToken$: of(),
       activeDrawingScale$: of(),
       auditTrail$ : of([]),
       allTakeoffs$: of([]),
@@ -138,11 +145,16 @@ describe('GraphicalTakeoffComponent', () => {
       canvasMetrics$: of(),
       selectDrawingScale(scaleId: string) {},
       addCanvasCommand(command: CanvasCommand) {},
+      canDeleteDrawing() {},
       selectedEstimateId$: of(),
       selectDrawing(drawing: any){},
       setScale(scale, drawing) {},
       loadAll(selectedDrawingId: any){},
       unloadTakeoff() {},
+      convertDrawing(){},
+      clearSession(){},
+      userId$: of(),
+      contentProviders$: of([{}])
     };
 
     const MEPCanvasStub = {
@@ -205,11 +217,22 @@ describe('GraphicalTakeoffComponent', () => {
       suggestedScale$: of({}),
       allDrawings$: of(),
       loadAllScales() {},
+      deleteDrawing() {},
       editDrawingScale() {}
     };
 
+    const mockDrawingConfig = <any> {
+      drawingsConvertURI: 'test-url'
+    }
+    const contentSearchServiceStub = {
+      options: {
+        persistSearchState: false
+      },
+      addContentProvider() {}
+    };
+
     TestBed.configureTestingModule({
-      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, UiCommonModule, NgSelectModule, FormsModule],
+      imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, DxPopupModule, UiCommonModule, NgSelectModule, FormsModule],
       declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, 
                       DrawingRotationComponent, MockDrawingTabComponent],
       providers:[
@@ -219,7 +242,9 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
-        { provide: MEPCanvas, useFactory: () => MEPCanvasStub }
+        { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
+        { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub},
       ]
     })
     .compileComponents();
@@ -311,6 +336,132 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should set the selected estimate id on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.selectedEstimateId$ = of( 'Estimate123');
+      component.selectedEstimateId = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.selectedEstimateId).toEqual('Estimate123');
+    });
+
+    it('should set the User Id on ngOnInit', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.userId$ = of( 'booya');
+      component.selectedEstimateId = null;
+      component.ngOnInit();
+      fixture.detectChanges();
+      expect(component.userId).toEqual('booya');
+    });
+
+    it('should call convertDrawing on drawingUploadComplete', () => {
+      const stateService = TestBed.inject(StateService);
+      const convertDrawingSpy = spyOn(stateService, 'convertDrawing').and.callThrough();
+      component.onDrawingUploadComplete(<any>{ response: { convertId: '123'}, file: { name:'test-file'}});
+      fixture.detectChanges();
+      expect(convertDrawingSpy).toHaveBeenCalled();
+    });
+
+    it('should call clearSession on drawingUploadFailed when http status is 401', () => {
+      const stateService = TestBed.inject(StateService);
+      const clearSessionSpy = spyOn(stateService, 'clearSession').and.callThrough();
+      component.onDrawingUploadFailed(<any>{ httpStatus: 401 });
+      fixture.detectChanges();
+      expect(clearSessionSpy).toHaveBeenCalled();
+    });
+
+    it('get headers$ should return the auth token', () => {
+      const mockAuthObj = of({Authorization: 'test-token'});
+      const getHeaderSpy = spyOnProperty(component, 'headers$', 'get').and.returnValue(mockAuthObj);
+      const headers = component.headers$;
+      expect(headers).toEqual(mockAuthObj);
+    });
+
+    it('get uploadUrl() should return the upload url', () => {
+      const uploadUrlSpy = spyOnProperty(component, 'uploadUrl', 'get').and.returnValue('mock-upload-url');
+      const uploadUrl = component.uploadUrl;
+      fixture.detectChanges();
+      expect(uploadUrl).toEqual('mock-upload-url');
+    });
+
+    describe('deleteDrawing', () => {
+      it('should set isDeleteDialogVisible to false on calling onDeleteDialogHidden', () => {
+        component.isDeleteDialogVisible = true;
+        component.onDeleteDialogHidden(null);
+        expect(component.isDeleteDialogVisible).toBe(false);
+      });
+
+      it('should set isDeleteDialogVisible to false on calling deleteDrawing', () => {
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        component.isDeleteDialogVisible = true;
+        spyOn(drawingsFacade, "deleteDrawing");
+        component.deleteDrawing({id: "id"} as DrawingListModel);
+        expect(component.isDeleteDialogVisible).toBe(false);
+      });
+
+      it('should set isRemoveDialogVisible to false on calling onRemoveDialogHidden', () => {
+        component.isRemoveDialogVisible = true;
+        component.onRemoveDialogHidden(null);
+        expect(component.isRemoveDialogVisible).toBe(false);
+      });
+
+      it('should set drawingToDelete to null on calling deleteDrawing', () => {
+        const drawingsFacade = TestBed.inject(DrawingsFacade);
+        const drawing = new DrawingListModel({name: "test"} as Drawing);
+        component.drawingToDelete = drawing;
+        spyOn(drawingsFacade, "deleteDrawing");
+        component.deleteDrawing({id: "id"} as DrawingListModel);
+        expect(component.drawingToDelete).toBe(null);
+      });
+
+      it('should set isDeleteDialogVisible to true if canDeleteDrawing is true', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(true));
+        component.isDeleteDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isDeleteDialogVisible).toBe(true);
+      }));
+
+      it('should set isDeleteDialogVisible to false if canDeleteDrawing is false', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(false));
+        component.isDeleteDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isDeleteDialogVisible).toBe(false);
+      }));
+
+      it('should set drawingToDelete if canDeleteDrawing is true', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(true));
+        component.drawingToDelete = null;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.drawingToDelete).toEqual({id: "id"} as DrawingListModel);
+      }));
+
+      it('should set isRemoveDialogVisible to true if canRemoveDrawing is false', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(false));
+        fixture.detectChanges();
+        component.isRemoveDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isRemoveDialogVisible).toBe(true);
+      }));
+
+      it('should set isRemoveDialogVisible to false if canDeleteDrawing is true', ( async () => {
+        const stateService = TestBed.inject(StateService);
+        spyOn(stateService, "canDeleteDrawing").and.returnValue(of(true));
+        component.isRemoveDialogVisible = false;
+        await component.onDeleteDrawing({id: "id"} as DrawingListModel);
+        fixture.detectChanges();
+        expect(component.isRemoveDialogVisible).toBe(false);
+      }));
+  
     });
 
     describe('isScaleSet', () => {

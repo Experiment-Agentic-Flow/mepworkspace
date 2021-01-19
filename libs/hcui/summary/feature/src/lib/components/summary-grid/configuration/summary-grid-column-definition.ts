@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
-import { DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
+import {
+  DiscountMultiplierCellTemplateComponent,
+  PricePerUnitCellTemplateComponent
+} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
@@ -16,35 +19,36 @@ export class SummaryGridColumnDefinition {
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogueNumber',
-    caption: this.translocoService.translate('summary.grid.catalogueNumber')
+    caption: this.translocoService.translate('summary.grid.catalogueNumber'),
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('summary.grid.itemDescription'),
-    width: 300
+    width: 300,
   });
 
   size = createColumnOptions({
     dataField: 'size',
-    caption: this.translocoService.translate('summary.grid.size')
+    caption: this.translocoService.translate('summary.grid.size'),
   });
 
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
-    caption: this.translocoService.translate('summary.grid.manufacturer')
+    caption: this.translocoService.translate('summary.grid.manufacturer'),
   });
 
   vendor = createColumnOptions({
     dataField: 'vendor',
-    caption: this.translocoService.translate('summary.grid.vendor')
+    caption: this.translocoService.translate('summary.grid.vendor'),
+    allowEditing: true
   });
 
   quantity = createColumnOptions({
     alignment: 'right',
     dataField: 'quantity',
     caption: this.translocoService.translate('summary.grid.quantity'),
-    cellTemplate: 'precisionTwoCell'
+    cellTemplate: 'precisionTwoCell',
   });
 
   price = createColumnOptions({
@@ -59,7 +63,18 @@ export class SummaryGridColumnDefinition {
     alignment: 'right',
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('summary.grid.discountMultiplier'),
-    customCellTemplate: { templateName: 'discountMultiplierTemplate', component: DiscountMultiplierCellTemplateComponent }
+    customCellTemplate: {
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent
+    },
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.discountMultiplierGreater')
+      })
+    ]
   });
 
   netPrice = createColumnOptions({
@@ -67,21 +82,40 @@ export class SummaryGridColumnDefinition {
     dataField: 'netPrice',
     caption: this.translocoService.translate('summary.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell'
+    cellTemplate: 'precisionTwoCell',
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate('summary.netPrice')
+      })
+    ]
   });
 
   labor = createColumnOptions({
     alignment: 'right',
     dataField: 'laborHours',
-    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate('summary.grid.hrs')})`,
-    cellTemplate: 'precisionThreeCell'
+    caption: `${this.translocoService.translate('summary.grid.labor')} (${this.translocoService.translate(
+      'summary.grid.hrs'
+    )})`,
+    cellTemplate: 'precisionThreeCell',
+    allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0 },
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate('summary.laborGreater')
+      })
+    ]
   });
 
   pricePerUnit = createColumnOptions({
     alignment: 'right',
     dataField: 'pricePerUnit',
     caption: this.translocoService.translate('summary.grid.pricePer'),
-    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent }
+    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
   });
 
   totalPrice = createColumnOptions({
@@ -89,19 +123,21 @@ export class SummaryGridColumnDefinition {
     dataField: 'totalPrice',
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell'
+    cellTemplate: 'precisionTwoCell',
+    summaryDecimalPlaces: 2
   });
 
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
     caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
-    cellTemplate: 'precisionThreeCell'
+    cellTemplate: 'precisionThreeCell',
+    summaryDecimalPlaces: 3
   });
 
   // Hidden columns (required for grouping)
-  drawing = createColumnOptions({
-    dataField: 'drawing',
+  drawingName = createColumnOptions({
+    dataField: 'drawingName',
     caption: this.translocoService.translate('newSummary.grouping.drawing'),
     visible: false
   });
