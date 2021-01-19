@@ -1,4 +1,4 @@
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
@@ -41,7 +41,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     },
     selectedEstimateId$: of('1234'),
     addEstimateLineItem() {},
-    isItemAdded$: of(false)
+    isItemAdded$: EMPTY
   };
 
   beforeEach(async(() => {
@@ -55,6 +55,9 @@ describe('TakeoffAddCustomItemComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
+
+    const stateService: StateService = TestBed.inject(StateService);
+    stateService.isItemAdded$ = of(false);
 
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
