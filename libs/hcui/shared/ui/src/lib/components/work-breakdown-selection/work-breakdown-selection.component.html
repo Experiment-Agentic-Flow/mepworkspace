@@ -1,4 +1,4 @@
-<div id="work-breakdown-selection" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
+<div id="workBreakdownSection" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
   <div class="form-group" [formGroup]="form">
     <label for="workBreakdownSelection">{{ t('workBreakdownLabel')}}</label>
     <ng-select
@@ -11,7 +11,18 @@
       [addTag]="onCreateNewWbs"
       addTagText=""
       [selectOnTab]="true"
+      [clearable]="false"
       (change)="onChanges($event)">
+      <ng-template ng-label-tmp let-item="item" let-clear="clear">
+        <div class="wbs-tag">
+          <div class="wbs-tag-wrapper">
+            <div class="ng-value-label text-truncate" id="wbsDisplayValue">
+              {{item.nodeName}}
+              <span (click)="clear(item)" aria-hidden="true"><i class="ticons ticons-clear"></i></span>
+            </div>
+          </div>
+        </div>
+      </ng-template>
     </ng-select>
   </div>
 </div>
