@@ -263,7 +263,7 @@
     "deleteDrawing": "Zeichnung löschen",
     "delete": "Löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
