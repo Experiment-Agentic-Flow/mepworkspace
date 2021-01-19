@@ -351,8 +351,8 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  customerHasWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.customerHasWbsForest),
+  setCustomerForest$ = this.actions$.pipe(
+    ofType(WbsActions.setCustomerForest),
     mergeMap(action => [
       WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
       OrchestrationActions.navigateToEstimates()

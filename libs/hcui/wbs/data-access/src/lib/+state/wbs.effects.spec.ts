@@ -236,7 +236,7 @@ describe('WbsEffects', () => {
 
       expect(subject.checkForCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: WbsActions.customerHasWbsForest({
+          a: WbsActions.setCustomerForest({
             forestId: estimationSettings.wbsForestId,
             referenceTreeId: referenceTreeId
           })

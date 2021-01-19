@@ -35,9 +35,9 @@ describe('Wbs Reducer', () => {
     expect(newState.wbsReferenceDataList).toEqual(wbsReferenceDataResponse);
   });
 
-  it('should set customerForest with forestId on customerHasWbsForest', () => {
+  it('should set customerForest with forestId on setCustomerForest', () => {
     const forestId = 'testForestId';
-    const action = WbsActions.customerHasWbsForest({ forestId: forestId, referenceTreeId: '' });
+    const action = WbsActions.setCustomerForest({ forestId: forestId, referenceTreeId: '' });
 
     const newState = reducer(initialState, action);
 

@@ -31,7 +31,7 @@ export const reducer = createReducer(
     ...state,
     wbsReferenceDataList: action.payload
   })),
-  on(WbsActions.customerHasWbsForest, (state, action) => ({
+  on(WbsActions.setCustomerForest, (state, action) => ({
     ...state,
     customerForest: action.forestId
   })),
