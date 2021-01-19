@@ -217,7 +217,6 @@ describe('SettingsMenuComponent', () => {
 
     component.featureToggleData$ = <Observable<FeatureToggleData>>of({
       TruEst_MCAA_Labor: true,
-      TRUEST_ITEMMANAGER: true,
       TruEst_Contacts: true,
       TruEst_Sites: true
     });
@@ -245,8 +244,7 @@ describe('SettingsMenuComponent', () => {
       component = fixture.componentInstance;
 
       component.featureToggleData$ = <Observable<FeatureToggleData>>of({
-        TruEst_MCAA_Labor: true,
-        TRUEST_ITEMMANAGER: true
+        TruEst_MCAA_Labor: true
       });
     });
 
@@ -288,8 +286,7 @@ describe('SettingsMenuComponent', () => {
       component = fixture.componentInstance;
 
       component.featureToggleData$ = <Observable<FeatureToggleData>>of({
-        TruEst_MCAA_Labor: true,
-        TRUEST_ITEMMANAGER: true
+        TruEst_MCAA_Labor: true
       });
 
       startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
