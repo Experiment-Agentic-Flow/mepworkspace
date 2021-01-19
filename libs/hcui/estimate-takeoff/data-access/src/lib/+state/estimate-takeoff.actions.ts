@@ -1,7 +1,7 @@
 import { EstimateLineItem } from './../models/estimate-line-item';
 import { createAction, props, union } from '@ngrx/store';
 
-export const estimateTakeoffError = createAction('[EstimateTakeoff] Error', props<{ message: string; error: any }>());
+export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
 export const setActivateTakeoff = createAction(
   '[EstimateTakeoff] Set Activate Takeoff',

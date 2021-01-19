@@ -1,5 +1,5 @@
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { catchError, exhaustMap, map, tap } from 'rxjs/operators';
+import { catchError, exhaustMap, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
@@ -28,20 +28,10 @@ export class EstimateTakeoffEffects {
           })
         )
       ),
-      catchError(async error =>
-        EstimateTakeoffActions.estimateTakeoffError({ message: 'Adding Estimate Takeoff Item failed!', error: error })
-      )
+      catchError(async error => {
+        this.logsFacade.saveLog(`${error.message}`, 'error');
+        return EstimateTakeoffActions.estimateTakeoffError();
+      })
     )
-  );
-
-  estimateTakeoffError$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError),
-        tap(result => {
-          this.logsFacade.saveLog(`${result.message}: ${result.error.message}`, 'error');
-        })
-      ),
-    { dispatch: false }
   );
 }
