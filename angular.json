@@ -2571,7 +2571,15 @@
           "options": {
             "main": "libs/shared/content-search/feature/src/test.ts",
             "tsConfig": "libs/shared/content-search/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/shared/content-search/feature/karma.conf.js"
+            "karmaConfig": "libs/shared/content-search/feature/karma.conf.js",
+            "styles": [
+              "apps/hcui/src/styles.scss"
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "apps/hcui/src/styles"
+              ]
+            }
           }
         }
       },

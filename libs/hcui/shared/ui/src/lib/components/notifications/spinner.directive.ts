@@ -17,7 +17,7 @@ export class SpinnerDirective implements OnChanges {
       .fill(null)
       .map(() => renderer.createElement('div'));
 
-    for (let child of this.spinnerChildren) {
+    for (const child of this.spinnerChildren) {
       renderer.setAttribute(child, 'data-test', `mep-spinner div:nth-child(${this.spinnerChildren.indexOf(child)})`);
       renderer.setAttribute(child, 'class', `mep-spinner div:nth-child(${this.spinnerChildren.indexOf(child)})`);
       renderer.appendChild(this.spinner, child);
@@ -71,7 +71,7 @@ export class SpinnerDirective implements OnChanges {
     this.renderer.setStyle(this.spinner, 'height', maxHeight + 'px');
     this.renderer.setStyle(this.spinner, 'width', maxHeight + 'px');
 
-    for (let child of this.spinnerChildren) {
+    for (const child of this.spinnerChildren) {
       this.renderer.setStyle(child, 'height', maxHeight + 'px');
       this.renderer.setStyle(child, 'width', maxHeight + 'px');
     }
@@ -94,7 +94,7 @@ export class SpinnerDirective implements OnChanges {
     this.renderer.setStyle(this.spinner, 'top', positionY);
     this.renderer.setStyle(this.spinner, 'left', positionX);
 
-    for (let child of this.spinnerChildren) {
+    for (const child of this.spinnerChildren) {
       this.renderer.setStyle(child, 'top', '0%');
       this.renderer.setStyle(child, 'left', '0%');
     }
