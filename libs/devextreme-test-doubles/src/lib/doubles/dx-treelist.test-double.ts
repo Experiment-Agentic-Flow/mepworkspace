@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Component, Input } from '@angular/core';
 
 @Component({ selector: 'dx-tree-list', template: '' })
@@ -8,7 +12,11 @@ export class DxTreeListTestDoubleComponent {
   @Input() onDragChange;
 
   instance = {
-    getDataSource() { return { load() { } } },
-    getVisibleRows() { return [{ row: { rowIndex: null }, rowIndex: null }] }
-  }
+    getDataSource() {
+      return { load() {} };
+    },
+    getVisibleRows() {
+      return [{ row: { rowIndex: null }, rowIndex: null }];
+    }
+  };
 }

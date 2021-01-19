@@ -202,4 +202,5 @@ export const closeoutQuery = {
   getSystemBreakdownList,
   getDrawingBreakdownList,
   getError,
+  getCloseoutState
 };

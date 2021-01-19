@@ -3,6 +3,7 @@ import { Observable } from "rxjs";
 import { AuditTrailRecord, CanvasCommand, TakeoffViewModel } from "@hcworkspace/data-models/estimate-models";
 
 export abstract class StateService {
+  abstract accessToken$: Observable<string>;
   abstract activeDrawingScale$: Observable<Scale>;
   abstract auditTrail$ : Observable<AuditTrailRecord[]>;
   abstract allTakeoffs$: Observable<TakeoffViewModel[]>;
@@ -12,11 +13,16 @@ export abstract class StateService {
   abstract selectedDrawing$: any;
   abstract allDrawings$: Observable<Drawing[]>;
   abstract canvasMetrics$: any;
+  abstract userId$: Observable<string>;
+  abstract clearSession();
+  abstract convertDrawing(convertId: string, filename: string, estimateId, userId: string);
   abstract setScale(scale, activeDrawing): void;
   abstract selectDrawingScale(scaleId: string);
   abstract addCanvasCommand(command: CanvasCommand);
+  abstract canDeleteDrawing(id: string): Observable<boolean>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectDrawing(drawing: any): any;
   abstract loadAll(selectedDrawingId: any): any;
   abstract unloadTakeoff();
+  abstract contentProviders$;
 }

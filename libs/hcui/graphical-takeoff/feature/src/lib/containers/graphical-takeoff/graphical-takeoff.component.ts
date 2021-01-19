@@ -1,12 +1,15 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, Drawing, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
+import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
 import { combineLatest, Observable, of } from 'rxjs';
-import {  map, takeWhile} from 'rxjs/operators';
+import {  map, take, takeWhile} from 'rxjs/operators';
 import * as _ from 'lodash';
+import { TranslocoService } from '@ngneat/transloco';
+import { DxPopupComponent } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -14,7 +17,9 @@ import * as _ from 'lodash';
   styleUrls: ['./graphical-takeoff.component.scss']
 })
 export class GraphicalTakeoffComponent implements OnInit {
+  
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
+  @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
 
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -27,16 +32,21 @@ export class GraphicalTakeoffComponent implements OnInit {
   allTakeoffs$ = this.stateService.allTakeoff$;
   auditTrail$ = this.stateService.auditTrail$;
 
+  isDeleteDialogVisible = false;
+  isRemoveDialogVisible = false;
+
   calculatedScale = null;
   currentRotation = 0;
   defaultTakeoffToolbarActiveItem = '';
   drawings$: Observable<any>;
+  drawingToDelete = null;
   editActiveScale = false;
   editRotation = false;
   isBottomPanelOpen = false;
   isScaleSet = false;
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
+  activeDrawing$: Observable<any>;
 
   tools: Array<CanvasCommand>;
 
@@ -47,13 +57,24 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   appSettings = null;
   styles = null;
+  selectedEstimateId = null;
+  userId = null;
+
+  get headers$(): Observable<{ Authorization: string }> {
+    return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
+  }
+  get uploadUrl() { return `${this.config.drawingsConvertURI}/convert` }
 
   constructor(private toolsService: ToolsService,
-              public stateService: StateService
+              public stateService: StateService,
+              private drawingsFacade: DrawingsFacade,
+              private translocoService: TranslocoService,
+              private config: DrawingsDataAccessConfig
   ){
 
     this.scales$ = stateService.allScales$;
     this.tools = this.toolsService.getCanvasTools('pro', false);
+    this.activeDrawing$ = this.stateService.selectedDrawing$;
   }
 
   ngOnInit(){
@@ -88,6 +109,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.stateService.canvasMetrics$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       this.activeAnnotations = _.cloneDeep(data);
     });
+
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(estimateId => this.selectedEstimateId = estimateId);
+    this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe(userId => this.userId = userId);
   }
 
   //drawing select related
@@ -105,10 +129,44 @@ export class GraphicalTakeoffComponent implements OnInit {
     });
   }
 
+  deleteDrawing(drawing: DrawingListModel) {
+    this.drawingsFacade.deleteDrawing(drawing.id);
+    this.isDeleteDialogVisible = false;
+    this.drawingToDelete = null;
+  }
+
+  async onDeleteDrawing(drawing: DrawingListModel) {
+    const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
+      take(1),
+    ).toPromise();
+    
+    if(canDeleteDrawing) {
+      this.isDeleteDialogVisible = true;
+      this.isRemoveDialogVisible = false;
+      this.drawingToDelete = drawing;
+    }
+    else {
+      this.isRemoveDialogVisible = true;
+      this.isDeleteDialogVisible = false;
+    }
+  }
+
+  onDeleteDialogHidden($event) {
+    this.isDeleteDialogVisible = false;
+  }
+
+  onRemoveDialogHidden($event) {
+    this.isRemoveDialogVisible = false;
+  }
+
   //canvas toolbar related
   onScaleChanged = (selectedScale) => {
     this.stateService.setScale(selectedScale, this.activeDrawing);
     this.isScaleSet = true;
+  }
+
+  onselectedDrawingChanged = (selectedDrawing) => {
+    this.stateService.selectDrawing(selectedDrawing.id);
   }
 
   setActiveCommand(command: CanvasCommand){
@@ -172,4 +230,13 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.alive = false;
   }
 
+  onDrawingUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.stateService.convertDrawing(event.response.convertId, event.file.name, this.selectedEstimateId, this.userId);
+  }
+
+  onDrawingUploadFailed(event: FileUploadErrorEvent) {
+    if (event.httpStatus === 401) {
+      this.stateService.clearSession();
+    }
+  }
 }

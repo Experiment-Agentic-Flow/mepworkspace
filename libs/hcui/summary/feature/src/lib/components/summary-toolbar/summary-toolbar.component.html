@@ -15,7 +15,7 @@
         addGroupingPlaceholder="{{ t('addGrouping') }}"
         clearAllButtonLabel="{{ t('clearAll') }}"
         [availableList]="itemGroupingsList"
-        [selectedIds]="itemGroupingIds"
+        [(selectedIds)]="groupingIds"
         [visible]="itemGroupingsVisible"
         (selectionChanged)="onItemGroupingsChanged()"
         (dialogHidden)="onItemGroupingsHidden()"

@@ -65,6 +65,23 @@
 
   }
 
+  &.danger-button{
+    background-color: $col_red;
+
+    &:hover:enabled, &:focus{
+      background-color: $col_red_dark;
+    }
+
+    &:active{
+      background-color: $col_red_dark_2;
+    }
+
+    &:disabled{
+      background-color: $col_red_pale_3;
+      color: $col_gray_light_2;
+    }
+  }
+
   &:disabled {
     opacity: 0.5;
   }
@@ -89,7 +106,7 @@
     background-color: $col_white;
     display: flex;
     align-items: center;
-    
+
     & > i {
       font-size: 22px;
       padding-right: 2px;
@@ -116,5 +133,23 @@
 
   }
 
- 
+  &.x-small {
+    font-size: 10px;
+    padding: 0 5px;
+    height: 20px;
+    color: $col_gray_8;
+    & > i {
+      font-size: 10px;
+    }
+
+    &:active {
+      color: $col_gray_8;
+      border: none;
+      box-shadow: none;
+    }
+    &:hover {
+      color: $col_gray_8;
+      background-color: $col_white;
+    }
+  }
 }

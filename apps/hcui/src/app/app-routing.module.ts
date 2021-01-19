@@ -52,6 +52,7 @@ import { estimateTakeoffRoutes } from '@hcworkspace/hcui/estimate-takeoff/featur
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
+import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature'
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -250,6 +251,11 @@ const appRoutes: Routes = [
     data: { featureFlagGuard: { name: 'TruEst_Contracts', redirectTo: 'estimates' } },
     canActivate: [FeatureFlagGuard]
   },
+  {
+    path: 'purchaseorders',
+    children: [...purchaseOrdersRoutes],
+    canActivate: [MepAuthGuard, AccessGuard]
+  }
 ];
 
 @NgModule({

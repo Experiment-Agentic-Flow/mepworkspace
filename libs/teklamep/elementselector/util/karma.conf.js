@@ -30,7 +30,7 @@ module.exports = function(config) {
           subdir: 'html'
         }
       },
-      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-util/'),
+      dir: join(__dirname, '../../../../testreports/teklamep-elementselector-util/coverage'),
       thresholds: {
         emitWarning: false,
         global: {

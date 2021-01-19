@@ -261,8 +261,9 @@
     "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
+    "delete": "Löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "removeDrawing": "Zeichnung entfernen",
+    "removeDrawing": "Unable to delete drawing",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
@@ -555,7 +556,9 @@
     },
     "drawingScale": {
       "noScaleSet": "Kein Massstab gesetzt"
-    }
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -960,6 +963,14 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
+    "siteNamePlaceholder":"[Enter site name]",
+    "addressLine1Placeholder":"[Enter address line 1]",
+    "addressLine2Placeholder":"[Enter address line 2]",
+    "cityPlaceholder":"[Enter city]",
+    "stateProvincePlaceholder":"[Enter state / province / region]",
+    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
@@ -1265,5 +1276,44 @@
     "noData": "Keine Daten",
     "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
     "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Name",
+      "description": "Bezeichnung",
+      "creationDate": "Erstellungsdatum",
+      "status": "Status"
+    },
+    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Endgültige Preisgestaltung",
+      "estimateExport": "Offert Export",
+      "estimateName": "Offerten-Name",
+      "estimateNumber": "Offerten-ID",
+      "laborUnits": "Arbeitseinheiten",
+      "measurementUnits": "Mengeneinheiten",
+      "contentLanguage": "Katalogsprache",
+      "totalLaborHours": "Arbeitsstunden insgesamt",
+      "estimateTotal": "Projekt insgesamt",
+      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
+      "material": "Material",
+      "labor": "Arbeit",
+      "equipment": "Mietausrüstung",
+      "expenses": "Kosten",
+      "tax": "MWST",
+      "subTotal": "Zwischensumme",
+      "overhead": "Gemeinkosten",
+      "markup": "Zuschlag",
+      "total": "Total",
+      "adjustment": "Anpassung",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Subunternehmer",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }

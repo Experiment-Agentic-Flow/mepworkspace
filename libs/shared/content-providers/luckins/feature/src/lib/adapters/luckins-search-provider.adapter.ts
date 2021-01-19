@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray, tap } from 'rxjs/operators';
 import {
-  ContentSearchProvider,
+  ContentSearchAdapter,
   PagedSearchParams,
   PagedSearchResults,
   SearchFilterCategory
@@ -17,10 +17,9 @@ import { CategoryFilterKeys } from '../models/category-filter-keys';
 import { Guid } from 'guid-typescript';
 
 @Injectable({ providedIn: 'root' })
-export class LuckinsSearchProvider implements ContentSearchProvider {
+export class LuckinsSearchProvider implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'server';
   filterCategoriesSupported = true;
-  providerType = "LuckinsSearchProvider";
   
   private filterSearchKeys = [CategoryFilterKeys.minorRange.toString()];
   private searchResults = [];
