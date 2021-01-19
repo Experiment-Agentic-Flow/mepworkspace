@@ -328,6 +328,9 @@
     },
     "hcui-estimate-export-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-estimate-export-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

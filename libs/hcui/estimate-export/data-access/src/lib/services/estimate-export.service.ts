@@ -11,6 +11,8 @@ import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.mod
 import { saveAs } from 'file-saver';
 import { FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
 import { FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { DrawingsFacade } from './../../../../../drawings/data-access/src/lib/+state/drawings.facade';
+import { map, take } from 'rxjs/operators';
 
 type fileSaverType = { saveAs: Function };
 
@@ -21,10 +23,12 @@ export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
+    private drawingsFacade: DrawingsFacade
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
+  selectedDrawings: any[];
 
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
@@ -43,6 +47,7 @@ export class EstimateExportService {
           finalPricingWorksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
           this.exportDrawings(drawingsWorksheet, closeoutState, estimate);
           drawingsWorksheet.name = 'Drawings'
+          this.getDrawingData(closeoutState,estimate);
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -100,8 +105,18 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = columnValueWidth;
   }
 
-  exportDrawings(worksheet: Worksheet, closeoutState: CloseoutState, estimate: Estimate){
+  exportDrawings(worksheet: Worksheet, closeoutFacade: CloseoutState, estimate: Estimate){
+    const drawingsData = this.getDrawingData(closeoutFacade, estimate);
+    this.selectedDrawings.forEach(() => {
+      worksheet.eachRow((row: Row, rowNumber: number) => {
+        const nameCell = worksheet.getCell('A' + rowNumber + 1);
+        const dateCell = worksheet.getCell('B' + rowNumber + 1);
+        nameCell.value = 'Yes';
+        dateCell.value = 'No';
 
+        row.commit();
+      });
+    });
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
@@ -292,9 +307,11 @@ export class EstimateExportService {
     return data;
   }
 
-  getDrawingData(closeoutState: CloseoutState, estimate: Estimate){
-
-  }
+  getDrawingData(closeoutFacade: CloseoutState, estimate: Estimate){
+    this.drawingsFacade.allDrawings$.pipe(take(1)).
+      subscribe(
+        (drawings) => this.selectedDrawings = drawings);
+    }
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });
