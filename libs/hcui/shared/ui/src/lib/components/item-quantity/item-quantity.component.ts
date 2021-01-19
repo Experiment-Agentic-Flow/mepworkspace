@@ -57,7 +57,7 @@ export class ItemQuantityComponent implements OnInit {
 
   clearQuantityInput() {
     this.quantityForm.reset();
-    this.emitCurrentQuantity();
+    this.quantityEdited.emit(0);
   }
 
   onlyNumbers(event) {
