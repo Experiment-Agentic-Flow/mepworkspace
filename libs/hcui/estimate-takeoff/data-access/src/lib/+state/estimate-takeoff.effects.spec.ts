@@ -1,4 +1,4 @@
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold } from '@nrwl/angular/testing';
 import { EstimateLineItem } from './../models/estimate-line-item';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -65,7 +65,6 @@ describe('EstimateTakeoffEffects', () => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
-
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const errors = [];
@@ -75,18 +74,16 @@ describe('EstimateTakeoffEffects', () => {
 
       tick();
 
-      expect(errors[0].error.message).toEqual('There was a server error and takeoff item result is not valid.');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
-    it('should call addItem() method and throw an Error when service result.id is undefined', fakeAsync(() => {
+    it('should call addItem() method and throwError when service result.id is undefined', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const expectedResult = <EstimateLineItem>{
         id: undefined
       };
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(expectedResult));
-
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const errors = [];
@@ -96,7 +93,6 @@ describe('EstimateTakeoffEffects', () => {
 
       tick();
 
-      expect(errors[0].error.message).toEqual('There was a server error and takeoff item result is not valid.');
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
 
@@ -106,33 +102,16 @@ describe('EstimateTakeoffEffects', () => {
 
       const errorMessage = { message: 'Server error' };
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(cold('#', {}, errorMessage));
-      const payloadError = { message: 'Adding Estimate Takeoff Item failed!', error: errorMessage };
-
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emissions = [];
       effect.$addItem.subscribe(result => {
         emissions.push(result);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError(payloadError));
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
       tick();
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
-  });
-
-  describe('estimateTakeoffError$', () => {
-    it('should call saveLog() and show "error" toast when estimateTakeoffError action is dispatched ', () => {
-      const payloadError = { message: 'error message', error: { message: 'server-error' } };
-      actions$ = hot('a', { a: EstimateTakeoffActions.estimateTakeoffError(payloadError) });
-
-      const logsFacade = TestBed.inject(LogsFacade);
-      const saveLogSpy = spyOn(logsFacade, 'saveLog');
-
-      effect = TestBed.inject(EstimateTakeoffEffects);
-
-      expect(effect.estimateTakeoffError$).toBeObservable(actions$);
-      expect(saveLogSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error.message}`, 'error');
-    });
   });
 });
