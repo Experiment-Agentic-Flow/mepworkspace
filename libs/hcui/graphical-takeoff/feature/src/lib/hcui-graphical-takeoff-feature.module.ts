@@ -14,6 +14,9 @@ import { GraphicalPanelBottomComponent } from './components/graphical-panel-bott
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CanvasToolbarComponent } from './components/canvas-toolbar/canvas-toolbar.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
+import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
+import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -26,7 +29,18 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, HcuiEstimateTakeoffUiModule.forRoot(), UiCommonModule, HcuiDrawingsFeatureModule, CanvasModule, TranslocoModule, NgSelectModule, FormsModule, DxPopupModule],
+  imports: [CommonModule, 
+    HcuiEstimateTakeoffUiModule.forRoot(), 
+    UiCommonModule, 
+    HcuiDrawingsFeatureModule, 
+    CanvasModule, 
+    TranslocoModule, 
+    NgSelectModule, 
+    FormsModule,
+    SharedContentSearchFeatureModule,
+    SharedContentSearchUiModule,
+    HcuiSharedUiModule,
+    DxPopupModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}

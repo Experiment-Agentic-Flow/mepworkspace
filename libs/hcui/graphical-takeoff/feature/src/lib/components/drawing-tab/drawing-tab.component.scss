@@ -16,6 +16,8 @@
 :host ::ng-deep ng-select.ng-select > .ng-select-container {
     border: none !important;
     background-color: $col_gray_half;
+    height: 28px;
+    min-height: 28px;
 
     & .ng-value {
         padding-left: 0;
@@ -136,6 +138,10 @@ i.drawing-select-toggle {
         font-size: 10px;
         color: $col_gray_8;
         cursor: pointer;
+
+        &:hover {
+            color: $col_blue_dark;
+        }
     }
 }
 
@@ -174,13 +180,15 @@ i.drawing-select-toggle {
 }
 
 ::ng-deep {
-  .dx-popup-title.dx-toolbar {
-    padding: 4px 15px !important;
-  }
-  .dx-popup-content{
-    padding: 0 20px !important;
-  }
-  .dx-popup-normal{
-    padding: 0 !important;
-  }
+    .upload-card {
+        & .dx-popup-title.dx-toolbar {
+            padding: 4px 15px !important;
+        }
+        & .dx-popup-content{
+            padding: 0 20px !important;
+        }
+        & .dx-popup-normal{
+            padding: 0 !important;
+        }
+    }
 }
