@@ -4220,13 +4220,9 @@
             "main": "libs/hcui/graphical-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/graphical-takeoff/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -4770,6 +4766,37 @@
             "main": "libs/hcui/estimate-export/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-estimate-export-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/estimate-export/feature",
+      "sourceRoot": "libs/hcui/estimate-export/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/estimate-export/feature/tsconfig.lib.json",
+              "libs/hcui/estimate-export/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-export/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/estimate-export/feature/src/test.ts",
+            "tsConfig": "libs/hcui/estimate-export/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/estimate-export/feature/karma.conf.js"
           }
         }
       },
