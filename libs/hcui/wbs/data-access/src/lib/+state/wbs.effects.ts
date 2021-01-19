@@ -37,7 +37,7 @@ export class WbsEffects {
             referenceTreeId: action.referenceTreeId
           });
         } else {
-          return WbsActions.customerHasWbsForest({
+          return WbsActions.setCustomerForest({
             forestId: companySettings.estimationSettings.wbsForestId,
             referenceTreeId: action.referenceTreeId
           });

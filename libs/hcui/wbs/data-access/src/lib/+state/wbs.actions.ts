@@ -27,8 +27,8 @@ export const loadWbsReferenceDataSuccess = createAction(
   (payload: WbsReferenceData[]) => ({ payload })
 );
 
-export const customerHasWbsForest = createAction(
-  '[Wbs] Customer Has Wbs Forest',
+export const setCustomerForest = createAction(
+  '[Wbs] Set Customer Forest',
   props<{ forestId: string; referenceTreeId: string }>()
 );
 
@@ -42,7 +42,7 @@ const wbsActions = union({
   wbsError,
   loadWbsReferenceData,
   loadWbsReferenceDataSuccess,
-  customerHasWbsForest,
+  setCustomerForest,
   loadNodes,
   loadNodesSuccess
 });

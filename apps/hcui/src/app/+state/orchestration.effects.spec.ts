@@ -871,14 +871,14 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch WbsActions.loadNodes and Redirect to estimates actions on WbsActions.customerHasWbsForest', () => {
+  it('should dispatch WbsActions.loadNodes and Redirect to estimates actions on WbsActions.setCustomerForest', () => {
     const treeId = '1234';
     const forestId = 'testForestId';
-    actions$ = hot('a', { a: WbsActions.customerHasWbsForest({ forestId: forestId, referenceTreeId: treeId }) });
+    actions$ = hot('a', { a: WbsActions.setCustomerForest({ forestId: forestId, referenceTreeId: treeId }) });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-    expect(subject.customerHasWbsForest$).toBeObservable(
+    expect(subject.setCustomerForest$).toBeObservable(
       hot('(ab)', {
         a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }),
         b: OrchestrationActions.navigateToEstimates()
