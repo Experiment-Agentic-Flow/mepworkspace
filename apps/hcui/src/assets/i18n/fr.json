@@ -1275,7 +1275,8 @@
     "hrs": "hrs",
     "noData": "Pas de données",
     "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
   "contracts": {
     "grid": {
