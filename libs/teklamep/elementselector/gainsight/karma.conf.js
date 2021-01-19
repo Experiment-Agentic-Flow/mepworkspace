@@ -20,7 +20,6 @@ module.exports = function(config) {
       outputDir: join(__dirname, '../../../../testreports'),
       outputFile: 'teklamep-elementselector-gainsight.xml'
     },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
 
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
@@ -40,6 +39,7 @@ module.exports = function(config) {
           lines: 100
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
   });
 };
