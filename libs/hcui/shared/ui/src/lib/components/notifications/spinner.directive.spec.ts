@@ -79,7 +79,7 @@ describe('SpinnerDirective', () => {
     });
 
     it('should position the spinner children in the upper left corner of the parent', () => {
-      let spinnerChildren: DebugElement[] = [];
+      const spinnerChildren: DebugElement[] = [];
 
       Array.from(Array(3).keys()).forEach(index =>
         spinnerChildren.push(fixture.debugElement.query(By.css(`[data-test='mep-spinner div:nth-child(${index})']`)))
@@ -99,7 +99,7 @@ describe('SpinnerDirective', () => {
         'should set the spinner and children div size property properly for different spinner sizes',
         (spinnerSize: string, divSize: string) => {
           const spinner = fixture.debugElement.query(By.css("[data-test='mep-spinner']"));
-          let spinnerChildren: DebugElement[] = [];
+          const spinnerChildren: DebugElement[] = [];
 
           Array.from(Array(3).keys()).forEach(index =>
             spinnerChildren.push(
