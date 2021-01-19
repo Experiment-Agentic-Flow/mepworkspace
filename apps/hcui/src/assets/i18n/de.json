@@ -970,6 +970,7 @@
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
     "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
