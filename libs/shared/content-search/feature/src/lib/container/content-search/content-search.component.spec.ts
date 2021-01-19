@@ -160,6 +160,33 @@ describe('ContentSearchComponent', () => {
     expect(filterPanelComponent).toBe(null);
   });
 
+  it('Before a search, should display the Begin Your Search Image', () => {
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
+    const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('search-results-panel');
+
+    component.ngOnInit();
+
+    expect(component.isSearchPerformed).toBe(false);
+
+    expect(beginYourSearchComponent).not.toBeNull();
+    expect(resultsPanelComponent).toBeNull();
+  });
+
+  it('After a search, should display the search results panel', () => {
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.isSearching$ = of(true);
+
+    component.ngOnInit();
+    fixture.detectChanges();
+
+    const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('#search-results-panel');
+    const beginYourSearchComponent = fixture.debugElement.nativeElement.querySelector('#beginYourSearch');
+
+    expect(component.isSearchPerformed).toBe(true);
+    expect(resultsPanelComponent).not.toBeNull();
+    expect(beginYourSearchComponent).toBeNull();
+  });
+
   it('should display the actions panel', () => {
     const actionPanelComponent = fixture.debugElement
       .query(By.directive(ActionPanelComponent))
