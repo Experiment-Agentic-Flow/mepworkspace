@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import {
-  ContentSearchProvider,
+  ContentSearchAdapter,
   SearchParams,
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
@@ -10,10 +10,9 @@ import { map, mergeMap, toArray, tap } from 'rxjs/operators';
 import { SharedContentProvidersTopazFeatureModule } from "../shared-content-providers-topaz-feature.module";
 
 @Injectable({ providedIn: SharedContentProvidersTopazFeatureModule })
-export class TopazSearchProvider implements ContentSearchProvider {
+export class TopazSearchProvider implements ContentSearchAdapter {
   paginationMode: 'client' | 'server' = 'client';
   filterCategoriesSupported = false;
-  providerType = "TopazSearchProvider";
 
   constructor(private topazSearchService: TopazSearchService) { }
 

@@ -1,6 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { takeWhile } from 'rxjs/operators';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
+import { NgSelectComponent } from '@ng-select/ng-select';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -8,24 +8,25 @@ import { takeWhile } from 'rxjs/operators';
   styleUrls: ['./drawing-tab.component.scss']
 })
 export class DrawingTabComponent implements OnInit {
-
+  @ViewChild(NgSelectComponent) drawingsDropDown: NgSelectComponent;
   @Input() drawings: any[];
+  @Input() allScales: any[] = [];
+  @Input() selectedDrawing: any;
+  @Input() uploadHeaders;
+  @Input() uploadUrl;
+  @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
+  @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
+  @Output() selectedDrawingChanged: EventEmitter<any> = new EventEmitter<any>();
+  @Output() deleteDrawing: EventEmitter<DrawingListModel> = new EventEmitter<DrawingListModel>();
+
   selectedDrawingId$;
-  allScales = [];
-  alive = true;
-  selectedDrawing;
 
-  constructor(private drawingsFacade: DrawingsFacade) {
+  popupUploadDrawingVisible = false;
+  isOpen = undefined;
 
-    drawingsFacade.selectedDrawing$.subscribe(drawing => this.selectedDrawing = drawing);
-    
-    this.drawingsFacade.allScales$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(scales => this.allScales = scales);
-  }
+  constructor() {}
 
-  ngOnInit() {
-  }
+  ngOnInit() {}
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
@@ -35,8 +36,32 @@ export class DrawingTabComponent implements OnInit {
     return "No Scale";
   }
 
-  ngOnDestroy() {
-    this.alive = false;
+  onDeleteClicked(item, $event){
+    const drawing : DrawingListModel = item;
+    this.deleteDrawing.emit(drawing);
+    $event.stopPropagation();
   }
 
+  onSelectedDrawingChanged($event) {
+    this.selectedDrawingChanged.emit($event);
+  }
+
+  onOpenUploadModal = () => {
+    this.popupUploadDrawingVisible = true;
+    this.isOpen = true;
+  }
+
+  handleFileUploadComplete(event: FileUploadedEvent<{ convertId: string }>) {
+    this.fileUploadComplete.emit(event);
+  }
+
+  handleFileUploadError(event: FileUploadErrorEvent) {
+    this.fileUploadError.emit(event)
+  }
+
+  onCloseUploadModal = () => {
+    this.isOpen = undefined;
+
+    setTimeout(() => this.drawingsDropDown.open());
+  }
 }

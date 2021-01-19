@@ -1,5 +1,10 @@
-#delete-selected-row {
+:host ::ng-deep #delete-selected-row {
   height: 32px;
   font-size: 14px;
   margin-right: 8px;
+
+  .dx-button-content {
+    padding-right: 0px;
+    padding-left: 0px;
+  }
 }

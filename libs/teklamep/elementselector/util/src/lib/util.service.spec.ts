@@ -88,7 +88,7 @@ describe('UtilsService', () => {
       [`0''`, MeasureUnit.inch],
       ['DN0', MeasureUnit.DN],
       ['0m', MeasureUnit.m],
-      ['0mm', MeasureUnit.mm],
+      ['0mm', MeasureUnit.mm]
     )
     .it('test determine measure unit', (value, expectedResult) => {
       const result = (utilService as any).determineMeasureUnit(value);

@@ -7,6 +7,9 @@
         placeholder="loading..."
         [(ngModel)]="selectedDrawing"
         [searchable]="false"
+        (change)="onSelectedDrawingChanged($event)"
+        [isOpen] ="isOpen"
+        [closeOnSelect]="false"
     >
         <!-- FILTER WAS IMPLEMENTED BUT OUT OF SCOPE FOR THE TICKET AFTER TALKING TO BROOKE
         <ng-template ng-header-tmp>
@@ -24,13 +27,13 @@
             <b>{{ item.name }}</b> is cool
         </ng-template> -->
         <ng-template ng-option-tmp let-item="item" let-index="index">
-            <div class="drawing-option" [ngClass]="{ 'drawing-option-selected' : item.id == (selectedDrawingId$ | async) }">
+            <div class="drawing-option" [ngClass]="{ 'drawing-option-selected' : item.id == (selectedDrawing.id) }">
                 <div class="drawing-option-namescale">
                     <div class="drawing-option-name">
                         {{item.name}}
                     </div>
                     <div class="drawing-option-scale">
-                        {{t('footer.scale')}}: 
+                        {{t('footer.scale')}}:
                         <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
                             {{getScaleStringById(item.scaleId)}}
                         </span>
@@ -43,17 +46,43 @@
                 <div class="drawing-option-selected">
                     <i class="ticons ticons-check"></i>
                 </div>
-                <!-- THIS IS OUT OF SCOPE OF MY TICKET HON-6377 BUT I ALREADY DID IT
-                    WHEN YOU GET THE TICKET TO IMPLEMENT DELETE JUST UNCOMMENT THIS, THE CSS SHOULD ALREADY BE THERE 
                 <div class="drawing-option-delete">
-                    <i class="ticons ticons-solid_trash"></i>
-                </div>-->
+                    <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
+                    </i>
+                </div>
             </div>
         </ng-template>
         <ng-template ng-footer-tmp>
             <div class="drawing-select-footer">
-                <div class="drawing-select-footer-upload"><i class="ticons ticons-add_circle_outline"></i> Upload</div>
+              <div class="drawing-select-footer-upload">
+                <button id="uploadDrawing" class="t-button ghost-button x-small" (click)="onOpenUploadModal()">
+                  <i class="ticons ticons-add_circle_outline"></i>{{ t('upload')}}
+                </button>
+              </div>
             </div>
         </ng-template>
     </ng-select>
+
+  <dx-popup [width]="670" [height]="425" [showTitle]="true" [dragEnabled]="false" [closeOnOutsideClick]="true"
+            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal()">
+
+    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+        <div class="card upload-card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col text-center upload-title">{{ t('uploadYourDrawingsModalTitle') }}</div>
+            </div>
+            <div class="uploader-holder">
+              <mep-file-upload
+                [uploadUrl]="uploadUrl"
+                [httpHeaders]="uploadHeaders"
+                (uploaded)="handleFileUploadComplete($event)"
+                (uploadError)="handleFileUploadError($event)"
+              >
+              </mep-file-upload>
+            </div>
+          </div>
+        </div>
+    </div>
+  </dx-popup>
 </div>

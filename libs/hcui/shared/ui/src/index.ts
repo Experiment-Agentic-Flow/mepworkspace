@@ -13,3 +13,6 @@ export * from './lib/models/price-labor-quantity';
 export * from './lib/validators/size-validator';
 export * from './lib/components/mep-estimate-footer/mep-estimate-footer.component';
 export * from './lib/components/messages/notification-box/notification-box.component';
+export * from './lib/components/mep-grid/templates/common/base-cell-template.component';
+export * from './lib/components/mep-grid/validation-rules/range-rule';
+export * from './lib/components/mep-grid/extensions/extension-methods';

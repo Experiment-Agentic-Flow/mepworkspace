@@ -12,10 +12,11 @@ describe('CountrySelectComponent', () => {
   let component: CountrySelectComponent;
   let fixture: ComponentFixture<CountrySelectComponent>;
 
-  const mockedCountries: {code:string, name}[] = [
-    { code: "AF", name: "test" },
-    { code: "AX", name: "test" },
-    { code: "AL", name: "test" },
+  const mockedCountries = [
+    { code: 'AF', name: 'test' },
+    { code: 'AX', name: 'test' },
+    { code: 'AL', name: 'test' },
+    { code: 'RO', name: 'Romania' }
   ];
 
   const translocoServiceStub: TranslocoService = <any>{
@@ -37,53 +38,61 @@ describe('CountrySelectComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [NgSelectModule, NgOptionHighlightModule, FormsModule, ReactiveFormsModule, TranslocoTestingModule],
-      declarations: [ CountrySelectComponent ],
+      declarations: [CountrySelectComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub }
       ]
-    })
-    .compileComponents();
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CountrySelectComponent);
     component = fixture.componentInstance;
+    component.currentCountry = { code: '', name: '' };
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-
   });
 
-
-
   it('should emit selected country', () => {
-    const country = { code: "DK", name: "Denmark" };
-    const expectedValue = "DK";
+    const country = { code: 'DK', name: 'Denmark' };
+    const expectedValue = 'DK';
     const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
 
     component.onSelectionChanged(country);
+
     expect(spyCountryChanged).toHaveBeenCalledWith(expectedValue);
+    expect(component.currentCountry).toEqual(country);
+  });
+
+  it('should reset selected country when search term is empty', () => {
+    const expectedCountryCode = '';
+    const searchTerm = { term: '' };
+    const spyCountryChanged = spyOn(component.selectedCountryChange, 'emit');
+
+    component.onSearch(searchTerm);
+
+    expect(component.currentCountry).toEqual(null);
+    expect(spyCountryChanged).toHaveBeenCalledWith(expectedCountryCode);
+  });
+
+  it('should not reset selected country when search term is not empty', () => {
+    const selectedCountry = { code: 'RO', name: 'Romania' };
+    const searchTerm = { term: 'Rom' };
+    component.currentCountry = selectedCountry;
+
+    component.onSearch(searchTerm);
+
+    expect(component.currentCountry).toEqual(selectedCountry);
   });
 
   using
-    .cases(
-      [
-        'den',
-        { name: "Denmark", code: "DK" },
-        true
-      ],
-      [
-        'yzx',
-        { name: "Denmark", code: "DK" },
-        false
-      ]
-    )
+    .cases(['den', { name: 'Denmark', code: 'DK' }, true], ['yzx', { name: 'Denmark', code: 'DK' }, false])
     .it('searchcountryFn should match searched name within country list', (searchTerm, country, isMatch) => {
       const result = component.searchCountryFn(searchTerm, country);
       expect(result).toEqual(isMatch);
     });
-
 });
