@@ -11,7 +11,7 @@ apps/systemmanager/			@@DaVinci
 apps/systemmanager-e2e/		@@DaVinci
 libs/teklamep/				@@DaVinci
 
-apps/hcui/            @@@EstimationGroup
-apps/hcui-e2e/        @@@EstimationGroup
-libs/hcui/            @@@EstimationGroup
-libs/shared/          @@@EstimationGroup
+apps/hcui/            @@EstimationGroup
+apps/hcui-e2e/        @@EstimationGroup
+libs/hcui/            @@EstimationGroup
+libs/shared/          @@EstimationGroup
