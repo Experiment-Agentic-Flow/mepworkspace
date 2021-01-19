@@ -261,8 +261,9 @@
     "selectSystems": "Suivant : Systèmes",
     "continueWithoutDrawings": "Continuer sans dessin",
     "deleteDrawing": "Supprimer le dessin",
+    "delete": "Supprimer",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "removeDrawing": "Supprimer le dessin",
+    "removeDrawing": "Unable to delete drawing",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
@@ -1284,5 +1285,34 @@
       "status": "Statut"
     },
     "failedLoadContracts": "Erreur lors du chargement des contrats"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Prix final",
+      "estimateExport": "L'offre Export",
+      "estimateName": "Nom de l'offre",
+      "estimateNumber": "Numéro de l'offre",
+      "laborUnits": "Unités de main d'œuvre",
+      "measurementUnits": "Unités de mesure",
+      "contentLanguage": "Langue du catalogue",
+      "totalLaborHours": "Total des heures de main d'œuvre",
+      "estimateTotal": "Total de l'offre",
+      "finalTotalMarkup": "Total final des suppléments et des taxes",
+      "material": "Matériel",
+      "labor": "Main d'œuvre",
+      "equipment": "de location",
+      "expenses": "généraux",
+      "tax": "TVA",
+      "subTotal": "Sous-total",
+      "overhead": "Frais généraux",
+      "markup": "Supplément",
+      "total": "Total",
+      "adjustment": "Ajustement",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sous-traitants",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    }
   }
 }
