@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { WbsNode } from '../../models/wbs-node.model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-work-breakdown-selection',
@@ -18,13 +18,13 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   }
 
   onCreateNewWbs(name: string) {
-    const wbsSet: WbsNode = {
+    const wbsNode: WbsNode = {
       nodeId: '',
       nodeName: name,
       treeId: '',
       forestId: ''
     }
-    return wbsSet;
+    return wbsNode;
   }
 
   onChanges(event: WbsNode) {

@@ -146,7 +146,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     });
   });
 
-  it('should set wbsSetItems$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
+  it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
     const nodes = [<any>{nodeName: 'test'}];
@@ -157,13 +157,13 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture.detectChanges();
 
     let result;
-    component.wbsSetItems$.subscribe(res => result = res);
+    component.wbsNodes$.subscribe(res => result = res);
 
     expect(result).toEqual(nodes);
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not set wbsSetItems$ and not add wbs control when featureWBS is false', () => {
+  it('should not set wbsNodes$ and not add wbs control when featureWBS is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
@@ -172,7 +172,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.wbsSetItems$).toEqual(undefined);
+    expect(component.wbsNodes$).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 

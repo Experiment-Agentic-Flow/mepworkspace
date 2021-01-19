@@ -41,10 +41,7 @@ export class WbsOrganizerService {
   }
 
   listNodes(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>>{
-    const nodes = this.organizerClient.listNodes(forestId, treeId) as Promise<
-      TC.ServiceResponse<ListNodesResponse>
-    >;
-    return from(nodes);
+    return from(this.organizerClient.listNodes(forestId, treeId));
   }
 
   private validateConfiguration() {

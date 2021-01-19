@@ -1,7 +1,7 @@
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { WbsNode } from '@hcworkspace/hcui/shared/ui';
+import { WbsNode } from '../models/wbs-node.model';
 
 export const checkforCustomerWbsForest = createAction(
   '[Wbs] Check for Customer Wbs Forest',

@@ -9,7 +9,6 @@ import { EMPTY, of } from 'rxjs';
 describe('WbsFacade', () => {
   const initialState: WbsState = {
     customerForest: undefined,
-    customerReferenceTreeId: undefined,
     wbsReferenceDataList: null,
     nodes: []
   };
@@ -43,7 +42,7 @@ describe('WbsFacade', () => {
     });
 
     const emits = [];
-    subject.getWbsByRegionIndustryName(region, industry, treeName).subscribe(data => emits.push(data));
+    subject.getWbsReferenceData(region, industry, treeName).subscribe(data => emits.push(data));
     expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry });
   });
 });

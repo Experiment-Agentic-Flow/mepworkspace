@@ -3,7 +3,7 @@ import * as WbsActions from './wbs.actions';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { WbsNode } from '@hcworkspace/hcui/shared/ui';
+import { WbsNode } from '../models/wbs-node.model';
 
 describe('Wbs Reducer', () => {
   it('should set customerForest with forestId on createCustomerForestWbsSuccess', () => {
@@ -33,15 +33,6 @@ describe('Wbs Reducer', () => {
     const newState = reducer(initialState, action);
 
     expect(newState.wbsReferenceDataList).toEqual(wbsReferenceDataResponse);
-  });
-
-  it('should set customerReferenceTreeId with treeId on checkforCustomerWbsForest', () => {
-    const treeId = 'testTreeId';
-    const action = WbsActions.checkforCustomerWbsForest({ referenceTreeId: treeId });
-
-    const newState = reducer(initialState, action);
-
-    expect(newState.customerReferenceTreeId).toEqual(treeId);
   });
 
   it('should set customerForest with forestId on customerHasWbsForest', () => {

@@ -1,16 +1,15 @@
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, tap, withLatestFrom, catchError, take } from 'rxjs/operators';
+import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import * as WbsActions from './wbs.actions';
-import { catchError, take } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/utils-common';
 import { WbsService } from '../services/wbs.service';
-import { of } from 'rxjs';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { WbsNode } from '@hcworkspace/hcui/shared/ui';
+import { WbsNode } from '../models/wbs-node.model';
 
 @Injectable()
 export class WbsEffects {
@@ -87,9 +86,9 @@ export class WbsEffects {
   loadReferenceDataSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadWbsReferenceDataSuccess),
-      withLatestFrom(this.wbsStateService.companyRegion$, this.wbsStateService.companyIndustry$),
-      switchMap(([_, region, industry]) => {
-        return this.wbsFacade.getWbsByRegionIndustryName(region, industry, this.wbsReferenceTreeName).pipe(
+      withLatestFrom(this.wbsStateService.companySettings$),
+      switchMap(([_, companySettings]) => {
+        return this.wbsFacade.getWbsReferenceData(companySettings.region, companySettings.industry, this.wbsReferenceTreeName).pipe(
           take(1),
           map(data => {
             if (data != null) {

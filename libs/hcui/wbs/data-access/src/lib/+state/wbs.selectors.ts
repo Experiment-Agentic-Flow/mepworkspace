@@ -10,13 +10,8 @@ const getAllWbsReferenceData = createSelector(
 
 const getWbsByRegionIndustryName = createSelector(
   getAllWbsReferenceData,
-  (wbsRefenceData: WbsReferenceData[], props: { region: string, industry: string, treeName: string }) =>
-  wbsRefenceData ? wbsRefenceData.find(data => data.region === props.region && data.industry === props.industry && data.treeName === props.treeName) : null
-);
-
-const getReferenceDataTreeId = createSelector(
-  getWbsState,
-  state => state.customerReferenceTreeId
+  (wbsReferenceData: WbsReferenceData[], props: { region: string, industry: string, treeName: string }) =>
+  wbsReferenceData ? wbsReferenceData.find(data => data.region === props.region && data.industry === props.industry && data.treeName === props.treeName) : null
 );
 
 const getNodes = createSelector(
@@ -27,6 +22,5 @@ const getNodes = createSelector(
 export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsByRegionIndustryName,
-  getReferenceDataTreeId,
   getNodes
 };
