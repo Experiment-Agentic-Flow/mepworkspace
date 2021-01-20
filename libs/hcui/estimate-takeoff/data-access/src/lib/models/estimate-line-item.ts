@@ -1,16 +1,22 @@
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export interface EstimateLineItem {
   id: string;
+  catalog: Catalog;
+  catalogNumber?: string;
+  itemDescription: string;
+  discountMultiplier: number;
   estimateId: string;
   itemId: string;
-  catalogueNumber?: string;
-  itemName: string;
-  discountMultiplier: number;
+  itemType: string;
   labor: number;
   laborTotal: number;
-  priceLaborUnit: string;
+  manufacturer: string;
+  material: string;
   netPrice: number;
-  pricePerUnit: string;
-  quantity: number;
-  sizeId?: string;
+  priceLaborUnit: string;
+  priceTotal: number;
+  size: string; // used for size property from a Content Source
+  sizes: string[]; // used to store size1, size2, size3
   unitPrice: number;
+  quantity: number;
 }

@@ -46,32 +46,11 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe(selectedItem => {
       if (selectedItem) {
         this.estimateLineItem = selectedItem;
-        this.estimateLineItem.quantity = 0;
-        this.estimateLineItem.discountMultiplier = 1;
         this.updateLaborAndPrice();
 
         this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
       }
     });
-
-    // this is used for testing purposed so QA can be done on develop
-    // once the task to integrate the value from search is done, this can be removed
-    // this.estimateLineItem = <EstimateLineItem>{
-    //   id: 'test',
-    //   estimateId: 'test',
-    //   itemId: 'test',
-    //   catalogueNumber: 'WA180',
-    //   itemName: 'test',
-    //   discountMultiplier: 0,
-    //   labor: 5,
-    //   laborTotal: 0,
-    //   priceLaborUnit: '1',
-    //   netPrice: 10,
-    //   pricePerUnit: 'Ft',
-    //   quantity: 2,
-    //   sizeId: '6',
-    //   unitPrice: 0
-    // };
   }
 
   onQuantityEdited(quantity: number) {
@@ -95,7 +74,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   private updateLaborAndPrice() {
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.netPrice
+        price: this.estimateLineItem.unitPrice
       },
       labor: {
         labor: this.estimateLineItem.labor

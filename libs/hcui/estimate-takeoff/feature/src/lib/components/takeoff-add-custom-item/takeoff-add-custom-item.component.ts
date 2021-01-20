@@ -83,7 +83,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.netPrice
+        price: this.estimateLineItem.unitPrice
       },
       labor: {
         labor: this.estimateLineItem.labor
