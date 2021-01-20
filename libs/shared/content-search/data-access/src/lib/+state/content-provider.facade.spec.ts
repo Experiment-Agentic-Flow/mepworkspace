@@ -96,6 +96,27 @@ describe('ContentProviderFacade', () => {
     });
   });
 
+  describe('selectedContentProviderId$', () => {
+    it('should emit the currently selected provider Id', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.select = jasmine.createSpy('select').and.callFake(selector => {
+       if (selector === contentSearchQuery.getSelectedProvider) {
+          return of('provider-id-1');
+        }
+        else {
+          return EMPTY;
+        }
+      });
+      const subject = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
+
+      const emits = [];
+      subject.selectedContentProviderId$.subscribe(result => emits.push(result));
+
+      expect(emits[0]).toEqual('provider-id-1');
+    });
+  });
+
+
   describe('removeContentProviders', () =>{
     it('should dispatch an action to remove all content providers', () => {
       const mockStore = TestBed.inject(Store);
@@ -103,7 +124,7 @@ describe('ContentProviderFacade', () => {
 
       const subject = <ContentProviderFacade>TestBed.inject(ContentProviderFacade);
       subject.removeContentProviders();
-      
+
       expect(mockStore.dispatch).toHaveBeenCalledWith(ContentSearchActions.removeContentProviders());
     });
   })

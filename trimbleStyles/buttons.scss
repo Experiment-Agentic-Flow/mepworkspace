@@ -65,6 +65,23 @@
 
   }
 
+  &.danger-button{
+    background-color: $col_red;
+
+    &:hover:enabled, &:focus{
+      background-color: $col_red_dark;
+    }
+
+    &:active{
+      background-color: $col_red_dark_2;
+    }
+
+    &:disabled{
+      background-color: $col_red_pale_3;
+      color: $col_gray_light_2;
+    }
+  }
+
   &:disabled {
     opacity: 0.5;
   }

@@ -332,7 +332,7 @@ describe('RegionSelectionComponent', () => {
     it('should show progress indicator when company settings having any pending actions', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade) as ApplicationSettingsFacade;
       appSettingsFacade.isCompanySettingsPending$ = of(true);
-      
+
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       fixture.detectChanges();
 
@@ -360,5 +360,17 @@ describe('RegionSelectionComponent', () => {
       expect(emits[0]).toBeFalsy();
       expect(emits[1]).toBeTruthy();
     });
+  });
+
+  it('should set companySettingsModel.estimationSettings with values from application settings on init', () => {
+    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    const expectedEstimationSettings = { wbsForestId : "WbsCustomerForest" };
+    appSettingsFacade.companySettings$ = of(<any>{ region: 'UK', estimationSettings: expectedEstimationSettings });
+
+    fixture = TestBed.createComponent(RegionSelectionComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.companySettingsModel.estimationSettings).toEqual(expectedEstimationSettings);
   });
 });
