@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { GridColumn } from '../models/grid-column';
+import { GridColumn } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Injectable({
   providedIn: 'root'

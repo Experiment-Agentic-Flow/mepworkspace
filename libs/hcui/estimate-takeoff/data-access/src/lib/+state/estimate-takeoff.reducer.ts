@@ -1,3 +1,4 @@
+import { EstimateLineItem } from '../models/estimate-line-item';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -5,6 +6,7 @@ export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
+  selectedEstimateLineItem: EstimateLineItem;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -14,7 +16,8 @@ export interface EstimateTakeoffPartialState {
 export const initialState: EstimateTakeoffState = {
   // set initial required properties
   activated: false,
-  isAddTakeoffSliderOpened: false
+  isAddTakeoffSliderOpened: false,
+  selectedEstimateLineItem: undefined
 };
 
 export function estimatesTakeoffReducer(
@@ -33,6 +36,13 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAddTakeoffSliderOpened: action.opened
+      };
+      break;
+    }
+    case EstimateTakeoffActions.setSelectedEstimateLineItem.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: action.item
       };
       break;
     }

@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
-import { EstimateLineItem } from '../../models/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   CreateCustomItemFormModel,
