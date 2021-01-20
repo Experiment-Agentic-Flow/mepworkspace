@@ -17,13 +17,13 @@ export class SwissProviderConfig {
   private getGridColumns() {
     return <GridColumn[]>[
       this.gridDefinition.catalogNumber,
-      this.gridDefinition.itemName,
+      this.gridDefinition.itemDescription,
       this.gridDefinition.quantity,
       this.gridDefinition.unitPrice,
       this.gridDefinition.discountMultiplier,
       this.gridDefinition.netPrice,
-      this.gridDefinition.unitLabor,
-      this.gridDefinition.pricePerUnit,
+      this.gridDefinition.labor,
+      this.gridDefinition.priceLaborUnit,
       this.gridDefinition.priceTotal,
       this.gridDefinition.laborTotal
     ];

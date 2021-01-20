@@ -26,7 +26,7 @@ describe('CustomItemGridColumnDefinition', () => {
       { propertyName: 'manufacturer', expected: { dataField: 'manufacturer', alignment: 'left' } },
       { propertyName: 'price', expected: { dataField: 'price', alignment: 'right' } },
       { propertyName: 'labor', expected: { dataField: 'laborHours', alignment: 'right' } },
-      { propertyName: 'pricePerUnit', expected: { dataField: 'pricePerUnit', alignment: 'right' } },
+      { propertyName: 'priceLaborUnit', expected: { dataField: 'priceLaborUnit', alignment: 'right' } },
       { propertyName: 'quantityIs', expected: { dataField: 'quantityIs', alignment: 'left' } }
     ];
     cases.forEach(testData => {

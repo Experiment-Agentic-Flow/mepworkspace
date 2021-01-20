@@ -1,8 +1,7 @@
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { EstimateLineItem } from '../../models/estimate-line-item';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
 import { DataGridRegion } from '../../regional-grid-configurations/data-grid-region';
@@ -45,16 +44,15 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       id: 'test',
       estimateId: 'test',
       itemId: 'test',
-      catalogueNumber: 'WA180',
-      itemName: 'test',
+      catalogNumber: 'WA180',
+      itemDescription: 'test',
       discountMultiplier: 0,
       labor: 5,
       laborTotal: 0,
       priceLaborUnit: '1',
+      size: '22X4mm',
       netPrice: 10,
-      pricePerUnit: 'Ft',
       quantity: 2,
-      sizeId: '6',
       unitPrice: 0
     };
 
