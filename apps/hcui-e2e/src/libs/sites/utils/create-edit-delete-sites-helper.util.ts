@@ -65,7 +65,6 @@ export async function editSite(siteName: string, addrLine1: string, addrLine2: s
 }
 
 export async function editMandatoryFieldForSite(siteName: string) {
-    const sitesPage = new SitesPage();
     const sitesDetailsPage = new SitesDetailsPage();
     await sitesDetailsPage.clickFirstSite();
     await sitesDetailsPage.emptySiteNameForm();
@@ -74,9 +73,9 @@ export async function editMandatoryFieldForSite(siteName: string) {
 }
 
 export async function cancelEditSite(siteName: string, addrLine1: string, addrLine2: string, cityName: string, stateName: string, postalCode: string) {
-    const sitesPage = new SitesPage();
     const sitesDetailsPage = new SitesDetailsPage();
-    await sitesPage.clickCreateNewButton();
+    await sitesDetailsPage.clickFirstSite();
+    await sitesDetailsPage.emptySiteNameForm();
     await sitesDetailsPage.enterValueInSiteNameField(siteName);
     await sitesDetailsPage.enterValueInAddrLine1Field(addrLine1);
     await sitesDetailsPage.enterValueInAddrLine2Field(addrLine2);
