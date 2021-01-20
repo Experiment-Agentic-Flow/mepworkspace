@@ -9,8 +9,6 @@ import {
   TemplateRef,
 } from '@angular/core';
 
-import { TranslocoService } from '@ngneat/transloco';
-
 @Component({
   selector: 'mep-ui-slider-panel',
   templateUrl: './slider-panel.component.html',
@@ -54,6 +52,10 @@ export class SliderPanelComponent implements OnInit {
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('showCloseBtn') public showCloseBtn = true;
+
+  @Input() public showMepBusy = false;
+  @Input() public mepBusySize = 'small';
+  @Input() public mepBusyPosition = 'centre';
 
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();

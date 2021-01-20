@@ -576,7 +576,7 @@
       "discountMultiplier": "Discount Multiplier",
       "labor": "Labor",
       "hrs": "Hrs",
-      "pricePerUnit": "Price / Labor Unit",
+      "priceLaborUnit": "Price / Labor Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",

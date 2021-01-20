@@ -49,10 +49,10 @@ export class CustomItemGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.labor')
   });
 
-  pricePerUnit = createColumnOptions({
+  priceLaborUnit = createColumnOptions({
     alignment: 'right',
-    dataField: 'pricePerUnit',
-    caption: this.translocoService.translate('estimateTakeoff.grid.pricePerUnit')
+    dataField: 'priceLaborUnit',
+    caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')
   });
 
   quantityIs = createColumnOptions({
