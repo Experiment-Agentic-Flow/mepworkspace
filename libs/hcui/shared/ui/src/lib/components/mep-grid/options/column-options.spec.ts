@@ -16,6 +16,8 @@ describe('createColumnOptions', () => {
     expect(options.headerCellTemplate).toEqual('defaultHeaderCell');
     expect(options.visible).toBeTruthy();
     expect(options.allowSorting).toBeFalsy();
+    expect(options.allowReordering).toBeTruthy();
+    expect(options.allowResizing).toBeTruthy();
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -25,7 +27,9 @@ describe('createColumnOptions', () => {
       cellTemplate: 'precisionThreeCell',
       headerCellTemplate: 'currencyHeaderCell',
       visible: false,
-      allowSorting: true
+      allowSorting: true,
+      allowReordering:false,
+      allowResizing:false
     });
 
     expect(options.alignment).toEqual('right');
@@ -34,5 +38,7 @@ describe('createColumnOptions', () => {
     expect(options.headerCellTemplate).toEqual('currencyHeaderCell');
     expect(options.visible).toBeFalsy();
     expect(options.allowSorting).toBeTruthy();
+    expect(options.allowReordering).toBeFalsy();
+    expect(options.allowResizing).toBeFalsy();
   });
 });

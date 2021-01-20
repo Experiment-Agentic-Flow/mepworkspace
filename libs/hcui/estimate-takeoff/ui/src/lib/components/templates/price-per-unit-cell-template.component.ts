@@ -13,9 +13,11 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
     </div>
   `
 })
-export class PricePerUnitCellTemplateComponent implements BaseCellTemplateComponent {
+export class PricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
-  constructor(private translocoLocaleService: TranslocoLocaleService) {}
+  constructor(private translocoLocaleService: TranslocoLocaleService) {
+    super();
+  }
 
   public formatPricePerUnit = value => {
     const converted = Number(value);
