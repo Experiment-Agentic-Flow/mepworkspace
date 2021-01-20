@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
@@ -6,17 +6,30 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateLineItem } from '../models/estimate-line-item';
+import { Observable } from 'rxjs';
+import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root'
 })
 export class EstimateLineItemService {
+
+  headers = { headers: { 'No-Toast-On-Error': 'true' } };
+
   constructor(
+    @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
+    private httpClient: HttpClient,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService
   ) {}
+
+
+  addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
+    return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
+  }
 
   createEstimateLineItemFromCatalog(itemId: string, catalogKey: string) {
     switch (catalogKey) {

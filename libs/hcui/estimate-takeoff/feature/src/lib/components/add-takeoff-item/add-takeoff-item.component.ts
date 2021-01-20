@@ -1,7 +1,7 @@
 import {
-  EstimateTakeoffFacade,
+  EstimateLineItem,
   EstimateLineItemService,
-  EstimateLineItem
+  EstimateTakeoffFacade
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';

@@ -575,7 +575,7 @@
       "discountMultiplier": "Discount Multiplier",
       "labor": "Labour",
       "hrs": "Hrs",
-      "pricePerUnit": "Price / Labour Unit",
+      "priceLaborUnit": "Price / Labour Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",
@@ -1001,8 +1001,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Work Breakdown",
-      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+      "workBreakdownSection": "Work Breakdown",
+      "workBreakdownPlaceholder": "Filter or add new tag"
     }
   },
   "countries": {

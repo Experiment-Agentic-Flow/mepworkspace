@@ -27,7 +27,7 @@ export class CustomItemGridNaMechanicalConfig {
       this.columnDefinitions.manufacturer,
       this.columnDefinitions.price,
       this.columnDefinitions.labor,
-      this.columnDefinitions.pricePerUnit,
+      this.columnDefinitions.priceLaborUnit,
       this.columnDefinitions.quantityIs
     ];
   }

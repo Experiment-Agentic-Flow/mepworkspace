@@ -575,7 +575,7 @@
       "discountMultiplier": "Facteur de réduction",
       "labor": "Main d'oeuvre",
       "hrs": "hrs",
-      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
       "netPrice": "Prix net",
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
@@ -1002,8 +1002,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Subdivision",
-      "workBreakdownPlaceholder": "Tapez pour filtrer ou entrer une nouvelle étiquette"
+      "workBreakdownSection": "Subdivision",
+      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]"
     }
   },
   "countries": {
