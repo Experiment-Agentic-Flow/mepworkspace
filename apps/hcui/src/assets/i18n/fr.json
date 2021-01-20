@@ -263,7 +263,7 @@
     "deleteDrawing": "Supprimer le dessin",
     "delete": "Supprimer",
     "cannotDeleteMessage": "Vous ne pouvez pas supprimer ce dessin car des saisies ou des annotations sont déjà associés à ce dessin.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Impossible de supprimer le dessin",
     "sureToDelete": "Voulez-vous vraiment supprimer le dessin \"{{drawingName}}\" ?",
     "loadDrawings": "Erreur lors du chargement des dessins",
     "convertDrawing": "Erreur lors du traitement du dessin",
@@ -575,7 +575,7 @@
       "discountMultiplier": "Facteur de réduction",
       "labor": "Main d'oeuvre",
       "hrs": "hrs",
-      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
       "netPrice": "Prix net",
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
@@ -970,6 +970,7 @@
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
     "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Aucun pays trouvé",
     "failedLoadSites": "Erreur lors du chargement des sites",
     "failedSaveSite": "Erreur lors de l'enregistrement du site",
     "failedDeleteSite": "Erreur lors de la suppression du site",
@@ -1001,8 +1002,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Subdivision",
-      "workBreakdownPlaceholder": "Tapez pour filtrer ou entrer une nouvelle étiquette"
+      "workBreakdownSection": "Subdivision",
+      "workBreakdownPlaceholder": "[Filtrer ou ajouter une nouvelle balise]"
     }
   },
   "countries": {

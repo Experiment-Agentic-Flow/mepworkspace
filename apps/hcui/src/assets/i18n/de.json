@@ -263,7 +263,7 @@
     "deleteDrawing": "Zeichnung löschen",
     "delete": "Löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
@@ -575,7 +575,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -970,6 +970,7 @@
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
     "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
@@ -1001,8 +1002,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Gliederung",
-      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+      "workBreakdownSection": "Gliederung",
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
     }
   },
   "countries": {

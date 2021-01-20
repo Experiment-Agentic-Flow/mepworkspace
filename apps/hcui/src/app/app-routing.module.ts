@@ -117,10 +117,9 @@ const appRoutes: Routes = [
   {
     path: 'mycontent',
     children: [...itemManagerRoutes],
-    canActivate: [FeatureFlagGuard, MepAuthGuard],
+    canActivate: [MepAuthGuard],
     //canActivateChild: [MyContentGuard],
     data: {
-      featureFlagGuard: { name: 'TRUEST_ITEMMANAGER', redirectTo: 'estimates' },
       myContentGuard: { redirectTo: 'estimates' }
     }
   },
