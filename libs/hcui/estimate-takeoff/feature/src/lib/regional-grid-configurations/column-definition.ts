@@ -9,22 +9,22 @@ export class ColumnDefinition {
   constructor(private translocoService: TranslocoService) {}
 
   catalogNumber: GridColumn = {
-    dataField: 'catalogueNumber',
+    dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
     allowFiltering: true,
     allowEditing: false
   };
 
-  itemName: GridColumn = {
-    dataField: 'itemName',
+  itemDescription: GridColumn = {
+    dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     allowFiltering: true,
     allowEditing: false,
     width: 270
   };
 
-  sizeId: GridColumn = {
-    dataField: 'sizeId',
+  size: GridColumn = {
+    dataField: 'sizes',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     allowFiltering: true,
     minWidth: 50,
@@ -65,8 +65,8 @@ export class ColumnDefinition {
     headerCellTemplate: 'netPriceHeaderTemplate'
   };
 
-  unitLabor: GridColumn = {
-    dataField: 'unitLabor',
+  labor: GridColumn = {
+    dataField: 'labor',
     caption: `${this.translocoService.translate('estimateTakeoff.grid.labor')} (${this.translocoService.translate(
       'estimateTakeoff.grid.hrs'
     )})`,
@@ -75,9 +75,9 @@ export class ColumnDefinition {
     cellTemplate: 'precisionThreeCell'
   };
 
-  pricePerUnit: GridColumn = {
-    dataField: 'pricePerUnit',
-    caption: `${this.translocoService.translate('estimateTakeoff.grid.pricePerUnit')}`,
+  priceLaborUnit: GridColumn = {
+    dataField: 'priceLaborUnit',
+    caption: `${this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')}`,
     allowFiltering: true,
     allowEditing: false
   };

@@ -575,7 +575,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -1002,8 +1002,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Gliederung",
-      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+      "workBreakdownSection": "Gliederung",
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
     }
   },
   "countries": {

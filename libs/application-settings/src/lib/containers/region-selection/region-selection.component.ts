@@ -83,6 +83,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
+      this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
     });
