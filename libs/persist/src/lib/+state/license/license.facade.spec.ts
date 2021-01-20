@@ -23,7 +23,6 @@ describe('LicenseFacade', () => {
         'TruEst_SwissLicense',
         'TruEst_MCAA_Labor',
         'TruEst_Schedule_Items',
-        'TRUEST_ITEMMANAGER',
         'TruEst_TakeoffListMgmt',
         'TruEst_Application_Settings',
         'TruEst_IndustrySetting',
@@ -113,21 +112,6 @@ describe('LicenseFacade', () => {
 
     const emits = [];
     facade.featureScheduleItems$.subscribe(data => emits.push(data));
-
-    expect(emits).toEqual([true]);
-  });
-
-  it('featureItemManager$ should return whether the current user has the TRUEST_ITEMMANAGER feature flag', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake(selector => {
-      if (selector === licenseQuery.featureFlagData) {
-        return of(<FeatureToggleData>(<unknown>{ TRUEST_ITEMMANAGER: true }));
-      }
-    });
-    const facade = TestBed.inject(LicenseFacade);
-
-    const emits = [];
-    facade.featureItemManager$.subscribe(data => emits.push(data));
 
     expect(emits).toEqual([true]);
   });

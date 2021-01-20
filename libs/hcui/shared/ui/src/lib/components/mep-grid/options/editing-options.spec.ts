@@ -11,6 +11,7 @@ describe('createEditingOptions', () => {
     expect(options.mode).toEqual('row');
     expect(options.useIcons).toBeTruthy();
     expect(options.texts.confirmDeleteMessage).toBeNull();
+    expect(options.selectTextOnEditStart).toBeTruthy();
   });
 
   it('should maintain configured column options over their defaults', () => {
@@ -20,7 +21,8 @@ describe('createEditingOptions', () => {
       allowUpdating: false,
       mode: 'cell',
       useIcons: false,
-      texts: { confirmDeleteMessage: 'message'}
+      texts: { confirmDeleteMessage: 'message'},
+      selectTextOnEditStart: false
     })
 
     expect(options.allowAdding).toBeFalsy();
@@ -29,5 +31,6 @@ describe('createEditingOptions', () => {
     expect(options.mode).toEqual('cell');
     expect(options.useIcons).toBeFalsy();
     expect(options.texts.confirmDeleteMessage).toEqual('message');
+    expect(options.selectTextOnEditStart).toBeFalsy();
   });
 });
