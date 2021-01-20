@@ -42,7 +42,8 @@ describe('ContentSearchComponent', () => {
       cancelSearch() { },
       clearState() { },
       selectedFilterCategories$: of([]),
-      isSearching$: of(false)
+      isSearching$: of(false),
+      searchTerm$: of('')
     };
 
     TestBed.configureTestingModule({
@@ -164,7 +165,7 @@ describe('ContentSearchComponent', () => {
     const resultsPanelComponent = fixture.debugElement.nativeElement.querySelector('search-results-panel');
 
     component.ngOnInit();
-    
+
     expect(component.isSearchPerformed).toBe(false);
 
     expect(beginYourSearchComponent).not.toBeNull();
@@ -254,6 +255,27 @@ describe('ContentSearchComponent', () => {
 
     // Assert
     expect(contentSearchFacade.clearState).toHaveBeenCalled();
+  });
+
+  it('should display search result if the keyword search is in state', () => {
+    const contentSearchConfigurationService = TestBed.inject(
+      ContentSearchConfigurationService
+    ) as ContentSearchConfigurationService;
+    spyOnProperty(contentSearchConfigurationService, 'options', 'get').and.returnValue(<any>{
+      persistSearchState: true
+    });
+
+    const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
+    contentSearchFacade.searchTerm$ =  of('search-term')
+
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+
+    // Act
+    testFixture.detectChanges();
+
+    // Assert
+    expect(component.isSearchPerformed).toBeTruthy();
   });
 
   it('should automatically start a clear state if not persisting search state', () => {

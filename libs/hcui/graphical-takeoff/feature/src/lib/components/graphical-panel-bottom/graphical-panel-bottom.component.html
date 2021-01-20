@@ -1,5 +1,5 @@
 <mep-ui-slider-panel
-  id="graphical-takeoff-bottom-panel"
+  id="graphical-takeoff-bottom-panel-search"
   direction="bottom"
   [canTrapFocus]="true"
   [isOpen]="isPanelOpen"
@@ -7,6 +7,10 @@
 >
 
   <ng-template #panelContent>
+    <div id="contentSearchContainer" *ngIf="activePanel === 'search'">
+      <mep-content-search data-test="new-content-search"></mep-content-search>
+    </div>
+    
   </ng-template>
 
  </mep-ui-slider-panel>

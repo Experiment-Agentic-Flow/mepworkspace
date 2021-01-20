@@ -4744,6 +4744,98 @@
         }
       }
     },
+    "hcui-purchase-orders-ui": {
+      "projectType": "library",
+      "root": "libs/hcui/purchase-orders/ui",
+      "sourceRoot": "libs/hcui/purchase-orders/ui/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/purchase-orders/ui/tsconfig.lib.json"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/purchase-orders/ui/src/test.ts",
+            "tsConfig": "libs/hcui/purchase-orders/ui/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/purchase-orders/ui/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-purchase-orders-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/purchase-orders/feature",
+      "sourceRoot": "libs/hcui/purchase-orders/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/purchase-orders/feature/tsconfig.lib.json"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/purchase-orders/feature/src/test.ts",
+            "tsConfig": "libs/hcui/purchase-orders/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/purchase-orders/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-purchase-orders-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/purchase-orders/data-access",
+      "sourceRoot": "libs/hcui/purchase-orders/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/purchase-orders/data-access/tsconfig.lib.json",
+              "libs/hcui/purchase-orders/data-access/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/purchase-orders/data-access/**"
+            ]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/purchase-orders/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/purchase-orders/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/purchase-orders/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "hcui-estimate-export-data-access": {
       "projectType": "library",
       "root": "libs/hcui/estimate-export/data-access",
@@ -4766,37 +4858,6 @@
             "main": "libs/hcui/estimate-export/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "style": "scss"
-        }
-      }
-    },
-    "hcui-estimate-export-feature": {
-      "projectType": "library",
-      "root": "libs/hcui/estimate-export/feature",
-      "sourceRoot": "libs/hcui/estimate-export/feature/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "libs/hcui/estimate-export/feature/tsconfig.lib.json",
-              "libs/hcui/estimate-export/feature/tsconfig.spec.json"
-            ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/estimate-export/feature/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/hcui/estimate-export/feature/src/test.ts",
-            "tsConfig": "libs/hcui/estimate-export/feature/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-export/feature/karma.conf.js"
           }
         }
       },

@@ -150,6 +150,8 @@ import { StateService as GraphicalTakeoffStateServiceInterface } from '@hcworksp
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsConfig } from './module-configs/wbsConfig';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
+import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -282,7 +284,9 @@ import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/w
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
-    HcuiEstimateExportDataAccessModule
+    HcuiEstimateExportDataAccessModule,
+    HcuiContractsFeatureModule,
+    HcuiContractsDataAccessModule
   ],
   bootstrap: [AppComponent]
 })
