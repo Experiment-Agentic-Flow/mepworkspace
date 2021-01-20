@@ -3,7 +3,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
-import { wbsSetMockItems$ } from '@hcworkspace/hcui/shared/ui';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
@@ -41,7 +40,10 @@ describe('TakeoffAddCustomItemComponent', () => {
     },
     selectedEstimateId$: of('1234'),
     addEstimateLineItem() {},
-    isItemAdded$: EMPTY
+    isItemAdded$: EMPTY,
+    get customerWbsNodes$() {
+      return of();
+    }
   };
 
   beforeEach(async(() => {
@@ -157,25 +159,24 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(formSpy).toHaveBeenCalled();
   });
 
-  it('should set wbsSetItems$ with mock items and add wbs control when featureWBS is true', () => {
+  it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
+    const nodes = [<any>{nodeName: 'test'}];
+    spyOnProperty(stateService, 'customerWbsNodes$').and.returnValue(of(nodes));
 
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-
     fixture.detectChanges();
 
-    let wbsSetMockItems;
-    wbsSetMockItems$.subscribe(result => (wbsSetMockItems = result));
     let result;
-    component.wbsSetItems$.subscribe(res => (result = res));
+    component.wbsNodes$.subscribe(res => result = res);
 
-    expect(result).toEqual(wbsSetMockItems);
+    expect(result).toEqual(nodes);
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not set wbsSetItems$ with mock items and not add wbs control when featureWBS is false', () => {
+  it('should not set wbsNodes$ and not add wbs control when featureWBS is false', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
 
@@ -184,7 +185,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture.detectChanges();
 
-    expect(component.wbsSetItems$).toEqual(undefined);
+    expect(component.wbsNodes$).toEqual(undefined);
     expect(component.itemForm.controls.workBreakdown).toBeFalsy();
   });
 

@@ -1,10 +1,10 @@
 import { OrganizerClient } from './organizer.client';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { WbsConfig } from '../config/wbsConfig';
 import * as TC from 'trimble-connect-sdk';
 import { WbsOrganizerService } from './wbs.organizer.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { CreateTreeRequest } from 'trimble-connect-sdk';
+import { CreateTreeRequest, ListNodesResponse } from 'trimble-connect-sdk';
 import { LogsFacade } from '@hcworkspace/logger';
 import { using } from 'jasmine-test-cases';
 
@@ -16,7 +16,8 @@ describe('WbsOrganizerService', () => {
 
   const orgClientStub: OrganizerClient = <any>{
     config: {},
-    createTree() {}
+    createTree() {},
+    listNodes() {}
   };
 
   const logsFacade: LogsFacade = <any>{
@@ -57,7 +58,7 @@ describe('WbsOrganizerService', () => {
     const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(resultResponse));
     const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
 
-    service.createCustomerForest(WBS_FOREST, "3").subscribe(serviceResponse => {
+    service.createCustomerForest(WBS_FOREST, '3').subscribe(serviceResponse => {
       expect(serviceResponse).toBeTruthy();
       expect(serviceResponse).toEqual(resultResponse);
     });
@@ -68,7 +69,17 @@ describe('WbsOrganizerService', () => {
     const expectedTreeRequest: CreateTreeRequest = {
       id: '3',
       type: 'MEP Estimation WBS',
-      name: 'Work Breakdown'
+      name: 'Work Breakdown',
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: '*',
+            action: '*',
+            resource: '*'
+          }
+        ]
+      }
     };
     expect(orgClientSpy).toHaveBeenCalledWith(resultResponse.data.forestId, expectedTreeRequest);
   });
@@ -107,14 +118,46 @@ describe('WbsOrganizerService', () => {
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
     });
 
-    using.cases(null, undefined).it('createCustomerForest should throw error when treeId is not defined', treeId => {
-      const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+  using.cases(null, undefined).it('createCustomerForest should throw error when treeId is not defined', treeId => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
 
-      const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
-      orgClient.config.credentials = { token: '12345' };
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+    orgClient.config.credentials = { token: '12345' };
 
-      expect(() => service.createCustomerForest('testForestId', treeId)).toThrowError(
-        'Workbreakdown Reference Tree Id is not defined'
-      );
+    expect(() => service.createCustomerForest('testForestId', treeId)).toThrowError(
+      'Workbreakdown Reference Tree Id is not defined'
+    );
+  });
+
+  it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
+    const service: WbsOrganizerService = TestBed.inject(WbsOrganizerService);
+    const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
+
+    const forestId = 'testForest';
+    const treeId = 'testtreeId';
+    const nodes = [
+      <any>{
+        forestId: forestId,
+        treeId: treeId,
+        name: 'testNodeName',
+        id: 'testNodeId'
+      }
+    ];
+    const expectedServiceResponse: TC.ServiceResponse<ListNodesResponse> = <any>{
+      data: { items: nodes },
+      response: <any>{ ok: true, status: 200, statusText: 'OK' }
+    };
+
+    const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
+
+    const results = [];
+    service.listNodes(forestId, treeId).subscribe(serviceResponse => {
+      results.push(serviceResponse);
     });
+    tick();
+
+    expect(results[0]).toEqual(expectedServiceResponse);
+    expect(orgClientSpy).toHaveBeenCalledTimes(1);
+    expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+  }));
 });

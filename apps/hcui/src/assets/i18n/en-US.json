@@ -1002,8 +1002,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Work Breakdown",
-      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+      "workBreakdownSection": "Work Breakdown",
+      "workBreakdownPlaceholder": "Filter or add new tag"
     }
   },
   "countries": {

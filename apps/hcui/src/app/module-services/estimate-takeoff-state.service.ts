@@ -13,6 +13,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -30,6 +31,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isSwissRegion$: Observable<boolean>;
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
+  customerWbsNodes$: Observable<WbsNode[]>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -38,7 +40,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private estimatesFacade: EstimatesFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private authFacade: AuthFacade,
-    private contentViewTypeService: ContentViewTypeService
+    private contentViewTypeService: ContentViewTypeService,
+    private wbsFacade: WbsFacade
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -88,6 +91,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
+    this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
   }
 

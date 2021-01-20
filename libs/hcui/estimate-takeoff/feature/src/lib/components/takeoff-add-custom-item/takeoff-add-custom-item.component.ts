@@ -2,10 +2,11 @@ import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { PriceLaborQuantity, sizeValidator, wbsSetMockItems$, WbsSet } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -25,7 +26,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   currencySymbol$ = this.stateService.currencySymbol$;
   featureWBS$: Observable<boolean>;
   alive = true;
-  wbsSetItems$: Observable<WbsSet[]>;
+  wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
   showBusy: boolean;
 
@@ -42,7 +43,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
     this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
       if (featureWBS) {
-        this.wbsSetItems$ = wbsSetMockItems$;
+        this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
       }
     });
