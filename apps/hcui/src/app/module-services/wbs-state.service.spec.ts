@@ -1,12 +1,16 @@
-import { TestBed } from "@angular/core/testing";
-import { WbsStateApiService } from "./wbs-state.service";
-import { AuthFacade } from "@hcworkspace/persist";
-import { EMPTY, of } from "rxjs";
-
+import { TestBed } from '@angular/core/testing';
+import { WbsStateApiService } from './wbs-state.service';
+import { AuthFacade } from '@hcworkspace/persist';
+import { EMPTY, of } from 'rxjs';
+import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 
 describe('WbsStateService', () => {
   const authFacadeStub = <any>{
     token$: EMPTY
+  };
+
+  const appSettingsFacadeStub = <any>{
+    companySettings$: EMPTY
   };
 
   beforeEach(() =>
@@ -16,6 +20,10 @@ describe('WbsStateService', () => {
         {
           provide: AuthFacade,
           useFactory: () => authFacadeStub
+        },
+        {
+          provide: ApplicationSettingsFacade,
+          useFactory: () => appSettingsFacadeStub
         }
       ]
     })
@@ -33,4 +41,15 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(<string>'testToken');
   });
 
+  it('should return companySettings$ from ApplicationSettingsFacade', () => {
+    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ = of(<any>{});
+
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.companySettings$.subscribe(result => emit.push(result));
+
+    expect(emit[0]).toEqual(<any>{});
+  });
 });
