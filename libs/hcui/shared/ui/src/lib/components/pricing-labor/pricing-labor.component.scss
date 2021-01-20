@@ -48,6 +48,8 @@
 
   & div.dx-datagrid-text-content {
     height: 24px;
+    display: inline-flex;
+    justify-content: flex-end;
   }
 }
 
