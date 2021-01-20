@@ -76,7 +76,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       priceLaborUnit: '1',
       netPrice: 0,
       pricePerUnit: 'Ft',
-      quantity: 1,
+      quantity: 0,
       sizeId: '6',
       unitPrice: 0
     };
