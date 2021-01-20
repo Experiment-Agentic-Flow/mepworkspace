@@ -22,6 +22,8 @@ export class ContentProviderFacade {
     map(([selectedId, providers]) => providers.find(p => p.id === selectedId)),
   );
 
+  selectedContentProviderId$ = this.store.select(contentSearchQuery.getSelectedProvider);
+
   constructor(private store: Store<ContentSearchPartialState>) { }
 
   addContentProvider(providerName: string, providerKey: string, searchAdapter: ContentSearchAdapter): string {
@@ -31,7 +33,7 @@ export class ContentProviderFacade {
 
     return providerId;
   }
-  
+
   selectContentProvider(providerId: string) {
     this.store.dispatch(ContentSearchActions.selectContentProvider(providerId));
   }
