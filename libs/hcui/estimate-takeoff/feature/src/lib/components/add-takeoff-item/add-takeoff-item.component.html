@@ -16,17 +16,17 @@
     <div class="row item-details">
       <div class="col-md-6">
         <div class="item-description-title">{{ t('itemDescription') }}</div>
-        <div class="item-description">{{ estimateLineItem.itemName }}</div>
+        <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
       </div>
 
       <div class="col-md-6">
         <ng-container *ngIf="region === dataGridRegion.NAMechanical || region === dataGridRegion.NAElectrical">
           <div class="size-title">{{ t('size') }}</div>
-          <div class="size">{{ estimateLineItem.sizeId }}</div>
+          <div class="size">{{ estimateLineItem.size }}</div>
         </ng-container>
         <ng-container *ngIf="region === dataGridRegion.UK || region === dataGridRegion.Swiss">
           <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
-          <div class="catalog-number">{{ estimateLineItem.catalogueNumber }}</div>
+          <div class="catalog-number">{{ estimateLineItem.catalogNumber }}</div>
         </ng-container>
       </div>
     </div>

@@ -575,7 +575,7 @@
       "discountMultiplier": "Facteur de réduction",
       "labor": "Main d'oeuvre",
       "hrs": "hrs",
-      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
       "netPrice": "Prix net",
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
