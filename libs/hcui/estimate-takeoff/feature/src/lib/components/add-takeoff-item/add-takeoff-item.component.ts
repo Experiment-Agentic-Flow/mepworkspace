@@ -53,7 +53,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       priceLaborUnit: '1',
       netPrice: 10,
       pricePerUnit: 'Ft',
-      quantity: 2,
+      quantity: 0,
       sizeId: '6',
       unitPrice: 0
     };
