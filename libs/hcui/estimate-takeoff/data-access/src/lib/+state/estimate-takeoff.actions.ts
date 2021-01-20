@@ -1,4 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
+import { EstimateLineItem } from '../models/estimate-line-item';
 
 export const setActivateTakeoff = createAction(
   '[EstimateTakeoff] Set Activate Takeoff',
@@ -10,9 +11,15 @@ export const toggleAddTakeoffItemSlider = createAction(
   props<{ opened: boolean }>()
 );
 
+export const setSelectedEstimateLineItem = createAction(
+  '[EstimateTakeoff] Set Selected Estimate Line Item',
+  props<{ item: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
   setActivateTakeoff,
-  toggleAddTakeoffItemSlider
+  toggleAddTakeoffItemSlider,
+  setSelectedEstimateLineItem
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

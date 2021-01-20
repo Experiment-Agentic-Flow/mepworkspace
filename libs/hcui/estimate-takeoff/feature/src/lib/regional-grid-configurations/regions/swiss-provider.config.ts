@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { GridColumn } from '../../models/grid-column';
-import { GridConfig } from '../../models/grid-config';
+import { GridColumn, GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ColumnDefinition } from '../column-definition';
 
 @Injectable({
