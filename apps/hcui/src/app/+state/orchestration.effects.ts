@@ -21,7 +21,8 @@ import {
   RequestTrial,
   CustomerFacade,
   ClearCustomerState,
-  NavigateToCustomer
+  NavigateToCustomer,
+  FeatureFlagsByGroupSuccess
 } from '@hcworkspace/persist';
 import {
   EstimatesActionTypes,
@@ -76,7 +77,7 @@ export class OrchestrationEffects {
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
     private appSettingsFacade: ApplicationSettingsFacade
-  ) { }
+  ) {}
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
@@ -266,14 +267,7 @@ export class OrchestrationEffects {
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    mergeMap(([_, featureData]) => {
-      if (featureData.TruEst_Dev_BaseWBS) {
-        return [new LoadCompanySettings(), WbsActions.loadWbsReferenceData()];
-      } else {
-        return [new LoadCompanySettings()];
-      }
-    })
+    map(() => new LoadCompanySettings())
   );
 
   @Effect({ dispatch: false })
@@ -328,32 +322,12 @@ export class OrchestrationEffects {
     })
   );
 
-  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
-    const mcaa = cookie as McaaAuthDetails;
-    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
-  }
-
   @Effect()
-  checkforCustomerWbsForest$ = this.actions$.pipe(
+  loadWbsReferenceData$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    switchMapTo(this.licenseFacade.featureWBS$),
-    map(featureWBS => {
-      if(featureWBS) {
-        return WbsActions.checkforCustomerWbsForest();
-      }
-      else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
-  );
-
-  @Effect()
-  createCustomerWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.checkforCustomerWbsForest),
-    withLatestFrom(this.appSettingsFacade.companySettings$),
-    map(([_, companySettings]) => {
-      if (companySettings.estimationSettings?.wbsForestId == null) {
-        return WbsActions.createCustomerWbsForest({ customerId: companySettings.tenant });
+    map((action: FeatureFlagsByGroupSuccess) => {
+      if (action.payload.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
       } else {
         return OrchestrationActions.navigateToEstimates();
       }
@@ -368,10 +342,21 @@ export class OrchestrationEffects {
       companySettings.estimationSettings = {
         wbsForestId: action.wbsTreeResponse.forestId
       };
-      return [new SaveCompanyWbsForest(companySettings),
+      return [
+        new SaveCompanyWbsForest(companySettings),
+        WbsActions.loadNodes({ forestId: action.wbsTreeResponse.forestId, treeId: action.wbsTreeResponse.id }),
         OrchestrationActions.navigateToEstimates()
       ];
     })
+  );
+
+  @Effect()
+  setCustomerForest$ = this.actions$.pipe(
+    ofType(WbsActions.setCustomerForest),
+    mergeMap(action => [
+      WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
+      OrchestrationActions.navigateToEstimates()
+    ])
   );
 
   loadContacts$ = createEffect(() =>
@@ -416,5 +401,10 @@ export class OrchestrationEffects {
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+
+  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
+    const mcaa = cookie as McaaAuthDetails;
+    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
 }
