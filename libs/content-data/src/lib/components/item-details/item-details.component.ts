@@ -4,7 +4,7 @@ import { ContentDataService } from '../../services/content-data.service';
 import { LuckinsFittingViewModel } from '@hcworkspace/shared/content-providers/luckins/data-access';
 
 @Component({
-  selector: 'mep-item-details',
+  selector: 'mep-luckins-item-details',
   templateUrl: './item-details.component.html',
   styleUrls: ['./item-details.component.scss']
 })
