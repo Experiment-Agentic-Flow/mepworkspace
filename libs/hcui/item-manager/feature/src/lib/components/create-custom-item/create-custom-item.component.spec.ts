@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemCatalogDescriptionComponent } from '@hcworkspace/hcui/shared/ui';
-import { CreateCustomItemFormModel } from './create-custom-item-form.model';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from './create-custom-item.component';
 
 describe('CreateCustomItemComponent', () => {
