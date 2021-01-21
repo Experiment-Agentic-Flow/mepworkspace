@@ -14,6 +14,7 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-double';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -22,7 +23,8 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxButtonModule,
     TranslocoModule,
     SharedContentSearchUiModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    SharedUiModule
   ],
   exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
