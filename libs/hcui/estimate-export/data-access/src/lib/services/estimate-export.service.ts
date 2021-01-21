@@ -101,27 +101,40 @@ export class EstimateExportService {
     //set columns width
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
+    worksheet.getRow('1').height = 41;
   }
 
   exportDrawings(worksheet: Worksheet, drawingList: Drawing[]){ // de pe state-ul drawing iau all drawings, prin state service
     const drawingsData = this.getDrawingData(drawingList);
-    const drawingHeaderCell = worksheet.getCell('A1');
-    drawingHeaderCell.value = drawingsData.drawingName.translatedHeader;
-    const uploadedDateHeaderCell = worksheet.getCell('B1');
-    uploadedDateHeaderCell.value = drawingsData.uploadedDate.translatedHeader;
+    const language = this.translocoService.getActiveLang();
+    let nameColumnWidth = 10;
+    let dateColumnWidth = 10;
+    typeof drawingsData.drawingName.values;
+    const drawingNameValues = [drawingsData.drawingName.translatedHeader,...drawingsData.drawingName.values]
+    worksheet.getColumn('A').values = drawingNameValues;
+    drawingsData.uploadedDate.values.forEach((date,index)=>{
+      drawingsData.uploadedDate.values[index]=new Date(date).toLocaleDateString(language);
+    })
+    const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader,...drawingsData.uploadedDate.values]
+    worksheet.getColumn('B').values = uploadedDateValues;
 
-    worksheet.eachRow((row: Row, rowNumber: number) => {
-      const nameCell = worksheet.getCell('A' + (rowNumber + 1));
-      const dateCell = worksheet.getCell('B' + (rowNumber + 1));
-      nameCell.value = drawingsData.drawingName.values[rowNumber - 1];
-      dateCell.value = drawingsData.uploadedDate.values[rowNumber - 1];
-      row.commit();
-    });
+    drawingNameValues.forEach((drawing) => {
+      nameColumnWidth = typeof drawing === 'string' &&
+        drawing.length > nameColumnWidth ? drawing.length : nameColumnWidth
+    })
+
+    uploadedDateValues.forEach((drawing) => {
+      dateColumnWidth = typeof drawing === 'string' &&
+        drawing.length > dateColumnWidth ? drawing.length : dateColumnWidth
+    })
+    worksheet.getColumn('A').width = nameColumnWidth;
+    worksheet.getColumn('B').width = dateColumnWidth;
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const totalLabourHours = closeoutState.labor.totalHours;
+    const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport')
@@ -135,11 +148,11 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateNumber')
       },
       submitByDate: {
-        cellValue: this.translocoLocaleService.localizeDate(estimate.createdDate),
+        cellValue: estimate.createdDate.toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate')
       },
       exportDate: {
-        cellValue: this.translocoLocaleService.localizeDate(new Date()),
+        cellValue: new Date().toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate')
       },
       contentLanguage: {
