@@ -1,11 +1,14 @@
 import { createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
+import { WbsNode } from '../models/wbs-node.model';
+
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
-  customerHasWbsForest: boolean;
+  customerForest: string;
   wbsReferenceDataList: WbsReferenceData[];
+  nodes: WbsNode[];
 }
 
 export interface WbsPartialState {
@@ -13,19 +16,31 @@ export interface WbsPartialState {
 }
 
 export const initialState: WbsState = {
-  customerHasWbsForest: false,
-  wbsReferenceDataList: null
+  customerForest: undefined,
+  wbsReferenceDataList: null,
+  nodes: []
 };
 
 export const reducer = createReducer(
   initialState,
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
-    customerHasWbsForest: true
+    customerForest: action.wbsTreeResponse.forestId
   })),
-
   on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
     ...state,
     wbsReferenceDataList: action.payload
+  })),
+  on(WbsActions.setCustomerForest, (state, action) => ({
+    ...state,
+    customerForest: action.forestId
+  })),
+  on(WbsActions.loadNodes, (state) => ({
+    ...state,
+    nodes: []
+  })),
+  on(WbsActions.loadNodesSuccess, (state, action) => ({
+    ...state,
+    nodes: action.payload
   }))
 );

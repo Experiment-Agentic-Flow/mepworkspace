@@ -1,9 +1,12 @@
 import { wbsQuery } from './wbs.selectors';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from './../models/wbsReferenceData';
+import { WbsState } from './wbs.reducer';
 
 describe('Wbs Selectors', () => {
-  let storeState: any = null;
+  let storeState: {
+    workBreakdownStructures: WbsState;
+  };
   const wbsReferenceDataStub: WbsReferenceData[] = [
     {
       forestId: 'testForest',
@@ -24,35 +27,48 @@ describe('Wbs Selectors', () => {
   ];
   beforeEach(() => {
     storeState = {
-      workBreakdownStructures: {
-        customerHasWbsForest: false,
-        wbsReferenceDataList: wbsReferenceDataStub
+      workBreakdownStructures: <any>{
+        wbsReferenceDataList: wbsReferenceDataStub,
+        nodes: [<any>{ nodeName: 'testNode' }]
       }
     };
   });
 
-  it('getWbsReferenceData should return the current wbsReferenceDataList', () => {
+  it('getAllWbsReferenceData should return the current wbsReferenceDataList', () => {
     const result = wbsQuery.getAllWbsReferenceData(storeState);
     expect(result).toEqual(wbsReferenceDataStub);
   });
 
-  it('getWbsTree should return null when a tree is not found by provided treeName', () => {
+  it('getWbsByRegionIndustryName should return null when a tree is not found by provided region, industry and treeName', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {
         customerHasWbsForest: false
       }
     };
-    const result = wbsQuery.getReferenceDataEntry(emptyRefDataState, { treeName: 'testTree' });
+    const result = wbsQuery.getWbsByRegionIndustryName(emptyRefDataState, {
+      region: 'UK',
+      industry: 'Electrical',
+      treeName: 'testTree'
+    });
     expect(result).toBeNull();
   });
 
-  it('getWbsTree should return a WbsReferenceData object by provided treeName', () => {
+  it('getWbsByRegionIndustryName should return a WbsReferenceData object by provided region, industry and treeName', () => {
     const treeName = 'Work Breakdown';
-    const result = wbsQuery.getReferenceDataEntry(storeState, { treeName: treeName });
+    const result = wbsQuery.getWbsByRegionIndustryName(storeState, {
+      region: 'US',
+      industry: 'Mechanical',
+      treeName: treeName
+    });
 
     expect(result).toBeTruthy();
     expect(result.treeName).toEqual(treeName);
     expect(result.forestId).toEqual('testForest2');
     expect(result.id).toEqual('4567');
+  });
+
+  it('getNodes should return the nodes from state', () => {
+    const result = wbsQuery.getNodes(storeState);
+    expect(result).toEqual([<any>{ nodeName: 'testNode' }]);
   });
 });
