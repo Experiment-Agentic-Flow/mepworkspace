@@ -19,16 +19,19 @@ import {
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
+  isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
 @Component({ selector: 'mock-edit-cell-template' })
 class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
+  isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
 @Component({ selector: 'mock-header-cell-template' })
 class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
+  isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
 
