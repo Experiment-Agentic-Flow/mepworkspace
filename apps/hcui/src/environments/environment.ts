@@ -53,14 +53,6 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/contacts/contact";
       //return "http://localhost:49791/contacts/contact";
     },
-    get sitesURI() {
-      return "https://dev-services.trimbleplatform.ninja/sites/site";
-      //return "http://localhost:47000/sites/site";
-    },
-    get purchaseOrderURI() {
-      return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";
-      //return "http://localhost:47791/purchaseorderservice/purchaseorder";
-    },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
     },
@@ -77,6 +69,10 @@ export const environment : IEnvironment = {
     get drawingsURI() {
       return "https://dev-services.trimbleplatform.ninja/drawings";
       //return "http://localhost:49791/drawings";
+    },
+    get estimateLineItemURI() {
+      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
+      //return  "http://localhost:50648/estimatelineitem/estimatelineitem";
     },
     get estimateURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
@@ -121,6 +117,9 @@ export const environment : IEnvironment = {
     get mcaaWebLemURI() {
       return "https://dev-services.trimbleplatform.ninja/mcaaweblems";
     },
+    get organizerURI() {
+      return 'https://org-api.connect.trimble.com/v1/';
+    },
     get picklistURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/picklist";
       //return  "http://localhost:49791/estimates/picklist";
@@ -129,11 +128,18 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/priceupdates";
       //return "http://localhost:49769/priceupdates";
     },
+    get purchaseOrderURI() {
+      return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";
+      //return "http://localhost:47791/purchaseorderservice/purchaseorder";
+    },
     get scheduleItemsURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/scheduleitem";
       //return "http://localhost:49791/estimates/scheduleitem";
     },
-
+    get sitesURI() {
+      return "https://dev-services.trimbleplatform.ninja/sites/site";
+      //return "http://localhost:47000/sites/site";
+    },
     get summaryV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
       //return "http://localhost:49792/takeoffs/v2/summary";
@@ -146,10 +152,6 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
       //return  "http://localhost:49792/takeoffs/v2";
     },
-    get estimateLineItemURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
-      //return  "http://localhost:50648/estimatelineitem/estimatelineitem";
-    },
     get termsURI() {
       return "https://dev-services.trimbleplatform.ninja/termsofservices";
       //return "http://localhost:50010/termsofservices";
@@ -159,9 +161,6 @@ export const environment : IEnvironment = {
     },
     get topazURI() {
       return "https://topaz-dev.mepdevops.com/v2.0";
-    },
-    get organizerURI() {
-      return 'https://org-api.connect.trimble.com/v1/';
     },
     get trimbleEcom() {
       return "https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja";
