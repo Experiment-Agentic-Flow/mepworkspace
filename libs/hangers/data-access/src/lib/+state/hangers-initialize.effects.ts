@@ -9,15 +9,55 @@ import * as HangersInitializeActions from './hangers-initialize.actions';
 import * as HangersPrepareActions from './hangers-prepare.actions';
 import { Store } from '@ngrx/store';
 import { HangersConfigService } from '../services/hangers-config.service';
-import { map, withLatestFrom, concatMap } from 'rxjs/operators';
+import { map, withLatestFrom, concatMap, mergeMap } from 'rxjs/operators';
+import { DistributionTableWsService } from '../services/distribution-table-ws.service';
+import { DistributionPreferences } from '../models/distribution-preferences.model';
 
 @Injectable()
 export class HangersInitializeEffects {
   constructor(
     private readonly action$: Actions,
     private readonly store$: Store<any>,
-    private readonly configService: HangersConfigService
+    private readonly configService: HangersConfigService,
+    private readonly distributionTableService: DistributionTableWsService
   ) {}
+
+  initPreferences = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitPreferences),
+      mergeMap(() =>
+        this.distributionTableService
+          .getDistributionPreferences('5fb65376720105907390542x')
+          .pipe(
+            map((result: DistributionPreferences) =>
+              HangersInitializeActions.InitPreferencesSuccess({ distributionPreferences: result })
+            )
+          )
+      )
+    )
+  );
+
+  initTable = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitTable),
+      mergeMap(result =>
+        this.distributionTableService
+          .getTable(result.tableId)
+          .pipe(map(tableResult => HangersInitializeActions.InitTableSuccess({ table: tableResult })))
+      )
+    )
+  );
+
+  initTables = createEffect(() =>
+    this.action$.pipe(
+      ofType(HangersInitializeActions.InitTables),
+      mergeMap(() =>
+        this.distributionTableService
+          .getAllTables()
+          .pipe(map(tablesResult => HangersInitializeActions.InitTablesSuccess({ tables: tablesResult })))
+      )
+    )
+  );
 
   initDistribution = createEffect(() =>
     this.action$.pipe(
