@@ -1,0 +1,38 @@
+#filter-grouping-edit-toolbar{
+    height: 32px;
+    border-bottom: 1px solid #D0D0D7;
+    box-sizing: border-box;
+
+}
+
+#filter-div{
+    border-right: 1px solid #E2E2E7;
+    padding-left: 12px;
+    height: 100%;
+    width: 46px;
+    float: left;
+    color: #6A6976;
+}
+
+#filter-div i{
+    font-size: 16px;
+}
+
+#edit-div{
+    border-right: 1px solid #E2E2E7;
+    padding-right: 15px;
+    height: 100%;   
+    float: right;
+}
+
+.toolbar-button{   
+    position: relative;
+    left: 0px;
+    font-size: 19px;
+    color: #6A6976;
+    text-align: center;
+    height: 100%;
+    width: 32px;
+}
+
+

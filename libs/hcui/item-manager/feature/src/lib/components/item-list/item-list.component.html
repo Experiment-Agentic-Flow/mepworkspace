@@ -27,6 +27,10 @@
     ></mep-create-custom-item>
   </ng-template>
 </mep-ui-slider-panel>
+
+<mep-filter-grouping-edit-toolbar
+  [showEdit]="selectedItemId && !sidePanelOpen">
+</mep-filter-grouping-edit-toolbar>
 <div 
     [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre"
     class="item-grid-holder" *transloco="let il; read: 'itemList'"> 

@@ -37,6 +37,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -120,7 +121,8 @@ export const itemManagerRoutes: Routes = [
     TakeoffListComponent,
     UniqueItemNameDirective,
     NoItemsComponent,
-    NavigationSidebarComponent
+    NavigationSidebarComponent,
+    FilterGroupingEditToolbarComponent
   ]
 })
 export class HcuiItemManagerFeatureModule {}
