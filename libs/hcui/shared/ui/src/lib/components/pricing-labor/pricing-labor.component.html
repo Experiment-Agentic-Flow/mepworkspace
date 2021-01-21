@@ -40,7 +40,13 @@
           dataField="priceLaborUnitDisplayValue"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
-        ></dxi-column>
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
         <dxi-column
           width="33%"
           dataField="totalPrice"
@@ -70,7 +76,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onCellChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
             dataType="number"
           >
           </dx-number-box>
@@ -126,7 +132,13 @@
           dataField="priceLaborUnitDisplayValue"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
-        ></dxi-column>
+        >
+          <dxi-validation-rule
+            type="range"
+            min="0.0000000000001"
+            message="{{ t('priceLaborValidationRangeMessage') }}"
+          ></dxi-validation-rule>
+        </dxi-column>
         <dxi-column
           width="33%"
           dataField="totalLabor"
@@ -151,7 +163,7 @@
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
             value="{{ data.data.priceLaborUnitDisplayValue }}"
-            (onValueChanged)="onCellChanged(data, this.tbPriceLaborUnit.value)"
+            (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
             dataType="number"
           >
           </dx-number-box>
