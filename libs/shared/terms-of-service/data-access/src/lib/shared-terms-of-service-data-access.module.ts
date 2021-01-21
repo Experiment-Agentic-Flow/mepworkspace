@@ -16,7 +16,7 @@ import { TermsConfig } from './config/termsConfig';
   ]
 })
 export class SharedTermsOfServiceDataAccessModule {
-  static forRoot(config: TermsConfig): ModuleWithProviders {
+  static forRoot(config: TermsConfig): ModuleWithProviders<SharedTermsOfServiceDataAccessModule> {
     return {
       ngModule: SharedTermsOfServiceDataAccessModule,
       providers: [{ provide: TermsConfig, useValue: config }]

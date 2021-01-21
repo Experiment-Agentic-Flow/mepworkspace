@@ -5,6 +5,8 @@ import { BaseCellTemplateComponent } from './base-cell-template.component';
 
 @Component({ selector: 'mock-cell-template' })
 class MockCellTemplate extends BaseCellTemplateComponent {
+  extensionMethods: MEPExtensionMethods;
+  isGroupingApplied: boolean;
 }
 
 describe('MEPGridComponent', () => {
