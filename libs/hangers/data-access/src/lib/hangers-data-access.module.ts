@@ -27,7 +27,7 @@ import { HangerURLProvider } from './services/hangers-url-provider';
 import { HangersConfigServiceProvider } from './services/hangers-config-service-provider';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
-import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule } from 'devextreme-angular';
+import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule, DxDropDownButtonModule } from 'devextreme-angular';
 import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
@@ -46,6 +46,7 @@ import { MatProgressSpinnerModule } from '@angular/material';
     DxSelectBoxModule,
     DxTextBoxModule,
     DxCheckBoxModule,
+    DxDropDownButtonModule,
     DxFormModule,
     DxTemplateModule,
     DxButtonModule,
