@@ -1,41 +1,47 @@
-import { FinalPricingRowTemplate } from './finalPricing-row-template.model';
+import { ColumnTemplate } from './column-template.model';
+import { RowTemplate } from './row-template.model';
 export interface FinalPricingSheetTemplate {
-  estimateExport: FinalPricingRowTemplate;
-  estimateName: FinalPricingRowTemplate;
-  estimateNumber: FinalPricingRowTemplate;
-  submitByDate: FinalPricingRowTemplate;
-  exportDate: FinalPricingRowTemplate;
-  contentLanguage: FinalPricingRowTemplate;
-  laborUnits: FinalPricingRowTemplate;
-  measurementUnits: FinalPricingRowTemplate;
-  totalLabourHours: FinalPricingRowTemplate;
-  estimateTotal: FinalPricingRowTemplate;
-  finalTotalMarkup: FinalPricingRowTemplate;
-  footerTax: FinalPricingRowTemplate;
-  footerOverhead: FinalPricingRowTemplate;
-  footerMarkup: FinalPricingRowTemplate;
-  material: FinalPricingRowTemplate;
-  materialPricing_subtotal: FinalPricingRowTemplate;
-  materialPricing_tax: FinalPricingRowTemplate;
-  materialPricing_overhead: FinalPricingRowTemplate;
-  materialPricing_markup: FinalPricingRowTemplate;
-  materialPricing_total: FinalPricingRowTemplate;
-  labor: FinalPricingRowTemplate;
-  laborPricing_subtotal: FinalPricingRowTemplate;
-  laborPricing_tax: FinalPricingRowTemplate;
-  laborPricing_overhead: FinalPricingRowTemplate;
-  laborPricing_markup: FinalPricingRowTemplate;
-  laborPricing_total: FinalPricingRowTemplate;
-  equipment: FinalPricingRowTemplate;
-  equipment_total: FinalPricingRowTemplate;
-  equipment_subtotal: FinalPricingRowTemplate;
-  equipment_adjustment: FinalPricingRowTemplate;
-  expenses: FinalPricingRowTemplate;
-  expenses_total: FinalPricingRowTemplate;
-  expenses_subtotal: FinalPricingRowTemplate;
-  expenses_adjustment: FinalPricingRowTemplate;
-  subContractors: FinalPricingRowTemplate;
-  subContractors_total: FinalPricingRowTemplate;
-  subContractors_subtotal: FinalPricingRowTemplate;
-  subContractors_adjustment: FinalPricingRowTemplate;
+  estimateExport: RowTemplate;
+  estimateName: RowTemplate;
+  estimateNumber: RowTemplate;
+  submitByDate: RowTemplate;
+  exportDate: RowTemplate;
+  contentLanguage: RowTemplate;
+  laborUnits: RowTemplate;
+  measurementUnits: RowTemplate;
+  totalLabourHours: RowTemplate;
+  estimateTotal: RowTemplate;
+  finalTotalMarkup: RowTemplate;
+  footerTax: RowTemplate;
+  footerOverhead: RowTemplate;
+  footerMarkup: RowTemplate;
+  material: RowTemplate;
+  materialPricing_subtotal: RowTemplate;
+  materialPricing_tax: RowTemplate;
+  materialPricing_overhead: RowTemplate;
+  materialPricing_markup: RowTemplate;
+  materialPricing_total: RowTemplate;
+  labor: RowTemplate;
+  laborPricing_subtotal: RowTemplate;
+  laborPricing_tax: RowTemplate;
+  laborPricing_overhead: RowTemplate;
+  laborPricing_markup: RowTemplate;
+  laborPricing_total: RowTemplate;
+  equipment: RowTemplate;
+  equipment_total: RowTemplate;
+  equipment_subtotal: RowTemplate;
+  equipment_adjustment: RowTemplate;
+  expenses: RowTemplate;
+  expenses_total: RowTemplate;
+  expenses_subtotal: RowTemplate;
+  expenses_adjustment: RowTemplate;
+  subContractors: RowTemplate;
+  subContractors_total: RowTemplate;
+  subContractors_subtotal: RowTemplate;
+  subContractors_adjustment: RowTemplate;
+}
+
+export interface DrawingsSheetTemplate {
+  drawingName: ColumnTemplate,
+  uploadedDate: ColumnTemplate
 }

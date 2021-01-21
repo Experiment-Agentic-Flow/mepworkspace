@@ -3,16 +3,15 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook, Worksheet, Row } from 'exceljs';
-import { CloseoutState } from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
 import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.model';
+import { RowTemplate } from '../models/row-template.model';
 import { saveAs } from 'file-saver';
-import { FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
-import { FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { DrawingsFacade } from './../../../../../drawings/data-access/src/lib/+state/drawings.facade';
-import { map, take } from 'rxjs/operators';
+import { DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
+import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { StateService } from '../aplication-services/state.service';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 type fileSaverType = { saveAs: Function };
 
@@ -24,7 +23,7 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private drawingsFacade: DrawingsFacade
+    private stateService: StateService
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
@@ -34,7 +33,7 @@ export class EstimateExportService {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
 
-  exportEstimate(resource: Blob, closeoutState: CloseoutState, estimate: Estimate): Observable<ArrayBuffer> {
+  exportEstimate(resource: Blob, closeoutState: CloseoutState, estimate: Estimate, allDrawings: Drawing[]): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
     return from(
@@ -42,12 +41,11 @@ export class EstimateExportService {
         .then(data => workbook.xlsx.load(data))
         .then(() => {
           const finalPricingWorksheet: Worksheet = workbook.getWorksheet('Final Pricing');
-          const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
           this.exportFinalPricing(finalPricingWorksheet, closeoutState, estimate);
           finalPricingWorksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
-          this.exportDrawings(drawingsWorksheet, closeoutState, estimate);
+          const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
+          this.exportDrawings(drawingsWorksheet, allDrawings);
           drawingsWorksheet.name = 'Drawings'
-          this.getDrawingData(closeoutState,estimate);
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -65,7 +63,7 @@ export class EstimateExportService {
       const headerCell = worksheet.getCell('A' + rowNumber);
 
       if (headerCell.name != null) {
-        const dataCell: FinalPricingRowTemplate = finalPricingData[headerCell.name];
+        const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
         if (dataCell != null) {
           //if data cell is a removable one for the estimate region, add it to the delete array
@@ -105,17 +103,19 @@ export class EstimateExportService {
     worksheet.getColumn('B').width = columnValueWidth;
   }
 
-  exportDrawings(worksheet: Worksheet, closeoutFacade: CloseoutState, estimate: Estimate){
-    const drawingsData = this.getDrawingData(closeoutFacade, estimate);
-    this.selectedDrawings.forEach(() => {
-      worksheet.eachRow((row: Row, rowNumber: number) => {
-        const nameCell = worksheet.getCell('A' + rowNumber + 1);
-        const dateCell = worksheet.getCell('B' + rowNumber + 1);
-        nameCell.value = 'Yes';
-        dateCell.value = 'No';
+  exportDrawings(worksheet: Worksheet, drawingList: Drawing[]){ // de pe state-ul drawing iau all drawings, prin state service
+    const drawingsData = this.getDrawingData(drawingList);
+    const drawingHeaderCell = worksheet.getCell('A1');
+    drawingHeaderCell.value = drawingsData.drawingName.translatedHeader;
+    const uploadedDateHeaderCell = worksheet.getCell('B1');
+    uploadedDateHeaderCell.value = drawingsData.uploadedDate.translatedHeader;
 
-        row.commit();
-      });
+    worksheet.eachRow((row: Row, rowNumber: number) => {
+      const nameCell = worksheet.getCell('A' + (rowNumber + 1));
+      const dateCell = worksheet.getCell('B' + (rowNumber + 1));
+      nameCell.value = drawingsData.drawingName.values[rowNumber - 1];
+      dateCell.value = drawingsData.uploadedDate.values[rowNumber - 1];
+      row.commit();
     });
   }
 
@@ -299,7 +299,7 @@ export class EstimateExportService {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
-      subContractors_adjustment: <FinalPricingRowTemplate>{
+      subContractors_adjustment: <RowTemplate>{
         cellValue: finalPricingState.subContractorsPricing.adjustment,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
       }
@@ -307,10 +307,28 @@ export class EstimateExportService {
     return data;
   }
 
-  getDrawingData(closeoutFacade: CloseoutState, estimate: Estimate){
-    this.drawingsFacade.allDrawings$.pipe(take(1)).
-      subscribe(
-        (drawings) => this.selectedDrawings = drawings);
+  getDrawingData(drawingList: Drawing[]) {
+    let names: string[] = [];
+    let uploadedDates: string[] = [];
+    drawingList.forEach((drawing) => {
+      if(drawing.createdDate != undefined) {
+        names.push(drawing.name);
+        uploadedDates.push(drawing.createdDate)
+      }
+    });
+    const data: DrawingsSheetTemplate = {
+      drawingName: {
+        values: names,
+        translatedHeader: "Drawing"
+        // translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport')
+      },
+      uploadedDate: {
+        values: uploadedDates,
+        translatedHeader: "Uploaded"
+        // translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateName')
+      }
+    };
+    return data;
     }
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
