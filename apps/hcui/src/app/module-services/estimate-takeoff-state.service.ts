@@ -1,4 +1,4 @@
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
@@ -95,8 +95,29 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
   }
 
-  addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.addItem(estimateItem);
+  createEstimateLineItem(estimateItem: EstimateLineItem) {
+    // this.estimateTakeoffFacade.addItem(estimateItem);
+    this.estimateTakeoffFacade.createEstimateLineItem(estimateItem);
+
+    //createEstimateLineItem
+    //if(nodeAvailable)
+      // -> yes => this.estimateTakeoffFacade.addItem(estimateItem);
+      // -> no => createNode
+              // => createNodeSuccess
+              //    => this.estimateTakeoffFacade.addItem(estimateItem);
+
+              //createNode
+    //createNodeSuccess
+    //checkForNodeOrCreateSuccess -> estimateTakeoffFacade.addItem()
+    // this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe(nodes => {
+    //    var existingNode = nodes.find(node => node.nodeName === estimateItem.wbsNodes[0].nodeName);
+    //    if(existingNode){
+    //     this.estimateTakeoffFacade.addItem(estimateItem);
+    //    }else{
+    //      this.wbsFacade.createNode((estimateItem.wbsNodes[0].nodeName, treeId);
+
+    //    }
+    // });
   }
 
   ngOnDestroy() {

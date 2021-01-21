@@ -112,10 +112,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         size: null,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
-        quantity: this.priceLaborQuantity.quantity
+        quantity: this.priceLaborQuantity.quantity,
+        wbsNodes: [this.itemForm.value.workBreakdown]
       };
 
-      this.stateService.addEstimateLineItem(estimateItem);
+      //before submit, the new wbsNodes will be also created using Organizer service if they don't already exists
+      this.stateService.createEstimateLineItem(estimateItem);
       this.showBusy = true;
     }
   }

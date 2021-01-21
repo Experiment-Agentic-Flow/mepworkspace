@@ -12,6 +12,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
   providedIn: 'root'
 })
 export class EstimateTakeoffFacade {
+
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
   activated$ = this.store.select(EstimateTakeoffSelectors.getEstimateTakeoffActivated);
   isAddTakeoffItemSliderOpened$ = this.store.select(estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened);
@@ -20,7 +21,12 @@ export class EstimateTakeoffFacade {
   addItem(estimateItem: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
   }
+
   toggleAddTakeoffItemSlider(opened: boolean) {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
+  }
+
+  createEstimateLineItem(estimateItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.createEstimateLineItem());
   }
 }
