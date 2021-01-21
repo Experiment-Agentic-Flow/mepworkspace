@@ -1,3 +1,4 @@
+import { WbsNode } from './../../../../../wbs/data-access/src/lib/models/wbs-node.model';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
@@ -20,4 +21,5 @@ export interface EstimateLineItem {
   sizes: string[]; // used to store size1, size2, size3
   unitPrice: number;
   quantity: number;
+  wbsNodes: WbsNode[];
 }

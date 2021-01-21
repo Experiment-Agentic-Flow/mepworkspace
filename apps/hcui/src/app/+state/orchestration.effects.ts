@@ -61,6 +61,7 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
+import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -76,7 +77,8 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private wbsFacade: WbsFacade
   ) {}
 
   @Effect()
@@ -357,6 +359,26 @@ export class OrchestrationEffects {
       WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
       OrchestrationActions.navigateToEstimates()
     ])
+  );
+
+  @Effect()
+  createEstimateLineItem$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.createEstimateLineItem),
+    withLatestFrom(this.wbsFacade.customerWbsNodes$, this.appSettingsFacade.companySettings$),
+    mergeMap(([action, wbsNodes, companySettings]) => {
+      const nodeName = action.estimateLineItem.wbsNodes[0].nodeName;
+      const isExistingNode = wbsNodes.find(node => node.nodeName === nodeName);
+
+      if(isExistingNode){
+        return [EstimateTakeoffActions.addItem({estimateLineItem: action.estimateLineItem})]
+      } else{
+        return [
+          //call wbs Facade selector
+          // WbsActions.createNode({newNode: <WbsNode>{ nodeId: null, nodeName: nodeName, treeId: '', forestId: companySettings.estimationSettings.wbsForestId }})
+          WbsActions.createNode({nodeName: nodeName})
+        ];
+      }
+    })
   );
 
   loadContacts$ = createEffect(() =>

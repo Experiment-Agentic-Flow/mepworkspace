@@ -35,6 +35,8 @@ export const setCustomerForest = createAction(
 export const loadNodes = createAction('[Wbs] Load Nodes', props<{ forestId: string; treeId: string }>());
 
 export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
+export const createNode = createAction('[Wbs] Create Node', props<{ newNode: WbsNode }>());
+export const createNodeSuccess = createAction('[Wbs] Create Node Success', props<{ payload: WbsNode }>());
 
 const wbsActions = union({
   createCustomerWbsForest,
@@ -44,7 +46,7 @@ const wbsActions = union({
   loadWbsReferenceDataSuccess,
   setCustomerForest,
   loadNodes,
-  loadNodesSuccess
+  loadNodesSuccess,
 });
 
 export type WbsActionsUnion = typeof wbsActions;

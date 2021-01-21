@@ -1,5 +1,6 @@
+import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsFacade } from './wbs.facade';
-import { map, switchMap, tap, withLatestFrom, catchError, take } from 'rxjs/operators';
+import { map, switchMap, tap, withLatestFrom, catchError, take, exhaustMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -90,7 +91,7 @@ export class WbsEffects {
       switchMap(([_, companySettings]) => {
         return this.wbsFacade.getWbsReferenceData(companySettings.region, companySettings.industry, this.wbsReferenceTreeName).pipe(
           take(1),
-          map(data => {
+          map((data: WbsReferenceData) => {
             if (data != null) {
               return WbsActions.checkforCustomerWbsForest({ referenceTreeId: data.treeId });
             } else {
@@ -117,6 +118,25 @@ export class WbsEffects {
       })
     )
   );
+
+  createNode$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(WbsActions.createNode),
+    exhaustMap(action => {
+      return this.organizerService.createNode(action.newNode).pipe(
+        map(result => {
+          const resultNode: WbsNode = <WbsNode>{
+            forestId: result.data.forestId,
+            treeId:result.data.treeId,
+            nodeId: result.data.id,
+            nodeName: result.data.name
+          }
+          return WbsActions.createNodeSuccess({ payload: resultNode });
+        })
+      );
+    })
+  )
+);
 
   wbsError$ = createEffect(
     () =>

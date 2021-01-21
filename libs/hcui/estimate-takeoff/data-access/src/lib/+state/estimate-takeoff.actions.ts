@@ -16,12 +16,18 @@ export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estima
 
 export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
 
+export const createEstimateLineItem = createAction(
+  '[EstimateTakeoff] Create Estimate Line Item',
+  props<{ estimateLineItem: EstimateLineItem }>()
+);
+
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
+  createEstimateLineItem,
   addItem,
   addItemSuccess,
-  estimateTakeoffError
+  estimateTakeoffError,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
