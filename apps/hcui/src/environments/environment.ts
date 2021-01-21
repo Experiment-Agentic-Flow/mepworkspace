@@ -57,6 +57,10 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/sites/site";
       //return "http://localhost:47000/sites/site";
     },
+    get purchaseOrderURI() {
+      return "https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder";
+      //return "http://localhost:47791/purchaseorderservice/purchaseorder";
+    },
     get contractManagementAppURI() {
       return "https://dev.mep-jasper.com";
     },

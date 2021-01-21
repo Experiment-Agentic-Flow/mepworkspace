@@ -49,6 +49,11 @@ describe('environment', () => {
     expect(environment.sitesURI).toEqual(expectedUri);
   });
 
+  it('should get purchaseOrderURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder';
+    expect(environment.purchaseOrderURI).toEqual(expectedUri);
+  });
+
   it('should get contractManagementAppURI', () => {
     const expectedUri = 'https://dev.mep-jasper.com';
     expect(environment.contractManagementAppURI).toEqual(expectedUri);
