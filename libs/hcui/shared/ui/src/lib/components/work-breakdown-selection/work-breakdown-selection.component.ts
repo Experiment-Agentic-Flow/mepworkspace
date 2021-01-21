@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { WbsSet } from '../../models/wbs-set.model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-work-breakdown-selection',
@@ -9,7 +9,7 @@ import { WbsSet } from '../../models/wbs-set.model';
 })
 export class WorkBreakdownSelectionComponent implements OnInit {
   @Input() form: FormGroup;
-  @Input() items: WbsSet[];
+  @Input() items: WbsNode[];
 
   constructor() {}
 
@@ -18,18 +18,16 @@ export class WorkBreakdownSelectionComponent implements OnInit {
   }
 
   onCreateNewWbs(name: string) {
-    const wbsSet: WbsSet = {
+    const wbsNode: WbsNode = {
       nodeId: '',
       nodeName: name,
       treeId: '',
-      treeName: '',
-      forestId: '',
-      context: ''
+      forestId: ''
     }
-    return wbsSet;
+    return wbsNode;
   }
 
-  onChanges(event: WbsSet) {
+  onChanges(event: WbsNode) {
     //when a new wbs is created, the items list is sorted alphabetically
     if (event != null && !this.items.find(item => item.nodeName === event.nodeName)) {
       this.items = [...this.items, event];
