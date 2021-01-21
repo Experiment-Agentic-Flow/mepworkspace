@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CloseoutFacade } from "@hcworkspace/hcui/closeout/data-access";
+import { StateService } from "../aplication-services/state.service";
 import { ToastService } from "@hcworkspace/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { Actions, Effect, ofType } from "@ngrx/effects";
@@ -37,9 +37,9 @@ export class ExportEstimateEffects {
   exportEstimate$ = this.actions$.pipe(
     ofType(EstimateActionTypes.ExportEstimate),
     map((action: ExportEstimate) => action),
-    withLatestFrom(this.closeoutFacade.closeoutState$),
-    switchMap(([action, closeutState]) => {
-      return this.estimateExportService.exportEstimate(action.resource, closeutState, action.selectedEstimate).pipe(
+    withLatestFrom(this.stateService.closeoutState$, this.stateService.allDrawings$),
+    switchMap(([action, closeutState, allDrawings]) => {
+      return this.estimateExportService.exportEstimate(action.resource, closeutState, action.selectedEstimate, allDrawings).pipe(
         map(data => {
           this.estimateExportService.downloadEstimateReport(data, action.resource.type);
           return new ExportEstimateSuccess();
@@ -52,7 +52,7 @@ export class ExportEstimateEffects {
     })
   );
 
-  constructor(private closeoutFacade: CloseoutFacade,
+  constructor(private stateService: StateService,
     private estimateExportService: EstimateExportService,
     private actions$: Actions,
     private toastService: ToastService,

@@ -152,6 +152,8 @@ import { wbsConfig } from './module-configs/wbsConfig';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
 import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
+import { EstimateExportStateService as EstimateExportStateServiceInterface} from './module-services/estimate-export-state.service';
+import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -177,6 +179,7 @@ import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+    { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService

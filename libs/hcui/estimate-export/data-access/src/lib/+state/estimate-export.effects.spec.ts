@@ -29,6 +29,7 @@ import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { StateService } from '../aplication-services/state.service';
 
 describe('EstimateExportEffects', () => {
   let actions: Observable<any>;
@@ -82,11 +83,13 @@ describe('EstimateExportEffects', () => {
       downloadEstimateReport() {}
     };
 
-    const closeoutFacadeStub = <any>{
+    const stateServiceStub : StateService = {
       get closeoutState$() {
         return of(<any>{});
       },
-      raiseApiError() {}
+      get allDrawings$() {
+        return of(<any>{});
+      }
     };
 
     TestBed.configureTestingModule({
@@ -96,7 +99,7 @@ describe('EstimateExportEffects', () => {
         ExportEstimateEffects,
         DataPersistence,
         { provide: ToastService, useFactory: () => toastServiceStub },
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
+        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
