@@ -30,6 +30,8 @@ import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
 import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule } from 'devextreme-angular';
 import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
+import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
+import { MatProgressSpinnerModule } from '@angular/material';
 
 @NgModule({
   imports: [
@@ -51,7 +53,8 @@ import { TranslocoModule } from '@ngneat/transloco';
     FormsModule,
     ReactiveFormsModule,
     DxDataGridModule,
-    DxTreeListModule
+    DxTreeListModule,
+    MatProgressSpinnerModule
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
     // EffectsModule.forRoot([HangersPrepareEffects])
   ],
@@ -61,7 +64,8 @@ import { TranslocoModule } from '@ngneat/transloco';
     SelectionComponent,
     OptionsComponent,
     UserpreferencesComponent,
-    HangersShellComponent
+    HangersShellComponent,
+    LoadingSpinnerComponent
   ],
   exports: [HangersShellComponent],
   providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
