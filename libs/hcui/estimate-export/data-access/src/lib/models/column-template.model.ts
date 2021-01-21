@@ -1,5 +1,5 @@
 export interface ColumnTemplate {
-  values?: number[] | string[];
+  values?: number[] | string[] | Date[];
   translatedHeader: string;
   removableColumnForRegion?: string[];
 }
