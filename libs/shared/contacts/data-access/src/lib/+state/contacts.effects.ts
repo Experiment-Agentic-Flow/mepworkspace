@@ -4,11 +4,11 @@ import { Contact } from '../models/contact';
 import { ContactsService } from '../contacts.service';
 import * as ContactsActions from './contacts.actions';
 import { switchMap, map, catchError, tap, exhaustMap, withLatestFrom } from 'rxjs/operators';
-import { of } from 'rxjs/observable/of';
 import { Router } from '@angular/router';
 import { ContactsFacade } from './contacts.facade';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { of } from 'rxjs';
 
 @Injectable()
 export class ContactsEffects {
