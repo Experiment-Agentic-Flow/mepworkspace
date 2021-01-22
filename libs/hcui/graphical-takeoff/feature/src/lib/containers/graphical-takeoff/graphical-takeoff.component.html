@@ -16,20 +16,38 @@
 </div>
 <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
 <mep-canvas-toolbar
+  #canvasToolbar
   [tools]="tools"
   [activeDrawing]="activeDrawing"
   [availableScales]="scales$ | async"
   [selectedScale]="stateService.activeDrawingScale$ | async"
   [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
   [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+  [isScaleSelectorDisabled]="isCalibratePaneVisible"
   [canRotate]="true"
   (rotationChangedEvent)="onRotationChangedEvent($event)"
   (toolSelected)="onToolSelected($event)"
   (scaleChanged)="onScaleChanged($event)"
+  (calibrateClickedEvent)="onCalibrateClicked($event)"
 >
 
 </mep-canvas-toolbar>
 
+</div>
+<div id="calibrationContainer" *transloco="let d; read: 'drawings.calibrate'">
+  <mep-calibrate-drawing-pane
+  *ngIf="isCalibratePaneVisible"
+  [titleText]="d('title')"
+  [messageText]="d('message')"
+  [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+  [inputPlaceholderText]="d('placeholder')"
+  [secondaryButtonText]="'cancel' | transloco"
+  [primaryButtonText]="d('setScale')"
+  [isInputRequired]="true"
+  (secondaryButtonClicked)="onCalibrateCancel($event)"
+  (primaryButtonClicked)="onCalibrateComplete($event)"
+  >
+  </mep-calibrate-drawing-pane>
 </div>
 <div id="takeoffMasterContainer">
 
