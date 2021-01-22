@@ -1331,5 +1331,13 @@
       "drawing": "Drawing",
       "uploaded": "Uploaded"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Create Purchase Order",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Create Purchase Order",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   }
 }

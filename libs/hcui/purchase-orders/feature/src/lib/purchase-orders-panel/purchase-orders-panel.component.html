@@ -1,0 +1,25 @@
+<mep-ui-slider-panel
+  id="createPurchaseOrderPanel"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  (close)="this.closePanel()"
+>
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
+    <h2 class="title">{{t('panelTitle')}}</h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <mep-purchase-orders-details></mep-purchase-orders-details>
+  </ng-template>
+
+  <!-- <ng-template #panelFooter>
+    <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" >
+      test
+    </trimble-button>
+  </ng-template> -->
+
+</mep-ui-slider-panel>

@@ -1332,5 +1332,13 @@
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Créer un bon de commande",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Créer un bon de commande",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   }
 }
