@@ -106,15 +106,13 @@ export class EstimateExportService {
 
   exportDrawings(worksheet: Worksheet, drawingList: Drawing[]){ // de pe state-ul drawing iau all drawings, prin state service
     const drawingsData = this.getDrawingData(drawingList);
-    const language = this.translocoService.getActiveLang();
+
     let nameColumnWidth = 10;
     let dateColumnWidth = 10;
-    typeof drawingsData.drawingName.values;
+
     const drawingNameValues = [drawingsData.drawingName.translatedHeader,...drawingsData.drawingName.values]
     worksheet.getColumn('A').values = drawingNameValues;
-    drawingsData.uploadedDate.values.forEach((date,index)=>{
-      drawingsData.uploadedDate.values[index]=new Date(date).toLocaleDateString(language);
-    })
+
     const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader,...drawingsData.uploadedDate.values]
     worksheet.getColumn('B').values = uploadedDateValues;
 
@@ -323,10 +321,12 @@ export class EstimateExportService {
   getDrawingData(drawingList: Drawing[]) {
     let names: string[] = [];
     let uploadedDates: string[] = [];
+    const language = this.translocoService.getActiveLang();
+
     drawingList.forEach((drawing) => {
       if(drawing.createdDate != undefined) {
         names.push(drawing.name);
-        uploadedDates.push(drawing.createdDate)
+        uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language))
       }
     });
     const data: DrawingsSheetTemplate = {
