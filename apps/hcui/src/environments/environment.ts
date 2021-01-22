@@ -67,8 +67,8 @@ export const environment : IEnvironment = {
       return "https://dev-services.trimbleplatform.ninja/conversions";
     },
     get drawingConvertServerlessURI() {
-      return "https://dev-mepplatform.azure-api.net/conversionserverless";
-      //return "http://localhost:7071/api";
+      //return "https://dev-mepplatform.azure-api.net/conversionserverless";
+      return "http://localhost:7071/api";
     },
     get drawingScalesURI() {
       return "https://dev-services.trimbleplatform.ninja/canvasutilities";
