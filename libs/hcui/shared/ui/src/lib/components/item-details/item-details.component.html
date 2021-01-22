@@ -97,16 +97,23 @@
       >
       </ng-select>
 
-      <input
-        #txtMaterialInput
-        id="txtMaterialInput"
-        class="t-input"
-        name="material"
-        formControlName="material"
-        [placeholder]="t('materialPlaceholder')"
-        type="search"
-        *ngIf="!showFieldAsDropdown"
-      />
+        <input
+          #txtMaterialInput
+          id="txtMaterialInput"
+          class="t-input input-with-clear"
+          name="material"
+          formControlName="material"
+          [placeholder]="t('materialPlaceholder')"
+          *ngIf="!showFieldAsDropdown"
+        />
+        <button
+          id="btnClearMaterialInput"
+          *ngIf="!showFieldAsDropdown && form.value.material"
+          class="t-input-icon clear ticons ticons-clear"
+          (click)="resetInput('material')"
+          placement="top"
+          ngbTooltip="{{ t('clear') }}"
+        ></button>
     </div>
 
     <!--Item Type: Show only when region is not EU-->
@@ -131,13 +138,20 @@
       <input
         #txtItemTypeInput
         id="txtItemTypeInput"
-        class="t-input"
+        class="t-input input-with-clear"
         name="itemType"
         formControlName="itemType"
         [placeholder]="t('itemTypePlaceholder')"
-        type="search"
         *ngIf="!showFieldAsDropdown"
       />
+      <button
+        id="btnClearItemTypeInput"
+        *ngIf="!showFieldAsDropdown && form.value.itemType"
+        class="t-input-icon clear ticons ticons-clear"
+        (click)="resetInput('itemType')"
+        placement="top"
+        ngbTooltip="{{ t('clear') }}"
+      ></button>
     </div>
 
     <div class="form-group">
@@ -161,13 +175,20 @@
       <input
         #txtManufacturerInput
         id="txtManufacturerInput"
-        class="t-input"
+        class="t-input input-with-clear"
         name="manufacturer"
         formControlName="manufacturer"
         [placeholder]="t('manufacturerPlaceholder')"
-        type="search"
         *ngIf="!showFieldAsDropdown"
       />
+      <button
+        id="btnClearManufacturerInput"
+        *ngIf="!showFieldAsDropdown && form.value.manufacturer"
+        class="t-input-icon clear ticons ticons-clear"
+        (click)="resetInput('manufacturer')"
+        placement="top"
+        ngbTooltip="{{ t('clear') }}"
+      ></button>
     </div>
   </div>
 </div>

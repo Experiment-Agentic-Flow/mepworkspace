@@ -998,7 +998,8 @@
     "itemTypeLabel": "Type d'article",
     "itemTypePlaceholder": "Saisir le type d'article",
     "manufacturerLabel": "Fabricant",
-    "manufacturerPlaceholder": "Saisir le fabricant"
+    "manufacturerPlaceholder": "Saisir le fabricant",
+    "clear": "Supprimer"
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
