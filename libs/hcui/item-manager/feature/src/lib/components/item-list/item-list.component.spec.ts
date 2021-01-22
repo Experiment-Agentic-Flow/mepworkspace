@@ -24,7 +24,7 @@ import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
-import { CreateCustomItemComponent } from '@hcworkspace/hcui/item-manager/feature';
+import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
