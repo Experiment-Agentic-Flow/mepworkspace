@@ -1,6 +1,6 @@
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -28,6 +28,7 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
+import { CustomItemsOverviewComponent } from './containers/custom-items-overview/custom-items-overview.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -78,7 +79,7 @@ export const estimateTakeoffRoutes: Route[] = [
         children: [
           {
             path: '',
-            component: TakeoffAddCustomItemComponent
+            component: CustomItemsOverviewComponent
           }
         ],
         data: {
@@ -108,9 +109,7 @@ export const estimateTakeoffRoutes: Route[] = [
     HcuiSharedUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    DxButtonModule,
-    UiCommonModule,
-    HcuiSharedUiModule
+    DxButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -125,12 +124,13 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
     AddTakeoffItemComponent,
-    CustomItemGridComponent
+    CustomItemGridComponent,
+    CustomItemsOverviewComponent
   ],
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
-  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
     return {
       ngModule: HcuiEstimateTakeoffFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }]

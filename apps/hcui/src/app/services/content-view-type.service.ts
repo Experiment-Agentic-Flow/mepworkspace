@@ -9,7 +9,7 @@ import { map } from "rxjs/operators";
 @Injectable({ providedIn: 'root' })
 export class ContentViewTypeService {
   viewType$: Observable<ContentViewType>;
-  
+
   constructor(licenseFacade: LicenseFacade, estimatesFacade: EstimatesFacade) {
     this.viewType$ = combineLatest([
       licenseFacade.isUkLicenseFlag$,
@@ -31,7 +31,6 @@ export class ContentViewTypeService {
             return ContentViewType.NAMechanical;
           }
         }
-        
       })
     );
   }

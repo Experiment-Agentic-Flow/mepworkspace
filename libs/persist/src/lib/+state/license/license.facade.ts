@@ -32,7 +32,6 @@ export class LicenseFacade {
   isCHLicenseFlag$ = this.featureFlagData$.pipe(map(data => data.TruEst_SwissLicense));
   featureMCAALabor$ = this.featureFlagData$.pipe(map(data => data.TruEst_MCAA_Labor));
   featureScheduleItems$ = this.featureFlagData$.pipe(map(data => data.TruEst_Schedule_Items));
-  featureItemManager$ = this.featureFlagData$.pipe(map(data => data.TRUEST_ITEMMANAGER));
   featureTakeoffListMgmt$ = this.featureFlagData$.pipe(map(data => data.TruEst_TakeoffListMgmt));
   featureAppSettings$ = this.featureFlagData$.pipe(map(data => data.TruEst_Application_Settings));
   isEUContent$ = this.featureFlagData$.pipe(map(data => data.TruEst_UKLicense || data.TruEst_SwissLicense));
@@ -47,6 +46,8 @@ export class LicenseFacade {
 
   featureServerlessConversion$ = this.featureFlagData$.pipe(map(data => data.TruEst_ServerlessConversion));
 
+  featurePurchaseOrders$ = this.featureFlagData$.pipe(map(data => data.TruEst_PurchaseOrders));
+  featureAssemblies$ = this.featureFlagData$.pipe(map(data => data.TruEst_Assemblies));
   constructor(private store: Store<{ license: LicenseState }>) { }
 
   checkout(sku: string) {

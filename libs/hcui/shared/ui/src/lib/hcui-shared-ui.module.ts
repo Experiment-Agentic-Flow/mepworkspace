@@ -2,7 +2,6 @@ import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -37,7 +36,6 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     NgbTooltipModule
   ],
   declarations: [
-    CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
@@ -54,7 +52,6 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
   ],
 
   exports: [
-    CreateCustomItemComponent,
     MEPGridComponent,
     MEPCellTemplateDirective,
     ItemQuantityComponent,

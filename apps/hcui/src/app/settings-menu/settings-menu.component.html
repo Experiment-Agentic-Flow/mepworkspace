@@ -20,7 +20,7 @@
           <ng-container *featureToggle="'TruEst_Sites'">
             <a id="sitesMenuLink" (click)="clickLink($event, 'sites')">{{ t('sites') }}</a>
           </ng-container>
-          <ng-container *featureToggle="'TRUEST_ITEMMANAGER'">
+          <ng-container>
             <a id="itemManagerMenuLink" (click)="clickItemManagerLink($event)">{{ t('myContent') }}</a>
           </ng-container>
           <a id="ampMenuLink" href={{ampURI}} target="_blank">{{ t('amp') }}</a>

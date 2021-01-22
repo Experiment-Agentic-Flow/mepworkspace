@@ -23,8 +23,8 @@ import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { getTestScheduler } from 'jasmine-marbles';
-import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CreateCustomItemComponent } from '@hcworkspace/hcui/item-manager/feature';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
@@ -32,6 +32,7 @@ import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
+import { getTestScheduler } from '@nrwl/angular/testing';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;

@@ -9,6 +9,7 @@ import {
   AuditTrailRecord, CanvasCommand,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 
@@ -35,12 +36,14 @@ export class GraphicalTakeoffStateService extends StateService {
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
+  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
   clearSession = () => this.authFacade.clearSession();
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
+    private drawingsStateService: DrawingsStateService,
     private takeoffFacade: TakeoffFacade,
     private authFacade: AuthFacade,
     private contentProviderFactory: ContentProviderFactory
