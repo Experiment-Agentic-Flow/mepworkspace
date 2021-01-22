@@ -93,8 +93,20 @@
         name="material"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
+        *ngIf = "!isTakeoffCustomItem"
       >
       </ng-select>
+
+      <input
+      #txtMaterialInput
+      id="txtMaterialInput"
+      class="t-input"
+      name="material"
+      formControlName="material"
+      [placeholder]="t('materialPlaceholder')"
+      type="search"
+      *ngIf = "isTakeoffCustomItem"
+    />
     </div>
 
     <!--Item Type: Show only when region is not EU-->
@@ -112,8 +124,20 @@
         name="itemType"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
+        *ngIf = "!isTakeoffCustomItem"
       >
       </ng-select>
+
+      <input
+      #txtItemTypeInput
+      id="txtItemTypeInput"
+      class="t-input"
+      name="itemType"
+      formControlName="itemType"
+      [placeholder]="t('itemTypePlaceholder')"
+      type="search"
+      *ngIf = "isTakeoffCustomItem"
+    />
     </div>
 
     <div class="form-group">
@@ -130,8 +154,20 @@
         name="manufacturer"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
+        *ngIf = "!isTakeoffCustomItem"
       >
       </ng-select>
+
+      <input
+      #txtManufacturerInput
+      id="txtManufacturerInput"
+      class="t-input"
+      name="manufacturer"
+      formControlName="manufacturer"
+      [placeholder]="t('manufacturerPlaceholder')"
+      type="search"
+      *ngIf = "isTakeoffCustomItem"
+    />
     </div>
   </div>
 </div>
