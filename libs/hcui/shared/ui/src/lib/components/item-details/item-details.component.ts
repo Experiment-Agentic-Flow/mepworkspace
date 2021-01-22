@@ -46,4 +46,8 @@ export class ItemDetailsComponent implements OnInit {
       sizeThreeControl?.enable();
     }
   }
+
+  resetInput(formControlName: string) {
+    this.form.controls[formControlName].reset();
+  }
 }

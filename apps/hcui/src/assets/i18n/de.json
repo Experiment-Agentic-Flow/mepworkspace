@@ -999,7 +999,8 @@
     "itemTypeLabel": "Elementtyp",
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
-    "manufacturerPlaceholder": "Hersteller eingeben"
+    "manufacturerPlaceholder": "Hersteller eingeben",
+    "clear": "Löschen"
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
