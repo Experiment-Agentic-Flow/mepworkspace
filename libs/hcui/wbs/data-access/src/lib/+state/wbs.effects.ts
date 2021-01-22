@@ -14,7 +14,7 @@ import { WbsNode } from '../models/wbs-node.model';
 
 @Injectable()
 export class WbsEffects {
-  wbsReferenceTreeName = 'Work Breakdown';
+  WBS_REFERENCE_TREE_NAME = 'Work Breakdown';
   WBS_CUSTOMER_KEY = 'MepWbsCustomerForest';
 
   constructor(
@@ -89,16 +89,18 @@ export class WbsEffects {
       ofType(WbsActions.loadWbsReferenceDataSuccess),
       withLatestFrom(this.wbsStateService.companySettings$),
       switchMap(([_, companySettings]) => {
-        return this.wbsFacade.getWbsReferenceData(companySettings.region, companySettings.industry, this.wbsReferenceTreeName).pipe(
-          take(1),
-          map((data: WbsReferenceData) => {
-            if (data != null) {
-              return WbsActions.checkforCustomerWbsForest({ referenceTreeId: data.treeId });
-            } else {
-              return WbsActions.wbsError({ message: 'Setup work breakdown for customer failed!' });
-            }
-          })
-        );
+        return this.wbsFacade
+          .getWbsReferenceData(companySettings.region, companySettings.industry, this.WBS_REFERENCE_TREE_NAME)
+          .pipe(
+            take(1),
+            map((data: WbsReferenceData) => {
+              if (data != null) {
+                return WbsActions.checkforCustomerWbsForest({ referenceTreeId: data.treeId });
+              } else {
+                return WbsActions.wbsError({ message: 'Setup work breakdown for customer failed!' });
+              }
+            })
+          );
       })
     )
   );
@@ -109,8 +111,8 @@ export class WbsEffects {
       switchMap(action => {
         return this.organizerService.listNodes(action.forestId, action.treeId).pipe(
           map(result => {
-            const nodes: WbsNode[] = result.data.items.map(item =>
-              <WbsNode>{ forestId: item.forestId, nodeId: item.id, nodeName: item.name, treeId: item.treeId }
+            const nodes: WbsNode[] = result.data.items.map(
+              (item) => <WbsNode>{ forestId: item.forestId, nodeId: item.id, nodeName: item.name, treeId: item.treeId }
             );
             return WbsActions.loadNodesSuccess({ payload: nodes });
           })
@@ -119,24 +121,53 @@ export class WbsEffects {
     )
   );
 
+  prepareNodeCreation$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.prepareNodeForEstimateLineItem),
+      withLatestFrom(
+        this.wbsStateService.companySettings$,
+        this.wbsStateService.estimateRegion$,
+        this.wbsStateService.estimateIndustry$
+      ),
+      switchMap(([action, companySettings, region, industry]) => {
+        return this.wbsFacade.getWbsReferenceData(region, industry, this.WBS_REFERENCE_TREE_NAME).pipe(
+          take(1),
+          map((wbsRefData: WbsReferenceData) => {
+            if (wbsRefData == null) {
+              return WbsActions.wbsError({ message: 'Create new tag action failed' });
+            } else {
+              const newNode: WbsNode = {
+                nodeId: null,
+                nodeName: action.nodeName,
+                treeId: wbsRefData.treeId,
+                forestId: companySettings.estimationSettings.wbsForestId,
+              };
+              return WbsActions.createNodeForEstimateLineItem({ node: newNode, item: action.item });
+            }
+          })
+        );
+      })
+    )
+  );
+
   createNode$ = createEffect(() =>
-  this.actions$.pipe(
-    ofType(WbsActions.createNode),
-    exhaustMap(action => {
-      return this.organizerService.createNode(action.newNode).pipe(
-        map(result => {
-          const resultNode: WbsNode = <WbsNode>{
-            forestId: result.data.forestId,
-            treeId:result.data.treeId,
-            nodeId: result.data.id,
-            nodeName: result.data.name
-          }
-          return WbsActions.createNodeSuccess({ payload: resultNode });
-        })
-      );
-    })
-  )
-);
+    this.actions$.pipe(
+      ofType(WbsActions.createNodeForEstimateLineItem),
+      switchMap(action => {
+        return this.organizerService.createNode(action.node).pipe(
+          map(result => {
+            const resultNode: WbsNode = <WbsNode>{
+              forestId: result.data.forestId,
+              treeId: result.data.treeId,
+              nodeId: result.data.id,
+              nodeName: result.data.name
+            };
+            return WbsActions.createNodeForEstimateLineItemSuccess({ node: resultNode, item: action.item });
+          })
+        );
+      })
+    )
+  );
 
   wbsError$ = createEffect(
     () =>

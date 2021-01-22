@@ -2,6 +2,7 @@ import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { createAction, props, union } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsNode } from '../models/wbs-node.model';
+import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 export const checkforCustomerWbsForest = createAction(
   '[Wbs] Check for Customer Wbs Forest',
@@ -35,8 +36,18 @@ export const setCustomerForest = createAction(
 export const loadNodes = createAction('[Wbs] Load Nodes', props<{ forestId: string; treeId: string }>());
 
 export const loadNodesSuccess = createAction('[Wbs] Load Nodes Success', props<{ payload: WbsNode[] }>());
-export const createNode = createAction('[Wbs] Create Node', props<{ newNode: WbsNode }>());
-export const createNodeSuccess = createAction('[Wbs] Create Node Success', props<{ payload: WbsNode }>());
+export const prepareNodeForEstimateLineItem = createAction(
+  '[Wbs] Prepare Node Creation for EstimateLineItem',
+  props<{ nodeName: string; item: EstimateLineItem }>()
+);
+export const createNodeForEstimateLineItem = createAction(
+  '[Wbs] Create Node for EstimateLineItem',
+  props<{ node: WbsNode; item: EstimateLineItem }>()
+);
+export const createNodeForEstimateLineItemSuccess = createAction(
+  '[Wbs] Create Node for EstimateLineItem Success',
+  props<{ node: WbsNode; item: EstimateLineItem }>()
+);
 
 const wbsActions = union({
   createCustomerWbsForest,
@@ -47,6 +58,9 @@ const wbsActions = union({
   setCustomerForest,
   loadNodes,
   loadNodesSuccess,
+  prepareNodeForEstimateLineItem,
+  createNodeForEstimateLineItem,
+  createNodeForEstimateLineItemSuccess,
 });
 
 export type WbsActionsUnion = typeof wbsActions;
