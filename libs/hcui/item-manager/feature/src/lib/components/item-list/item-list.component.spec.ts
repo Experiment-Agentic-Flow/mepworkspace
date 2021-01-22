@@ -32,6 +32,7 @@ import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
 import { Directive, Input } from '@angular/core';
+import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -111,6 +112,7 @@ describe('ItemManagerListComponent', () => {
       activeArea$: of({}),
       itemListLoaded$: of(false),
       itemListPartsLoaded$: of(false),
+      createCustomItemModalState$: of(),
       loadFolder() { },
       saveFolder() { },
       editFolder() { },
@@ -152,7 +154,8 @@ describe('ItemManagerListComponent', () => {
         MockComponent(CreateCustomItemComponent),
         MockComponent(SliderPanelComponent),
         NoItemsComponent,
-        BusyStubDirective
+        BusyStubDirective,
+        MockComponent(FilterGroupingEditToolbarComponent)
       ],
       providers: [
         FormBuilder,
@@ -267,6 +270,24 @@ describe('ItemManagerListComponent', () => {
       TestBed.createComponent(ItemManagerListComponent);
 
       expect(resetSpy).toHaveBeenCalled();
+    });
+
+    it('should set sidePanelOpen to true if createCustomItemModalState$ returns true', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.createCustomItemModalState$ = of(true);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+    
+      expect(component.sidePanelOpen).toEqual(true);
+    });
+
+    it('should set sidePanelOpen to false if createCustomItemModalState$ returns false', () => {
+      const itemManagerFacadeStub: ItemManagerFacade = TestBed.inject(ItemManagerFacade);
+      itemManagerFacadeStub.createCustomItemModalState$ = of(false);
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+    
+      expect(component.sidePanelOpen).toEqual(false);
     });
 
 
@@ -641,12 +662,12 @@ describe('ItemManagerListComponent', () => {
       expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
     });
 
-    it('should call itemManagerFacade.setSelectedItem with the item id', () => {
+    it('should set selectedItemId to the item id and call itemManagerFacade.setSelectedItem with the item id', () => {
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const setSpy = spyOn(itemManagerFacadeStub, "setSelectedItem");
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 3}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: [{id: "3"}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -660,9 +681,10 @@ describe('ItemManagerListComponent', () => {
       component.updateRowSelection(fakeEvent);
 
       expect(setSpy).toHaveBeenCalledWith(fakeEvent.data[0].id);
+      expect(component.selectedItemId).toEqual(fakeEvent.data[0].id);
     });
 
-    it('should call deselectRows()', fakeAsync(() => {
+    it('should set selectedItemId to undefined and should call deselectRows()', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
@@ -680,6 +702,7 @@ describe('ItemManagerListComponent', () => {
 
       expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
       expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.selectedItemId).toEqual(undefined)
       expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
     }));
 
