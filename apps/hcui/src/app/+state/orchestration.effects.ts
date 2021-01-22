@@ -56,12 +56,12 @@ import {
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
-import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -364,20 +364,27 @@ export class OrchestrationEffects {
   @Effect()
   createEstimateLineItem$ = this.actions$.pipe(
     ofType(EstimateTakeoffActions.createEstimateLineItem),
-    withLatestFrom(this.wbsFacade.customerWbsNodes$, this.appSettingsFacade.companySettings$),
-    mergeMap(([action, wbsNodes, companySettings]) => {
+    withLatestFrom(this.wbsFacade.customerWbsNodes$),
+    map(([action, wbsNodes]) => {
+      debugger
       const nodeName = action.estimateLineItem.wbsNodes[0].nodeName;
       const isExistingNode = wbsNodes.find(node => node.nodeName === nodeName);
-
       if(isExistingNode){
-        return [EstimateTakeoffActions.addItem({estimateLineItem: action.estimateLineItem})]
+        return EstimateTakeoffActions.addItem({estimateLineItem: action.estimateLineItem})
       } else{
-        return [
-          //call wbs Facade selector
-          // WbsActions.createNode({newNode: <WbsNode>{ nodeId: null, nodeName: nodeName, treeId: '', forestId: companySettings.estimationSettings.wbsForestId }})
-          WbsActions.createNode({nodeName: nodeName})
-        ];
+        return WbsActions.prepareNodeForEstimateLineItem({ nodeName: nodeName, item: action.estimateLineItem});
       }
+    })
+  );
+
+  @Effect()
+  createNodeSuccess$ = this.actions$.pipe(
+    ofType(WbsActions.createNodeForEstimateLineItemSuccess),
+    map((action) => {
+      debugger
+      const estimateLineItem: EstimateLineItem = action.item;
+      estimateLineItem.wbsNodes = [action.node];
+      return EstimateTakeoffActions.addItem({estimateLineItem: estimateLineItem})
     })
   );
 

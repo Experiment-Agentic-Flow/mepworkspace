@@ -96,28 +96,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }
 
   createEstimateLineItem(estimateItem: EstimateLineItem) {
-    // this.estimateTakeoffFacade.addItem(estimateItem);
     this.estimateTakeoffFacade.createEstimateLineItem(estimateItem);
-
-    //createEstimateLineItem
-    //if(nodeAvailable)
-      // -> yes => this.estimateTakeoffFacade.addItem(estimateItem);
-      // -> no => createNode
-              // => createNodeSuccess
-              //    => this.estimateTakeoffFacade.addItem(estimateItem);
-
-              //createNode
-    //createNodeSuccess
-    //checkForNodeOrCreateSuccess -> estimateTakeoffFacade.addItem()
-    // this.wbsFacade.customerWbsNodes$.pipe(take(1)).subscribe(nodes => {
-    //    var existingNode = nodes.find(node => node.nodeName === estimateItem.wbsNodes[0].nodeName);
-    //    if(existingNode){
-    //     this.estimateTakeoffFacade.addItem(estimateItem);
-    //    }else{
-    //      this.wbsFacade.createNode((estimateItem.wbsNodes[0].nodeName, treeId);
-
-    //    }
-    // });
   }
 
   ngOnDestroy() {

@@ -17,7 +17,7 @@ export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estima
 export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
 
 export const createEstimateLineItem = createAction(
-  '[EstimateTakeoff] Create Estimate Line Item',
+  '[EstimateTakeoff] Create EstimateLineItem',
   props<{ estimateLineItem: EstimateLineItem }>()
 );
 

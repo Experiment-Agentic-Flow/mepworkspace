@@ -42,5 +42,9 @@ export const reducer = createReducer(
   on(WbsActions.loadNodesSuccess, (state, action) => ({
     ...state,
     nodes: action.payload
+  })),
+  on(WbsActions.createNodeForEstimateLineItemSuccess, (state, action) =>({
+    ...state,
+    nodes: [...state.nodes, action.type]
   }))
 );
