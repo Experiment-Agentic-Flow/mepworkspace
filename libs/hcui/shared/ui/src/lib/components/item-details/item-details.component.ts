@@ -16,7 +16,9 @@ export class ItemDetailsComponent implements OnInit {
   @Input() itemTypesList: string[];
   @Input() manufacturersList: string[];
   @Input() form: FormGroup;
+  @Input() isTakeoffCustomItem = false;
   isElectricalIndustry = false;
+
   constructor() { }
 
   ngOnInit() {

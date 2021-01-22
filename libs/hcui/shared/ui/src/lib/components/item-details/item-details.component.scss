@@ -39,14 +39,6 @@
   }
 }
 
-:host #item-details ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-  display: none;
-}
-
-:host #item-details ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-  display: none;
-}
-
 :host #item-details ::ng-deep .form-group {
   margin-bottom: 9px;
 }
