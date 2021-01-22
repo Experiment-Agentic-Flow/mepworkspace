@@ -37,6 +37,7 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -114,6 +115,7 @@ export const itemManagerRoutes: Routes = [
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
+    CreateCustomItemComponent,
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
