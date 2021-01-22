@@ -20,7 +20,7 @@ module.exports = function(config) {
     },
 
     reporters: ['progress', 'junit', 'kjhtml', 'verbose'],
-    
+
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
       reports: ['html', 'lcovonly', 'clover', 'text-summary'],
@@ -30,6 +30,15 @@ module.exports = function(config) {
         }
       },
       dir: join(__dirname, '../../testreports/hangers/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 85,
+          branches: 85,
+          functions: 85,
+          lines: 85
+        }
+      }
     }
   });
 };

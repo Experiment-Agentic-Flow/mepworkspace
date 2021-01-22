@@ -29,8 +29,16 @@ module.exports = function(config) {
           subdir: 'html'
         } 
       },
-      dir: join(__dirname, '../../../testreports/hangers-data-access/coverage')
-    },
-    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
+      dir: join(__dirname, '../../../testreports/hangers-data-access/coverage'),
+      thresholds: {
+        emitWarning: false,
+        global: {
+          statements: 85,
+          branches: 85,
+          functions: 85,
+          lines: 85
+        }
+      }
+    }
   });
 };
