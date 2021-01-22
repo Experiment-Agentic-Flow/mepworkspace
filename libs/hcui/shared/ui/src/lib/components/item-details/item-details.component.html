@@ -1,4 +1,4 @@
-<div id ="item-details" *transloco="let t; read: 'itemDetails'">
+<div id="item-details" *transloco="let t; read: 'itemDetails'">
   <div [formGroup]="form">
     <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
 
@@ -93,20 +93,20 @@
         name="material"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
-        *ngIf = "!isTakeoffCustomItem"
+        *ngIf="showFieldAsDropdown"
       >
       </ng-select>
 
       <input
-      #txtMaterialInput
-      id="txtMaterialInput"
-      class="t-input"
-      name="material"
-      formControlName="material"
-      [placeholder]="t('materialPlaceholder')"
-      type="search"
-      *ngIf = "isTakeoffCustomItem"
-    />
+        #txtMaterialInput
+        id="txtMaterialInput"
+        class="t-input"
+        name="material"
+        formControlName="material"
+        [placeholder]="t('materialPlaceholder')"
+        type="search"
+        *ngIf="!showFieldAsDropdown"
+      />
     </div>
 
     <!--Item Type: Show only when region is not EU-->
@@ -124,20 +124,20 @@
         name="itemType"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
-        *ngIf = "!isTakeoffCustomItem"
+        *ngIf="showFieldAsDropdown"
       >
       </ng-select>
 
       <input
-      #txtItemTypeInput
-      id="txtItemTypeInput"
-      class="t-input"
-      name="itemType"
-      formControlName="itemType"
-      [placeholder]="t('itemTypePlaceholder')"
-      type="search"
-      *ngIf = "isTakeoffCustomItem"
-    />
+        #txtItemTypeInput
+        id="txtItemTypeInput"
+        class="t-input"
+        name="itemType"
+        formControlName="itemType"
+        [placeholder]="t('itemTypePlaceholder')"
+        type="search"
+        *ngIf="!showFieldAsDropdown"
+      />
     </div>
 
     <div class="form-group">
@@ -154,20 +154,20 @@
         name="manufacturer"
         class="disable-arrow disable-dropdown"
         [clearable]="true"
-        *ngIf = "!isTakeoffCustomItem"
+        *ngIf="showFieldAsDropdown"
       >
       </ng-select>
 
       <input
-      #txtManufacturerInput
-      id="txtManufacturerInput"
-      class="t-input"
-      name="manufacturer"
-      formControlName="manufacturer"
-      [placeholder]="t('manufacturerPlaceholder')"
-      type="search"
-      *ngIf = "isTakeoffCustomItem"
-    />
+        #txtManufacturerInput
+        id="txtManufacturerInput"
+        class="t-input"
+        name="manufacturer"
+        formControlName="manufacturer"
+        [placeholder]="t('manufacturerPlaceholder')"
+        type="search"
+        *ngIf="!showFieldAsDropdown"
+      />
     </div>
   </div>
 </div>
