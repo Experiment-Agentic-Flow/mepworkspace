@@ -5,13 +5,10 @@ import { Component, Input, OnInit } from '@angular/core';
   templateUrl: './filter-grouping-edit-toolbar.component.html',
   styleUrls: ['./filter-grouping-edit-toolbar.component.scss']
 })
-export class FilterGroupingEditToolbarComponent implements OnInit {
+export class FilterGroupingEditToolbarComponent {
 
   @Input() showEdit: boolean;
   
   constructor() { }
-
-  ngOnInit(): void {
-  }
-
+  
 }

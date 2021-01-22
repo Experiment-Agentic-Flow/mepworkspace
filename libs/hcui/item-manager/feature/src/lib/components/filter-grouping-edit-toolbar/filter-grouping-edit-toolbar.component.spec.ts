@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { FilterGroupingEditToolbarComponent } from './filter-grouping-edit-toolbar.component';
 
@@ -21,5 +22,20 @@ describe('FilterGroupingEditComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should show the Edit button on the toolbar when show edit is true ', () => {
+    let editButtonElement = fixture.debugElement.query(By.css('#btnEdit'));
+
+    expect(editButtonElement).toBeFalsy();
+
+    component.showEdit = true;
+    fixture.detectChanges();
+
+    editButtonElement = fixture.debugElement.query(By.css('#btnEdit'));
+
+    fixture.whenStable().then(() => {
+      expect(editButtonElement).toBeTruthy();
+    });
   });
 });
