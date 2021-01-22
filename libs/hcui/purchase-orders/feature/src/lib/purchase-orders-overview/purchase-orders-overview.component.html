@@ -1,0 +1,17 @@
+<div *transloco="let t; read: 'purchaseOrders'">
+  <div class="container-fluid p-0">
+    <div class="row purchase-orders-header-space">
+      <h1 id="purchaseOrdersTitle">Purchase Orders</h1>
+    </div>
+  </div>
+  <div class="row sites-header-space">
+    <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="createNewPurchaseOrder()">
+      {{t('createPurchaseOrderButton')}}
+    </trimble-button>
+  </div>
+  <div>
+    <mep-purchase-orders-panel [isPanelOpen]="isCreatePurchaseOrderPanelOpen" (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()">
+    </mep-purchase-orders-panel>
+  </div>
+</div>
+
