@@ -29,7 +29,9 @@
 </mep-ui-slider-panel>
 
 <mep-filter-grouping-edit-toolbar
-  [showEdit]="selectedItemId && !sidePanelOpen">
+  [showEdit]="selectedItemId"
+  [sidePanelOpen]="sidePanelOpen"
+  (editItemClicked)="onEditItemClicked($event)">
 </mep-filter-grouping-edit-toolbar>
 <div 
     [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre"

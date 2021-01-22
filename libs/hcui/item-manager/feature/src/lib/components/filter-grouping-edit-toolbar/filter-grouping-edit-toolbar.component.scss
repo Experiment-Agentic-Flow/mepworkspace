@@ -1,7 +1,10 @@
+@import '../../../styles.scss';
+
 #filter-grouping-edit-toolbar{
     height: 32px;
     border-bottom: 1px solid #D0D0D7;
     box-sizing: border-box;
+    
 
 }
 
@@ -20,7 +23,7 @@
 
 #edit-div{
     border-right: 1px solid #E2E2E7;
-    padding-right: 15px;
+    padding-right: 16px;
     height: 100%;   
     float: right;
 }
@@ -28,11 +31,18 @@
 .toolbar-button{   
     position: relative;
     left: 0px;
-    font-size: 19px;
-    color: #6A6976;
+    font-size: 19px;    
     text-align: center;
     height: 100%;
     width: 32px;
+}
+
+.side-panel-open{
+    width: calc(100% - 270px);
+}
+
+#btnEdit{
+    padding:5px
 }
 
 
