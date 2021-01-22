@@ -23,6 +23,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Input() tools: Array<CanvasCommand> = [];
   @Input() activeDrawing: any;
   @Input() availableScales: any[];
+  @Input() isScaleSelectorDisabled = false;
   @Input() scaleDropDownPlaceholderText: string;
   @Input() calibrateDrawingButtonText: string;
   @Input() canRotate  = true;
@@ -33,6 +34,7 @@ export class CanvasToolbarComponent implements OnInit {
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
+  @Output() calibrateClickedEvent: EventEmitter<any> = new EventEmitter<any>();
 
   @ViewChild('scaleSelector', { static: false }) scaleSelector;
 
@@ -48,6 +50,17 @@ export class CanvasToolbarComponent implements OnInit {
 
   onScaleChanged($event) {
     this.scaleChanged.emit($event);
+  }
+
+  onCalibrateClicked($event) {
+    this.scaleSelector.close();
+    this.calibrateClickedEvent.emit($event);
+  }
+
+  openScaleSelector() {
+    if(!this.isScaleSelectorDisabled) {
+      this.scaleSelector.open();
+    }
   }
 
   public ngOnInit(): void {
