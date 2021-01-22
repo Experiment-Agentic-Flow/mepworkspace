@@ -5,6 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import {
   ActiveArea,
   AreaType,
+  CreateCustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -19,7 +20,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { distinctUntilChanged, filter, takeWhile, withLatestFrom } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { ItemManagerStateService } from '../../application-services/item-manager-state.service';
-import { CreateCustomItemComponent, CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 
 @Component({
   selector: 'mep-item-manager-item-list',

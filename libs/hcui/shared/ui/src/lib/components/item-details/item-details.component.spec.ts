@@ -115,5 +115,107 @@ describe('ItemCatalogDetailsComponent', () => {
       expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
       expect(component.form.controls['sizeThree'].disabled).toBeFalsy();
     });
+
+    it('setSizeFieldsDisabled should disable sizeTwo control if sizeOne is undefined', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeTwo: '',
+        sizeThree: ''
+      });
+
+      component.form.controls['sizeTwo'].disable();
+      component.form.controls['sizeThree'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeTwo'].disabled).toBeTruthy();
+      expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
+    });
+
+    it('setSizeFieldsDisabled should do nothing if sizeOne and sizeTwo are undefined', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeThree: ''
+      });
+
+      component.form.controls['sizeThree'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
+    });
+
+    it('setSizeFieldsDisabled should disable sizeThree control if sizeTwo is undefined', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeOne: 'test',
+        sizeThree: ''
+      });
+
+      component.form.controls['sizeThree'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeOne'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
+    });
+
+    //This should never happen, but adding a test for the sake of code coverage
+    it('setSizeFieldsDisabled should disable sizeThree control if sizeOne is undefined and sizeTwo has a value', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeTwo: 'test',
+        sizeThree: ''
+      });
+
+      component.form.controls['sizeThree'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeTwo'].disabled).toBeTruthy();
+      expect(component.form.controls['sizeThree'].disabled).toBeTruthy();
+    });
+
+    it('setSizeFieldsDisabled should do nothing if sizeThree is undefined and sizeOne has a value and sizeTwo does not', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeOne: 'test',
+        sizeTwo: '',
+      });
+
+      component.form.controls['sizeTwo'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeOne'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
+    });
+
+    it('setSizeFieldsDisabled should do nothing if sizeThree is undefined and sizeOne and sizeTwo have values', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.form = new FormBuilder().group({
+        sizeOne: 'test',
+        sizeTwo: 'test also',
+      });
+
+      component.form.controls['sizeTwo'].disable();
+
+      component.setSizeFieldsDisabled();
+
+      expect(component.form.controls['sizeOne'].disabled).toBeFalsy();
+      expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
+    });
   });
 });

@@ -75,6 +75,8 @@ export const defaultColumnOptions: MEPColumnOptions = {
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
   allowSorting: false,
+  allowResizing: true,
+  allowReordering: true,
   allowEditing: false
 };
 

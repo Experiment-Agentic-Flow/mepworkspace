@@ -7,7 +7,7 @@ import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { By } from '@angular/platform-browser';
 
 describe('FilterPanelComponent', () => {
@@ -40,7 +40,7 @@ describe('FilterPanelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
+      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
@@ -81,9 +81,9 @@ describe('FilterPanelComponent', () => {
     const fixture = TestBed.createComponent(FilterPanelComponent);
     fixture.detectChanges();
 
-    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+    const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-    expect(busy.mepBusy).toBeTruthy();
+    expect(busy.mepSpinner).toBeTruthy();
   });
 
   it('should not display a busy spinner when loading filters is complete', () => {
@@ -93,9 +93,9 @@ describe('FilterPanelComponent', () => {
     const fixture = TestBed.createComponent(FilterPanelComponent);
     fixture.detectChanges();
 
-    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+    const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-    expect(busy.mepBusy).toBeFalsy();
+    expect(busy.mepSpinner).toBeFalsy();
   });
 
   describe('Filter Panel Component Inputs', () => {

@@ -23,6 +23,7 @@ import { DrawingListItemComponent } from './components/drawing-list-item/drawing
 
 import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { DrawingListModel } from './components/drawing-list/drawing-list.model';
 
 export const drawingRoutes: Route[] = [
   { path: '', component: DrawingComponent, canActivate: [MepAuthGuard] }
