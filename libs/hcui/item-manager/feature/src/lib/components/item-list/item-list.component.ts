@@ -209,6 +209,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   editItem() {
     throw new Error("Method not implemented.");
   }
+  
+  onEditItemClicked() {
+    if (!this.sidePanelOpen) {
+      this.itemManagerFacade.openCreateCustomItemModal();
+    } else {
+      this.itemManagerFacade.closeCreateCustomItemModal();
+    }
+  }
 
   deleteItem() {
     if (this.selectedPartId) {
