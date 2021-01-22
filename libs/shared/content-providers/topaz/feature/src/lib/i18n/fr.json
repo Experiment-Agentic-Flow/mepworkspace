@@ -1,7 +1,7 @@
 {
   "providerName": "Trade Service",
   "catalogueNumber": "Référence catalogue",
-  "description": "Description",
+  "description": "Description de l'article",
   "size": "Taille",
   "itemType": "Type d'article",
   "manufacturer": "Fabricant",

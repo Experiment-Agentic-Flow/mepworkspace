@@ -929,7 +929,7 @@
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
-    "itemDescription": "Bezeichnung",
+    "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
     "size": "Abmessung",
