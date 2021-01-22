@@ -15,14 +15,34 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutState } from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
+import { StateService } from '../aplication-services/state.service';
+import { of } from 'rxjs';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
+  let estimateExportStateServiceStub: StateService
 
+  const dateServiceStub: Date = <any>{
+    toLocaleDateString() { }
+  }
   beforeEach(() => {
+    estimateExportStateServiceStub = <any>{
+      allDrawings$: of(),
+      closeoutState$: of()
+    }
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [EstimateExportService]
+      imports: [
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+      ],
+      providers: [
+        EstimateExportService,
+        {provide: StateService, useValue: estimateExportStateServiceStub},
+        {provide: Date, useFactory: () => dateServiceStub}
+      ]
     });
     estimateExportService = TestBed.inject(EstimateExportService);
   });
@@ -242,4 +262,39 @@ describe('EstimateExportService', () => {
       });
     });
   });
+  describe('export Drawings', () => {
+    it('should get drawings data', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+
+      const drawingList : Drawing[] = <any> [
+        {
+          name:'test',
+          createdDate: '2020-07-30T08:16:22.164Z'
+        }
+      ]
+
+      const drawingData = estimateExportService.getDrawingData(drawingList);
+      const expectedDrawingData = <any>{
+        name: 'test',
+        createdDate: '7/30/2020'
+      }
+
+      expect(drawingData.drawingName.values[0]).toEqual(expectedDrawingData.name);
+      expect(drawingData.uploadedDate.values[0]).toEqual(expectedDrawingData.createdDate);
+    })
+    it('should update drawing worksheet with drawing information' ,(drawingData: any) => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('Drawings');
+
+      const drawingList: Drawing[] = <any> []
+      const keys = Object.keys(drawingData);
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService, 'getDrawingData').and.returnValue(drawingData);
+      estimateExportService.exportDrawings(worksheet, drawingList);
+      expect(worksheet).toBeTruthy();
+      // worksheet.getCell('A1').name = keys[0]
+      // worksheet.getCell('A1').value = drawingData[keys[0]].translatedHeader;
+    })
+  })
 });
