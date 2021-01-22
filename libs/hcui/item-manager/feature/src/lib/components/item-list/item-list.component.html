@@ -12,7 +12,7 @@
   <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
 </ng-template>
   <ng-template #panelContent>
-    <mep-create-custom-item
+    <mep-mycontent-custom-item
       #createCustomItem
       [materialsList]="materialsList$ | async"
       [itemTypesList]="itemTypesList$ | async"
@@ -24,7 +24,7 @@
       (createCustomItem)='onCreateCustomItem($event)'
       (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
       (setClearForm)='onSetClearForm($event)'
-    ></mep-create-custom-item>
+    ></mep-mycontent-custom-item>
   </ng-template>
 </mep-ui-slider-panel>
 

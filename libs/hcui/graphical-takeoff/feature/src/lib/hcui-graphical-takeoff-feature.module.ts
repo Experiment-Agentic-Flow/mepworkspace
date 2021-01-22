@@ -17,6 +17,7 @@ import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.compon
 import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-search/feature';
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
+import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -41,6 +42,6 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedContentSearchUiModule,
     HcuiSharedUiModule,
     DxPopupModule],
-  declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent]
+  declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}
