@@ -38,6 +38,7 @@ import { NavigationSidebarComponent } from './components/navigation-sidebar/navi
 import { MyContentGuard } from './my-content.guard';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -115,6 +116,7 @@ export const itemManagerRoutes: Routes = [
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
+    CreateCustomItemComponent,
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
