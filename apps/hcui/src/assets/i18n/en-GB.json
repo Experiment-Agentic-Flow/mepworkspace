@@ -998,7 +998,8 @@
     "itemTypeLabel": "Item Type",
     "itemTypePlaceholder": "Enter item type",
     "manufacturerLabel": "Manufacturer",
-    "manufacturerPlaceholder": "Enter manufacturer"
+    "manufacturerPlaceholder": "Enter manufacturer",
+    "clear": "Clear"
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
