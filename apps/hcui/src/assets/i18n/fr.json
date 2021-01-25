@@ -932,7 +932,7 @@
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
     "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description",
+    "itemDescription": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
     "size": "Dimensions",
