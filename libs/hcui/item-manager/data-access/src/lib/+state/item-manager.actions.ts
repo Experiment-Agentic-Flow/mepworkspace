@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -151,12 +151,12 @@ export const closeCreateCustomItemModal = createAction(
 
 export const updateCreateItemFormState = createAction(
   '[Item Manager] Create Custom Item - Form Update',
-  (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+  (payload: {form: CustomItemFormModel, itemList: string} ) => ({payload})
 );
 
 export const createCustomItem = createAction(
   '[Item Manager] Create Custom Item',
-  (payload: CreateCustomItemFormModel) => ({payload})
+  (payload: CustomItemFormModel) => ({payload})
 );
 
 export const createCustomItemSuccess = createAction(

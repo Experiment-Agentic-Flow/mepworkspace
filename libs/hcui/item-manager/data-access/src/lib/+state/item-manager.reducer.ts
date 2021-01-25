@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -56,7 +56,7 @@ export interface ItemManagerState  //get response object
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
-  formState: CreateCustomItemFormModel
+  formState: CustomItemFormModel
 }
 
 export interface ItemManagerPartialState {

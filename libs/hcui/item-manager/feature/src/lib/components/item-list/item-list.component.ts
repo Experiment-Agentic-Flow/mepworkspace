@@ -5,7 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import {
   ActiveArea,
   AreaType,
-  CreateCustomItemFormModel,
+  CustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -51,7 +51,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
   activeArea$: Observable<ActiveArea>;
-  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  selectCachedCreateCustomItemFormData$ : Observable<CustomItemFormModel>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
@@ -60,6 +60,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedItemId: string;
   sidePanelOpen = false;
   featureFlagData$ = this.itemManagerStateService.featureFlagData$;
+  selectedItem: CustomItemFormModel;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -155,12 +156,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
           grid.deselectRows(e.data);
           this.selectedItemId = undefined;
           this.itemManagerFacade.setSelectedItem(undefined);
+          this.selectedItem = undefined;
         });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
         this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
         this.itemManagerFacade.setSelectedItem(this.selectedItemId);
+        this.selectedItem = grid.getSelectedRowsData()[0];
       }
     }
 
@@ -263,7 +266,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     throw new Error("Method not implemented.");
   }
 
-  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+  onCreateCustomItem(customItem: CustomItemFormModel) {
     customItem.parentId = this.activeArea.id;
     this.itemManagerFacade.createCustomItem(customItem)
   }
@@ -277,7 +280,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   }
 
   onSetClearForm(clearForm: boolean) {
-    this.itemManagerFacade.setClearForm(clearForm);
+    if (!clearForm && this.selectedItemId){
+      this.closePanel();
+    }    
   }
 
   onOpen() {
