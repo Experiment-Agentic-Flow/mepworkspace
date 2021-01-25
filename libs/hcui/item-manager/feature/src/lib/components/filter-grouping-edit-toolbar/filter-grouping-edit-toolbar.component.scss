@@ -2,19 +2,19 @@
 
 #filter-grouping-edit-toolbar{
     height: 32px;
-    border-bottom: 1px solid #D0D0D7;
+    border-bottom: 1px solid $col_gray_2;
     box-sizing: border-box;
     
 
 }
 
 #filter-div{
-    border-right: 1px solid #E2E2E7;
+    border-right: 1px solid $col_gray_1;
     padding-left: 12px;
     height: 100%;
     width: 46px;
     float: left;
-    color: #6A6976;
+    color: $col_gray_8;
 }
 
 #filter-div i{
@@ -22,7 +22,7 @@
 }
 
 #edit-div{
-    border-right: 1px solid #E2E2E7;
+    border-right: 1px solid $col_gray_1; 
     padding-right: 16px;
     height: 100%;   
     float: right;

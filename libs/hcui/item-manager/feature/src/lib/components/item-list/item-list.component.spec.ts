@@ -31,9 +31,11 @@ import { ItemManagerStateService } from '../../application-services/item-manager
 import { FormBuilder } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { NoItemsComponent } from '../no-items/no-items.component';
-import { Directive, Input } from '@angular/core';
+import { Component, Directive, Input } from '@angular/core';
 import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
 import { getTestScheduler } from '@nrwl/angular/testing';
+import { By } from '@angular/platform-browser';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
@@ -99,7 +101,8 @@ describe('ItemManagerListComponent', () => {
   const itemManagerStateServiceStub = <any>{
     isSwissRegion$: of(),
     isEUContent$: of(),
-    companyIndustry$: of()
+    companyIndustry$: of(),
+    featureFlagData$: of(<any>{ TruEst_EditItem: true })
   };
 
   beforeEach(async(() => {
@@ -149,7 +152,9 @@ describe('ItemManagerListComponent', () => {
         DxTreeViewModule,
         TranslocoTestingModule,
         TranslocoLocaleModule.init(),
-        RouterModule.forRoot([])],
+        RouterModule.forRoot([]),
+        FeatureToggleModule
+      ],
       declarations: [
         ItemManagerListComponent,
         MockComponent(CreateCustomItemComponent),
@@ -946,6 +951,40 @@ describe('ItemManagerListComponent', () => {
       component.ngOnDestroy();
 
       expect(component.alive).toEqual(false);
+    });
+
+  });
+
+  describe('featureFlagData', () => {
+
+    it('should display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      
+      fixture.detectChanges();
+      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'))
+       
+      fixture.detectChanges();
+      console.log(filterGroupingEditToolbar);
+      expect(filterGroupingEditToolbar).toBeTruthy();
+
+    });
+
+    it('should not display the mep-filter-grouping-edit-toolbar when feature flag TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'));
+      fixture.detectChanges();
+
+      console.log(filterGroupingEditToolbar);
+      expect(filterGroupingEditToolbar).toBeFalsy();
+
     });
 
   });
