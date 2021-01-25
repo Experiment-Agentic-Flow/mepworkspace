@@ -894,6 +894,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
+    "editItemPanelTitle": "Edit Row",
     "itemDescription": "Item Description",
     "itemDescriptionPlaceholder": "Enter item description",
     "itemNameRequired": "Description is required",
@@ -925,6 +926,8 @@
     "count-based": "Count Based",
     "length-based": "Length Based",
     "clearButtonText": "Clear",
+    "cancelButtonText": "Cancel",
+    "saveButtonText": "Save",
     "submitButtonText": "Create",
     "deleteDialog": {
       "title": "Delete Item",

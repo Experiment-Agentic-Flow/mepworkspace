@@ -885,6 +885,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",
+    "editItemPanelTitle": "Modifier la ligne",
     "itemDescription": "Description de l'article",
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
@@ -917,6 +918,8 @@
     "count-based": "Coût basé sur",
     "length-based": "Longueur basée sur",
     "clearButtonText": "Supprimer",
+    "cancelButtonText": "Annuler",
+    "saveButtonText": "Enregistrer",
     "submitButtonText": "Créer",
     "deleteDialog": {
       "title": "Supprimer les articles",
