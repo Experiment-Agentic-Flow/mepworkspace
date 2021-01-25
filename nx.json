@@ -352,6 +352,12 @@
     "constructionxchange-e2e": {
       "tags": [],
       "implicitDependencies": ["constructionxchange"]
+    },
+    "shared-content-providers-assemblies-feature": {
+      "tags": [
+        "scope:shared", 
+        "type:feature"
+      ]
     }
   }
 }

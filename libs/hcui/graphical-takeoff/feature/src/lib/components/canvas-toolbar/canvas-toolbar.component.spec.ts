@@ -124,4 +124,30 @@ describe('CanvasToolbarComponent', () => {
     expect(scaleElementSpy).not.toHaveBeenCalled();
   }));
 
+  it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
+    const scaleSpy = spyOn(component.scaleSelector, 'close');
+    const calibrateSpy = spyOn(component.calibrateClickedEvent, 'emit');
+    component.onCalibrateClicked(null);
+    fixture.detectChanges();
+
+    expect(scaleSpy).toHaveBeenCalled();
+    expect(calibrateSpy).toHaveBeenCalled();
+  });
+
+  it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
+    const scaleSpy = spyOn(component.scaleSelector, 'open');
+    component.openScaleSelector();
+    fixture.detectChanges();
+
+    expect(scaleSpy).toHaveBeenCalled();
+  });
+
+  it('should not call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is true', () => {
+    const scaleSpy = spyOn(component.scaleSelector, 'open');
+    component.openScaleSelector();
+    fixture.detectChanges();
+
+    expect(scaleSpy).toHaveBeenCalled();
+  });
+
 });

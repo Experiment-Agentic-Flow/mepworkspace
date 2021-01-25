@@ -4916,6 +4916,37 @@
           }
         }
       }
+    },
+    "shared-content-providers-assemblies-feature": {
+      "projectType": "library",
+      "root": "libs/shared/content-providers/assemblies/feature",
+      "sourceRoot": "libs/shared/content-providers/assemblies/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/content-providers/assemblies/feature/tsconfig.lib.json",
+              "libs/shared/content-providers/assemblies/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/content-providers/assemblies/feature/**"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/content-providers/assemblies/feature/src/test.ts",
+            "tsConfig": "libs/shared/content-providers/assemblies/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/content-providers/assemblies/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
     }
   },
   "cli": {
