@@ -32,7 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
-  wbsCreatedNode: Observable<WbsNode>;
+  wbsLastCreatedNode$: Observable<WbsNode>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -94,14 +94,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
-    this.wbsCreatedNode = this.wbsFacade.createdNode;
+    this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
   }
 
   addEstimateLineItem(estimateItem: EstimateLineItem) {
     this.estimateTakeoffFacade.addEstimateLineItem(estimateItem);
   }
 
-  triggerWbsNodeCreation(nodeName: string) {
+  prepareWbsNodeCreation(nodeName: string) {
     this.wbsFacade.prepareNodeCreation(nodeName);
   }
 

@@ -9,7 +9,7 @@ export interface WbsState {
   customerForest: string;
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
-  createdNode: WbsNode;
+  lastCreatedNode: WbsNode;
 }
 
 export interface WbsPartialState {
@@ -20,7 +20,7 @@ export const initialState: WbsState = {
   customerForest: undefined,
   wbsReferenceDataList: null,
   nodes: [],
-  createdNode: null
+  lastCreatedNode: null
 };
 
 export const reducer = createReducer(
@@ -47,19 +47,19 @@ export const reducer = createReducer(
   })),
   on(WbsActions.prepareNodeCreation, (state) => ({
     ...state,
-    createdNode: null
+    lastCreatedNode: null
   })),
   on(WbsActions.createNode, (state) => ({
     ...state,
-    createdNode: null
+    lastCreatedNode: null
   })),
   on(WbsActions.createNodeSuccess, (state, action) => ({
     ...state,
     nodes: [...state.nodes, action.node],
-    createdNode: action.node,
+    lastCreatedNode: action.node
   })),
   on(WbsActions.wbsError, (state) => ({
     ...state,
-    createdNode: null
+    lastCreatedNode: null
   }))
 );

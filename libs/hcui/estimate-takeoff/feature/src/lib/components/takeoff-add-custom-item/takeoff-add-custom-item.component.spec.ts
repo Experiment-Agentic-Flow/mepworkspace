@@ -1,5 +1,5 @@
 import { EMPTY, of } from 'rxjs';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
@@ -46,7 +46,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     }
   };
 
-  beforeEach(async(() => {
+  beforeEach((() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
@@ -86,10 +86,8 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm).toBeDefined();
   });
 
-  it('onFormSubmit() should call addEstimateLineItem() when form is valid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const addItemSpy = spyOn(stateService, 'addEstimateLineItem');
-
+  it('onFormSubmit() should emit an event with the estimateLineItem iobject when form is valid', () => {
+    const onFormSubmitEventSpy = spyOn(component.onFormSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
 
     const expectedItem: EstimateLineItem = {
@@ -111,7 +109,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       size: null,
       sizes: ['2', '10', '100'],
       unitPrice: 0,
-      quantity: 0
+      quantity: 0,
+      wbsNodes: [<any>{ nodeName: 'Level1' }]
     };
 
     component.itemForm = new FormBuilder().group({
@@ -122,14 +121,27 @@ describe('TakeoffAddCustomItemComponent', () => {
       sizeThree: '100',
       itemType: expectedItem.itemType,
       manufacturer: expectedItem.manufacturer,
-      material: expectedItem.material
+      material: expectedItem.material,
+      workBreakdown: {nodeName: 'Level1' }
     });
 
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(addItemSpy).toHaveBeenCalledTimes(1);
-    expect(addItemSpy).toHaveBeenCalledWith(expectedItem);
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith(expectedItem);
+    expect(component.showBusy).toBeTruthy();
+  });
+
+  it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
+    const onFormSubmitEventSpy = spyOn(component.onFormSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+    component.itemForm = component.createFormObject();
+
+    component.onFormSubmit();
+
+    expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
+    expect(component.showBusy).toBeFalsy();
   });
 
   it('clearForm() should be called only when isItemAdded$ is true', () => {

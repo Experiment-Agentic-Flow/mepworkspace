@@ -77,7 +77,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   public createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        description: [Validators.required, Validators.maxLength(100)],
+        description: ['', [Validators.required, Validators.maxLength(100)]],
         catalogNumber: '',
         sizeOne: '',
         sizeTwo: { value: '', disabled: true },

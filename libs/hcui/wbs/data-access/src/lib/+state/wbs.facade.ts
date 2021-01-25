@@ -9,7 +9,7 @@ import * as WbsActions from './wbs.actions';
 })
 export class WbsFacade {
   customerWbsNodes$ = this.store.select(wbsQuery.getNodes);
-  createdNode = this.store.select(wbsQuery.getCreatedNode);
+  lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
 
   constructor(private store: Store<WbsPartialState>) {}
 

@@ -9,4 +9,9 @@ describe('AuditTrailLoadService', () => {
     const service: AuditTrailLoadService = TestBed.inject(AuditTrailLoadService);
     expect(service).toBeTruthy();
   });
+
+  it('getLoadFunction() should return undefined', () => {
+    const service: AuditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+    expect(service.getLoadFunction()).toBeUndefined();
+  });
 });

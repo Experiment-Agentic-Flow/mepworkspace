@@ -18,7 +18,7 @@ export class EstimateTakeoffFacade {
   isItemAdded$ = this.store.select(estimateTakeoffQuery.getIsItemAdded);
 
   addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+    this.store.dispatch(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: estimateItem }));
   }
   toggleAddTakeoffItemSlider(opened: boolean) {
     this.store.dispatch(EstimateTakeoffActions.toggleAddTakeoffItemSlider({ opened }));
