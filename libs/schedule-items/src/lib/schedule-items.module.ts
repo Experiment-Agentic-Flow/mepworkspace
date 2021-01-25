@@ -1,7 +1,6 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { ScheduleItemsComponent } from './containers/schedule-items/schedule-items.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -16,10 +15,11 @@ import { ScheduleItemsService } from './services/schedule-items.service';
 import { ScheduleItemsConfig } from './config/schedule-items.config';
 import { ScheduleItemsResolverService } from './services/schedule-items-resolver.service';
 import { RouterModule } from '@angular/router';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const scheduleItemsRoutes: Route[] = [
   { 
-    path: '', component: ScheduleItemsComponent, canActivate: [MepAuthGuard], resolve: [ScheduleItemsResolverService]
+    path: '', component: ScheduleItemsComponent, canActivate: [MepAuthenticateGuard], resolve: [ScheduleItemsResolverService]
   }
 ];
 
