@@ -27,7 +27,7 @@
             <b>{{ item.name }}</b> is cool
         </ng-template> -->
         <ng-template ng-option-tmp let-item="item" let-index="index">
-            <div class="drawing-option" [ngClass]="{ 'drawing-option-selected' : item.id == (selectedDrawing.id), 'no-drawing' : item.name == 'No drawing'}">
+            <div class="drawing-option" [ngClass]="{ 'drawing-option-selected' : item.id == (selectedDrawing.id), 'no-drawing' : item.isDigitalDrawing}">
                 <div class="drawing-option-namescale">
                     <div class="drawing-option-name">
                         {{item.name}}
@@ -46,7 +46,7 @@
                 <div class="drawing-option-selected">
                     <i class="ticons ticons-check"></i>
                 </div>
-                <div class="drawing-option-delete" *ngIf="item.name != 'No drawing'">
+                <div class="drawing-option-delete" *ngIf="item.isDigitalDrawing">
                     <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
                     </i>
                 </div>
