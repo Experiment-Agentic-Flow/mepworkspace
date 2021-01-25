@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { filter, takeWhile } from 'rxjs/operators';
+import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -8,31 +8,26 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './custom-items-overview.component.html',
   styleUrls: ['./custom-items-overview.component.scss'],
 })
-export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
-  alive = true;
+export class CustomItemsOverviewComponent implements OnInit {
   constructor(private stateService: StateService) {}
 
   ngOnInit() {}
 
-  onFormSubmit(estimateLineItem: EstimateLineItem) {
-    if (estimateLineItem.wbsNodes[0].nodeId == '') {
-      this.stateService.triggerWbsNodeCreation(estimateLineItem.wbsNodes[0].nodeName);
+  onCustomItemFormSubmit(estimateLineItem: EstimateLineItem) {
+    if (estimateLineItem.wbsNodes[0].nodeId == null) {
+      this.stateService.prepareWbsNodeCreation(estimateLineItem.wbsNodes[0].nodeName);
 
-      this.stateService.wbsCreatedNode
+      this.stateService.wbsLastCreatedNode$
         .pipe(
-          takeWhile(() => this.alive),
-          filter((createdNode) => createdNode != null)
+          filter((createdNode) => createdNode != null),
+          take(1)
         )
-        .subscribe((node) => {
-          estimateLineItem.wbsNodes = [node];
+        .subscribe((createdNode) => {
+          estimateLineItem.wbsNodes = [createdNode];
           this.stateService.addEstimateLineItem(estimateLineItem);
         });
     } else {
       this.stateService.addEstimateLineItem(estimateLineItem);
     }
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
   }
 }

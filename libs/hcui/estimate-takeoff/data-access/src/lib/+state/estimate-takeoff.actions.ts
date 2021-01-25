@@ -12,16 +12,16 @@ export const toggleAddTakeoffItemSlider = createAction(
   props<{ opened: boolean }>()
 );
 
-export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
+export const addEstimateLineItem = createAction('[EstimateTakeoff] Add EstimateLineItem', props<{ estimateLineItem: EstimateLineItem }>());
 
-export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
+export const addEstimateLineItemSuccess = createAction('[EstimateTakeoff] Add EstimateLineItem Success', props<{ isItemAdded: boolean }>());
 
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
-  addItem,
-  addItemSuccess,
-  estimateTakeoffError,
+  addEstimateLineItem,
+  addEstimateLineItemSuccess,
+  estimateTakeoffError
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

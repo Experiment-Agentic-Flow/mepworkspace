@@ -33,7 +33,7 @@ describe('EstimateTakeoff Reducer', () => {
   });
 
   it('should set isItemAdded=false in state when addItem is executed', () => {
-    const action = EstimateTakeoffActions.addItem(<any>{});
+    const action = EstimateTakeoffActions.addEstimateLineItem(<any>{});
     const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
     expect(result).toBeDefined();
@@ -43,7 +43,7 @@ describe('EstimateTakeoff Reducer', () => {
   using
     .cases([true, false])
     .it('should set isItemAdded in state when addItemSuccess is executed', (isAdded: boolean) => {
-      const action = EstimateTakeoffActions.addItemSuccess({ isItemAdded: isAdded });
+      const action = EstimateTakeoffActions.addEstimateLineItemSuccess({ isItemAdded: isAdded });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();

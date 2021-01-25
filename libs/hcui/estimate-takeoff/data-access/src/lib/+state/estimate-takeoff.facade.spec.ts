@@ -53,15 +53,15 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  it('addItem() should dispatch an addItem() action to add a new estimateLineItem', () => {
+  it('addEstimateLineItem() should dispatch an addEstimateLineItem() action to add a new estimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
     const estimateItem: EstimateLineItem = <any>{};
-    subject.addItem(estimateItem);
+    subject.addEstimateLineItem(estimateItem);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: estimateItem }));
   });
 
   it('activated$ should return true if estimateTakeoff has been activated', () => {

@@ -16,12 +16,12 @@ export class EstimateTakeoffEffects {
 
   $addItem = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateTakeoffActions.addItem),
+      ofType(EstimateTakeoffActions.addEstimateLineItem),
       exhaustMap(action =>
         this.estimateItemService.addItem(action.estimateLineItem).pipe(
           map((result: EstimateLineItem) => {
             if (result && result.id) {
-              return EstimateTakeoffActions.addItemSuccess({ isItemAdded: true });
+              return EstimateTakeoffActions.addEstimateLineItemSuccess({ isItemAdded: true });
             } else {
               throw new Error('There was a server error and takeoff item result is not valid.');
             }

@@ -142,7 +142,7 @@ export class WbsEffects {
                 treeId: wbsRefData.treeId,
                 forestId: companySettings.estimationSettings.wbsForestId,
               };
-              return WbsActions.createNode({ node: newNode});
+              return WbsActions.createNode({ node: newNode });
             }
           })
         );

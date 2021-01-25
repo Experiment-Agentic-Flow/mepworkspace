@@ -43,7 +43,7 @@ describe('EstimateTakeoffEffects', () => {
   describe('addItem$', () => {
     it('should call addItem() method and dispatch addItemSuccess() action when service result is valid', fakeAsync(() => {
       let estimateItem: EstimateLineItem = <any>{};
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+      actions$ = of(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: estimateItem }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
 
       estimateItem.id = '123-inserted-in-db';
@@ -54,7 +54,7 @@ describe('EstimateTakeoffEffects', () => {
       const result = [];
       effect.$addItem.subscribe(res => {
         result.push(res);
-        expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({ isItemAdded: true }));
+        expect(res).toEqual(EstimateTakeoffActions.addEstimateLineItemSuccess({ isItemAdded: true }));
       });
       tick();
 
@@ -62,7 +62,7 @@ describe('EstimateTakeoffEffects', () => {
     }));
 
     it('should call addItem() method and throw an Error when service result is undefined', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      actions$ = of(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(undefined));
       effect = TestBed.inject(EstimateTakeoffEffects);
@@ -78,7 +78,7 @@ describe('EstimateTakeoffEffects', () => {
     }));
 
     it('should call addItem() method and throwError when service result.id is undefined', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      actions$ = of(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const expectedResult = <EstimateLineItem>{
         id: undefined
@@ -97,7 +97,7 @@ describe('EstimateTakeoffEffects', () => {
     }));
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.addItem()', fakeAsync(() => {
-      actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
+      actions$ = of(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error' };
