@@ -608,6 +608,9 @@
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
       "commit": "Créer et valider"
+    },
+    "footer": {
+      "nextSummary": "Suivant : Aperçu"
     }
   },
   "takeoff": {
