@@ -123,7 +123,7 @@ export class WbsEffects {
 
   prepareNodeCreation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(WbsActions.prepareNodeForEstimateLineItem),
+      ofType(WbsActions.prepareNodeCreation),
       withLatestFrom(
         this.wbsStateService.companySettings$,
         this.wbsStateService.estimateRegion$,
@@ -134,15 +134,15 @@ export class WbsEffects {
           take(1),
           map((wbsRefData: WbsReferenceData) => {
             if (wbsRefData == null) {
-              return WbsActions.wbsError({ message: 'Create new tag action failed' });
+              return WbsActions.wbsError({ message: 'Prepare Node Creation action failed' });
             } else {
               const newNode: WbsNode = {
-                nodeId: null,
                 nodeName: action.nodeName,
+                nodeId: null,
                 treeId: wbsRefData.treeId,
                 forestId: companySettings.estimationSettings.wbsForestId,
               };
-              return WbsActions.createNodeForEstimateLineItem({ node: newNode, item: action.item });
+              return WbsActions.createNode({ node: newNode});
             }
           })
         );
@@ -152,7 +152,7 @@ export class WbsEffects {
 
   createNode$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(WbsActions.createNodeForEstimateLineItem),
+      ofType(WbsActions.createNode),
       switchMap(action => {
         return this.organizerService.createNode(action.node).pipe(
           map(result => {
@@ -162,7 +162,7 @@ export class WbsEffects {
               nodeId: result.data.id,
               nodeName: result.data.name
             };
-            return WbsActions.createNodeForEstimateLineItemSuccess({ node: resultNode, item: action.item });
+            return WbsActions.createNodeSuccess({ node: resultNode });
           })
         );
       })

@@ -9,6 +9,7 @@ export interface WbsState {
   customerForest: string;
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
+  createdNode: WbsNode;
 }
 
 export interface WbsPartialState {
@@ -18,7 +19,8 @@ export interface WbsPartialState {
 export const initialState: WbsState = {
   customerForest: undefined,
   wbsReferenceDataList: null,
-  nodes: []
+  nodes: [],
+  createdNode: null
 };
 
 export const reducer = createReducer(
@@ -43,8 +45,21 @@ export const reducer = createReducer(
     ...state,
     nodes: action.payload
   })),
-  on(WbsActions.createNodeForEstimateLineItemSuccess, (state, action) =>({
+  on(WbsActions.prepareNodeCreation, (state) => ({
     ...state,
-    nodes: [...state.nodes, action.type]
+    createdNode: null
+  })),
+  on(WbsActions.createNode, (state) => ({
+    ...state,
+    createdNode: null
+  })),
+  on(WbsActions.createNodeSuccess, (state, action) => ({
+    ...state,
+    nodes: [...state.nodes, action.node],
+    createdNode: action.node,
+  })),
+  on(WbsActions.wbsError, (state) => ({
+    ...state,
+    createdNode: null
   }))
 );
