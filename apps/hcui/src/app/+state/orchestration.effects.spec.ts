@@ -72,14 +72,14 @@ import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
 import {
   GetSession,
+  LoginIsValid,
   LogoutSuccess,
   MepAuthenticateFacade,
   MepCredentialService,
-  NavigateToCustomer,
   SessionAcquired,
   SetToken,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
-import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
+import { AptrinsicService } from '@hcworkspace/gainsight';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('Orchestration effects', () => {
@@ -767,7 +767,7 @@ describe('Orchestration effects', () => {
   it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
     actions$ = hot('a', { a: new ClearCustomerState() });
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: new NavigateToCustomer() }));
+    expect(subject.clearCustomerState$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToCustomers() }));
   });
 
   describe('authenticateMCAAToken$', () => {
@@ -930,6 +930,27 @@ describe('Orchestration effects', () => {
         );
         getTestScheduler().flush();
       });
+    });
+  });
+
+  describe('navigateToCustomer$', () => {
+    it('should navigate to customers page', () => {
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
+      const subject = TestBed.inject(OrchestrationEffects);
+
+      actions$ = hot('a', { a: OrchestrationActions.navigateToCustomers() });
+
+      expect(subject.navigateToCustomers$).toBeObservable(actions$);
+      expect(routerSpy).toHaveBeenCalledWith(['customers']);
+    });
+  });
+
+  describe('loginIsValid$', () => {
+    it('should dispatch an action to redirect to estimates if the user is authenticated', () => {
+      actions$ = hot('a', { a: new LoginIsValid() });
+      const subject = TestBed.inject(OrchestrationEffects);
+      expect(subject.loginIsValid$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   });
 });
