@@ -18,5 +18,6 @@ export class ItemManagerApiService extends ItemManagerStateService {
     this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.isSwissRegion$ = this.licenseFacade.isCHLicenseFlag$;
     this.companyIndustry$ = this.applicationSettingsFacade.companyIndustry$;
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
   }
 }
