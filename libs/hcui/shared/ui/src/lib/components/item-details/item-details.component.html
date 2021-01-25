@@ -1,137 +1,138 @@
-<div id ="item-details" *transloco="let t; read: 'itemDetails'">
+<div id="item-details" *transloco="let t; read: 'itemDetails'">
   <div [formGroup]="form">
-    <h3 class="pt-3 mb-1">{{ t('detailsSectionHeader') }}</h3>
+    <div class="panel-heading">{{ t('detailsSectionHeader') }}</div>
+    <div class="panel-body-container">
+      <!-- Sizes -->
+      <div class="row pl-3 mb-3 form-group" *ngIf="!isSwissRegion">
+        <div class="size-container">
+          <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
+          <div class="search-container">
+            <input
+              id="txtSizeOne"
+              class="form-control size-box"
+              name="sizeOne"
+              formControlName="sizeOne"
+              autocomplete="false"
+              [placeholder]="t('sizeOnePlaceholder')"
+              (keyup)="setSizeFieldsDisabled()"
+              [ngClass]="{ invalid: form.errors?.sizeFormatError }"
+            />
+            <button
+              id="btnClearSizeOne"
+              *ngIf="!!form.value.sizeOne"
+              class="t-input-icon clear ticons ticons-clear"
+              (click)="resetSize('sizeOne')"
+            ></button>
+          </div>
+        </div>
+        <div class="p-2 mt-4 size-separator">
+          <span>X</span>
+        </div>
+        <div class="size-container">
+          <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
+          <div class="search-container">
+            <input
+              id="txtSizeTwo"
+              class="form-control size-box"
+              name="sizeTwo"
+              formControlName="sizeTwo"
+              autocomplete="false"
+              [placeholder]="t('sizeTwoPlaceholder')"
+              (keyup)="setSizeFieldsDisabled()"
+              [ngClass]="{ invalid: form.errors?.sizeFormatError }"
+            />
+            <button
+              id="btnClearsizeTwo"
+              *ngIf="!!form.value.sizeTwo"
+              class="t-input-icon clear ticons ticons-clear"
+              (click)="resetSize('sizeTwo')"
+            ></button>
+          </div>
+        </div>
+        <div class="p-2 mt-4 size-separator">
+          <span>X</span>
+        </div>
+        <div class="size-container">
+          <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
+          <div class="search-container">
+            <input
+              id="txtSizeThree"
+              class="form-control size-box"
+              name="sizeThree"
+              formControlName="sizeThree"
+              autocomplete="false"
+              [placeholder]="t('sizeThreePlaceholder')"
+              [ngClass]="{ invalid: form.errors?.sizeFormatError }"
+            />
+            <button
+              id="btnClearSizeThree"
+              *ngIf="!!form.value.sizeThree"
+              class="t-input-icon clear ticons ticons-clear"
+              (click)="resetSize('sizeThree')"
+            ></button>
+          </div>
+        </div>
 
-    <!-- Sizes -->
-    <div class="row pl-3 mb-3 form-group" *ngIf="!isSwissRegion">
-      <div class="size-container">
-        <label for="txtSizeOne">{{ t('sizeOneLabel') }}</label>
-        <div class="search-container">
-          <input
-            id="txtSizeOne"
-            class="form-control size-box"
-            name="sizeOne"
-            formControlName="sizeOne"
-            autocomplete="false"
-            [placeholder]="t('sizeOnePlaceholder')"
-            (keyup)="setSizeFieldsDisabled()"
-            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-          />
-          <button
-            id="btnClearSizeOne"
-            *ngIf="!!form.value.sizeOne"
-            class="t-input-icon clear ticons ticons-clear"
-            (click)="resetSize('sizeOne')"
-          ></button>
+        <div class="t-input-error-message" *ngIf="form.errors?.sizeFormatError">
+          {{ t('sizeInvalidFormatError') }}
         </div>
       </div>
-      <div class="p-2 mt-4 size-separator">
-        <span>X</span>
-      </div>
-      <div class="size-container">
-        <label for="txtSizeTwo">{{ t('sizeTwoLabel') }}</label>
-        <div class="search-container">
-          <input
-            id="txtSizeTwo"
-            class="form-control size-box"
-            name="sizeTwo"
-            formControlName="sizeTwo"
-            autocomplete="false"
-            [placeholder]="t('sizeTwoPlaceholder')"
-            (keyup)="setSizeFieldsDisabled()"
-            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-          />
-          <button
-            id="btnClearsizeTwo"
-            *ngIf="!!form.value.sizeTwo"
-            class="t-input-icon clear ticons ticons-clear"
-            (click)="resetSize('sizeTwo')"
-          ></button>
-        </div>
-      </div>
-      <div class="p-2 mt-4 size-separator">
-        <span>X</span>
-      </div>
-      <div class="size-container">
-        <label for="txtSizeThree">{{ t('sizeThreeLabel') }}</label>
-        <div class="search-container">
-          <input
-            id="txtSizeThree"
-            class="form-control size-box"
-            name="sizeThree"
-            formControlName="sizeThree"
-            autocomplete="false"
-            [placeholder]="t('sizeThreePlaceholder')"
-            [ngClass]="{ invalid: form.errors?.sizeFormatError }"
-          />
-          <button
-            id="btnClearSizeThree"
-            *ngIf="!!form.value.sizeThree"
-            class="t-input-icon clear ticons ticons-clear"
-            (click)="resetSize('sizeThree')"
-          ></button>
-        </div>
+
+      <!-- Material: Show only when industry is not electrical and region is not EU -->
+      <div class="form-group" *ngIf="!isElectricalIndustry && !isEUContent">
+        <label for="txtMaterial">{{ t('materialLabel') }}</label>
+        
+        <ng-select
+          [items]="materialsList"
+          [placeholder]="t('materialPlaceholder')"
+          [addTag]="true"
+          [selectOnTab]="true"
+          addTagText=""
+          id="txtMaterial"
+          formControlName="material"
+          name="material"
+          class="disable-arrow disable-dropdown"
+          [clearable]="true"
+        >
+        </ng-select>
       </div>
 
-      <div class="t-input-error-message" *ngIf="form.errors?.sizeFormatError">
-        {{ t('sizeInvalidFormatError') }}
+      <!--Item Type: Show only when region is not EU-->
+      <div class="form-group" *ngIf="!isSwissRegion">
+        <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
+
+          <ng-select
+            [items]="itemTypesList"
+            [placeholder]="t('itemTypePlaceholder')"
+            [addTag]="true"
+            [selectOnTab]="true"
+            addTagText=""
+            id="txtItemType"
+            formControlName="itemType"
+            name="itemType"
+            class="disable-arrow disable-dropdown"
+            [clearable]="true"
+          >
+          </ng-select>
       </div>
-    </div>
 
-    <!-- Material: Show only when industry is not electrical and region is not EU -->
-    <div class="form-group" *ngIf="!isElectricalIndustry && !isEUContent">
-      <label for="txtMaterial">{{ t('materialLabel') }}</label>
+      <div class="form-group">
+        <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
 
-      <ng-select
-        [items]="materialsList"
-        [placeholder]="t('materialPlaceholder')"
-        [addTag]="true"
-        [selectOnTab]="true"
-        addTagText=""
-        id="txtMaterial"
-        formControlName="material"
-        name="material"
-        class="disable-arrow disable-dropdown"
-        [clearable]="true"
-      >
-      </ng-select>
-    </div>
-
-    <!--Item Type: Show only when region is not EU-->
-    <div class="form-group" *ngIf="!isSwissRegion">
-      <label for="txtItemType">{{ t('itemTypeLabel') }}</label>
-
-      <ng-select
-        [items]="itemTypesList"
-        [placeholder]="t('itemTypePlaceholder')"
-        [addTag]="true"
-        [selectOnTab]="true"
-        addTagText=""
-        id="txtItemType"
-        formControlName="itemType"
-        name="itemType"
-        class="disable-arrow disable-dropdown"
-        [clearable]="true"
-      >
-      </ng-select>
-    </div>
-
-    <div class="form-group">
-      <label for="txtManufacturer">{{ t('manufacturerLabel') }}</label>
-
-      <ng-select
-        [items]="manufacturersList"
-        [placeholder]="t('manufacturerPlaceholder')"
-        [addTag]="true"
-        [selectOnTab]="true"
-        addTagText=""
-        id="txtManufacturer"
-        formControlName="manufacturer"
-        name="manufacturer"
-        class="disable-arrow disable-dropdown"
-        [clearable]="true"
-      >
-      </ng-select>
+        <ng-select
+          [items]="manufacturersList"
+          [placeholder]="t('manufacturerPlaceholder')"
+          [addTag]="true"
+          [selectOnTab]="true"
+          addTagText=""
+          id="txtManufacturer"
+          formControlName="manufacturer"
+          name="manufacturer"
+          class="disable-arrow disable-dropdown"
+          [clearable]="true"
+        >
+        </ng-select>
+      </div>
     </div>
   </div>
 </div>
