@@ -10,8 +10,6 @@ export enum MepAuthenticateActionTypes {
   SessionAcquired = '[MepAuthenticate] SessionAcquired',
   GetSessionError = '[MepAuthenticate] GetSessionError',
   ClearSession = '[MepAuthenticate] ClearSession',
-  NavigateToCustomer = '[MepAuthenticate] Navigate To Customer',
-  NavigateToEstimate = '[MepAuthenticate] Navigate To Estimate',
   Login = '[MepAuthenticate] Login',
   LoginIsValid = '[MepAuthenticate] Login Is Valid'
 }
@@ -52,10 +50,6 @@ export class GetSessionError implements Action {
   constructor(public payload: any) {}
 }
 
-export class NavigateToCustomer implements Action {
-  readonly type = MepAuthenticateActionTypes.NavigateToCustomer;
-}
-
 export class Login implements Action {
   readonly type = MepAuthenticateActionTypes.Login;
   constructor(public code: string, public productId: string) {}
@@ -65,9 +59,7 @@ export class LoginIsValid implements Action {
   readonly type = MepAuthenticateActionTypes.LoginIsValid;
 }
 
-export class NavigateToEstimate implements Action {
-  readonly type = MepAuthenticateActionTypes.NavigateToEstimate;
-}
+
 export type MepAuthenticateActionsUnion =
   | Logout
   | ClearToken
@@ -76,7 +68,5 @@ export type MepAuthenticateActionsUnion =
   | SessionAcquired
   | GetSessionError
   | ClearSession
-  | NavigateToCustomer
   | Login
   | LoginIsValid
-  | NavigateToEstimate;

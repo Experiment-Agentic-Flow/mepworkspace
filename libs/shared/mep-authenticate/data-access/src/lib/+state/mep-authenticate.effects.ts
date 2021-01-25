@@ -17,7 +17,6 @@ import {
   GetSessionError,
   SessionAcquired,
   Login,
-  NavigateToEstimate,
   LoginIsValid,
   SetToken,
 } from './mep-authenticate.actions';
@@ -57,15 +56,6 @@ export class MepAuthenticateEffects {
     },
   });
 
-  @Effect({ dispatch: false })
-  navigateToCustomer$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.NavigateToCustomer),
-    tap(() => {
-      console.log('Navigate to customers page.')
-      this.router.navigate(['customers']);
-    })
-  );
-
   @Effect()
   login$ = this.actions$.pipe(
     ofType(MepAuthenticateActionTypes.Login),
@@ -81,17 +71,5 @@ export class MepAuthenticateEffects {
         })
       );
     })
-  );
-
-  @Effect({ dispatch: false })
-  navigateToEstimate$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.NavigateToEstimate),
-    tap(() => this.router.navigate(['estimates']))
-  );
-
-  @Effect()
-  loginIsValid$ = this.actions$.pipe(
-    ofType(MepAuthenticateActionTypes.LoginIsValid),
-    map(() => new NavigateToEstimate())
   );
 }
