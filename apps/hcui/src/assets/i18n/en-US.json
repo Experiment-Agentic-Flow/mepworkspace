@@ -990,7 +990,8 @@
     "itemDescriptionPlaceholder": "Enter item description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalog Number",
-    "catalogNumberPlaceholder": "Enter catalog number"
+    "catalogNumberPlaceholder": "Enter catalog number",
+    "clear": "Clear"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
