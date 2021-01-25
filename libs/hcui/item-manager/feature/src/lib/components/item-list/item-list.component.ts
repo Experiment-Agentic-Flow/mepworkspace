@@ -57,6 +57,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   companyIndustry$: Observable<DiscriminatorIndustry>;
   selectedPartId: string;
   selectedPartName: string;
+  selectedItemId: string;
+  sidePanelOpen = false;
+  featureFlagData$ = this.itemManagerStateService.featureFlagData$;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -68,7 +71,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
     this.itemManagerFacade.resetFolderState();
 
-    appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+    this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
       this.isMaterialVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Mechanical;
@@ -107,6 +110,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.materialsList$ = this.itemManagerFacade.materialsList$;
     this.itemTypesList$ = this.itemManagerFacade.itemTypesList$;
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
+
+    this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
   }
 
   ngOnInit() {
@@ -148,13 +153,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
         setTimeout(() => {
           grid.deselectRows(e.data);
+          this.selectedItemId = undefined;
           this.itemManagerFacade.setSelectedItem(undefined);
         });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
-        const selectedId = grid.getSelectedRowsData()[0]?.id;
-        this.itemManagerFacade.setSelectedItem(selectedId);
+        this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
+        this.itemManagerFacade.setSelectedItem(this.selectedItemId);
       }
     }
 
