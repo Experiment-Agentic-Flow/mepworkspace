@@ -44,16 +44,6 @@ describe('environment', () => {
     expect(environment.contactsURI).toEqual(expectedUri);
   });
 
-  it('should get sitesURI', () => {
-    const expectedUri = 'https://dev-services.trimbleplatform.ninja/sites/site';
-    expect(environment.sitesURI).toEqual(expectedUri);
-  });
-
-  it('should get contractManagementAppURI', () => {
-    const expectedUri = 'https://dev.mep-jasper.com';
-    expect(environment.contractManagementAppURI).toEqual(expectedUri);
-  });
-
   it('should get contractManagementAppURI', () => {
     const expectedUri = 'https://dev.mep-jasper.com';
     expect(environment.contractManagementAppURI).toEqual(expectedUri);
@@ -77,6 +67,11 @@ describe('environment', () => {
   it('should get drawingsURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/drawings';
     expect(environment.drawingsURI).toEqual(expectedUri);
+  });
+
+  it('should get estimateLineItemURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem';
+    expect(environment.estimateLineItemURI).toEqual(expectedUri);
   });
 
   it('should get estimateURI', () => {
@@ -141,6 +136,11 @@ describe('environment', () => {
     expect(environment.mcaaWebLemURI).toEqual(expectedUri);
   });
 
+  it('should get organizeURI', () => {
+    const expectedUri = 'https://org-api.connect.trimble.com/v1/';
+    expect(environment.organizerURI).toEqual(expectedUri);
+  });
+
   it('should get picklistURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimates/picklist';
     expect(environment.picklistURI).toEqual(expectedUri);
@@ -151,9 +151,19 @@ describe('environment', () => {
     expect(environment.pricingUpdateURI).toEqual(expectedUri);
   });
 
+  it('should get purchaseOrderURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/purchaseorderservice/purchaseorder';
+    expect(environment.purchaseOrderURI).toEqual(expectedUri);
+  });
+
   it('should get scheduleItemsURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimates/scheduleitem';
     expect(environment.scheduleItemsURI).toEqual(expectedUri);
+  });
+
+  it('should get sitesURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/sites/site';
+    expect(environment.sitesURI).toEqual(expectedUri);
   });
 
   it('should get summaryV2_URI', () => {
@@ -169,11 +179,6 @@ describe('environment', () => {
   it('should get takeoffV2_URI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/takeoffs/V2';
     expect(environment.takeoffV2_URI).toEqual(expectedUri);
-  });
-
-  it('should get estimateLineItemURI', () => {
-    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem';
-    expect(environment.estimateLineItemURI).toEqual(expectedUri);
   });
 
   it('should get termsURI', () => {
@@ -195,6 +200,11 @@ describe('environment', () => {
     const expectedUri =
       'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
     expect(environment.trimbleEcom).toEqual(expectedUri);
+  });
+
+  it('should get wbsReferenceDataURI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
+    expect(environment.wbsReferenceDataURI).toEqual(expectedUri);
   });
 });
 
