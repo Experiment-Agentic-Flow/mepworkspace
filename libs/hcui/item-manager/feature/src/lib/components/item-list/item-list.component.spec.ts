@@ -23,7 +23,7 @@ import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { CreateCustomItemComponent } from '../create-custom-item/create-custom-item.component';
 import { MockComponent } from 'ng-mocks';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
@@ -130,7 +130,7 @@ describe('ItemManagerListComponent', () => {
       closeCreateCustomItemModal() {},
       setClearForm(clearForm: boolean) {},
       updateCreateItemFormState(event) {},
-      createCustomItem(customItem: CreateCustomItemFormModel) {},
+      createCustomItem(customItem: CustomItemFormModel) {},
       loadManufacturersList(){},
       loadItemTypesList(){},
       loadMaterialsList(){},
@@ -849,7 +849,7 @@ describe('ItemManagerListComponent', () => {
 
       const spy = spyOn(itemManagerFacadeStub, 'createCustomItem');
 
-      const expected = <CreateCustomItemFormModel>{
+      const expected = <CustomItemFormModel>{
         description: '',
         price: null,
         pricePer: '1',
