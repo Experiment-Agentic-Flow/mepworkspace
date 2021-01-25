@@ -59,6 +59,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedPartName: string;
   selectedItemId: string;
   sidePanelOpen = false;
+  featureFlagData$ = this.itemManagerStateService.featureFlagData$;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -70,7 +71,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
     this.itemManagerFacade.resetFolderState();
 
-    appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
+    this.appSettingsFacade.companySettings$.pipe(takeWhile(()=>this.alive)).subscribe((companySettings) => {
       this.industry = companySettings.industry;
       this.region = companySettings.region;
       this.isMaterialVisible = ( this.region === Discriminator.US || this.region === Discriminator.CA ) && this.industry === DiscriminatorIndustry.Mechanical;

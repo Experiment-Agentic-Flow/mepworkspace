@@ -5,16 +5,13 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   templateUrl: './filter-grouping-edit-toolbar.component.html',
   styleUrls: ['./filter-grouping-edit-toolbar.component.scss']
 })
-export class FilterGroupingEditToolbarComponent implements OnInit {
+export class FilterGroupingEditToolbarComponent {
 
   @Input() showEdit: boolean;
   @Input() sidePanelOpen: boolean;
   @Output() editItemClicked = new EventEmitter(); 
   
   constructor() { }
-
-  ngOnInit(): void {
-  }
 
   onEditClicked(e){
     this.editItemClicked.emit();
