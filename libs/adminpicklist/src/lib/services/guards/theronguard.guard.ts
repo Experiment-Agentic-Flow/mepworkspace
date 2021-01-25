@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { Observable } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/persist';
 
 @Injectable({
   providedIn: 'root'
@@ -11,11 +11,11 @@ import { AuthFacade } from '@hcworkspace/persist';
 
 export class TheronGuard implements CanActivate {
 
-  constructor(private authFacade: AuthFacade) { }
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) { }
 
   canActivate(
     next: ActivatedRouteSnapshot,
     state: RouterStateSnapshot): Observable<boolean> | Promise<boolean> | boolean {
-    return this.authFacade.isTrimbleAdmin$;
+    return this.mepAuthenticateFacade.isTrimbleAdmin$;
   }
 }
