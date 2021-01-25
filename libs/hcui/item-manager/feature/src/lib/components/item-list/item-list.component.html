@@ -10,7 +10,7 @@
     (open)="onOpen()"
   >
   <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
+    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ selectedItemId != null ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}</h2>
   </ng-template>
     <ng-template #panelContent>
       <mep-mycontent-custom-item
@@ -22,6 +22,7 @@
         [isEUContent]="isEUContent$ | async"
         [industry]="companyIndustry$ | async"
         [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
+        [inEditMode]="selectedItemId"
         (createCustomItem)='onCreateCustomItem($event)'
         (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
         (setClearForm)='onSetClearForm($event)'

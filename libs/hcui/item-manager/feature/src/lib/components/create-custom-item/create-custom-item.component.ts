@@ -32,6 +32,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle : string;
+  @Input() inEditMode: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
