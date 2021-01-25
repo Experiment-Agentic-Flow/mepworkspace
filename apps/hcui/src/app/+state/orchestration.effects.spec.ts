@@ -5,8 +5,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, Observable, of } from 'rxjs';
 import { hot, getTestScheduler, cold } from 'jasmine-marbles';
 import {
-  LogoutSuccess,
-  AuthFacade,
   LicenseLoadError,
   CustomerSelected,
   CustomerLoadError,
@@ -14,7 +12,6 @@ import {
   TrialRequestSuccess,
   TrialRequestError,
   LicenseFacade,
-  SendGainsightInfo,
   SameCustomerSelection,
   NewCustomerSelection,
   RequestTrial,
@@ -22,17 +19,14 @@ import {
   CheckoutLicense,
   CustomerClaimAdded,
   LicenseCheckedOut,
-  GetSession,
   RequestInitialFeatureFlags,
-  SessionAcquired,
   InitialFeatureFlagSuccess,
   FeatureFlagsByGroupSuccess,
   LoadFeatureFlagsByGroup,
   FeatureFlagError,
   CustomerFacade,
-  SetToken,
   ClearCustomerState,
-  NavigateToCustomer
+  ClearLicenseState,
 } from '@hcworkspace/persist';
 import {
   EstimateSelected,
@@ -43,10 +37,9 @@ import {
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
   EstimatesFacade,
-  LoadFinalPricingError
+  LoadFinalPricingError,
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
-import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorTakeoff, TakeoffSetCustomSize } from '@hcworkspace/hcui/takeoff/data-access';
 import {
@@ -57,7 +50,7 @@ import {
   ApplicationSettingsError,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest
+  SaveCompanyWbsForest,
 } from '@hcworkspace/application-settings';
 import { CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
@@ -69,7 +62,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
-  LoadContacts as SummaryLoadContactsAction
+  LoadContacts as SummaryLoadContactsAction,
 } from '@hcworkspace/hcui/summary/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
@@ -77,58 +70,73 @@ import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/es
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
+import {
+  GetSession,
+  LogoutSuccess,
+  MepAuthenticateFacade,
+  MepCredentialService,
+  NavigateToCustomer,
+  SessionAcquired,
+  SetToken,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
+import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
 
   beforeEach(() => {
     const router: Router = <any>{
-      navigate() {}
+      navigate() {},
     };
-    const credentialsService = {
+    const mepCredentialService = {
       get logoutUrl() {
         return '';
       },
-      loginAuthViaTpass() {}
+      loginAuthViaTpass() {},
     };
     const customerFacadeStub = <any>{
       get sku$() {
         return EMPTY;
-      }
+      },
     };
 
     const estimateTakeoffFacadeStub = <any>{
       get activated$() {
         return EMPTY;
-      }
+      },
     };
 
     const closeoutServiceStub: CloseoutService = <any>{
-      getFinalPricing: () => {}
+      getFinalPricing: () => {},
     };
 
     const estimateFacadeStub: EstimatesFacade = <any>{
-      setFinalPricingCheckInProgress: () => {}
+      setFinalPricingCheckInProgress: () => {},
     };
 
     const mcaaFacadeStub = {
       authenticateMcaaTokenWithExistingDetails() {},
-      clearMcaaToken() {}
+      clearMcaaToken() {},
     };
 
     const cookieServiceStub = {
-      get() {}
+      get() {},
     };
     const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
-      companySettings$: of()
+      companySettings$: of(),
+    };
+
+    const aptrinsicServiceStub = {
+      aptrinsicIdentify() {},
     };
 
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
         { provide: Router, useFactory: () => router },
-        { provide: MepCredentialService, useFactory: () => credentialsService },
-        { provide: AuthFacade, useValue: <any>{} },
+        { provide: MepCredentialService, useFactory: () => mepCredentialService },
+        { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: LicenseFacade, useValue: <any>{} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -137,8 +145,9 @@ describe('Orchestration effects', () => {
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: CookieService, useFactory: () => cookieServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
-        provideMockActions(() => actions$)
-      ]
+        { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
+        provideMockActions(() => actions$),
+      ],
     });
   });
 
@@ -264,9 +273,9 @@ describe('Orchestration effects', () => {
   });
 
   describe('Redirects', () => {
-    it('should redirect to the logout page when LogoutSuccess action is dispatched', done => {
-      const authFacade = TestBed.inject(AuthFacade);
-      authFacade.isAuthenticated$ = of(false);
+    it('should redirect to the logout page when LogoutSuccess action is dispatched', (done) => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isAuthenticated$ = of(false);
 
       const mcaaFacade = TestBed.inject(McaaFacade);
       spyOn(mcaaFacade, 'clearMcaaToken');
@@ -385,15 +394,15 @@ describe('Orchestration effects', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
 
-      const authFacade = TestBed.inject(AuthFacade);
-      authFacade.isAuthenticated$ = of(true);
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isAuthenticated$ = of(true);
 
       const apiError: ApiErrorEstimates = new ApiErrorEstimates('any');
       actions$ = hot('--a', { a: apiError, b: true });
       const emits = [];
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe(e => emits.push(e));
+      subject.apiError$.subscribe((e) => emits.push(e));
 
       getTestScheduler().flush();
 
@@ -410,8 +419,8 @@ describe('Orchestration effects', () => {
     });
 
     it('should redirect to api error on closeout api error', () => {
-      const authFacade = TestBed.inject(AuthFacade);
-      authFacade.isAuthenticated$ = of(true);
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isAuthenticated$ = of(true);
 
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
@@ -421,7 +430,7 @@ describe('Orchestration effects', () => {
       const emits = [];
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe(e => emits.push(e));
+      subject.apiError$.subscribe((e) => emits.push(e));
       getTestScheduler().flush();
 
       expect(emits[0]).toEqual([apiError, true]);
@@ -437,8 +446,8 @@ describe('Orchestration effects', () => {
     });
 
     it('should redirect to api error on takeoff api error', () => {
-      const authFacade = TestBed.inject(AuthFacade);
-      authFacade.isAuthenticated$ = of(true);
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.isAuthenticated$ = of(true);
 
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
@@ -448,7 +457,7 @@ describe('Orchestration effects', () => {
       const emits = [];
 
       const subject = TestBed.inject(OrchestrationEffects);
-      subject.apiError$.subscribe(e => emits.push(e));
+      subject.apiError$.subscribe((e) => emits.push(e));
       getTestScheduler().flush();
 
       expect(emits[0]).toEqual([apiError, true]);
@@ -539,9 +548,9 @@ describe('Orchestration effects', () => {
       type: ROUTER_NAVIGATION,
       payload: {
         routerState: {
-          url: '/estimate-takeoff'
-        }
-      }
+          url: '/estimate-takeoff',
+        },
+      },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
     expect(subject.activateEstimateTakeoff$).toBeObservable(
@@ -555,9 +564,9 @@ describe('Orchestration effects', () => {
       type: ROUTER_REQUEST,
       payload: {
         routerState: {
-          url: '/not/estimate-takeoff'
-        }
-      }
+          url: '/not/estimate-takeoff',
+        },
+      },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
     expect(subject.deactivateEstimateTakeoff$).toBeObservable(
@@ -574,9 +583,9 @@ describe('Orchestration effects', () => {
       type: ROUTER_NAVIGATED,
       payload: {
         routerState: {
-          url: '/not/estimate-takeoff'
-        }
-      }
+          url: '/not/estimate-takeoff',
+        },
+      },
     };
     actions$ = hot('a', { a: routerNavigatedAction });
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
@@ -617,9 +626,9 @@ describe('Orchestration effects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(abc)', {
-        a: new SendGainsightInfo(),
+        a: OrchestrationActions.sendGainsightInfo(),
         b: new LoadFeatureFlagsByGroup(payload),
-        c: new UpdateCompanySettingsLoading(true)
+        c: new UpdateCompanySettingsLoading(true),
       })
     );
   });
@@ -749,10 +758,10 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should dispatch a ClearCustomerState action after the token has been set', () => {
+  it('should dispatch a ClearCustomerState and ClearLicenseState action after the token has been set', () => {
     actions$ = hot('a', { a: new SetToken(<any>{}) });
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-    expect(subject.setToken$).toBeObservable(hot('a', { a: new ClearCustomerState() }));
+    expect(subject.setToken$).toBeObservable(hot('(ab)', { a: new ClearCustomerState(), b: new ClearLicenseState() }));
   });
 
   it('should dispatch a NavigateToCustomer action after the customer state has been cleared', () => {
@@ -762,11 +771,11 @@ describe('Orchestration effects', () => {
   });
 
   describe('authenticateMCAAToken$', () => {
-    it('Should authenticate mcaa auth details from the cookie', done => {
+    it('Should authenticate mcaa auth details from the cookie', (done) => {
       const mcaaAuthDetails = {
         mcaaTokenExpired: false,
         mcaaLinkDate: new Date(),
-        mcaaToken: 'mcaaToken'
+        mcaaToken: 'mcaaToken',
       };
       const mcaaFacade = TestBed.inject(McaaFacade);
       spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
@@ -778,7 +787,7 @@ describe('Orchestration effects', () => {
       actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{}) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
-      subject.authenticateMCAAToken$.subscribe(_ => {
+      subject.authenticateMCAAToken$.subscribe((_) => {
         expect(mcaaFacade.authenticateMcaaTokenWithExistingDetails).toHaveBeenCalledWith(
           JSON.parse(JSON.stringify(mcaaAuthDetails)),
           undefined,
@@ -810,7 +819,7 @@ describe('Orchestration effects', () => {
       const mcaaAuthDetails = {
         mcaaTokenExpired: undefined,
         mcaaLinkDate: undefined,
-        mcaaToken: undefined
+        mcaaToken: undefined,
       };
       const mcaaFacade = TestBed.inject(McaaFacade);
       spyOn(mcaaFacade, 'authenticateMcaaTokenWithExistingDetails');
@@ -848,10 +857,10 @@ describe('Orchestration effects', () => {
     it('should dispatch SaveCompanyWbsForest, WbsActions.loadNodes and Redirect to estimates actions', () => {
       const treeResponse: WbsTreeResponse = <any>{
         id: '1234',
-        forestId: 'testForestId'
+        forestId: 'testForestId',
       };
       const estimationSettings: EstimationSettings = {
-        wbsForestId: 'testForestId'
+        wbsForestId: 'testForestId',
       };
       const companySettings: CompanySettings = <any>{ estimationSettings: estimationSettings };
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
@@ -865,7 +874,7 @@ describe('Orchestration effects', () => {
         hot('(abc)', {
           a: new SaveCompanyWbsForest(companySettings),
           b: WbsActions.loadNodes({ forestId: treeResponse.forestId, treeId: treeResponse.id }),
-          c: OrchestrationActions.navigateToEstimates()
+          c: OrchestrationActions.navigateToEstimates(),
         })
       );
     });
@@ -881,8 +890,46 @@ describe('Orchestration effects', () => {
     expect(subject.setCustomerForest$).toBeObservable(
       hot('(ab)', {
         a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }),
-        b: OrchestrationActions.navigateToEstimates()
+        b: OrchestrationActions.navigateToEstimates(),
       })
     );
+  });
+
+  describe('sendGainSightInfo', () => {
+    it('should setup the gain sight with customer details', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+      const customerFacade = TestBed.inject(CustomerFacade);
+      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+      const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+      applicationSettingsFacade.companySettings$ = of(<any>{ region: 'region', industry: 'industry' });
+      const aptrinsicService = TestBed.inject(AptrinsicService);
+      spyOn(aptrinsicService, 'aptrinsicIdentify');
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+      actions$ = hot('a', { a: OrchestrationActions.sendGainsightInfo() });
+
+      subject.sendGainSightInfo$.subscribe(() => {
+        expect(aptrinsicService.aptrinsicIdentify).toHaveBeenCalledWith(
+          jasmine.objectContaining({
+            id: 'uuid',
+            email: 'email',
+            lastName: 'name',
+            subscriptionId: 'productSku',
+            RegionNameCustom: 'region',
+            IndustrySettingCustom: 'industry',
+            BrowserLanguage: getBrowserCultureLang(),
+          }),
+          jasmine.objectContaining({
+            id: 'accountId',
+            name: 'accountName',
+            Program: 'sku',
+          })
+        );
+        getTestScheduler().flush();
+      });
+    });
   });
 });
