@@ -29,6 +29,6 @@ export class MepLoginAuthenticateGuard implements CanActivate {
       this.mepAuthenticateFacade.login(code, productId);
     }
 
-    return true;
+    return false;
   }
 }

@@ -10,11 +10,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import {
   Logout,
   GetSession,
-  NavigateToCustomer,
   Login,
   SetToken,
   LoginIsValid,
-  NavigateToEstimate,
   GetSessionError,
 } from './mep-authenticate.actions';
 import { CookieService } from 'ngx-cookie-service';
@@ -135,19 +133,6 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
-  describe('navigateToCustomer$ (NavigateToCustomer action)', () => {
-    it('should navigate to customers page on NavigateToCustomer action', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(MepAuthenticateEffects);
-
-      actions$ = hot('a', { a: new NavigateToCustomer() });
-
-      expect(subject.navigateToCustomer$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['customers']);
-    });
-  });
-
   describe('login$ (Login action)', () => {
     it('should dispatch SetToken action when the Login action is dispatched if no valid token is available', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -172,27 +157,6 @@ describe('MepAuthenticateEffects', () => {
       const subject = TestBed.inject(MepAuthenticateEffects);
 
       expect(subject.login$).toBeObservable(hot('a', { a: new LoginIsValid() }));
-    });
-  });
-
-  describe('loginIsValid$ (LoginIsValid action)', () => {
-    it('should dispatch an action to redirect to estimates if the user is authenticated', () => {
-      actions$ = hot('a', { a: new LoginIsValid() });
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      expect(subject.loginIsValid$).toBeObservable(hot('a', { a: new NavigateToEstimate() }));
-    });
-  });
-
-  describe('navigateToEstimate$ (NavigateToEstimate action)', () => {
-    it('should navigate to estimates page on NavigateToEstimate action', () => {
-      const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
-      const subject = TestBed.inject(MepAuthenticateEffects);
-
-      actions$ = hot('a', { a: new NavigateToEstimate() });
-
-      expect(subject.navigateToEstimate$).toBeObservable(actions$);
-      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 });

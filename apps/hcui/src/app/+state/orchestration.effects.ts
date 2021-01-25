@@ -61,7 +61,6 @@ import {
   MepCredentialService,
   MepAuthenticateActionTypes,
   GetSession,
-  NavigateToCustomer,
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
@@ -400,7 +399,7 @@ export class OrchestrationEffects {
   @Effect()
   clearCustomerState$ = this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
-    map(() => new NavigateToCustomer())
+    map(() => OrchestrationActions.navigateToCustomers())
   );
 
   @Effect({ dispatch: false })
@@ -431,6 +430,18 @@ export class OrchestrationEffects {
 
       this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
     })
+  );
+
+  @Effect()
+  loginIsValid$ = this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.LoginIsValid),
+    map(() => OrchestrationActions.navigateToEstimates())
+  );
+
+  @Effect({ dispatch: false })
+  navigateToCustomers$ = this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToCustomers),
+    tap(() => this.router.navigate(['customers']))
   );
 
   navigateApiError(errorString: any) {
