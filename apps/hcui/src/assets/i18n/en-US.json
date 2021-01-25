@@ -617,6 +617,9 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit"
+    },
+    "footer": {
+      "nextSummary": "Next: Summary"
     }
   },
   "takeoff": {
