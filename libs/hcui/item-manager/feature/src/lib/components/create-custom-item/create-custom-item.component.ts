@@ -11,12 +11,11 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, QuantityType } from './create-custom-item-form.model';
-import { sizeType } from '../../models/size-type';
-import { sizeValidator } from '../../validators/size-validator';
+import { CreateCustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
+import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
-  selector: 'mep-create-custom-item',
+  selector: 'mep-mycontent-custom-item',
   templateUrl: './create-custom-item.component.html',
   styleUrls: ['./create-custom-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

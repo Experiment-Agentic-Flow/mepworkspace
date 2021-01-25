@@ -14,7 +14,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Luckins",
         "catalogueNumber": "Catalog Number",
-        "description": "Description",
+        "description": "Item Description",
         "size": "Size",
         "finish": "Finish",
         "price": "Price (£)",
@@ -28,7 +28,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Luckins",
         "catalogueNumber": "Catalogue Number",
-        "description": "Description",
+        "description": "Item Description",
         "size": "Size",
         "finish": "Finish",
         "price": "Price (£)",
@@ -42,7 +42,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Luckins",
         "catalogueNumber": "Katalognummer",
-        "description": "Bezeichnung",
+        "description": "Artikel Bezeichnung",
         "size": "Abmessung",
         "finish": "Ausführung",
         "price": "Preis (£)",
@@ -56,7 +56,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Luckins",
         "catalogueNumber": "Référence Catalogue",
-        "description": "Description",
+        "description": "Description de l'article",
         "size": "Dimension",
         "finish": "Finition",
         "price": "Prix (£)",
@@ -72,7 +72,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "IGH",
         "catalogueNumber": "Catalogue Number",
-        "description": "Description",
+        "description": "Item Description",
         "finish": "Finish",
         "manufacturer": "Manufacturer",
         "price": "Price (CHF)",
@@ -86,7 +86,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "IGH",
         "catalogueNumber": "Catalogue Number",
-        "description": "Description",
+        "description": "Item Description",
         "finish": "Finish",
         "manufacturer": "Manufacturer",
         "price": "Price (CHF)",
@@ -100,7 +100,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "IGH",
         "catalogueNumber": "Katalognummer",
-        "description": "Bezeichnung",
+        "description": "Artikel Bezeichnung",
         "finish": "Ausführung",
         "manufacturer": "Hersteller",
         "price": "Preis (CHF)",
@@ -114,7 +114,7 @@ describe('Luckins Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "IGH",
         "catalogueNumber": "Référence Catalogue",
-        "description": "Description",
+        "description": "Description de l'article",
         "finish": "Finition",
         "manufacturer": "Fabricant",
         "price": "Prix (CHF)",
