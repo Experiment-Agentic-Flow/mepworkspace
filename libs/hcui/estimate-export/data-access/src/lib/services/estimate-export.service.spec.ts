@@ -108,7 +108,7 @@ describe('EstimateExportService', () => {
         measurementSystem: 'measurementTest',
         laborUnits: 'laborTest',
         contentLanguage: 'en',
-        createdDate: '2020-07-30T08:16:22.164Z',
+        createdDate: new Date('20/1/2020'),
         currency: 'USD'
       };
       const finalPricingData = estimateExportService.getFinalPricingData(closeoutState, estimate);
@@ -282,19 +282,42 @@ describe('EstimateExportService', () => {
       expect(drawingData.drawingName.values[0]).toEqual(expectedDrawingData.name);
       expect(drawingData.uploadedDate.values[0]).toEqual(expectedDrawingData.createdDate);
     })
-    it('should update drawing worksheet with drawing information' ,(drawingData: any) => {
+    using.
+    cases([
+    {
+      drawingName: <any>{
+        values: ['test1','test2'],
+        translatedHeader: 'Drawing'
+      },
+      uploadedDate: <any>{
+        values: ['test3','test4'],
+        translatedHeader: 'Uploaded'
+      }
+    }
+    ])
+  .it('should update drawing worksheet with drawing information' ,(drawingData: any) => {
       const workbook: Workbook = new Workbook();
       const worksheet: Worksheet = workbook.addWorksheet('Drawings');
 
       const drawingList: Drawing[] = <any> []
-      const keys = Object.keys(drawingData);
 
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getDrawingData').and.returnValue(drawingData);
       estimateExportService.exportDrawings(worksheet, drawingList);
+
       expect(worksheet).toBeTruthy();
-      // worksheet.getCell('A1').name = keys[0]
-      // worksheet.getCell('A1').value = drawingData[keys[0]].translatedHeader;
+      expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
+      expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
+       let i = 0;
+       worksheet.eachRow((row, rowNumber) => {
+         const uploadDateCell = worksheet.getCell('B' + rowNumber);
+         const nameCell = worksheet.getCell('A' + rowNumber);
+         if(rowNumber>1){
+         expect(uploadDateCell.value).toEqual(drawingData.uploadedDate.values[i]);
+         expect(nameCell.value).toEqual(drawingData.drawingName.values[i]);
+         ++i;
+        }
+       });
     })
   })
 });
