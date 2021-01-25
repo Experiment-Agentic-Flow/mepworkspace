@@ -2,28 +2,27 @@ import { FormBuilder } from '@angular/forms';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ItemDetailsComponent } from './item-details.component';
+import { By } from '@angular/platform-browser';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
-describe('ItemCatalogDetailsComponent', () => {
-  let component: ItemDetailsComponent;
-  let fixture: ComponentFixture<ItemDetailsComponent>;
+describe('ItemDetailsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ItemDetailsComponent]
+      imports: [TranslocoTestingModule],
+      declarations: [ItemDetailsComponent],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
+      ]
     }).compileComponents();
   }));
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(ItemDetailsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
 
   describe('Post-Constructor tests', () => {
     it('should create', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
-      expect(component).toBeTruthy();
+     expect(component).toBeTruthy();
     });
 
     describe('size fields', () => {
@@ -114,6 +113,90 @@ describe('ItemCatalogDetailsComponent', () => {
 
       expect(component.form.controls['sizeTwo'].disabled).toBeFalsy();
       expect(component.form.controls['sizeThree'].disabled).toBeFalsy();
+    });
+
+    it('material input field and clear button should not be visible when showFieldAsDropdown is true', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+      component.showFieldAsDropdown = true;
+
+      const materialInput = fixture.debugElement.query(By.css('#materialInput'));
+      const btnClearMaterialInput = fixture.debugElement.query(By.css('#btnClearMaterialInput'));
+      expect(materialInput).toBeNull();
+      expect(btnClearMaterialInput).toBeNull();
+    });
+
+    it('itemType input field and clear button should not be visible when showFieldAsDropdown is true', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+      component.showFieldAsDropdown = true;
+
+      const itemTypeInput = fixture.debugElement.query(By.css('#itemTypeInput'));
+      const btnClearItemTypeInput = fixture.debugElement.query(By.css('#btnClearItemTypeInput'));
+      expect(itemTypeInput).toBeNull();
+      expect(btnClearItemTypeInput).toBeNull();
+    });
+
+    it('manufacturer input field and clear button should not be visible when showFieldAsDropdown is true', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+
+      component.showFieldAsDropdown = true;
+
+      const manufacturerInput = fixture.debugElement.query(By.css('#manufacturerInput'));
+      const btnClearManufacturerInput = fixture.debugElement.query(By.css('#btnClearManufacturerInput'));
+
+      expect(manufacturerInput).toBeNull();
+      expect(btnClearManufacturerInput).toBeNull();
+    });
+
+    it('material input field and clear button should be visible when showFieldAsDropdown is false', () => {
+      const fixture = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+      component.showFieldAsDropdown = false;
+
+      component.form = new FormBuilder().group({
+        material: 'test'
+      });
+      fixture.detectChanges();
+
+      const materialInput = fixture.debugElement.query(By.css('#materialInput'));
+      const btnClearMaterialInput = fixture.debugElement.query(By.css('#btnClearMaterialInput'));
+
+      expect(materialInput).not.toBeNull();
+      expect(btnClearMaterialInput).not.toBeNull();
+    });
+
+    it('itemType input field and clear button should be visible when showFieldAsDropdown is false', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+      component.showFieldAsDropdown = false;
+
+      component.form = new FormBuilder().group({
+        itemType: 'test'
+      });
+      fixture.detectChanges();
+
+      const itemTypeInput = fixture.debugElement.query(By.css('#itemTypeInput'));
+      const btnClearItemTypeInput = fixture.debugElement.query(By.css('#btnClearItemTypeInput'));
+      expect(itemTypeInput).not.toBeNull();
+      expect(btnClearItemTypeInput).not.toBeNull();
+    });
+
+    it('manufacturer input field and clear button should be visible when showFieldAsDropdown is false', () => {
+      const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
+      const component: ItemDetailsComponent = fixture.componentInstance;
+      component.showFieldAsDropdown = false;
+
+      component.form = new FormBuilder().group({
+        manufacturer: 'test'
+      });
+      fixture.detectChanges();
+
+      const manufacturerInput = fixture.debugElement.query(By.css('#manufacturerInput'));
+      const btnClearManufacturerInput = fixture.debugElement.query(By.css('#btnClearManufacturerInput'));
+      expect(manufacturerInput).not.toBeNull();
+      expect(btnClearManufacturerInput).not.toBeNull();
     });
   });
 });
