@@ -53,10 +53,17 @@
 
       <!-- isGridRendered: strange issue where this selection cell was causing skeletal .dx-freespace-row to appear while grid content was rendering -->
       <dxi-column
-      *ngIf="isGridRendered"
-      [cssClass]="'item-list-selection-cell'"
-      [allowEditing]="false"
-      width="16">
+        *ngIf="isGridRendered"
+        [cssClass]="'item-list-selection-cell'"
+        [allowEditing]="false"
+        width="16">
+      </dxi-column>
+      
+      <dxi-column
+        headerCellTemplate="defaultHeaderCell"
+        cellTemplate="defaultCell"
+        dataField="catalogNumber"
+        [allowEditing]="false">
       </dxi-column>
 
       <dxi-column
