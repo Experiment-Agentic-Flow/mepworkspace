@@ -61,5 +61,9 @@ export const reducer = createReducer(
   on(WbsActions.wbsError, (state) => ({
     ...state,
     lastCreatedNode: null
+  })),
+  on(WbsActions.wbsSetupError, (state) => ({
+    ...state,
+    lastCreatedNode: null
   }))
 );

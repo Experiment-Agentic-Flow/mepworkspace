@@ -5,6 +5,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { LogsFacade } from '@hcworkspace/logger';
+import { of } from 'rxjs';
 
 @Injectable()
 export class EstimateTakeoffEffects {
@@ -14,7 +15,7 @@ export class EstimateTakeoffEffects {
     private logsFacade: LogsFacade
   ) {}
 
-  $addItem = createEffect(() =>
+  addEstimateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.addEstimateLineItem),
       exhaustMap(action =>
@@ -28,9 +29,9 @@ export class EstimateTakeoffEffects {
           })
         )
       ),
-      catchError(async error => {
+      catchError(error => {
         this.logsFacade.saveLog(`${error.message}`, 'error');
-        return EstimateTakeoffActions.estimateTakeoffError();
+        return of(EstimateTakeoffActions.estimateTakeoffError());
       })
     )
   );
