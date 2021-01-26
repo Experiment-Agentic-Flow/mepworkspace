@@ -56,7 +56,7 @@ describe('CustomItemsOverviewComponent', () => {
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
 
-    const createdNode: WbsNode = { nodeId: 'nodeId', nodeName: 'name', treeId: 'treeId', forestId: 'forestId' };
+    const createdNode: WbsNode = { id: 'nodeId', nodeName: 'name', treeId: 'treeId', forestId: 'forestId' };
     stateService.wbsLastCreatedNode$ = of(createdNode);
 
     const nodeName = 'newNode';

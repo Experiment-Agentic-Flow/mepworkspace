@@ -14,7 +14,7 @@ export class CustomItemsOverviewComponent implements OnInit {
   ngOnInit() {}
 
   onCustomItemFormSubmit(estimateLineItem: EstimateLineItem) {
-    if (estimateLineItem.wbsNodes[0].nodeId == null) {
+    if (estimateLineItem.wbsNodes[0].id == null) {
       this.stateService.prepareWbsNodeCreation(estimateLineItem.wbsNodes[0].nodeName);
 
       this.stateService.wbsLastCreatedNode$

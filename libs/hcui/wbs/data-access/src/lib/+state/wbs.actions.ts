@@ -18,7 +18,9 @@ export const createCustomerForestWbsSuccess = createAction(
   props<{ wbsTreeResponse: WbsTreeResponse }>()
 );
 
-export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error', props<{ message: string; error?: any }>());
+export const wbsSetupError = createAction('[Wbs] WorkBreakdownStructures Setup Error', props<{ message: string; error?: any }>());
+
+export const wbsError = createAction('[Wbs] WorkBreakdownStructures Error');
 
 export const loadWbsReferenceData = createAction('[Wbs] Load Reference Data');
 
@@ -51,6 +53,7 @@ export const createNodeSuccess = createAction(
 const wbsActions = union({
   createCustomerWbsForest,
   createCustomerForestWbsSuccess,
+  wbsSetupError,
   wbsError,
   loadWbsReferenceData,
   loadWbsReferenceDataSuccess,

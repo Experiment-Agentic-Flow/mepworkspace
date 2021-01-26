@@ -19,7 +19,7 @@ export class WorkBreakdownSelectionComponent implements OnInit {
 
   onCreateNewWbs(name: string) {
     const wbsNode: WbsNode = {
-      nodeId: null,
+      id: null,
       nodeName: name,
       treeId: null,
       forestId: null
