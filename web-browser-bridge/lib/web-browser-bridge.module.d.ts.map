@@ -1,0 +1,1 @@
+{"version":3,"file":"web-browser-bridge.module.d.ts","sources":["web-browser-bridge.module.d.ts"],"names":[],"mappings":"AAAA;AACA;AACA;;;AACA;;;AACA","sourcesContent":["/*!\r\n * Copyright (c) Trimble Inc. All rights reserved\r\n */\r\nexport declare class WebBrowserBridgeModule {\r\n}\r\n"]}

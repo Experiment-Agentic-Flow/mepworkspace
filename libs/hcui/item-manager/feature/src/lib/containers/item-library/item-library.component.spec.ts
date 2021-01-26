@@ -20,6 +20,7 @@ import { ItemManagerModalComponent } from '../../components/item-manager-modal/i
 import { MockComponent } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
+import { Directive, Input } from '@angular/core';
 
 describe('ItemLibraryComponent', () => {
 
@@ -29,6 +30,13 @@ describe('ItemLibraryComponent', () => {
   const router: Router = <any>{
     navigate() { }
   };
+
+  @Directive({ selector: '[mepBusy]' })
+  class BusyStubDirective {
+    @Input() mepBusy;
+    @Input() mepBusySize;
+    @Input() mepBusyPosition;
+  }
 
   beforeEach(async(() => {
     mockFolderInfo = <ItemManagerObject>{
@@ -148,7 +156,8 @@ describe('ItemLibraryComponent', () => {
         ItemManagerListComponent,
         ItemManagerModalComponent,
         UniqueItemNameStubDirective,
-        NoItemsComponent
+        NoItemsComponent,
+        BusyStubDirective
       ],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
 export type MEPCellTemplate = 'defaultCell' | 'precisionTwoCell' | 'precisionThreeCell';
@@ -9,4 +10,6 @@ export type MEPCellTemplate = 'defaultCell' | 'precisionTwoCell' | 'precisionThr
   styleUrls: ['./common-cell-templates.component.scss']
 })
 export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
 }

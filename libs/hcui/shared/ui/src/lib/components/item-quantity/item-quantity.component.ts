@@ -41,8 +41,12 @@ export class ItemQuantityComponent implements OnInit {
   // this is used to send intermediate values when the user types in order to update the pricing section on the fly
   emitCurrentQuantity() {
     if (this.quantityForm.valid) {
-      this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
-      this.quantityEdited.emit(this.quantityNumericRepresentation);
+      if (this.quantity.value) {
+        this.quantityNumericRepresentation = this.convertFormattedRepresentationToNumber(this.quantity.value);
+        this.quantityEdited.emit(this.quantityNumericRepresentation);
+      } else {
+        this.quantityEdited.emit(0);
+      }
     }
   }
 
@@ -53,6 +57,7 @@ export class ItemQuantityComponent implements OnInit {
 
   clearQuantityInput() {
     this.quantityForm.reset();
+    this.quantityEdited.emit(0);
   }
 
   onlyNumbers(event) {

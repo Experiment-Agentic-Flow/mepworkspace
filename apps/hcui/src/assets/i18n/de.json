@@ -263,7 +263,7 @@
     "deleteDrawing": "Zeichnung löschen",
     "delete": "Löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
@@ -575,7 +575,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -811,6 +811,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -929,7 +930,7 @@
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
-    "itemDescription": "Bezeichnung",
+    "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
     "size": "Abmessung",
@@ -970,6 +971,7 @@
     "stateProvincePlaceholder":"[Enter state / province / region]",
     "postalCodePlaceholder":"[Enter ZIP / postal code]",
     "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
     "failedSaveSite": "Fehler beim Speichern des Standorts",
     "failedDeleteSite": "Fehler beim Löschen des Standorts",
@@ -1001,8 +1003,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Gliederung",
-      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+      "workBreakdownSection": "Gliederung",
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
     }
   },
   "countries": {
@@ -1274,7 +1276,8 @@
     "hrs": "Std",
     "noData": "Keine Daten",
     "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
-    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
+    "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
   "contracts": {
     "grid": {
