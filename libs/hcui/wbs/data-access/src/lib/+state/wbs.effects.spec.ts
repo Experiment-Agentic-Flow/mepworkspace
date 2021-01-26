@@ -304,10 +304,10 @@ describe('WbsEffects', () => {
       actions$ = hot('a', { a: WbsActions.loadNodes({ forestId: forestId, treeId: treeId }) });
 
       const nodes = [
-        <WbsNode>{
+        <any>{
           forestId: forestId,
           treeId: treeId,
-          nodeName: 'testNodeName',
+          name: 'testNodeName',
           id: 'testNodeId'
         }
       ];
@@ -323,7 +323,7 @@ describe('WbsEffects', () => {
         <WbsNode>{
           forestId: nodes[0].forestId,
           treeId: nodes[0].treeId,
-          nodeName: nodes[0].nodeName,
+          nodeName: nodes[0].name,
           id: nodes[0].id
         }
       ];
