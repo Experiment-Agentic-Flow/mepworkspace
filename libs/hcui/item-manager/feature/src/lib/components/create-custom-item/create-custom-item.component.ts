@@ -94,9 +94,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.selectedSize = sizeOne;
 
     //trim white space from the back and front of strings that make up list items
-    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
-    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
-    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
+    for (const prop of ["material", "itemType", "manufacturer", "catalogNumber"]) {
+      this.customItemForm.value[prop] = this.customItemForm.value[prop] ? this.customItemForm.value[prop].trim() : this.customItemForm.value[prop];
+    }
 
     if (this.customItemForm.valid) {
       this.createCustomItem.emit(this.customItemForm.value);
@@ -108,7 +108,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
 
-    this.isElectricalIndustry = this.industry === 'Electrical';
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
   public ngOnDestroy(): void {
