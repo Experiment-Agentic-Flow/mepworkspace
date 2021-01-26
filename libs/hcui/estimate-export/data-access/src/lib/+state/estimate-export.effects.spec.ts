@@ -1,20 +1,16 @@
-import { ExportEstimateEffects } from './estimate-export.effects';
 import { TestBed } from '@angular/core/testing';
 
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
-import { DataPersistence } from '@nrwl/angular';
 import { cold, hot } from '@nrwl/angular/testing';
-import { provideMockStore } from '@ngrx/store/testing';
 
-import { CloseoutEffects } from './../../../../../closeout/data-access/src/lib/+state/closeout.effects';
+import { ExportEstimateEffects } from './estimate-export.effects';
 import { ToastService } from '@hcworkspace/utils-common';
-import { CloseoutService, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import {
   ReadExportEstimateTemplate,
   ExportEstimate,
@@ -22,9 +18,6 @@ import {
   ExportEstimateError,
   ReadExportEstimateTemplateError
 } from './estimate-export.actions';
-import {
-  FinalPricingPayloadModel
-} from './../../../../../closeout/data-access/src/lib/models/finalPricing';
 import { EstimateExportService } from '../services/estimate-export.service';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -39,43 +32,10 @@ describe('EstimateExportEffects', () => {
   }
 
   beforeEach(() => {
-    const fp: FinalPricingPayloadModel = <any>{
+    const fp: any = <any>{
       id: 'id-1',
       estimateId: 'est-1'
     }
-
-    const initialState = {
-      closeout: {
-        labor: null,
-        equipment: null,
-        generalExpense: null,
-        sub: {
-          groups: [
-            {
-              subContractors: [
-                { id: 'sub-1' }
-              ]
-            }
-          ]
-        },
-        finalPricing: fp,
-        materialPricing: null,
-        laborPricing: null,
-        rentalEquipmentPricing: null,
-        subContractorPricing: null,
-        breakdown: null,
-        laborLoaded: false,
-        equipmentLoaded: false,
-        generalExpenseLoaded: false,
-        subLoaded: false,
-        finalPricingLoaded: false,
-        breakdownLoaded: false,
-        rentalEquipmentAdjusted: false,
-        generalExpenseAdjusted: false,
-        subcontractorAdjusted: false
-      },
-      estimates: { selectedId: 'est-1' }
-    };
 
     const estimateExportService = {
       getExcelTemplate() {},
@@ -95,13 +55,10 @@ describe('EstimateExportEffects', () => {
     TestBed.configureTestingModule({
       imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoLocaleModule.init(), TranslocoTestingModule],
       providers: [
-        CloseoutEffects,
         ExportEstimateEffects,
-        DataPersistence,
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimateExportService, useFactory: () => estimateExportService },
-        provideMockStore({ initialState }),
         provideMockActions(() => actions)],
     });
 

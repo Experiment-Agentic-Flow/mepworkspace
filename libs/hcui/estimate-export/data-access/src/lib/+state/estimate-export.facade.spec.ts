@@ -1,3 +1,4 @@
+import { provideMockStore } from '@ngrx/store/testing';
 import { estimateExportReducer } from './estimate-export.reducer';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -7,7 +8,6 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateExportFacade } from './estimate-export.facade';
 import { CloseoutState, initialCloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { ReadExportEstimateTemplate } from './estimate-export.actions';
@@ -20,20 +20,23 @@ describe('EstimateExportFacade', () => {
   let facade: EstimateExportFacade;
   let store: Store<TestSchema>;
 
+  const initialState = {
+    
+  }
   beforeEach(() => {
     @NgModule({
       imports: [
-        HttpClientTestingModule,
-        StoreModule.forFeature('estimateExport', estimateExportReducer, {  initialState: initialCloseoutState  })
+        StoreModule.forFeature('estimateExport', estimateExportReducer, {  initialState: initialCloseoutState  }),
+        StoreModule.forRoot({})
       ],
       providers: [
-        EstimateExportFacade
+        EstimateExportFacade,
+        provideMockStore({initialState})
       ]
     })
-    class CustomFeatureModule {}
 
     @NgModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule]
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])]
     })
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });

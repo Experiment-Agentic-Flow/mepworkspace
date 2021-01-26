@@ -1297,7 +1297,7 @@
       "measurementUnits": "Measurement Units",
       "contentLanguage": "Content language",
       "totalLaborHours": "Total Labor Hours",
-      "estimateTotal": "Estimate Total",
+      "estimateTotal": "Project Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labor",
@@ -1314,6 +1314,11 @@
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Drawings",
+      "drawing": "Drawing",
+      "uploaded": "Uploaded"
     }
   }
 }
