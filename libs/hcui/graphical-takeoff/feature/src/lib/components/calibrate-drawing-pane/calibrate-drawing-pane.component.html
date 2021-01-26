@@ -1,0 +1,21 @@
+<div class="docked-pane" id="dockedPane">
+    <div class="pane-header" id="paneHeader">
+        <h2 id="paneHeaderText">{{titleText}}</h2>
+    </div>
+    <div class="pane-message" id="paneMessage">
+        {{messageText}}
+    </div>
+    <form>
+        <div class="pane-input-container form-group col-md-12" id="paneInputContainer">
+            <label class="pane-input-label" for="paneInput" id="paneInputLabel">
+                {{inputLabelText}}
+                <span *ngIf="isInputRequired" class="item-required-mark">&nbsp;*</span>
+            </label>
+            <input type="text" id="paneInput" class="t-input pane-input-field" [placeholder]="inputPlaceholderText" (keyup)="onInputChanged($event)"/>
+        </div>
+    </form>
+    <div class="pane-button-container" id="paneButtonContainer">
+        <button id="pane-button-secondary" class="t-button secondary-color" (click)="onSecondaryButtonClicked($event)">{{secondaryButtonText}}</button>
+        <button id="pane-button-primary" class="t-button" (click)="onPrimaryButtonClicked($event)" [disabled]="isPrimaryButtonDisabled">{{primaryButtonText}}</button>
+    </div>
+</div>

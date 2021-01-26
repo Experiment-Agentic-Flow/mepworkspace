@@ -42,7 +42,7 @@ describe('Topaz Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Trade Service",
         "catalogueNumber": "Katalognummer",
-        "description": "Bezeichnung",
+        "description": "Artikel Bezeichnung",
         "size": "Abmessung",
         "itemType": "Elementtyp",
         "manufacturer": "Hersteller",
@@ -57,7 +57,7 @@ describe('Topaz Content Provider transloco scope', () => {
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Trade Service",
         "catalogueNumber": "Référence catalogue",
-        "description": "Description",
+        "description": "Description de l'article",
         "size": "Taille",
         "itemType": "Type d'article",
         "manufacturer": "Fabricant",
