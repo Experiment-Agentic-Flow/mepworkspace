@@ -11,6 +11,7 @@
   "continue": "Continuer",
   "statusLabel": "Statut",
   "ok": "Ok",
+  "clear": "Supprimer",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -982,8 +983,7 @@
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
     "catalogNumber": "Numéro d'article",
-    "catalogNumberPlaceholder": "Saisir la référence catalogue",
-    "clear": "Supprimer"
+    "catalogNumberPlaceholder": "Saisir la référence catalogue"
   },
   "itemDetails": {
     "detailsSectionHeader": "Détails",

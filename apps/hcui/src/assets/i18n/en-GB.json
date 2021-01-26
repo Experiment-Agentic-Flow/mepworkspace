@@ -11,6 +11,7 @@
   "continue": "Continue",
   "statusLabel": "Status",
   "ok": "Ok",
+  "clear": "Clear",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -981,8 +982,7 @@
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
     "catalogNumber": "Catalogue Number",
-    "catalogNumberPlaceholder": "Enter catalogue number",
-    "clear": "Clear"
+    "catalogNumberPlaceholder": "Enter catalogue number"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",

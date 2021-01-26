@@ -1,6 +1,6 @@
 <div id="item-catalog-description" *transloco="let t; read: 'itemCatalogDescription'">
   <!--Item Description-->
-  <div class="form-group" [formGroup]="form">
+  <div class="form-group" [formGroup]="form" *transloco="let tc">
     <label for="txtItemDescription">{{ t('itemDescription') }} <span class="item-required-mark">&nbsp;*</span></label>
     <div class="input-container">
       <input
@@ -21,7 +21,7 @@
         class="t-input-icon clear ticons ticons-clear"
         (click)="clearInput('description')"
         placement="top"
-        ngbTooltip="{{ t('clear') }}"
+        ngbTooltip="{{ tc('clear') }}"
       ></button>
     </div>
     <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
@@ -30,7 +30,7 @@
   </div>
 
   <!--Catalog Number-->
-  <div class="form-group" [formGroup]="form">
+  <div class="form-group" [formGroup]="form" *transloco="let tc">
     <label for="txtCatalogNumber">{{ t('catalogNumber') }}</label>
     <div class="input-container">
       <input
@@ -42,12 +42,12 @@
         type="search"
       />
       <button
-        id="btnItemDescriptionClear"
+        id="btnCatalogNumberClear"
         *ngIf="!!catalogNumber.value"
         class="t-input-icon clear ticons ticons-clear"
         (click)="clearInput('catalogNumber')"
         placement="top"
-        ngbTooltip="{{ t('clear') }}"
+        ngbTooltip="{{ tc('clear') }}"
       ></button>
     </div>
   </div>
