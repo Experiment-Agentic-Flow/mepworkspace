@@ -4,10 +4,11 @@ import { FormsModule} from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
-import { DrawingListModel } from '@hcworkspace/hcui/drawings/feature';
+import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
 import { DxPopupModule } from 'devextreme-angular';
 
 import { DrawingTabComponent } from './drawing-tab.component';
+import { StateService } from '../../application-services/state.service';
 
 @Component({ selector: 'mep-file-upload', template: '' })
 class FileUploadStubComponent {
@@ -27,7 +28,8 @@ describe('DrawingTabComponent', () => {
       imports:[ TranslocoTestingModule, NgSelectModule, DxPopupModule, FormsModule ],
       declarations: [ DrawingTabComponent, FileUploadStubComponent ],
       providers: [
-        {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}}
+        {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
+        {provide: StateService, useValue: {clearSession() {}}}
       ]
     })
     .compileComponents();
@@ -122,6 +124,70 @@ describe('DrawingTabComponent', () => {
     expect(deleteDrawingSpy).toHaveBeenCalledWith(
       new DrawingListModel({name: "test"} as Drawing)
     );
+  });
+
+  it('handleFileUploadComplete should emit the convertId when called', () => {
+    const uploadSpy = spyOn(component.fileUploadComplete, 'emit');
+    const event = { response: {}, file: {} } as FileUploadedEvent<{ convertId: string }>;
+    component.handleFileUploadComplete(event);
+   
+    expect(uploadSpy).toHaveBeenCalledWith(event);
+  });
+
+  it('fileUploadError should emit the error event when called', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const uploadSpy = spyOn(component.fileUploadError, 'emit');
+    const stateSpy = spyOn(stateService, "clearSession");
+    const event = { httpStatus: 401 } as FileUploadErrorEvent;
+    component.handleFileUploadError(event);
+   
+    expect(uploadSpy).toHaveBeenCalledWith(event);
+  });
+
+  it('ngOnInit should re-order the drawings to put "No drawing" on top', () => {
+    component.drawings = [
+      {name: "test 0"},
+      {name: "test 1"},
+      {name: "test 2"},
+      {name: "No drawing"}
+    ];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([
+      {name: "No drawing"},
+      {name: "test 0"},
+      {name: "test 1"},
+      {name: "test 2"}
+    ]);
+  });
+
+  it('ngOnInit should do nothing if there is only 1 drawing', () => {
+    component.drawings = [
+      {name: "No drawing"}
+    ];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([
+      {name: "No drawing"}
+    ]);
+  });
+
+  it('ngOnInit should do nothing if there are no drawings', () => {
+    component.drawings = [];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([]);
+  });
+
+  it('ngOnInit should do nothing if drawings is null', () => {
+    component.drawings = null;
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual(null);
   });
   
 });

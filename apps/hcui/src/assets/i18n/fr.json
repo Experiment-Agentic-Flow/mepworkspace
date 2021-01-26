@@ -811,6 +811,7 @@
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
+    "catalogNumber": "Numéro d'article",
     "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
   },
   "sidebar": {
@@ -929,7 +930,7 @@
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
     "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description",
+    "itemDescription": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
     "size": "Dimensions",

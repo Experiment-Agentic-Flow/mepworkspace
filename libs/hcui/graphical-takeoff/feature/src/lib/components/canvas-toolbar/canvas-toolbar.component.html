@@ -15,12 +15,13 @@
         [placeholder]="scaleDropDownPlaceholderText"
         [closeOnSelect]="true"
         [class.no-scale-set]="!_selectedScaleId"
+        [disabled]="isScaleSelectorDisabled"
       >
         <ng-template ng-loadingspinner-tmp>
           <span class="compass-icon-x"></span>
         </ng-template>
         <ng-template ng-footer-tmp>
-          <button id="btnCalibrateDrawingButton" class="t-button ghost-button">
+          <button id="btnCalibrateDrawingButton" class="t-button ghost-button" (click)="onCalibrateClicked($event)">
             <i class="ticons ticons-create small-icon"></i>
             <span>{{calibrateDrawingButtonText}}</span>
           </button>
