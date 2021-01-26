@@ -32,8 +32,7 @@ describe('CloseoutFacade', () => {
     @NgModule({
       imports: [
         HttpClientTestingModule,
-        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
-        EffectsModule.forFeature([CloseoutEffects])
+        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  })
       ],
       providers: [
         CloseoutFacade,

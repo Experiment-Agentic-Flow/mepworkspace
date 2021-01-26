@@ -1314,6 +1314,11 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Zeichnungen",
+      "drawing": "Zeichnung",
+      "uploaded": "Hochgeladen"
     }
   }
 }

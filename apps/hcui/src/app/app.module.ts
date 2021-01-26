@@ -1,4 +1,4 @@
-import { HcuiEstimateExportDataAccessModule } from './../../../../libs/hcui/estimate-export/data-access/src/lib/hcui-estimate-export-data-access.module';
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';

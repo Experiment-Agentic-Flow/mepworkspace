@@ -33,7 +33,12 @@ export class EstimateExportService {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
 
-  exportEstimate(resource: Blob, closeoutState: CloseoutState, estimate: Estimate, allDrawings: Drawing[]): Observable<ArrayBuffer> {
+  exportEstimate(
+    resource: Blob,
+    closeoutState: CloseoutState,
+    estimate: Estimate,
+    allDrawings: Drawing[]
+  ): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
     return from(
@@ -45,7 +50,7 @@ export class EstimateExportService {
           finalPricingWorksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
           const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
           this.exportDrawings(drawingsWorksheet, allDrawings);
-          drawingsWorksheet.name = 'Drawings'
+          drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -104,27 +109,27 @@ export class EstimateExportService {
     worksheet.getRow('1').height = 41;
   }
 
-  exportDrawings(worksheet: Worksheet, drawingList: Drawing[]){ // de pe state-ul drawing iau all drawings, prin state service
+  exportDrawings(worksheet: Worksheet, drawingList: Drawing[]) {
     const drawingsData = this.getDrawingData(drawingList);
 
     let nameColumnWidth = 10;
     let dateColumnWidth = 10;
 
-    const drawingNameValues = [drawingsData.drawingName.translatedHeader,...drawingsData.drawingName.values]
+    const drawingNameValues = [drawingsData.drawingName.translatedHeader, ...drawingsData.drawingName.values];
     worksheet.getColumn('A').values = drawingNameValues;
 
-    const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader,...drawingsData.uploadedDate.values]
+    const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader, ...drawingsData.uploadedDate.values];
     worksheet.getColumn('B').values = uploadedDateValues;
 
-    drawingNameValues.forEach((drawing) => {
-      nameColumnWidth = typeof drawing === 'string' &&
-        drawing.length > nameColumnWidth ? drawing.length : nameColumnWidth
-    })
+    drawingNameValues.forEach(drawing => {
+      nameColumnWidth =
+        typeof drawing === 'string' && drawing.length > nameColumnWidth ? drawing.length : nameColumnWidth;
+    });
 
-    uploadedDateValues.forEach((drawing) => {
-      dateColumnWidth = typeof drawing === 'string' &&
-        drawing.length > dateColumnWidth ? drawing.length : dateColumnWidth
-    })
+    uploadedDateValues.forEach(drawing => {
+      dateColumnWidth =
+        typeof drawing === 'string' && drawing.length > dateColumnWidth ? drawing.length : dateColumnWidth;
+    });
     worksheet.getColumn('A').width = nameColumnWidth;
     worksheet.getColumn('B').width = dateColumnWidth;
   }
@@ -173,7 +178,9 @@ export class EstimateExportService {
       },
       estimateTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateTotal')
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.estimateTotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       finalTotalMarkup: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup')
@@ -310,7 +317,7 @@ export class EstimateExportService {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
-      subContractors_adjustment: <RowTemplate>{
+      subContractors_adjustment: {
         cellValue: finalPricingState.subContractorsPricing.adjustment,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
       }
@@ -320,29 +327,27 @@ export class EstimateExportService {
 
   getDrawingData(drawingList: Drawing[]) {
     let names: string[] = [];
-    let uploadedDates: string[] = [];
+    const uploadedDates: string[] = [];
     const language = this.translocoService.getActiveLang();
 
-    drawingList.forEach((drawing) => {
-      if(drawing.createdDate != undefined) {
+    drawingList.forEach(drawing => {
+      if (drawing.createdDate !== null) {
         names.push(drawing.name);
-        uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language))
+        uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language));
       }
     });
     const data: DrawingsSheetTemplate = {
       drawingName: {
         values: names,
-        translatedHeader: "Drawing"
-        // translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport')
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.drawing')
       },
       uploadedDate: {
         values: uploadedDates,
-        translatedHeader: "Uploaded"
-        // translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateName')
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.uploaded')
       }
     };
     return data;
-    }
+  }
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });

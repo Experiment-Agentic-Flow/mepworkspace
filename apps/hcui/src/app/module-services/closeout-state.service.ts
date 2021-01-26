@@ -11,9 +11,6 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 export class CloseoutStateApiService extends CloseoutStateService {
   hideSystems$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
-  exportEstimate(selectedEstimate: Estimate) {
-    this.estimateExportFacade.exportEstimate(selectedEstimate);
-  }
 
   constructor(
     private hideSystemsService: HideSystemsService,
@@ -23,5 +20,9 @@ export class CloseoutStateApiService extends CloseoutStateService {
     super();
     this.hideSystems$ = this.hideSystemsService.checkHideSystems();
     this.featureFlagData$ = this.licenseFacade.featureFlagData$;
+  }
+
+  exportEstimate(selectedEstimate: Estimate) {
+    this.estimateExportFacade.exportEstimate(selectedEstimate);
   }
 }

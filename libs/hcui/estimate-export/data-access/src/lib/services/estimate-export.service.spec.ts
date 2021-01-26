@@ -12,7 +12,7 @@ import {
   SubContractorsPricingModel
 } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutState } from './../../../../../closeout/data-access/src/lib/+state/closeout.reducer';
+import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
@@ -23,9 +23,6 @@ describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
   let estimateExportStateServiceStub: StateService
 
-  const dateServiceStub: Date = <any>{
-    toLocaleDateString() { }
-  }
   beforeEach(() => {
     estimateExportStateServiceStub = <any>{
       allDrawings$: of(),
@@ -40,8 +37,7 @@ describe('EstimateExportService', () => {
       ],
       providers: [
         EstimateExportService,
-        {provide: StateService, useValue: estimateExportStateServiceStub},
-        {provide: Date, useFactory: () => dateServiceStub}
+        {provide: StateService, useValue: estimateExportStateServiceStub}
       ]
     });
     estimateExportService = TestBed.inject(EstimateExportService);
