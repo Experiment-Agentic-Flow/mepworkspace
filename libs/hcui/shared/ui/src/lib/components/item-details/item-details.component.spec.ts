@@ -6,6 +6,7 @@ import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 
 describe('ItemDetailsComponent', () => {
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule],
@@ -18,7 +19,7 @@ describe('ItemDetailsComponent', () => {
     it('should create', () => {
       const fixture: ComponentFixture<ItemDetailsComponent> = TestBed.createComponent(ItemDetailsComponent);
       const component: ItemDetailsComponent = fixture.componentInstance;
-      expect(component).toBeTruthy();
+     expect(component).toBeTruthy();
     });
 
     describe('size fields', () => {
@@ -254,7 +255,7 @@ describe('ItemDetailsComponent', () => {
       component.showFieldAsDropdown = false;
 
       component.form = new FormBuilder().group({
-        material: 'test',
+        material: 'test'
       });
       fixture.detectChanges();
 
@@ -271,7 +272,7 @@ describe('ItemDetailsComponent', () => {
       component.showFieldAsDropdown = false;
 
       component.form = new FormBuilder().group({
-        itemType: 'test',
+        itemType: 'test'
       });
       fixture.detectChanges();
 
@@ -287,7 +288,7 @@ describe('ItemDetailsComponent', () => {
       component.showFieldAsDropdown = false;
 
       component.form = new FormBuilder().group({
-        manufacturer: 'test',
+        manufacturer: 'test'
       });
       fixture.detectChanges();
 
