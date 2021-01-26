@@ -45,7 +45,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
     </mep-grid>
   `
 })
-class GridWrapperComponent { }
+class GridWrapperComponent {}
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -293,7 +293,10 @@ describe('MEPGridComponent', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
 
-      component.gridOptions = <any>{ columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }], editing: { allowUpdating: true } };
+      component.gridOptions = <any>{
+        columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+        editing: { allowUpdating: true }
+      };
       fixture.detectChanges();
 
       component.dxGrid.editing = { allowUpdating: true };
@@ -352,9 +355,9 @@ describe('MEPGridComponent', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [
-          { dataField: 'col-1', summaryDecimalPlaces: 2 },
+          { dataField: 'col-1', decimalPlaces: 2 },
           { dataField: 'col-2' },
-          { dataField: 'col-3', summaryDecimalPlaces: 3 },
+          { dataField: 'col-3', decimalPlaces: 3 }
         ]
       };
       fixture.detectChanges();
@@ -363,7 +366,7 @@ describe('MEPGridComponent', () => {
         const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
         expect(groupItemsCols).toEqual(['col-1', 'col-3']);
       });
-      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
+      expect(true).toEqual(true); // Avoid "No Expectations" Jasmine warning
     });
 
     it(`should support 2 decimal place formatting`, () => {
