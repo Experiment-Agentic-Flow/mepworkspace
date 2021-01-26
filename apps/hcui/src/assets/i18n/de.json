@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -982,8 +983,7 @@
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
     "catalogNumber": "Katalognummer",
-    "catalogNumberPlaceholder": "Katalognummer eingeben",
-    "clear": "Löschen"
+    "catalogNumberPlaceholder": "Katalognummer eingeben"
   },
   "itemDetails": {
     "detailsSectionHeader": "Details",
