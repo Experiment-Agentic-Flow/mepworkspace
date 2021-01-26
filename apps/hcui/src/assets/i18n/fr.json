@@ -11,6 +11,7 @@
   "continue": "Continuer",
   "statusLabel": "Statut",
   "ok": "Ok",
+  "clear": "Supprimer",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -999,8 +1000,7 @@
     "itemTypeLabel": "Type d'article",
     "itemTypePlaceholder": "Saisir le type d'article",
     "manufacturerLabel": "Fabricant",
-    "manufacturerPlaceholder": "Saisir le fabricant",
-    "clear": "Supprimer"
+    "manufacturerPlaceholder": "Saisir le fabricant"
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
@@ -1264,8 +1264,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "clear": "Supprimer"
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
