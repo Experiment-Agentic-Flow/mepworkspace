@@ -1,3 +1,4 @@
+import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -6,15 +7,13 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateLineItem } from '../models/estimate-line-item';
-import { Observable } from 'rxjs';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { HttpClient } from '@angular/common/http';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateLineItemService {
-
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
 
   constructor(
@@ -26,46 +25,56 @@ export class EstimateLineItemService {
     private topazSearchService: TopazSearchService
   ) {}
 
-
   addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
     return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
   }
 
-  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string) {
+  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
     switch (catalogKey) {
       case 'building-data':
-        this.createBuildingDataItem(itemId);
+        this.createBuildingDataItem(itemId, estimateId);
         break;
       case 'item-library':
-        this.createItemLibraryItem(itemId);
+        this.createItemLibraryItem(itemId, estimateId);
         break;
       case 'luckins-uk':
       case 'luckins-igh':
-        this.createLuckinsItem(itemId);
+        this.createLuckinsItem(itemId, estimateId);
         break;
       case 'topaz-electrical-us':
       case 'topaz-electrical-ca':
-        this.createTopazItem(itemId);
+        this.createTopazItem(itemId, estimateId);
         break;
     }
   }
 
-  private createBuildingDataItem(itemId: string) {
+  createLuckinsItemWithPrice(item: EstimateLineItem): Observable<EstimateLineItem> {
+    return this.luckinsSearchService.getItemPrice(item.itemType).pipe(
+      map((priceViewModel) => {
+        item.unitPrice = priceViewModel.price;
+
+        return item;
+      })
+    );
+  }
+
+  private createBuildingDataItem(itemId: string, estimateId: string) {
     //TODO: HON-7145
     return undefined;
   }
 
-  private createItemLibraryItem(itemId: string) {
-    this.itemLibrarySearchService.getItemDetails(itemId)
+  private createItemLibraryItem(itemId: string, estimateId: string) {
+    this.itemLibrarySearchService
+      .getItemDetails(itemId)
       .pipe(
-        filter(details => !!details),
-        map(itemLibraryItem => {
+        filter((details) => !!details),
+        map((itemLibraryItem) => {
           const item = <EstimateLineItem>{
             id: '',
             catalog: Catalog.Custom,
-            catalogueNumber: '', //unsure optional can be placed here
+            catalogNumber: '', //TODO: HON-7312
             discountMultiplier: 1,
-            estimateId: 'test', //TODO
+            estimateId: estimateId,
             itemId: itemId,
             itemDescription: itemLibraryItem.description,
             itemType: itemLibraryItem.itemType,
@@ -76,7 +85,7 @@ export class EstimateLineItemService {
             netPrice: 0,
             priceTotal: 0,
             priceLaborUnit: itemLibraryItem.pricePer,
-            size:  itemLibraryItem.sizeString,
+            size: itemLibraryItem.sizeString,
             sizes: [],
             unitPrice: itemLibraryItem.price,
             quantity: 0,
@@ -85,23 +94,23 @@ export class EstimateLineItemService {
           return item;
         })
       )
-      .subscribe(item => {
+      .subscribe((item) => {
         this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
       });
   }
 
-  private createLuckinsItem(itemId: string) {
+  private createLuckinsItem(itemId: string, estimateId: string) {
     this.luckinsSearchService
       .getItemDetails(itemId)
       .pipe(
-        filter(details => !!details),
-        map(luckinsFitting => {
+        filter((details) => !!details),
+        map((luckinsFitting) => {
           const item = <EstimateLineItem>{
             id: '',
             catalog: Catalog.Luckins,
-            catalogueNumber: luckinsFitting.basicDetails.catalogueNumber,
+            catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             discountMultiplier: 1,
-            estimateId: 'test', //TODO
+            estimateId: estimateId,
             itemId: itemId,
             itemDescription: luckinsFitting.basicDetails.shortDescription,
             itemType: luckinsFitting.tsiItemCode,
@@ -112,33 +121,32 @@ export class EstimateLineItemService {
             netPrice: 0,
             priceTotal: 0,
             priceLaborUnit: luckinsFitting.sizes[0]?.priceUnit,
-            size:  luckinsFitting.sizesString[0],
+            size: luckinsFitting.sizesString[0],
             sizes: [],
-            unitPrice: 0, //TODO
+            unitPrice: 0,
             quantity: 0,
           };
 
           return item;
         })
       )
-      .subscribe(item => {
-        this.luckinsSearchService.getItemPrice(item.itemId); //TODO: get right price, do the pipe thingy
-        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
+      .subscribe((item) => {
+        this.estimateTakeoffFacade.fetchLuckinsItemPrice(item);
       });
   }
 
-  private createTopazItem(itemId: string) {
+  private createTopazItem(itemId: string, estimateId: string) {
     this.topazSearchService
       .getItemDetails(itemId)
       .pipe(
-        filter(details => !!details),
-        map(topazFitting => {
+        filter((details) => !!details),
+        map((topazFitting) => {
           const item = <EstimateLineItem>{
             id: '',
             catalog: Catalog.Topaz,
-            catalogueNumber: topazFitting.usCatalogueNumber,
+            catalogNumber: topazFitting.usCatalogueNumber,
             discountMultiplier: 1,
-            estimateId: 'test', //TODO
+            estimateId: estimateId,
             itemId: itemId,
             itemDescription: topazFitting.longDescription,
             itemType: topazFitting.itemType,
@@ -149,7 +157,7 @@ export class EstimateLineItemService {
             netPrice: 0,
             priceTotal: 0,
             priceLaborUnit: topazFitting.laborUnit,
-            size:  topazFitting.size,
+            size: topazFitting.size,
             sizes: [],
             unitPrice: topazFitting.usPrice,
             quantity: 0,
@@ -163,7 +171,7 @@ export class EstimateLineItemService {
           return item;
         })
       )
-      .subscribe(item => {
+      .subscribe((item) => {
         this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
       });
   }

@@ -6,7 +6,7 @@ import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
   activated$ = this.store.select(estimateTakeoffQuery.getEstimateTakeoffActivated);
@@ -25,5 +25,13 @@ export class EstimateTakeoffFacade {
 
   setSelectedEstimateLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedEstimateLineItem({ item }));
+  }
+
+  resetSelectedEstimateLineItem() {
+    this.store.dispatch(EstimateTakeoffActions.resetSelectedEstimateLineItem());
+  }
+
+  fetchLuckinsItemPrice(item: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.fetchLuckinsItemPrice({ item }));
   }
 }
