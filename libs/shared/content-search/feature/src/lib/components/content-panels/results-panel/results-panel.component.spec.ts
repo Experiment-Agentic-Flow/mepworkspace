@@ -8,7 +8,7 @@ import { EventEmitter } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { MockComponent } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content-search/feature';
 import { ContentSearchConfigurationService } from '../../../services/content-search-configuration.service';
 
@@ -57,7 +57,7 @@ describe('ResultsPanelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(BusyDirective)],
+      declarations: [ResultsPanelComponent, ContentHostDirective, MockComponent(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
@@ -108,9 +108,9 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-      expect(busy.mepBusy).toBeTruthy();
+      expect(busy.mepSpinner).toBeTruthy();
     });
 
     it('should not display a busy spinner whilst not searching', () => {
@@ -126,9 +126,9 @@ describe('ResultsPanelComponent', () => {
       const fixture = TestBed.createComponent(ResultsPanelComponent);
       fixture.detectChanges();
 
-      const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+      const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-      expect(busy.mepBusy).toBeFalsy();
+      expect(busy.mepSpinner).toBeFalsy();
     });
   });
 

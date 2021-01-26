@@ -1,16 +1,72 @@
 @import 'theme.scss';
 
-#work-breakdown-selection {
-  padding-right: 15px;
-  padding-left: 15px;
-  padding-top: 2px;
+:host #workBreakdownSection ::ng-deep .form-group {
+  margin: 16px;
 }
 
-:host #work-breakdown-selection ::ng-deep .form-group {
-  margin-bottom: 8px;
-}
-
-:host #work-breakdown-selection ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+:host #workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
   font-style: italic;
   color: $col_gray_5;
+}
+
+:host #workBreakdownSection ::ng-deep .ng-select .ng-select-container .ng-value-container {
+  padding-left: 8px;
+
+  .ng-input {
+    position: fixed;
+  }
+}
+
+:host #workBreakdownSection ::ng-deep .wbs-section {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  width: 100%;
+  height: 40px;
+  background-color: $col_gray_half;
+}
+
+:host #workBreakdownSection ::ng-deep .wbs-title {
+  margin: 9.5px 8px;
+  width: 117px;
+  height: 21px;
+  font-family: Open Sans;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 21px;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  color: $col_gray_8;
+}
+
+.wbs-tag-wrapper {
+  padding-top: 3px;
+  display: flex;
+}
+
+.wbs-tag {
+  height: 24px;
+  border-radius: 12px;
+  font-size: $font-size-small;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin-top: auto;
+  margin-bottom: auto;
+  cursor: pointer;
+  background-color: $col_gray_1;
+  color: $col_black;
+
+  & i.ticons-clear {
+    height: 16px;
+    width: 16px;
+    &:hover {
+      color: $col_blue;
+    }
+
+    &:before {
+      vertical-align: middle;
+    }
+  }
 }

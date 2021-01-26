@@ -4,10 +4,7 @@
     "outDir": "../../dist/out-tsc/apps/hangers-e2e",
     "module": "commonjs",
     "target": "es2017",
-    "types": [
-      "jasmine",
-      "jasminewd2",
-      "node"
-    ]
-  }
+    "types": ["jasmine", "jasminewd2", "node"]
+  },
+  "include": ["**\\*.ts"]
 }

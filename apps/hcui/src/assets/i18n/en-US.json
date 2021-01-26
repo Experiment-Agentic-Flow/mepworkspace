@@ -263,7 +263,7 @@
     "deleteDrawing": "Delete drawing",
     "delete": "Delete",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "removeDrawing": "Unable to delete drawing",
+    "cannotDeleteHeader": "Unable to delete drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
@@ -272,7 +272,15 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -576,7 +584,7 @@
       "discountMultiplier": "Discount Multiplier",
       "labor": "Labor",
       "hrs": "Hrs",
-      "pricePerUnit": "Price / Labor Unit",
+      "priceLaborUnit": "Price / Labor Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",
@@ -812,7 +820,9 @@
     "labor": "Labor",
     "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalog Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -970,6 +980,7 @@
     "stateProvincePlaceholder":"Enter state / province / region",
     "postalCodePlaceholder":"Enter ZIP / postal code",
     "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found",
     "failedLoadSites": "Failed to load sites",
     "failedSaveSite": "Failed to save the site",
     "failedDeleteSite": "Failed to delete the site",
@@ -1001,8 +1012,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Work Breakdown",
-      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+      "workBreakdownSection": "Work Breakdown",
+      "workBreakdownPlaceholder": "Filter or add new tag"
     }
   },
   "countries": {
@@ -1274,7 +1285,8 @@
     "hrs": "Hrs",
     "noData": "No data",
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater"
+    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater",
+    "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
     "grid": {

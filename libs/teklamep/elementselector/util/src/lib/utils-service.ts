@@ -4,7 +4,6 @@
 
 import { Injectable } from '@angular/core';
 import { Observable, of, EMPTY, forkJoin } from 'rxjs';
-import { map } from 'rxjs/internal/operators/map';
 import './array.extend'; // Global declared extension cannot be used without this import
 import { SelectableProperties } from './selectable-properties';
 import { SelectableItem } from './selectable-item';
@@ -12,6 +11,7 @@ import { MeasureUnit } from './measure-unit';
 import { categories, pipeCategories } from './util-data';
 import { Property, DataAccessMsdsService } from '@hcworkspace/teklamep/shared/data-access-msds';
 import { UserConfig } from '@hcworkspace/teklamep/shared/utils/user-config';
+import { map } from 'rxjs/operators';
 
 @Injectable()
 export class UtilsService {

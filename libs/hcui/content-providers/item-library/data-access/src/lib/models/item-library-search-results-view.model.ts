@@ -10,4 +10,5 @@ export interface ItemLibrarySearchResultsViewModel {
   itemType: string;
   manufacturer: string;
   quantityIs: string;
+  catalogNumber: string;
 }

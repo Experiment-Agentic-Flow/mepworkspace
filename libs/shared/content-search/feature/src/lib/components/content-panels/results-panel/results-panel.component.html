@@ -3,9 +3,9 @@
     id="searchSpinner"
     class="panel-content"
     data-test="search-spinner"
-    [mepBusy]="isComponentBusy || (isSearching$ | async)"
-    mepBusySize="medium"
-    mepBusyPosition="centre"
+    [mepSpinner]="isComponentBusy || (isSearching$ | async)"
+    mepSpinnerSize="medium"
+    mepSpinnerPosition="centre"
   >
     <ng-template content-host></ng-template>
   </div>

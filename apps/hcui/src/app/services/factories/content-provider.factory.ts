@@ -10,6 +10,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
 import { ItemLibraryProviderConfig } from '@hcworkspace/hcui/content-providers/item-library/feature';
+import { AssembliesProviderConfig } from '@hcworkspace/shared/content-providers/assemblies/feature';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +25,8 @@ export class ContentProviderFactory {
     private luckinsIghProviderConfig: LuckinsIghProviderConfig,
     private topazUsEleProviderConfig: TopazUsElectricalProviderConfig,
     private topazCaEleProviderConfig: TopazCaElectricalProviderConfig,
-    private itemLibraryProviderConfig: ItemLibraryProviderConfig
+    private itemLibraryProviderConfig: ItemLibraryProviderConfig,
+    private assembliesProviderConfig: AssembliesProviderConfig
   ) { }
 
   contentProviders$: Observable<ContentProviderConfig[]> = combineLatest([
@@ -32,9 +34,9 @@ export class ContentProviderFactory {
     this.licenseFacade.isCHLicenseFlag$,
     this.estimatesFacade.selectedEstimates$.pipe(filter(estimate => !!estimate)),
     this.appSettingsFacade.companySettings$.pipe(map(x => x.region)),
-    this.licenseFacade.featureItemManager$
+    this.licenseFacade.featureAssemblies$,
   ]).pipe(
-    map(([isUKLicense, isCHLicense, selectedEstimate, region, itemManagerFlag]) => {
+    map(([isUKLicense, isCHLicense, selectedEstimate, region, isAssembliesEnabled]) => {
       const contentProviders: ContentProviderConfig[] = [];
       if (isUKLicense) {
         contentProviders.push(this.luckinsProviderConfig);
@@ -50,9 +52,10 @@ export class ContentProviderFactory {
         contentProviders.push(this.buildDataProviderConfig);
       }
 
-      if (itemManagerFlag) {
-        contentProviders.push(this.itemLibraryProviderConfig);
+      if (isAssembliesEnabled) {
+        contentProviders.push(this.assembliesProviderConfig);
       }
+      contentProviders.push(this.itemLibraryProviderConfig);
       return contentProviders;
     }),
 

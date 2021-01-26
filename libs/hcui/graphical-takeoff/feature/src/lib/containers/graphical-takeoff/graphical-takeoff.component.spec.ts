@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { async, ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
-import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { async, ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import { DxPopupModule} from 'devextreme-angular';
@@ -36,6 +36,8 @@ describe('GraphicalTakeoffComponent', () => {
   @Component({selector: 'mep-drawing-tab', template: ''})
   class MockDrawingTabComponent{
     @Input() drawings: any[];
+    @Input() allScales: any[] = [];
+    @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
@@ -549,6 +551,60 @@ describe('GraphicalTakeoffComponent', () => {
         component.onRotationChangedEvent(<any>{id: 'test-command'});
         expect(component.currentRotation).toEqual(component.activeDrawing.rotation);
       })
+    });
+
+    describe('Calibration', () => {
+      it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
+        component.isCalibratePaneVisible = false;
+        component.onCalibrateClicked(null);
+        expect(component.isCalibratePaneVisible).toBeTruthy();
+      });
+
+      it('onCalibrateComplete sets isCalibratePaneVisible to false', () => {
+        component.isCalibratePaneVisible = true;
+        component.onCalibrateComplete();
+        expect(component.isCalibratePaneVisible).toBeFalsy();
+      });
+
+      it('onCalibrateCancel sets isCalibratePaneVisible to false and calls canvasToolbar.openScaleSelector', fakeAsync(() => {
+        const scaleSpy = spyOn(component.canvasToolbar, 'openScaleSelector');
+        component.isCalibratePaneVisible = true;
+        component.onCalibrateCancel();
+        tick(10);
+        fixture.detectChanges();
+        expect(component.isCalibratePaneVisible).toBeFalsy();
+        expect(scaleSpy).toHaveBeenCalled();
+      }));
+
+      it('isMetric is true if the scales$ unit of measure is metric', () => {
+        component.isMetric = false;
+        const scaleMock = of([{drawingUoM: {isMetric: true}}] as Scale[]);
+        component.scales$ = scaleMock;
+        component.ngOnInit();
+        expect(component.isMetric).toBeTruthy();
+      });
+
+      it('isMetric is false if the scales$ unit of measure is not metric', () => {
+        component.isMetric = false;
+        const scaleMock = of([{drawingUoM: {isMetric: false}}] as Scale[]);
+        component.scales$ = scaleMock;
+        component.ngOnInit();
+        expect(component.isMetric).toBeFalsy();
+      });
+
+      it('isMetric is false if the scales$ does not have a 0th element', () => {
+        component.isMetric = false;
+        const scaleMock = of([] as Scale[]);
+        component.scales$ = scaleMock;
+        component.ngOnInit();
+        expect(component.isMetric).toBeFalsy();
+      });
+
+      it('isMetric is false if the scales$ is null', () => {
+        component.isMetric = false;
+        component.ngOnInit();
+        expect(component.isMetric).toBeFalsy();
+      });
     });
 
   });
