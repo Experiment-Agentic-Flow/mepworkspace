@@ -4,7 +4,7 @@ import {
   EstimateTakeoffFacade
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
@@ -35,9 +35,15 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.contentSearchService.events.searchItemAdded$.subscribe(addedItem => {
-      this.estimateLineItemService.createEstimateLineItemFromCatalog(addedItem.data.id, addedItem.providerKey);
-    });
+    combineLatest([this.stateService.selectedEstimateId$, this.contentSearchService.events.searchItemAdded$])
+      .pipe(takeWhile(() => this.alive))
+      .subscribe(([selectedEstimateId, addedItem]) => {
+        this.estimateLineItemService.createEstimateLineItemFromCatalog(
+          addedItem.data.id,
+          addedItem.providerKey,
+          selectedEstimateId
+        );
+      });
 
     this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
       this.region = region;
@@ -65,6 +71,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
 
   onCancelForm() {
     this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(false);
+    this.estimateTakeoffFacade.resetSelectedEstimateLineItem();
   }
 
   ngOnDestroy(): void {

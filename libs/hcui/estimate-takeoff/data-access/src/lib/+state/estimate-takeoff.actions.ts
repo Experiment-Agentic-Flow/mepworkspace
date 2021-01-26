@@ -1,4 +1,3 @@
-import { EstimateLineItem } from './../models/estimate-line-item';
 import { createAction, props, union } from '@ngrx/store';
 import { EstimateLineItem } from '../models/estimate-line-item';
 
@@ -18,6 +17,14 @@ export const setSelectedEstimateLineItem = createAction(
   '[EstimateTakeoff] Set Selected Estimate Line Item',
   props<{ item: EstimateLineItem }>()
 );
+
+export const fetchLuckinsItemPrice = createAction(
+  '[EstimateTakeoff] Fetch the Price for a Luckins Item',
+  props<{ item: EstimateLineItem }>()
+);
+
+export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected Estimate Line Item');
+
 export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
 
 export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
@@ -28,7 +35,9 @@ const estimateTakeoffActions = union({
   setSelectedEstimateLineItem,
   addItem,
   addItemSuccess,
-  estimateTakeoffError
+  estimateTakeoffError,
+  resetSelectedEstimateLineItem,
+  fetchLuckinsItemPrice,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
