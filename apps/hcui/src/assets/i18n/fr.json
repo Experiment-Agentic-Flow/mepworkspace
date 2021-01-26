@@ -562,6 +562,10 @@
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
+    "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
+    "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
+    "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+    "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",

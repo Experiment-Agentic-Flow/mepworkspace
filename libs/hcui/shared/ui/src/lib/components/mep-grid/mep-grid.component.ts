@@ -76,7 +76,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Dynamically load any custom templates defined in the specified column options and set 
+   * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
    **/
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
@@ -96,9 +96,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
 
-      if (column.summaryDecimalPlaces) {
+      if (column.decimalPlaces) {
         let formatFunc = null;
-        switch (column.summaryDecimalPlaces) {
+        switch (column.decimalPlaces) {
           case 2: {
             formatFunc = this.format2DecimalPlaces;
             break;

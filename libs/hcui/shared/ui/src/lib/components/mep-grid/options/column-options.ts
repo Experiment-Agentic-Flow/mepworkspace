@@ -21,13 +21,13 @@ export interface DxColumnOptions {
   allowResizing?: boolean;
   allowSorting?: boolean;
   caption: string;
-  /** 
-  * Specify a MEPCellTemplate type. 
-  * 
-  * For custom templates use the customCellTemplate property or declare a template
-  * inline using the *mepCellTemplate directive.
-  **/
-  cellTemplate?: MEPCellTemplate
+  /**
+   * Specify a MEPCellTemplate type.
+   *
+   * For custom templates use the customCellTemplate property or declare a template
+   * inline using the *mepCellTemplate directive.
+   **/
+  cellTemplate?: MEPCellTemplate;
   cssClass?: string;
   customizeText?: any;
   dataField: string;
@@ -60,10 +60,10 @@ export interface DxColumnOptions {
 }
 
 export interface MEPColumnOptions extends DxColumnOptions {
-  customCellTemplate?: { templateName: string, component: Type<any> }
-  customEditCellTemplate?: { templateName: string, component: Type<any> }
-  customHeaderCellTemplate?: { templateName: string, component: Type<any> }
-  summaryDecimalPlaces?: number;
+  customCellTemplate?: { templateName: string; component: Type<any> };
+  customEditCellTemplate?: { templateName: string; component: Type<any> };
+  customHeaderCellTemplate?: { templateName: string; component: Type<any> };
+  decimalPlaces?: number;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {

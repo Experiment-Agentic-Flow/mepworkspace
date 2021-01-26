@@ -10,7 +10,7 @@ import { TranslocoService } from '@ngneat/transloco';
   providedIn: 'root'
 })
 export class SummaryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   itemType = createColumnOptions({
     dataField: 'itemType',
@@ -19,23 +19,23 @@ export class SummaryGridColumnDefinition {
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogueNumber',
-    caption: this.translocoService.translate('summary.grid.catalogueNumber'),
+    caption: this.translocoService.translate('summary.grid.catalogueNumber')
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('summary.grid.itemDescription'),
-    width: 300,
+    width: 300
   });
 
   size = createColumnOptions({
     dataField: 'size',
-    caption: this.translocoService.translate('summary.grid.size'),
+    caption: this.translocoService.translate('summary.grid.size')
   });
 
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
-    caption: this.translocoService.translate('summary.grid.manufacturer'),
+    caption: this.translocoService.translate('summary.grid.manufacturer')
   });
 
   vendor = createColumnOptions({
@@ -48,7 +48,7 @@ export class SummaryGridColumnDefinition {
     alignment: 'right',
     dataField: 'quantity',
     caption: this.translocoService.translate('summary.grid.quantity'),
-    cellTemplate: 'precisionTwoCell',
+    cellTemplate: 'precisionTwoCell'
   });
 
   price = createColumnOptions({
@@ -115,7 +115,7 @@ export class SummaryGridColumnDefinition {
     alignment: 'right',
     dataField: 'pricePerUnit',
     caption: this.translocoService.translate('summary.grid.pricePer'),
-    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
+    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent }
   });
 
   totalPrice = createColumnOptions({
@@ -124,15 +124,17 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2
+    decimalPlaces: 2
   });
 
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
-    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
+      'summary.grid.hrs'
+    )})`,
     cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3
+    decimalPlaces: 3
   });
 
   // Hidden columns (required for grouping)
