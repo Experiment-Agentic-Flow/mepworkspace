@@ -10,22 +10,14 @@
   padding: 10px;
   background-color: $col_white;
   border-left: 1px solid $col_gray_2;
+  border-top: 1px solid $col_gray_2;
   min-height: 60px;
 }
 
 :host ::ng-deep #createNewPurchaseOrder {
-  .btn-primary {
-    width: 75px;
-    height: 32px;
-    padding: 5px 0px 5px 0px;
-  }
+  margin: 8px;
 }
 
 :host ::ng-deep #cancelNewPurchaseOrder {
-  margin-right: 10px;
-  .btn-secondary {
-    width: 75px;
-    height: 32px;
-    padding: 5px 0px 5px 0px;
-  }
+  margin: 8px 0px 8px 8px;
 }

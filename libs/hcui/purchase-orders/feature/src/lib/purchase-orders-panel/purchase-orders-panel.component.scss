@@ -1,1 +1,15 @@
 @import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep .title{
+  font-size: 18px;
+  color: $col_gray_8;
+  position: relative;
+}
+
+:host ::ng-deep .header{
+  background-color: $col_trimble_gray_light;
+}
+:host ::ng-deep #closePanel{
+  background-color: $col_trimble_gray_light;
+  margin: 8px;
+}
