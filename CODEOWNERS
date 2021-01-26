@@ -1,6 +1,7 @@
 @@@OwnersGroup            adela_duna@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com emanuela_fenechiu@trimble.com
 @@@DaVinci               	adela_duna@trimble.com roxana_ailoaie@trimble.com andrei_dos@trimble.com dragos_dumitriu@trimble.com catalinmihai_ezaru@trimble.com mariamagdalena_marin@trimble.com sorinaandreea_ocheana@trimble.com
 @@@EstimationGroup        matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stephen_rice@trimble.com stuart_darby@trimble.com william_peck@trimble.com william_thomas@trimble.com raluca_lapusneanu@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com
+@@@QAGroup                ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com david_johnson@trimble.com edmund_chua@trimble.com rich_olson@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com shubhada_bhalerao@trimble.com simona_purcaroiu@trimble.com loredana_iosub@trimble.com
 
 CODEOWNERS                @@OwnersGroup
 *               			    @@OwnersGroup
@@ -13,8 +14,9 @@ apps/systemmanager/			  @@DaVinci
 apps/systemmanager-e2e/		@@DaVinci
 libs/teklamep/				    @@DaVinci
 
+apps/hcui-e2e/                 @@QAGroup
+
 apps/hcui/                     @@EstimationGroup
-apps/hcui-e2e/                 @@EstimationGroup
 libs/hcui/                     @@EstimationGroup
 libs/shared/                   @@EstimationGroup
 libs/adminpicklist/            @@EstimationGroup
@@ -32,7 +34,6 @@ libs/meplicense/               @@EstimationGroup
 libs/persist/                  @@EstimationGroup
 libs/schedule-items/           @@EstimationGroup
 libs/share/                    @@EstimationGroup
-libs/symbol-points/            @@EstimationGroup
 libs/takeoff/                  @@EstimationGroup
 libs/ui-common/                @@EstimationGroup
 libs/utils-common/             @@EstimationGroup
