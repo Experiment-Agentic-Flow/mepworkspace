@@ -357,6 +357,12 @@
         "scope:hcui",
         "type:data-access"
       ]
+    },
+    "shared-content-providers-assemblies-feature": {
+      "tags": [
+        "scope:shared", 
+        "type:feature"
+      ]
     }
   }
 }
