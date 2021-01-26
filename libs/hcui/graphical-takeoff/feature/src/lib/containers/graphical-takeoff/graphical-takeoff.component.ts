@@ -1,15 +1,16 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
 import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
-import { DrawingsDataAccessConfig, Drawing, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
+import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { StateService } from '../../application-services/state.service';
-import { combineLatest, Observable, of } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import {  map, take, takeWhile} from 'rxjs/operators';
 import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
+import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -20,6 +21,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
+  @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
 
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -34,6 +36,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   isDeleteDialogVisible = false;
   isRemoveDialogVisible = false;
+  isCalibratePaneVisible = false;
 
   calculatedScale = null;
   currentRotation = 0;
@@ -44,6 +47,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   editRotation = false;
   isBottomPanelOpen = false;
   isScaleSet = false;
+  isMetric = false;
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
@@ -79,6 +83,10 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   ngOnInit(){
     this.streamSelectedDrawing();
+
+    this.scales$.pipe(take(1)).subscribe(data => {
+      this.isMetric = data[0]?.drawingUoM.isMetric;
+    });
 
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe(data => {
       if(data) {
@@ -188,6 +196,23 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   onRotationChangedEvent(event){
     this.currentRotation = this.activeDrawing.rotation;
+  }
+
+  //Calibration related
+  onCalibrateClicked = ($event) => {
+    this.isCalibratePaneVisible = true;
+  }
+
+  onCalibrateCancel() {
+    this.isCalibratePaneVisible = false;
+    setTimeout(() => {
+      this.canvasToolbar.openScaleSelector();
+    }, 5)
+  }
+
+  onCalibrateComplete() {
+    this.isCalibratePaneVisible = false;
+    //handle logic
   }
   //---------------------------------------------------------
 

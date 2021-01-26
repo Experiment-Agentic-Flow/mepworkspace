@@ -815,6 +815,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -933,7 +934,7 @@
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
-    "itemDescription": "Bezeichnung",
+    "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
     "size": "Abmessung",

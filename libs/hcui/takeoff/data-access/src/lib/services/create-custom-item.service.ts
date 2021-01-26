@@ -110,6 +110,7 @@ export class CreateCustomItemService {
           pricePerUnit: itemLibraryItem.pricePer,
           fittingEntryId: itemLibraryItem.id,
           luckinsManufacturerName: itemLibraryItem.manufacturer,
+          catalogueNumber: itemLibraryItem.catalogNumber,
           laborHours: itemLibraryItem.labor,
           unitPrice: itemLibraryItem.price,
           product: itemLibraryItem.itemType,
