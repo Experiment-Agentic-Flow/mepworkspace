@@ -812,6 +812,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalogue Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
