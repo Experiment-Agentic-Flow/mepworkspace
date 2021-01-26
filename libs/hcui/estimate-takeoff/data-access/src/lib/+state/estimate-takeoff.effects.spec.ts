@@ -14,11 +14,12 @@ describe('EstimateTakeoffEffects', () => {
   let effect: EstimateTakeoffEffects;
 
   let estimateItemService: EstimateLineItemService = <any>{
-    addItem() {}
+    addItem() {},
+    createLuckinsItemWithPrice() {},
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() {}
+    saveLog() {},
   };
 
   beforeEach(() => {
@@ -28,8 +29,8 @@ describe('EstimateTakeoffEffects', () => {
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     effect = TestBed.inject(EstimateTakeoffEffects);
@@ -52,7 +53,7 @@ describe('EstimateTakeoffEffects', () => {
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const result = [];
-      effect.$addItem.subscribe(res => {
+      effect.$addItem.subscribe((res) => {
         result.push(res);
         expect(res).toEqual(EstimateTakeoffActions.addItemSuccess({ isItemAdded: true }));
       });
@@ -68,7 +69,7 @@ describe('EstimateTakeoffEffects', () => {
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const errors = [];
-      effect.$addItem.subscribe(res => {
+      effect.$addItem.subscribe((res) => {
         errors.push(res);
       });
 
@@ -81,13 +82,13 @@ describe('EstimateTakeoffEffects', () => {
       actions$ = of(EstimateTakeoffActions.addItem({ estimateLineItem: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const expectedResult = <EstimateLineItem>{
-        id: undefined
+        id: undefined,
       };
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(expectedResult));
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const errors = [];
-      effect.$addItem.subscribe(res => {
+      effect.$addItem.subscribe((res) => {
         errors.push(res);
       });
 
@@ -105,8 +106,50 @@ describe('EstimateTakeoffEffects', () => {
       effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emissions = [];
-      effect.$addItem.subscribe(result => {
+      effect.$addItem.subscribe((result) => {
         emissions.push(result);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('fetchLuckinsItemPrice$', () => {
+    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', fakeAsync(() => {
+      let estimateItem: EstimateLineItem = <any>{};
+      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }));
+      estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      estimateItem.unitPrice = 1;
+      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(of(estimateItem));
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.fetchLuckinsItemPrice$.subscribe((result) => {
+        emits.push(result);
+        expect(result).toEqual(EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }));
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
+
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createLuckinsItemWithPrice()', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: <any>{} }));
+      estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: 'Server error' };
+      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(cold('#', {}, errorMessage));
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.fetchLuckinsItemPrice$.subscribe((result) => {
+        emits.push(result);
         expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
       });
       tick();
