@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -999,8 +1000,7 @@
     "itemTypeLabel": "Elementtyp",
     "itemTypePlaceholder": "Artikeltyp eingeben",
     "manufacturerLabel": "Hersteller",
-    "manufacturerPlaceholder": "Hersteller eingeben",
-    "clear": "Löschen"
+    "manufacturerPlaceholder": "Hersteller eingeben"
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
@@ -1264,8 +1264,7 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "clear": "Löschen"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
