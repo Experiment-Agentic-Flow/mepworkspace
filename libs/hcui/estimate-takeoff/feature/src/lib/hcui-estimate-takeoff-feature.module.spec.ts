@@ -4,7 +4,7 @@ import { HcuiEstimateTakeoffFeatureModule } from './hcui-estimate-takeoff-featur
 describe('HcuiEstimateTakeoffFeatureModule', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [HcuiEstimateTakeoffFeatureModule]
+      imports: [HcuiEstimateTakeoffFeatureModule.forRoot(<any>{})],
     }).compileComponents();
   }));
 
