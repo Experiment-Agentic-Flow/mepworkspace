@@ -26,13 +26,13 @@ export class EstimateTakeoffEffects {
             } else {
               throw new Error('There was a server error and takeoff item result is not valid.');
             }
+          }),
+          catchError(error => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
-      ),
-      catchError(error => {
-        this.logsFacade.saveLog(`${error.message}`, 'error');
-        return of(EstimateTakeoffActions.estimateTakeoffError());
-      })
+      )
     )
   );
 }
