@@ -31,20 +31,13 @@
     & button.t-input-icon.clear.ticons.ticons-clear {
       top: 8px;
       font-size: 16px;
+      right: 5px;
     }
   }
 
   .size-container {
     max-width: 77px;
   }
-}
-
-:host #item-details ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-  display: none;
-}
-
-:host #item-details ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-  display: none;
 }
 
 :host #item-details ::ng-deep .form-group {
