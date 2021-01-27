@@ -145,14 +145,24 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('clearForm() should be called only when isItemAdded$ is true', () => {
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isItemAdded$ = of(true);
+
+    spyOn(component, 'clearForm');
+
     component.alive = true;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     fixture.detectChanges();
 
     expect(component.showBusy).toBeFalsy();
     expect(component.isFormSubmitted).toBeFalsy();
+    expect(component.clearForm).toHaveBeenCalled();
   });
 
   it('clearForm() should set isFormSubmitted to false', () => {

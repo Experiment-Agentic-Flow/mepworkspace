@@ -41,7 +41,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     const nodeName = 'newNode';
     const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<any>{ nodeId: null, nodeName: nodeName }],
+      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
     };
 
     component.onCustomItemFormSubmit(estimateItem);
@@ -51,7 +51,7 @@ describe('CustomItemsOverviewComponent', () => {
     expect(addEstimateLineItemSpy).not.toHaveBeenCalled();
   });
 
-  it('onCustomItemFormSubmit() should call prepareWbsNodeCreation() and addEstimateLineItem() when wbs.nodeId is null', () => {
+  it('onCustomItemFormSubmit() should call prepareWbsNodeCreation() and addEstimateLineItem() when nodeId is null', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
@@ -61,7 +61,7 @@ describe('CustomItemsOverviewComponent', () => {
 
     const nodeName = 'newNode';
     const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<any>{ nodeId: null, nodeName: nodeName }],
+      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
     };
 
     component.onCustomItemFormSubmit(estimateItem);
@@ -72,13 +72,13 @@ describe('CustomItemsOverviewComponent', () => {
     expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when wbs.nodeId is defined (node already exists)', () => {
+  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when nodeId is defined (node already exists)', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
 
     const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<any>{ nodeId: '0000-123fd-123sdfs-32131', nodeName: 'newNode' }],
+      wbsNodes: [<WbsNode>{ id: '0000-123fd-123sdfs-32131', nodeName: 'newNode' }],
     };
 
     component.onCustomItemFormSubmit(estimateItem);
