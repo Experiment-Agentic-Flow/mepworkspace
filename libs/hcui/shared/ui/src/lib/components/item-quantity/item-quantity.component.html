@@ -3,7 +3,7 @@
   [formGroup]="quantityForm"
   autocomplete="off"
   (ngSubmit)="onFormSubmit()"
-  *transloco="let t; read: 'itemQuantity'"
+  *transloco="let t"
 >
   <div class="row quantity-form-inputs">
     <div class="col-12 col-md-5">
@@ -12,7 +12,7 @@
 
     <div class="form-group col-12 col-md-7">
       <label class="quantity-label" for="quantity"
-        >{{ t('quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+        >{{ t('itemQuantity.quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
       >
       <input
         id="quantityInput"
@@ -35,7 +35,7 @@
         class="t-input-error-message"
         *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
       >
-        <div>{{ t('quantityValidationRangeMessage') }}</div>
+        <div>{{ t('itemQuantity.quantityValidationRangeMessage') }}</div>
       </div>
     </div>
   </div>
