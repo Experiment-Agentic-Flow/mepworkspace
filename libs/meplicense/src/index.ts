@@ -10,3 +10,16 @@ export * from './lib/services/rest-license.service';
 export * from './lib/services/access.guard';
 export * from './lib/services/customer-resolver.service';
 export * from './lib/license-expired/license-expired.component';
+
+
+export * from './lib/+state/customer.actions';
+export * from './lib/+state/customer.effects';
+export * from './lib/+state/customer.facade';
+export * from './lib/+state/customer.reducer';
+export * from './lib/+state/customer.selectors';
+
+export * from './lib/+state/license.actions';
+export * from './lib/+state/license.effects';
+export * from './lib/+state/license.facade';
+export * from './lib/+state/license.reducer';
+export * from './lib/+state/license.selectors';
