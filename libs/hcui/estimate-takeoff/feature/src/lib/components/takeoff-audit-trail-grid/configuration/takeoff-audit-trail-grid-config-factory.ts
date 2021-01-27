@@ -6,7 +6,7 @@ import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swi
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TakeoffAuditTrailGridConfigFactory {
   constructor(

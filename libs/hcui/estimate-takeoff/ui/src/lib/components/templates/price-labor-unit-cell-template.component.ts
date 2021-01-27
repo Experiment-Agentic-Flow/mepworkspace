@@ -5,23 +5,23 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 @Component({
   template: `
     <div
-      *dxTemplate="let cell of 'pricePerUnitTemplate'"
+      *dxTemplate="let cell of 'priceLaborUnitTemplate'"
       [attr.data-test-row]="cell.rowIndex"
       [attr.data-test-field]="cell.column.dataField"
     >
-      {{ formatPricePerUnit(cell.data.pricePerUnit) }}
+      {{ formatPriceLaborUnit(cell.data.priceLaborUnit) }}
     </div>
-  `
+  `,
 })
-export class PricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
+export class PriceLaborUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
-  
+
   constructor(private translocoLocaleService: TranslocoLocaleService) {
     super();
   }
 
-  public formatPricePerUnit = value => {
+  public formatPriceLaborUnit = (value) => {
     const converted = Number(value);
     return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
   };

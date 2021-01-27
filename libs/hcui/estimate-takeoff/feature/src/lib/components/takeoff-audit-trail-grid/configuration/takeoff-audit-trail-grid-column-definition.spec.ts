@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PricePerUnitCellTemplateComponent
+  PriceLaborUnitCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
@@ -12,8 +12,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
-        { provide: TranslocoService, useFactory: () => translocoService }
-      ]
+        { provide: TranslocoService, useFactory: () => translocoService },
+      ],
     });
   });
 
@@ -26,8 +26,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'itemDescription',
@@ -36,8 +36,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'size',
@@ -46,8 +46,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'quantity',
@@ -56,8 +56,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'price',
@@ -66,8 +66,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'discountMultiplier',
@@ -76,7 +76,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           customCellTemplate: {
             templateName: 'discountMultiplierTemplate',
-            component: DiscountMultiplierCellTemplateComponent
+            component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
@@ -86,10 +86,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+        },
       },
       {
         propertyName: 'netPrice',
@@ -106,10 +106,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
               type: 'range',
               min: 0.0,
               max: 99999.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+        },
       },
       {
         propertyName: 'labor',
@@ -125,20 +125,23 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0.0,
-              message: 'caption'
-            }
-          ]
-        }
+              message: 'caption',
+            },
+          ],
+        },
       },
       {
         propertyName: 'pricePerUnit',
         expected: {
-          dataField: 'pricePerUnit',
+          dataField: 'priceLaborUnit',
           alignment: 'right',
-          customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
+          customCellTemplate: {
+            templateName: 'priceLaborUnitTemplate',
+            component: PriceLaborUnitCellTemplateComponent,
+          },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'totalPrice',
@@ -147,8 +150,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false
-        }
+          allowSorting: false,
+        },
       },
       {
         propertyName: 'totalLabor',
@@ -157,11 +160,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
-        }
-      }
+          allowSorting: false,
+        },
+      },
     ];
-    cases.forEach(testData => {
+    cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
         transloco.translate = <T>() => {
@@ -170,7 +173,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
         const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 
-        Object.keys(testData.expected).forEach(key => {
+        Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });

@@ -1,26 +1,26 @@
 import { async, TestBed } from '@angular/core/testing';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { PricePerUnitCellTemplateComponent } from './price-per-unit-cell-template.component';
+import { SummaryPricePerUnitCellTemplateComponent } from './summary-price-per-unit-cell-template.component';
 
 describe('PricePerUnitTemplateComponent', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() {}
+    localizeNumber() {},
   };
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [PricePerUnitCellTemplateComponent],
+      declarations: [SummaryPricePerUnitCellTemplateComponent],
       providers: [
         {
           provide: TranslocoLocaleService,
-          useFactory: () => translocoLocaleServiceStub
-        }
-      ]
+          useFactory: () => translocoLocaleServiceStub,
+        },
+      ],
     }).compileComponents();
   }));
 
   describe('formatPricePerUnit', () => {
     it('Should format the number value based on the language', () => {
-      const fixture = TestBed.createComponent(PricePerUnitCellTemplateComponent);
+      const fixture = TestBed.createComponent(SummaryPricePerUnitCellTemplateComponent);
       const component = fixture.componentInstance;
 
       const result = component.formatPricePerUnit('Meter');
@@ -29,7 +29,7 @@ describe('PricePerUnitTemplateComponent', () => {
     });
 
     it('Should not format the string value', () => {
-      const fixture = TestBed.createComponent(PricePerUnitCellTemplateComponent);
+      const fixture = TestBed.createComponent(SummaryPricePerUnitCellTemplateComponent);
       const component = fixture.componentInstance;
       const translocoLocaleService = TestBed.inject(TranslocoLocaleService);
       spyOn(translocoLocaleService, 'localizeNumber');
