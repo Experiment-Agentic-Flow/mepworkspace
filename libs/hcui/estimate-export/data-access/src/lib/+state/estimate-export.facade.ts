@@ -4,13 +4,11 @@ import { ReadExportEstimateTemplate } from './estimate-export.actions';
 import { EstimateExportPartialState } from './estimate-export.reducer';
 import { Injectable } from '@angular/core';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class EstimateExportFacade {
   constructor(private store: Store<EstimateExportPartialState>) {}
 
   exportEstimate(selectedEstimate: Estimate) {
-    this.store.dispatch(new ReadExportEstimateTemplate(selectedEstimate));
+    this.store.dispatch(ReadExportEstimateTemplate({ selectedEstimate }));
   }
 }
