@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'hcworkspace-bom',
+  selector: 'mep-cx-bom',
   templateUrl: './bom.component.html',
   styleUrls: ['./bom.component.css']
 })
