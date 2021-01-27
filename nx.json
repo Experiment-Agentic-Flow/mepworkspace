@@ -348,6 +348,9 @@
     },
     "shared-mep-authenticate-data-access": {
       "tags": ["scope:shared", "type:data-access"]
+    },
+    "hcui-mep-license-data-access": {
+      "tags": ["scope:hcui", "type=data-access"]
     }
   }
 }
