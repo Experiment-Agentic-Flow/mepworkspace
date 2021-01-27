@@ -1263,8 +1263,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "clear": "Clear"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",
