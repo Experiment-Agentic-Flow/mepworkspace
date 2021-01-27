@@ -15,6 +15,7 @@ export class EstimateLineItemService {
   ) {}
 
   addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
+    debugger;
     return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
   }
 }
