@@ -11,6 +11,7 @@
   "continue": "Continue",
   "statusLabel": "Status",
   "ok": "Ok",
+  "clear": "Clear",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -820,7 +821,9 @@
     "labor": "Labor",
     "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalog Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1270,8 +1273,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "clear": "Clear"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",
