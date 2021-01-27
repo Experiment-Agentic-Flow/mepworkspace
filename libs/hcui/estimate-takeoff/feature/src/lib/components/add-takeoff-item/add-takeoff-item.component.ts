@@ -4,20 +4,18 @@ import { Observable } from 'rxjs';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { DataGridRegion } from '../../regional-grid-configurations/data-grid-region';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-takeoff-item',
   templateUrl: './add-takeoff-item.component.html',
-  styleUrls: ['./add-takeoff-item.component.scss']
+  styleUrls: ['./add-takeoff-item.component.scss'],
 })
 export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   alive = true;
 
   estimateLineItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
-  region: DataGridRegion;
 
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
@@ -32,10 +30,6 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
     this.contentSearchService.events.searchItemAdded$.subscribe(() => {
       //with this observable we can get the item from content search and convert it to a model we can use later on
       this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
-    });
-
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
-      this.region = region;
     });
 
     // this is used for testing purposed so QA can be done on develop
@@ -53,18 +47,18 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       size: '22X4mm',
       netPrice: 10,
       quantity: 2,
-      unitPrice: 0
+      unitPrice: 0,
     };
 
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.netPrice
+        price: this.estimateLineItem.netPrice,
       },
       labor: {
-        labor: this.estimateLineItem.labor
+        labor: this.estimateLineItem.labor,
       },
       quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
     };
   }
 
@@ -84,9 +78,5 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.alive = false;
-  }
-
-  get dataGridRegion(): typeof DataGridRegion {
-    return DataGridRegion;
   }
 }
