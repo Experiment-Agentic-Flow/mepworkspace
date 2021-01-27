@@ -21,7 +21,7 @@ describe('EstimateExportFacade', () => {
   let store: Store<TestSchema>;
 
   const initialState = {
-    
+
   }
   beforeEach(() => {
     @NgModule({
@@ -48,6 +48,6 @@ describe('EstimateExportFacade', () => {
   it('exportEstimate() should dispatch ReadExportEstimateTemplate', () => {
     const spy = spyOn(store, 'dispatch');
     facade.exportEstimate(<any>{});
-    expect(spy).toHaveBeenCalledWith(new ReadExportEstimateTemplate(<any>{}));
+    expect(spy).toHaveBeenCalledWith(ReadExportEstimateTemplate({selectedEstimate:<any>{}}));
   });
 });

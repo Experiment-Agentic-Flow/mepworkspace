@@ -15,9 +15,7 @@ import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 type fileSaverType = { saveAs: Function };
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
@@ -151,7 +149,11 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateNumber')
       },
       submitByDate: {
-        cellValue: estimate.createdDate.toLocaleDateString(language),
+        //first usage of the download button on an estimate retrieves the createdDate as a string, subsequent usage retrieve the createdDate as Date (as it is defined in model)
+        cellValue:
+          typeof estimate.createdDate === 'string'
+            ? new Date(estimate.createdDate).toLocaleDateString(language)
+            : estimate.createdDate.toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate')
       },
       exportDate: {
@@ -331,7 +333,7 @@ export class EstimateExportService {
     const language = this.translocoService.getActiveLang();
 
     drawingList.forEach(drawing => {
-      if (drawing.createdDate !== null) {
+      if (drawing.createdDate != null) {
         names.push(drawing.name);
         uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language));
       }
