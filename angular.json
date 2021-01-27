@@ -877,7 +877,12 @@
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
             "scripts": ["canvaslib/dist/mep.canvas.js"],
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "dev": {
@@ -1552,7 +1557,12 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/elementselector/src/styles"]
             },
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "production": {
@@ -1869,7 +1879,12 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/productselector/src/styles"]
             },
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "production": {
@@ -2556,7 +2571,12 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "production": {
@@ -2951,7 +2971,12 @@
               "apps/quickconnector/src/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "production": {
@@ -3799,7 +3824,12 @@
               "node_modules/devextreme/dist/css/dx.light.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
+            "allowedCommonJsDependencies": [
+              "devextreme",
+              "devextreme-angular",
+              "jquery",
+              "flat"
+            ]
           },
           "configurations": {
             "production": {
@@ -4684,7 +4714,10 @@
               "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/content-providers/item-library/data-access/**/*"
+            ]
           }
         },
         "test": {
@@ -4715,7 +4748,10 @@
               "libs/hcui/purchase-orders/ui/tsconfig.lib.json",
               "libs/hcui/purchase-orders/ui/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/ui/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/purchase-orders/ui/**"
+            ]
           }
         },
         "test": {
@@ -4746,7 +4782,10 @@
               "libs/hcui/purchase-orders/feature/tsconfig.lib.json",
               "libs/hcui/purchase-orders/feature/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/feature/**"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/purchase-orders/feature/**"
+            ]
           }
         },
         "test": {
