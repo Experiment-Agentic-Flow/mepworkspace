@@ -108,7 +108,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    decimalPlaces: 2,
+    summaryDecimalPlaces: 2,
   });
 
   totalLabor = createColumnOptions({
@@ -118,6 +118,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    decimalPlaces: 3,
+    summaryDecimalPlaces: 3,
   });
 }

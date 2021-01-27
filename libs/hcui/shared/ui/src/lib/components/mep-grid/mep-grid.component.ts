@@ -7,7 +7,7 @@ import {
   OnInit,
   QueryList,
   Type,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
 import { registerLocaleData } from '@angular/common';
 import localeGbEnglish from '@angular/common/locales/en-GB';
@@ -24,7 +24,7 @@ import * as _ from 'lodash';
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
-  styleUrls: ['./mep-grid.component.scss']
+  styleUrls: ['./mep-grid.component.scss'],
 })
 export class MEPGridComponent implements OnInit, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
@@ -82,7 +82,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
     const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
     const groupItems = [];
-    columns.forEach(column => {
+    columns.forEach((column) => {
       if (column.customCellTemplate) {
         customCellTemplates.push(column.customCellTemplate);
         column.cellTemplate = <any>column.customCellTemplate.templateName;
@@ -96,9 +96,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
         column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
       }
 
-      if (column.decimalPlaces) {
+      if (column.summaryDecimalPlaces) {
         let formatFunc = null;
-        switch (column.decimalPlaces) {
+        switch (column.summaryDecimalPlaces) {
           case 2: {
             formatFunc = this.format2DecimalPlaces;
             break;
@@ -115,13 +115,13 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
           alignByColumn: true,
           showInColumn: column.dataField,
           showInGroupFooter: false,
-          customizeText: formatFunc
-        })
+          customizeText: formatFunc,
+        });
       }
     });
 
     const templateViewContainerRef = this.templateHost.viewContainerRef;
-    customCellTemplates.forEach(template => {
+    customCellTemplates.forEach((template) => {
       const componentFactory = this.componentFactoryResolver.resolveComponentFactory(template.component);
       const component = templateViewContainerRef.createComponent(componentFactory);
       component.instance.extensionMethods = this.gridOptions.extensionMethods;
@@ -135,11 +135,11 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
 
   format2DecimalPlaces = (e) => {
     return formatNumber(parseFloat(e.value), this.locale, '1.2-2');
-  }
+  };
 
   format3DecimalPlaces = (e) => {
     return formatNumber(parseFloat(e.value), this.locale, '1.3-3');
-  }
+  };
 
   applyColumnGroupings() {
     if (this.dxGrid) {
@@ -151,9 +151,9 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       if (this.cloneGridOptions.editing.allowUpdating) {
         this.isGroupingApplied = this._groupByColumns.length > 0;
         this.dxGrid.editing.allowUpdating = !this.isGroupingApplied;
-        this.customCellTemplateComponents.forEach(component =>{
+        this.customCellTemplateComponents.forEach((component) => {
           component.instance.isGroupingApplied = this.isGroupingApplied;
-        })
+        });
       }
     }
   }
