@@ -27,6 +27,7 @@
     & button.t-input-icon.clear.ticons.ticons-clear {
       top: 8px;
       font-size: 16px;
+      right: 5px;
     }
   }
 
@@ -54,14 +55,11 @@
     font-size: 14px;
     font-style: italic;
   }
-}
 
-:host #item-details ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-  display: none;
-}
-
-:host #item-details ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-  display: none;
+  .t-input::placeholder {
+    font-size: 14px;
+    font-style: italic;
+  }
 }
 
 :host #item-details ::ng-deep .form-group {
