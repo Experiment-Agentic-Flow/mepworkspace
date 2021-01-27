@@ -37,7 +37,7 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
         >
@@ -75,7 +75,7 @@
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            value="{{ data.data.priceLaborUnit }}"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
             dataType="number"
           >
@@ -129,7 +129,7 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
         >
@@ -162,7 +162,7 @@
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            value="{{ data.data.priceLaborUnit }}"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
             dataType="number"
           >

@@ -61,6 +61,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   initPriceLaborQuantity() {
+    debugger;
     this.priceLaborQuantity = {
       price: {
         price: 0
@@ -69,7 +70,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         labor: 0
       },
       quantity: 0,
-      priceLaborUnit: '1'
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
     };
   }
 
@@ -90,6 +92,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onFormSubmit() {
+    debugger;
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
@@ -108,6 +111,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         material: this.itemForm.value.material,
         netPrice: 0,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
+        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
         size: null,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
@@ -138,7 +142,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
-    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit };
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue};
   }
 }

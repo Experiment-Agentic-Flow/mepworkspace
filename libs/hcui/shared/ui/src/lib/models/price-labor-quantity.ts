@@ -5,6 +5,6 @@ export interface PriceLaborQuantity {
   price: Price;
   labor: Labor;
   quantity: number;
-  priceLaborUnit: string;
-  priceLaborUnitDisplayValue?: number;
+  priceLaborUnit: number;
+  priceLaborUnitDisplayValue?: string;
 }

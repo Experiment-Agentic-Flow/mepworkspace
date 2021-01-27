@@ -49,7 +49,8 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       discountMultiplier: 0,
       labor: 5,
       laborTotal: 0,
-      priceLaborUnit: '1',
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
       size: '22X4mm',
       netPrice: 10,
       quantity: 2,
@@ -64,7 +65,8 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
         labor: this.estimateLineItem.labor
       },
       quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue
     };
   }
 
