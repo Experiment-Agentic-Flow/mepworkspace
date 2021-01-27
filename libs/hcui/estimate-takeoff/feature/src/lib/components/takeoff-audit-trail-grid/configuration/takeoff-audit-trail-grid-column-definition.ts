@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   DiscountMultiplierCellTemplateComponent,
-  PricePerUnitCellTemplateComponent,
+  PriceLaborUnitCellTemplateComponent,
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -99,7 +99,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     alignment: 'right',
     dataField: 'priceLaborUnit',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
-    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
+    customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
   });
 
   totalPrice = createColumnOptions({

@@ -18,7 +18,7 @@ import {
   DxDropDownBoxModule,
   DxListModule,
   DxLookupModule,
-  DxToolbarModule
+  DxToolbarModule,
 } from 'devextreme-angular';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SummaryResolverService } from './services/summary-resolver.service';
@@ -40,6 +40,8 @@ import { ShareModule } from '@hcworkspace/share';
 import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
+import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
+import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
@@ -51,8 +53,11 @@ export const summaryRoutes: Route[] = [
     canActivate: [MepAuthGuard],
     component: SummaryComponent,
     resolve: [SummaryResolverService],
-    children: [{ path: '', component: PricedItemsComponent }, { path: 'priced-items', component: PricedItemsComponent }]
-  }
+    children: [
+      { path: '', component: PricedItemsComponent },
+      { path: 'priced-items', component: PricedItemsComponent },
+    ],
+  },
 ];
 @NgModule({
   imports: [
@@ -80,7 +85,7 @@ export const summaryRoutes: Route[] = [
     SharedContactsUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    SharedUiModule
+    SharedUiModule,
   ],
   declarations: [
     SummaryComponent,
@@ -95,9 +100,18 @@ export const summaryRoutes: Route[] = [
     SummaryNewComponent,
     SummaryGridComponent,
     SummaryToolbarComponent,
-    SummaryNotificationsComponent
+    SummaryNotificationsComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryPricePerUnitCellTemplateComponent,
   ],
-  exports: [SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent],
-  providers: [SummaryResolverService, PricedItemsOrderService, NotificationService]
+  exports: [
+    SummaryComponent,
+    PricedItemsComponent,
+    SummaryNavigationComponent,
+    ApplyDiscountComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryPricePerUnitCellTemplateComponent,
+  ],
+  providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })
 export class HcuiSummaryFeatureModule {}
