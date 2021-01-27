@@ -87,7 +87,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('onFormSubmit() should emit an event with the estimateLineItem iobject when form is valid', () => {
-    const onFormSubmitEventSpy = spyOn(component.onFormSubmitEvent, 'emit');
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
 
     const expectedItem: EstimateLineItem = {
@@ -133,7 +133,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
-    const onFormSubmitEventSpy = spyOn(component.onFormSubmitEvent, 'emit');
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
     component.itemForm = component.createFormObject();
 

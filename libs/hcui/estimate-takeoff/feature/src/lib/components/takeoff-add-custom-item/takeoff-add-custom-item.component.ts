@@ -16,7 +16,7 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
-  @Output() onFormSubmitEvent = new EventEmitter();
+  @Output() formSubmitEvent = new EventEmitter();
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -117,7 +117,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         wbsNodes: [this.itemForm.value.workBreakdown],
       };
 
-      this.onFormSubmitEvent.emit(estimateItem);
+      this.formSubmitEvent.emit(estimateItem);
       this.showBusy = true;
     }
   }
