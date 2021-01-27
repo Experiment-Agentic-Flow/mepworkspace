@@ -1,4 +1,4 @@
-import { WbsNode } from './../../../../../wbs/data-access/src/lib/models/wbs-node.model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 export interface EstimateLineItem {
