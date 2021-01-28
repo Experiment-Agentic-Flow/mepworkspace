@@ -28,8 +28,8 @@ describe('createColumnOptions', () => {
       headerCellTemplate: 'currencyHeaderCell',
       visible: false,
       allowSorting: true,
-      allowReordering:false,
-      allowResizing:false
+      allowReordering: false,
+      allowResizing: false
     });
 
     expect(options.alignment).toEqual('right');
