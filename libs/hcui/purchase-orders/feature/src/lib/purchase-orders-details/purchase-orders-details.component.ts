@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-purchase-orders-details',
@@ -7,9 +7,15 @@ import { Component, OnInit } from '@angular/core';
 })
 export class PurchaseOrdersDetailsComponent implements OnInit {
 
+  @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
+
   constructor() { }
 
   ngOnInit(): void {
+  }
+
+  closePanel() {
+    this.closePurchaseOrdersPanel.emit("close");
   }
 
 }

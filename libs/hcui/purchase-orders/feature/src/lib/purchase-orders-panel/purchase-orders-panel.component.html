@@ -13,13 +13,7 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <mep-purchase-orders-details></mep-purchase-orders-details>
+    <mep-purchase-orders-details (closePurchaseOrdersPanel)="closePanel()"></mep-purchase-orders-details>
   </ng-template>
-
-  <!-- <ng-template #panelFooter>
-    <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" >
-      test
-    </trimble-button>
-  </ng-template> -->
 
 </mep-ui-slider-panel>

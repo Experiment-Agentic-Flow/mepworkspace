@@ -1,6 +1,6 @@
 
 <div class="panel-footer" *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
-  <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" >
+  <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" (onClick)="closePanel()">
     {{t('cancelButton')}}
   </trimble-button>
   <trimble-button className="btn-primary" id="createNewPurchaseOrder" >
