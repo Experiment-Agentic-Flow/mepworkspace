@@ -565,7 +565,7 @@ describe('CreateCustomItemComponent', () => {
       expect(component.clearForm).not.toHaveBeenCalled();
     });
 
-    it('should trim white space from material, itemTpe and manufacturer', () => {
+    it('should trim white space from material, itemType, manufacturer, and catalogNumber', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
@@ -577,12 +577,14 @@ describe('CreateCustomItemComponent', () => {
       component.customItemForm.value.material = '          material test         ';
       component.customItemForm.value.manufacturer = '          manufacturer test         ';
       component.customItemForm.value.itemType = '          item type test         ';
+      component.customItemForm.value.catalogNumber = '          catalog number test         ';
 
       component.onFormSubmit();
 
       expect(component.customItemForm.value.material).toEqual('material test');
       expect(component.customItemForm.value.itemType).toEqual('item type test');
       expect(component.customItemForm.value.manufacturer).toEqual('manufacturer test');
+      expect(component.customItemForm.value.catalogNumber).toEqual('catalog number test');
     });
 
     it('should call createCustomItem, setting the sizes array to the values from size one, size two and size three and selected size to sizeone value', () => {
