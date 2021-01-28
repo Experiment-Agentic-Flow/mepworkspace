@@ -409,7 +409,6 @@ export class OrchestrationEffects {
     withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.appSettingsFacade.companySettings$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
     filter(([action, featureNewTakeoff, companySettings, selectedEstimate, featureScheduleItems, allDrawings]) => {
       const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
-
       if( featureNewTakeoff === false){
         return false;
       }
@@ -419,7 +418,7 @@ export class OrchestrationEffects {
       if(selectedEstimate.version == 2){
          return false;
       }
-      if((companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) && companySettings.industry === DiscriminatorIndustry.Mechanical){
+      if((companySettings.region === 'US' || companySettings.region === 'CA') && companySettings.industry === DiscriminatorIndustry.Mechanical){
         return false;
       }
       return true;
