@@ -13,6 +13,7 @@ describe('CustomItemsOverviewComponent', () => {
     addEstimateLineItem() {},
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
+    featureWBS$: EMPTY
   };
 
   beforeEach(() => {
@@ -32,10 +33,11 @@ describe('CustomItemsOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('onCustomItemFormSubmit() should call only prepareWbsNodeCreation() when wbsLastCreatedNode$ is null', () => {
+  it('onCustomItemFormSubmit() should call only prepareWbsNodeCreation() when wbsLastCreatedNode$ is null and featureWbs is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
+    stateService.featureWBS$ = of(true);
 
     stateService.wbsLastCreatedNode$ = of(null);
 
@@ -51,10 +53,11 @@ describe('CustomItemsOverviewComponent', () => {
     expect(addEstimateLineItemSpy).not.toHaveBeenCalled();
   });
 
-  it('onCustomItemFormSubmit() should call prepareWbsNodeCreation() and addEstimateLineItem() when nodeId is null', () => {
+  it('onCustomItemFormSubmit() should call prepareWbsNodeCreation() and addEstimateLineItem() when nodeId is null and featureWbs is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
+    stateService.featureWBS$ = of(true);
 
     const createdNode: WbsNode = { id: 'nodeId', nodeName: 'name', treeId: 'treeId', forestId: 'forestId' };
     stateService.wbsLastCreatedNode$ = of(createdNode);
@@ -76,6 +79,7 @@ describe('CustomItemsOverviewComponent', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
+    stateService.featureWBS$ = of(true);
 
     const estimateItem = <EstimateLineItem>{
       wbsNodes: [<WbsNode>{ id: '0000-123fd-123sdfs-32131', nodeName: 'newNode' }],
@@ -86,5 +90,23 @@ describe('CustomItemsOverviewComponent', () => {
     expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
     expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
     expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
+  });
+
+  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when nodeId is null and featureWbs is false', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
+    const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
+    stateService.featureWBS$ = of(false);
+
+    const nodeName = 'newNode';
+    const estimateItem = <EstimateLineItem>{
+      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
+    };
+
+    component.onCustomItemFormSubmit(estimateItem);
+
+    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
+    expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
+    expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 });
