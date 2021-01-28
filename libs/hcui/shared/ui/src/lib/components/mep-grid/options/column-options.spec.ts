@@ -15,7 +15,7 @@ describe('createColumnOptions', () => {
     expect(options.cellTemplate).toEqual('defaultCell');
     expect(options.headerCellTemplate).toEqual('defaultHeaderCell');
     expect(options.visible).toBeTruthy();
-    expect(options.allowSorting).toBeFalsy();
+    expect(options.allowSorting).toBeTruthy();
     expect(options.allowReordering).toBeTruthy();
     expect(options.allowResizing).toBeTruthy();
   });

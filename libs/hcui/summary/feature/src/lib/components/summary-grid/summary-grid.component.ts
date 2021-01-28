@@ -48,6 +48,7 @@ export class SummaryGridComponent implements OnDestroy {
 
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
+    this.gridOptions.sortMode = 'multiple';
     this.gridOptions.onContentReady = event => {
       this.addNoDataText(event);
     };
