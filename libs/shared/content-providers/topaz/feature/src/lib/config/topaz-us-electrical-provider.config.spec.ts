@@ -11,7 +11,7 @@ describe('Topaz US Electrical Provider Config', () => {
     const topazSearchProviderStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName }  }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) { return item; }
     };
 
@@ -126,7 +126,7 @@ describe('Topaz US Electrical Provider Config', () => {
         [{
           dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right',
+          cellTextAlign: 'left',
           allowSorting: true
         }]
       ));
