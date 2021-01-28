@@ -1,34 +1,110 @@
-import { TestBed, async } from '@angular/core/testing';
-
-import { Observable } from 'rxjs';
-
+import { TestBed, inject } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
-
-import { NxModule, DataPersistence } from '@nrwl/angular';
-import { hot } from '@nrwl/angular/testing';
-
+import { cold, hot } from '@nrwl/angular/testing';
 import { PurchaseOrdersEffects } from './purchase-orders.effects';
 import * as PurchaseOrdersActions from './purchase-orders.actions';
+import { PurchaseOrdersService } from '../services/purchase-orders.service';
+import { PurchaseOrdersFacade } from './purchase-orders.facade';
+import { PurchaseOrder } from '../models/purchase-order';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('PurchaseOrdersEffects', () => {
-  let actions: Observable<any>;
+  let actions$: Observable<any>;
   let effects: PurchaseOrdersEffects;
+
+  const purchaseOrdersFacadeStub = <any>{
+    get purchaseOrders$() {
+      return of([]);
+    },
+    get loadedPurchaseOrdersStatus$() {
+      return of(false);
+    },
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot()],
-      providers: [PurchaseOrdersEffects, DataPersistence, provideMockActions(() => actions), provideMockStore()],
+      imports: [TranslocoTestingModule],
+      providers: [
+        PurchaseOrdersEffects,
+        provideMockActions(() => actions$),
+        {
+          provide: PurchaseOrdersService,
+          useValue: {
+            getPurchaseOrders: jasmine.createSpy(),
+          },
+        },
+        { provide: PurchaseOrdersFacade, useFactory: () => purchaseOrdersFacadeStub },
+      ],
     });
-
-    effects = TestBed.get(PurchaseOrdersEffects);
   });
 
-  describe('loadPurchaseOrders$', () => {
-    it('should work', () => {
-      actions = hot('-a-|', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+  it('should be created', inject([PurchaseOrdersEffects], (effects: PurchaseOrdersEffects) => {
+    expect(effects).toBeTruthy();
+  }));
 
-      const expected = hot('-a-|', { a: PurchaseOrdersActions.loadPurchaseOrdersSuccess({ purchaseOrders: [] }) });
+
+  describe('loadPurchaseOrders$', () => {
+    it('should dispatch  a load purchase order success action with a list of purchase orders as payload when the store has purchase orders loaded', () => {
+      const puchaseOrders: PurchaseOrder[] = [
+        {
+          id: '111',
+          PONumber: '1234',
+          Status: 'Draft',
+          Supplier: 'Supplier',
+          Description: 'Description of the Purchase Order',
+          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+        },
+      ];
+      const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
+      spyOnProperty(purchaseOrdersFacade, 'purchaseOrders$').and.returnValue(hot('-a', { a: puchaseOrders }));
+      spyOnProperty(purchaseOrdersFacade, 'loadedPurchaseOrdersStatus$').and.returnValue(hot('-a', { a: true }));
+
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+
+      actions$ = hot('--a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+
+      const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersSuccess({ payload: puchaseOrders }) });
+
+      expect(effects.loadPurchaseOrders$).toBeObservable(expected);
+      expect(purchaseOrdersService.getPurchaseOrders).not.toHaveBeenCalled();
+    });
+
+    it('should dispach a load purchase order success action with a list of purchase orders as payload when the service returns an observable of purchase orders', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      const puchaseOrders: PurchaseOrder[] = [
+        {
+          id: '111',
+          PONumber: '1234',
+          Status: 'Draft',
+          Supplier: 'Supplier',
+          Description: 'Description of the Purchase Order',
+          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+        },
+      ];
+      const response = cold('-a|', { a: puchaseOrders });
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(response);
+      actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+
+      const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersSuccess({ payload: puchaseOrders }) });
+
+      expect(effects.loadPurchaseOrders$).toBeObservable(expected);
+    });
+
+    it('should dispach a load purchase order failure action when the service returns an error', () => {
+      effects = TestBed.inject(PurchaseOrdersEffects);
+      const purchaseOrdersService = TestBed.inject(PurchaseOrdersService) as jasmine.SpyObj<PurchaseOrdersService>;
+      const error = 'Network communication error';
+
+      const response = cold('-#|', {}, error);
+      purchaseOrdersService.getPurchaseOrders.and.returnValue(response);
+      actions$ = hot('-a', { a: PurchaseOrdersActions.loadPurchaseOrders() });
+
+      const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() });
 
       expect(effects.loadPurchaseOrders$).toBeObservable(expected);
     });
