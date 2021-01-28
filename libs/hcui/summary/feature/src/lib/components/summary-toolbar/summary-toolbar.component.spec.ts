@@ -3,10 +3,10 @@ import { By } from '@angular/platform-browser';
 import {
   DevextremeTestDoublesModule,
   DxoPositionTestDoubleComponent,
-  DxPopupTestDoubleComponent
+  DxPopupTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
+import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
 import { TranslocoTestingModule, TranslocoService, TranslocoPipe } from '@ngneat/transloco';
-import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { of } from 'rxjs';
@@ -23,24 +23,28 @@ describe('SummaryToolbarComponent', () => {
     const translocoServiceStub = {
       translate() {},
       config: {
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
     const translocoPipeStub = <any>{ transform() {} };
 
     const notificationServiceStub = {
-      notifications$: new Subject().asObservable()
-    }
+      notifications$: new Subject().asObservable(),
+    };
 
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, DevextremeTestDoublesModule],
-      declarations: [SummaryToolbarComponent, MockComponent(SummaryNotificationsComponent)],
+      declarations: [
+        SummaryToolbarComponent,
+        MockComponent(SummaryNotificationsComponent),
+        MockComponent(SelectionGroupingComponent),
+      ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -76,15 +80,14 @@ describe('SummaryToolbarComponent', () => {
   });
 
   it('show the popup when the notifications button is clicked', () => {
-
     const notificationService = TestBed.inject(NotificationService);
     notificationService.notifications$ = of([
       {
         heading: 'Price Update Heading',
         message: 'Price Update Message',
         type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
+        priority: 1,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
@@ -104,8 +107,8 @@ describe('SummaryToolbarComponent', () => {
         heading: 'Price Update Heading',
         message: 'Price Update Message',
         type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
+        priority: 1,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
@@ -128,8 +131,8 @@ describe('SummaryToolbarComponent', () => {
         heading: 'Price Update Heading',
         message: 'Price Update Message',
         type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
+        priority: 1,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
@@ -164,8 +167,8 @@ describe('SummaryToolbarComponent', () => {
         heading: 'Price Update Heading',
         message: 'Price Update Message',
         type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
+        priority: 1,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
@@ -188,8 +191,8 @@ describe('SummaryToolbarComponent', () => {
         heading: 'Price Update Heading',
         message: 'Price Update Message',
         type: 'info',
-        priority: 1
-      } as SummaryNotificationModel
+        priority: 1,
+      } as SummaryNotificationModel,
     ]);
 
     const fixture = TestBed.createComponent(SummaryToolbarComponent);
@@ -198,7 +201,8 @@ describe('SummaryToolbarComponent', () => {
     component.onToolbarButtonClicked({}, 'notificationBtn');
     fixture.detectChanges();
 
-    const notificationsComponent = fixture.debugElement.query(By.directive(SummaryNotificationsComponent)).componentInstance as SummaryNotificationsComponent;
+    const notificationsComponent = fixture.debugElement.query(By.directive(SummaryNotificationsComponent))
+      .componentInstance as SummaryNotificationsComponent;
     expect(notificationsComponent).toBeTruthy();
   });
 
@@ -211,5 +215,25 @@ describe('SummaryToolbarComponent', () => {
 
     const notificationsIcon = fixture.debugElement.query(By.css('#notificationsBtn'));
     expect(notificationsIcon).toBeNull();
+  });
+
+  describe('Shading', () => {
+    it('should disable shading on popup for the grouping', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      const groupingComponent = fixture.debugElement.query(By.directive(SelectionGroupingComponent)).injector.get(SelectionGroupingComponent);
+      
+      expect(groupingComponent.shading).toBeFalsy();
+    });
+
+    it('should disable shading on popup for the notifications', () => {
+      const fixture = TestBed.createComponent(SummaryToolbarComponent);
+      fixture.detectChanges();
+
+      const notificationsComponent = fixture.debugElement.query(By.css('#toolbarPopup')).injector.get(DxPopupTestDoubleComponent);
+      
+      expect(notificationsComponent.shading).toBeFalsy();
+    });
   });
 });
