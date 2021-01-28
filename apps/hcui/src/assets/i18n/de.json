@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -811,6 +812,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -1265,8 +1267,7 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "clear": "Löschen"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",

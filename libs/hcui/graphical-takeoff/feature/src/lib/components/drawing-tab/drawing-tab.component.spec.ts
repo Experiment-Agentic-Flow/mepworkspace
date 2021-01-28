@@ -143,5 +143,51 @@ describe('DrawingTabComponent', () => {
    
     expect(uploadSpy).toHaveBeenCalledWith(event);
   });
+
+  it('ngOnInit should re-order the drawings to put "No drawing" on top', () => {
+    component.drawings = [
+      {name: "test 0"},
+      {name: "test 1"},
+      {name: "test 2"},
+      {name: "No drawing"}
+    ];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([
+      {name: "No drawing"},
+      {name: "test 0"},
+      {name: "test 1"},
+      {name: "test 2"}
+    ]);
+  });
+
+  it('ngOnInit should do nothing if there is only 1 drawing', () => {
+    component.drawings = [
+      {name: "No drawing"}
+    ];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([
+      {name: "No drawing"}
+    ]);
+  });
+
+  it('ngOnInit should do nothing if there are no drawings', () => {
+    component.drawings = [];
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual([]);
+  });
+
+  it('ngOnInit should do nothing if drawings is null', () => {
+    component.drawings = null;
+
+    component.ngOnInit();
+
+    expect(component.drawings).toEqual(null);
+  });
   
 });

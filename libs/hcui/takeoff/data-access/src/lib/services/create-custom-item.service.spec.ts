@@ -57,6 +57,7 @@ describe('CreateCustomItemService', () => {
       const itemLibrarySearchService = TestBed.inject(ItemLibrarySearchService);
       itemLibrarySearchService.getItemDetails = () => of(<any>{
         id: '12344567',
+        catalogNumber: "asdf1234",
         manufacturer: "test manufacturer",
         description: "Test description",
         sizeString: "No Size",
@@ -76,6 +77,7 @@ describe('CreateCustomItemService', () => {
       expect(picklistFacade.createNewJobItem).toHaveBeenCalledWith({
         itemName: "Test description",
         size: "No Size",
+        catalogueNumber: "asdf1234",
         shortDescription: 'Length',
         laborHours:"test labor",
         unitPrice:"123.89",
