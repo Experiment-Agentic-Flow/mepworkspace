@@ -44,6 +44,8 @@ export interface DxColumnOptions {
   headerCellTemplate?: MEPHeaderCellTemplate;
   lookup?: DxLookupOptions;
   minWidth?: number;
+  sortIndex?: number;
+  sortOrder?: undefined | 'asc' | 'desc';
   visible?: boolean;
   width?: number;
   validationRules?: Array<

@@ -23,7 +23,9 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: false,
+          sortIndex: 0,
+          sortOrder: 'asc'
         }
       },
       {
@@ -43,7 +45,9 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: false,
+          sortIndex: 1,
+          sortOrder: 'asc'
         }
       },
       {
