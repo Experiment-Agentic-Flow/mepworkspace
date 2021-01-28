@@ -50,6 +50,7 @@
       (onCellClick)="updateRowSelection($event)"
       (onContentReady)="onGridReady($event)"
       [columnAutoWidth]="true"
+      keyExpr="id"
     >
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-scrolling mode="virtual"></dxo-scrolling>

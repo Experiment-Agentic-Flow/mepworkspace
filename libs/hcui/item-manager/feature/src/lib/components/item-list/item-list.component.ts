@@ -177,6 +177,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
     }
+    //to reselect an edited row after grid has updated its data
+    if (this.selectedItemId && !this.itemListGrid.instance.isRowSelected(this.selectedItemId)) {
+      this.itemListGrid.instance.selectRows([this.selectedItemId],true);
+    }
   }
 
   onCellPrepared(e) {
