@@ -289,10 +289,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
   }
 
-  onSetClearForm(clearForm: boolean) {
-    if (!clearForm && this.selectedItemId){
+  onCancelEditClicked() {
+    if (this.selectedItemId){
       this.closePanel();
-    }    
+    }
   }
 
   onOpen() {

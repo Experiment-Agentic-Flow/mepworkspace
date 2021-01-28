@@ -17,7 +17,6 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
-  setClearForm,
   loadMaterialsListSuccess,
   loadItemTypesListSuccess,
   loadManufacturersListSuccess,
@@ -50,7 +49,6 @@ export interface ItemManagerState  //get response object
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
-  clearForm: boolean;
   materialsList: string[];
   itemTypesList: string[];
   manufacturersList: string[];
@@ -82,7 +80,6 @@ export const initialState: ItemManagerState = {
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
-  clearForm: false,
   materialsList: [],
   itemTypesList: [],
   manufacturersList: []
@@ -250,14 +247,6 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
         itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
         manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList],
         createCustomItemModalOpen: false
-      };
-      break;
-    }
-
-    case setClearForm.type: {
-      state = {
-        ...state,
-        clearForm: action.payload
       };
       break;
     }

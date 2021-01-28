@@ -37,7 +37,7 @@ import { getTestScheduler } from '@nrwl/angular/testing';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
-describe('ItemManagerListComponent', () => {
+fdescribe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
   let fixture: ComponentFixture<ItemManagerListComponent>;
   let itemManagerFacadeStub;
@@ -651,7 +651,7 @@ describe('ItemManagerListComponent', () => {
     it('should call selectRowsByIndexes()', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: [{id: 0}], rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: {id: "1234644"}, rowIndex: 2, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue(fakeEvent.data),
@@ -664,7 +664,7 @@ describe('ItemManagerListComponent', () => {
 
       component.updateRowSelection(fakeEvent);
 
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith("1234644");
       expect(component.itemListGrid.instance.selectRowsByIndexes).toHaveBeenCalledWith([fakeEvent.rowIndex]);
     });
 
@@ -693,7 +693,7 @@ describe('ItemManagerListComponent', () => {
     it('should set selectedItemId to undefined and should call deselectRows()', fakeAsync(() => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const fakeEvent = { columnIndex: 0, data: {}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
+      const fakeEvent = { columnIndex: 0, data: {id:""}, rowIndex: -1, event: { stopImmediatePropagation: jasmine.createSpy('stopImmediatePropagation') } };
       const dataGridStub = {
         instance: {
           isRowSelected: jasmine.createSpy('isRowSelected').and.returnValue(true),
@@ -706,8 +706,8 @@ describe('ItemManagerListComponent', () => {
       component.updateRowSelection(fakeEvent);
       flush();
 
-      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data);
-      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data);
+      expect(component.itemListGrid.instance.isRowSelected).toHaveBeenCalledWith(fakeEvent.data.id);
+      expect(component.itemListGrid.instance.deselectRows).toHaveBeenCalledWith(fakeEvent.data.id);
       expect(component.selectedItemId).toEqual(undefined)
       expect(fakeEvent.event.stopImmediatePropagation).toHaveBeenCalled();
     }));

@@ -141,8 +141,7 @@ export class ItemManagerEffects {
       ofType(ItemManagerActions.createCustomItem.type),
       concatMap((action) => this.itemManagerService.createCustomItem(action.payload)),
       switchMap(createdItem => [
-               ItemManagerActions.createCustomItemSuccess(createdItem),
-               ItemManagerActions.setClearForm(true)
+               ItemManagerActions.createCustomItemSuccess(createdItem)
         ]),
       catchError(_ => {
         return of(
@@ -155,8 +154,7 @@ export class ItemManagerEffects {
       ofType(ItemManagerActions.editCustomItem.type),
       concatMap((action) => this.itemManagerService.updateCustomItem(action.payload)),
       switchMap(updatedItem => [
-               ItemManagerActions.editCustomItemSuccess(updatedItem),
-               ItemManagerActions.setClearForm(true)
+               ItemManagerActions.editCustomItemSuccess(updatedItem)
         ]),
       catchError(_ => {
         return of(

@@ -47,7 +47,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
-  @Output() setClearForm = new EventEmitter();
+  @Output() cancelEditClicked = new EventEmitter();
 
   createCustomItemViewModel: CustomItemFormModel;
   alive = true;
@@ -145,7 +145,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       this.itemCatalogDescription?.txtItemDescription.nativeElement.focus();
       this.updateCreateItemFormState.emit(this.customItemForm.value);
     }
-    this.setClearForm.emit(false);
+    else{
+      this.cancelEditClicked.emit();
+    }
+    
   }
 
   clearDescription() {
