@@ -23,7 +23,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           sortIndex: 0,
           sortOrder: 'asc'
         }
@@ -35,7 +35,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -45,7 +45,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           sortIndex: 1,
           sortOrder: 'asc'
         }
@@ -57,7 +57,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -67,7 +67,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -77,7 +77,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true
         }
       },
@@ -88,7 +88,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -98,7 +98,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -111,7 +111,7 @@ describe('SummaryGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
@@ -130,7 +130,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
@@ -150,7 +150,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
@@ -169,7 +169,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -179,7 +179,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       },
       {
@@ -189,7 +189,7 @@ describe('SummaryGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false
+          allowSorting: true
         }
       }
     ];
