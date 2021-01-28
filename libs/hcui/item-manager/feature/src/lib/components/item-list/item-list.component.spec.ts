@@ -37,7 +37,7 @@ import { getTestScheduler } from '@nrwl/angular/testing';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
-fdescribe('ItemManagerListComponent', () => {
+describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
   let fixture: ComponentFixture<ItemManagerListComponent>;
   let itemManagerFacadeStub;
@@ -901,19 +901,23 @@ fdescribe('ItemManagerListComponent', () => {
     });
   });
 
-  describe('onSetClearForm', () => {
-    it('should call itemManagerFacade.setClearForm', () => {
+  describe('onCancelEditClicked', () => {
+    it('should close the create/edit panel if an item is selected ', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
-      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = "12346111"
+      component.onCancelEditClicked();
+      expect(closePanelspy).toHaveBeenCalledWith();
+    });
 
-      const spy = spyOn(itemManagerFacadeStub, 'setClearForm');
-
-      const expected = true;
-
-      component.onSetClearForm(expected);
-
-      expect(spy).toHaveBeenCalledWith(expected);
+    it('should not close the create/edit panel if no item is selected ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = ""
+      component.onCancelEditClicked();
+      expect(closePanelspy).not.toHaveBeenCalledWith();
     });
   });
 
