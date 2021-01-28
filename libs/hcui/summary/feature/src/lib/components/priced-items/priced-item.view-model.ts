@@ -104,7 +104,7 @@ export class PricedItemViewModel {
   }
 
   get totalLabor() {
-    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity, this.pricePerUnit, this.pricedItems[0] !== null ? this.pricedItems[0].catalog: null);
+    return calculateTotalLaborHours(this.laborHours, this.laborFactor, this.quantity, this.pricePerUnit);
   }
 
   get sortableSize() {
@@ -147,13 +147,11 @@ export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
   return round(total, 2);
 }
 
-export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit, catalog?) {
+export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
   let total = laborHours * laborFactor * quantity;
-  if (catalog?.toString().toLowerCase() !== 'Luckins'.toLowerCase()) {
-    const converted = Number(pricePerUnit);
-    if (!Number.isNaN(converted) && converted > 0) {
-      total /= converted;
-    }
+  const converted = Number(pricePerUnit);
+  if (!Number.isNaN(converted) && converted > 0) {
+    total /= converted;
   }
   return total;
 }

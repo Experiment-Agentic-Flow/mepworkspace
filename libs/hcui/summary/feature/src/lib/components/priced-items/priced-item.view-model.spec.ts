@@ -229,21 +229,6 @@ describe('Priced Item View Model', () => {
       const result = calculateTotalLaborHours(42, 10, 10, 1.5);
       expect(result).toEqual(2800);
     });
-
-    it('calculateTotalLaborHours() should calc for Luckins with laborHours, laborFactor and quantity', () => {
-      const result = calculateTotalLaborHours(42, 10, 10, 0, 'Luckins');
-      expect(result).toEqual(4200);
-    });
-
-    it('calculateTotalLaborHours() should calc for Luckins with laborHours, laborFactor, quantity, and integer pricePerUnit', () => {
-      const result = calculateTotalLaborHours(42, 10, 10, 100, 'Luckins');
-      expect(result).toEqual(4200);
-    });
-
-    it('calculateTotalLaborHours() should calc for Luckins with laborHours, laborFactor, quantity, and fractional pricePerUnit', () => {
-      const result = calculateTotalLaborHours(42, 10, 10, 1.5, 'luckins');
-      expect(result).toEqual(4200);
-    });
   });
 
 });

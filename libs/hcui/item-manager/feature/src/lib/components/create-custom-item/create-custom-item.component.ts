@@ -11,12 +11,11 @@ import {
 } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry, QuantityIs } from '@hcworkspace/data-models/estimate-models';
-import { CreateCustomItemFormModel, QuantityType } from './create-custom-item-form.model';
-import { sizeType } from '../../models/size-type';
-import { sizeValidator } from '../../validators/size-validator';
+import { CreateCustomItemFormModel, QuantityType } from '@hcworkspace/hcui/item-manager/data-access';
+import { sizeType, sizeValidator } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
-  selector: 'mep-create-custom-item',
+  selector: 'mep-mycontent-custom-item',
   templateUrl: './create-custom-item.component.html',
   styleUrls: ['./create-custom-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -95,9 +94,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.selectedSize = sizeOne;
 
     //trim white space from the back and front of strings that make up list items
-    this.customItemForm.value.material = this.customItemForm.value.material ? this.customItemForm.value.material.trim() : this.customItemForm.value.material;
-    this.customItemForm.value.itemType = this.customItemForm.value.itemType ? this.customItemForm.value.itemType.trim() : this.customItemForm.value.itemType;
-    this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
+    for (const prop of ["material", "itemType", "manufacturer", "catalogNumber"]) {
+      this.customItemForm.value[prop] = this.customItemForm.value[prop] ? this.customItemForm.value[prop].trim() : this.customItemForm.value[prop];
+    }
 
     if (this.customItemForm.valid) {
       this.createCustomItem.emit(this.customItemForm.value);
@@ -109,7 +108,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
 
-    this.isElectricalIndustry = this.industry === 'Electrical';
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
   public ngOnDestroy(): void {
