@@ -99,7 +99,7 @@ export class DrawingComponent implements OnInit, OnDestroy {
   }
 
  onUpdateEstimateVersion(){
-    if(this.selectedEstimate &&  this.digitalDrawings.length === 0){
+    if(this.selectedEstimate && this.digitalDrawings.length === 0){
       this.drawingsFacade.updateEstimateVersion();
     }
   }

@@ -43,7 +43,7 @@ export enum EstimatesActionTypes {
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
   EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
   LoadFinalPricingError = '[Estimates] Load Final Pricing Error',
-  DuplicatedUpdateEstimateVersion= "[Estimates]  Duplicated Update Estimate Version",
+  DuplicatedUpdateEstimateVersion= "[Estimates] Duplicated Update Estimate Version",
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
