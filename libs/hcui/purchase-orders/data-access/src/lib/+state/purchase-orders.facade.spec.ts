@@ -1,108 +1,110 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nrwl/angular/testing';
-
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
-
-import { PurchaseOrdersEntity } from './purchase-orders.models';
-import { PurchaseOrdersEffects } from './purchase-orders.effects';
+import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { PurchaseOrdersFacade } from './purchase-orders.facade';
-
-import * as PurchaseOrdersSelectors from './purchase-orders.selectors';
-import * as PurchaseOrdersActions from './purchase-orders.actions';
-import { PURCHASE_ORDERS_FEATURE_KEY, State, initialState, reducer } from './purchase-orders.reducer';
-
-interface TestSchema {
-  purchaseOrders: State;
-}
+import { PurchaseOrdersState } from './purchase-orders.reducer';
+import { PurchaseOrder } from '../models/purchase-order';
+import { purchaseOrdersQuery } from './purchase-orders.selectors';
+import { EMPTY, of } from 'rxjs';
+import { loadPurchaseOrders } from './purchase-orders.actions';
 
 describe('PurchaseOrdersFacade', () => {
-  let facade: PurchaseOrdersFacade;
-  let store: Store<TestSchema>;
-  const createPurchaseOrdersEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as PurchaseOrdersEntity);
+  const initialState: PurchaseOrdersState = {
+    purchaseOrders: [],
+    hasLoadedPurchaseOrders: false,
+    isBusy: false,
+  };
+  let store: MockStore<PurchaseOrdersState>;
 
-  beforeEach(() => {});
-
-  describe('used in NgModule', () => {
-    beforeEach(() => {
-      @NgModule({
-        imports: [
-          StoreModule.forFeature(PURCHASE_ORDERS_FEATURE_KEY, reducer),
-          EffectsModule.forFeature([PurchaseOrdersEffects]),
-        ],
-        providers: [PurchaseOrdersFacade],
-      })
-      class CustomFeatureModule {}
-
-      @NgModule({
-        imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule],
-      })
-      class RootModule {}
-      TestBed.configureTestingModule({ imports: [RootModule] });
-
-      store = TestBed.get(Store);
-      facade = TestBed.get(PurchaseOrdersFacade);
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [],
+      providers: [
+        PurchaseOrdersFacade,
+        provideMockStore({
+          initialState,
+        }),
+      ],
     });
+    store = TestBed.inject(Store) as MockStore<PurchaseOrdersState>;
+  });
 
-    /**
-     * The initially generated facade::loadAll() returns empty array
-     */
-    it('loadAll() should return empty list with loaded == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allPurchaseOrders$);
-        let isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
-
-        facade.dispatch(PurchaseOrdersActions.loadPurchaseOrders());
-
-        list = await readFirst(facade.allPurchaseOrders$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  it('purchaseOrders$ should return the loaded purchase orders', () => {
+    const puchaseOrders: PurchaseOrder[] = [
+      {
+        id: '111',
+        PONumber: '1234',
+        Status: 'Draft',
+        Supplier: 'Supplier 1',
+        Description: 'Description of the Purchase Order 1',
+        DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+      },
+      {
+        id: '222',
+        PONumber: '5678',
+        Status: 'Draft',
+        Supplier: 'Supplier 2',
+        Description: 'Description of the Purchase Order 2',
+        DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+      },
+    ];
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === purchaseOrdersQuery.getPurchaseOrders) {
+        return of(puchaseOrders);
       }
+      return EMPTY;
     });
+    const facade = new PurchaseOrdersFacade(store);
+    let expectedPurchaseOrders = [];
 
-    /**
-     * Use `loadPurchaseOrdersSuccess` to manually update list
-     */
-    it('allPurchaseOrders$ should return the loaded list; and loaded flag == true', async (done) => {
-      try {
-        let list = await readFirst(facade.allPurchaseOrders$);
-        let isLoaded = await readFirst(facade.loaded$);
+    facade.purchaseOrders$.subscribe((receivedPurchaseOrders) => (expectedPurchaseOrders = receivedPurchaseOrders));
 
-        expect(list.length).toBe(0);
-        expect(isLoaded).toBe(false);
+    expect(expectedPurchaseOrders).toEqual(puchaseOrders);
+  });
 
-        facade.dispatch(
-          PurchaseOrdersActions.loadPurchaseOrdersSuccess({
-            purchaseOrders: [createPurchaseOrdersEntity('AAA'), createPurchaseOrdersEntity('BBB')],
-          })
-        );
-
-        list = await readFirst(facade.allPurchaseOrders$);
-        isLoaded = await readFirst(facade.loaded$);
-
-        expect(list.length).toBe(2);
-        expect(isLoaded).toBe(true);
-
-        done();
-      } catch (err) {
-        done.fail(err);
+  it('loadedPurchaseOrdersStatus$ should return true if purchase orders are loaded', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === purchaseOrdersQuery.getLoadedPurchaseOrdersStatus) {
+        return of(true);
       }
+      return EMPTY;
     });
+    const facade = new PurchaseOrdersFacade(store);
+    let expectedLoadedPurchaseOrdersStatus = false;
+
+    facade.loadedPurchaseOrdersStatus$.subscribe(
+      (receivedLoadedPurchaseOrdersStatus) => (expectedLoadedPurchaseOrdersStatus = receivedLoadedPurchaseOrdersStatus)
+    );
+
+    expect(expectedLoadedPurchaseOrdersStatus).toEqual(true);
+  });
+
+  it('busySpinnerStatus$ should return true if purchase orders are loading', () => {
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === purchaseOrdersQuery.getBusySpinnerStatus) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+    const facade = new PurchaseOrdersFacade(store);
+    let expectedBusySpinnerStatus = false;
+
+    facade.busySpinnerStatus$.subscribe(
+      (receivedBusySpinnerStatus) => (expectedBusySpinnerStatus = receivedBusySpinnerStatus)
+    );
+
+    expect(expectedBusySpinnerStatus).toEqual(true);
+  });
+
+  it('loadPurchaseOrders() should dispatch a LoadPurchaseOrders action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+    const facade = new PurchaseOrdersFacade(store);
+
+    facade.loadPurchaseOrders();
+    const action = dispatchSpy.calls.first().args[0];
+
+    expect(action).toEqual(loadPurchaseOrders());
   });
 });
