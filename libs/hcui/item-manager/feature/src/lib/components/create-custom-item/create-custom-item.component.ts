@@ -142,7 +142,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         quantityIs: this.createCustomItemViewModel.quantityIs
       });
       this.setSizeFieldsDisabled();
-      this.itemCatalogDescription.txtItemDescription.nativeElement.focus();
+      this.itemCatalogDescription?.txtItemDescription.nativeElement.focus();
       this.updateCreateItemFormState.emit(this.customItemForm.value);
     }
     this.setClearForm.emit(false);
