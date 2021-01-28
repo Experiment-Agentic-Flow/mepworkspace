@@ -1,14 +1,14 @@
-<div class="custom-item-grid-container">
-  <mep-custom-item-grid></mep-custom-item-grid>
-</div>
 <mep-ui-slider-panel
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
+  [panelWidth]="385"
   [isOpen]="true"
   [showCloseBtn]="false"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
+  [showMepBusy]="showBusy"
+  [mepBusySize]="'medium'"
   (open)="onOpen()"
   *transloco="let t; read: 'estimateTakeoff.customItem'"
 >
@@ -17,10 +17,7 @@
   </ng-template>
   <ng-template #panelContent>
     <form autocomplete="off" [class.submitted]="isFormSubmitted" (ngSubmit)="onFormSubmit()">
-      <mep-item-catalog-description
-      #itemCatalogDescription
-      [form]="itemForm"
-      [isFormSubmitted]="isFormSubmitted">
+      <mep-item-catalog-description #itemCatalogDescription [form]="itemForm" [isFormSubmitted]="isFormSubmitted">
       </mep-item-catalog-description>
       <div class="quantity-form-container">
         <mep-item-quantity
@@ -31,10 +28,7 @@
         ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWBS$ | async">
-        <mep-work-breakdown-selection
-          #workBreakdownSelection
-          [form]="itemForm"
-          [items]="wbsNodes$ | async">
+        <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async">
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details
@@ -42,10 +36,8 @@
         [industry]="companyIndustry$ | async"
         [isSwissRegion]="isSwissRegion$ | async"
         [isEUContent]="isEUContent$ | async"
-        [materialsList]="materialsList"
-        [itemTypesList]="itemTypesList"
-        [manufacturersList]="manufacturersList"
         [form]="itemForm"
+        [showFieldAsDropdown]="false"
       >
       </mep-item-details>
       <mep-pricing-labor

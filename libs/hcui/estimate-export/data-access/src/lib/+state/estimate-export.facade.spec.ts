@@ -21,12 +21,11 @@ describe('EstimateExportFacade', () => {
   let store: Store<TestSchema>;
 
   const initialState = {
-
+    selectedEstimate : null
   }
   beforeEach(() => {
     @NgModule({
       imports: [
-        StoreModule.forFeature('estimateExport', estimateExportReducer, {  initialState: initialCloseoutState  }),
         StoreModule.forRoot({})
       ],
       providers: [

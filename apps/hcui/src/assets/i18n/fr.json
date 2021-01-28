@@ -11,6 +11,7 @@
   "continue": "Continuer",
   "statusLabel": "Statut",
   "ok": "Ok",
+  "clear": "Supprimer",
   "estimates": {
     "createEstimate": "Créer une offre",
     "filterEstimates": "Filtrer les offres",
@@ -575,7 +576,7 @@
       "discountMultiplier": "Facteur de réduction",
       "labor": "Main d'oeuvre",
       "hrs": "hrs",
-      "pricePerUnit": "Unité Main d'œuvre / Prix",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
       "netPrice": "Prix net",
       "pricePer": "Prix par",
       "totalPrice": "Prix total",
@@ -811,6 +812,7 @@
     "labor": "Main d'œuvre",
     "pricePer": "Unité Main d'œuvre / Prix",
     "quantityIs": "La quantité est",
+    "catalogNumber": "Numéro d'article",
     "noItemsMessage": "Il n'y a aucun article ici! Cliquez sur « Créer un article » pour ajouter votre premier article dans cette liste d'articles."
   },
   "sidebar": {
@@ -929,7 +931,7 @@
   "itemLibraryProvider": {
     "providerName": "Bibliothèque d'articles",
     "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description",
+    "itemDescription": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
     "size": "Dimensions",
@@ -1262,8 +1264,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "clear": "Supprimer"
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
@@ -1275,7 +1276,8 @@
     "hrs": "hrs",
     "noData": "Pas de données",
     "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
-    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus"
+    "laborValidationRangeMessage": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
+    "priceLaborValidationRangeMessage": "Cette valeur doit être un nombre supérieur à 0"
   },
   "contracts": {
     "grid": {

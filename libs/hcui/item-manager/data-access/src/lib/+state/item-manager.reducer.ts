@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,

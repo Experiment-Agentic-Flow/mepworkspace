@@ -19,7 +19,7 @@ import { EffectsModule } from '@ngrx/effects';
   providers: [ItemManagerFacade, ItemManagerService]
 })
 export class HcuiItemManagerDataAccessModule {
-  static forRoot(config: ItemManagerConfig): ModuleWithProviders {
+  static forRoot(config: ItemManagerConfig): ModuleWithProviders<HcuiItemManagerDataAccessModule> {
     return {
       ngModule: HcuiItemManagerDataAccessModule,
       providers: [{ provide: ItemManagerConfig, useValue: config }]

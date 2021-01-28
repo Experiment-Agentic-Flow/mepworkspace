@@ -15,6 +15,8 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 })
 export class PricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+  
   constructor(private translocoLocaleService: TranslocoLocaleService) {
     super();
   }

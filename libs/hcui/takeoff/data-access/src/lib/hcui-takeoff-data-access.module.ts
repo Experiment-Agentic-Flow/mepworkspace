@@ -15,7 +15,7 @@ import { TakeoffEffects } from './+state/takeoff.effects';
   ]
 })
 export class HcuiTakeoffDataAccessModule {
-  static forRoot(config: TakeoffConfig): ModuleWithProviders {
+  static forRoot(config: TakeoffConfig): ModuleWithProviders<HcuiTakeoffDataAccessModule> {
     return {
       ngModule: HcuiTakeoffDataAccessModule,
       providers: [{ provide: TakeoffConfig, useValue: config }]

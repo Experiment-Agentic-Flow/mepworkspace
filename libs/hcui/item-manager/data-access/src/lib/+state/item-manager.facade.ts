@@ -4,7 +4,7 @@ import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable()
 export class ItemManagerFacade {
