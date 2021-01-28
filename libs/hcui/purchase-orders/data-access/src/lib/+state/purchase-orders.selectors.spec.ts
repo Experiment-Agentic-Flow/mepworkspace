@@ -1,62 +1,62 @@
-import { PurchaseOrdersEntity } from './purchase-orders.models';
-import { State, purchaseOrdersAdapter, initialState } from './purchase-orders.reducer';
-import * as PurchaseOrdersSelectors from './purchase-orders.selectors';
+import { PurchaseOrder } from '../models/purchase-order';
+import { purchaseOrdersQuery } from './purchase-orders.selectors';
 
 describe('PurchaseOrders Selectors', () => {
-  const ERROR_MSG = 'No Error Available';
-  const getPurchaseOrdersId = (it) => it['id'];
-  const createPurchaseOrdersEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as PurchaseOrdersEntity);
-
-  let state;
+  let storeState: any = null;
 
   beforeEach(() => {
-    state = {
-      purchaseOrders: purchaseOrdersAdapter.setAll(
-        [
-          createPurchaseOrdersEntity('PRODUCT-AAA'),
-          createPurchaseOrdersEntity('PRODUCT-BBB'),
-          createPurchaseOrdersEntity('PRODUCT-CCC'),
-        ],
-        {
-          ...initialState,
-          selectedId: 'PRODUCT-BBB',
-          error: ERROR_MSG,
-          loaded: true,
-        }
-      ),
+    storeState = {
+      purchaseOrders: {
+        purchaseOrders: [],
+        hasLoadedPurchaseOrders: false,
+        isBusy: false,
+      },
     };
   });
 
   describe('PurchaseOrders Selectors', () => {
-    it('getAllPurchaseOrders() should return the list of PurchaseOrders', () => {
-      const results = PurchaseOrdersSelectors.getAllPurchaseOrders(state);
-      const selId = getPurchaseOrdersId(results[1]);
+    it('getPurchaseOrders() should return the list of loaded purchase orders', () => {
+      const loadedPurchaseOrders: PurchaseOrder[] = [
+        {
+          id: '111',
+          PONumber: '1234',
+          Status: 'Draft',
+          Supplier: 'Supplier 1',
+          Description: 'Description of the Purchase Order 1',
+          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+        },
+        {
+          id: '222',
+          PONumber: '5678',
+          Status: 'Draft',
+          Supplier: 'Supplier 2',
+          Description: 'Description of the Purchase Order 2',
+          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+        },
+      ];
+      storeState.purchaseOrders.purchaseOrders = loadedPurchaseOrders;
 
-      expect(results.length).toBe(3);
-      expect(selId).toBe('PRODUCT-BBB');
+      const result = purchaseOrdersQuery.getPurchaseOrders(storeState);
+
+      expect(result).toEqual(loadedPurchaseOrders);
     });
 
-    it('getSelected() should return the selected Entity', () => {
-      const result = PurchaseOrdersSelectors.getSelected(state);
-      const selId = getPurchaseOrdersId(result);
+    it('getLoadedPurchaseOrdersStatus() should return the current status for hasLoadedPurchaseOrders', () => {
+      storeState.purchaseOrders.hasLoadedPurchaseOrders = true;
 
-      expect(selId).toBe('PRODUCT-BBB');
+      const result = purchaseOrdersQuery.getLoadedPurchaseOrdersStatus(storeState);
+
+      expect(result).toEqual(true);
     });
 
-    it("getPurchaseOrdersLoaded() should return the current 'loaded' status", () => {
-      const result = PurchaseOrdersSelectors.getPurchaseOrdersLoaded(state);
+    it('getBusySpinnerStatus() should return the current status for the busy spinner', () => {
+      storeState.purchaseOrders.isBusy = true;
 
-      expect(result).toBe(true);
-    });
+      const result = purchaseOrdersQuery.getBusySpinnerStatus(storeState);
 
-    it("getPurchaseOrdersError() should return the current 'error' state", () => {
-      const result = PurchaseOrdersSelectors.getPurchaseOrdersError(state);
-
-      expect(result).toBe(ERROR_MSG);
+      expect(result).toEqual(true);
     });
   });
 });
