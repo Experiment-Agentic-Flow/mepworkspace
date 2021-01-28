@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { Estimate, DuplicateEstimateViewModel, estimateStatus } from '../models';
+import { Estimate, DuplicateEstimateViewModel, estimateStatus} from '../models';
 import { DrawingView } from '@hcworkspace/data-models/estimate-models';
 
 
@@ -42,7 +42,8 @@ export enum EstimatesActionTypes {
   EditEstimateStatus = "[Estimates] EditEstimateStatus",
   LoadEstimateFinalPricing = '[Estimates] Load Estimate Final Pricing',
   EstimateFinalPricingLoaded = '[Estimates] Estimate Final Pricing Loaded',
-  LoadFinalPricingError = '[Estimates] Load Final Pricing Error'
+  LoadFinalPricingError = '[Estimates] Load Final Pricing Error',
+  DuplicatedUpdateEstimateVersion= "[Estimates]  Duplicated Update Estimate Version",
 }
 export class ApiErrorEstimates implements Action {
   readonly type = EstimatesActionTypes.ApiErrorEstimates;
@@ -222,6 +223,10 @@ export class LoadFinalPricingError implements Action {
   constructor(public error: any, public estimateId: any) { }
 }
 
+export class DuplicatedUpdateEstimateVersion implements Action {
+  readonly type = EstimatesActionTypes.DuplicatedUpdateEstimateVersion;
+}
+
 export type EstimatesAction =
   ApiErrorEstimates
   | LoadEstimates
@@ -256,7 +261,8 @@ export type EstimatesAction =
   | EditEstimateStatus
   | LoadEstimateFinalPricing
   | EstimateFinalPricingLoaded
-  | LoadFinalPricingError;
+  | LoadFinalPricingError
+  | DuplicatedUpdateEstimateVersion;
 
 export const fromEstimatesActions = {
   ApiErrorEstimates,
@@ -291,5 +297,6 @@ export const fromEstimatesActions = {
   EditEstimateStatus,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
-  LoadFinalPricingError
+  LoadFinalPricingError,
+  DuplicatedUpdateEstimateVersion
 };

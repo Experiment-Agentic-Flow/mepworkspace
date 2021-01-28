@@ -30,7 +30,8 @@ import {
   EstimatesFacade,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
-  LoadFinalPricingError
+  LoadFinalPricingError,
+  EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
@@ -61,6 +62,8 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
+import { DrawingsActionTypes, DrawingsFacade, fromDrawingsActions, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -76,7 +79,8 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private drawingFacade: DrawingsFacade
   ) {}
 
   @Effect()
@@ -397,6 +401,35 @@ export class OrchestrationEffects {
     ofType(CustomerActionTypes.ClearCustomerState),
     map(() => new NavigateToCustomer())
   );
+
+
+  @Effect()
+  updateEstimateVersion$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
+    withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.appSettingsFacade.companySettings$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+    filter(([action, featureNewTakeoff, companySettings, selectedEstimate, featureScheduleItems, allDrawings]) => {
+      const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
+
+      if( featureNewTakeoff === false){
+        return false;
+      }
+      if(hasDigitalDrawing.length !== 0 ){
+        return false;
+      }
+      if(selectedEstimate.version == 2){
+         return false;
+      }
+      if((companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) && companySettings.industry === DiscriminatorIndustry.Mechanical){
+        return false;
+      }
+      return true;
+    }),
+    map(([action, featureNewTakeoff, companySettings, selectedEstimate, featureScheduleItems, allDrawings]) => {
+      selectedEstimate.version = 2;
+      return new EditEstimate(selectedEstimate,featureScheduleItems );
+    })
+  );
+
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

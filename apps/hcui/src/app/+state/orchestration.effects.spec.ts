@@ -43,7 +43,10 @@ import {
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
   EstimatesFacade,
-  LoadFinalPricingError
+  LoadFinalPricingError,
+  DuplicatedUpdateEstimateVersion,
+  EditEstimate,
+  Estimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { MepCredentialService } from '@hcworkspace/mepauthenticate';
@@ -77,6 +80,7 @@ import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/es
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
+import { DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -123,6 +127,10 @@ describe('Orchestration effects', () => {
       companySettings$: of()
     };
 
+    const drawingFacadeStub: DrawingsFacade = <any>{
+      allDrawings$: of([])
+    };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -137,6 +145,7 @@ describe('Orchestration effects', () => {
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: CookieService, useFactory: () => cookieServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         provideMockActions(() => actions$)
       ]
     });
@@ -884,5 +893,59 @@ describe('Orchestration effects', () => {
         b: OrchestrationActions.navigateToEstimates()
       })
     );
+  });
+
+  it('should dispatch EditEstimate on EstimatesActionTypes.DuplicatedUpdateEstimateVersion action', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ =<any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: "estimateName",
+      id: "estimateId",
+      region: 'CA',
+      industry: "Electrical",
+      version :1
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ =  of(<any>{ industry: 'Electrical', region: 'UK' });
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new DuplicatedUpdateEstimateVersion() });
+    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
+  });
+
+  it('should dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ =<any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: "estimateName",
+      id: "estimateId",
+      region: 'CA',
+      industry: "Electrical",
+      version :1
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
+    appSettingsFacade.companySettings$ =  of(<any>{ industry: 'Electrical', region: 'UK' });
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new UpdateEstimateVersion() });
+    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
   });
 });
