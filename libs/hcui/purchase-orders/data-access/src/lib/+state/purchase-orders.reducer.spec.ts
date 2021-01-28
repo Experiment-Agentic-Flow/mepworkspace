@@ -1,35 +1,58 @@
-import { PurchaseOrdersEntity } from './purchase-orders.models';
-import * as PurchaseOrdersActions from './purchase-orders.actions';
-import { State, initialState, reducer } from './purchase-orders.reducer';
+import { createAction, props } from '@ngrx/store';
+import { PurchaseOrder } from '../models/purchase-order';
+import { PurchaseOrdersActionTypes } from './purchase-orders.actions';
+import { purchaseOrdersReducer, PurchaseOrdersState, reducer } from './purchase-orders.reducer';
 
 describe('PurchaseOrders Reducer', () => {
-  const createPurchaseOrdersEntity = (id: string, name = '') =>
-    ({
-      id,
-      name: name || `name-${id}`,
-    } as PurchaseOrdersEntity);
+  let initialState: PurchaseOrdersState;
 
-  beforeEach(() => {});
-
-  describe('valid PurchaseOrders actions', () => {
-    it('loadPurchaseOrdersSuccess should return set the list of known PurchaseOrders', () => {
-      const purchaseOrders = [createPurchaseOrdersEntity('PRODUCT-AAA'), createPurchaseOrdersEntity('PRODUCT-zzz')];
-      const action = PurchaseOrdersActions.loadPurchaseOrdersSuccess({ purchaseOrders });
-
-      const result: State = reducer(initialState, action);
-
-      expect(result.loaded).toBe(true);
-      expect(result.ids.length).toBe(2);
-    });
+  beforeEach(() => {
+    initialState = {
+      purchaseOrders: [],
+      hasLoadedPurchaseOrders: undefined,
+      isBusy: false,
+    };
   });
 
-  describe('unknown action', () => {
-    it('should return the previous state', () => {
-      const action = {} as any;
+  it('LoadPurchaseOrdersSuccess should load successfully the purchase orders', () => {
+    const loadedPuchaseOrders: PurchaseOrder[] = [
+      {
+        id: '111',
+        PONumber: '1234',
+        Status: 'Draft',
+        Supplier: 'Supplier 1',
+        Description: 'Description of the Purchase Order 1',
+        DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+      },
+      {
+        id: '222',
+        PONumber: '5678',
+        Status: 'Draft',
+        Supplier: 'Supplier 2',
+        Description: 'Description of the Purchase Order 2',
+        DateRequired: new Date('2021-01-25T06:28:18.000Z'),
+        CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+      },
+    ];
+    const loadPurchaseOrdersSuccessAction = createAction(
+      PurchaseOrdersActionTypes.LoadPurchaseOrdersSuccess,
+      props<{ payload: PurchaseOrder[] }>()
+    );
 
-      const result = reducer(initialState, action);
+    const newState = purchaseOrdersReducer(
+      initialState,
+      loadPurchaseOrdersSuccessAction({ payload: loadedPuchaseOrders })
+    );
 
-      expect(result).toBe(initialState);
-    });
+    expect(newState).toEqual({ ...initialState, purchaseOrders: loadedPuchaseOrders, hasLoadedPurchaseOrders: true });
+  });
+
+  it('LoadPurchaseOrdersFailure should fail the load of the purchase orders', () => {
+    const loadPurchaseOrdersFailureAction = createAction(PurchaseOrdersActionTypes.LoadPurchaseOrdersFailure);
+
+    const newState = purchaseOrdersReducer(initialState, loadPurchaseOrdersFailureAction());
+
+    expect(newState).toEqual({ ...initialState, purchaseOrders: [], hasLoadedPurchaseOrders: false });
   });
 });
