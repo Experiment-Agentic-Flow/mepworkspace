@@ -149,11 +149,11 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     // Only select/deselect row when clicking designated selection column cells
     if ( e.columnIndex === 0 ) {
       const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data) ) {
+      if ( grid.isRowSelected(e.data.id) ) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
         setTimeout(() => {
-          grid.deselectRows(e.data);
+          grid.deselectRows(e.data.id);
           this.selectedItemId = undefined;
           this.itemManagerFacade.setSelectedItem(undefined);
           this.selectedItem = undefined;
@@ -179,7 +179,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     }
     //to reselect an edited row after grid has updated its data
     if (this.selectedItemId && !this.itemListGrid.instance.isRowSelected(this.selectedItemId)) {
-      this.itemListGrid.instance.selectRows([this.selectedItemId],true);
+      this.itemListGrid.instance.selectRows([this.selectedItemId],false);
     }
   }
 
