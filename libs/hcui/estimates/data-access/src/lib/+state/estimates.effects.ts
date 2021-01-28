@@ -181,7 +181,6 @@ export class EstimatesEffects {
           [
             new EstimateDuplicated(action.payload, data),
             new DuplicatedUpdateEstimateVersion()
-
           ]
         )
       )
