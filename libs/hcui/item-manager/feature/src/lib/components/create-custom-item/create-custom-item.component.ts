@@ -32,10 +32,11 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   @Input() isEUContent: boolean;
   @Input() industry: DiscriminatorIndustry;
   @Input() formTitle : string;
-  @Input() inEditMode: boolean;
+  _selectedItem: CustomItemFormModel
   @Input() set selectedItem(value: CustomItemFormModel){
-    if (value){
-      this.editForm(value);
+    this._selectedItem = value;
+    if (this._selectedItem){
+      this.editForm(this._selectedItem);
     }
     else{
       this.clearForm();
@@ -44,6 +45,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   }
 
   @Output() createCustomItem = new EventEmitter();
+  @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() setClearForm = new EventEmitter();
 
@@ -79,6 +81,11 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private decimalPipe: DecimalPipe
   ) {
+    //needs to be created before inputs are set
+    this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+    this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
+
+    this.isElectricalIndustry = this.industry === 'Electrical';
   }
 
   public get price() {
@@ -109,28 +116,25 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.customItemForm.value.manufacturer = this.customItemForm.value.manufacturer ? this.customItemForm.value.manufacturer.trim() : this.customItemForm.value.manufacturer;
 
     if (this.customItemForm.valid) {
-      if (this.inEditMode){
-        this.updateCreateItemFormState.emit(this.customItemForm.value);
+      if (this._selectedItem){
+        this.editCustomItem.emit(this.customItemForm.value);
       }
-      
-      this.createCustomItem.emit(this.customItemForm.value);
-      this.clearForm();
+      else{
+        this.createCustomItem.emit(this.customItemForm.value);
+        this.clearForm();
+      }
+
     }
   }
 
-  ngOnInit() {
-    this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
-    this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-
-    this.isElectricalIndustry = this.industry === 'Electrical';
-  }
+  ngOnInit() {  }
 
   public ngOnDestroy(): void {
     this.alive = false;
   }
 
   clearForm() {
-    if (!this.inEditMode){
+    if (!this._selectedItem){
       this.createCustomItemViewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
       this.isFormSubmitted = false;
       this.customItemForm.reset({

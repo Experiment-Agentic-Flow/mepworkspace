@@ -68,6 +68,10 @@ export class ItemManagerService {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
 
+  updateCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
+    return this.httpClient.put<PartViewModel>(this.config.itemManagerPartURI, customItem);
+  }
+
   loadMaterialsList(): Observable<string[]> {
     return this.httpClient.get<any>(`${this.config.itemManagerPartURI}/materials`);
   }

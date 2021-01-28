@@ -102,6 +102,10 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.createCustomItem(customItem));
   }
 
+  editCustomItem(customItem: CustomItemFormModel) {
+    this.store.dispatch(ItemManagerActions.editCustomItem(customItem));
+  }
+
   setClearForm(clearForm: boolean) {
     this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
   }

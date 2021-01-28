@@ -23,7 +23,8 @@ import {
   loadManufacturersListSuccess,
   getItemListPartsSuccess,
   deleteCustomItemSuccess,
-  resetFolderState
+  resetFolderState,
+  editCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { getEventPayload } from '@ngneat/transloco/lib/shared';
@@ -225,6 +226,26 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       state = {
         ...state,
         partList: [action.payload, ...state.partList],
+        materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
+        itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
+        manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]
+      };
+      break;
+    }
+
+    case editCustomItemSuccess.type: {
+      const customItemIndex = state.partList.findIndex(x => x.id === action.payload.id);
+      
+      const updatedPartList = [...state.partList];
+      updatedPartList[customItemIndex] = action.payload;    
+      
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
+
+      state = {
+        ...state,
+        partList: updatedPartList,
         materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
         itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
         manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]

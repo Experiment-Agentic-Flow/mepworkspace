@@ -151,6 +151,20 @@ export class ItemManagerEffects {
       })
     ));
 
+    editCustomItem$ = createEffect(() => this.actions$.pipe(
+      ofType(ItemManagerActions.editCustomItem.type),
+      concatMap((action) => this.itemManagerService.updateCustomItem(action.payload)),
+      switchMap(updatedItem => [
+               ItemManagerActions.editCustomItemSuccess(updatedItem),
+               ItemManagerActions.setClearForm(true)
+        ]),
+      catchError(_ => {
+        return of(
+          ItemManagerActions.editCustomItemError(this.translocoService.translateObject('itemManager.editCustomItemError'))
+        );
+      })
+    ));
+
     loadMaterialsList$ = createEffect(() => this.actions$.pipe(
       ofType(ItemManagerActions.loadMaterialsList.type),
       concatMap(action => {

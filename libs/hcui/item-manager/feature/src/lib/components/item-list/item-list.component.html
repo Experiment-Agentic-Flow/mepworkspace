@@ -22,8 +22,8 @@
         [isEUContent]="isEUContent$ | async"
         [industry]="companyIndustry$ | async"
         [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
-        [inEditMode]="selectedItemId"
         (createCustomItem)='onCreateCustomItem($event)'
+        (editCustomItem)='onEditCustomItem($event)'
         (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
         (setClearForm)='onSetClearForm($event)'
         [selectedItem]="selectedItem"
