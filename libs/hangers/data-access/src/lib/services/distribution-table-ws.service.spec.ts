@@ -12,6 +12,19 @@ export const mockTable: Table = {
   distributionDimensionsList: null
 };
 
+export const mockTables: Table[] = [
+  {
+    id: '1',
+    presetName: 'dummy',
+    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }],
+  },
+  {
+    id: '2',
+    presetName: 'dummytwo',
+    distributionDimensionsList: [{ diameter: 5, maxHangersDistance: 78 }, { diameter: 1, maxHangersDistance: 25 }]
+  }
+];
+
 export const newTable: Table = {
   id: 'dummy',
   presetName: 'new',
@@ -55,6 +68,19 @@ describe('DistributionTableWsService', () => {
 
     const req = httpMock.expectOne(
       DistributionTableWsServiceMocks.baseUrl + `Table/5fc7b552f019caab3a653370`,
+      'call GET method'
+    );
+    expect(req.request.method).toBe('GET');
+  });
+
+  it('should get all tables', () => {
+    service.getAllTables().subscribe((tables: Table[]) => {
+      expect(tables.length).not.toBe(null);
+      expect(JSON.stringify(tables)).toEqual(JSON.stringify(mockTable));
+    });
+
+    const req = httpMock.expectOne(
+      DistributionTableWsServiceMocks.baseUrl + `Table`,
       'call GET method'
     );
     expect(req.request.method).toBe('GET');
