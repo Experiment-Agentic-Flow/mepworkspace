@@ -6,7 +6,8 @@ import {
   DxPopupTestDoubleComponent,
 } from '@hcworkspace/devextreme-test-doubles';
 import { SelectionGroupingComponent } from '@hcworkspace/shared/ui';
-import { TranslocoTestingModule, TranslocoService, TranslocoPipe } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxToolbarComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { of } from 'rxjs';
@@ -20,15 +21,6 @@ describe('SummaryToolbarComponent', () => {
   let fixture: ComponentFixture<SummaryToolbarComponent>;
 
   beforeEach(async(() => {
-    const translocoServiceStub = {
-      translate() {},
-      config: {
-        reRenderOnLangChange: false,
-      },
-      langChanges$: of(),
-    };
-    const translocoPipeStub = <any>{ transform() {} };
-
     const notificationServiceStub = {
       notifications$: new Subject().asObservable(),
     };
@@ -39,11 +31,10 @@ describe('SummaryToolbarComponent', () => {
         SummaryToolbarComponent,
         MockComponent(SummaryNotificationsComponent),
         MockComponent(SelectionGroupingComponent),
+        MockComponent(DxToolbarComponent)
       ],
       providers: [
-        { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: NotificationService, useFactory: () => notificationServiceStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
   }));
@@ -222,8 +213,10 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
-      const groupingComponent = fixture.debugElement.query(By.directive(SelectionGroupingComponent)).injector.get(SelectionGroupingComponent);
-      
+      const groupingComponent = fixture.debugElement
+        .query(By.directive(SelectionGroupingComponent))
+        .injector.get(SelectionGroupingComponent);
+
       expect(groupingComponent.shading).toBeFalsy();
     });
 
@@ -231,8 +224,10 @@ describe('SummaryToolbarComponent', () => {
       const fixture = TestBed.createComponent(SummaryToolbarComponent);
       fixture.detectChanges();
 
-      const notificationsComponent = fixture.debugElement.query(By.css('#toolbarPopup')).injector.get(DxPopupTestDoubleComponent);
-      
+      const notificationsComponent = fixture.debugElement
+        .query(By.css('#toolbarPopup'))
+        .injector.get(DxPopupTestDoubleComponent);
+
       expect(notificationsComponent.shading).toBeFalsy();
     });
   });

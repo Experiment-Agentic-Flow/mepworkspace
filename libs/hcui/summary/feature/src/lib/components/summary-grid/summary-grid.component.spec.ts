@@ -386,7 +386,6 @@ describe('SummaryGridComponent', () => {
       const dataSource = await component.gridOptions.dataSource.store().load();
       expect(dataSource.length).toEqual(expected.length);
       expected.forEach((result, index) => {
-        console.log(dataSource[index]);
         Object.keys(result).forEach(key => {
           expect(dataSource[index][key]).toEqual(result[key]);
         });
@@ -421,7 +420,6 @@ describe('SummaryGridComponent', () => {
       const dataSource = await component.gridOptions.dataSource.store().load();
       expect(dataSource.length).toEqual(expected.length);
       expected.forEach((result, index) => {
-        console.log(dataSource[index]);
         Object.keys(result).forEach(key => {
           expect(dataSource[index][key]).toEqual(result[key]);
         });
