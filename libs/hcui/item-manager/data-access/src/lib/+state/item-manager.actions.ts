@@ -249,7 +249,22 @@ export const getItemListPartsError = createAction(
 export const resetFolderState = createAction(
   '[Item Manager] Reset Folder State',
   (payload: any) => ({payload})
-)
+);
+
+export const editCustomItem = createAction(
+  '[Item Manager] Edit Custom Item',
+  (payload: CustomItemFormModel) => ({payload})
+);
+
+export const editCustomItemSuccess = createAction(
+  '[Item Manager] Edit Custom Item - Success',
+  (payload: PartViewModel) => ({payload})
+);
+
+export const editCustomItemError = createAction(
+  '[Item Manager] Edit Custom Item - Error',
+  (payload: any) => ({payload})
+);
 
 const allItemManagerActions = union({
   loadFolder,
@@ -299,7 +314,10 @@ const allItemManagerActions = union({
   deleteCustomItem,
   deleteCustomItemSuccess,
   deleteCustomItemError,
-  resetFolderState
+  resetFolderState,
+  editCustomItem,
+  editCustomItemSuccess,
+  editCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;
