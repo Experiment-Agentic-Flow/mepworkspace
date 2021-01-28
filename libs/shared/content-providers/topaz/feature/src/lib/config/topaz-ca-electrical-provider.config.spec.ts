@@ -128,7 +128,7 @@ describe('Topaz CA Electrical Provider Config', () => {
         [{
           dataField: 'pricePerUnit',
           caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'right',
+          cellTextAlign: 'left',
           allowSorting: true
         }]
       ));
