@@ -13,6 +13,7 @@ import { DistributionTableWsService } from '../../services/distribution-table-ws
 import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { Observable, throwError } from 'rxjs';
 
 export const mockTable: Table = {
   id: '',
@@ -125,6 +126,13 @@ describe('DistributionComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should create table', () => {
+    component.createTable(component.table);
+    setTimeout(() => {
+      expect(component.table).toEqual(mockTable);
+    }, 100);
+  });
+
   it('get table by id', () => {
     component.getTable();
     setTimeout(() => {
@@ -132,10 +140,11 @@ describe('DistributionComponent', () => {
     }, 100);
   });
 
-  it('get all tables', () => {
+  it('get all tables success', () => {
     component.getAllTables();
     expect(component.tables.length).toEqual(2);
   });
+
 
   it('get preference by userId', () => {
     component.setPreferences();
@@ -163,4 +172,5 @@ describe('DistributionComponent', () => {
       expect(component.tables.length).toEqual(4);
     }, 100);
   });
+
 });
