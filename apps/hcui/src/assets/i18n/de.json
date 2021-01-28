@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -1263,8 +1264,7 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "clear": "Löschen"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
