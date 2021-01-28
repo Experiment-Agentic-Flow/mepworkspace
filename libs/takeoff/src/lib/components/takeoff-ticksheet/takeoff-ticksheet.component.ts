@@ -18,7 +18,7 @@ import { takeWhile, map, withLatestFrom, switchMap, take, filter } from 'rxjs/op
 import { combineLatest, Observable, of, EMPTY, merge } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentDataService, ContentDataFacade, DataFilter } from '@hcworkspace/content-data';
-import { HotkeysService, Hotkey } from 'angular2-hotkeys';
+import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
 import { watch } from 'rxjs-watcher';
 import * as $ from 'jquery';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';

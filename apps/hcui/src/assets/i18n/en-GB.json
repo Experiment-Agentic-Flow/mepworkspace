@@ -11,6 +11,7 @@
   "continue": "Continue",
   "statusLabel": "Status",
   "ok": "Ok",
+  "clear": "Clear",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -575,7 +576,7 @@
       "discountMultiplier": "Discount Multiplier",
       "labor": "Labour",
       "hrs": "Hrs",
-      "pricePerUnit": "Price / Labour Unit",
+      "priceLaborUnit": "Price / Labour Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",
@@ -811,6 +812,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalogue Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
@@ -1261,8 +1263,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "clear": "Clear"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",
@@ -1274,7 +1275,8 @@
     "hrs": "Hrs",
     "noData": "No data",
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater"
+    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater",
+    "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
     "grid": {

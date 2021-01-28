@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -575,7 +576,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -811,6 +812,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -929,7 +931,7 @@
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
-    "itemDescription": "Bezeichnung",
+    "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
     "size": "Abmessung",
@@ -1262,8 +1264,7 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "clear": "Löschen"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
@@ -1275,7 +1276,8 @@
     "hrs": "Std",
     "noData": "Keine Daten",
     "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
-    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben"
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
+    "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
   },
   "contracts": {
     "grid": {

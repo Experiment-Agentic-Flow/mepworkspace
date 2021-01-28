@@ -1,17 +1,12 @@
 @import 'theme.scss';
 
-::ng-deep #customItemSidePanel .header {
+:host ::ng-deep #customItemSidePanel .header {
   background-color: $col_gray_light;
 }
 
-::ng-deep #customItemSidePanel .side-panel-right.open {
-  width: 385px;
+:host ::ng-deep #customItemSidePanel .side-panel-right.open {
   margin-top: 95px;
   height: calc(100% - 80px);
-}
-
-.custom-item-grid-container {
-  width: calc(100% - 300px);
 }
 
 .wbs-form {
