@@ -169,11 +169,6 @@ export const createCustomItemError = createAction(
   (payload: any) => ({payload})
 );
 
-export const setClearForm = createAction(
-  '[Item Manager] Set Clear Form',
-  (payload: boolean) => ({payload})
-);
-
 export const loadMaterialsList = createAction (
   '[Item Manager] Load Materials Lists'
 );
@@ -297,8 +292,7 @@ const allItemManagerActions = union({
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,
-  createCustomItemError,
-  setClearForm,
+  createCustomItemError,  
   loadMaterialsList,
   loadMaterialsListSuccess,
   loadMaterialsListFailed,

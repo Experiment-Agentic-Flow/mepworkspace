@@ -26,7 +26,6 @@ export class ItemManagerFacade {
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
   itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
-  clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
   materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
@@ -104,10 +103,6 @@ export class ItemManagerFacade {
 
   editCustomItem(customItem: CustomItemFormModel) {
     this.store.dispatch(ItemManagerActions.editCustomItem(customItem));
-  }
-
-  setClearForm(clearForm: boolean) {
-    this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
   }
 
   loadMaterialsList(){
