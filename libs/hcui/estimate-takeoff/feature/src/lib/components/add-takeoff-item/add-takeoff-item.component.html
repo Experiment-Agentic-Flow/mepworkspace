@@ -1,18 +1,19 @@
-<ng-container *ngIf="estimateLineItem">
-  <mep-ui-slider-panel
-    id="addTakeoffItemSlider"
-    [canTrapFocus]="true"
-    direction="right"
-    [isOpen]="isOpen$ | async"
-    [showCloseBtn]="false"
-    [isHeaderHidden]="false"
-    *transloco="let t; read: 'estimateTakeoff.addItem'"
-  >
-    <ng-template #headerTitleTemplate>
-      <h2 class="title">{{ t('takeoffItem') }}</h2>
-    </ng-template>
+<mep-ui-slider-panel
+  id="addTakeoffItemSlider"
+  [canTrapFocus]="true"
+  [panelWidth]="382"
+  direction="right"
+  [isOpen]="isOpen$ | async"
+  [showCloseBtn]="false"
+  [isHeaderHidden]="false"
+  *transloco="let t; read: 'estimateTakeoff.addItem'"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">{{ t('takeoffItem') }}</h2>
+  </ng-template>
 
-    <ng-template #panelContent>
+  <ng-template #panelContent>
+    <ng-container *ngIf="estimateLineItem">
       <div class="row item-details">
         <div class="col-md-6">
           <div class="item-description-title">{{ t('itemDescription') }}</div>
@@ -44,6 +45,6 @@
         [priceLaborQuantity]="priceLaborQuantity"
         [currencySymbol]="currencySymbol$ | async"
       ></mep-pricing-labor>
-    </ng-template>
-  </mep-ui-slider-panel>
-</ng-container>
+    </ng-container>
+  </ng-template>
+</mep-ui-slider-panel>

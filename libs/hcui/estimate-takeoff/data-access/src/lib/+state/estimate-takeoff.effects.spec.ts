@@ -1,4 +1,4 @@
-import { cold } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 import { EstimateLineItem } from './../models/estimate-line-item';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
@@ -117,33 +117,30 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('fetchLuckinsItemPrice$', () => {
-    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', fakeAsync(() => {
+    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', () => {
       let estimateItem: EstimateLineItem = <any>{};
-      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }));
-      estimateItemService = TestBed.inject(EstimateLineItemService);
-
       estimateItem.unitPrice = 1;
+      estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(of(estimateItem));
 
+      actions$ = hot('a', { a: EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }) });
       effect = TestBed.inject(EstimateTakeoffEffects);
 
-      const emits = [];
-      effect.fetchLuckinsItemPrice$.subscribe((result) => {
-        emits.push(result);
-        expect(result).toEqual(EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }));
-      });
-      tick();
+      expect(effect.fetchLuckinsItemPrice$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }) })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    }));
-
+    });
 
     it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createLuckinsItemWithPrice()', fakeAsync(() => {
       actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: <any>{} }));
       estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error' };
-      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(cold('#', {}, errorMessage));
+      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(
+        cold('#', {}, errorMessage)
+      );
 
       effect = TestBed.inject(EstimateTakeoffEffects);
 
