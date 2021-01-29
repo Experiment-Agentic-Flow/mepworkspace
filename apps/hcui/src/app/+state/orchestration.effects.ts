@@ -406,8 +406,8 @@ export class OrchestrationEffects {
   @Effect()
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
-    withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.appSettingsFacade.companySettings$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
-    filter(([action, featureNewTakeoff, companySettings, selectedEstimate, featureScheduleItems, allDrawings]) => {
+    withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+    filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
       const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
       if( featureNewTakeoff === false){
         return false;
@@ -418,12 +418,12 @@ export class OrchestrationEffects {
       if(selectedEstimate.version == 2){
          return false;
       }
-      if((companySettings.region === 'US' || companySettings.region === 'CA') && companySettings.industry === DiscriminatorIndustry.Mechanical){
+      if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
         return false;
       }
       return true;
     }),
-    map(([action, featureNewTakeoff, companySettings, selectedEstimate, featureScheduleItems, allDrawings]) => {
+    map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
       selectedEstimate.version = 2;
       return new EditEstimate(selectedEstimate,featureScheduleItems );
     })

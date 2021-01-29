@@ -907,15 +907,12 @@ describe('Orchestration effects', () => {
     const estimate = <Estimate>{
       name: 'estimateName',
       id: 'estimateId',
-      region: 'CA',
+      region: 'UK',
       industry: 'Electrical',
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
-
-    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical', region: 'UK' });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -941,8 +938,6 @@ describe('Orchestration effects', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical', region: 'UK' });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -957,9 +952,6 @@ describe('Orchestration effects', () => {
 
     const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
     drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
-
-    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical', region: 'UK' });
 
     const estimate = <Estimate>{
       name: 'estimateName',
@@ -992,14 +984,11 @@ describe('Orchestration effects', () => {
       name: 'estimateName',
       id: 'estimateId',
       region: 'CA',
-      industry: 'Mechanical',
+      industry: 'Electrical',
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
-
-    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical', region: 'UK' });
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1030,9 +1019,6 @@ describe('Orchestration effects', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.companySettings$ = of(<any>{ industry: 'Electrical', region: 'UK' });
-
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new UpdateEstimateVersion() });
@@ -1059,15 +1045,12 @@ describe('Orchestration effects', () => {
         const estimate = <Estimate>{
           name: 'estimateName',
           id: 'estimateId',
-          region: 'CA',
+          region: regionValue,
           industry: 'Mechanical',
           version: 1,
         };
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
         estimatesFacade.selectedEstimates$ = of(estimate);
-
-        const appSettingsFacade: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        appSettingsFacade.companySettings$ = of(<any>{ industry: 'Mechanical', region: regionValue });
 
         const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
