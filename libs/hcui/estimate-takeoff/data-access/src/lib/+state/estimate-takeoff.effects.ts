@@ -42,7 +42,7 @@ export class EstimateTakeoffEffects {
       switchMap((action) =>
         this.estimateItemService.createLuckinsItemWithPrice(action.item).pipe(
           take(1),
-          map((item) => {
+          map((item: EstimateLineItem) => {
             return EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
           }),
           catchError(async (error) => {

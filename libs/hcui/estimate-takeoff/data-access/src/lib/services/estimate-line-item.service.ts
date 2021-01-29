@@ -70,9 +70,9 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((itemLibraryItem) => {
           const item = <EstimateLineItem>{
-            id: '',
+            id: null,
             catalog: Catalog.Custom,
-            catalogNumber: '', //TODO: HON-7312
+            catalogNumber: itemLibraryItem.catalogNumber,
             discountMultiplier: 1,
             estimateId: estimateId,
             itemId: itemId,
@@ -84,12 +84,18 @@ export class EstimateLineItemService {
             material: itemLibraryItem.material,
             netPrice: 0,
             priceTotal: 0,
-            priceLaborUnit: itemLibraryItem.pricePer,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
             size: itemLibraryItem.sizeString,
             sizes: [],
             unitPrice: itemLibraryItem.price,
             quantity: 0,
           };
+
+          const numericPriceLaborUnit = parseFloat(itemLibraryItem.pricePer);
+          if (numericPriceLaborUnit) {
+            item.priceLaborUnit = numericPriceLaborUnit;
+          }
 
           return item;
         })
@@ -106,7 +112,7 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((luckinsFitting) => {
           const item = <EstimateLineItem>{
-            id: '',
+            id: null,
             catalog: Catalog.Luckins,
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             discountMultiplier: 1,
@@ -120,7 +126,8 @@ export class EstimateLineItemService {
             material: luckinsFitting.materialName,
             netPrice: 0,
             priceTotal: 0,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceUnit,
+            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
+            priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
             size: luckinsFitting.sizesString[0],
             sizes: [],
             unitPrice: 0,
@@ -142,7 +149,7 @@ export class EstimateLineItemService {
         filter((details) => !!details),
         map((topazFitting) => {
           const item = <EstimateLineItem>{
-            id: '',
+            id: null,
             catalog: Catalog.Topaz,
             catalogNumber: topazFitting.usCatalogueNumber,
             discountMultiplier: 1,
@@ -156,12 +163,18 @@ export class EstimateLineItemService {
             material: topazFitting.materialName,
             netPrice: 0,
             priceTotal: 0,
-            priceLaborUnit: topazFitting.laborUnit,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: topazFitting.laborUnit,
             size: topazFitting.size,
             sizes: [],
             unitPrice: topazFitting.usPrice,
             quantity: 0,
           };
+
+          const numericPriceLaborUnit = parseFloat(topazFitting.pricePerUnit);
+          if (numericPriceLaborUnit) {
+            item.priceLaborUnit = numericPriceLaborUnit;
+          }
 
           const numericLabor = parseFloat(topazFitting.trimbleLabor);
           if (numericLabor) {

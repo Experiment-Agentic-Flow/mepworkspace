@@ -36,7 +36,7 @@ describe('EstimateLineItemService', () => {
     subProductName: ' ',
     usCatalogueNumber: '12345',
     canCatalogueNumber: '12345',
-    laborUnit: ' ',
+    laborUnit: '100',
     canPrice: 1,
     netPrice: 1,
     unitPrice: 1,
@@ -115,7 +115,8 @@ describe('EstimateLineItemService', () => {
       material: 'materialName',
       netPrice: 0,
       priceTotal: 0,
-      priceLaborUnit: 'M',
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1 M',
       size: 'size',
       sizes: [],
       unitPrice: 0,
@@ -164,9 +165,9 @@ describe('EstimateLineItemService', () => {
     subject.createEstimateLineItemFromCatalog('1', 'item-library', '1');
 
     expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
-      id: '',
+      id: null,
       catalog: 'Custom',
-      catalogNumber: '',
+      catalogNumber: 'testCatalog',
       discountMultiplier: 1,
       estimateId: '1',
       itemId: '1',
@@ -178,7 +179,8 @@ describe('EstimateLineItemService', () => {
       material: 'copper',
       netPrice: 0,
       priceTotal: 0,
-      priceLaborUnit: '100',
+      priceLaborUnit: 100,
+      priceLaborUnitDisplayValue: '100',
       size: 'No Size',
       sizes: [],
       unitPrice: '123.89',
@@ -235,7 +237,7 @@ describe('EstimateLineItemService', () => {
         };
 
         const expectedEstimateLineItem = {
-          id: '',
+          id: null,
           catalog: 'Luckins',
           catalogNumber: 'cat-number',
           discountMultiplier: 1,
@@ -249,7 +251,8 @@ describe('EstimateLineItemService', () => {
           material: 'materialName',
           netPrice: 0,
           priceTotal: 0,
-          priceLaborUnit: 'M',
+          priceLaborUnit: 100,
+          priceLaborUnitDisplayValue: '100 M',
           size: 'size',
           sizes: [],
           unitPrice: 0,
@@ -271,8 +274,7 @@ describe('EstimateLineItemService', () => {
         luckinsSearchService.getItemDetails = () => of({ ...luckinsItem, sizes: [] });
         subject.createEstimateLineItemFromCatalog('1', provider, '1');
         expect(estimateTakeoffFacade.fetchLuckinsItemPrice).toHaveBeenCalledWith({
-          ...expectedEstimateLineItem,
-          priceLaborUnit: undefined,
+          ...expectedEstimateLineItem
         });
       }
     );
@@ -292,7 +294,7 @@ describe('EstimateLineItemService', () => {
         subject.createEstimateLineItemFromCatalog('1', provider, '1');
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
-          id: '',
+          id: null,
           catalog: 'Topaz',
           catalogNumber: '12345',
           discountMultiplier: 1,
@@ -306,7 +308,8 @@ describe('EstimateLineItemService', () => {
           material: ' ',
           netPrice: 0,
           priceTotal: 0,
-          priceLaborUnit: ' ',
+          priceLaborUnit: 100,
+          priceLaborUnitDisplayValue: '100',
           size: 'No Size',
           sizes: [],
           unitPrice: 123.89,
@@ -331,7 +334,7 @@ describe('EstimateLineItemService', () => {
         subject.createEstimateLineItemFromCatalog('1', provider, '1');
 
         expect(estimateTakeoffFacade.setSelectedEstimateLineItem).toHaveBeenCalledWith({
-          id: '',
+          id: null,
           catalog: 'Topaz',
           catalogNumber: '12345',
           discountMultiplier: 1,
@@ -345,7 +348,8 @@ describe('EstimateLineItemService', () => {
           material: ' ',
           netPrice: 0,
           priceTotal: 0,
-          priceLaborUnit: ' ',
+          priceLaborUnit: 100,
+          priceLaborUnitDisplayValue: '100',
           size: 'No Size',
           sizes: [],
           unitPrice: 123.89,

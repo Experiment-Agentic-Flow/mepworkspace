@@ -14,7 +14,7 @@ export const toggleAddTakeoffItemSlider = createAction(
 );
 
 export const setSelectedEstimateLineItem = createAction(
-  '[EstimateTakeoff] Set Selected Estimate Line Item',
+  '[EstimateTakeoff] Set Selected EstimateLineItem',
   props<{ item: EstimateLineItem }>()
 );
 
@@ -23,7 +23,7 @@ export const fetchLuckinsItemPrice = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected Estimate Line Item');
+export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
 
 export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
 

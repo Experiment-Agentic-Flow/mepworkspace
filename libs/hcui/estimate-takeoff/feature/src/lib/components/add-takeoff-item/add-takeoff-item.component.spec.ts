@@ -29,7 +29,8 @@ describe('AddTakeoffItemComponent', () => {
     material: 'copper',
     netPrice: 0,
     priceTotal: 0,
-    priceLaborUnit: '100',
+    priceLaborUnit: 100,
+    priceLaborUnitDisplayValue: '100',
     size: 'No Size',
     sizes: [],
     unitPrice: 1,
@@ -134,7 +135,8 @@ describe('AddTakeoffItemComponent', () => {
         labor: 1,
       },
       quantity: 1,
-      priceLaborUnit: '1',
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
     };
     fixture.detectChanges();
 
