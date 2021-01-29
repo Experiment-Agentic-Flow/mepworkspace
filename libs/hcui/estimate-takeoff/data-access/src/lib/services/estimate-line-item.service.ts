@@ -23,14 +23,13 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
   }
 
-  loadTakeoff(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
+  loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       onRemoved: () => datasource.reload(),
-      onInserted: () => datasource.reload()
     };
 
     const store = AspNetData.createStore(options);
@@ -43,6 +42,7 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(filterOptions),
+      reshapeOnPush: true
     });
 
     return datasource;
