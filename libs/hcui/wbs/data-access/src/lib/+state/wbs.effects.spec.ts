@@ -17,7 +17,7 @@ import { WbsFacade } from './wbs.facade';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { ListNodesResponse, NodeResponse } from 'trimble-connect-sdk';
 import { using } from 'jasmine-test-cases';
-import { WbsNode } from '../models/wbs-node.model';
+import { WbsNode } from '../models/wbs-node';
 import { LogsFacade } from '@hcworkspace/logger';
 
 describe('WbsEffects', () => {
