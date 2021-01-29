@@ -14,18 +14,22 @@ export class SummaryGridColumnDefinition {
 
   itemType = createColumnOptions({
     dataField: 'itemType',
-    caption: this.translocoService.translate('summary.grid.itemType')
+    caption: this.translocoService.translate('summary.grid.itemType'),
+    sortIndex: 0,
+    sortOrder: 'asc'
   });
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogueNumber',
-    caption: this.translocoService.translate('summary.grid.catalogueNumber'),
+    caption: this.translocoService.translate('summary.grid.catalogueNumber')
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('summary.grid.itemDescription'),
     width: 300,
+    sortIndex: 1,
+    sortOrder: 'asc'
   });
 
   size = createColumnOptions({
