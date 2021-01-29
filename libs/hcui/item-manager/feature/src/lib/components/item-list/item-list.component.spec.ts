@@ -134,7 +134,9 @@ describe('ItemManagerListComponent', () => {
       loadManufacturersList(){},
       loadItemTypesList(){},
       loadMaterialsList(){},
-      resetFolderState() { }
+      resetFolderState() { },
+      editCustomItem() {},
+      openCreateCustomItemModal() {}    
     };
     
     TestBed.configureTestingModule({
@@ -566,24 +568,83 @@ describe('ItemManagerListComponent', () => {
     });
   });
 
-  it('onGridReady() should set isGridRendered to true if currently false', ()=> {
-    const fixture = TestBed.createComponent(ItemManagerListComponent);
-    const component = fixture.componentInstance;
-    component.isGridRendered = false;
+  describe('onGridReady()', () => {
+    it('should set isGridRendered to true if currently false', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.isGridRendered = false;
 
-    component.onGridReady({});
+      component.onGridReady({});
 
-    expect(component.isGridRendered).toEqual(true);
-  });
+      expect(component.isGridRendered).toEqual(true);
+    });
 
-  it('onGridReady() should leave isGridRendered as true if currently true', ()=> {
-    const fixture = TestBed.createComponent(ItemManagerListComponent);
-    const component = fixture.componentInstance;
-    component.isGridRendered = true;
+    it('should leave isGridRendered as true if currently true', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.isGridRendered = true;
 
-    component.onGridReady({});
+      component.onGridReady({});
 
-    expect(component.isGridRendered).toEqual(true);
+      expect(component.isGridRendered).toEqual(true);
+    });
+
+    it('should set the grids selected row to the selectedItemId if one is set and row isnt selected', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.selectedItemId = "154613013"
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+
+      component.onGridReady({});
+
+      expect(selectedRowSpy).toHaveBeenCalledWith(["154613013"],false);
+    });
+
+    it('should not select a row on the grid if selectedItemId is falsy', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(false);
+      component.selectedItemId = ""
+      
+      component.onGridReady({});
+
+      expect(selectedRowSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not set the grids selected row to the selectedItemId if one is set and the row is already selected', ()=> {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      component.itemListGrid = <any>{
+        instance: {
+          isRowSelected(){},
+          selectRows(){}
+        }
+      }
+
+      const selectedRowSpy = spyOn(component.itemListGrid.instance,"selectRows");
+      spyOn(component.itemListGrid.instance,"isRowSelected").and.returnValue(true);
+      component.selectedItemId = "411544514"
+      
+      component.onGridReady({});
+
+      expect(selectedRowSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('updateRowSelection()', () => {
@@ -867,6 +928,94 @@ describe('ItemManagerListComponent', () => {
       component.onCreateCustomItem(expected);
 
       expect(spy).toHaveBeenCalledWith(expected);
+    });
+  });
+
+  describe('onEditCustomItem', () => {
+    it('should set the parentId to the activeArea id, id to the selctedItemId and call editCustomItem on the facade ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const editCustomItemspy = spyOn(itemManagerFacadeStub, 'editCustomItem');
+
+      component.activeArea = <any>{ id: "active area id" };
+      component.selectedItemId = "item selected to be edited"
+
+      const customItem = <CustomItemFormModel>{
+        parentId: "",
+        id: "",
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      const expectedCustomItem = <CustomItemFormModel>{
+        parentId: "active area id",
+        id: "item selected to be edited",
+        description: '',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        sizes: [],
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      component.onEditCustomItem(customItem);
+      expect(editCustomItemspy).toHaveBeenCalledWith(expectedCustomItem);
+    });
+
+    it('should not close the create/edit panel if no item is selected ', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const closePanelspy = spyOn(component, 'closePanel');
+      component.selectedItemId = ""
+      component.onCancelEditClicked();
+      expect(closePanelspy).not.toHaveBeenCalledWith();
+    });
+  });
+
+  describe('onEditItemClicked', () => {
+    it('should open the side panel containing the Edit Custom Item form if not already open', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
+      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.sidePanelOpen = false
+          
+      component.onEditItemClicked();
+      expect(openCreateCustomItemModalSpy).toHaveBeenCalled();
+      expect(closeCreateCustomItemModalSpy).not.toHaveBeenCalled();
+    });
+
+    it('should close the side panel containing the Edit Custom Item form if already open', () => {
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+      const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
+      const openCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'openCreateCustomItemModal');
+      const closeCreateCustomItemModalSpy = spyOn(itemManagerFacadeStub, 'closeCreateCustomItemModal');
+
+      component.sidePanelOpen = true
+          
+      component.onEditItemClicked();
+      expect(openCreateCustomItemModalSpy).not.toHaveBeenCalled();
+      expect(closeCreateCustomItemModalSpy).toHaveBeenCalled();
     });
   });
 
