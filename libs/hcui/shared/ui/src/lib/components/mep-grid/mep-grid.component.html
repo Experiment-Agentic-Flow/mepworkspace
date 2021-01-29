@@ -1,6 +1,5 @@
 <dx-data-grid #grid id="mepGrid" [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
   <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick" [autoExpandAll]="false"></dxo-grouping>
-  <dxo-sorting [mode]="gridOptions?.sortMode"></dxo-sorting>
 
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
   <mep-common-cell-templates

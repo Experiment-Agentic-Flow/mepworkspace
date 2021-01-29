@@ -26,7 +26,7 @@ export interface DxGridOptions {
   showBorders: boolean;
   showColumnHeaders: boolean;
   scrolling: DxScrollOptions;
-  sorting: {};
+  sorting: { mode: 'none' | 'multiple' | 'single' };
   stateStoring: DxStateStoreOptions;
   visible: boolean;
   width: number | string;
@@ -37,7 +37,6 @@ export interface DxGridOptions {
 export interface MEPGridOptions extends DxGridOptions {
   currencySymbol?: string;
   extensionMethods?: MEPExtensionMethods;
-  sortMode: 'none' | 'multiple' | 'single';
 }
 
 export const defaultMEPGridOptions: MEPGridOptions = {
@@ -57,8 +56,7 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   showBorders: true,
   showColumnHeaders: true,
   scrolling: createScrollOptions(),
-  sorting: {},
-  sortMode: 'none',
+  sorting: { mode: 'none' },
   stateStoring: createStateStoreOptions(),
   visible: true,
   width: undefined,
