@@ -415,6 +415,52 @@ describe('CreateCustomItemComponent', () => {
     });
   });
 
+  describe('editForm()', () => {
+    it('should set the form to the values in the line passed in to edit)', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.isFormSubmitted = true;
+      component.itemCatalogDescription = mockItemCatalogDescriptionComponent;
+      component.customItemForm = component.createFormObject(viewModel);
+      
+      
+      const lineToEditViewModel = <CustomItemFormModel>{
+        description:"Edited description",
+        catalogNumber: "edited catalogue number",
+        price: 12356,
+        pricePer: "edited price per",
+        labor: 1.56, 
+        sizeOne: "15ft",
+        sizeTwo: "20 metres",
+        sizeThree: "100 inches",
+        sizes: ["15ft","20 metres","100 inches"],
+        material: "Gold",
+        itemType: "Pipe",
+        manufacturer: "Neils Gold imporium",
+        quantityIs: QuantityIs.LengthBased
+      }
+
+      component.editForm(lineToEditViewModel);
+
+      expect(component.customItemForm.controls['description'].value).toEqual(lineToEditViewModel.description);
+      expect(component.customItemForm.controls['catalogNumber'].value).toEqual(lineToEditViewModel.catalogNumber);
+      expect(component.customItemForm.controls['price'].value).toEqual(lineToEditViewModel.price);
+      expect(component.customItemForm.controls['pricePer'].value).toEqual(lineToEditViewModel.pricePer);
+      expect(component.customItemForm.controls['labor'].value).toEqual(lineToEditViewModel.labor);
+      expect(component.customItemForm.controls['sizeOne'].value).toEqual(lineToEditViewModel.sizeOne);
+      expect(component.customItemForm.controls['sizeTwo'].value).toEqual(lineToEditViewModel.sizeTwo);
+      expect(component.customItemForm.controls['sizeThree'].value).toEqual(lineToEditViewModel.sizeThree);
+      expect(component.customItemForm.controls['material'].value).toEqual(lineToEditViewModel.material);
+      expect(component.customItemForm.controls['itemType'].value).toEqual(lineToEditViewModel.itemType);
+      expect(component.customItemForm.controls['manufacturer'].value).toEqual(lineToEditViewModel.manufacturer);
+      expect(component.customItemForm.controls['quantityIs'].value).toEqual(lineToEditViewModel.quantityIs);
+
+      expect(component.isFormSubmitted).toEqual(false);
+    });
+
+  });
+
   describe('size fields', () => {
     it('resetSize() should reset size field by id and call setSizeFieldsDisabled()', () => {
       const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
