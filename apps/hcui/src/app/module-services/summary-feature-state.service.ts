@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';

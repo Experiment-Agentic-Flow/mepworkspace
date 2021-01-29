@@ -11,10 +11,9 @@ import { estimatesRoutes, EstimateNameComponent } from '@hcworkspace/hcui/estima
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   MepCustomerComponent,
-  AccessGuard,
   CustomerResolverService,
   LicenseExpiredComponent,
-} from '@hcworkspace/meplicense';
+} from '@hcworkspace/hcui/mep-license/feature';
 import { takeoffRoutes, ticksheetRoutes, TakeoffResolverService, TakeoffGuard } from '@hcworkspace/takeoff';
 import { drawingRoutes, DrawingsResolver } from '@hcworkspace/hcui/drawings/feature';
 import { EstimatesGuard } from '@hcworkspace/hcui/estimates/feature';
@@ -53,6 +52,7 @@ import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { AccessGuard } from './services/guards/access.guard';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -93,14 +93,20 @@ const estimateSetupRoutes: Route[] = [
 ];
 
 const appRoutes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
+  { path: 'externalRedirect', component: RedirectGuard, 
+    canActivate: [RedirectGuard] 
+  },
+  { path: '',
+    redirectTo: 'estimates',
+    pathMatch: 'full'
+    //children: [...estimatesRoutes] 
+  },
   {
     path: 'customers',
     component: MepCustomerComponent,
     canActivate: [MepAuthenticateGuard],
     resolve: { CustomerResolverService },
   },
-  { path: '', children: [...estimatesRoutes] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   {
     path: 'eula',
@@ -117,12 +123,11 @@ const appRoutes: Routes = [
   { path: 'mcaareload', component: McaaAuthenticationComponent, canActivate: [MepAuthenticateGuard, AccessGuard] },
   { path: 'apiError', component: ApierrorComponent },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'estimates', children: [...estimatesRoutes] },
+  { path: 'estimates', children: [...estimatesRoutes], canActivate: [MepAuthenticateGuard, AccessGuard] },
   {
     path: 'mycontent',
     children: [...itemManagerRoutes],
     canActivate: [MepAuthenticateGuard],
-    //canActivateChild: [MyContentGuard],
     data: {
       myContentGuard: { redirectTo: 'estimates' },
     },

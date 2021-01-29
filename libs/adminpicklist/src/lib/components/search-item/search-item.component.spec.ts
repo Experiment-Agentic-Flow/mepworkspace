@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
-import { PersistConfigService, TicksheetService } from '@hcworkspace/persist';
 import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -41,7 +40,6 @@ describe('SearchItemComponent', () => {
       declarations: [SearchItemComponent],
       providers: [
         Store,
-        { provide: PersistConfigService, useValue: {} },
         { provide: ContentDataService, useFactory: () => ticksheetStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: TicksheetService, useFactory: () => ticksheetStub },

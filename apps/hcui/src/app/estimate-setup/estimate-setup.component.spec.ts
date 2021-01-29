@@ -8,12 +8,12 @@ import { of, Observable, EMPTY } from 'rxjs';
 import { By } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { StoreModule } from '@ngrx/store';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { HcuiPicklistFeatureModule } from '@hcworkspace/hcui/picklist/feature';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access'
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 
 @Component({ template: '' })
