@@ -586,9 +586,7 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "noData": "No data",
-      "noDataText1": "There are no items to display. Go to",
-      "noDataTextNavigateLink": "Takeoff",
-      "noDataText2": "to add items.",
+      "noDataText": "There are no items to display.",
       "options": {
         "reset": "Reset",
         "contains": "Contains",

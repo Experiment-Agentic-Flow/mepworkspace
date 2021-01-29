@@ -586,9 +586,7 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
-      "noDataText1": "Keine Artikel zum Anzeigen vorhanden. Wechseln Sie zu",
-      "noDataTextNavigateLink": "Stückliste",
-      "noDataText2": "und fügen Sie Artikel hinzu",
+      "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",

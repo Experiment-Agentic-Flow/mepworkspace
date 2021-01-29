@@ -81,9 +81,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should prepare no data text on content ready', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText1').and.returnValue('noDataText1');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -104,41 +102,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
-    }));
-
-    it('should navigate to takeoff when click link from no data text', fakeAsync(() => {
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText1').and.returnValue('noDataText1');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText2').and.returnValue('noDataText2');
-
-      const grid = document.createElement('div');
-      const noDataSpan = document.createElement('span');
-      noDataSpan.className = 'dx-datagrid-nodata';
-      grid.append(noDataSpan);
-      const contentReadyEventArgs = {
-        component: {
-          element() {
-            return grid;
-          },
-        },
-      };
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      fixture.detectChanges();
-
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
-      tick(100);
-
-      noDataSpan.getElementsByTagName('a')[0].click();
-
-      expect(router.navigate).toHaveBeenCalledWith(['/takeoff']);
+      expect(noDataSpan.innerText).toEqual('noDataText');
     }));
 
     it('should not show the no data text when grid have items', () => {
@@ -165,9 +129,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText1').and.returnValue('noDataText1');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataTextNavigateLink').and.returnValue('noDataTextNavigateLink');
-      translateSpy.withArgs('estimateTakeoff.grid.noDataText2').and.returnValue('noDataText2');
+      translateSpy.withArgs('estimateTakeoff.grid.noDataText').and.returnValue('noDataText');
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
@@ -188,7 +150,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       window.dispatchEvent(new Event('resize'));
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText1 noDataTextNavigateLink noDataText2');
+      expect(noDataSpan.innerText).toEqual('noDataText');
     }));
   });
 
