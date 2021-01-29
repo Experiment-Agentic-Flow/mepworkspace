@@ -586,9 +586,7 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données",
-      "noDataText1": "Il n'y a pas d'articles à afficher. Accédez à",
-      "noDataTextNavigateLink": "Saisie",
-      "noDataText2": "pour ajouter des articles.",
+      "noDataText": "Il n'y a pas d'articles à afficher.",
       "options": {
         "reset": "Réinitialiser",
         "contains": "Contient",

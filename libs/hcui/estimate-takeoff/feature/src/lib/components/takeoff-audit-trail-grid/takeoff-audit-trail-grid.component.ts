@@ -66,20 +66,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText1')} `);
-
-      const takeoffLink = document.createElement('a');
-      takeoffLink.id = 'noDataSpanTakeoffLink';
-      takeoffLink.style.cursor = 'pointer';
-      takeoffLink.style.fontWeight = 'bold';
-      takeoffLink.href = 'javascript:;';
-      takeoffLink.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataTextNavigateLink')} `);
-      takeoffLink.onclick = () => {
-        this.router.navigate(['/takeoff']);
-      };
-      replaceNoDataSpan.append(takeoffLink);
-
-      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText2')}`);
+      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText')}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);
