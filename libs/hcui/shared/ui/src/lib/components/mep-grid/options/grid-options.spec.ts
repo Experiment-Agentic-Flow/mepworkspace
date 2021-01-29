@@ -31,7 +31,7 @@ describe('createGridOptions', () => {
     expect(options.showBorders).toEqual(true);
     expect(options.showColumnHeaders).toEqual(true);
     expect(options.scrolling).toEqual(defaultScrollOptions);
-    expect(options.sorting).toEqual({});
+    expect(options.sorting).toEqual({ mode: 'none' });
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
     expect(options.stateStoring).toEqual(defaultStateStoreOptions)
@@ -41,8 +41,8 @@ describe('createGridOptions', () => {
   });
 
   it('should maintain configured column options over their defaults', () => {
-    const onContentReady = event => {};
-    const onEditorPreparing = event => {};
+    const onContentReady = event => { };
+    const onEditorPreparing = event => { };
 
     const options = createGridOptions({
       dataSource: [{}],

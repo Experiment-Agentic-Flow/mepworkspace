@@ -1,7 +1,7 @@
 {
   "providerName": "Trade Service",
   "catalogueNumber": "Katalognummer",
-  "description": "Bezeichnung",
+  "description": "Artikel Bezeichnung",
   "size": "Abmessung",
   "itemType": "Elementtyp",
   "manufacturer": "Hersteller",

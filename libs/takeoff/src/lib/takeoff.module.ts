@@ -43,6 +43,7 @@ import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/sh
 import { SharedContentProvidersTopazFeatureModule } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedContentProvidersAssembliesFeatureModule } from '@hcworkspace/shared/content-providers/assemblies/feature';
 
 export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
 
@@ -80,7 +81,8 @@ export const ticksheetRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     SharedContentProvidersBuildingDataFeatureModule,
     SharedContentProvidersLuckinsFeatureModule,
-    SharedContentProvidersTopazFeatureModule
+    SharedContentProvidersTopazFeatureModule,
+    SharedContentProvidersAssembliesFeatureModule
   ],
   declarations: [
     ContentSearchDialogComponent,

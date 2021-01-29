@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChange } from '@angular/core';
-import { HotkeysService, Hotkey } from 'angular2-hotkeys';
+import { HotkeysService, Hotkey, ExtendedKeyboardEvent } from 'angular2-hotkeys';
 import { CanvasCommand, TOOL_CATEGORY, TOOL_TYPE } from '@hcworkspace/data-models/estimate-models';
 
 @Component({

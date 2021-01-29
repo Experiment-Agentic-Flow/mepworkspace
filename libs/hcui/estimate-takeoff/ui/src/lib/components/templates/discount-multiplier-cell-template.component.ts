@@ -19,4 +19,5 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
 })
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
 }

@@ -46,6 +46,18 @@ export class PricingLaborComponent implements OnInit {
     dataSource.setValue(newData);
   }
 
+  onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
+    this.onCellChanged(dataSource, newData);
+    if (newData <= 0 || isNaN(newData)) {
+      return;
+    }
+    if (changeToId === 'takeoffLaborGrid') {
+      this.laborDataSource[0].priceLaborUnitDisplayValue = newData;
+    } else {
+      this.priceDataSource[0].priceLaborUnitDisplayValue = newData;
+    }
+  }
+
   calculateTotalPrice = (rowData): number => {
     const priceObject = rowData;
     priceObject.totalPrice = this.calculateTotal(
