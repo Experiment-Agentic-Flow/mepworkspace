@@ -10,7 +10,6 @@ import { RowTemplate } from '../models/row-template.model';
 import { saveAs } from 'file-saver';
 import { DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { StateService } from '../aplication-services/state.service';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 type fileSaverType = { saveAs: Function };
@@ -21,7 +20,6 @@ export class EstimateExportService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private translocoLocaleService: TranslocoLocaleService,
-    private stateService: StateService
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
@@ -328,7 +326,7 @@ export class EstimateExportService {
   }
 
   getDrawingData(drawingList: Drawing[]) {
-    let names: string[] = [];
+    const names: string[] = [];
     const uploadedDates: string[] = [];
     const language = this.translocoService.getActiveLang();
 

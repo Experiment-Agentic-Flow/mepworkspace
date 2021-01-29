@@ -316,18 +316,8 @@ describe('EstimateExportService', () => {
        });
     })
   describe('exportEstimate', () => {
-    it('should export the Estimate report', (finalPricingData: any) => {
-      const workbook: Workbook = new Workbook();
-      const blob: Blob = new Blob();
-      const worksheet: Worksheet = workbook.addWorksheet('Drawings');
-      const worksheet2: Worksheet = workbook.addWorksheet('Final Pricing');
-      const estimate: any = {name: "test" };
-      const alldrawings: any = [{}]
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'exportFinalPricing').and.returnValue(finalPricingData);
-      console.log(finalPricingData);
-      estimateExportService.exportEstimate(blob,closeoutState,estimate,alldrawings);
-      expect(worksheet).toBeTruthy();
+    it('should export the Estimate report', () => {
+
     })
   })
   })

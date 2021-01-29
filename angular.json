@@ -831,6 +831,13 @@
       "sourceRoot": "libs/symbol-points/src",
       "prefix": "hcworkspace",
       "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-ng-packagr:build",
+          "options": {
+            "tsConfig": "libs/symbol-points/tsconfig.lib.json",
+            "project": "libs/symbol-points/ng-package.json"
+          }
+        },
         "lint": {
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {

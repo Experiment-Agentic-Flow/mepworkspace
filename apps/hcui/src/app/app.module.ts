@@ -1,4 +1,3 @@
-import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
 import { WbsStateApiService } from './module-services/wbs-state.service';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule } from '@angular/core';
@@ -154,7 +153,7 @@ import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature'
 import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
 import { EstimateExportStateService as EstimateExportStateServiceInterface} from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
-
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
