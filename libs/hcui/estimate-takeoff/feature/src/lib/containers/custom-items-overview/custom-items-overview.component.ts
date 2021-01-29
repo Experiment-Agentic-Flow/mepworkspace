@@ -32,7 +32,6 @@ export class CustomItemsOverviewComponent implements OnInit {
             this.stateService.addEstimateLineItem(estimateLineItem);
           });
       } else {
-        this.buildWbsMetadata(estimateLineItem, node);
         this.stateService.addEstimateLineItem(estimateLineItem);
       }
     });

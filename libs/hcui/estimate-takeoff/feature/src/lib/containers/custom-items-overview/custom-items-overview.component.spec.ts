@@ -4,6 +4,7 @@ import { CustomItemsOverviewComponent } from './custom-items-overview.component'
 import { StateService } from '../../application-services/state.service';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { using } from 'jasmine-test-cases';
 
 describe('CustomItemsOverviewComponent', () => {
   let component: CustomItemsOverviewComponent;
@@ -84,37 +85,25 @@ describe('CustomItemsOverviewComponent', () => {
     expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when nodeId is defined (node already exists)', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
-    stateService.featureWBS$ = of(true);
+  using
+    .cases([null, '1222-345'])
+    .it(
+      'onCustomItemFormSubmit() should call only addEstimateLineItem() when nodeId is null/defined and featureWbs is false',
+      (nodeId) => {
+        const stateService: StateService = TestBed.inject(StateService);
+        const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
+        const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
+        stateService.featureWBS$ = of(false);
 
-    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
-    const selectedNode = <WbsNode>{ id: '123', nodeName: 'newNode' };
-    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+        const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+        const selectedNode = <WbsNode>{ id: nodeId, nodeName: 'newNode' };
+        const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
-    component.onCustomItemFormSubmit(eventOject);
+        component.onCustomItemFormSubmit(eventOject);
 
-    expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
-    expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
-    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
-  });
-
-  it('onCustomItemFormSubmit() should call only addEstimateLineItem() when nodeId is null and featureWbs is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const prepareWbsNodeCreationSpy = spyOn(stateService, 'prepareWbsNodeCreation');
-    const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
-    stateService.featureWBS$ = of(false);
-
-    const estimateItem = <EstimateLineItem>{ estimateId: '444', wbsMetadata: {} };
-    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
-    const eventOject = { estimateItem: estimateItem, node: selectedNode };
-
-    component.onCustomItemFormSubmit(eventOject);
-
-    expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
-    expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
-    expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
-  });
+        expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
+        expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
+        expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
+      }
+    );
 });
