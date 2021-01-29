@@ -2,7 +2,7 @@
   "providerName": "IGH",
   "catalogueNumber": "Katalognummer",
   "description": "Artikel Bezeichnung",
-  "finish": "Ausführung",
+  "finish": "Material",
   "manufacturer": "Hersteller",
   "price": "Preis (CHF)",
   "pricePer": "Preis / Arbeitseinheit"

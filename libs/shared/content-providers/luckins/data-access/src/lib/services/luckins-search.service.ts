@@ -74,8 +74,8 @@ export class LuckinsSearchService {
         caption: 'Size'
       },
       {
-        dataField: 'finish',
-        caption: 'Finish'
+        dataField: 'material',
+        caption: 'Material'
       },
       {
         dataField: 'price',
