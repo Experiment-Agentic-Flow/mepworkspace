@@ -1,7 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
-import { WbsNode } from '../models/wbs-node.model';
+import { WbsNode } from '../models/wbs-node';
 
 export const wbsFeatureKey = 'workBreakdownStructures';
 

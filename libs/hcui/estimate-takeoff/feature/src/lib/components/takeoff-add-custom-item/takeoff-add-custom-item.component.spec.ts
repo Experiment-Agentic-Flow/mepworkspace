@@ -5,6 +5,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -12,16 +13,16 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => {}
-    }
+      focus: () => {},
+    },
   };
 
   const mockItemCatalogDescriptionComponent = {
-    txtItemDescription: ''
+    txtItemDescription: '',
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {}
+    setSizeFieldsDisabled() {},
   };
 
   const stateServiceStub: StateService = <any>{
@@ -43,16 +44,16 @@ describe('TakeoffAddCustomItemComponent', () => {
     isItemAdded$: EMPTY,
     get customerWbsNodes$() {
       return of();
-    }
+    },
   };
 
-  beforeEach((() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
@@ -86,7 +87,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm).toBeDefined();
   });
 
-  it('onFormSubmit() should emit an event with the estimateLineItem iobject when form is valid', () => {
+  it('onFormSubmit() should emit an event with the estimateLineItem object when form is valid', () => {
     const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
 
@@ -110,9 +111,10 @@ describe('TakeoffAddCustomItemComponent', () => {
       sizes: ['2', '10', '100'],
       unitPrice: 0,
       quantity: 0,
-      wbsNodes: [<any>{ nodeName: 'Level1' }]
+      wbsMetadata: {},
     };
 
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     component.itemForm = new FormBuilder().group({
       description: expectedItem.itemDescription,
       catalogNumber: expectedItem.catalogNumber,
@@ -122,13 +124,13 @@ describe('TakeoffAddCustomItemComponent', () => {
       itemType: expectedItem.itemType,
       manufacturer: expectedItem.manufacturer,
       material: expectedItem.material,
-      workBreakdown: {nodeName: 'Level1' }
+      workBreakdown: expectedNode,
     });
 
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith(expectedItem);
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
     expect(component.showBusy).toBeTruthy();
   });
 
@@ -184,15 +186,15 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    const nodes = [<any>{nodeName: 'test'}];
+    const nodes = [<any>{ nodeName: 'test' }];
     spyOnProperty(stateService, 'customerWbsNodes$').and.returnValue(of(nodes));
 
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result;
-    component.wbsNodes$.subscribe(res => result = res);
+    let result: WbsNode[];
+    component.wbsNodes$.subscribe((res) => (result = res));
 
     expect(result).toEqual(nodes);
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
