@@ -22,7 +22,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'catalogNumber',
         expected: {
-          dataField: 'catalogueNumber',
+          dataField: 'catalogNumber',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -42,7 +42,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'size',
         expected: {
-          dataField: 'size',
+          dataField: 'sizes',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -62,7 +62,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'price',
         expected: {
-          dataField: 'price',
+          dataField: 'unitPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
@@ -114,7 +114,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'labor',
         expected: {
-          dataField: 'laborHours',
+          dataField: 'labor',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -146,7 +146,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'totalPrice',
         expected: {
-          dataField: 'totalPrice',
+          dataField: 'priceTotal',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
@@ -156,7 +156,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'totalLabor',
         expected: {
-          dataField: 'totalLabor',
+          dataField: 'laborTotal',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',

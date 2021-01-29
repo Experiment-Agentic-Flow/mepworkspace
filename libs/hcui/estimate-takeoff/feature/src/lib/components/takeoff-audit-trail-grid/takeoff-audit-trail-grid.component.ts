@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+// import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable, Subject, BehaviorSubject } from 'rxjs';
 import { delayWhen, filter, map, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -30,11 +30,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
   private isUpdating$ = new BehaviorSubject(false);
 
   constructor(
-    @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
+    // @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
     private stateService: StateService,
-    private auditTrailLoadService: AuditTrailLoadService,
+    // private auditTrailLoadService: AuditTrailLoadService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
-    // private summaryFacade: SummaryFacade,
     private translocoService: TranslocoService,
     private router: Router
   ) {
@@ -67,20 +66,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
     if (noDataSpan.length > 0) {
       const replaceNoDataSpan = document.createElement('span');
       replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText1')} `);
+      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText1')} `);
 
       const takeoffLink = document.createElement('a');
       takeoffLink.id = 'noDataSpanTakeoffLink';
       takeoffLink.style.cursor = 'pointer';
       takeoffLink.style.fontWeight = 'bold';
       takeoffLink.href = 'javascript:;';
-      takeoffLink.append(`${this.translocoService.translate('newSummary.grid.noDataTextNavigateLink')} `);
+      takeoffLink.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataTextNavigateLink')} `);
       takeoffLink.onclick = () => {
         this.router.navigate(['/takeoff']);
       };
       replaceNoDataSpan.append(takeoffLink);
 
-      replaceNoDataSpan.append(`${this.translocoService.translate('newSummary.grid.noDataText2')}`);
+      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoff.grid.noDataText2')}`);
 
       setTimeout(() => {
         noDataSpan.html(replaceNoDataSpan);

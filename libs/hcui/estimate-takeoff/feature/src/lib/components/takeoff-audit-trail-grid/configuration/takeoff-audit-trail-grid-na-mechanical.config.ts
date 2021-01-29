@@ -8,24 +8,18 @@ import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-gri
  * Wrapper class to inject the underlying grid view configuration
  **/
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class TakeoffAuditTrailGridNaMechanicalConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: TakeoffAuditTrailGridColumnDefinition, private stateService: StateService) {
     this.options = createGridOptions({
-      columns: this.getGridColumns()
+      columns: this.getGridColumns(),
     });
-    this.stateService.currencySymbol$.subscribe(symbol => {
+    this.stateService.currencySymbol$.subscribe((symbol) => {
       this.options.currencySymbol = symbol;
     });
-    // this.stateService.userId$
-    //   .pipe(
-    //     take(1),
-    //     map(userId => `takeoff-audit-trail-grid-user-state-${userId}`)
-    //   )
-    //   .subscribe(gridStorageKey => (this.options.stateStoring.storageKey = gridStorageKey));
   }
 
   private getGridColumns() {
@@ -40,7 +34,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig {
       this.columnDefinitions.labor,
       this.columnDefinitions.pricePerUnit,
       this.columnDefinitions.totalPrice,
-      this.columnDefinitions.totalLabor
+      this.columnDefinitions.totalLabor,
     ];
   }
 }

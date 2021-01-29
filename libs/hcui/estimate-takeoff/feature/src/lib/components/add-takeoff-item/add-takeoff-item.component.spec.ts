@@ -17,19 +17,19 @@ describe('AddTakeoffItemComponent', () => {
     events: {
       get searchItemAdded$() {
         return EMPTY;
-      }
-    }
+      },
+    },
   };
 
   const estimateTakeoffStateServiceStub = <any>{
     get region$() {
       return EMPTY;
-    }
+    },
   };
 
   const estimateTakeoffFacadeStub = <any>{
     isAddTakeoffItemSliderOpened$: of(),
-    toggleAddTakeoffItemSlider() {}
+    toggleAddTakeoffItemSlider() {},
   };
 
   const translocoPipeStub = <any>{ transform() {} };
@@ -41,15 +41,15 @@ describe('AddTakeoffItemComponent', () => {
         AddTakeoffItemComponent,
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
-        MockPipe(TranslocoPipe, () => translocoPipeStub.transform())
+        MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
       ],
       providers: [
         { provide: TranslocoPipe, useFactory: () => translocoPipeStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => estimateTakeoffStateServiceStub },
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+      ],
     }).compileComponents();
   }));
 
@@ -75,7 +75,6 @@ describe('AddTakeoffItemComponent', () => {
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
 
     const estimateTakeoffStateService = TestBed.inject(StateService);
-    spyOnProperty(estimateTakeoffStateService, 'region$').and.returnValue(of('UK'));
 
     const fixture = TestBed.createComponent(AddTakeoffItemComponent);
     const component = fixture.componentInstance;
@@ -84,7 +83,6 @@ describe('AddTakeoffItemComponent', () => {
     fixture.detectChanges();
 
     expect(toggleSpy).toHaveBeenCalled();
-    expect(component.region).toEqual('UK');
   });
 
   it("should update the price and labor when it's emited", () => {

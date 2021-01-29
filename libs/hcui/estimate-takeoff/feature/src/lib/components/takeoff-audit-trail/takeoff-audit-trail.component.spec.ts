@@ -1,6 +1,5 @@
 import { AuditTrailLoadService } from './../../../../../data-access/src/lib/services/audit-trail-load.service';
 import { using } from 'jasmine-test-cases';
-import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -24,15 +23,15 @@ describe('TakeoffAuditTrailComponent', () => {
     get accessToken$() {
       return of('testToken');
     },
-    region$: of()
+    region$: of(),
   };
 
   const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-    getLoadFunction() {}
+    getLoadFunction() {},
   };
 
   const config: EstimateTakeoffConfig = <any>{
-    estimateItemURI: 'http://service/estimateLineItem'
+    estimateItemURI: 'http://service/estimateLineItem',
   };
 
   beforeEach(async(() => {
@@ -43,8 +42,8 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateTakeoffConfig, useFactory: () => config },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
-      ]
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
+      ],
     }).compileComponents();
   }));
 
@@ -58,18 +57,7 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(DataGridRegion.NAMechanical, DataGridRegion.NAElectrical, DataGridRegion.Swiss, DataGridRegion.UK)
-    .it('should use the grid columns based on region', userRegion => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.region$ = of(userRegion);
-
-      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.region).toEqual(userRegion);
-    });
+  using;
 
   it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -98,7 +86,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
       const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then(value =>
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
         deferred.resolve(value)
       );
 
@@ -112,7 +100,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(component.auditTrail).toBeDefined();
     expect(component.auditTrail.key()).toEqual('id');
-    component.auditTrail.load().done(result => expect(result[0].id).toEqual(123));
+    component.auditTrail.load().done((result) => expect(result[0].id).toEqual(123));
   });
 
   it('should set the accessToken and content type on the onBeforeSend method', () => {
