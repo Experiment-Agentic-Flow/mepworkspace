@@ -13,7 +13,7 @@ describe('CustomItemsOverviewComponent', () => {
     addEstimateLineItem() {},
     prepareWbsNodeCreation() {},
     wbsLastCreatedNode$: EMPTY,
-    featureWBS$: EMPTY
+    featureWBS$: EMPTY,
   };
 
   beforeEach(() => {
@@ -41,15 +41,14 @@ describe('CustomItemsOverviewComponent', () => {
 
     stateService.wbsLastCreatedNode$ = of(null);
 
-    const nodeName = 'newNode';
-    const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
-    };
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const estimateItem = <EstimateLineItem>{};
 
-    component.onCustomItemFormSubmit(estimateItem);
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
+    component.onCustomItemFormSubmit(eventOject);
 
     expect(prepareWbsNodeCreationSpy).toHaveBeenCalledTimes(1);
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(nodeName);
+    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(selectedNode.nodeName);
     expect(addEstimateLineItemSpy).not.toHaveBeenCalled();
   });
 
@@ -59,19 +58,29 @@ describe('CustomItemsOverviewComponent', () => {
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
     stateService.featureWBS$ = of(true);
 
-    const createdNode: WbsNode = { id: 'nodeId', nodeName: 'name', treeId: 'treeId', forestId: 'forestId' };
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const createdNode: WbsNode = {
+      id: 'nodeId',
+      nodeName: selectedNode.nodeName,
+      treeId: '44-231-treeId',
+      forestId: 'forestId',
+    };
     stateService.wbsLastCreatedNode$ = of(createdNode);
 
-    const nodeName = 'newNode';
-    const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
-    };
+    const estimateItem = <EstimateLineItem>{ estimateId: '887', wbsMetadata: {} };
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
-    component.onCustomItemFormSubmit(estimateItem);
+    component.onCustomItemFormSubmit(eventOject);
 
     expect(prepareWbsNodeCreationSpy).toHaveBeenCalledTimes(1);
-    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(nodeName);
-    estimateItem.wbsNodes = [createdNode];
+    expect(prepareWbsNodeCreationSpy).toHaveBeenCalledWith(selectedNode.nodeName);
+
+    estimateItem[`mepwbsbase${createdNode.treeId}`] = createdNode.nodeName;
+    estimateItem.wbsMetadata = {};
+    estimateItem.wbsMetadata[`mepwbsbase${createdNode.treeId}`] = {
+      nodeId: createdNode.id,
+      forestId: createdNode.forestId,
+    };
     expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
   });
 
@@ -81,11 +90,11 @@ describe('CustomItemsOverviewComponent', () => {
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
     stateService.featureWBS$ = of(true);
 
-    const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<WbsNode>{ id: '0000-123fd-123sdfs-32131', nodeName: 'newNode' }],
-    };
+    const estimateItem = <EstimateLineItem>{ estimateId: '123', wbsMetadata: {} };
+    const selectedNode = <WbsNode>{ id: '123', nodeName: 'newNode' };
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
-    component.onCustomItemFormSubmit(estimateItem);
+    component.onCustomItemFormSubmit(eventOject);
 
     expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);
     expect(addEstimateLineItemSpy).toHaveBeenCalledWith(estimateItem);
@@ -98,12 +107,11 @@ describe('CustomItemsOverviewComponent', () => {
     const addEstimateLineItemSpy = spyOn(stateService, 'addEstimateLineItem');
     stateService.featureWBS$ = of(false);
 
-    const nodeName = 'newNode';
-    const estimateItem = <EstimateLineItem>{
-      wbsNodes: [<WbsNode>{ id: null, nodeName: nodeName }],
-    };
+    const estimateItem = <EstimateLineItem>{ estimateId: '444', wbsMetadata: {} };
+    const selectedNode = <WbsNode>{ id: null, nodeName: 'newNode' };
+    const eventOject = { estimateItem: estimateItem, node: selectedNode };
 
-    component.onCustomItemFormSubmit(estimateItem);
+    component.onCustomItemFormSubmit(eventOject);
 
     expect(prepareWbsNodeCreationSpy).not.toHaveBeenCalled();
     expect(addEstimateLineItemSpy).toHaveBeenCalledTimes(1);

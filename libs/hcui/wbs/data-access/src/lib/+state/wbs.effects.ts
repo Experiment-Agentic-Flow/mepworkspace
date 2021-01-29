@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
 import { LogsFacade } from '@hcworkspace/logger';
 import { WbsService } from '../services/wbs.service';
 import { WbsStateService } from '../application-services/wbs-state.service';
-import { WbsNode } from '../models/wbs-node.model';
+import { WbsNode } from '../models/wbs-node';
 
 @Injectable()
 export class WbsEffects {

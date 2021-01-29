@@ -94,7 +94,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const estimateItem: EstimateLineItem = {
+      const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
@@ -114,10 +114,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
-        wbsNodes: [this.itemForm.value.workBreakdown],
+        wbsMetadata: {},
       };
-
-      this.formSubmitEvent.emit(estimateItem);
+      const selectedNode: WbsNode = this.itemForm.value.workBreakdown;
+      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
       this.showBusy = true;
     }
   }

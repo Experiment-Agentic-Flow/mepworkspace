@@ -6,7 +6,7 @@ import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
 import { CreateNodeRequest, CreateTreeRequest, ListNodesResponse, NodeResponse } from 'trimble-connect-sdk';
-import { WbsNode } from '../models/wbs-node.model';
+import { WbsNode } from '../models/wbs-node';
 
 @Injectable({
   providedIn: 'root',
