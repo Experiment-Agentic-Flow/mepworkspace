@@ -9,7 +9,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
-import { provideMockStore, MockState } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
 import { CloseoutService } from '../services/closeout.service';

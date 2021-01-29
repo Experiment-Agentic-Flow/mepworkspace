@@ -4,7 +4,7 @@ import { ToastService } from "@hcworkspace/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { of } from "rxjs";
-import { catchError, switchMap, map, withLatestFrom, filter } from "rxjs/operators";
+import { catchError, switchMap, map, withLatestFrom } from "rxjs/operators";
 import { EstimateExportService } from "../services/estimate-export.service";
 import * as EstimateActions from './estimate-export.actions';
 

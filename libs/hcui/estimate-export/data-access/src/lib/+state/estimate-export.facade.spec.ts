@@ -1,5 +1,3 @@
-import { provideMockStore } from '@ngrx/store/testing';
-import { estimateExportReducer } from './estimate-export.reducer';
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
@@ -9,8 +7,9 @@ import { StoreModule, Store } from '@ngrx/store';
 import { NxModule } from '@nrwl/angular';
 
 import { EstimateExportFacade } from './estimate-export.facade';
-import { CloseoutState, initialCloseoutState } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { ReadExportEstimateTemplate } from './estimate-export.actions';
+import { provideMockStore } from '@ngrx/store/testing';
 
 interface TestSchema {
   closeouts: CloseoutState;

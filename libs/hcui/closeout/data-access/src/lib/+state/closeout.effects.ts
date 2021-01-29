@@ -18,7 +18,6 @@ import { map, concatMap } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { EMPTY } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
