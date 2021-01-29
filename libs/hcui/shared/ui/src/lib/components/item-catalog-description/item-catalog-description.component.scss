@@ -1,18 +1,36 @@
 @import 'theme.scss';
 
-#item-catalog-description {
+:host #item-catalog-description ::ng-deep {
   padding-right: 15px;
   padding-left: 15px;
   padding-top: 8px;
 
-  #txtItemDescription {
+  .t-input {
     text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-  }
 
+    &::-webkit-search-cancel-button {
+      visibility: collapse;
+      cursor: pointer;
+    }
+  }
+  
   .item-required-mark {
     color: $col_red;
+  }
+
+  .input-container {
+    position: relative;
+
+    & button.t-input-icon.clear.ticons.ticons-clear {
+      top: 8px;
+      font-size: 16px;
+    }
+  }
+  .t-input::placeholder {
+    font-size: 14px;
+    font-style: italic;
   }
 }
 

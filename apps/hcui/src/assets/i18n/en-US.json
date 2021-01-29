@@ -11,6 +11,7 @@
   "continue": "Continue",
   "statusLabel": "Status",
   "ok": "Ok",
+  "clear": "Clear",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -272,7 +273,15 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -815,7 +824,9 @@
     "labor": "Labor",
     "pricePer": "Price / Labor Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalog Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
+
   },
   "sidebar": {
     "itemLibrary": "Item Library",
@@ -1265,8 +1276,7 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "clear": "Clear"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",
@@ -1278,7 +1288,8 @@
     "hrs": "Hrs",
     "noData": "No data",
     "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
-    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater"
+    "laborValidationRangeMessage": "Labor must be a value of 0.0 or greater",
+    "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
   },
   "contracts": {
     "grid": {

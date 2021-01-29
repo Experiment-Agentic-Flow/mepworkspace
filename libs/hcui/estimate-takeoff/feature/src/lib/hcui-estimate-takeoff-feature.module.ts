@@ -130,7 +130,7 @@ export const estimateTakeoffRoutes: Route[] = [
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
-  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
     return {
       ngModule: HcuiEstimateTakeoffFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }]

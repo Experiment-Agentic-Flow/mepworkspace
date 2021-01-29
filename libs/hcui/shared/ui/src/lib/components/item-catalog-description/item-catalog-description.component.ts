@@ -23,4 +23,8 @@ export class ItemCatalogDescriptionComponent implements OnInit {
   public get catalogNumber() {
     return this.form.get('catalogNumber') || null;
   }
+
+  clearInput(input: string) {
+    this.form.controls[input].reset();
+  }
 }
