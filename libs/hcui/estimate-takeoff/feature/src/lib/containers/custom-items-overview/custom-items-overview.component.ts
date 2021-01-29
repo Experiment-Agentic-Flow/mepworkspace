@@ -32,15 +32,11 @@ export class CustomItemsOverviewComponent implements OnInit {
           estimateId: selectedEstimateId,
           catalog: 'Custom'
         }
-        if(isItemAdded || this.isNgOnInit){
-          this.itemsDataSource = this.estimateLineItemService.loadTakeoff(this.itemsDataSource, accessToken, this.filter);
+        if(isItemAdded){
+          this.itemsDataSource.reload();
         }
+        this.itemsDataSource = this.estimateLineItemService.loadItems(this.itemsDataSource, accessToken, this.filter);
       });
-
-      // this.stateService.isItemAdded$.pipe(takeWhile(() => this.isAlive)).subscribe(isItemAdded => {
-      //   if (isItemAdded) {
-      //   }
-      // });
   }
 
   ngOnDestroy(): void {

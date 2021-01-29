@@ -39,7 +39,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         this.filter = <any>{
           estimateId: selectedEstimateId
         }
-        this.auditTrail = this.estimateLineItemService.loadTakeoff(this.auditTrail, accessToken, this.filter);
+        this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, this.filter);
       });
   }
 
