@@ -50,7 +50,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
       labor: 5,
       laborTotal: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1',
+      priceLaborUnitDisplayValue: '1 EACH',
       size: '22X4mm',
       netPrice: 10,
       quantity: 2,

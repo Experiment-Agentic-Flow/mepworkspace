@@ -1,4 +1,5 @@
-export class LaborDataSource {
+export interface LaborDataSource {
   labor: number;
   priceLaborUnit: number;
+  priceLaborUnitDisplayValue?: string;
 }

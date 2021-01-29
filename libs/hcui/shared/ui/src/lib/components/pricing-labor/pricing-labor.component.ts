@@ -24,33 +24,29 @@ export class PricingLaborComponent implements OnInit {
   ngOnInit() {
     debugger;
 
-    this.priceDataSource = new Array<PriceDataSource>();
-    this.laborDataSource = new Array<LaborDataSource>();
+    this.priceDataSource = [
+      { price: this.priceLaborQuantity.price.price, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
+    this.laborDataSource = [
+      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
 
-    this.priceDataSource.push({
-      price: this.priceLaborQuantity.price.price,
-      priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
-    });
-
-    this.laborDataSource.push({
-      labor: this.priceLaborQuantity.labor.labor,
-      priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
-    });
+    if (!this.editable) {
+      this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+      this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+    }
   }
 
-  calculateTotal(price, quantity, priceLaborUnit): number {
-    debugger;
+  calculateTotal(price: number, quantity: number, priceLaborUnit: number): number {
     return (price * quantity) / priceLaborUnit;
   }
 
-  onCellChanged(dataSource: any, newData: number): void {
-    debugger;
+  onPriceLaborChanged(dataSource: any, newData: number): void {
     dataSource.setValue(newData);
   }
 
   onPricePerLaborUnitChanged(dataSource: any, newData: number, changeToId: string): void {
-    debugger;
-    this.onCellChanged(dataSource, newData);
+    this.onPriceLaborChanged(dataSource, newData);
     if (newData <= 0 || isNaN(newData)) {
       return;
     }
@@ -64,9 +60,7 @@ export class PricingLaborComponent implements OnInit {
     this.priceLaborQuantityEvent.emit(this.priceLaborQuantity);
   }
 
-  calculateTotalPrice = (rowData): number => {
-    debugger;
-
+  calculateTotalPrice = (rowData: PriceDataSource): number => {
     const calculatedTotalPrice = this.calculateTotal(
       rowData.price,
       this.priceLaborQuantity.quantity,
@@ -79,9 +73,7 @@ export class PricingLaborComponent implements OnInit {
     return calculatedTotalPrice;
   };
 
-  calculateTotalLabor = (rowData): number => {
-    debugger;
-
+  calculateTotalLabor = (rowData: LaborDataSource): number => {
     const calculatedTotalLabor = this.calculateTotal(
       rowData.labor,
       this.priceLaborQuantity.quantity,
