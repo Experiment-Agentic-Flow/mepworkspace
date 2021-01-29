@@ -1,8 +1,8 @@
+import { FilterOptions } from './../../../../../data-access/src/lib/models/filterOptions';
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
 import { DataGridRegion } from './../../regional-grid-configurations/data-grid-region';
 import { StateService } from '../../application-services/state.service';
@@ -18,12 +18,13 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   region: DataGridRegion;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
+  filter: FilterOptions;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
     private stateService: StateService,
-    private auditTrailLoadService: AuditTrailLoadService
-  ) {}
+    private estimateLineItemService: EstimateLineItemService
+  ) { }
 
   ngOnInit() {
     this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
@@ -31,44 +32,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     });
 
     this.currencySymbol$ = this.stateService.currencySymbol$;
-    this.loadTakeoff();
-  }
 
-  loadTakeoff() {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        const options: AspNetData.Options = {
-          key: 'id',
-          onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
-          loadUrl: `${this.env.estimateLineItemURI}/records`,
-          deleteUrl: `${this.env.estimateLineItemURI}/records`,
-          onRemoved: () => this.onRowRemoved()
-        };
-
-        const store = AspNetData.createStore(options);
-        const loadFunction = this.auditTrailLoadService.getLoadFunction();
-
-        if (loadFunction !== undefined) {
-          store.load = loadFunction;
+        this.filter = <any>{
+          estimateId: selectedEstimateId
         }
-
-        this.auditTrail = new DataSource({
-          store: store,
-          filter: [['estimateId', '=', selectedEstimateId]]
-        });
+        this.auditTrail = this.estimateLineItemService.loadTakeoff(this.auditTrail, accessToken, this.filter);
       });
-  }
-
-  onBeforeSend(method: any, options: any, accessToken: string): any {
-    options.headers = {
-      Authorization: accessToken
-    };
-    return options;
-  }
-
-  onRowRemoved() {
-    this.auditTrail.reload();
   }
 
   ngOnDestroy() {
