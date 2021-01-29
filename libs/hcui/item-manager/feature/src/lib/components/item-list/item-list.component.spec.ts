@@ -932,11 +932,12 @@ describe('ItemManagerListComponent', () => {
   });
 
   describe('onEditCustomItem', () => {
-    it('should set the parentId to the activeArea id, id to the selctedItemId and call editCustomItem on the facade ', () => {
+    it('should set the parentId to the activeArea id, id to the selctedItemId and call editCustomItem on the facade and close the panel', () => {
       const fixture = TestBed.createComponent(ItemManagerListComponent);
       const component = fixture.componentInstance;
       const itemManagerFacadeStub = <ItemManagerFacade>TestBed.inject(ItemManagerFacade);
       const editCustomItemspy = spyOn(itemManagerFacadeStub, 'editCustomItem');
+      const closePanelspy = spyOn(component, 'closePanel');
 
       component.activeArea = <any>{ id: "active area id" };
       component.selectedItemId = "item selected to be edited"
@@ -977,6 +978,7 @@ describe('ItemManagerListComponent', () => {
 
       component.onEditCustomItem(customItem);
       expect(editCustomItemspy).toHaveBeenCalledWith(expectedCustomItem);
+      expect(closePanelspy).toHaveBeenCalled();
     });
 
     it('should not close the create/edit panel if no item is selected ', () => {

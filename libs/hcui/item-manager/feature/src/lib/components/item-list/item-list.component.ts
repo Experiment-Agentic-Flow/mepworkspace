@@ -279,6 +279,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     customItem.parentId = this.activeArea.id;
     customItem.id = this.selectedItemId;
     this.itemManagerFacade.editCustomItem(customItem);
+    this.closePanel();
   }
 
   closePanel() {
