@@ -607,6 +607,9 @@
     "customItem": {
       "customItemTitle": "Créer et ajouter un article",
       "commit": "Créer et valider"
+    },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
     }
   },
   "takeoff": {

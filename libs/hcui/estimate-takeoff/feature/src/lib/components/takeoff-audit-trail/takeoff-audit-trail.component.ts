@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -42,8 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
           loadUrl: `${this.env.estimateLineItemURI}/records`,
-          deleteUrl: `${this.env.estimateLineItemURI}/records`,
-          onRemoved: () => this.onRowRemoved()
+          deleteUrl: `${this.env.estimateLineItemURI}/records`
         };
 
         const store = AspNetData.createStore(options);
@@ -65,10 +64,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       Authorization: accessToken
     };
     return options;
-  }
-
-  onRowRemoved() {
-    this.auditTrail.reload();
   }
 
   ngOnDestroy() {
