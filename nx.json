@@ -28,9 +28,6 @@
     "takeoff": {
       "tags": []
     },
-    "persist": {
-      "tags": []
-    },
     "devextreme-test-doubles": {
       "tags": ["scope:shared", "type:util"]
     },
@@ -56,9 +53,6 @@
       "tags": []
     },
     "canvas": {
-      "tags": []
-    },
-    "meplicense": {
       "tags": []
     },
     "mepfeature": {
@@ -350,7 +344,10 @@
       "tags": ["scope:shared", "type:data-access"]
     },
     "hcui-mep-license-data-access": {
-      "tags": ["scope:hcui", "type=data-access"]
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-mep-license-feature": {
+      "tags": ["scope:hcui", "type:feature"]
     }
   }
 }

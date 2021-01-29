@@ -4,22 +4,7 @@ import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
 import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
-import {
-  CustomerActionTypes,
-  LicenseActionTypes,
-  LicenseFacade,
-  CustomerSelected,
-  NewCustomerSelection,
-  CustomerClaimAdded,
-  CheckoutLicense,
-  RequestInitialFeatureFlags,
-  LoadFeatureFlagsByGroup,
-  RequestTrial,
-  CustomerFacade,
-  ClearCustomerState,
-  FeatureFlagsByGroupSuccess,
-  ClearLicenseState,
-} from '@hcworkspace/persist';
+
 import {
   EstimatesActionTypes,
   LoadEstimate,
@@ -64,6 +49,7 @@ import {
 } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
+import { CheckoutLicense, ClearCustomerState, ClearLicenseState, CustomerActionTypes, CustomerClaimAdded, CustomerFacade, CustomerSelected, FeatureFlagsByGroupSuccess, LicenseActionTypes, LicenseFacade, LoadFeatureFlagsByGroup, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {

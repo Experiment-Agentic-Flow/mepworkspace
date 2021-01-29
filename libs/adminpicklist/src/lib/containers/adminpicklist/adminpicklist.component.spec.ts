@@ -3,7 +3,6 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { AdminpicklistComponent } from './adminpicklist.component';
 import * as dialog from 'devextreme/ui/dialog';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { of, throwError } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
@@ -85,7 +84,6 @@ describe('AdminpicklistComponent', () => {
       declarations: [AdminpicklistComponent, MockComponent(PicklistComponent), BusyStubDirective],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: PicklistService, useFactory: () => picklistServiceStub },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }

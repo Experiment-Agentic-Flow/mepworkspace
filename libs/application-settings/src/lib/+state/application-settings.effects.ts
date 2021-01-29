@@ -5,13 +5,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, Effect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { ApplicationSettingsState } from './application-settings.reducer';
-import { CompanySettings, CustomerState } from '@hcworkspace/data-models/estimate-models';
-import { switchMap, map, catchError, withLatestFrom, exhaustMap } from 'rxjs/operators';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { switchMap, map, catchError, withLatestFrom, exhaustMap, tap } from 'rxjs/operators';
 import { CompanySettingsService } from '../services/company-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import {
   AppSettingsActionTypes,
-  LoadCompanySettings,
   CompanySettingsLoaded,
   SaveCompanySettings,
   BuildCompanySettings,
@@ -31,18 +30,19 @@ import {
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable()
 export class ApplicationSettingsEffects {
+
   @Effect()
-  loadCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.LoadCompanySettings, {
-    run: (_action: LoadCompanySettings, state: any) => {
-      //the account Id should be get directly in service using customer claim
-      const customerState: CustomerState = state.customer;
-      const customerId = customerState.customer.accountId;
-      return this.companySettingsService.getCompanySettings(customerId).pipe(
+  loadCompanySettings$ = this.actions$.pipe(
+    ofType(AppSettingsActionTypes.LoadCompanySettings),
+    withLatestFrom(this.customerFacade.selectedCustomer$),
+    switchMap(([action, selectedCustomer]) => {
+      return this.companySettingsService.getCompanySettings(selectedCustomer.accountId).pipe(
         map(settings => {
-          if (settings.region == null) {
+          if (!settings.region) {
             return new SelectRegionForCompanySettings();
           } else if (settings.region && !settings.industry) {
             return new SetDefaultIndustrySetting(settings);
@@ -50,12 +50,12 @@ export class ApplicationSettingsEffects {
           return new CompanySettingsLoaded(settings);
         })
       );
-    },
-    onError: (action: LoadCompanySettings, error) => {
-      console.error('Error', error);
-      return new ApplicationSettingsError(error);
-    }
-  });
+    }),
+    catchError(error => {
+      this.handleError('Error loading company settings', error);
+      return of(new ApplicationSettingsError(error));
+    })
+  );
 
   @Effect()
   saveCompanySettings$ = this.dataPersistence.fetch(AppSettingsActionTypes.SaveCompanySettings, {
@@ -165,6 +165,7 @@ export class ApplicationSettingsEffects {
     private logsFacade: LogsFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private customerFacade: CustomerFacade
   ) {}
 }

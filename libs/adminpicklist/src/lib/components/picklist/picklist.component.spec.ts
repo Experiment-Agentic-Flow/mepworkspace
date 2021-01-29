@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistComponent } from './picklist.component';
 import { Input, Component } from '@angular/core';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -70,7 +69,6 @@ describe('PicklistComponent', () => {
       ],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub },
         { provide: StateService, useValue: contentDataStateServiceStub }
       ]

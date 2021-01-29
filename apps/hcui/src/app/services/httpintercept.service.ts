@@ -3,11 +3,10 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { Injectable, Inject } from '@angular/core';
 import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { TranslocoService } from '@ngneat/transloco';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
-import { LicenseFacade } from '@hcworkspace/persist';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({
   providedIn: 'root',

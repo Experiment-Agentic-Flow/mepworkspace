@@ -1,4 +1,3 @@
-import { PersistConfigService } from '@hcworkspace/persist';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { SystemselectorComponent } from './systemselector.component';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -63,7 +62,6 @@ describe('SystemselectorComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => {}, pipe: () => {} }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} },
         { provide: StateService, useValue: contentDataStateServiceStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: PicklistService, useValue: picklistServiceStub },

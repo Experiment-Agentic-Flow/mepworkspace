@@ -1,7 +1,6 @@
 import { Observable } from 'rxjs';
-import { Customer, Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
-import { TrimbleLicense } from '@hcworkspace/meplicense';
-
+import { Region, RegionLanguage } from '@hcworkspace/data-models/estimate-models';
+import { Customer, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access'
 export abstract class AppSettingsStateService {
   abstract selectedCustomer$: Observable<Customer>;
   abstract featureAppSettings$: Observable<boolean>;
