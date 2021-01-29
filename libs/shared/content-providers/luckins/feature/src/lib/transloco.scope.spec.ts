@@ -16,7 +16,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "catalogueNumber": "Catalog Number",
         "description": "Item Description",
         "size": "Size",
-        "finish": "Finish",
+        "finish": "Material",
         "price": "Price (£)",
         "pricePer": "Price / Labor Unit"
       }));
@@ -30,7 +30,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "catalogueNumber": "Catalogue Number",
         "description": "Item Description",
         "size": "Size",
-        "finish": "Finish",
+        "finish": "Material",
         "price": "Price (£)",
         "pricePer": "Price / Labour Unit"
       }));
@@ -44,7 +44,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "catalogueNumber": "Katalognummer",
         "description": "Artikel Bezeichnung",
         "size": "Abmessung",
-        "finish": "Ausführung",
+        "finish": "Material",
         "price": "Preis (£)",
         "pricePer": "Preis / Arbeitseinheit"
       }));
@@ -58,7 +58,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "catalogueNumber": "Référence Catalogue",
         "description": "Description de l'article",
         "size": "Dimension",
-        "finish": "Finition",
+        "finish": "Matériel",
         "price": "Prix (£)",
         "pricePer": "Unité Main d'œuvre / Prix"
       }));
@@ -73,7 +73,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "providerName": "IGH",
         "catalogueNumber": "Catalogue Number",
         "description": "Item Description",
-        "finish": "Finish",
+        "finish": "Material",
         "manufacturer": "Manufacturer",
         "price": "Price (CHF)",
         "pricePer": "Price / Labor Unit"
@@ -87,7 +87,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "providerName": "IGH",
         "catalogueNumber": "Catalogue Number",
         "description": "Item Description",
-        "finish": "Finish",
+        "finish": "Material",
         "manufacturer": "Manufacturer",
         "price": "Price (CHF)",
         "pricePer": "Price / Labour Unit"
@@ -101,7 +101,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "providerName": "IGH",
         "catalogueNumber": "Katalognummer",
         "description": "Artikel Bezeichnung",
-        "finish": "Ausführung",
+        "finish": "Material",
         "manufacturer": "Hersteller",
         "price": "Preis (CHF)",
         "pricePer": "Preis / Arbeitseinheit"
@@ -115,7 +115,7 @@ describe('Luckins Content Provider transloco scope', () => {
         "providerName": "IGH",
         "catalogueNumber": "Référence Catalogue",
         "description": "Description de l'article",
-        "finish": "Finition",
+        "finish": "Matériel",
         "manufacturer": "Fabricant",
         "price": "Prix (CHF)",
         "pricePer": "Unité Main d'œuvre / Prix"
