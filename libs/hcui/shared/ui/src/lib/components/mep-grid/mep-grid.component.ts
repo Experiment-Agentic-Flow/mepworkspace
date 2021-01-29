@@ -151,7 +151,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
       if (this.cloneGridOptions.editing.allowUpdating) {
         this.isGroupingApplied = this._groupByColumns.length > 0;
         this.dxGrid.editing.allowUpdating = !this.isGroupingApplied;
-        this.customCellTemplateComponents.forEach(component =>{
+        this.customCellTemplateComponents.forEach(component => {
           component.instance.isGroupingApplied = this.isGroupingApplied;
         })
       }
