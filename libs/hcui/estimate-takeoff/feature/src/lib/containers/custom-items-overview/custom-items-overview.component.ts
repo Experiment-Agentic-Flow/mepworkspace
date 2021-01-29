@@ -19,18 +19,24 @@ export class CustomItemsOverviewComponent implements OnInit {
     const node: WbsNode = eventObject.node;
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
-      if (featureWBS && node.id == null) {
-        //when the tag entered doesn't not exists, the tag will be created (new node) firstly, followed by the post to EstimateLineItem service
-        this.stateService.prepareWbsNodeCreation(node.nodeName);
-        this.stateService.wbsLastCreatedNode$
-          .pipe(
-            filter((createdNode) => createdNode != null),
-            take(1)
-          )
-          .subscribe((createdNode) => {
-            this.buildWbsMetadata(estimateLineItem, createdNode);
-            this.stateService.addEstimateLineItem(estimateLineItem);
-          });
+      if (featureWBS) {
+        if (node.id != null) {
+          //the selected tag exists
+          this.buildWbsMetadata(estimateLineItem, node);
+          this.stateService.addEstimateLineItem(estimateLineItem);
+        } else {
+          //when the selected tag doesn't not exists, the tag will be created (new node) firstly, followed by adding the item to EstimateLineItem service
+          this.stateService.prepareWbsNodeCreation(node.nodeName);
+          this.stateService.wbsLastCreatedNode$
+            .pipe(
+              filter((createdNode) => createdNode != null),
+              take(1)
+            )
+            .subscribe((createdNode) => {
+              this.buildWbsMetadata(estimateLineItem, createdNode);
+              this.stateService.addEstimateLineItem(estimateLineItem);
+            });
+        }
       } else {
         this.stateService.addEstimateLineItem(estimateLineItem);
       }
