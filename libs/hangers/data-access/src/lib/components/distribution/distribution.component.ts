@@ -23,6 +23,7 @@ export class DistributionComponent implements OnInit {
   updatedTable: any;
   updatedPreference: any;
   selectedTableId: string;
+  last: Table;
 
   constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableWsService) {}
 
@@ -91,10 +92,6 @@ export class DistributionComponent implements OnInit {
   }
 
   onPresetChange(event) {
-    // this.store.dispatch(InitTable({tableId : this.selectedTableId}));
-    // this.getTable();
-    //event.value is the id that is selected
     this.table = this.tables.find(tb => tb.id == event.value);
-    // this.table.distributionDimensionsList = this.table.distributionDimensionsList.sort((a,b) => (a.diameter > b.diameter ? 1: -1));
   }
 }

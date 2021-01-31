@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { HangersState } from '../../+state/hangers.reducer';
-import {getDistributionPreferences} from '../../+state/hangers.selectors';
+import { getDistributionPreferences } from '../../+state/hangers.selectors';
 
 @Component({
   selector: 'mep-hangers-options',
@@ -13,19 +13,18 @@ import {getDistributionPreferences} from '../../+state/hangers.selectors';
   styleUrls: ['./options.component.scss']
 })
 export class OptionsComponent implements OnInit {
-  equalDistance : boolean;
-  distanceFromFitting : string;
+  equalDistance: boolean;
+  distanceFromFitting: string;
   constructor(private store: Store<HangersState>) {}
 
   ngOnInit() {
     this.setPreferences();
   }
 
-  setPreferences(){
-    this.store.pipe(select(getDistributionPreferences))
-    .subscribe(value =>{
+  setPreferences() {
+    this.store.pipe(select(getDistributionPreferences)).subscribe(value => {
       this.equalDistance = value.equalDistances;
-      this.distanceFromFitting = value.distanceFromFitting + " mm";
+      this.distanceFromFitting = value.distanceFromFitting + ' mm';
     });
   }
 }

@@ -8,18 +8,21 @@ import { Table } from '../models/table.model';
 @Injectable({
   providedIn: 'root'
 })
-
 export class DistributionTableWsService {
   baseUrl = 'http://localhost:49791/api/';
 
   constructor(private http: HttpClient) {}
 
- getDistributionPreferences(userId: string){
+  getDistributionPreferences(userId: string) {
     return this.http.get(this.baseUrl + `DistributionPreferences/${userId}`);
   }
 
   getAllTables(): Observable<any> {
     return this.http.get(this.baseUrl + 'Table');
+  }
+
+  getLast(): Observable<any> {
+    return this.http.get(this.baseUrl + 'Table/last');
   }
 
   getTable(tableId: string): Observable<any> {
@@ -41,5 +44,4 @@ export class DistributionTableWsService {
   updateDistributionPreferences(userId: string, updatedPreference: DistributionPreferences) {
     return this.http.put(this.baseUrl + `DistributionPreferences/update/${userId}`, updatedPreference);
   }
-  
 }

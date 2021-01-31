@@ -19,9 +19,14 @@ describe('SelectionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule, HttpClientTestingModule, StoreModule.forRoot({
-        reducer: hangersReducer,
-      })],
+      imports: [
+        TranslocoTestingModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+        StoreModule.forRoot({
+          reducer: hangersReducer
+        })
+      ],
       declarations: [SelectionComponent],
       providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store]
     }).compileComponents();

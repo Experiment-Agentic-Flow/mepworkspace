@@ -48,15 +48,17 @@ const mockedState = {
 describe('OptionsComponent', () => {
   let component: OptionsComponent;
   let fixture: ComponentFixture<OptionsComponent>;
-  let store: MockStore<HangersState>
+  let store: MockStore<HangersState>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      providers: [DistributionTableWsService, Store, provideMockStore({initialState: mockedState}) ],
+      providers: [DistributionTableWsService, Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
-      imports:[ StoreModule.forRoot({
-        reducer: hangersReducer,
-      }),]
+      imports: [
+        StoreModule.forRoot({
+          reducer: hangersReducer
+        })
+      ]
     }).compileComponents();
   }));
 
@@ -82,13 +84,13 @@ describe('OptionsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set preferences', ()=>{
+  it('should set preferences', () => {
     component.setPreferences();
     setTimeout(() => {
       expect(component.equalDistance).toEqual(mockedState.hangersOptions.EqualDistances);
     }, 100);
     setTimeout(() => {
-      expect(component.distanceFromFitting).toEqual(mockedState.hangersOptions.DistanceFromFitting + " mm");
+      expect(component.distanceFromFitting).toEqual(mockedState.hangersOptions.DistanceFromFitting + ' mm');
     }, 100);
-  })
+  });
 });

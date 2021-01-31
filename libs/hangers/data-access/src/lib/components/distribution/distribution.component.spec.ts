@@ -145,7 +145,6 @@ describe('DistributionComponent', () => {
     expect(component.tables.length).toEqual(2);
   });
 
-
   it('get preference by userId', () => {
     component.setPreferences();
     expect(component.preferences).toEqual(mockedState.distributionPreferences);
@@ -172,5 +171,4 @@ describe('DistributionComponent', () => {
       expect(component.tables.length).toEqual(4);
     }, 100);
   });
-
 });
