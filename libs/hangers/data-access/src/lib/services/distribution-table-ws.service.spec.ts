@@ -16,7 +16,7 @@ export const mockTables: Table[] = [
   {
     id: '1',
     presetName: 'dummy',
-    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }],
+    distributionDimensionsList: [{ diameter: 1, maxHangersDistance: 2 }, { diameter: 10, maxHangersDistance: 23 }]
   },
   {
     id: '2',
@@ -43,7 +43,7 @@ export const mockPreference: DistributionPreferences = {
   tableId: '5fbbcbe60a11b2990615454c'
 };
 
-describe('DistributionTableWsService', () => {
+fdescribe('DistributionTableWsService', () => {
   let service: DistributionTableWsService;
   let httpMock: HttpTestingController;
 
@@ -79,16 +79,18 @@ describe('DistributionTableWsService', () => {
       expect(JSON.stringify(tables)).toEqual(JSON.stringify(mockTable));
     });
 
-    const req = httpMock.expectOne(
-      DistributionTableWsServiceMocks.baseUrl + `Table`,
-      'call GET method'
-    );
+    const req = httpMock.expectOne(DistributionTableWsServiceMocks.baseUrl + `Table`, 'call GET method');
     expect(req.request.method).toBe('GET');
   });
 
   it('should post the correct data', () => {
     service.createTable(newTable).subscribe(tableData => {
       expect(tableData.PresetName).toEqual('new');
+    });
+
+    service.getLast().subscribe(tableData => {
+      expect(tableData.PresetName).toEqual('new');
+      console.log(tableData.PresetName);
     });
 
     const req = httpMock.expectOne(DistributionTableWsServiceMocks.baseUrl + `Table/create`, 'call POST method');
