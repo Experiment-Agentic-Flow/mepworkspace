@@ -1,10 +1,11 @@
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { LicenseFacade, CustomerFacade, AuthFacade } from '@hcworkspace/persist';
+import { LicenseFacade, CustomerFacade } from '@hcworkspace/persist';
 import { MepLicenseApi } from '@hcworkspace/meplicense';
 import { Customer } from '@hcworkspace/data-models/estimate-models';
 import { TermsOfServiceFacade } from '@hcworkspace/shared/terms-of-service/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class MepLicenseApiService extends MepLicenseApi {
@@ -30,7 +31,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   constructor(
     private licenseFacade: LicenseFacade,
     private customerFacade: CustomerFacade,
-    private authFacade: AuthFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private termsOfServiceFacade: TermsOfServiceFacade
   ) {
@@ -39,11 +40,11 @@ export class MepLicenseApiService extends MepLicenseApi {
     this.selectedCustomer$ = customerFacade.selectedCustomer$;
     this.customerCount$ = customerFacade.customerCount$;
     this.loaded$ = customerFacade.loaded$;
-    this.validAuthentication$ = authFacade.validAuthentication$;
+    this.validAuthentication$ = this.mepAuthenticationFacade.validAuthentication$;
     this.customer$ = customerFacade.customer$;
     this.customerSelected$ = customerFacade.customerSelected$;
     this.flagsByGroupLoaded$ = licenseFacade.flagsByGroupLoaded$;
-    this.sessionAcquired$ = authFacade.sessionAcquired$;
+    this.sessionAcquired$ = this.mepAuthenticationFacade.sessionAcquired$;
     this.licenseCheckedOut$ = licenseFacade.licenseCheckedOut$;
     this.validationComplete$ = licenseFacade.validationComplete$;
     this.licenseValid$ = licenseFacade.licenseValid$;
@@ -76,7 +77,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   }
 
   getSession() {
-    this.authFacade.getSession();
+    this.mepAuthenticationFacade.getSession();
   }
 
   validate() {
@@ -88,7 +89,7 @@ export class MepLicenseApiService extends MepLicenseApi {
   }
 
   clearSession() {
-    this.authFacade.clearSession();
+    this.mepAuthenticationFacade.clearSession();
   }
 
   sameCustomerSelection() {
@@ -100,6 +101,6 @@ export class MepLicenseApiService extends MepLicenseApi {
   }
 
   logout() {
-    this.authFacade.logout();
+    this.mepAuthenticationFacade.logout();
   }
 }

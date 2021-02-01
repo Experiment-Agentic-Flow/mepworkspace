@@ -640,29 +640,6 @@
         }
       }
     },
-    "mepauthenticate": {
-      "projectType": "library",
-      "root": "libs/mepauthenticate",
-      "sourceRoot": "libs/mepauthenticate/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/mepauthenticate/src/test.ts",
-            "tsConfig": "libs/mepauthenticate/tsconfig.spec.json",
-            "karmaConfig": "libs/mepauthenticate/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/mepauthenticate/tsconfig.lib.json", "libs/mepauthenticate/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "canvas": {
       "projectType": "library",
       "root": "libs/canvas",
@@ -4748,10 +4725,7 @@
               "libs/hcui/purchase-orders/ui/tsconfig.lib.json",
               "libs/hcui/purchase-orders/ui/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/purchase-orders/ui/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/ui/**"]
           }
         },
         "test": {
@@ -4782,10 +4756,7 @@
               "libs/hcui/purchase-orders/feature/tsconfig.lib.json",
               "libs/hcui/purchase-orders/feature/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/purchase-orders/feature/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/feature/**"]
           }
         },
         "test": {
@@ -4983,6 +4954,37 @@
       },
       "schematics": {
         "@nrwl/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "shared-mep-authenticate-data-access": {
+      "projectType": "library",
+      "root": "libs/shared/mep-authenticate/data-access",
+      "sourceRoot": "libs/shared/mep-authenticate/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/shared/mep-authenticate/data-access/tsconfig.lib.json",
+              "libs/shared/mep-authenticate/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/shared/mep-authenticate/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/shared/mep-authenticate/data-access/src/test.ts",
+            "tsConfig": "libs/shared/mep-authenticate/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/shared/mep-authenticate/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
           "style": "scss"
         }
       }
