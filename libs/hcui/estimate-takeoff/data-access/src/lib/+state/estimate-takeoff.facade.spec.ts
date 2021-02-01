@@ -11,7 +11,7 @@ import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [EstimateTakeoffFacade, provideMockStore()]
+      providers: [EstimateTakeoffFacade, provideMockStore()],
     });
   });
 
@@ -23,7 +23,7 @@ describe('EstimateTakeoffFacade', () => {
   describe('isAddTakeoffItemSliderOpened$', () => {
     it('should return the toggle status of the add takeoff slider', () => {
       const mockStore = TestBed.inject(Store);
-      spyOn(mockStore, 'select').and.callFake(selector => {
+      spyOn(mockStore, 'select').and.callFake((selector) => {
         if (selector === estimateTakeoffQuery.getIsAddTakeoffItemSliderOpened) {
           return of(true);
         }
@@ -34,7 +34,7 @@ describe('EstimateTakeoffFacade', () => {
       const subject = TestBed.inject(EstimateTakeoffFacade);
 
       const emits = [];
-      subject.isAddTakeoffItemSliderOpened$.subscribe(result => emits.push(result));
+      subject.isAddTakeoffItemSliderOpened$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(true);
     });
   });
@@ -53,6 +53,40 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
+  it('activated$ should return true if estimateTakeoff has been activated', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getEstimateTakeoffActivated) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.activated$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
+  it('isItemAdded$ should return true if an item has been added', () => {
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getIsItemAdded) {
+        return of(true);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.isItemAdded$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toBeTruthy();
+  });
+
   it('addItem() should dispatch an addItem() action to add a new estimateLineItem', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -64,37 +98,39 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
   });
 
-  it('activated$ should return true if estimateTakeoff has been activated', () => {
+  it('setSelectedEstimateLineItem() should dispatch a setSelectedEstimateLineItem() action to set a new estimateLineItem in state so that it can be displayed in the slider', () => {
     const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'select').and.callFake(selector => {
-      if (selector === EstimateTakeoffSelectors.getEstimateTakeoffActivated) {
-        return of(true);
-      }
-      return EMPTY;
-    });
-
+    storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const emits = [];
-    subject.activated$.subscribe(result => emits.push(result));
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.setSelectedEstimateLineItem(estimateItem);
 
-    expect(emits[0]).toBeTruthy();
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem })
+    );
   });
 
-  it('isItemAdded$ should return true if an item has been added', () => {
+  it('resetSelectedEstimateLineItem() should dispatch a resetSelectedEstimateLineItem() action to clear the currently displayed item in the slider', () => {
     const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'select').and.callFake(selector => {
-      if (selector === EstimateTakeoffSelectors.getIsItemAdded) {
-        return of(true);
-      }
-      return EMPTY;
-    });
-
+    storeMock.dispatch = jasmine.createSpy('dispatch');
     const subject = TestBed.inject(EstimateTakeoffFacade);
 
-    const emits = [];
-    subject.isItemAdded$.subscribe(result => emits.push(result));
+    subject.resetSelectedEstimateLineItem();
 
-    expect(emits[0]).toBeTruthy();
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetSelectedEstimateLineItem());
+  });
+
+  it('fetchLuckinsItemPrice() should dispatch a fetchLuckinsItemPrice() action to update the prince of the selected luckins item retrieved from search', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItem: EstimateLineItem = <any>{};
+    subject.fetchLuckinsItemPrice(estimateItem);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem })
+    );
   });
 });
