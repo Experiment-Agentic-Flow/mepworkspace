@@ -3,7 +3,7 @@
   "catalogueNumber": "Catalog Number",
   "description": "Item Description",
   "size": "Size",
-  "finish": "Material",
+  "material": "Material",
   "price": "Price (£)",
   "pricePer": "Price / Labor Unit"
 }

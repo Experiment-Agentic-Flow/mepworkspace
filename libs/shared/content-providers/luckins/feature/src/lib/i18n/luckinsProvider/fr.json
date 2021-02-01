@@ -3,7 +3,7 @@
   "catalogueNumber": "Référence Catalogue",
   "description": "Description de l'article",
   "size": "Dimension",
-  "finish": "Matériel",
+  "material": "Matériel",
   "price": "Prix (£)",
   "pricePer": "Unité Main d'œuvre / Prix"
 }
