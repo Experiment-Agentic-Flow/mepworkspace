@@ -1,11 +1,11 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
+import { EMPTY, Observable, of } from 'rxjs';
 
 import { TheronGuard } from './theronguard.guard';
-import { EMPTY, Observable, of } from 'rxjs';
-import { AuthFacade } from '@hcworkspace/persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('TheronGuard', () => {
-  const authFacadeStub = <any>{
+  const mepAuthenticateFacadeStub = <any>{
     isTrimbleAdmin$: EMPTY
   }
 
@@ -13,15 +13,15 @@ describe('TheronGuard', () => {
     TestBed.configureTestingModule({
       providers: [
         TheronGuard,
-        { provide: AuthFacade, useFactory: () => authFacadeStub }
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub }
       ]
     });
   });
 
   it('should prevent user without role from accessing route', () => {
     const theronguard = TestBed.inject(TheronGuard);
-    const authFacade = TestBed.inject(AuthFacade);
-    authFacade.isTrimbleAdmin$ = of(false);
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isTrimbleAdmin$ = of(false);
 
     const emits = [];
     (theronguard.canActivate(null, null) as Observable<boolean>).subscribe(result => emits.push(result))
@@ -31,8 +31,8 @@ describe('TheronGuard', () => {
 
   it('should allow user access to the route if they have the role', () => {
     const theronguard = TestBed.inject(TheronGuard);
-    const authFacade = TestBed.inject(AuthFacade);
-    authFacade.isTrimbleAdmin$ = of(true);
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.isTrimbleAdmin$ = of(true);
 
     const emits = [];
     (theronguard.canActivate(null, null) as Observable<boolean>).subscribe(result => emits.push(result))

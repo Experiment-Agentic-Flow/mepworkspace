@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Drawing, DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
 import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { AuthFacade } from '@hcworkspace/persist';
 import { Observable } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -12,6 +11,7 @@ import {
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -38,14 +38,14 @@ export class GraphicalTakeoffStateService extends StateService {
   unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
   canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
   convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
-  clearSession = () => this.authFacade.clearSession();
+  clearSession = () => this.mepAuthenticationFacade.clearSession();
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private drawingsStateService: DrawingsStateService,
     private takeoffFacade: TakeoffFacade,
-    private authFacade: AuthFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
     private contentProviderFactory: ContentProviderFactory
   ) {
     super();
@@ -60,8 +60,8 @@ export class GraphicalTakeoffStateService extends StateService {
     this.runActive$ = this.takeoffFacade.runActive$
     this.canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.accessToken$ = authFacade.token$;
-    this.userId$ = this.authFacade.userId$;
+    this.accessToken$ = this.mepAuthenticationFacade.token$;
+    this.userId$ = this.mepAuthenticationFacade.userId$;
 
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
   }

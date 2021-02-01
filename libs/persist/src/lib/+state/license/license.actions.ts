@@ -7,22 +7,23 @@ export enum LicenseActionTypes {
   LicenseLoadError = '[License] License Load Error',
   LicenseSelected = '[License] License Selected',
   MaterialsAndItemsSeededTenant = '[License] Materials and Items Seeded Tenant',
-  CheckoutLicense = "[License] Checkout License",
-  LicenseCheckedOut = "[License] License Checked Out",
-  CustomerClaimAdded = "[License] Customer Claim Added",
-  ValidateLicense = "[License] ValidateLicense",
-  ValidationError = "[License] ValidationError",
-  LicenseValid = "[License] LicenseValid",
-  RequestTrial = "[License] Request Trial",
-  TrialRequestSuccess = "[License] Trial Request Success",
-  TrialRequestError = "[License] Trial Request Error",
-  RequestInitialFeatureFlags = "[License] Request Initial Feature Flags",
-  FeatureFlagsByGroupSuccess = "[License] Feature Flag By Group Success",
-  InitialFeatureFlagSuccess = "[License] Initial Feature Flags Success",
-  FeatureFlagError = "[License] Feature Flag Error",
-  SameCustomerSelection = "[License] Same Customer Selection",
-  NewCustomerSelection = "[License] New Customer Selection",
-  LoadFeatureFlagsByGroup = "[License] Load Feature Flags By Group"
+  CheckoutLicense = '[License] Checkout License',
+  LicenseCheckedOut = '[License] License Checked Out',
+  CustomerClaimAdded = '[License] Customer Claim Added',
+  ValidateLicense = '[License] ValidateLicense',
+  ValidationError = '[License] ValidationError',
+  LicenseValid = '[License] LicenseValid',
+  RequestTrial = '[License] Request Trial',
+  TrialRequestSuccess = '[License] Trial Request Success',
+  TrialRequestError = '[License] Trial Request Error',
+  RequestInitialFeatureFlags = '[License] Request Initial Feature Flags',
+  FeatureFlagsByGroupSuccess = '[License] Feature Flag By Group Success',
+  InitialFeatureFlagSuccess = '[License] Initial Feature Flags Success',
+  FeatureFlagError = '[License] Feature Flag Error',
+  SameCustomerSelection = '[License] Same Customer Selection',
+  NewCustomerSelection = '[License] New Customer Selection',
+  LoadFeatureFlagsByGroup = '[License] Load Feature Flags By Group',
+  ClearLicenseState = '[License] Clear License State',
 }
 
 export class LicenseLoadError implements Action {
@@ -35,7 +36,7 @@ export class LicenseLoaded implements Action {
   constructor(public payload: License[]) {}
 }
 
-export class MaterialsAndItemsSeededTenant  implements Action {
+export class MaterialsAndItemsSeededTenant implements Action {
   readonly type = LicenseActionTypes.MaterialsAndItemsSeededTenant;
 }
 
@@ -116,13 +117,31 @@ export class LoadFeatureFlagsByGroup implements Action {
   constructor(public payload: Region) {}
 }
 
-export type LicenseAction = LicenseLoaded
-| LicenseLoadError | LicenseSelected | CheckoutLicense | LicenseCheckedOut | CustomerClaimAdded
-| ValidateLicense | ValidationError | LicenseValid | RequestTrial
-| TrialRequestSuccess | TrialRequestError | RequestInitialFeatureFlags
-| FeatureFlagsByGroupSuccess | InitialFeatureFlagSuccess | FeatureFlagError
-| SameCustomerSelection | NewCustomerSelection | LoadFeatureFlagsByGroup
+export class ClearLicenseState implements Action {
+  readonly type = LicenseActionTypes.ClearLicenseState;
+}
 
+export type LicenseAction =
+  | LicenseLoaded
+  | LicenseLoadError
+  | LicenseSelected
+  | CheckoutLicense
+  | LicenseCheckedOut
+  | CustomerClaimAdded
+  | ValidateLicense
+  | ValidationError
+  | LicenseValid
+  | RequestTrial
+  | TrialRequestSuccess
+  | TrialRequestError
+  | RequestInitialFeatureFlags
+  | FeatureFlagsByGroupSuccess
+  | InitialFeatureFlagSuccess
+  | FeatureFlagError
+  | SameCustomerSelection
+  | NewCustomerSelection
+  | LoadFeatureFlagsByGroup
+  | ClearLicenseState;
 
 export const fromLicenseActions = {
   LicenseLoaded,
@@ -144,5 +163,6 @@ export const fromLicenseActions = {
   SameCustomerSelection,
   NewCustomerSelection,
   LoadFeatureFlagsByGroup,
-  FeatureFlagsByGroupSuccess
+  FeatureFlagsByGroupSuccess,
+  ClearLicenseState,
 };
