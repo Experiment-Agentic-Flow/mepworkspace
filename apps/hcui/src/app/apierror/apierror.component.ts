@@ -1,6 +1,6 @@
 
 import { Component } from '@angular/core';
-import { AuthFacade } from '@hcworkspace/persist';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Component({
   selector: 'mep-apierror',
@@ -8,10 +8,10 @@ import { AuthFacade } from '@hcworkspace/persist';
   styleUrls: ['./apierror.component.scss']
 })
 export class ApierrorComponent {
-  constructor(private authFacade: AuthFacade) {
+  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
   }
 
   logout() {
-    this.authFacade.logout();
+    this.mepAuthenticateFacade.logout();
   }
 }
