@@ -608,6 +608,9 @@
     "customItem": {
       "customItemTitle": "Artikel erstellen und hinzufügen",
       "commit": "Erstellen und festlegen"
+    },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
     }
   },
   "takeoff": {
