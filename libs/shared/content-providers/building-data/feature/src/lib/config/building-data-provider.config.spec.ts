@@ -97,21 +97,6 @@ describe('BuildingDataProviderConfig', () => {
       );
     });
 
-    it('should display the Product Line column', () => {
-      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-        jasmine.arrayContaining([
-          {
-            dataField: 'productLine',
-            caption: 'buildingDataProvider.productLine',
-            allowFiltering: true,
-            allowSorting: true
-          }
-        ])
-      );
-    });
-
     it('should display the Item Type column', () => {
       const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
 
