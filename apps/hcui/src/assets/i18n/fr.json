@@ -616,6 +616,9 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} a bien été supprimé du saisie"
+    },
+    "footer": {
+      "nextSummary": "Suivant: Aperçu"
     }
   },
   "takeoff": {

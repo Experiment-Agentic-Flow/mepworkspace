@@ -616,6 +616,9 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+    },
+    "footer": {
+      "nextSummary": "Next: Summary"
     }
   },
   "takeoff": {
