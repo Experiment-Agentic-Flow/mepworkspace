@@ -5,20 +5,23 @@ import { Route } from '@angular/router';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel/purchase-orders-panel.component';
-import { PurchaseOrdersDetailsComponent } from './purchase-orders-details/purchase-orders-details.component';
-import { PurchaseOrdersOverviewComponent } from './purchase-orders-overview/purchase-orders-overview.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { DxTextBoxModule } from 'devextreme-angular';
+import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
 
 export const purchaseOrdersRoutes: Route[] = [
   {
     path: '',
-    component: PurchaseOrdersOverviewComponent,
+    component: PurchaseOrdersComponent,
     canActivate: [FeatureFlagGuard],
     data: { featureFlagGuard: { name: 'TruEst_PurchaseOrders', redirectTo: 'estimates' } }
   }
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule],
-  declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersDetailsComponent, PurchaseOrdersOverviewComponent],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, NgSelectModule, FormsModule, NgOptionHighlightModule, DxTextBoxModule],
+  declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],
 })
 export class HcuiPurchaseOrdersFeatureModule {}
