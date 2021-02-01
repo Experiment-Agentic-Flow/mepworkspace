@@ -31,6 +31,7 @@ import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
 import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -38,7 +39,7 @@ export class ApplicationSettingsEffects {
   @Effect()
   loadCompanySettings$ = this.actions$.pipe(
     ofType(AppSettingsActionTypes.LoadCompanySettings),
-    withLatestFrom(this.customerFacade.selectedCustomer$),
+    withLatestFrom(this.stateService.selectedCustomer$),
     switchMap(([action, selectedCustomer]) => {
       return this.companySettingsService.getCompanySettings(selectedCustomer.accountId).pipe(
         map(settings => {
@@ -166,6 +167,6 @@ export class ApplicationSettingsEffects {
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private customerFacade: CustomerFacade
+    private stateService: AppSettingsStateService
   ) {}
 }

@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -33,7 +32,9 @@ import { hot, cold } from '@nrwl/angular/testing';
 import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Customer, CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
@@ -93,7 +94,7 @@ describe('ApplicationSettings Effects', () => {
       })
     };
 
-    const customerFacade = {
+    const stateService = {
       loadCompanySettings$: EMPTY
     }
 
@@ -110,7 +111,7 @@ describe('ApplicationSettings Effects', () => {
         { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
-        { provide: CustomerFacade, useFactory: () => customerFacade },
+        { provide: AppSettingsStateService, useFactory: () => stateService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ]
@@ -125,8 +126,8 @@ describe('ApplicationSettings Effects', () => {
   describe('loadCompanySettings$', () => {
     it('should return CompanySettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
       actions$ = of(new LoadCompanySettings());
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK', industry: 'Mechanical' };
@@ -143,8 +144,8 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
       actions$ = of(new LoadCompanySettings());
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: null };
@@ -160,8 +161,8 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return SetDefaultIndustrySetting action when the result from service has a region but no industry', () => {
       actions$ = of(new LoadCompanySettings());
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'US', industry: undefined };
@@ -178,8 +179,8 @@ describe('ApplicationSettings Effects', () => {
     it('should emit a ApplicationSettingsError when an error happens', () => {
       actions$ = of(new LoadCompanySettings());
 
-      const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error happened!';
