@@ -1299,7 +1299,7 @@
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
-      "estimateTotal": "Projekt insgesamt",
+      "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",

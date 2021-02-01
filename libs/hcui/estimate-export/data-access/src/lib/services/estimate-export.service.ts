@@ -176,10 +176,10 @@ export class EstimateExportService {
         cellValue: totalLabourHours,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours')
       },
-      estimateTotal: {
+      projectTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
         translatedHeader:
-          this.translocoService.translate('estimateExport.finalPricing.estimateTotal') +
+          this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       finalTotalMarkup: {

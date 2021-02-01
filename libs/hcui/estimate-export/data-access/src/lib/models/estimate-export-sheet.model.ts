@@ -10,7 +10,7 @@ export interface FinalPricingSheetTemplate {
   laborUnits: RowTemplate;
   measurementUnits: RowTemplate;
   totalLabourHours: RowTemplate;
-  estimateTotal: RowTemplate;
+  projectTotal: RowTemplate;
   finalTotalMarkup: RowTemplate;
   footerTax: RowTemplate;
   footerOverhead: RowTemplate;
