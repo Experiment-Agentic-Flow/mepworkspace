@@ -1299,7 +1299,7 @@
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
       "totalLaborHours": "Total des heures de main d'œuvre",
-      "estimateTotal": "Total de l'offre",
+      "projectTotal": "Total de l'offre",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",

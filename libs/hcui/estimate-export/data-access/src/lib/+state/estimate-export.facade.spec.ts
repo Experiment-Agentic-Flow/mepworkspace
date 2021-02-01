@@ -1,10 +1,6 @@
-import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { EffectsModule } from '@ngrx/effects';
-import { StoreModule, Store } from '@ngrx/store';
-
-import { NxModule } from '@nrwl/angular';
+import { Store } from '@ngrx/store';
 
 import { EstimateExportFacade } from './estimate-export.facade';
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
@@ -23,22 +19,12 @@ describe('EstimateExportFacade', () => {
     selectedEstimate : null
   }
   beforeEach(() => {
-    @NgModule({
-      imports: [
-        StoreModule.forRoot({})
-      ],
+    TestBed.configureTestingModule({
       providers: [
         EstimateExportFacade,
         provideMockStore({initialState})
       ]
     })
-
-    @NgModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])]
-    })
-    class RootModule {}
-    TestBed.configureTestingModule({ imports: [RootModule] });
-
     store = TestBed.inject(Store);
     facade = TestBed.inject(EstimateExportFacade);
   });

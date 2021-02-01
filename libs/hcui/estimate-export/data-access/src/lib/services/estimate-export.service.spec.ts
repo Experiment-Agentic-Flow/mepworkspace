@@ -22,7 +22,6 @@ import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
   let estimateExportStateServiceStub: StateService;
-  let closeoutState : CloseoutState;
   beforeEach(() => {
     estimateExportStateServiceStub = <any>{
       allDrawings$: of(),
@@ -124,7 +123,7 @@ describe('EstimateExportService', () => {
         totalLabourHours: <any>{
           cellValue: 2
         },
-        estimateTotal: <any>{
+        projectTotal: <any>{
           cellValue: '0.5'
         },
         footerOverhead: <any>{
@@ -160,7 +159,7 @@ describe('EstimateExportService', () => {
       expect(finalPricingData.totalLabourHours).toEqual(
         jasmine.objectContaining(expectedFinalPricingData.totalLabourHours)
       );
-      expect(finalPricingData.estimateTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateTotal));
+      expect(finalPricingData.projectTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.projectTotal));
       expect(finalPricingData.footerOverhead).toEqual(
         jasmine.objectContaining(expectedFinalPricingData.footerOverhead)
       );

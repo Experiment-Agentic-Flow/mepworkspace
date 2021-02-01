@@ -4749,7 +4749,12 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/hcui/purchase-orders/ui/tsconfig.lib.json"
+              "libs/hcui/purchase-orders/ui/tsconfig.lib.json",
+              "libs/hcui/purchase-orders/ui/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/purchase-orders/ui/**"
             ]
           }
         },
@@ -4778,7 +4783,12 @@
           "builder": "@angular-devkit/build-angular:tslint",
           "options": {
             "tsConfig": [
-              "libs/hcui/purchase-orders/feature/tsconfig.lib.json"
+              "libs/hcui/purchase-orders/feature/tsconfig.lib.json",
+              "libs/hcui/purchase-orders/feature/tsconfig.spec.json"
+            ],
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/purchase-orders/feature/**"
             ]
           }
         },
