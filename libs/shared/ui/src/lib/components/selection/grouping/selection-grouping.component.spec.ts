@@ -1,4 +1,8 @@
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { DxPopupComponent, DxTemplateDirective } from 'devextreme-angular';
+import { DxoPositionComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { SelectionGroupingComponent } from './selection-grouping.component';
 
 describe('SelectionGroupingComponent', () => {
@@ -7,15 +11,19 @@ describe('SelectionGroupingComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [SelectionGroupingComponent]
-    })
-      .compileComponents();
+      declarations: [
+        SelectionGroupingComponent,
+        MockComponent(DxPopupComponent),
+        MockComponent(DxoPositionComponent),
+        MockDirective(DxTemplateDirective),
+      ],
+    }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SelectionGroupingComponent);
     component = fixture.componentInstance;
-    component.dxPopup = <any>{ instance: { repaint() { } } };
+    component.dxPopup = <any>{ instance: { repaint() {} } };
     fixture.detectChanges();
   });
 
@@ -24,7 +32,7 @@ describe('SelectionGroupingComponent', () => {
   });
 
   it('should set popup styling via onContentReady()', () => {
-    const event = <any>{ component: { content() { } } };
+    const event = <any>{ component: { content() {} } };
     const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
 
     component.onContentReady(event);
@@ -103,13 +111,37 @@ describe('SelectionGroupingComponent', () => {
     component.availableList = [
       { id: 'id-1', name: 'One' },
       { id: 'id-2', name: 'Two' },
-      { id: 'id-3', name: 'Three' }
+      { id: 'id-3', name: 'Three' },
     ];
     component.selectedIds = ['id-1', 'id-2'];
 
     component.buildDropdownLists();
 
-    expect(component.dropdownLists['id-1']).toEqual([{ id: 'id-1', name: 'One' }, { id: 'id-3', name: 'Three' }]);
-    expect(component.dropdownLists['id-2']).toEqual([{ id: 'id-2', name: 'Two' }, { id: 'id-3', name: 'Three' }]);
+    expect(component.dropdownLists['id-1']).toEqual([
+      { id: 'id-1', name: 'One' },
+      { id: 'id-3', name: 'Three' },
+    ]);
+    expect(component.dropdownLists['id-2']).toEqual([
+      { id: 'id-2', name: 'Two' },
+      { id: 'id-3', name: 'Three' },
+    ]);
+  });
+
+  describe('Popup shading', () => {
+    it('should have overlay over parent of the popup if shading is true', () => {
+      component.shading = true;
+      fixture.detectChanges();
+
+      const dxPopup = fixture.debugElement.query(By.directive(DxPopupComponent)).injector.get(DxPopupComponent);
+      expect(dxPopup.shading).toBeTruthy();
+    });
+
+    it('should not have have overlay over parent of the popup if shading is false', () => {
+      component.shading = false;
+      fixture.detectChanges();
+
+      const dxPopup = fixture.debugElement.query(By.directive(DxPopupComponent)).injector.get(DxPopupComponent);
+      expect(dxPopup.shading).toBeFalsy();
+    });
   });
 });
