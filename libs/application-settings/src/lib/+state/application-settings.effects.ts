@@ -30,7 +30,6 @@ import {
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
-import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { AppSettingsStateService } from '../application-services/state.service';
 
 @Injectable()
