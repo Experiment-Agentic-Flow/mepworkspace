@@ -9,6 +9,7 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProviderConfig[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
+  abstract region$: Observable<ContentViewType>;
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
   abstract isEUContent$: Observable<boolean>;

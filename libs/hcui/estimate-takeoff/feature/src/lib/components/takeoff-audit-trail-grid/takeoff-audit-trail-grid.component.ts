@@ -30,9 +30,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
   private isUpdating$ = new BehaviorSubject(false);
 
   constructor(
-    // @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
     private stateService: StateService,
-    // private auditTrailLoadService: AuditTrailLoadService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
     private router: Router
