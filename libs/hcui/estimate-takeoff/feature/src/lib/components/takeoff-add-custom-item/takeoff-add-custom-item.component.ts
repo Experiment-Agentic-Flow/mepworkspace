@@ -69,7 +69,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         labor: 0
       },
       quantity: 0,
-      priceLaborUnit: 1
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
     };
   }
 
@@ -139,7 +140,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
-    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit};
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
   }
 }

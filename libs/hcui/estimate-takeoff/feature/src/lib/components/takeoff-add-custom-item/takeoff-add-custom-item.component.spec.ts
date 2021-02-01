@@ -107,7 +107,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       material: 'materialTest',
       netPrice: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: undefined,
+      priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
       size: null,
       sizes: ['2', '10', '100'],
