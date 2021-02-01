@@ -19,9 +19,9 @@ import { ItemDetailsComponent } from './components/item-details/item-details.com
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
-export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthGuard] }];
+export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthenticateGuard] }];
 
 @NgModule({
   imports: [

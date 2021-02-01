@@ -1,5 +1,4 @@
 import { CustomerAction, CustomerActionTypes } from './customer.actions';
-import { AuthActionsUnion } from '../authenticate/actions/actions';
 import { CustomerState, CUSTOMER_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 
 export const initialState: CustomerState = {
@@ -8,17 +7,14 @@ export const initialState: CustomerState = {
   deletedUserIndex: -1,
   selectedId: null,
   customer: null,
-  showCustomerSelection: false
+  showCustomerSelection: false,
 };
 
 export interface CustomerPartialState {
   readonly [CUSTOMER_FEATURE_KEY]: CustomerState;
 }
 
-export function customerReducer(
-  state: CustomerState = initialState,
-  action: CustomerAction | AuthActionsUnion
-): CustomerState {
+export function customerReducer(state: CustomerState = initialState, action: CustomerAction): CustomerState {
   switch (action.type) {
     case CustomerActionTypes.CustomerLoaded: {
       let customerList = action.payload;
@@ -28,7 +24,7 @@ export function customerReducer(
       state = {
         ...state,
         list: customerList,
-        loaded: true
+        loaded: true,
       };
       break;
     }
@@ -38,7 +34,7 @@ export function customerReducer(
         ...state,
         loaded: true,
         selectedId: action.payload.accountId,
-        customer: action.payload
+        customer: action.payload,
       };
       break;
     }
@@ -46,7 +42,7 @@ export function customerReducer(
     case CustomerActionTypes.RemoveCustomerClaim: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
       };
       break;
     }
@@ -54,7 +50,7 @@ export function customerReducer(
     case CustomerActionTypes.CustomerLoadError: {
       state = {
         ...state,
-        loaded: false
+        loaded: false,
       };
       break;
     }
@@ -62,7 +58,7 @@ export function customerReducer(
     case CustomerActionTypes.LoadCustomer: {
       state = {
         ...state,
-        showCustomerSelection: false
+        showCustomerSelection: false,
       };
       break;
     }
@@ -70,14 +66,14 @@ export function customerReducer(
     case CustomerActionTypes.ShowCustomerSelection: {
       state = {
         ...state,
-        showCustomerSelection: true
+        showCustomerSelection: true,
       };
       break;
     }
 
     case CustomerActionTypes.ClearCustomerState: {
       state = {
-        ...initialState
+        ...initialState,
       };
       break;
     }

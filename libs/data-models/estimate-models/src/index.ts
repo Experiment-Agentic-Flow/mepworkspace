@@ -6,9 +6,6 @@ export * from './lib/models/featureToggle-model';
 
 export * from './lib/models/ticksheet/catalog';
 
-export * from './lib/models/authentication/authstate.model';
-export * from './lib/models/authentication/sessionToken.model';
-
 export * from './lib/models/PersistConfig';
 export * from './lib/models/thumbnail-model';
 
