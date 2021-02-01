@@ -19,9 +19,7 @@ import {
   initialStateLicense,
   initialState,
   LicenseEffects,
-  CustomerEffects,
-  authreducer,
-  AuthEffects
+  CustomerEffects
 } from '@hcworkspace/persist';
 import { AdminpicklistModule } from '@hcworkspace/adminpicklist';
 import { reducers, metaReducers } from './+state/app.reducer';
@@ -47,9 +45,6 @@ import { ItemLibraryContentProvidersStateService } from './module-services/item-
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
 import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
-import { MepAuthApi, MepauthenticateModule, WindowToken, windowProvider } from '@hcworkspace/mepauthenticate';
-import { MepAuthApiService } from './module-services/mep-auth-api.service';
-import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -72,7 +67,7 @@ import { ScheduleItemsModule } from '@hcworkspace/schedule-items';
 import { StateService as ScheduleItemsStateServiceInterface } from '@hcworkspace/schedule-items';
 import { ScheduleItemsStateService } from './module-services/schedule-items-state.service';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { AUTH_FEATURE_KEY, EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
+import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffStateService } from './module-services/takeoff-state.service';
 import {
   StateService as TakeoffStateServiceInterface,
@@ -154,6 +149,9 @@ import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-
 import { EstimateExportStateService as EstimateExportStateServiceInterface} from './module-services/estimate-export-state.service';
 import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
+
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
   providers: [
@@ -167,7 +165,6 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: ContactsStateServiceInterface, useExisting: ContactsStateService },
-    { provide: MepAuthApi, useExisting: MepAuthApiService },
     { provide: MepLicenseApi, useExisting: MepLicenseApiService },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: ItemManagerStateServiceInterface, useExisting: ItemManagerApiService },
@@ -191,7 +188,6 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
       provide: LuckinsDataAccessStateServiceInterface,
       useExisting: LuckinsDataAccessStateService
     },
-    { provide: WindowToken, useFactory: windowProvider },
     {
       provide: PicklistNavigationService,
       useExisting: NavigationService
@@ -261,7 +257,6 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
     EffectsModule.forFeature([CustomerEffects]),
     StoreModule.forFeature('license', licenseReducer, { initialState: initialStateLicense }),
     EffectsModule.forFeature([LicenseEffects]),
-    MepauthenticateModule.forRoot(mepAuthConfig),
     GainsightModule.forRoot(gainsightConfig),
     MeplicenseModule.forRoot(mepLicenseConfig),
     MepfeatureModule.forRoot(mepFeatureConfig),
@@ -281,14 +276,13 @@ import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-e
     HcuiEstimateTakeoffFeatureModule,
     SharedTermsOfServiceDataAccessModule.forRoot(termsConfig),
     FeatureToggleModule,
-    StoreModule.forFeature(AUTH_FEATURE_KEY, authreducer),
-    EffectsModule.forFeature([AuthEffects]),
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
-    HcuiContractsDataAccessModule
+    HcuiContractsDataAccessModule,
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig)
   ],
   bootstrap: [AppComponent]
 })

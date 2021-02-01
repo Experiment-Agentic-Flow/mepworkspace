@@ -4,6 +4,8 @@ import DataSource from 'devextreme/data/data_source';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailBaseComponent } from './takeoff-audit-trail-base.component';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('TakeoffAuditTrailBaseComponent', () => {
   let component: TakeoffAuditTrailBaseComponent;
@@ -15,16 +17,36 @@ describe('TakeoffAuditTrailBaseComponent', () => {
     }
   };
 
+  const dataGridConfigFactoryStub = <any>{
+    getGridConfig() {
+      return {
+        columnDefinitions: []
+      };
+    }
+  };
+
+  const toastServiceStub: ToastService = <any>{
+    createToast(): any {}
+  };
+
+
   beforeEach(async(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffAuditTrailBaseComponent],
-      providers: [{ provide: EstimatesFacade, useFactory: () => estimatesFacadeStub }]
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
+        { provide: ToastService, useFactory: () => toastServiceStub }
+      ]
     }).compileComponents();
   }));
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
     component = fixture.componentInstance;
+    component.gridConfig = dataGridConfigFactoryStub;
+
     fixture.detectChanges();
   });
 
@@ -33,9 +55,6 @@ describe('TakeoffAuditTrailBaseComponent', () => {
   });
 
   it('should set alive to false when ngOnDestroy() is called', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
-    const component = fixture.componentInstance;
-
     component.ngOnDestroy();
     fixture.detectChanges();
 
@@ -43,17 +62,14 @@ describe('TakeoffAuditTrailBaseComponent', () => {
   });
 
   it('should add the delete button to the beginning of the toolbar', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
-    const component = fixture.componentInstance;
     const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
     component.onToolbarPreparing(args);
+    fixture.detectChanges();
+
     expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
   });
 
   it('deleteSelectedRow () should  hide the delete button and reset selectedItemKeys', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
     const options: any = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {},
@@ -61,23 +77,44 @@ describe('TakeoffAuditTrailBaseComponent', () => {
       deleteUrl: `delete`
     };
 
+    component.takeoffAuditTrailGrid.instance = <any> {
+        getRowIndexByKey: (key: string) => 1,
+        deleteRow: jasmine.createSpy('deleteRow')
+    }
+
     component.dataSource = new DataSource({
       store: AspNetData.createStore(options)
     });
     component.showDeleteButton = true;
     component.selectedItemKeys = ['1'];
+    fixture.detectChanges();
+
     component.deleteSelectedRow();
 
+    expect(component.takeoffAuditTrailGrid.instance.deleteRow).toHaveBeenCalledWith(1);
     expect(component.selectedItemKeys.length).toEqual(0);
+  });
+
+  it('onRowRemoved() should create the success toast and hide the delete button', () => {
+    const e = <any>{
+      data: <any>{
+        itemDescription: "Item Description"
+      }
+    };
+
+    const createToastSpy = spyOn(toastServiceStub, 'createToast');
+    component.showDeleteButton = true;
+
+    fixture.detectChanges()
+
+    component.onRowRemoved(e);
+
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
     expect(component.showDeleteButton).toBeFalsy();
   });
 
   it('onSelectionChanged() should show the delete button', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
-    const component = fixture.componentInstance;
-
     fixture.detectChanges();
-
     const selectedItemKeys: any[] = [];
     selectedItemKeys.push({ key: '1' });
 
@@ -88,9 +125,6 @@ describe('TakeoffAuditTrailBaseComponent', () => {
   });
 
   it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailBaseComponent);
-    const component = fixture.componentInstance;
-
     fixture.detectChanges();
 
     const selectedItemKeys: any[] = [];

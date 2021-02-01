@@ -617,6 +617,12 @@
     "customItem": {
       "customItemTitle": "Create and Takeoff Item",
       "commit": "Create and Commit"
+    },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+    },
+    "footer": {
+      "nextSummary": "Next: Summary"
     }
   },
   "takeoff": {
