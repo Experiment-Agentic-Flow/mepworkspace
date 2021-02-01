@@ -1,5 +1,4 @@
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-
 export interface EstimateLineItem {
   id: string;
   catalog: Catalog;

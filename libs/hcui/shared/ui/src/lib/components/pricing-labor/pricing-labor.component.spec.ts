@@ -161,6 +161,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 200 },
       quantity: 4,
       priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
     };
 
     component.calculateTotalPrice(rowData);
@@ -183,6 +184,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
       priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
     };
 
     component.calculateTotalLabor(rowData);

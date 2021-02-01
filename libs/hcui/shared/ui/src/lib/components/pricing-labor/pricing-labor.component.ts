@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, SimpleChanges } from '@angular/core';
 
 import { PriceDataSource } from './../../models/price-data-source';
 import { LaborDataSource } from '../../models/labor-data-source';
@@ -22,17 +22,11 @@ export class PricingLaborComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.priceDataSource = [
-      { price: this.priceLaborQuantity.price.price, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
-    ];
-    this.laborDataSource = [
-      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
-    ];
+    this.updateDatasources();
+  }
 
-    if (!this.editable) {
-      this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-      this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
-    }
+  ngOnChanges() {
+    this.updateDatasources();
   }
 
   calculateTotal(price: number, quantity: number, priceLaborUnit: number): number {
@@ -83,4 +77,18 @@ export class PricingLaborComponent implements OnInit {
 
     return calculatedTotalLabor;
   };
+
+  private updateDatasources() {
+    this.priceDataSource = [
+      { price: this.priceLaborQuantity.price.price, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
+    this.laborDataSource = [
+      { labor: this.priceLaborQuantity.labor.labor, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
+    ];
+
+    if (!this.editable) {
+      this.priceDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+      this.laborDataSource[0].priceLaborUnitDisplayValue = this.priceLaborQuantity.priceLaborUnitDisplayValue;
+    }
+  }
 }
