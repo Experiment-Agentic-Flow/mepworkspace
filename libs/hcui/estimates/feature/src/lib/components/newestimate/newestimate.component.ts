@@ -9,7 +9,7 @@ import { watch } from 'rxjs-watcher';
 import { DateutilsService, Currency } from '@hcworkspace/utils-common';
 import * as moment from 'moment';
 import { Estimate, draft, EstimateViewModel, LaborUnits, MeasurementSystem, ContentLanguage } from '@hcworkspace/hcui/estimates/data-access';
-import { Region, AuthState, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { locale } from 'devextreme/localization';
 import { StateService } from '../../application-services/state.service';
@@ -26,7 +26,6 @@ export class NewestimateComponent implements OnInit, OnDestroy {
   @ViewChild('mcaaExpiredWarning') mcaaExpiredWarning;
 
   alive = true;
-  authState: Observable<AuthState>;
 
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   mcaaLaborFeatureFlag$: Observable<boolean>;

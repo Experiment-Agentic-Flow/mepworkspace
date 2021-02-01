@@ -37,7 +37,6 @@ import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
 import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
@@ -46,11 +45,12 @@ import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
 import { NotificationService } from './services/notification.service';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const summaryRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthGuard],
+    canActivate: [MepAuthenticateGuard],
     component: SummaryComponent,
     resolve: [SummaryResolverService],
     children: [
