@@ -1,4 +1,3 @@
-import { CustomerFacade } from '@hcworkspace/persist';
 import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
@@ -16,6 +15,7 @@ import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { DxLoadMessages } from './dx-load-message.model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-root',

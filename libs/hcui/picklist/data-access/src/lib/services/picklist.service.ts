@@ -4,7 +4,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { HttpClient } from '@angular/common/http';
 import { LogsFacade } from '@hcworkspace/logger';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { catchError, delay, take, map, switchMap } from 'rxjs/operators';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { PickListSetupViewModel } from '../models/picklist-setup-view.model';

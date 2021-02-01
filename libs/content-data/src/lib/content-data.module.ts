@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DxDataGridModule, DxBoxModule } from 'devextreme-angular';
 import { SearchComponent } from './components/search/search.component';
@@ -20,6 +20,9 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ContentDataConfig } from './config/content-data.config';
+import { TicksheetService } from './services/ticksheet.service';
+import { contentDataReducer, initialState, CONTENTDATA_FEATURE_KEY } from './+state/content-data.reducer';
 
 export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemComponent, canActivate: [MepAuthenticateGuard] }];
 
@@ -42,6 +45,12 @@ export const searchItemRoutes: Route[] = [{ path: '', component: SearchItemCompo
   ],
   declarations: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent, ItemDetailsComponent],
   exports: [SearchComponent, SearchItemComponent, DataGridComponent, SearchButtonsComponent],
-  providers: [ContentDataFacade, ContentDataService]
 })
-export class ContentDataModule {}
+export class ContentDataModule {
+  static forRoot(config: ContentDataConfig): ModuleWithProviders<ContentDataModule> {
+    return {
+      ngModule: ContentDataModule,
+      providers: [{ provide: ContentDataConfig, useValue: config }]
+    };
+  }
+}
