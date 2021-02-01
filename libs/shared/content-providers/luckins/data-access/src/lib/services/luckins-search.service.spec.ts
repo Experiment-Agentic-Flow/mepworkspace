@@ -49,8 +49,8 @@ describe('LuckinsSearchService', () => {
     expect(columns[2].dataField).toEqual('size');
     expect(columns[2].caption).toEqual('Size');
 
-    expect(columns[3].dataField).toEqual('material');
-    expect(columns[3].caption).toEqual('Material');
+    expect(columns[3].dataField).toEqual('finish');
+    expect(columns[3].caption).toEqual('Finish');
 
     expect(columns[4].dataField).toEqual('price');
     expect(columns[4].caption).toEqual('Price');
