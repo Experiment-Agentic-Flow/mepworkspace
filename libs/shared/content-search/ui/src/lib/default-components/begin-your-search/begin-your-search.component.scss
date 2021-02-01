@@ -6,6 +6,7 @@
   justify-content: center;
   height: 100%;
   width: 100%;
+  user-select: none;
 }
 
 #beginYourSearch {
@@ -20,16 +21,12 @@
 }
 
 #beginYourSearch {
-  background-image: url('/assets/images/beginYourSearch.svg');
   background-repeat: no-repeat;
-  background-position: 50% 26%;
 }
 
 #beginYourSearchText {
   text-align: center;
   padding-top: 7px;
-  user-select: none;
-  margin-top: 24%;
 
   #beginYourSearchMessage {
     font-weight: 550;
