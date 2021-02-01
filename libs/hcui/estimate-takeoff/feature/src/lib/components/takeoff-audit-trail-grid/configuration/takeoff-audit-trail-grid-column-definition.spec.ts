@@ -26,7 +26,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -36,7 +36,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
+          sortIndex: 1,
+          sortOrder: 'asc',
         },
       },
       {
@@ -46,7 +48,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -56,7 +58,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -66,7 +68,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -79,7 +81,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
@@ -98,7 +100,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.00', step: 0 },
           validationRules: [
@@ -118,7 +120,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
           allowEditing: true,
           editorOptions: { format: '#0.000', step: 0 },
           validationRules: [
@@ -140,7 +142,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: PriceLaborUnitCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -150,7 +152,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
       {
@@ -160,7 +162,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
+          allowSorting: true,
         },
       },
     ];
