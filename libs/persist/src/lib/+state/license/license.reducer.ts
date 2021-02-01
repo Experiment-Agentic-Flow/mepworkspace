@@ -1,6 +1,5 @@
 import { TrimbleLicense } from '@hcworkspace/meplicense';
 import { LicenseAction, LicenseActionTypes } from './license.actions';
-import { AuthActionTypes, AuthActionsUnion } from '../authenticate/actions/actions';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 
 export const LICENSE_FEATURE_KEY = 'license';
@@ -39,7 +38,7 @@ export const initialStateLicense: LicenseState = {
 
 export function licenseReducer(
   state: LicenseState = initialStateLicense,
-  action: LicenseAction | AuthActionsUnion
+  action: LicenseAction
 ): LicenseState {
   switch (action.type) {
     case LicenseActionTypes.LicenseSelected: {
@@ -113,7 +112,7 @@ export function licenseReducer(
     }
 
     case LicenseActionTypes.NewCustomerSelection:
-    case AuthActionTypes.SetToken: {
+    case LicenseActionTypes.ClearLicenseState: {
       state = { ...initialStateLicense };
       break;
     }
