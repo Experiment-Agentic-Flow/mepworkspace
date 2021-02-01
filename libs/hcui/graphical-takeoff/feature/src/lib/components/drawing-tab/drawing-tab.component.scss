@@ -138,6 +138,7 @@ i.drawing-select-toggle {
         font-size: 10px;
         color: $col_gray_8;
         cursor: pointer;
+        padding-top: 3px;
 
         &:hover {
             color: $col_blue_dark;
@@ -161,6 +162,7 @@ i.drawing-select-toggle {
 
 .drawing-option i {
     font-size: 16px;
+    align-self: start;
 }
 
 .drawing-select-footer {

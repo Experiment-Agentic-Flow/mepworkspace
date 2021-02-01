@@ -11,7 +11,7 @@ describe('Building Data Content Provider transloco scope', () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Trade Service",
-        "itemDescription": "Description",
+        "itemDescription": "Item Description",
         "material": "Material",
         "installMethod": "Install Method",
         "productLine": "Product Line",
@@ -37,7 +37,7 @@ describe('Building Data Content Provider transloco scope', () => {
       const result = await scopeLoader['de']();
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Trade Service",
-        "itemDescription": "Bezeichnung",
+        "itemDescription": "Artikel Bezeichnung",
         "material": "Material",
         "installMethod": "Installationstyp",
         "productLine": "Produktlinie",
@@ -50,7 +50,7 @@ describe('Building Data Content Provider transloco scope', () => {
       const result = await scopeLoader['fr']();
       expect(result).toEqual(jasmine.objectContaining({
         "providerName": "Trade Service",
-        "itemDescription": "Description",
+        "itemDescription": "Description de l'article",
         "material": "Matériel",
         "installMethod": "Type d'installation",
         "productLine": "Gamme de produits",
