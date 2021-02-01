@@ -1,3 +1,4 @@
+import { switchMap, take } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { catchError, exhaustMap, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
@@ -30,6 +31,24 @@ export class EstimateTakeoffEffects {
           catchError(error => {
             this.logsFacade.saveLog(`${error.message}`, 'error');
             return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  fetchLuckinsItemPrice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.fetchLuckinsItemPrice),
+      switchMap((action) =>
+        this.estimateItemService.createLuckinsItemWithPrice(action.item).pipe(
+          take(1),
+          map((item: EstimateLineItem) => {
+            return EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
+          }),
+          catchError(async (error) => {
+            this.logsFacade.saveLog(`${error.message}`, 'error');
+            return EstimateTakeoffActions.estimateTakeoffError();
           })
         )
       )

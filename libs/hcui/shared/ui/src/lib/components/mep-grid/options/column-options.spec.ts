@@ -15,7 +15,7 @@ describe('createColumnOptions', () => {
     expect(options.cellTemplate).toEqual('defaultCell');
     expect(options.headerCellTemplate).toEqual('defaultHeaderCell');
     expect(options.visible).toBeTruthy();
-    expect(options.allowSorting).toBeFalsy();
+    expect(options.allowSorting).toBeTruthy();
     expect(options.allowReordering).toBeTruthy();
     expect(options.allowResizing).toBeTruthy();
   });
@@ -28,8 +28,8 @@ describe('createColumnOptions', () => {
       headerCellTemplate: 'currencyHeaderCell',
       visible: false,
       allowSorting: true,
-      allowReordering:false,
-      allowResizing:false
+      allowReordering: false,
+      allowResizing: false
     });
 
     expect(options.alignment).toEqual('right');

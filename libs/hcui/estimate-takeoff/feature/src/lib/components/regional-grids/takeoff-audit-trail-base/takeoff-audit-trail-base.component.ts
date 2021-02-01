@@ -1,5 +1,9 @@
+import { DxDataGridComponent } from 'devextreme-angular';
+import { TranslocoService } from '@ngneat/transloco';
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { GridConfig } from '../../../models/grid-config';
+import { ToastService } from '@hcworkspace/utils-common';
+import { GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+
 @Component({
   selector: 'mep-takeoff-audit-trail-base',
   templateUrl: './takeoff-audit-trail-base.component.html',
@@ -14,9 +18,9 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
   gridConfig: GridConfig;
   selectedItemKeys: any[] = [];
   showDeleteButton = false;
-  @ViewChild('takeoffAuditTrailGrid') takeoffAuditTrailGrid;
+  @ViewChild('takeoffAuditTrailGrid') takeoffAuditTrailGrid: DxDataGridComponent;
 
-  constructor() {}
+  constructor(private toastService: ToastService, private translocoService: TranslocoService) {}
 
   ngOnInit() {}
 
@@ -24,8 +28,8 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  onOptionChanged(e){
-    if(e.fullName.indexOf("filterValue") !== -1){
+  onOptionChanged(e) {
+    if (e.fullName.indexOf('filterValue') !== -1) {
       const dataGrid = e.component;
       const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
@@ -51,8 +55,15 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
   }
 
   deleteSelectedRow() {
-    this.dataSource.store().remove(this.selectedItemKeys[0]);
+    const dxGridInstance = this.takeoffAuditTrailGrid.instance;
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
+    dxGridInstance.deleteRow(selectedRowIndex);
     this.selectedItemKeys = [];
+  }
+
+  onRowRemoved(e) {
+    const itemDescription = e.data.itemDescription;
+    this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
     this.showDeleteButton = false;
   }
 }

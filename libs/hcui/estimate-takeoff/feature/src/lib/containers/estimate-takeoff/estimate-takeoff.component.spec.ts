@@ -5,6 +5,8 @@ import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { Router } from '@angular/router';
+import { TranslocoModule } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('EstimateTakeoffComponent', () => {
   let component: EstimateTakeoffComponent;
@@ -16,7 +18,8 @@ describe('EstimateTakeoffComponent', () => {
         UiCommonTestDoublesModule,
         RouterTestingModule,
         HcuiEstimateTakeoffUiModule.forRoot(),
-        HttpClientTestingModule
+        HttpClientTestingModule,
+        TranslocoModule
       ],
       declarations: [EstimateTakeoffComponent]
     }).compileComponents();
@@ -63,6 +66,20 @@ describe('EstimateTakeoffComponent', () => {
       component.onTakeoffToolbarAuditTrail();
 
       expect(routerSpy).toHaveBeenCalledWith('/estimate-takeoff/audit-trail');
+    });
+  });
+  describe('Footer with button to navigate to summary', () => {
+    it('Should be visible on all /estimate-takeoff pages', () =>{
+      const mepFooter = fixture.debugElement.nativeElement.querySelector("mep-estimate-footer");
+
+      component.onTakeoffToolbarCustomItem();
+      expect(mepFooter).toBeTruthy();
+
+      component.onTakeoffToolbarSearch();
+      expect(mepFooter).toBeTruthy();
+
+      component.onTakeoffToolbarAuditTrail();
+      expect(mepFooter).toBeTruthy();
     });
   });
 });

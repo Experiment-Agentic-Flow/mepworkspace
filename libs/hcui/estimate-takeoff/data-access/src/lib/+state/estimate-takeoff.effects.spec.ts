@@ -1,7 +1,7 @@
-import { hot } from '@nrwl/angular/testing';
+import { cold, hot } from '@nrwl/angular/testing';
 import { EstimateLineItem } from './../models/estimate-line-item';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
@@ -14,11 +14,12 @@ describe('EstimateTakeoffEffects', () => {
   let effect: EstimateTakeoffEffects;
 
   let estimateItemService: EstimateLineItemService = <any>{
-    addItem() {}
+    addItem() {},
+    createLuckinsItemWithPrice() {},
   };
 
   const logsFacade: LogsFacade = <any>{
-    saveLog() {}
+    saveLog() {},
   };
 
   beforeEach(() => {
@@ -28,8 +29,8 @@ describe('EstimateTakeoffEffects', () => {
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemService },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        provideMockActions(() => actions$)
-      ]
+        provideMockActions(() => actions$),
+      ],
     });
 
     effect = TestBed.inject(EstimateTakeoffEffects);
@@ -79,7 +80,7 @@ describe('EstimateTakeoffEffects', () => {
 
       estimateItemService = TestBed.inject(EstimateLineItemService);
       const expectedResult = <EstimateLineItem>{
-        id: undefined
+        id: undefined,
       };
       const serviceSpy = spyOn(estimateItemService, 'addItem').and.returnValue(of(expectedResult));
 
@@ -93,5 +94,44 @@ describe('EstimateTakeoffEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith('There was a server error and takeoff item result is not valid.','error');
     });
+  });
+
+  describe('fetchLuckinsItemPrice$', () => {
+    it('should call createLuckinsItemWithPrice() method and dispatch setSelectedEstimateLineItem() action when service result is valid', () => {
+      let estimateItem: EstimateLineItem = <any>{};
+      estimateItem.unitPrice = 1;
+      estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(of(estimateItem));
+
+      actions$ = hot('a', { a: EstimateTakeoffActions.fetchLuckinsItemPrice({ item: estimateItem }) });
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      expect(effect.fetchLuckinsItemPrice$).toBeObservable(
+        hot('a', { a: EstimateTakeoffActions.setSelectedEstimateLineItem({ item: estimateItem }) })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createLuckinsItemWithPrice()', fakeAsync(() => {
+      actions$ = of(EstimateTakeoffActions.fetchLuckinsItemPrice({ item: <any>{} }));
+      estimateItemService = TestBed.inject(EstimateLineItemService);
+
+      const errorMessage = { message: 'Server error' };
+      const serviceSpy = spyOn(estimateItemService, 'createLuckinsItemWithPrice').and.returnValue(
+        cold('#', {}, errorMessage)
+      );
+
+      effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.fetchLuckinsItemPrice$.subscribe((result) => {
+        emits.push(result);
+        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      });
+      tick();
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    }));
   });
 });

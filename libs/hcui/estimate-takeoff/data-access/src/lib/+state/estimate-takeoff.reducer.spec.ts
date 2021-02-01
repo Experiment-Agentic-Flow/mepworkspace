@@ -1,6 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { EstimateTakeoffState, initialState, estimatesTakeoffReducer } from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { EstimateLineItem } from '../..';
 
 describe('EstimateTakeoff Reducer', () => {
   beforeEach(() => {});
@@ -49,6 +50,18 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result).toBeDefined();
       expect(result.isItemAdded).toEqual(isAdded);
     });
+
+  it('should set the selectedEstimateLineItem in state when setSelectedEstimateLineItem is executed', () => {
+    const item = <EstimateLineItem>{
+      id: 'test',
+    };
+
+    const action = EstimateTakeoffActions.setSelectedEstimateLineItem({ item });
+    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.selectedEstimateLineItem).toEqual(item);
+  });
 
   it('should return the previous state', () => {
     const action = {} as any;

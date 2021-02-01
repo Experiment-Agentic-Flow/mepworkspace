@@ -3,6 +3,8 @@ import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 import { UnitOfMeasure } from '../models/uom-model';
 
+export const DRAWINGS_FEATURE_KEY = 'drawings';
+
 export interface DrawingsState {
   convertingList: Drawing[];
   drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
