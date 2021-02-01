@@ -611,6 +611,9 @@
     },
     "deleteItem": {
       "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+    },
+    "footer": {
+      "nextSummary": "Weiter: Zusammenfassung"
     }
   },
   "takeoff": {
