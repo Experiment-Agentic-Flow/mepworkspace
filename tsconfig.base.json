@@ -27,7 +27,6 @@
       "@hcworkspace/logger": ["libs/logger/src/index.ts"],
       "@hcworkspace/luckinsmodule": ["libs/luckinsmodule/src/index.ts"],
       "@hcworkspace/content-data": ["libs/content-data/src/index.ts"],
-      "@hcworkspace/mepauthenticate": ["libs/mepauthenticate/src/index.ts"],
       "@hcworkspace/canvas": ["libs/canvas/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
       "@hcworkspace/mepfeature": ["libs/mepfeature/src/index.ts"],
@@ -127,12 +126,18 @@
       "@hcworkspace/hcui/contracts/data-access": ["libs/hcui/contracts/data-access/src/index.ts"],
       "@hcworkspace/hcui/contracts/ui": ["libs/hcui/contracts/ui/src/index.ts"],
       "@hcworkspace/hcui/contracts/feature": ["libs/hcui/contracts/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/item-library/feature": ["libs/hcui/content-providers/item-library/feature/src/index.ts"],
-      "@hcworkspace/hcui/content-providers/item-library/data-access": ["libs/hcui/content-providers/item-library/data-access/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/item-library/feature": [
+        "libs/hcui/content-providers/item-library/feature/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-providers/item-library/data-access": [
+        "libs/hcui/content-providers/item-library/data-access/src/index.ts"
+      ],
       "@hcworkspace/hcui/purchase-orders/ui": ["libs/hcui/purchase-orders/ui/src/index.ts"],
       "@hcworkspace/hcui/purchase-orders/feature": ["libs/hcui/purchase-orders/feature/src/index.ts"],
       "@hcworkspace/hcui/purchase-orders/data-access": ["libs/hcui/purchase-orders/data-access/src/index.ts"],
-      "@hcworkspace/shared/content-providers/assemblies/feature": ["libs/shared/content-providers/assemblies/feature/src/index.ts"],
+      "@hcworkspace/shared/content-providers/assemblies/feature": [
+        "libs/shared/content-providers/assemblies/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
     }
