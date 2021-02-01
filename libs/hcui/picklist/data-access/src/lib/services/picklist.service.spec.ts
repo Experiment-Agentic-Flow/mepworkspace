@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PicklistDataAccessConfig } from '../config/picklist.config';
 import { PicklistService } from './picklist.service';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { SystemSetupViewModel } from '../models/system-setup-view.model';
 import { PickListSetupViewModel } from '../models/picklist-setup-view.model';
 import { SeedSystemPayload } from '../models/seed-system-payload.model';
