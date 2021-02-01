@@ -125,27 +125,4 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(result.headers['Authorization']).toEqual('testToken');
   });
-
-  it('onRowRemoved() should call refresh()', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.auditTrail = <any>{ reload() {} };
-    const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => {
-      const deferred = $.Deferred();
-      deferred.resolve();
-
-      const promiseWithFinally = deferred.promise() as any;
-      promiseWithFinally.finally = () => {};
-
-      return promiseWithFinally;
-    });
-
-    // Act
-    component.onRowRemoved();
-
-    // Assert
-    expect(refreshSpy).toHaveBeenCalled();
-  });
 });
