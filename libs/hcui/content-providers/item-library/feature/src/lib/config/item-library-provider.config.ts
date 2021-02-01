@@ -74,7 +74,7 @@ export class ItemLibraryProviderConfig extends ContentProviderConfig {
   private getGridColumns() {
     let allColumns = <any>[
       {
-        dataField: 'catalogueNumber',
+        dataField: 'catalogNumber',
         caption: this.translocoService.translate('itemLibraryProvider.catalogueNumber')
       },
       {
