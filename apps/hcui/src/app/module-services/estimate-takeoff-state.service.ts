@@ -31,6 +31,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
+  region$: Observable<ContentViewType>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -51,6 +52,37 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       takeWhile(() => this.alive),
       map((data) => {
         return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
+
+    this.region$ = combineLatest([
+      this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.isCHLicenseFlag$,
+      this.appSettingsFacade.companySettings$,
+    ]).pipe(
+      takeWhile(() => this.alive),
+      map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
+        if (isUkLicenseFlag) {
+          return ContentViewType.UK;
+        }
+
+        if (isCHLicenseFlag) {
+          return ContentViewType.Swiss;
+        }
+
+        if (
+          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
+          companySettings.industry === DiscriminatorIndustry.Mechanical
+        ) {
+          return ContentViewType.NAMechanical;
+        }
+
+        if (
+          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
+          companySettings.industry === DiscriminatorIndustry.Electrical
+        ) {
+          return ContentViewType.NAElectrical;
+        }
       })
     );
 
