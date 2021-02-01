@@ -44,6 +44,8 @@ export interface DxColumnOptions {
   headerCellTemplate?: MEPHeaderCellTemplate;
   lookup?: DxLookupOptions;
   minWidth?: number;
+  sortIndex?: number;
+  sortOrder?: undefined | 'asc' | 'desc';
   visible?: boolean;
   width?: number;
   validationRules?: Array<
@@ -74,7 +76,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   groupCellTemplate: 'groupedHeaderCell',
   headerCellTemplate: 'defaultHeaderCell',
   visible: true,
-  allowSorting: false,
+  allowSorting: true,
   allowResizing: true,
   allowReordering: true,
   allowEditing: false,
