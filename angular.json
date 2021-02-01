@@ -66,7 +66,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/hcui/src/styles"]
             },
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "devextreme-aspnet-data-nojquery",
@@ -877,7 +877,7 @@
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
             "scripts": ["canvaslib/dist/mep.canvas.js"],
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -1557,7 +1557,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/elementselector/src/styles"]
             },
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -1879,7 +1879,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/productselector/src/styles"]
             },
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -2571,7 +2571,7 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -2971,7 +2971,7 @@
               "apps/quickconnector/src/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -3824,7 +3824,7 @@
               "node_modules/devextreme/dist/css/dx.light.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies" : [
+            "allowedCommonJsDependencies": [
               "devextreme",
               "devextreme-angular",
               "jquery",
@@ -4208,13 +4208,9 @@
             "main": "libs/hcui/graphical-takeoff/feature/src/test.ts",
             "tsConfig": "libs/hcui/graphical-takeoff/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/graphical-takeoff/feature/karma.conf.js",
-            "styles": [
-              "apps/hcui/src/styles.scss"
-            ],
+            "styles": ["apps/hcui/src/styles.scss"],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "apps/hcui/src/styles"
-              ]
+              "includePaths": ["apps/hcui/src/styles"]
             }
           }
         }
@@ -4718,7 +4714,10 @@
               "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
             ],
-            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
+            "exclude": [
+              "**/node_modules/**",
+              "!libs/hcui/content-providers/item-library/data-access/**/*"
+            ]
           }
         },
         "test": {
@@ -4817,10 +4816,7 @@
               "libs/hcui/purchase-orders/data-access/tsconfig.lib.json",
               "libs/hcui/purchase-orders/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/purchase-orders/data-access/**"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/purchase-orders/data-access/**"]
           }
         },
         "test": {
@@ -4835,6 +4831,128 @@
       "schematics": {
         "@nrwl/angular:component": {
           "style": "scss"
+        }
+      }
+    },
+    "constructionxchange": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "apps/constructionxchange",
+      "sourceRoot": "apps/constructionxchange/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/apps/constructionxchange",
+            "index": "apps/constructionxchange/src/index.html",
+            "main": "apps/constructionxchange/src/main.ts",
+            "polyfills": "apps/constructionxchange/src/polyfills.ts",
+            "tsConfig": "apps/constructionxchange/tsconfig.app.json",
+            "aot": true,
+            "assets": ["apps/constructionxchange/src/favicon.ico", "apps/constructionxchange/src/assets"],
+            "styles": ["apps/constructionxchange/src/styles.scss"],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "apps/constructionxchange/src/environments/environment.ts",
+                  "with": "apps/constructionxchange/src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "6kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "options": {
+            "browserTarget": "constructionxchange:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "constructionxchange:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "constructionxchange:build"
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "apps/constructionxchange/tsconfig.app.json",
+              "apps/constructionxchange/tsconfig.spec.json",
+              "apps/constructionxchange/tsconfig.editor.json"
+            ],
+            "exclude": ["**/node_modules/**", "!apps/constructionxchange/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "apps/constructionxchange/src/test.ts",
+            "tsConfig": "apps/constructionxchange/tsconfig.spec.json",
+            "karmaConfig": "apps/constructionxchange/karma.conf.js",
+            "polyfills": "apps/constructionxchange/src/polyfills.ts",
+            "styles": [],
+            "scripts": [],
+            "assets": []
+          }
+        }
+      }
+    },
+    "constructionxchange-e2e": {
+      "root": "apps/constructionxchange-e2e",
+      "projectType": "application",
+      "architect": {
+        "e2e": {
+          "builder": "@angular-devkit/build-angular:protractor",
+          "options": {
+            "protractorConfig": "apps/constructionxchange-e2e/protractor.conf.js",
+            "devServerTarget": "constructionxchange:serve"
+          },
+          "configurations": {
+            "production": {
+              "devServerTarget": "constructionxchange:serve:production"
+            }
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["apps/constructionxchange-e2e/tsconfig.e2e.json"],
+            "exclude": ["**/node_modules/**", "!apps/constructionxchange-e2e/**/*"]
+          }
         }
       }
     },

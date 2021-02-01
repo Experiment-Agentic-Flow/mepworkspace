@@ -60,12 +60,7 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
         allowFiltering: true,
         allowSorting: true
       },
-      {
-        dataField: 'productLine',
-        caption: this.translocoService.translate('buildingDataProvider.productLine'),
-        allowFiltering: true,
-        allowSorting: true
-      },
+
       {
         dataField: 'product',
         caption: this.translocoService.translate('buildingDataProvider.itemType'),

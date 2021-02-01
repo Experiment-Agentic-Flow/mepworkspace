@@ -71,12 +71,12 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/drawings";
     },
     get estimateLineItemURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
-      //return  "http://localhost:50648/estimatelineitem/estimatelineitem";
+      //return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
+      return  "http://localhost:50648/estimatelineitem/estimatelineitem";
     },
     get estimateURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
-      //return "http://localhost:49791/estimates/estimate";
+      //return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
+      return "http://localhost:49791/estimates/estimate";
     },
     get featureFlagURI() {
       return "https://dev-services.trimbleplatform.ninja/featureflags";
@@ -149,8 +149,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/estimates/system";
     },
     get takeoffV2_URI() {
-      return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
-      //return  "http://localhost:49792/takeoffs/v2";
+      //return "https://dev-services.trimbleplatform.ninja/takeoffs/V2";
+      return  "http://localhost:49792/takeoffs/v2";
     },
     get termsURI() {
       return "https://dev-services.trimbleplatform.ninja/termsofservices";
