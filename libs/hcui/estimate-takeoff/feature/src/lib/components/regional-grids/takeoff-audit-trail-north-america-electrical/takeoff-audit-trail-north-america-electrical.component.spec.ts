@@ -6,7 +6,7 @@ import { DataGridConfigFactory } from '../../../regional-grid-configurations/dat
 import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { CommonGridTemplatesComponent } from '../shared/common-grid-templates/common-grid-templates.component';
-import { GridConfig } from '../../../models/grid-config';
+import { GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TakeoffAuditTrailNorthAmericaElectricalComponent } from './takeoff-audit-trail-north-america-electrical.component';
 
 describe('TakeoffAuditTrailNorthAmericaElectricalComponent', () => {

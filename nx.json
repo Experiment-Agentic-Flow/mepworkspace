@@ -55,9 +55,6 @@
     "content-data": {
       "tags": []
     },
-    "mepauthenticate": {
-      "tags": []
-    },
     "canvas": {
       "tags": []
     },
@@ -335,40 +332,32 @@
       "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-content-providers-item-library-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-purchase-orders-ui": {
-      "tags": [
-        "scope:hcui",
-        "type:ui"
-      ]
+      "tags": ["scope:hcui", "type:ui"]
     },
     "hcui-purchase-orders-feature": {
-      "tags": [
-        "scope:hcui",
-        "type:feature"
-      ]
+      "tags": ["scope:hcui", "type:feature"]
     },
     "hcui-purchase-orders-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "constructionxchange": {
+      "tags": []
+    },
+    "constructionxchange-e2e": {
+      "tags": [],
+      "implicitDependencies": ["constructionxchange"]
     },
     "hcui-estimate-export-data-access": {
-      "tags": [
-        "scope:hcui",
-        "type:data-access"
-      ]
+      "tags": ["scope:hcui","type:data-access"]
     },
     "shared-content-providers-assemblies-feature": {
-      "tags": [
-        "scope:shared",
-        "type:feature"
-      ]
+      "tags": ["scope:shared", "type:feature"]
+    },
+    "shared-mep-authenticate-data-access": {
+      "tags": ["scope:shared", "type:data-access"]
     }
   }
 }
