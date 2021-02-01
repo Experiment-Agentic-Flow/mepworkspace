@@ -1,6 +1,7 @@
 ﻿import { QuantityIs } from "@hcworkspace/data-models/estimate-models";
 
-export interface CreateCustomItemFormModel {
+export interface CustomItemFormModel {
+  id?: string
   parentId: string
   description: string,
   catalogNumber: string,
@@ -10,7 +11,7 @@ export interface CreateCustomItemFormModel {
   sizeOne: string,
   sizeTwo: string,
   sizeThree: string,
-  sizes: [],
+  sizes: string[],
   material: string,
   itemType: string,
   manufacturer: string,
