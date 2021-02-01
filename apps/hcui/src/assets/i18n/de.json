@@ -609,6 +609,9 @@
       "customItemTitle": "Artikel erstellen und hinzufügen",
       "commit": "Erstellen und festlegen"
     },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+    },
     "footer": {
       "nextSummary": "Weiter: Zusammenfassung"
     }

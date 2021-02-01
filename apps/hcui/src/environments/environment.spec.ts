@@ -202,10 +202,15 @@ describe('environment', () => {
     expect(environment.trimbleEcom).toEqual(expectedUri);
   });
 
+  it('should get organizerURI', () => {
+    const expectedUri = 'https://org-api.connect.trimble.com/v1/';
+    expect(environment.organizerURI).toEqual(expectedUri);
+  })
+
   it('should get wbsReferenceDataURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/wbsreferencedata';
     expect(environment.wbsReferenceDataURI).toEqual(expectedUri);
-  });
+  })
 });
 
 [stg, prod, prodEu].forEach(env =>

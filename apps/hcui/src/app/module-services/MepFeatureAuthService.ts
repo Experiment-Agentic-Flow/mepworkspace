@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { AuthFacade } from '@hcworkspace/persist';
 import { MepFeatureAuthApi } from '@hcworkspace/mepfeature';
-
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 // JIRA ref HON-4415 this has been separated from the MepFeatureApi to avoid circular dependencies between MepFeature module and Persist in the MepFeatureService
 
 @Injectable({ providedIn: 'root' })
 export class MepFeatureAuthService extends MepFeatureAuthApi {
-
-  constructor(private authFacade: AuthFacade) { super(); }
+  constructor(private mepAuthenticationFacade: MepAuthenticateFacade) {
+    super();
+  }
   logout() {
-    this.authFacade.logout();
+    this.mepAuthenticationFacade.logout();
   }
 }

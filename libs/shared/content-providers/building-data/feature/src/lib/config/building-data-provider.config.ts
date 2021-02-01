@@ -44,6 +44,12 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
   private getGridColumns(): GridColumn[] {
     return [
       {
+        dataField: 'catalogueNumber',
+        caption: this.translocoService.translate('buildingDataProvider.catalogueNumber'),
+        allowFiltering: true,
+        allowSorting: true
+      },
+      {
         dataField: 'longDescription',
         caption: this.translocoService.translate('buildingDataProvider.itemDescription'),
         allowSorting: true
