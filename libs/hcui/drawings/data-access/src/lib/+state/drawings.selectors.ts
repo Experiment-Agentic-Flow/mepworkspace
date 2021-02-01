@@ -1,9 +1,9 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
-import { DrawingsState } from './drawings.reducer';
+import { DrawingsState, DRAWINGS_FEATURE_KEY } from './drawings.reducer';
 import { Scale } from '../models/scale-model';
 import { Drawing } from '../models/drawing-model';
 
-const getDrawingsState = createFeatureSelector<DrawingsState>('drawings');
+const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
 const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
 const getLoadedUoMs = createSelector(getDrawingsState, (state: DrawingsState) => state.uomsLoaded);

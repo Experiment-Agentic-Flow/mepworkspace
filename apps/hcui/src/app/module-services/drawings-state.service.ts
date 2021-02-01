@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/drawings/feature';
 import { PhysicalDrawing } from '@hcworkspace/data-models/estimate-models';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { TakeoffService } from '@hcworkspace/hcui/takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class DrawingsStateService extends StateService {
@@ -22,31 +23,31 @@ export class DrawingsStateService extends StateService {
   selectedPhysicalDrawingId$: Observable<string>;
   userId$: Observable<string>;
   constructor(
-    licenseFacade: LicenseFacade,
+    private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
-    private authFacade: AuthFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private takeoffService: TakeoffService
   ) {
     super();
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimates$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.accessToken$ = authFacade.token$;
-    this.featureFlags$ = licenseFacade.featureFlagData$;
-    this.physicalDrawings$ = estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.isSelectedEstimateImperial$ = estimatesFacade.isSelectedEstimateImperial$;
-    this.selectedPhysicalDrawing$ = estimatesFacade.selectedPhysicalDrawing$;
-    this.selectedPhysicalDrawingId$ = estimatesFacade.selectedPhysicalDrawingId$;
-    this.userId$ = this.authFacade.userId$;
-    this.featureScheduleItems$ = licenseFacade.featureScheduleItems$;
+    this.accessToken$ = this.mepAuthenticateFacade.token$;
+    this.featureFlags$ = this.licenseFacade.featureFlagData$;
+    this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
+    this.isSelectedEstimateImperial$ = this.estimatesFacade.isSelectedEstimateImperial$;
+    this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
+    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
+    this.userId$ = this.mepAuthenticateFacade.userId$;
+    this.featureScheduleItems$ = this.licenseFacade.featureScheduleItems$;
   }
 
   clearToken() {
-    this.authFacade.clearToken();
+    this.mepAuthenticateFacade.clearToken();
   }
 
   clearSession() {
-    this.authFacade.clearSession();
+    this.mepAuthenticateFacade.clearSession();
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
