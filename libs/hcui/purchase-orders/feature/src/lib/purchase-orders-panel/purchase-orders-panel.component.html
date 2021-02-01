@@ -12,8 +12,16 @@
     <h2 class="title">{{t('panelTitle')}}</h2>
   </ng-template>
 
-  <ng-template #panelContent>
-    <mep-purchase-orders-details (closePurchaseOrdersPanel)="closePanel()"></mep-purchase-orders-details>
+  <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
+    <div class="panel-content">
+    </div>
+    <div class="panel-footer">
+      <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" (onClick)="closePanel()">
+        {{t('cancelButton')}}
+      </trimble-button>
+      <trimble-button className="btn-primary" id="createNewPurchaseOrder" >
+        {{t('createButton')}}
+      </trimble-button>
+    </div>
   </ng-template>
-
 </mep-ui-slider-panel>

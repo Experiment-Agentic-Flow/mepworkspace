@@ -13,3 +13,27 @@
   background-color: $col_trimble_gray_light;
   margin: 8px;
 }
+
+
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 300px;
+  bottom: 0;
+  margin-left: -1px;
+  padding: 10px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  border-top: 1px solid $col_gray_2;
+  min-height: 60px;
+}
+
+:host ::ng-deep #createNewPurchaseOrder {
+  margin: 8px;
+}
+
+:host ::ng-deep #cancelNewPurchaseOrder {
+  margin: 8px 0px 8px 8px;
+}
+

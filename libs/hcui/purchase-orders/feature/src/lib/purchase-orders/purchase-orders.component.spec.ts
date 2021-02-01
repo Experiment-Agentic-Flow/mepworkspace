@@ -3,12 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SliderPanelComponent, UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
+import { PurchaseOrdersComponent } from './purchase-orders.component';
 
-import { PurchaseOrdersOverviewComponent } from './purchase-orders-overview.component';
-
-describe('PurchaseOrdersOverviewComponent', () => {
-  let component: PurchaseOrdersOverviewComponent;
-  let fixture: ComponentFixture<PurchaseOrdersOverviewComponent>;
+describe('PurchaseOrdersComponent', () => {
+  let component: PurchaseOrdersComponent;
+  let fixture: ComponentFixture<PurchaseOrdersComponent>;
 
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
@@ -18,7 +17,7 @@ describe('PurchaseOrdersOverviewComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        PurchaseOrdersOverviewComponent,
+        PurchaseOrdersComponent,
         PurchaseOrdersPanelStub,
         MockComponent(SliderPanelComponent)
       ],
@@ -34,7 +33,7 @@ describe('PurchaseOrdersOverviewComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(PurchaseOrdersOverviewComponent);
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -44,7 +43,7 @@ describe('PurchaseOrdersOverviewComponent', () => {
   });
 
   it('should open the purchase orders side panel', () => {
-    fixture = TestBed.createComponent(PurchaseOrdersOverviewComponent);
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     component.isCreatePurchaseOrderPanelOpen = false;
 
@@ -54,7 +53,7 @@ describe('PurchaseOrdersOverviewComponent', () => {
   });
 
   it('should close the purchase orders side panel', () => {
-    fixture = TestBed.createComponent(PurchaseOrdersOverviewComponent);
+    fixture = TestBed.createComponent(PurchaseOrdersComponent);
     component = fixture.componentInstance;
     component.isCreatePurchaseOrderPanelOpen = true;
 
