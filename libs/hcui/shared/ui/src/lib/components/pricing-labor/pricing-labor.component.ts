@@ -22,8 +22,6 @@ export class PricingLaborComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    debugger;
-
     this.priceDataSource = [
       { price: this.priceLaborQuantity.price.price, priceLaborUnit: this.priceLaborQuantity.priceLaborUnit },
     ];
@@ -45,7 +43,7 @@ export class PricingLaborComponent implements OnInit {
     dataSource.setValue(newData);
   }
 
-  onPricePerLaborUnitChanged(dataSource: any, newData: number, changeToId: string): void {
+  onPricePerLaborUnitChanged(dataSource: any, newData: any, changeToId: string): void {
     this.onPriceLaborChanged(dataSource, newData);
     if (newData <= 0 || isNaN(newData)) {
       return;

@@ -106,7 +106,8 @@ describe('TakeoffAddCustomItemComponent', () => {
       manufacturer: 'manufacturerTest',
       material: 'materialTest',
       netPrice: 0,
-      priceLaborUnit: '1',
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: undefined,
       priceTotal: undefined,
       size: null,
       sizes: ['2', '10', '100'],
@@ -197,7 +198,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     const price = 0;
     const labor = 0;
-    const priceLaborUnit = '1';
+    const priceLaborUnit = 1;
 
     const newQuantity = 2;
 
