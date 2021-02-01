@@ -99,7 +99,6 @@ const appRoutes: Routes = [
   { path: '',
     redirectTo: 'estimates',
     pathMatch: 'full'
-    //children: [...estimatesRoutes] 
   },
   {
     path: 'customers',

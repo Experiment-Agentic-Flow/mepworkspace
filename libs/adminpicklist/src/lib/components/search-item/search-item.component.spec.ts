@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { SearchItemComponent } from './search-item.component';
 import { FittingDataFilter, SearchResultsViewModel, ContentDataService } from '@hcworkspace/content-data';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { MeasurementSystem } from '@hcworkspace/hcui/estimates/data-access';
 import { SystemOrder, ContextSetting } from '@hcworkspace/hcui/picklist/data-access';
@@ -15,7 +15,7 @@ describe('SearchItemComponent', () => {
   let fixture: ComponentFixture<SearchItemComponent>;
   let adminPicklistServiceStub: AdminPicklistService;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     const logsFacade: LogsFacade = <any>{
       get allLogs$() {
         return;
@@ -24,7 +24,7 @@ describe('SearchItemComponent', () => {
       saveLog(op, msg) { }
     };
 
-    const ticksheetStub = <any>{
+    const contentDataStub = <any>{
       getContentData(body: FittingDataFilter) {
         return of();
       }
@@ -40,9 +40,8 @@ describe('SearchItemComponent', () => {
       declarations: [SearchItemComponent],
       providers: [
         Store,
-        { provide: ContentDataService, useFactory: () => ticksheetStub },
+        { provide: ContentDataService, useFactory: () => contentDataStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: TicksheetService, useFactory: () => ticksheetStub },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();
