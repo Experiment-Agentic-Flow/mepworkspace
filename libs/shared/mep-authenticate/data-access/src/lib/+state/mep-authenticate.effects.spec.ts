@@ -16,7 +16,6 @@ import {
   GetSessionError,
 } from './mep-authenticate.actions';
 import { CookieService } from 'ngx-cookie-service';
-import { AptrinsicService } from '@hcworkspace/gainsight';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { hot } from 'jasmine-marbles';
@@ -84,7 +83,6 @@ describe('MepAuthenticateEffects', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepCredentialService, useFactory: () => mepCredentialServiceStub },
         { provide: CookieService, useValue: {} },
-        { provide: AptrinsicService, useFactory: () => aptrinsicStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         provideMockActions(() => actions$),
       ],

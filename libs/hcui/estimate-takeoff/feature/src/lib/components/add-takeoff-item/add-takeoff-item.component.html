@@ -1,7 +1,7 @@
 <mep-ui-slider-panel
   id="addTakeoffItemSlider"
   [canTrapFocus]="true"
-  [panelWidth] = "382"
+  [panelWidth]="382"
   direction="right"
   [isOpen]="isOpen$ | async"
   [showCloseBtn]="false"
@@ -13,36 +13,38 @@
   </ng-template>
 
   <ng-template #panelContent>
-    <div class="row item-details">
-      <div class="col-md-6">
-        <div class="item-description-title">{{ t('itemDescription') }}</div>
-        <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
+    <ng-container *ngIf="estimateLineItem">
+      <div class="row item-details">
+        <div class="col-md-6">
+          <div class="item-description-title">{{ t('itemDescription') }}</div>
+          <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <ng-container *ngIf="region === dataGridRegion.NAMechanical || region === dataGridRegion.NAElectrical">
+            <div class="size-title">{{ t('size') }}</div>
+            <div class="size">{{ estimateLineItem.size }}</div>
+          </ng-container>
+          <ng-container *ngIf="region === dataGridRegion.UK || region === dataGridRegion.Swiss">
+            <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
+            <div class="catalog-number">{{ estimateLineItem.catalogNumber }}</div>
+          </ng-container>
+        </div>
       </div>
 
-      <div class="col-md-6">
-        <ng-container *ngIf="region === dataGridRegion.NAMechanical || region === dataGridRegion.NAElectrical">
-          <div class="size-title">{{ t('size') }}</div>
-          <div class="size">{{ estimateLineItem.size }}</div>
-        </ng-container>
-        <ng-container *ngIf="region === dataGridRegion.UK || region === dataGridRegion.Swiss">
-          <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
-          <div class="catalog-number">{{ estimateLineItem.catalogNumber }}</div>
-        </ng-container>
+      <div class="quantity-form-container">
+        <mep-item-quantity
+          [submitButtonText]="t('commit')"
+          [cancelButtonText]="t('cancel')"
+          (cancelFormEvent)="onCancelForm()"
+          (quantityEdited)="onQuantityEdited($event)"
+          (quantitySubmitted)="onQuantitySubmitted($event)"
+        ></mep-item-quantity>
       </div>
-    </div>
-
-    <div class="quantity-form-container">
-      <mep-item-quantity
-        [submitButtonText]="t('commit')"
-        [cancelButtonText]="t('cancel')"
-        (cancelFormEvent)="onCancelForm()"
-        (quantityEdited)="onQuantityEdited($event)"
-        (quantitySubmitted)="onQuantitySubmitted($event)"
-      ></mep-item-quantity>
-    </div>
-    <mep-pricing-labor
-      [priceLaborQuantity]="priceLaborQuantity"
-      [currencySymbol]="currencySymbol$ | async"
-    ></mep-pricing-labor>
+      <mep-pricing-labor
+        [priceLaborQuantity]="priceLaborQuantity"
+        [currencySymbol]="currencySymbol$ | async"
+      ></mep-pricing-labor>
+    </ng-container>
   </ng-template>
 </mep-ui-slider-panel>
