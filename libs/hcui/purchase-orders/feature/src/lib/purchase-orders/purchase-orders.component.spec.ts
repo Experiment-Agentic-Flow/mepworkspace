@@ -1,8 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { SliderPanelComponent, UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 
 describe('PurchaseOrdersComponent', () => {
@@ -11,15 +10,14 @@ describe('PurchaseOrdersComponent', () => {
 
   @Component({ selector: 'mep-purchase-orders-panel', template: '' })
   class PurchaseOrdersPanelStub {
-    @Input() isPanelOpen: boolean = false;
+    @Input() isPanelOpen = false;
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
         PurchaseOrdersComponent,
-        PurchaseOrdersPanelStub,
-        MockComponent(SliderPanelComponent)
+        PurchaseOrdersPanelStub
       ],
       imports: [
         TranslocoTestingModule,

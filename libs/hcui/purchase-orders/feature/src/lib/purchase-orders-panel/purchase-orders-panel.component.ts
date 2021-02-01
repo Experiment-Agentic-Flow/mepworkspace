@@ -7,7 +7,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 })
 export class PurchaseOrdersPanelComponent implements OnInit {
 
-  @Input('isPanelOpen') public isPanelOpen: boolean = false;
+  @Input('isPanelOpen') public isPanelOpen = false;
   @Output() public closePurchaseOrdersPanel = new EventEmitter<any>();
 
   constructor() { }
