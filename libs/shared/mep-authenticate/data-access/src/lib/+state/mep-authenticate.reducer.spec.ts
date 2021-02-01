@@ -3,7 +3,7 @@ import { ClearSession, ClearToken, SessionAcquired, SetToken } from './mep-authe
 import { mepAuthenticateInitialState, mepAuthenticateReducer, MepAuthenticateState } from './mep-authenticate.reducer';
 
 describe('MepAuthenticateReducer', () => {
-  class fakeToken implements SessionToken {
+  class FakeToken implements SessionToken {
     uuid: string;
     expires: string;
     accessToken: string;
@@ -14,7 +14,7 @@ describe('MepAuthenticateReducer', () => {
     jwt: string;
   }
 
-  class fakeState implements MepAuthenticateState {
+  class FakeState implements MepAuthenticateState {
     token: SessionToken;
     accessToken: string;
     authenticated: boolean;
@@ -37,14 +37,14 @@ describe('MepAuthenticateReducer', () => {
 
     it('should set the authenticated flag true', () => {
       const initial = mepAuthenticateInitialState;
-      const setToken = new SetToken(new fakeToken());
+      const setToken = new SetToken(new FakeToken());
 
       const result = mepAuthenticateReducer(initial, setToken);
       expect(result.authenticated).toBe(true);
     });
 
     it('should reset state', () => {
-      const fake = new fakeState();
+      const fake = new FakeState();
       fake.accessToken = 'boo';
       fake.authenticated = true;
 
@@ -55,7 +55,7 @@ describe('MepAuthenticateReducer', () => {
     });
 
     it('should acquire token', () => {
-      const fake = new fakeState();
+      const fake = new FakeState();
       fake.accessToken = 'boo';
       fake.authenticated = true;
       fake.sessionAcquired = false;
@@ -67,7 +67,7 @@ describe('MepAuthenticateReducer', () => {
     });
 
     it('should acquire token', () => {
-      const fake = new fakeState();
+      const fake = new FakeState();
       fake.accessToken = 'boo';
       fake.authenticated = true;
       fake.sessionAcquired = true;

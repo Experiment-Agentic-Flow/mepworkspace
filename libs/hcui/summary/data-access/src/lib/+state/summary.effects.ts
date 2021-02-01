@@ -14,7 +14,7 @@ import {
   ApplyPricingUpdateSuccess,
   RequestVendorQuoteSent,
   RequestVendorQuote,
-  RequestVendorQuoteError
+  RequestVendorQuoteError,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { map, take, mergeMap, concatMap, switchMap } from 'rxjs/operators';
@@ -26,6 +26,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { ToastService } from '@hcworkspace/utils-common';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable()
 export class SummaryEffects {
@@ -36,7 +37,8 @@ export class SummaryEffects {
     private toastService: ToastService,
     private translocoService: TranslocoService,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade
+    private estimatesFacade: EstimatesFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade
   ) {}
 
   @Effect()
@@ -45,13 +47,14 @@ export class SummaryEffects {
       return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         switchMap(([estimate, drawings]) => {
-          return this.summaryService.getSummaryWithDrawings(drawings, estimate)
+          return this.summaryService.getSummaryWithDrawings(drawings, estimate);
         }),
-        map(data => new SummaryLoaded(data)));
+        map((data) => new SummaryLoaded(data))
+      );
     },
     onError: (action: LoadSummary, error) => {
       return new SummaryLoadError(error);
-    }
+    },
   });
 
   @Effect()
@@ -60,7 +63,7 @@ export class SummaryEffects {
     undoAction: (_action, error) => {
       this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
-    }
+    },
   });
 
   @Effect()
@@ -69,7 +72,7 @@ export class SummaryEffects {
     undoAction: (_action, error) => {
       this.toastService.error(this.translocoService.translate('summary.saveSummary'));
       return of(new SummarySaveError(error));
-    }
+    },
   });
 
   @Effect()
@@ -77,16 +80,17 @@ export class SummaryEffects {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
       return this.estimatesFacade.selectedEstimates$.pipe(
         take(1),
-        switchMap(estimate => {
-          return this.summaryService.applyPricingUpdate(estimate.id).pipe(
-            mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.id), new LoadSummary()])
-          );
-        }));
+        switchMap((estimate) => {
+          return this.summaryService
+            .applyPricingUpdate(estimate.id)
+            .pipe(mergeMap(() => [new ApplyPricingUpdateSuccess(estimate.id), new LoadSummary()]));
+        })
+      );
     },
     onError: (action: ApplyPricingUpdate, error) => {
       this.logsFacade.saveLog(this.translocoService.translate('summary.applyPricingUpdate'), 'error');
       return new ApplyPricingUpdateError(error);
-    }
+    },
   });
 
   @Effect()
@@ -95,9 +99,7 @@ export class SummaryEffects {
       return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         concatMap(([selectedEstimate, drawings]) => {
-          const drawingsList = drawings.filter(
-            item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
-          );
+          const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
           action.payload.id = state.estimates.selectedId;
           action.payload.estimateName = selectedEstimate.name;
           action.payload.tenantName = state.customer.customer.accountName;
@@ -106,7 +108,7 @@ export class SummaryEffects {
           action.payload.estimate = selectedEstimate;
           action.payload.drawings = drawingsList;
           return this.summaryService.postVendorQuote(action.payload).pipe(
-            map(data => {
+            map((data) => {
               if (data) {
                 this.toastService.success(
                   this.translocoService.translate('summary.requestVendorQuote'),
@@ -117,30 +119,32 @@ export class SummaryEffects {
                 console.log('RequestVendorQuote failed for estimate name: ' + action.payload.estimateName);
               }
             })
-          )
+          );
         })
       );
     },
     undoAction: (action: RequestVendorQuote, error) => {
       this.toastService.error(this.translocoService.translate('summary.unableRequestVendorQuote'));
       return of(new RequestVendorQuoteError(error));
-    }
+    },
   });
 
   saveSummary(state: any) {
-    return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+    return combineLatest([
+      this.estimatesFacade.selectedEstimates$,
+      this.drawingsFacade.allDrawings$,
+      this.mepAuthenticateFacade.isAuthenticated$,
+    ]).pipe(
       take(1),
-      concatMap(([selectedEstimate, drawings]) => {
+      concatMap(([selectedEstimate, drawings, isAuthenticated]) => {
         const takeoffSummary: TakeoffSummaryModel = new TakeoffSummaryModel();
         takeoffSummary.id = state.summary.summary.id;
         takeoffSummary.pricedItems = state.summary.summary.pricedItems;
-        const drawingsList = drawings.filter(
-          item => item.estimateId.indexOf(state.estimates.selectedId) !== -1
-        );
-        if (state.auth.authenticated) {
+        const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
+        if (isAuthenticated) {
           return this.summaryService.putSummaryWithDrawings(takeoffSummary, drawingsList, selectedEstimate).pipe(
             take(1),
-            map(data => {
+            map((data) => {
               if (data) {
                 return new SummarySaved(data);
               } else {
@@ -150,6 +154,6 @@ export class SummaryEffects {
           );
         }
       })
-    )
+    );
   }
 }

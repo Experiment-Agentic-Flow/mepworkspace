@@ -343,6 +343,13 @@
     "hcui-purchase-orders-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
+    "constructionxchange": {
+      "tags": []
+    },
+    "constructionxchange-e2e": {
+      "tags": [],
+      "implicitDependencies": ["constructionxchange"]
+    },
     "shared-content-providers-assemblies-feature": {
       "tags": ["scope:shared", "type:feature"]
     },
