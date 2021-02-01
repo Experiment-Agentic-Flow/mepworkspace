@@ -1,4 +1,4 @@
-import { createNewContact,deleteContact } from '../utils/create-edit-delete-contacts-helper.util';
+import { createNewContact } from '../utils/create-edit-delete-contacts-helper.util';
 import { ContactsPage } from '../pages/contactsPage';
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
@@ -11,13 +11,13 @@ describe('Delete Contacts Tests', () => {
   beforeAll(async done => {
     await login();
     await navigateToContactsPage();    
-    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.lastName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
+    await createNewContact(contactsData.addContactDetails.firstName,contactsData.addContactDetails.contactName,contactsData.addContactDetails.Email,contactsData.addContactDetails.companyName);
     done();
   });
 
   it('Test01 verify the first contact from the list to use it for Delete test', async () => {
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 FirstName LastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
   it('Test02 Verify the Delete button is present', async () => {
@@ -34,13 +34,13 @@ describe('Delete Contacts Tests', () => {
 
   it('Test04 verify clicking cancel on confirmation opoup', async () => {
     await contactsDetailsPage.cancelAlert();
-    expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);
-    await contactsDetailsPage.clickCancelButton();
+    expect(await contactsDetailsPage.isDeleteButtonDisplayed()).toBe(true);  
   });
 
   it('Test05 verify clicking on delete on confirmation popup', async () => {
-    await deleteContact();
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain('01 FirstName LastName test@test.com Company');
-  });
+    await contactsDetailsPage.clickDeleteButton();
+    await contactsDetailsPage.acceptAlert();
+     expect(await contactsDetailsPage.getContactsFromTable(0)).not.toContain('01 FirstName 01 LastName test@test.com Company');
+   });
 
 });
