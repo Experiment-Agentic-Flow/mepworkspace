@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, SimpleChanges } from '@angular/core';
 
 import { Price } from '../../models/price';
 import { Labor } from '../../models/labor';
@@ -8,7 +8,7 @@ import { PriceLaborQuantity } from '../../models/price-labor-quantity';
   selector: 'mep-pricing-labor',
   templateUrl: './pricing-labor.component.html',
   styleUrls: ['./pricing-labor.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PricingLaborComponent implements OnInit {
   @Input() currencySymbol: string;
@@ -23,11 +23,11 @@ export class PricingLaborComponent implements OnInit {
   constructor() {}
 
   ngOnInit() {
-    this.priceDataSource = [this.priceLaborQuantity.price];
-    this.laborDataSource = [this.priceLaborQuantity.labor];
-    this.priceDataSource[0].priceLaborUnit = this.laborDataSource[0].priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
-    this.processDataSource(this.priceDataSource);
-    this.processDataSource(this.laborDataSource);
+    this.updateDatasources();
+  }
+
+  ngOnChanges() {
+    this.updateDatasources();
   }
 
   processDataSource(dataSource) {
@@ -79,4 +79,12 @@ export class PricingLaborComponent implements OnInit {
     this.laborDataEvent.emit({ laborObject });
     return laborObject.totalLabor;
   };
+
+  private updateDatasources() {
+    this.priceDataSource = [this.priceLaborQuantity.price];
+    this.laborDataSource = [this.priceLaborQuantity.labor];
+    this.priceDataSource[0].priceLaborUnit = this.laborDataSource[0].priceLaborUnit = this.priceLaborQuantity.priceLaborUnit;
+    this.processDataSource(this.priceDataSource);
+    this.processDataSource(this.laborDataSource);
+  }
 }

@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { GridConfig } from '../../../models/grid-config';
+import { GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 @Component({
   selector: 'mep-takeoff-audit-trail-base',
   templateUrl: './takeoff-audit-trail-base.component.html',
@@ -24,8 +24,8 @@ export class TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  onOptionChanged(e){
-    if(e.fullName.indexOf("filterValue") !== -1){
+  onOptionChanged(e) {
+    if (e.fullName.indexOf('filterValue') !== -1) {
       const dataGrid = e.component;
       const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
