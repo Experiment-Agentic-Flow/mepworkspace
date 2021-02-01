@@ -17,7 +17,7 @@ describe('Delete Sites Tests', () => {
 
   it('Test01 verify the first site from the list to use it for Delete test', async () => {
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
 
   it('Test02 Verify the Delete button is present', async () => {
@@ -35,12 +35,11 @@ describe('Delete Sites Tests', () => {
   it('Test04 verify clicking cancel on confirmation popup', async () => {
     await sitesDetailsPage.cancelAlert();
     expect(await sitesDetailsPage.isDeleteButtonDisplayed()).toBe(true);
-    await sitesDetailsPage.clickCancelButton();
   });
 
   it('Test05 verify clicking on delete on confirmation popup', async () => {
-    await deleteSite();
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).not.toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    await sitesDetailsPage.clickDeleteButton();
+    await sitesDetailsPage.acceptAlert();
+    expect(await sitesDetailsPage.getSiteFromTable(0)).not.toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
-
 });
