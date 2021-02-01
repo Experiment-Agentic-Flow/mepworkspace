@@ -87,14 +87,22 @@ describe('ItemManager Selectors', () => {
     expect(results).toEqual("id");
   });
 
-  it('should return selected id', () => {
+  it('should return selected item', () => {
     const storeState = {
       itemManager: {
-        id: "selectedId"
+        partList: [
+          {
+            id:'123',
+            description: 'PartName'
+          }
+        ],
+        selectedItemId: "abc123",
+        childFolders: [{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false}],
+        parentFolders: [{id: '123abc', name: 'name2', sortOrder: 1, parentId: null, isItemList: false}]
       }
     };
-    const results = itemManagerQuery.getSelectedItem(storeState);
-    expect(results).toEqual("selectedId");
+    const result = itemManagerQuery.getSelectedItem(storeState);
+    expect(result).toEqual(<any>{id: 'abc123', name: 'name', sortOrder: 1, parentId: null, isItemList: false});
   });
 
   it('should return the active area', () => {
@@ -425,17 +433,7 @@ describe('ItemManager Selectors', () => {
     const result = itemManagerQuery.getCachedCreateCustomItemData(storeState);
     expect(result).toEqual(null);
   });
-
-  it('should return clearForm', () => {
-    const storeState = {
-      itemManager: {
-        clearForm: true
-      }
-    };
-    const results = itemManagerQuery.getClearForm(storeState);
-    expect(results).toEqual(true);
-  });
-
+ 
   describe('getMaterialsList', () => {
     it('should return the material lists', () => {
       const storeState = {

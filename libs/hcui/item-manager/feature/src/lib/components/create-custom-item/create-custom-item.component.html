@@ -91,8 +91,8 @@
     </div>
 
     <div class="panel-footer">
-      <button id="btnClearCreateCustomItem" type="button" class="btn btn-light-border --small" (click)="clearForm()">{{ t('clearButtonText') }}</button>
-      <button id="btnCreateNewCustomItem" type="button" class="btn btn-secondary --small" (click)="onFormSubmit()"> {{ t('submitButtonText') }}</button>
+      <button id="btnClearCreateCustomItem" type="button" class="btn btn-secondary --small" (click)="clearForm()">{{ !_selectedItem ? t('clearButtonText') : t('cancelButtonText') }}</button>
+      <button id="btnCreateNewCustomItem" type="button" class="btn btn-primary --small" (click)="onFormSubmit()"> {{ !_selectedItem ? t('submitButtonText') : t('saveButtonText') }}</button>
     </div>
 
     </form>
