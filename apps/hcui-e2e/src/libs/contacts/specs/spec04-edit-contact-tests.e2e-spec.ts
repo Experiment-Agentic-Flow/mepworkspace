@@ -47,13 +47,13 @@ describe('Edit Contacts Test', () => {
     await contactsDetailsPage.clickCancelButton();
     await contactsDetailsPage.acceptAlert();
     expect(await contactsPage.isTableContactsDisplayed()).toBe(true);
-    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName LastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
   it('Test06 verify Edit of Mandatory field of the contact', async () => {
     await editContact('', contactName, '', '');
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName EditedLastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 EditedLastName test@test.com Company');
   });
 
   it('Test07 verify Edit for all fields of the contact', async () => {

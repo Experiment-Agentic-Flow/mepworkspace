@@ -12,7 +12,6 @@ describe('Add Contacts Tests', () => {
   const contactName = contactsData.addContactDetails.contactName;
   const Email = contactsData.addContactDetails.Email;
   const companyName = contactsData.addContactDetails.companyName;
-  const lastName1 = contactsData.addMandatoryFieldForContact.lastName;
 
   beforeAll(async (done) => {
     await login();
@@ -55,7 +54,7 @@ describe('Add Contacts Tests', () => {
   });
 
   it('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
-    await createNewContact('', lastName1, '', '');
+    await createNewContact('', contactName, '', '');
     expect(await contactsPage.isTableContactsDisplayed());
     expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 LastName');
   });
@@ -68,6 +67,7 @@ describe('Add Contacts Tests', () => {
 
   afterAll(async (done) => {
     await deleteContact(firstName +' ' + contactName);  
+    await deleteContact(contactName); 
     done();
   });
 });
