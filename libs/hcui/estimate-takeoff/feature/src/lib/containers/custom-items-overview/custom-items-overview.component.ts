@@ -39,18 +39,21 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         this.itemsDataSource = this.estimateLineItemService.loadItems(this.itemsDataSource, accessToken, this.filter);
       });
 
-    this.isCustomItemSubmitted$ = this.stateService.isCustomItemSubmitted$;
+    this.isCustomItemSubmitted$ = this.estimateLineItemService.isCustomItemSubmitted$;
   }
 
   ngOnInit() {}
 
-  onCustomItemFormSubmit(eventObject) {
+  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       if (featureWBS) {
-        if (node && node.id != null) {
+        if (node.id == null && node.nodeName == null) {
+          //no tag has been selected
+          this.addEstimateLineItem(estimateLineItem);
+        } else if (node.id != null) {
           //the selected tag exists
           this.buildWbsMetadata(estimateLineItem, node);
           this.addEstimateLineItem(estimateLineItem);
@@ -85,11 +88,14 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       } else {
         this.toastService.createToast('There was a server error and takeoff item result is not valid!', 'error');
       }
-      this.stateService.updateCustomItemSubmittedSource(true);
+      this.estimateLineItemService.updateCustomItemSubmittedSource(true);
     });
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    if (node == null) {
+      return;
+    }
     const TREE_KEY: string = 'mepwbsbase';
     estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
     estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {

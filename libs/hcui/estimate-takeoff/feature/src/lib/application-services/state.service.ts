@@ -17,8 +17,6 @@ export abstract class StateService {
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
-  abstract isCustomItemSubmitted$: Observable<boolean>;
   abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract prepareWbsNodeCreation(nodeName: string);
-  abstract updateCustomItemSubmittedSource(isSubmitted: boolean);
 }

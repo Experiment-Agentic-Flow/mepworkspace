@@ -1,5 +1,5 @@
 import { FilterOptions } from './../models/filterOptions';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -18,6 +18,8 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 })
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
+  private customItemSubmittedSource = new BehaviorSubject(false);
+  isCustomItemSubmitted$: Observable<boolean>;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
@@ -26,7 +28,9 @@ export class EstimateLineItemService {
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService
-  ) {}
+  ) {
+    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
+  }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
     const options: AspNetData.Options = {
@@ -34,8 +38,8 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
-    };
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`
+    }
 
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
@@ -53,9 +57,13 @@ export class EstimateLineItemService {
     return datasource;
   }
 
+  updateCustomItemSubmittedSource(isSubmitted: boolean) {
+    this.customItemSubmittedSource.next(isSubmitted);
+  }
+
   onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
-      Authorization: accessToken,
+      Authorization: accessToken
     };
     return options;
   }
