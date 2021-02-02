@@ -51,9 +51,9 @@
     }
   }
 
-  &:focus,
-  &.focus {
-    box-shadow: none;
+  &:focus:not(:active):not(.active),
+  &.focus:not(:active):not(.active) {
+    border: 2px solid $col_trimble_blue_light;
   }
 }
 

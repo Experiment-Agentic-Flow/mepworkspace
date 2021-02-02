@@ -1,10 +1,11 @@
 import { EMPTY, of } from 'rxjs';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -12,16 +13,16 @@ describe('TakeoffAddCustomItemComponent', () => {
 
   const mockTxtItemDescription = {
     nativeElement: {
-      focus: () => {}
-    }
+      focus: () => {},
+    },
   };
 
   const mockItemCatalogDescriptionComponent = {
-    txtItemDescription: ''
+    txtItemDescription: '',
   };
 
   const mockItemDetailsComponent = {
-    setSizeFieldsDisabled() {}
+    setSizeFieldsDisabled() {},
   };
 
   const stateServiceStub: StateService = <any>{
@@ -43,16 +44,16 @@ describe('TakeoffAddCustomItemComponent', () => {
     isItemAdded$: EMPTY,
     get customerWbsNodes$() {
       return of();
-    }
+    },
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
       imports: [ReactiveFormsModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }]
+      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
@@ -86,10 +87,8 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.itemForm).toBeDefined();
   });
 
-  it('onFormSubmit() should call addEstimateLineItem() when form is valid', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const addItemSpy = spyOn(stateService, 'addEstimateLineItem');
-
+  it('onFormSubmit() should emit an event with the estimateLineItem object when form is valid', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
 
     const expectedItem: EstimateLineItem = {
@@ -106,14 +105,17 @@ describe('TakeoffAddCustomItemComponent', () => {
       manufacturer: 'manufacturerTest',
       material: 'materialTest',
       netPrice: 0,
-      priceLaborUnit: '1',
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
       size: null,
       sizes: ['2', '10', '100'],
       unitPrice: 0,
-      quantity: 0
+      quantity: 0,
+      wbsMetadata: {},
     };
 
+    const expectedNode: WbsNode = { nodeName: 'Level1', id: '12', treeId: '5665', forestId: '99834' };
     component.itemForm = new FormBuilder().group({
       description: expectedItem.itemDescription,
       catalogNumber: expectedItem.catalogNumber,
@@ -122,25 +124,48 @@ describe('TakeoffAddCustomItemComponent', () => {
       sizeThree: '100',
       itemType: expectedItem.itemType,
       manufacturer: expectedItem.manufacturer,
-      material: expectedItem.material
+      material: expectedItem.material,
+      workBreakdown: expectedNode,
     });
 
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(addItemSpy).toHaveBeenCalledTimes(1);
-    expect(addItemSpy).toHaveBeenCalledWith(expectedItem);
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(component.showBusy).toBeTruthy();
+  });
+
+  it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+    component.itemForm = component.createFormObject();
+
+    component.onFormSubmit();
+
+    expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
+    expect(component.showBusy).toBeFalsy();
   });
 
   it('clearForm() should be called only when isItemAdded$ is true', () => {
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+
     const stateService: StateService = TestBed.inject(StateService);
     stateService.isItemAdded$ = of(true);
+
+    spyOn(component, 'clearForm');
+
     component.alive = true;
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
 
     fixture.detectChanges();
 
     expect(component.showBusy).toBeFalsy();
     expect(component.isFormSubmitted).toBeFalsy();
+    expect(component.clearForm).toHaveBeenCalled();
   });
 
   it('clearForm() should set isFormSubmitted to false', () => {
@@ -162,15 +187,15 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    const nodes = [<any>{nodeName: 'test'}];
+    const nodes = [<any>{ nodeName: 'test' }];
     spyOnProperty(stateService, 'customerWbsNodes$').and.returnValue(of(nodes));
 
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    let result;
-    component.wbsNodes$.subscribe(res => result = res);
+    let result: WbsNode[];
+    component.wbsNodes$.subscribe((res) => (result = res));
 
     expect(result).toEqual(nodes);
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
@@ -197,7 +222,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     const price = 0;
     const labor = 0;
-    const priceLaborUnit = '1';
+    const priceLaborUnit = 1;
 
     const newQuantity = 2;
 

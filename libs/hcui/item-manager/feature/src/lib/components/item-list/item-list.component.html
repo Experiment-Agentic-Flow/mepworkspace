@@ -2,6 +2,7 @@
   <mep-ui-slider-panel
     direction="right"
     [canTrapFocus]="true"
+    [panelWidth]="345"
     [isOpen]="createCustomItemModalState$ | async"
     [showCloseBtn]="true"
     [isFooterHidden]="false"
@@ -10,7 +11,7 @@
     (open)="onOpen()"
   >
   <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ t('createNewItemPanelTitle') }}</h2>
+    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ selectedItemId != null ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}</h2>
   </ng-template>
     <ng-template #panelContent>
       <mep-mycontent-custom-item
@@ -23,14 +24,18 @@
         [industry]="companyIndustry$ | async"
         [selectCachedCreateCustomItemFormData]="selectCachedCreateCustomItemFormData$ | async"
         (createCustomItem)='onCreateCustomItem($event)'
+        (editCustomItem)='onEditCustomItem($event)'
         (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
-        (setClearForm)='onSetClearForm($event)'
+        (cancelEditClicked)='onCancelEditClicked($event)'
+        [selectedItem]="selectedItem"
       ></mep-mycontent-custom-item>
     </ng-template>
   </mep-ui-slider-panel>
 
   <mep-filter-grouping-edit-toolbar *featureToggle="'TruEst_EditItem'" id="filterGroupingEditToolbar"
-    [showEdit]="selectedItemId && !sidePanelOpen">
+  [showEdit]="selectedItemId"
+  [sidePanelOpen]="sidePanelOpen"
+  (editItemClicked)="onEditItemClicked($event)">
   </mep-filter-grouping-edit-toolbar>
   <div 
       [mepBusy]="!isDataLoaded" mepBusySize="large" mepBusyPosition="centre"
@@ -45,6 +50,7 @@
       (onCellClick)="updateRowSelection($event)"
       (onContentReady)="onGridReady($event)"
       [columnAutoWidth]="true"
+      keyExpr="id"
     >
       <dxo-load-panel [enabled]="false"></dxo-load-panel>
       <dxo-scrolling mode="virtual"></dxo-scrolling>

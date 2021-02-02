@@ -53,6 +53,20 @@ describe('BuildingDataProviderConfig', () => {
   });
 
   describe('Results Component Configuration', () => {
+
+    it('should display the Catalogue Number column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'catalogueNumber',
+          caption: 'buildingDataProvider.catalogueNumber',
+          allowFiltering: true,
+          allowSorting: true
+        }]
+      ));
+    });
+
     it('should display the Item Description column', () => {
       const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
 
@@ -90,21 +104,6 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'installType',
             caption: 'buildingDataProvider.installMethod',
-            allowFiltering: true,
-            allowSorting: true
-          }
-        ])
-      );
-    });
-
-    it('should display the Product Line column', () => {
-      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-        jasmine.arrayContaining([
-          {
-            dataField: 'productLine',
-            caption: 'buildingDataProvider.productLine',
             allowFiltering: true,
             allowSorting: true
           }

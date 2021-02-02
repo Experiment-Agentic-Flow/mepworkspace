@@ -39,6 +39,9 @@ describe('SummaryGridComponent', () => {
       scrolling: {
         showScrollbar: undefined
       },
+      sorting: {
+        mode: 'none'
+      },
       onContentReady: undefined,
       onEditorPreparing: undefined,
       columns: [
@@ -81,6 +84,7 @@ describe('SummaryGridComponent', () => {
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
     expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+    expect(mepGrid.gridOptions.sorting.mode).toEqual('multiple');
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
@@ -386,7 +390,6 @@ describe('SummaryGridComponent', () => {
       const dataSource = await component.gridOptions.dataSource.store().load();
       expect(dataSource.length).toEqual(expected.length);
       expected.forEach((result, index) => {
-        console.log(dataSource[index]);
         Object.keys(result).forEach(key => {
           expect(dataSource[index][key]).toEqual(result[key]);
         });
@@ -421,7 +424,6 @@ describe('SummaryGridComponent', () => {
       const dataSource = await component.gridOptions.dataSource.store().load();
       expect(dataSource.length).toEqual(expected.length);
       expected.forEach((result, index) => {
-        console.log(dataSource[index]);
         Object.keys(result).forEach(key => {
           expect(dataSource[index][key]).toEqual(result[key]);
         });

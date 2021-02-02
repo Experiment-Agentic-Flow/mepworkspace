@@ -26,7 +26,13 @@ export class DrawingTabComponent implements OnInit {
 
   constructor() {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    if(this.drawings?.length > 1) {
+      const drawingsLength = this.drawings.length;
+      this.drawings.splice(0, 0, this.drawings[drawingsLength - 1]);
+      this.drawings.splice(drawingsLength, 1);
+    }
+  }
 
   getScaleStringById(scaleId) {
     let foundScale = this.allScales.find(x => x.id == scaleId);
