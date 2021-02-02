@@ -1,4 +1,3 @@
-import { Observable } from 'rxjs';
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
@@ -80,7 +79,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   public createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        description: [Validators.required, Validators.maxLength(100)],
+        description: ['', [Validators.required, Validators.maxLength(100)]],
         catalogNumber: '',
         sizeOne: '',
         sizeTwo: { value: '', disabled: true },
@@ -112,15 +111,17 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         material: this.itemForm.value.material,
         netPrice: 0,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
-        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnit.toString(),
+        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
         size: null,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
+        wbsMetadata: {},
       };
 
-      this.formSubmitEvent.emit({ estimateItem: estimateLineItem });
+      const selectedNode: WbsNode = this.itemForm.value.workBreakdown;
+      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
       this.showBusy = true;
     }
   }
@@ -143,7 +144,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   }
 
   onQuantityEdited(quantity: number) {
-    const { price, labor, priceLaborUnit } = this.priceLaborQuantity;
-    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit };
+    const { price, labor, priceLaborUnit, priceLaborUnitDisplayValue } = this.priceLaborQuantity;
+    this.priceLaborQuantity = { price, labor, quantity, priceLaborUnit, priceLaborUnitDisplayValue };
   }
 }
