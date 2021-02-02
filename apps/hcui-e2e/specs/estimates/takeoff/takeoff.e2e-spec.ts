@@ -23,7 +23,7 @@ describe('Graphical Takeoff', () => {
 
   beforeAll(async () => {
     if (!(await new HeaderPage().IsUserSettingsDisplayed())) {
-      await new NavigationHelper().LogonAndSetEulaCookie(
+      await new NavigationHelper().LogonToSite(
         browser.params.regionLogin.email,
         browser.params.regionLogin.password
       );

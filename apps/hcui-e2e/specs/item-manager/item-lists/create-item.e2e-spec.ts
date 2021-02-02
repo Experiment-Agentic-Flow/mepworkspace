@@ -23,7 +23,7 @@ describe('Create new item', () => {
 
   beforeAll(async () => {
     if (!(await _headerPage.IsUserSettingsDisplayed())) {
-      await _navigationHelper.LogonAndSetEulaCookie(
+      await _navigationHelper.LogonToSite(
         browser.params.regionLogin.email,
         browser.params.regionLogin.password
       );
