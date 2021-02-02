@@ -46,7 +46,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnit',
+      'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
     ];
