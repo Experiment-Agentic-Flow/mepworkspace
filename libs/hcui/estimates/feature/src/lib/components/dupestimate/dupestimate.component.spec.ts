@@ -13,7 +13,6 @@ import {
   draft,
   LaborUnits
 } from '@hcworkspace/hcui/estimates/data-access';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Currency, DateutilsService } from '@hcworkspace/utils-common';
 import { By } from '@angular/platform-browser';
@@ -64,7 +63,6 @@ describe('DupestimateComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
         { provide: Store, useFactory: () => storeStub },
         { provide: Router, useValue: {} },

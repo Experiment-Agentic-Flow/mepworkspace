@@ -1,6 +1,12 @@
 import { FilterOptions } from './../models/filterOptions';
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
+import { filter, map } from 'rxjs/operators';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { HttpClient } from '@angular/common/http';
@@ -13,10 +19,15 @@ import { AuditTrailLoadService } from './audit-trail-load.service';
 })
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
+
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
     private httpClient: HttpClient,
-    private auditTrailLoadService: AuditTrailLoadService
+    private auditTrailLoadService: AuditTrailLoadService,
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private itemLibrarySearchService: ItemLibrarySearchService,
+    private luckinsSearchService: LuckinsSearchService,
+    private topazSearchService: TopazSearchService
   ) {}
 
   addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
@@ -61,5 +72,164 @@ export class EstimateLineItemService {
       filter.push(['catalog', '=', filterOptions.catalog])
     }
     return filter;
+  }
+  createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
+    switch (catalogKey) {
+      case 'building-data':
+        this.createBuildingDataItem(itemId, estimateId);
+        break;
+      case 'item-library':
+        this.createItemLibraryItem(itemId, estimateId);
+        break;
+      case 'luckins-uk':
+      case 'luckins-igh':
+        this.createLuckinsItem(itemId, estimateId);
+        break;
+      case 'topaz-electrical-us':
+      case 'topaz-electrical-ca':
+        this.createTopazItem(itemId, estimateId);
+        break;
+    }
+  }
+
+  createLuckinsItemWithPrice(item: EstimateLineItem): Observable<EstimateLineItem> {
+    return this.luckinsSearchService.getItemPrice(item.itemType).pipe(
+      map((priceViewModel) => {
+        item.unitPrice = priceViewModel.price;
+
+        return item;
+      })
+    );
+  }
+
+  private createBuildingDataItem(itemId: string, estimateId: string) {
+    //TODO: HON-7145
+    return undefined;
+  }
+
+  private createItemLibraryItem(itemId: string, estimateId: string) {
+    this.itemLibrarySearchService
+      .getItemDetails(itemId)
+      .pipe(
+        filter((details) => !!details),
+        map((itemLibraryItem) => {
+          const item = <EstimateLineItem>{
+            id: null,
+            catalog: Catalog.Custom,
+            catalogNumber: itemLibraryItem.catalogNumber,
+            discountMultiplier: 1,
+            estimateId: estimateId,
+            itemId: itemId,
+            itemDescription: itemLibraryItem.description,
+            itemType: itemLibraryItem.itemType,
+            labor: itemLibraryItem.labor,
+            laborTotal: 0,
+            manufacturer: itemLibraryItem.manufacturer,
+            material: itemLibraryItem.material,
+            netPrice: 0,
+            priceTotal: 0,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
+            size: itemLibraryItem.sizeString,
+            sizes: [],
+            unitPrice: itemLibraryItem.price,
+            quantity: 0,
+          };
+
+          const numericPriceLaborUnit = parseFloat(itemLibraryItem.pricePer);
+          if (numericPriceLaborUnit) {
+            item.priceLaborUnit = numericPriceLaborUnit;
+          }
+
+          return item;
+        })
+      )
+      .subscribe((item) => {
+        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
+      });
+  }
+
+  private createLuckinsItem(itemId: string, estimateId: string) {
+    this.luckinsSearchService
+      .getItemDetails(itemId)
+      .pipe(
+        filter((details) => !!details),
+        map((luckinsFitting) => {
+          const item = <EstimateLineItem>{
+            id: null,
+            catalog: Catalog.Luckins,
+            catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
+            discountMultiplier: 1,
+            estimateId: estimateId,
+            itemId: itemId,
+            itemDescription: luckinsFitting.basicDetails.shortDescription,
+            itemType: luckinsFitting.tsiItemCode,
+            labor: luckinsFitting.basicDetails.installationTime,
+            laborTotal: 0,
+            manufacturer: luckinsFitting.manufacturerName,
+            material: luckinsFitting.materialName,
+            netPrice: 0,
+            priceTotal: 0,
+            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
+            priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
+            size: luckinsFitting.sizesString[0],
+            sizes: [],
+            unitPrice: 0,
+            quantity: 0,
+          };
+
+          return item;
+        })
+      )
+      .subscribe((item) => {
+        this.estimateTakeoffFacade.fetchLuckinsItemPrice(item);
+      });
+  }
+
+  private createTopazItem(itemId: string, estimateId: string) {
+    this.topazSearchService
+      .getItemDetails(itemId)
+      .pipe(
+        filter((details) => !!details),
+        map((topazFitting) => {
+          const item = <EstimateLineItem>{
+            id: null,
+            catalog: Catalog.Topaz,
+            catalogNumber: topazFitting.usCatalogueNumber,
+            discountMultiplier: 1,
+            estimateId: estimateId,
+            itemId: itemId,
+            itemDescription: topazFitting.longDescription,
+            itemType: topazFitting.itemType,
+            labor: 0,
+            laborTotal: 0,
+            manufacturer: topazFitting.manufacturerName,
+            material: topazFitting.materialName,
+            netPrice: 0,
+            priceTotal: 0,
+            priceLaborUnit: 0,
+            priceLaborUnitDisplayValue: topazFitting.laborUnit,
+            size: topazFitting.size,
+            sizes: [],
+            unitPrice: topazFitting.usPrice,
+            quantity: 0,
+          };
+
+          const numericPriceLaborUnit = parseFloat(topazFitting.pricePerUnit);
+          if (numericPriceLaborUnit) {
+            item.priceLaborUnit = numericPriceLaborUnit;
+          }
+
+          const numericLabor = parseFloat(topazFitting.trimbleLabor);
+          if (numericLabor) {
+            item.labor = numericLabor;
+          }
+
+          return item;
+        })
+      )
+      .subscribe((item) => {
+        this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
+      });
   }
 }

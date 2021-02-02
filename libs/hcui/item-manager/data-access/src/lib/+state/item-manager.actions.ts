@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, Origin, Discriminator, PartViewModel } from '../models/item-manager.model';
 import { createAction, union } from '@ngrx/store';
 import { ActiveArea } from '../models/active-area';
@@ -151,12 +151,12 @@ export const closeCreateCustomItemModal = createAction(
 
 export const updateCreateItemFormState = createAction(
   '[Item Manager] Create Custom Item - Form Update',
-  (payload: {form: CreateCustomItemFormModel, itemList: string} ) => ({payload})
+  (payload: {form: CustomItemFormModel, itemList: string} ) => ({payload})
 );
 
 export const createCustomItem = createAction(
   '[Item Manager] Create Custom Item',
-  (payload: CreateCustomItemFormModel) => ({payload})
+  (payload: CustomItemFormModel) => ({payload})
 );
 
 export const createCustomItemSuccess = createAction(
@@ -167,11 +167,6 @@ export const createCustomItemSuccess = createAction(
 export const createCustomItemError = createAction(
   '[Item Manager] Create Custom Item - Error',
   (payload: any) => ({payload})
-);
-
-export const setClearForm = createAction(
-  '[Item Manager] Set Clear Form',
-  (payload: boolean) => ({payload})
 );
 
 export const loadMaterialsList = createAction (
@@ -249,7 +244,22 @@ export const getItemListPartsError = createAction(
 export const resetFolderState = createAction(
   '[Item Manager] Reset Folder State',
   (payload: any) => ({payload})
-)
+);
+
+export const editCustomItem = createAction(
+  '[Item Manager] Edit Custom Item',
+  (payload: CustomItemFormModel) => ({payload})
+);
+
+export const editCustomItemSuccess = createAction(
+  '[Item Manager] Edit Custom Item - Success',
+  (payload: PartViewModel) => ({payload})
+);
+
+export const editCustomItemError = createAction(
+  '[Item Manager] Edit Custom Item - Error',
+  (payload: any) => ({payload})
+);
 
 const allItemManagerActions = union({
   loadFolder,
@@ -282,8 +292,7 @@ const allItemManagerActions = union({
   updateCreateItemFormState,
   createCustomItem,
   createCustomItemSuccess,
-  createCustomItemError,
-  setClearForm,
+  createCustomItemError,  
   loadMaterialsList,
   loadMaterialsListSuccess,
   loadMaterialsListFailed,
@@ -299,7 +308,10 @@ const allItemManagerActions = union({
   deleteCustomItem,
   deleteCustomItemSuccess,
   deleteCustomItemError,
-  resetFolderState
+  resetFolderState,
+  editCustomItem,
+  editCustomItemSuccess,
+  editCustomItemError
 });
 
 export type ItemManagerActionsUnion = typeof allItemManagerActions;

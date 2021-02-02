@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -69,7 +69,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         labor: 0
       },
       quantity: 0,
-      priceLaborUnit: '1'
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
     };
   }
 
@@ -108,6 +109,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         material: this.itemForm.value.material,
         netPrice: 0,
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
+        priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnit.toString(),
         priceTotal: this.priceLaborQuantity.price.totalPrice,
         size: null,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],

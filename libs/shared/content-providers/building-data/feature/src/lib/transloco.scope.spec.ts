@@ -10,6 +10,7 @@ describe('Building Data Content Provider transloco scope', () => {
     it('Should check translation strings for US', async () => {
       const result = await scopeLoader['en-US']();
       expect(result).toEqual(jasmine.objectContaining({
+        "catalogueNumber": "Catalog Number",
         "providerName": "Trade Service",
         "itemDescription": "Item Description",
         "material": "Material",
@@ -23,6 +24,7 @@ describe('Building Data Content Provider transloco scope', () => {
     it('Should check translation strings for UK', async () => {
       const result = await scopeLoader['en-GB']();
       expect(result).toEqual(jasmine.objectContaining({
+        "catalogueNumber": "Catalogue Number",
         "providerName": "Trade Service",
         "itemDescription": "Item Description",
         "material": "Material",
@@ -36,6 +38,7 @@ describe('Building Data Content Provider transloco scope', () => {
     it('Should check translation strings for Swiss German', async () => {
       const result = await scopeLoader['de']();
       expect(result).toEqual(jasmine.objectContaining({
+        "catalogueNumber": "Katalognummer",
         "providerName": "Trade Service",
         "itemDescription": "Artikel Bezeichnung",
         "material": "Material",
@@ -49,6 +52,7 @@ describe('Building Data Content Provider transloco scope', () => {
     it('Should check translation strings for Swiss French', async () => {
       const result = await scopeLoader['fr']();
       expect(result).toEqual(jasmine.objectContaining({
+        "catalogueNumber": "Référence catalogue",
         "providerName": "Trade Service",
         "itemDescription": "Description de l'article",
         "material": "Matériel",

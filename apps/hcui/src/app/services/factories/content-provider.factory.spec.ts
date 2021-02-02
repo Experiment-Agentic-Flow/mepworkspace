@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { BuildingDataProviderConfig } from '@hcworkspace/shared/content-providers/building-data/feature';
 import { AssembliesProviderConfig } from '@hcworkspace/shared/content-providers/assemblies/feature';

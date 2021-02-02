@@ -1,6 +1,6 @@
 import { FilterOptions } from './../../../../../data-access/src/lib/models/filterOptions';
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffConfig, EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
