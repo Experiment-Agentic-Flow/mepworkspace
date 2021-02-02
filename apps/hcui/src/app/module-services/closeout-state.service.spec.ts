@@ -3,7 +3,7 @@ import { HideSystemsService } from '../services/hide-systems.service';
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 
 describe('TakeoffStateService', () => {

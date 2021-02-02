@@ -1,6 +1,6 @@
 
 import { Injectable } from "@angular/core";
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { StateService } from '@hcworkspace/content-data';
 import { EstimatesFacade, Estimate } from "@hcworkspace/hcui/estimates/data-access";

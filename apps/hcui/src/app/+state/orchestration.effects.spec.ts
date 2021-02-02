@@ -27,7 +27,7 @@ import {
   CustomerFacade,
   ClearCustomerState,
   ClearLicenseState,
-} from '@hcworkspace/persist';
+} from '@hcworkspace/hcui/mep-license/data-access';
 import {
   EstimateSelected,
   EstimateCreated,

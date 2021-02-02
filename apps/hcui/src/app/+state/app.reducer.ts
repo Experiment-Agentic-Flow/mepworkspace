@@ -1,7 +1,6 @@
 import { ActionReducerMap, ActionReducer, MetaReducer, Action, State } from '@ngrx/store';
 import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
-import { LICENSE_FEATURE_KEY } from '@hcworkspace/persist';
 import * as LogRocket from 'logrocket';
 import createNgrxMiddleware from 'logrocket-ngrx';
 import {
@@ -12,15 +11,12 @@ import { MCAA_FEATURE_KEY } from 'libs/hcui/mcaa/data-access/src/lib/+state/mcaa
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/application-settings';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { DRAWINGS_FEATURE_KEY } from '@hcworkspace/hcui/drawings/data-access';
-import { CUSTOMER_FEATURE_KEY, TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
+import { TAKEOFF_FEATURE_KEY } from '@hcworkspace/data-models/estimate-models';
 import { IPADDRESS_FEATURE_KEY } from 'libs/ipaddress/src/lib/+state/ipaddress.reducer';
 import { ITEMMANAGER_FEATURE_KEY } from '@hcworkspace/hcui/item-manager/data-access';
 import { TERMS_FEATURE_KEY } from 'libs/shared/terms-of-service/data-access/src/lib/+state/terms-of-service.reducer';
 import { wbsFeatureKey } from 'libs/hcui/wbs/data-access/src/lib/+state/wbs.reducer';
-// import createMetaReducer from "./logrocket";
-// import LogRocket = require("logrocket");
-// each reducer equates to a table in a database.  therefore our top level state interface becomes a map of keys to inner state types
-// a 'thin' UI (app) should have a thin app state.  modules / libraries should be adding to the app state via features
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/hcui/mep-license/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;

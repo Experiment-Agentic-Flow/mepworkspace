@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of, ReplaySubject, throwError } from 'rxjs';
 
 import { ApplicationSettingsEffects } from './application-settings.effects';
 import {
@@ -25,22 +24,23 @@ import {
   SaveCompanyWbsForestSuccess
 } from './application-settings.actions';
 import { CompanySettingsService } from '../services/company-settings.service';
-import { CompanySettings, EUSettings, UserData, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, EUSettings, UserData } from '@hcworkspace/data-models/estimate-models';
 import { RegionalSettingsService } from '../services/regional-settings.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Router } from '@angular/router';
 import { hot, cold } from '@nrwl/angular/testing';
-import { DataPersistence, NxModule } from '@nrwl/angular';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
+import { DataPersistence } from '@nrwl/angular';
 import { UserSettingsService } from '../services/user-settings.service';
 import { provideMockStore } from '@ngrx/store/testing';
+import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
+import { ApplicationSettingsFacade } from './application-settings.facade';
+import { AppSettingsStateService } from '../application-services/state.service';
 
 describe('ApplicationSettings Effects', () => {
   let actions$: Observable<any>;
-  let subject: ApplicationSettingsEffects;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     const companySettingsServiceStub: CompanySettingsService = <any>{
       getCompanySettings(): any {},
       saveCompanySettings(): any {},
@@ -94,8 +94,12 @@ describe('ApplicationSettings Effects', () => {
       })
     };
 
+    const stateService = {
+      loadCompanySettings$: EMPTY
+    }
+
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [],
       providers: [
         ApplicationSettingsEffects,
         DataPersistence,
@@ -107,43 +111,49 @@ describe('ApplicationSettings Effects', () => {
         { provide: TranslocoService, useFactory: () => transLocoServiceStub },
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: Router, useFactory: () => router },
+        { provide: AppSettingsStateService, useFactory: () => stateService },
         provideMockActions(() => actions$),
         provideMockStore({ initialState })
       ]
     });
-
-    subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
   });
 
   it('should be created', () => {
+    const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
     expect(subject).toBeTruthy();
   });
 
   describe('loadCompanySettings$', () => {
     it('should return CompanySettingsLoaded action with the payload result from the service when region is not null and industry is set', () => {
       actions$ = of(new LoadCompanySettings());
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'UK', industry: 'Mechanical' };
-      const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
+      spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
+      
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultData: any = [];
-      subject.loadCompanySettings$.subscribe(d => resultData.push(d));
+      subject.loadCompanySettings$.subscribe(result => resultData.push(result));
 
       expect(resultData.length).toEqual(1);
       expect(resultData[0]).toEqual(new CompanySettingsLoaded(toReturnData));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should return SelectRegionForCompanySettings action when the result from service has no region', () => {
       actions$ = of(new LoadCompanySettings());
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: null };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData: any = null;
-      subject.loadCompanySettings$.subscribe(d => (resultData = d));
+      subject.loadCompanySettings$.subscribe(setting => (resultData = setting));
 
       expect(resultData).toEqual(new SelectRegionForCompanySettings());
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -151,25 +161,35 @@ describe('ApplicationSettings Effects', () => {
 
     it('should return SetDefaultIndustrySetting action when the result from service has a region but no industry', () => {
       actions$ = of(new LoadCompanySettings());
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const toReturnData: CompanySettings = <any>{ region: 'US', industry: undefined };
       const serviceSpy = spyOn(companySettingsService, 'getCompanySettings').and.returnValue(of(toReturnData));
 
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData: any = null;
-      subject.loadCompanySettings$.subscribe(d => (resultData = d));
+      subject.loadCompanySettings$.subscribe(result => (resultData = result));
 
       expect(resultData).toEqual(new SetDefaultIndustrySetting(toReturnData));
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit a ApplicationSettingsError when an error happens', () => {
-      actions$ = hot('a', { a: new LoadCompanySettings() });
+      actions$ = of(new LoadCompanySettings());
+
+      const stateService = TestBed.inject(AppSettingsStateService);
+      stateService.selectedCustomer$ = of(<any>{ accountId: 'customer-id'})
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error happened!';
-      spyOn(companySettingsService, 'getCompanySettings').and.returnValue(cold('#', {}, error));
-      expect(subject.loadCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
+      spyOn(companySettingsService, 'getCompanySettings').and.returnValue(throwError(error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
+      const resultData: any = [];
+      subject.loadCompanySettings$.subscribe(result => resultData.push(result));
+      expect(resultData[0]).toEqual(new ApplicationSettingsError(error));
     });
   });
 
@@ -192,6 +212,7 @@ describe('ApplicationSettings Effects', () => {
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
 
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
       subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
 
@@ -221,6 +242,7 @@ describe('ApplicationSettings Effects', () => {
       const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastService, 'success');
 
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultActions = [];
       subject.saveCompanySettings$.subscribe(d => resultActions.push(d));
 
@@ -233,6 +255,8 @@ describe('ApplicationSettings Effects', () => {
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
     });
 
@@ -245,7 +269,8 @@ describe('ApplicationSettings Effects', () => {
 
       const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = spyOn(toastService, 'error');
-
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      
       expect(subject.saveCompanySettings$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
       expect(toastServiceSpy).toHaveBeenCalledTimes(1);
     });
@@ -271,7 +296,7 @@ describe('ApplicationSettings Effects', () => {
       );
 
       actions$ = of(new BuildCompanySettings(companySettings));
-
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       const resultData = [];
       subject.buildCompanySettings$.subscribe(d => resultData.push(d));
 
@@ -307,6 +332,7 @@ describe('ApplicationSettings Effects', () => {
       const toReturnData: UserData = <any>{ value: 'mock user data' };
       const serviceSpy = spyOn(userSettingsService, 'getUserAppData').and.returnValue(of(toReturnData));
 
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData: any = null;
       subject.loadUserAppSettings$.subscribe(d => (resultData = d));
 
@@ -320,6 +346,8 @@ describe('ApplicationSettings Effects', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error happened!';
       spyOn(userSettingsService, 'getUserAppData').and.returnValue(cold('#', {}, error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+      
       expect(subject.loadUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsLoadError(error) }));
     });
   });
@@ -335,7 +363,7 @@ describe('ApplicationSettings Effects', () => {
       const serviceSpy = spyOn(userSettingsService, 'saveUserAppData').and.returnValue(of(userAppData));
 
       actions$ = of(new SaveUserAppSettings(userAppData));
-
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
       let resultData = [];
       subject.saveUserAppSettings$.subscribe(d => resultData.push(d));
 
@@ -349,6 +377,8 @@ describe('ApplicationSettings Effects', () => {
       const userSettingsService = TestBed.inject(UserSettingsService);
       const error = 'error!';
       spyOn(userSettingsService, 'saveUserAppData').and.returnValue(cold('#', {}, error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
       expect(subject.saveUserAppSettings$).toBeObservable(hot('a', { a: new UserAppSettingsSaveError(error) }));
     });
   });
@@ -361,9 +391,9 @@ describe('ApplicationSettings Effects', () => {
         tenant: 'customer accountId',
         regionSettings: <any>{}
       };
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       actions$ = of(new SetDefaultIndustrySetting(settings));
-
       const resultActions = [];
       subject.updateIndustrySettings$.subscribe(d => resultActions.push(d));
 
@@ -397,6 +427,7 @@ describe('ApplicationSettings Effects', () => {
 
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const serviceSpy = spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(of(settings));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
 
       const resultActions = [];
       subject.updateWbsForest$.subscribe(res => {
@@ -425,6 +456,8 @@ describe('ApplicationSettings Effects', () => {
       const companySettingsService = TestBed.inject(CompanySettingsService);
       const error = 'error!';
       spyOn(companySettingsService, 'saveCompanySettings').and.returnValue(cold('#', {}, error));
+      const subject = TestBed.inject<ApplicationSettingsEffects>(ApplicationSettingsEffects);
+
       expect(subject.updateWbsForest$).toBeObservable(hot('a', { a: new ApplicationSettingsError(error) }));
     });
   });

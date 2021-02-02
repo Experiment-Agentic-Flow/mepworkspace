@@ -758,6 +758,7 @@
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
     "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Managed items could not be loaded",
@@ -903,6 +904,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
+    "editItemPanelTitle": "Edit Row",
     "itemDescription": "Item Description",
     "itemDescriptionPlaceholder": "Enter item description",
     "itemNameRequired": "Description is required",
@@ -934,6 +936,8 @@
     "count-based": "Count Based",
     "length-based": "Length Based",
     "clearButtonText": "Clear",
+    "cancelButtonText": "Cancel",
+    "saveButtonText": "Save",
     "submitButtonText": "Create",
     "deleteDialog": {
       "title": "Delete Item",

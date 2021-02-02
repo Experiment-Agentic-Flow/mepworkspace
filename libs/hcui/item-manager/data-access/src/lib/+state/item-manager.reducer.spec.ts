@@ -685,25 +685,319 @@ describe('Item Manager Reducer', () => {
 
   });
 
-
-
-  describe('Set Clear Form', () => {
-    it('should set the value of clearForm', () => {
-
+  describe('Edit Custom Item Success', () => {
+    it('should edit an existing part', () => {
+      const editedCustomItem = <any>{
+        description: "edited",
+        id: "123456"
+      }
       const initialState: ItemManagerState = <any>{
         childFolders: [],
-        partList: [],
-        clearForm: false
+        partList: [{
+          description: "created",
+          id: "123456"
+        }],
+        materialsList: [],
+        itemTypesList: [],
+        manufacturersList: []
       };
-      const action = ItemManagerActions.setClearForm(true);
+      const action = ItemManagerActions.editCustomItemSuccess(editedCustomItem);
 
       // Act
       const newState: ItemManagerState = itemManagerReducer(initialState, action);
 
       // Assert
-      expect(newState.clearForm).toEqual(true);
+      expect(newState.partList.length).toBe(1);
+      expect(newState.partList[0]).toEqual(editedCustomItem);
     });
+
+    describe('Add Material', () => {
+
+      it('should add the parts material to the materials list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "new material"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.materialsList.length).toBe(2);
+        expect(newState.materialsList).toEqual(["existing material","new material"]);
+      });
+
+      it('should not add the parts material to the materials list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "existing material"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
+      });
+
+      it('should not add the parts material to the materials list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
+      });
+
+      it('should not add the parts material to the materials list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          material: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: ["existing material"],
+          itemTypesList: [],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.materialsList.length).toBe(1);
+        expect(newState.materialsList).toEqual(["existing material"]);
+      });
+    });
+
+    describe('Add ItemType', () => {
+
+      it('should add the parts item type to the item Types list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          itemType: "new ItemType"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(2);
+        expect(newState.itemTypesList).toEqual(["existing ItemType","new ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          itemType: "existing ItemType"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          ItemType: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
+      });
+
+      it('should not add the parts ItemType to the ItemTypes list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          ItemType: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: ["existing ItemType"],
+          manufacturersList: []
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.itemTypesList.length).toBe(1);
+        expect(newState.itemTypesList).toEqual(["existing ItemType"]);
+      });
+    });
+
+    describe('Add manufacturer', () => {
+
+      it('should add the parts item type to the item Types list if it is not already in the list ', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "new manufacturer"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(2);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer","new manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is already in the list', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "existing manufacturer"
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is null', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: null
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
+      });
+
+      it('should not add the parts manufacturer to the manufacturers list if it is white space', () => {
+        const mockCustomItem = <any>{
+          description: "created",
+          id: "123456",
+          manufacturer: "              "
+        }
+        const initialState: ItemManagerState = <any>{
+          childFolders: [],
+          partList: [],
+          materialsList: [],
+          itemTypesList: [],
+          manufacturersList: ["existing manufacturer"]
+        };
+        const action = ItemManagerActions.editCustomItemSuccess(mockCustomItem);
+
+        // Act
+        const newState: ItemManagerState = itemManagerReducer(initialState, action);
+
+        // Assert
+        expect(newState.manufacturersList.length).toBe(1);
+        expect(newState.manufacturersList).toEqual(["existing manufacturer"]);
+      });
+    });
+
   });
+
 
   describe('Part List', () => {
     it('should set the part list', () =>{

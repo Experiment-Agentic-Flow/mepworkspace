@@ -38,4 +38,25 @@ describe('FilterGroupingEditComponent', () => {
       expect(editButtonElement).toBeTruthy();
     });
   });
+
+  it('should call onEditClicked when the edit button is clicked ', () => {
+    component.showEdit = true;
+    spyOn(component, 'onEditClicked');
+    fixture.detectChanges();
+
+    let editButtonElement = fixture.debugElement.query(By.css('#btnEdit'));
+    editButtonElement.triggerEventHandler('click', "test");
+    
+    fixture.whenStable().then(() => {
+      expect(component.onEditClicked).toHaveBeenCalledWith("test");
+    });
+  });
+  
+  it('OnEditClicked() should emit editItemClicked ', () => {
+    spyOn(component.editItemClicked, 'emit');
+    
+    component.onEditClicked("");
+
+    expect(component.editItemClicked.emit).toHaveBeenCalled();
+  });
 });
