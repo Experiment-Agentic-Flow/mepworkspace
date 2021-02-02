@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';

@@ -1,37 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import {
-  CanvasCommand
-} from '@hcworkspace/data-models/estimate-models';
-import {AuthFacade} from '@hcworkspace/persist';
+import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
-import { StateService, TakeoffConfig, TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
-import { Store } from '@ngrx/store';
-import { of } from 'rxjs';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { TakeoffFacade } from '@hcworkspace/hcui/takeoff/data-access';
 import { DrawingsStateService } from './drawings-state.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { of } from 'rxjs';
 
 describe('GraphicalTakeoffStateService', () => {
-  
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-      
-      providers: [GraphicalTakeoffStateService,
+      providers: [
+        GraphicalTakeoffStateService,
         { provide: EstimatesFacade, useValue: {} },
         { provide: DrawingsFacade, useValue: {} },
         { provide: DrawingsStateService, useValue: {} },
-        { provide: TakeoffFacade, useValue: {} },        
-        { provide: AuthFacade, useValue: {} },
-        { provide: ContentProviderFactory, useValue: {} }
-      ]
+        { provide: TakeoffFacade, useValue: {} },
+        { provide: MepAuthenticateFacade, useValue: {} },
+        { provide: ContentProviderFactory, useValue: {} },
+      ],
     });
   });
 
   it('should be created', () => {
-
     const subject = TestBed.inject(GraphicalTakeoffStateService);
     expect(subject).toBeTruthy();
   });
@@ -43,7 +36,7 @@ describe('GraphicalTakeoffStateService', () => {
     const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawingScale');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-    subject.selectDrawingScale("test");
+    subject.selectDrawingScale('test');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -55,7 +48,7 @@ describe('GraphicalTakeoffStateService', () => {
     const facadeSpy = spyOn(drawingFacadeStub, 'selectDrawing');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-    subject.selectDrawing("test");
+    subject.selectDrawing('test');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -67,7 +60,7 @@ describe('GraphicalTakeoffStateService', () => {
     const facadeSpy = spyOn(drawingFacadeStub, 'convertDrawing');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-    subject.convertDrawing("test", "test", "test", "test");
+    subject.convertDrawing('test', 'test', 'test', 'test');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -91,7 +84,7 @@ describe('GraphicalTakeoffStateService', () => {
     const facadeSpy = spyOn(takeoffFacadeStub, 'loadAll');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-    subject.loadAll("test");
+    subject.loadAll('test');
 
     expect(facadeSpy).toHaveBeenCalled();
   });
@@ -109,10 +102,10 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should call clearSession on the authFacade when clearSession is called', () => {
-    const authFacadeStub = TestBed.inject(AuthFacade) as AuthFacade;
-    authFacadeStub.clearSession = () => {};
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.clearSession = () => {};
 
-    const facadeSpy = spyOn(authFacadeStub, 'clearSession');
+    const facadeSpy = spyOn(mepAuthenticateFacade, 'clearSession');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
     subject.clearSession();
@@ -127,12 +120,12 @@ describe('GraphicalTakeoffStateService', () => {
     const serviceSpy = spyOn(drawingsStateServiceStub, 'canDeleteDrawing');
     const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-    subject.canDeleteDrawing("test");
+    subject.canDeleteDrawing('test');
 
     expect(serviceSpy).toHaveBeenCalled();
   });
 
-  describe('SetScale', ()=> {
+  describe('SetScale', () => {
     it('Should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
       const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       drawingFacadeStub.editDrawingScale = () => {};
@@ -140,9 +133,9 @@ describe('GraphicalTakeoffStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-      subject.setScale({id: "ScaleId"}, {id: "activeDrawId", scaleId: "activeDrawScaleId"});
+      subject.setScale({ id: 'ScaleId' }, { id: 'activeDrawId', scaleId: 'activeDrawScaleId' });
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith("activeDrawId",{id: "ScaleId"},"activeDrawScaleId");
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith('activeDrawId', { id: 'ScaleId' }, 'activeDrawScaleId');
     });
 
     it('Should not call drawingsFacade.editDrawingScale if scale is falsy and activedrawing is Truthy', () => {
@@ -152,7 +145,7 @@ describe('GraphicalTakeoffStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-      subject.setScale("", {id: "activeDrawId"});
+      subject.setScale('', { id: 'activeDrawId' });
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
@@ -164,7 +157,7 @@ describe('GraphicalTakeoffStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-      subject.setScale({id: "ScaleId"}, "");
+      subject.setScale({ id: 'ScaleId' }, '');
 
       expect(editDrawingScaleSpy).not.toHaveBeenCalled();
     });
@@ -176,10 +169,9 @@ describe('GraphicalTakeoffStateService', () => {
       const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
       const subject = TestBed.inject(GraphicalTakeoffStateService);
 
-      subject.setScale({id: "ScaleId"}, true);
+      subject.setScale({ id: 'ScaleId' }, true);
 
-      expect(editDrawingScaleSpy).toHaveBeenCalledWith(undefined, {id: "ScaleId"}, undefined);
+      expect(editDrawingScaleSpy).toHaveBeenCalledWith(undefined, { id: 'ScaleId' }, undefined);
     });
-
   });
 });

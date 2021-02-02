@@ -1,12 +1,13 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpinterceptService } from './httpintercept.service';
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TopazDataAccessConfig } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('HttpinterceptService', () => {
   
@@ -16,7 +17,7 @@ describe('HttpinterceptService', () => {
     const logsFacade: LogsFacade = <any> {
       saveLog: () => {}
     }
-    const authFacade: AuthFacade = <any> {
+    const mepAuthenticateFacade: MepAuthenticateFacade = <any> {
       token$: of()
     }
     const licenseFacade: LicenseFacade = <any> {
@@ -32,7 +33,7 @@ describe('HttpinterceptService', () => {
         { provide: TopazDataAccessConfig, useFactory: () => config },
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: AuthFacade, useFactory: () => authFacade},
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade},
         { provide: LogsFacade, useFactory: () => logsFacade}
       
       ]
@@ -45,8 +46,8 @@ describe('HttpinterceptService', () => {
   }));
 
   it('should include authentication credentials for all http requests', () => {
-    const authFacade = TestBed.inject(AuthFacade);
-    authFacade.token$ = of('auth-token');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
 
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
@@ -73,8 +74,8 @@ describe('HttpinterceptService', () => {
   });
 
   it('should include add Bearer in authentication credentials for all http requests that start with the current topaz uri in the PersistConfig', () => {
-    const authFacade = TestBed.inject(AuthFacade);
-    authFacade.token$ = of('test-token');   
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('test-token');   
 
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
@@ -103,8 +104,8 @@ describe('HttpinterceptService', () => {
   });
 
   it('should include license credentials for all http requests when present', () => {
-    const authFacade = TestBed.inject(AuthFacade);
-    authFacade.token$ = of('auth-token');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of('auth-token');
 
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(<any>{ id: 'license-id' });

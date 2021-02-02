@@ -12,4 +12,7 @@ export class BuildingDataSearchService {
   search(searchFilter: FittingDataFilter): Observable<SearchResultsViewModel[]> {
     return this.httpClient.post<SearchResultsViewModel[]>(this.config.buildingDataURI, searchFilter)
   }
+
+  getExtendedDetails(id: string) {
+  }
 }
