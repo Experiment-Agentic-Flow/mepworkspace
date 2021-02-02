@@ -90,7 +90,8 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
         labor: this.estimateLineItem.labor,
       },
       quantity: this.estimateLineItem.quantity,
-      priceLaborUnit: this.estimateLineItem.priceLaborUnit, //TODO: Once Raluca finishes changing the model.
+      priceLaborUnit: this.estimateLineItem.priceLaborUnit,
+      priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue
     };
   }
 }

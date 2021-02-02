@@ -37,15 +37,25 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
+          [visible]="editable"
         >
           <dxi-validation-rule
             type="range"
             min="0.0000000000001"
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
+        </dxi-column>
+
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnitDisplayValue"
+          [caption]="t('priceLaborUnit')"
+          [visible]="!editable"
+        >
         </dxi-column>
         <dxi-column
           width="33%"
@@ -75,7 +85,7 @@
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            value="{{ data.data.priceLaborUnit }}"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffLaborGrid')"
             dataType="number"
           >
@@ -87,7 +97,7 @@
             #tbPrice
             id="tbPrice"
             value="{{ data.data.price }}"
-            (onValueChanged)="onCellChanged(data, this.tbPrice.value)"
+            (onValueChanged)="onPriceLaborChanged(data, this.tbPrice.value)"
             valueChangeEvent="change"
             format="#,##0.##"
             dataType="number"
@@ -129,15 +139,24 @@
         <dxi-column
           width="33%"
           [allowEditing]="editable"
-          dataField="priceLaborUnitDisplayValue"
+          dataField="priceLaborUnit"
           editCellTemplate="priceLaborUnitEditTemplate"
           [caption]="t('priceLaborUnit')"
+          [visible]="editable"
         >
           <dxi-validation-rule
             type="range"
             min="0.0000000000001"
             message="{{ t('priceLaborValidationRangeMessage') }}"
           ></dxi-validation-rule>
+        </dxi-column>
+        <dxi-column
+          width="33%"
+          [allowEditing]="editable"
+          dataField="priceLaborUnitDisplayValue"
+          [caption]="t('priceLaborUnit')"
+          [visible]="!editable"
+        >
         </dxi-column>
         <dxi-column
           width="33%"
@@ -152,7 +171,7 @@
             #tbLabor
             id="tbLabor"
             value="{{ data.data.labor }}"
-            (onValueChanged)="onCellChanged(data, this.tbLabor.value)"
+            (onValueChanged)="onPriceLaborChanged(data, this.tbLabor.value)"
             format="#,##0.###"
             dataType="number"
           >
@@ -162,7 +181,7 @@
           <dx-number-box
             #tbPriceLaborUnit
             id="tbPriceLaborUnit"
-            value="{{ data.data.priceLaborUnitDisplayValue }}"
+            value="{{ data.data.priceLaborUnit }}"
             (onValueChanged)="onPricePerLaborUnitChanged(data, this.tbPriceLaborUnit.value, 'takeoffPricingGrid')"
             dataType="number"
           >
