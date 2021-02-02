@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, catchError, take, concatMap, mergeMap, withLatestFrom } from 'rxjs/operators';
 import {
   AuthActionTypes,
   AuthFacade,
@@ -402,27 +402,28 @@ export class OrchestrationEffects {
     map(() => new NavigateToCustomer())
   );
 
-
   @Effect()
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
-    withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
-    filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
-      const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
-      if( featureNewTakeoff === false){
-        return false;
-      }
-      if(hasDigitalDrawing.length !== 0 ){
-        return false;
-      }
-      if(selectedEstimate.version == 2){
-         return false;
-      }
-      if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
-        return false;
-      }
-      return true;
-    }),
+    concatMap((action) => of(action).pipe(
+      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
+        if( featureNewTakeoff === false){
+          return false;
+        }
+        if(hasDigitalDrawing.length !== 0 ){
+          return false;
+        }
+        if(selectedEstimate.version == 2){
+           return false;
+        }
+        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
+          return false;
+        }
+        return true;
+      }),
+    )),
     map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
       selectedEstimate.version = 2;
       return new EditEstimate(selectedEstimate,featureScheduleItems );
