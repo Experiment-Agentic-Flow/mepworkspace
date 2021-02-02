@@ -43,7 +43,6 @@ describe('PurchaseOrdersEffects', () => {
     expect(effects).toBeTruthy();
   }));
 
-
   describe('loadPurchaseOrders$', () => {
     it('should dispatch  a load purchase order success action with a list of purchase orders as payload when the store has purchase orders loaded', () => {
       const puchaseOrders: PurchaseOrder[] = [
