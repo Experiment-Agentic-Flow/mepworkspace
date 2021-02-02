@@ -44,7 +44,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
       this.region = region;
     });
 

@@ -23,7 +23,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get accessToken$() {
       return of('testToken');
     },
-    region$: of(),
   };
 
   const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{

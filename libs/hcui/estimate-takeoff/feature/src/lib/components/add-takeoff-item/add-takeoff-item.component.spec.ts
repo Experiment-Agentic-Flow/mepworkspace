@@ -46,7 +46,7 @@ describe('AddTakeoffItemComponent', () => {
   };
 
   const estimateTakeoffStateServiceStub = <any>{
-    get region$() {
+    get contentViewType$() {
       return EMPTY;
     },
     get selectedEstimateId$() {
