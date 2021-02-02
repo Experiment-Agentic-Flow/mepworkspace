@@ -754,6 +754,7 @@
   "itemManager": {
     "addTakeofflistError": "Un erreur s'est produite lors de l'enregistrement de la liste de saisie. Veuillez réessayer.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
     "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Les articles utilisés n'ont pas pu être chargés",
@@ -898,6 +899,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",
+    "editItemPanelTitle": "Modifier la ligne",
     "itemDescription": "Description de l'article",
     "itemDescriptionPlaceholder": "Entrer la description de l'article",
     "itemNameRequired": "La description est requise",
@@ -930,6 +932,8 @@
     "count-based": "Coût basé sur",
     "length-based": "Longueur basée sur",
     "clearButtonText": "Supprimer",
+    "cancelButtonText": "Annuler",
+    "saveButtonText": "Enregistrer",
     "submitButtonText": "Créer",
     "deleteDialog": {
       "title": "Supprimer les articles",

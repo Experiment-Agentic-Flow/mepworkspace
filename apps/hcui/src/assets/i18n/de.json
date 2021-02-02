@@ -754,6 +754,7 @@
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
     "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Verwaltete Artikel konnten nicht geladen werden",
@@ -898,6 +899,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Ein Artikel erstellen",
+    "editItemPanelTitle": "Zeile bearbeiten",
     "itemDescription": "Artikel Bezeichnung",
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
@@ -930,6 +932,8 @@
     "count-based": "Anzahl basiert",
     "length-based": "Länge basiert",
     "clearButtonText": "Löschen",
+    "cancelButtonText": "Abbrechen",
+    "saveButtonText": "Speichern",
     "submitButtonText": "Erstellen",
     "deleteDialog": {
       "title": "Artikel löschen",

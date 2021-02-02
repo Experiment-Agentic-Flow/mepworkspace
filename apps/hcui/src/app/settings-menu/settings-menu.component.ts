@@ -1,6 +1,5 @@
 import { Component, HostListener, Input } from '@angular/core';
 import { custom } from 'devextreme/ui/dialog';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { AptrinsicService } from '@hcworkspace/gainsight';
@@ -11,6 +10,7 @@ import { environment } from '../../environments/environment';
 import { takeWhile } from 'rxjs/operators';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-settings-menu',

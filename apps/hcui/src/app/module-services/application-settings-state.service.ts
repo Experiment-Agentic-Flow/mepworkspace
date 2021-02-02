@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade, AppSettingsStateService } from '@hcworkspace/application-settings';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
-import { Customer, DiscriminatorIndustry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, Region, RegionLanguage} from '@hcworkspace/data-models/estimate-models';
 import { LuckinsSetupService } from '@hcworkspace/luckinsmodule';
-import { TrimbleLicense } from '@hcworkspace/meplicense';
+import { Customer, CustomerFacade, LicenseFacade, TrimbleLicense } from '@hcworkspace/hcui/mep-license/data-access'
 
 @Injectable({
   providedIn: 'root'

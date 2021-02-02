@@ -21,8 +21,8 @@ import {
 } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
