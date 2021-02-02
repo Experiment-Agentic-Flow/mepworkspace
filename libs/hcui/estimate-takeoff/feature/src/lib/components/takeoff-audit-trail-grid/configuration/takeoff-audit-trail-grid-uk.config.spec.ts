@@ -47,7 +47,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'discountMultiplier',
       'netPrice',
       'labor',
-      'priceLaborUnit',
+      'priceLaborUnitDisplayValue',
       'priceTotal',
       'laborTotal',
     ];
