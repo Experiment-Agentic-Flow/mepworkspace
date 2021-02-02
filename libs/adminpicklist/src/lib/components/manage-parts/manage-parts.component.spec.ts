@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePartsComponent } from './manage-parts.component';
 import { Component, Input } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CommonModule } from '@angular/common';
 import { of } from 'rxjs';
@@ -46,7 +45,6 @@ describe('ManagePartsComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPickListItemServiceStub }
       ]

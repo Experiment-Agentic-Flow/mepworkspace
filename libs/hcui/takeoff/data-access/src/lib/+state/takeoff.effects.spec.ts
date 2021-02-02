@@ -25,7 +25,6 @@ import {
   TakeoffLoadError,
   StartNewRun
 } from './takeoff.actions';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { ToolsService } from '@hcworkspace/canvas';
@@ -109,7 +108,6 @@ describe('TakeoffEffects', () => {
       providers: [
         TakeoffEffects,
         DataPersistence,
-        { provide: PersistConfigService, useValue: {} },
         { provide: TakeoffService, useFactory: () => takeoffServiceStub },
         { provide: ToolsService, useValue: mockToolsService },
         { provide: LogsFacade, useFactory: () => logsFacade },

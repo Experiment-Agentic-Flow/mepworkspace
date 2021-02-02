@@ -1,4 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 import { DataGridConfigFactory } from '../../../regional-grid-configurations/data-grid-config-factory';
 import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/takeoff-audit-trail-base.component';
@@ -9,8 +11,8 @@ import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/take
   styleUrls: ['../takeoff-audit-trail-base/takeoff-audit-trail-base.component.scss']
 })
 export class TakeoffAuditTrailSwissComponent extends TakeoffAuditTrailBaseComponent implements OnInit, OnDestroy {
-  constructor(private dataGridConfigFactory: DataGridConfigFactory) {
-    super();
+  constructor(private dataGridConfigFactory: DataGridConfigFactory, toastService: ToastService, translocoService: TranslocoService) {
+    super(toastService, translocoService);
   }
 
   ngOnInit() {

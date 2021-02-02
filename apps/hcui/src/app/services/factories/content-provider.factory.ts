@@ -1,4 +1,4 @@
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { LuckinsProviderConfig, LuckinsIghProviderConfig } from '@hcworkspace/shared/content-providers/luckins/feature';
 import { map, filter } from 'rxjs/operators';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';

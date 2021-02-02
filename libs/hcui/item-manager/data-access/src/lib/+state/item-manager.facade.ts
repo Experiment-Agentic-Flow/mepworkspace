@@ -4,7 +4,7 @@ import { ItemManagerPartialState } from './item-manager.reducer';
 import { itemManagerQuery } from './item-manager.selectors';
 import * as ItemManagerActions from './item-manager.actions';
 import { ActiveArea, ItemManagerObject, BreadCrumb, initFolderInfo } from '../models';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 
 @Injectable()
 export class ItemManagerFacade {
@@ -15,6 +15,7 @@ export class ItemManagerFacade {
   partList$ = this.store.pipe(select(itemManagerQuery.getPartList));
   activeArea$ = this.store.pipe(select(itemManagerQuery.getActiveArea));
   selectedItemId$ = this.store.pipe(select(itemManagerQuery.getSelectedItemId));
+  selectedItem$ = this.store.pipe(select(itemManagerQuery.getSelectedItem));
   selectedId$ = this.store.pipe(select(itemManagerQuery.getId));
   breadCrumbs$ = this.store.pipe(select(itemManagerQuery.getBreadcrumbs));
   header$ = this.store.pipe(select(itemManagerQuery.getHeader));
@@ -25,7 +26,6 @@ export class ItemManagerFacade {
   selectCachedCreateCustomItemFormData$ = this.store.pipe(select(itemManagerQuery.getCachedCreateCustomItemData));
   itemListPartsLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListPartsLoaded));
   itemListLoaded$ = this.store.pipe(select(itemManagerQuery.getItemListLoaded));
-  clearForm$ = this.store.pipe(select(itemManagerQuery.getClearForm));
   materialsList$ = this.store.pipe(select(itemManagerQuery.getMaterialsList));
   itemTypesList$ = this.store.pipe(select(itemManagerQuery.getItemTypesList));
   manufacturersList$ = this.store.pipe(select(itemManagerQuery.getManufacturersList));
@@ -93,16 +93,16 @@ export class ItemManagerFacade {
     this.store.dispatch(ItemManagerActions.closeCreateCustomItemModal());
   }
 
-  updateCreateItemFormState(formState: CreateCustomItemFormModel, itemList: string){
+  updateCreateItemFormState(formState: CustomItemFormModel, itemList: string){
     this.store.dispatch((ItemManagerActions.updateCreateItemFormState({ form: formState, itemList} )));
   }
 
-  createCustomItem(customItem: CreateCustomItemFormModel) {
+  createCustomItem(customItem: CustomItemFormModel) {
     this.store.dispatch(ItemManagerActions.createCustomItem(customItem));
   }
 
-  setClearForm(clearForm: boolean) {
-    this.store.dispatch(ItemManagerActions.setClearForm(clearForm));
+  editCustomItem(customItem: CustomItemFormModel) {
+    this.store.dispatch(ItemManagerActions.editCustomItem(customItem));
   }
 
   loadMaterialsList(){

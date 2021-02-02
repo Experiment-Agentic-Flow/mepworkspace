@@ -5,7 +5,7 @@ import { StateService } from '../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { combineLatest } from 'rxjs';
 import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
 

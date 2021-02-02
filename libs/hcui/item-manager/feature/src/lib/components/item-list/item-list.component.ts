@@ -5,7 +5,7 @@ import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/e
 import {
   ActiveArea,
   AreaType,
-  CreateCustomItemFormModel,
+  CustomItemFormModel,
   ItemManagerChildComponent,
   ItemManagerFacade,
   ItemManagerObject,
@@ -51,7 +51,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   itemTypesList$: Observable<string[]>;
   manufacturersList$: Observable<string[]>;
   activeArea$: Observable<ActiveArea>;
-  selectCachedCreateCustomItemFormData$ : Observable<CreateCustomItemFormModel>;
+  selectCachedCreateCustomItemFormData$ : Observable<CustomItemFormModel>;
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
@@ -60,6 +60,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   selectedItemId: string;
   sidePanelOpen = false;
   featureFlagData$ = this.itemManagerStateService.featureFlagData$;
+  selectedItem: CustomItemFormModel;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -148,19 +149,21 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     // Only select/deselect row when clicking designated selection column cells
     if ( e.columnIndex === 0 ) {
       const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data) ) {
+      if ( grid.isRowSelected(e.data.id) ) {
         // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
         // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
         setTimeout(() => {
-          grid.deselectRows(e.data);
+          grid.deselectRows(e.data.id);
           this.selectedItemId = undefined;
           this.itemManagerFacade.setSelectedItem(undefined);
+          this.selectedItem = undefined;
         });
       }
       else {
         grid.selectRowsByIndexes([e.rowIndex]);
         this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
         this.itemManagerFacade.setSelectedItem(this.selectedItemId);
+        this.selectedItem = grid.getSelectedRowsData()[0];
       }
     }
 
@@ -173,6 +176,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   onGridReady(e) {
     if ( !this.isGridRendered ) {
       this.isGridRendered = true;
+    }
+    //to reselect an edited row after grid has updated its data
+    if (this.selectedItemId && !this.itemListGrid.instance.isRowSelected(this.selectedItemId)) {
+      this.itemListGrid.instance.selectRows([this.selectedItemId],false);
     }
   }
 
@@ -209,6 +216,14 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
 
   editItem() {
     throw new Error("Method not implemented.");
+  }
+  
+  onEditItemClicked() {
+    if (!this.sidePanelOpen) {
+      this.itemManagerFacade.openCreateCustomItemModal();
+    } else {
+      this.itemManagerFacade.closeCreateCustomItemModal();
+    }
   }
 
   deleteItem() {
@@ -255,9 +270,16 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     throw new Error("Method not implemented.");
   }
 
-  onCreateCustomItem(customItem: CreateCustomItemFormModel) {
+  onCreateCustomItem(customItem: CustomItemFormModel) {
     customItem.parentId = this.activeArea.id;
     this.itemManagerFacade.createCustomItem(customItem)
+  }
+
+  onEditCustomItem(customItem: CustomItemFormModel) {
+    customItem.parentId = this.activeArea.id;
+    customItem.id = this.selectedItemId;
+    this.itemManagerFacade.editCustomItem(customItem);
+    this.closePanel();
   }
 
   closePanel() {
@@ -268,8 +290,10 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.itemManagerFacade.updateCreateItemFormState(formState, this.activeArea.id);
   }
 
-  onSetClearForm(clearForm: boolean) {
-    this.itemManagerFacade.setClearForm(clearForm);
+  onCancelEditClicked() {
+    if (this.selectedItemId){
+      this.closePanel();
+    }
   }
 
   onOpen() {

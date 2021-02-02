@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Observable, combineLatest, of, merge } from 'rxjs';
 import { NavigationService } from '../services/navigation.service';
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
 import { PickList } from '@hcworkspace/hcui/picklist/data-access';
 import { map, filter, delay, distinct, mapTo, debounce, debounceTime, tap } from 'rxjs/operators';

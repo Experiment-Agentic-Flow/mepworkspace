@@ -30,6 +30,6 @@ export class PricedItem {
   isMultipleVendorQuote: boolean;
   originId: string;
   vendorQuotes: VendorQuote[];
-  catalog: any; // import { Catalog } from "@hcworkspace/persist";
+  catalog: any;
   catalogueNumber: string;
 }

@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { TakeoffFacade } from './takeoff.facade';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { TakeoffService } from '../services/takeoff.service';
 import { LogsFacade } from '@hcworkspace/logger';
@@ -77,7 +76,6 @@ describe('TakeoffFacade', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         TakeoffFacade,
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} }
       ]
     });
 
