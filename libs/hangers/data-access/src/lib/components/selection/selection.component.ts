@@ -31,9 +31,8 @@ export class SelectionComponent implements OnInit {
     if (event.selectedItem === null) {
       return;
     }
-
-    var requestResponse = this.messageHandler.sendRequest('OnSelectionCommand', [event.selectedItem.ID]);
-
+    
+    var requestResponse = this.messageHandler.sendRequest('OnSelectionCommand', [event.itemData.ID]);
     if (requestResponse === null) {
       return;
     }

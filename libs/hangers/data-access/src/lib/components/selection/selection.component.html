@@ -8,7 +8,7 @@
         displayExpr="Name"
         valueExpr="ID"
         [items]="options"
-        (onSelectionChanged)="sendSelectionMethod($event)"
+        (onItemClick)="sendSelectionMethod($event)"
       ></dx-drop-down-button>
     </div>
     <div class="selection-label">({{ numberOfSelectedElements }} selected)</div>
