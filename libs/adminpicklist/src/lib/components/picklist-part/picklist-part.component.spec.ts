@@ -7,7 +7,6 @@ import { MockComponent } from 'ng-mocks';
 import { ManagePicklistComponent } from '../manage-picklist/manage-picklist.component';
 import { ManagePartsComponent } from '../manage-parts/manage-parts.component';
 import { Directive, Input } from '@angular/core';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { PickList, ContextSetting, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
@@ -48,7 +47,6 @@ describe('PicklistPartsComponent', () => {
       ],
       providers: [
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]
     }).compileComponents();

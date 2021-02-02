@@ -64,6 +64,10 @@ button.t-input-icon {
     left: unset;
     right: 5px;
   }
+  &.selected{
+    color: $col_gray_dark_3;
+    background-color: $col_gray_1;
+  }
 }
 
 .t-input-label {

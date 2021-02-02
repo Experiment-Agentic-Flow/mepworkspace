@@ -21,7 +21,6 @@ import {
   MeasurementSystem,
   ContentLanguages,
 } from '@hcworkspace/hcui/estimates/data-access';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { By } from '@angular/platform-browser';
 import { StateService } from '../../application-services/state.service'
@@ -76,7 +75,6 @@ describe('NewestimateComponent', () => {
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: DateutilsService, useFactory: () => dateUtilsServiceStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useValue: logsFacade }
       ]
     }).compileComponents();

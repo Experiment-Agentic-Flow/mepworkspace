@@ -1,11 +1,11 @@
-import { HideSystemsService } from './hide-systems.service';
 import { Injectable } from "@angular/core";
 import { Observable, combineLatest } from "rxjs";
 import { map } from "rxjs/operators";
-import { LicenseFacade } from "@hcworkspace/persist";
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { TranslocoService } from "@ngneat/transloco";
-import { DrawingsFacade, Scale } from '@hcworkspace/hcui/drawings/data-access';
+import { LicenseFacade } from "@hcworkspace/hcui/mep-license/data-access";
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { HideSystemsService } from './hide-systems.service';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationService {
