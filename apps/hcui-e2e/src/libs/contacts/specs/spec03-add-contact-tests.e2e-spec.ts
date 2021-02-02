@@ -68,7 +68,6 @@ describe('Add Contacts Tests', () => {
 
   afterAll(async (done) => {
     await deleteContact(firstName +' ' + contactName);  
-    await deleteContact(contactName);  
     done();
   });
 });
