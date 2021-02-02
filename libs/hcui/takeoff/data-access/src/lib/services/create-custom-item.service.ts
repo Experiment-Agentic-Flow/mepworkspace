@@ -1,4 +1,4 @@
-import { take, map, filter } from 'rxjs/operators';
+import { map, filter } from 'rxjs/operators';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { Injectable } from '@angular/core';
 import { PicklistsFacade, CreateJobItemModel } from '@hcworkspace/hcui/picklist/data-access';
@@ -13,7 +13,7 @@ export class CreateCustomItemService {
     public picklistFacade: PicklistsFacade,
     private luckinsSearchService: LuckinsSearchService,
     private topazSearchService: TopazSearchService,
-    private itemLibrarySearchService: ItemLibrarySearchService   
+    private itemLibrarySearchService: ItemLibrarySearchService
   ) {
   }
 
@@ -60,9 +60,11 @@ export class CreateCustomItemService {
             pricePerUnit: luckinsFitting.sizes[0]?.priceQuantity?.toString(),
             fittingEntryId: luckinsFitting.tsiItemCode,
             luckinsManufacturerName: luckinsFitting.manufacturerName,
-            catalogueNumber: luckinsFitting.basicDetails.catalogueNumber
+            catalogueNumber: luckinsFitting.basicDetails.catalogueNumber,
+            materialName: luckinsFitting.materialName
           };
-          if(includeProduct) {
+
+          if (includeProduct) {
             item.product = luckinsFitting.basicDetails.product;
           }
           return item;
@@ -78,50 +80,50 @@ export class CreateCustomItemService {
       filter(details => !!details),
       map(topazFitting => {
         const item: CreateJobItemModel = <any>{
-          itemName : topazFitting.longDescription,
-          size : topazFitting.size,
+          itemName: topazFitting.longDescription,
+          size: topazFitting.size,
           shortDescription: topazFitting.measureType || undefined,
-          laborHours : topazFitting.trimbleLabor,
-          unitPrice : topazFitting.usPrice,
+          laborHours: topazFitting.trimbleLabor,
+          unitPrice: topazFitting.usPrice,
           fittingEntryId: itemId,
-          luckinsManufacturerName : topazFitting.manufacturerName,
+          luckinsManufacturerName: topazFitting.manufacturerName,
           catalogueNumber: topazFitting.usCatalogueNumber,
           product: topazFitting.product,
-          pricePerUnit : topazFitting.pricePerUnit,
+          pricePerUnit: topazFitting.pricePerUnit,
           catalog: Catalog.Topaz,
         };
         return item;
       })
     )
-    .subscribe(item => {
-      this.picklistFacade.createNewJobItem(item);
-    });
+      .subscribe(item => {
+        this.picklistFacade.createNewJobItem(item);
+      });
   }
 
   private createItemLibraryItem(itemId: string) {
     this.itemLibrarySearchService.getItemDetails(itemId)
-    .pipe(
-      filter(details => !!details),
-      map(itemLibraryItem => {
-        const item: CreateJobItemModel = <any>{
-          itemName: itemLibraryItem.description,
-          size: itemLibraryItem.sizeString,         
-          shortDescription: itemLibraryItem.quantityIs?.toString()  === "0" ? "Count" : "Length",
-          pricePerUnit: itemLibraryItem.pricePer,
-          fittingEntryId: itemLibraryItem.id,
-          luckinsManufacturerName: itemLibraryItem.manufacturer,
-          catalogueNumber: itemLibraryItem.catalogNumber,
-          laborHours: itemLibraryItem.labor,
-          unitPrice: itemLibraryItem.price,
-          product: itemLibraryItem.itemType,
-          materialName: itemLibraryItem.material,
-          catalog: Catalog.Custom,
-        };
-        return item;
-      })
-    )
-    .subscribe(item => {
-      this.picklistFacade.createNewJobItem(item);
-    });
+      .pipe(
+        filter(details => !!details),
+        map(itemLibraryItem => {
+          const item: CreateJobItemModel = <any>{
+            itemName: itemLibraryItem.description,
+            size: itemLibraryItem.sizeString,
+            shortDescription: itemLibraryItem.quantityIs?.toString() === "0" ? "Count" : "Length",
+            pricePerUnit: itemLibraryItem.pricePer,
+            fittingEntryId: itemLibraryItem.id,
+            luckinsManufacturerName: itemLibraryItem.manufacturer,
+            catalogueNumber: itemLibraryItem.catalogNumber,
+            laborHours: itemLibraryItem.labor,
+            unitPrice: itemLibraryItem.price,
+            product: itemLibraryItem.itemType,
+            materialName: itemLibraryItem.material,
+            catalog: Catalog.Custom,
+          };
+          return item;
+        })
+      )
+      .subscribe(item => {
+        this.picklistFacade.createNewJobItem(item);
+      });
   }
 }
