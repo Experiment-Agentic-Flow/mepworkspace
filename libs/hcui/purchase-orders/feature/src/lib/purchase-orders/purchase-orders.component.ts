@@ -3,23 +3,20 @@ import { Component, OnInit } from '@angular/core';
 @Component({
   selector: 'hcworkspace-purchase-orders',
   templateUrl: './purchase-orders.component.html',
-  styleUrls: ['./purchase-orders.component.scss']
+  styleUrls: ['./purchase-orders.component.scss'],
 })
 export class PurchaseOrdersComponent implements OnInit {
+  isPurchaseOrdersPanelOpen: boolean;
 
-  isCreatePurchaseOrderPanelOpen: boolean;
+  constructor() {}
 
-  constructor() { }
+  ngOnInit() {}
 
-  ngOnInit() {
-  }
-
-  createNewPurchaseOrder()
-  {
-    this.isCreatePurchaseOrderPanelOpen = true;
+  openPurchaseOrdersPanel() {
+    this.isPurchaseOrdersPanelOpen = true;
   }
 
   closePurchaseOrdersPanel() {
-    this.isCreatePurchaseOrderPanelOpen = false;
+    this.isPurchaseOrdersPanelOpen = false;
   }
 }

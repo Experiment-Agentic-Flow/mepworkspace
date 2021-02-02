@@ -4,14 +4,14 @@
       <h1 id="purchaseOrdersTitle">Purchase Orders</h1>
     </div>
   </div>
-  <div class="row sites-header-space">
-    <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="createNewPurchaseOrder()">
+  <div class="row purchase-orders-header-space">
+    <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="openPurchaseOrdersPanel()">
       {{t('createPurchaseOrderButton')}}
     </trimble-button>
   </div>
   <div>
-    <mep-purchase-orders-panel [isPanelOpen]="isCreatePurchaseOrderPanelOpen" (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()">
+    <mep-purchase-orders-panel [isPanelOpen]="isPurchaseOrdersPanelOpen"
+      (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()">
     </mep-purchase-orders-panel>
   </div>
 </div>
-
