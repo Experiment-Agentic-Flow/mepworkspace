@@ -25,16 +25,10 @@ export const fetchLuckinsItemPrice = createAction(
 
 export const resetSelectedEstimateLineItem = createAction('[EstimateTakeoff] Reset Selected EstimateLineItem');
 
-export const addItem = createAction('[EstimateTakeoff] Add Item', props<{ estimateLineItem: EstimateLineItem }>());
-
-export const addItemSuccess = createAction('[EstimateTakeoff] Add Item Success', props<{ isItemAdded: boolean }>());
-
 const estimateTakeoffActions = union({
   setActivateTakeoff,
   toggleAddTakeoffItemSlider,
   setSelectedEstimateLineItem,
-  addItem,
-  addItemSuccess,
   estimateTakeoffError,
   resetSelectedEstimateLineItem,
   fetchLuckinsItemPrice,
