@@ -1,7 +1,6 @@
 import { GridColumn } from './../models/grid-column.model';
 import { TestBed } from '@angular/core/testing';
 import { ContentDataService } from './content-data.service';
-import { TicksheetService } from '@hcworkspace/persist';
 import { of, throwError } from 'rxjs';
 import { LogsFacade } from '@hcworkspace/logger';
 import { StateService } from '../application-services/state.service';
@@ -10,6 +9,7 @@ import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/con
 import { FittingDataFilter } from '../models/fitting-data-filter.model';
 import { TopazSearchService, TopazFiqlQueryService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { TicksheetService } from './ticksheet.service';
 
 describe('ContentDataService', () => {
   let ticksheetServiceStub: TicksheetService;

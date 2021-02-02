@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { GridColumn } from '../models/grid-column';
+import { GridColumn } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 @Injectable({
   providedIn: 'root'
@@ -75,8 +75,8 @@ export class ColumnDefinition {
     cellTemplate: 'precisionThreeCell'
   };
 
-  priceLaborUnit: GridColumn = {
-    dataField: 'priceLaborUnit',
+  priceLaborUnitDisplayValue: GridColumn = {
+    dataField: 'priceLaborUnitDisplayValue',
     caption: `${this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')}`,
     allowFiltering: true,
     allowEditing: false

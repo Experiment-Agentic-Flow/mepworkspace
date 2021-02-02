@@ -1,8 +1,7 @@
 import { browser } from "protractor";
 import { DrawingsPage } from "../../common_e2e_files/pages/drawings/drawings.page";
-import { browserWaitUntilVisibilityOf, browserWaitUntilElementIsClickable } from "../../common_e2e_files/utils/browser-wait-helper.util";
+import { browserWaitUntilVisibilityOf } from "../../common_e2e_files/utils/browser-wait-helper.util";
 import { DeleteDrawingPopUpPage } from "../../common_e2e_files/pages/drawings/delete-drawing-pop-up.page";
-import { CreateEstimate } from "@hcworkspace/persist";
 
 const drawingsPage = new DrawingsPage();
 const deleteDrawingPopUpPage = new DeleteDrawingPopUpPage();

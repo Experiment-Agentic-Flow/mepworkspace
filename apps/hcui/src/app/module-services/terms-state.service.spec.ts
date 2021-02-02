@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { TermsStateService } from './terms-state.service';
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 describe('TermsStateService', () => {
-  const authFacadeStub = <any>{
+  const mepAuthenticateFacadeStub = <any>{
     logout() {},
     validAuthentication$: EMPTY
   };
@@ -17,8 +18,8 @@ describe('TermsStateService', () => {
       providers: [
         TermsStateService,
         {
-          provide: AuthFacade,
-          useFactory: () => authFacadeStub
+          provide: MepAuthenticateFacade,
+          useFactory: () => mepAuthenticateFacadeStub
         },
         {
           provide: CustomerFacade,
@@ -42,16 +43,16 @@ describe('TermsStateService', () => {
 
   it('should log out on logout', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
-    const auth = TestBed.inject(AuthFacade);
-    const spy = spyOn(auth, 'logout');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    const spy = spyOn(mepAuthenticateFacade, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should return validAuthentication$ from AuthFacade', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.validAuthentication$ = of(true);
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.validAuthentication$ = of(true);
 
     const subject: TermsStateService = TestBed.inject(TermsStateService);
 

@@ -79,7 +79,8 @@ describe('DrawingComponent', () => {
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
       clearToken: () => { },
-      selectedEstimate$ :of({})
+      selectedEstimate$ :of({}),
+      accessToken$: of('accessToken')
     };
 
     TestBed.configureTestingModule({
@@ -258,8 +259,8 @@ describe('DrawingComponent', () => {
     });
 
     it('should bind the upload component httpHeaders property', () => {
-      const store = TestBed.inject(Store);
-      store.select = () => of('-accessToken-');
+      const stateService = TestBed.inject(StateService);
+      stateService.accessToken$ = of('-accessToken-');
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const uploadComponentStub = testfixture.debugElement

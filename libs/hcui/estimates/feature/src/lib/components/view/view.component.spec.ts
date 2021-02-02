@@ -1,5 +1,4 @@
 import { Store } from 'node_modules/@ngrx/store';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -119,7 +118,6 @@ describe('ViewComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
-        { provide: PersistConfigService, useValue: {} },
         { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },

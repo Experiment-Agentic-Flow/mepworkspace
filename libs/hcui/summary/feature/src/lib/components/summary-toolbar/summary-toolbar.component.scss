@@ -1,11 +1,18 @@
+@import 'theme.scss';
+
 .summary-toolbar-container {
   margin-left: 1px;
   margin-right: 1px;
+
+  .summary-toolbar {
+    padding-left: 9px;
+  }
+
+  .summary-toolbar-button {
+    @include trimble-icon-wrapper;
+  }
 }
 
-.toolbar-button {
-  margin-top: -3px;
+:host ::ng-deep .summary-toolbar-container .summary-toolbar .dx-toolbar-items-container {
   height: 32px;
-  border-radius: 4px;
-  cursor: pointer;
 }
