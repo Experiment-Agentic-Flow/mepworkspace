@@ -5,6 +5,9 @@ import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
 import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { PurchaseOrdersResolverService } from '@hcworkspace/hcui/purchase-orders/data-access';
+import { TranslocoModule } from '@ngneat/transloco';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { DxDataGridModule } from 'devextreme-angular';
 
 export const purchaseOrdersRoutes: Route[] = [
   {
@@ -18,7 +21,7 @@ export const purchaseOrdersRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, DxDataGridModule],
   declarations: [PurchaseOrdersComponent],
   providers: [PurchaseOrdersFacade, PurchaseOrdersResolverService],
 })

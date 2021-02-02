@@ -49,12 +49,12 @@ describe('PurchaseOrdersEffects', () => {
       const puchaseOrders: PurchaseOrder[] = [
         {
           id: '111',
-          PONumber: '1234',
-          Status: 'Draft',
-          Supplier: 'Supplier',
-          Description: 'Description of the Purchase Order',
-          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
-          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+          poNumber: '1234',
+          status: 'Draft',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
         },
       ];
       const purchaseOrdersFacade = TestBed.inject(PurchaseOrdersFacade);
@@ -78,12 +78,12 @@ describe('PurchaseOrdersEffects', () => {
       const puchaseOrders: PurchaseOrder[] = [
         {
           id: '111',
-          PONumber: '1234',
-          Status: 'Draft',
-          Supplier: 'Supplier',
-          Description: 'Description of the Purchase Order',
-          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
-          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+          poNumber: '1234',
+          status: 'Draft',
+          supplier: 'Supplier',
+          description: 'Description of the Purchase Order',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
         },
       ];
       const response = cold('-a|', { a: puchaseOrders });
@@ -93,6 +93,7 @@ describe('PurchaseOrdersEffects', () => {
       const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersSuccess({ payload: puchaseOrders }) });
 
       expect(effects.loadPurchaseOrders$).toBeObservable(expected);
+      expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
     });
 
     it('should dispach a load purchase order failure action when the service returns an error', () => {
@@ -107,6 +108,7 @@ describe('PurchaseOrdersEffects', () => {
       const expected = cold('--b', { b: PurchaseOrdersActions.loadPurchaseOrdersFailure() });
 
       expect(effects.loadPurchaseOrders$).toBeObservable(expected);
+      expect(purchaseOrdersService.getPurchaseOrders).toHaveBeenCalledTimes(1);
     });
   });
 });
