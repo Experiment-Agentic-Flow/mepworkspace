@@ -75,8 +75,8 @@ export class ColumnDefinition {
     cellTemplate: 'precisionThreeCell'
   };
 
-  priceLaborUnit: GridColumn = {
-    dataField: 'priceLaborUnit',
+  priceLaborUnitDisplayValue: GridColumn = {
+    dataField: 'priceLaborUnitDisplayValue',
     caption: `${this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit')}`,
     allowFiltering: true,
     allowEditing: false
