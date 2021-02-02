@@ -1,3 +1,5 @@
+import { EstimateLineItem } from './../../../../../data-access/src/lib/models/estimate-line-item';
+import { WbsMetadata } from './../../../../../../wbs/data-access/src/lib/models/wbs-metadata';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
@@ -14,7 +16,7 @@ describe('AddTakeoffItemComponent', () => {
   let component: AddTakeoffItemComponent;
   let fixture: ComponentFixture<AddTakeoffItemComponent>;
 
-  const estimateLineItem = {
+  const estimateLineItem: EstimateLineItem = {
     id: '',
     catalog: Catalog.Luckins,
     catalogNumber: '',
@@ -35,6 +37,7 @@ describe('AddTakeoffItemComponent', () => {
     sizes: [],
     unitPrice: 1,
     quantity: 0,
+    wbsMetadata: null
   };
 
   const contentSearchServiceStub = <any>{

@@ -68,6 +68,15 @@ describe('ItemQuantityComponent', () => {
     expect(quantityEditedSpy).not.toHaveBeenCalled();
   });
 
+  it('should emit a quantity edited event with value 0 when the input field is empty', () => {
+    component.quantity.setValue('');
+    const quantityEditedSpy = spyOn(component.quantityEdited, 'emit');
+
+    component.emitCurrentQuantity();
+
+    expect(quantityEditedSpy).toHaveBeenCalledWith(0);
+  });
+
   it('should emit a form canceled event', () => {
     const cancelFormSpy = spyOn(component.cancelFormEvent, 'emit');
 

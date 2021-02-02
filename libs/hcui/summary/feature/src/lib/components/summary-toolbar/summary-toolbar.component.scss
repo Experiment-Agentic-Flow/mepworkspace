@@ -3,16 +3,16 @@
 .summary-toolbar-container {
   margin-left: 1px;
   margin-right: 1px;
+
+  .summary-toolbar {
+    padding-left: 9px;
+  }
+
+  .summary-toolbar-button {
+    @include trimble-icon-wrapper;
+  }
 }
 
-.summary-toolbar {
-  padding-left: 9px;
-}
-
-:host ::ng-deep .summary-toolbar .dx-toolbar-items-container {
+:host ::ng-deep .summary-toolbar-container .summary-toolbar .dx-toolbar-items-container {
   height: 32px;
-}
-
-.summary-toolbar-button {
-  @include trimble-icon-wrapper;
 }
