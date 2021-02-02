@@ -1,4 +1,4 @@
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 import { ItemManagerObject, PartViewModel, BreadCrumb } from '../models/item-manager.model';
 import {
   addTakeoffListSuccess,
@@ -17,13 +17,13 @@ import {
   updateCreateItemFormState,
   deleteFolderSuccess,
   createCustomItemSuccess,
-  setClearForm,
   loadMaterialsListSuccess,
   loadItemTypesListSuccess,
   loadManufacturersListSuccess,
   getItemListPartsSuccess,
   deleteCustomItemSuccess,
-  resetFolderState
+  resetFolderState,
+  editCustomItemSuccess
 } from './item-manager.actions';
 import { ActiveArea } from '../models/active-area';
 import { getEventPayload } from '@ngneat/transloco/lib/shared';
@@ -49,14 +49,13 @@ export interface ItemManagerState  //get response object
   takeoffListsLoaded: boolean;
   createCustomItemModalOpen: boolean
   createCustomItemFormState: CreateCustomItemFormStateList[]
-  clearForm: boolean;
   materialsList: string[];
   itemTypesList: string[];
   manufacturersList: string[];
 }
 export interface CreateCustomItemFormStateList {
   itemListId: string,
-  formState: CreateCustomItemFormModel
+  formState: CustomItemFormModel
 }
 
 export interface ItemManagerPartialState {
@@ -81,7 +80,6 @@ export const initialState: ItemManagerState = {
   takeoffListsLoaded: false,
   createCustomItemModalOpen: false,
   createCustomItemFormState: [],
-  clearForm: false,
   materialsList: [],
   itemTypesList: [],
   manufacturersList: []
@@ -232,10 +230,22 @@ export function itemManagerReducer(state: ItemManagerState = initialState, actio
       break;
     }
 
-    case setClearForm.type: {
+    case editCustomItemSuccess.type: {
+      const customItemIndex = state.partList.findIndex(x => x.id === action.payload.id);
+      
+      const updatedPartList = [...state.partList];
+      updatedPartList[customItemIndex] = action.payload;    
+      
+      const addMaterialToList = action.payload.material && action.payload.material.trim() !== "" && !state.materialsList.includes(action.payload.material);
+      const addItemTypeToList = action.payload.itemType && action.payload.itemType.trim() !== ""  && !state.itemTypesList.includes(action.payload.itemType);
+      const addManufacturerToList = action.payload.manufacturer && action.payload.manufacturer.trim() !== ""  && !state.manufacturersList.includes(action.payload.manufacturer);
+
       state = {
         ...state,
-        clearForm: action.payload
+        partList: updatedPartList,
+        materialsList: addMaterialToList ? [action.payload.material, ...state.materialsList ].sort() : [ ...state.materialsList],
+        itemTypesList: addItemTypeToList ? [action.payload.itemType, ...state.itemTypesList ].sort() : [ ...state.itemTypesList],
+        manufacturersList: addManufacturerToList ? [action.payload.manufacturer, ...state.manufacturersList ].sort() : [ ...state.manufacturersList]        
       };
       break;
     }

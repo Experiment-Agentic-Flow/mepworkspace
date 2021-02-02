@@ -18,7 +18,6 @@
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "@hcworkspace/takeoff": ["libs/takeoff/src/index.ts"],
-      "@hcworkspace/persist": ["libs/persist/src/index.ts"],
       "@hcworkspace/devextreme-test-doubles": ["libs/devextreme-test-doubles/src/index.ts"],
       "@hcworkspace/adminpicklist": ["libs/adminpicklist/src/index.ts"],
       "@hcworkspace/share": ["libs/share/src/index.ts"],
@@ -140,6 +139,8 @@
       ],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
+      "@hcworkspace/hcui/mep-license/data-access": ["libs/hcui/mep-license/data-access/src/index.ts"],
+      "@hcworkspace/hcui/mep-license/feature": ["libs/hcui/mep-license/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

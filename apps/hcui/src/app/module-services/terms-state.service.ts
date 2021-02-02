@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/terms-of-service/data-access';
 import { Observable } from 'rxjs';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable({
   providedIn: 'root'

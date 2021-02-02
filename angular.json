@@ -388,29 +388,6 @@
         }
       }
     },
-    "persist": {
-      "root": "libs/persist",
-      "sourceRoot": "libs/persist/src",
-      "projectType": "library",
-      "prefix": "mep",
-      "architect": {
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/persist/src/test.ts",
-            "tsConfig": "libs/persist/tsconfig.spec.json",
-            "karmaConfig": "libs/persist/karma.conf.js"
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/persist/tsconfig.lib.json", "libs/persist/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        }
-      }
-    },
     "devextreme-test-doubles": {
       "root": "libs/devextreme-test-doubles",
       "sourceRoot": "libs/devextreme-test-doubles/src",
@@ -663,34 +640,6 @@
         }
       }
     },
-    "meplicense": {
-      "projectType": "library",
-      "root": "libs/meplicense",
-      "sourceRoot": "libs/meplicense/src",
-      "prefix": "hcworkspace",
-      "architect": {
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": ["libs/meplicense/tsconfig.lib.json", "libs/meplicense/tsconfig.spec.json"],
-            "exclude": ["**/node_modules/**"]
-          }
-        },
-        "test": {
-          "builder": "@angular-devkit/build-angular:karma",
-          "options": {
-            "main": "libs/meplicense/src/test.ts",
-            "tsConfig": "libs/meplicense/tsconfig.spec.json",
-            "karmaConfig": "libs/meplicense/karma.conf.js"
-          }
-        }
-      },
-      "schematics": {
-        "@nrwl/angular:component": {
-          "styleext": "scss"
-        }
-      }
-    },
     "mepfeature": {
       "projectType": "library",
       "root": "libs/mepfeature",
@@ -854,12 +803,7 @@
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
             "scripts": ["canvaslib/dist/mep.canvas.js"],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "dev": {
@@ -1534,12 +1478,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/elementselector/src/styles"]
             },
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -1856,12 +1795,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/productselector/src/styles"]
             },
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -2548,12 +2482,7 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -2948,12 +2877,7 @@
               "apps/quickconnector/src/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -3801,12 +3725,7 @@
               "node_modules/devextreme/dist/css/dx.light.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -4691,10 +4610,7 @@
               "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/content-providers/item-library/data-access/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
           }
         },
         "test": {
@@ -4989,6 +4905,68 @@
         }
       }
     },
+    "hcui-mep-license-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/mep-license/data-access",
+      "sourceRoot": "libs/hcui/mep-license/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/mep-license/data-access/tsconfig.lib.json",
+              "libs/hcui/mep-license/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/mep-license/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/mep-license/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/mep-license/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/mep-license/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-mep-license-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/mep-license/feature",
+      "sourceRoot": "libs/hcui/mep-license/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/mep-license/feature/tsconfig.lib.json",
+              "libs/hcui/mep-license/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/mep-license/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/mep-license/feature/src/test.ts",
+            "tsConfig": "libs/hcui/mep-license/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/mep-license/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
     "hcui-estimate-export-data-access": {
       "projectType": "library",
       "root": "libs/hcui/estimate-export/data-access",
@@ -5012,11 +4990,11 @@
             "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js"
           }
-      }
-    },
-  "schematics": {
-    "@nrwl/angular:component": {
-      "style": "scss"
+        }
+      },
+    "schematics": {
+      "@nrwl/angular:component": {
+        "style": "scss"
       }
     }
   }

@@ -1,6 +1,6 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpinterceptService } from './httpintercept.service';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { LogsFacade } from '@hcworkspace/logger';
 import { of, throwError } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
