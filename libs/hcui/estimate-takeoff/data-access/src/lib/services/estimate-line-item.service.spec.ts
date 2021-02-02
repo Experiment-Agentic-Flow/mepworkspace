@@ -100,7 +100,7 @@ describe('EstimateLineItemService', () => {
   });
 
   it('createLuckinsItemWithPrice() should returned an estimate line item with updated price', () => {
-    const item = {
+    const item: EstimateLineItem = {
       id: '',
       catalog: Catalog.Luckins,
       catalogNumber: 'cat-number',
@@ -121,6 +121,7 @@ describe('EstimateLineItemService', () => {
       sizes: [],
       unitPrice: 0,
       quantity: 0,
+      wbsMetadata: null
     };
 
     const priceViewModel = {

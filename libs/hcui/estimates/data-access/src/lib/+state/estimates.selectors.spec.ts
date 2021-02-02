@@ -302,6 +302,12 @@ describe('Estimates Selectors', () => {
       expect(region).toBeNull();
     });
 
+    it('getRegion() should return null if the estimate is not loaded', () => {
+      storeState.estimates.selectedId = 'estimate-id-998';
+      const region = estimatesQuery.getRegion(storeState);
+      expect(region).toBeNull();
+    });
+
     it('getIndustry() should return the industry of the selected estimate', () => {
       const industry = estimatesQuery.getIndustry(storeState);
       expect(industry).toEqual('Mechanical');
@@ -309,6 +315,12 @@ describe('Estimates Selectors', () => {
 
     it('getIndustry() should return null when estimates list is not loaded', () => {
       storeState.estimates.loaded = false;
+      const industry = estimatesQuery.getIndustry(storeState);
+      expect(industry).toBeNull();
+    });
+
+    it('getIndustry() should return null if the estimate is not loaded', () => {
+      storeState.estimates.selectedId = 'estimate-id-999';
       const industry = estimatesQuery.getIndustry(storeState);
       expect(industry).toBeNull();
     });

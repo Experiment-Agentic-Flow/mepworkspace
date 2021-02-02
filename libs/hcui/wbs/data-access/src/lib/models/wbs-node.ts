@@ -1,5 +1,5 @@
 export interface WbsNode {
-  nodeId: string;
+  id: string;
   nodeName: string;
   treeId: string;
   forestId: string;
