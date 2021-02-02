@@ -11,3 +11,5 @@ export * from './lib/http-client/luckins-http-client.service';
 export * from './lib/application-services/state.service';
 export * from './lib/models/luckins-identifier-type.enum';
 export * from './lib/models/luckins-identifier-pair.model';
+export * from './lib/adapters/luckins-igh-search.adapter';
+export * from './lib/adapters/luckins-search.adapter';

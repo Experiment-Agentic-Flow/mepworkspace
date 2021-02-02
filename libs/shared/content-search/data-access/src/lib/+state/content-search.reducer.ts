@@ -1,11 +1,11 @@
 import * as ContentSearchActions from './content-search.actions';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { ContentProvider } from '../models/content-provider';
+import { SearchProvider } from '../models/content-provider';
 
 export const CONTENTSEARCH_FEATURE_KEY = 'contentSearch';
 
 export interface ContentSearchState {
-  contentProviders: Pick<ContentProvider, 'id' | 'name' | 'key'>[];
+  contentProviders: Pick<SearchProvider, 'id' | 'name' | 'key'>[];
   selectedProviderId: string;
   isSearching: boolean;
   searchTerm: string;

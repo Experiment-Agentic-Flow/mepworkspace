@@ -803,12 +803,7 @@
             "assets": ["apps/livecountcustomelements/src/assets"],
             "styles": ["apps/livecountcustomelements/src/styles.scss"],
             "scripts": ["canvaslib/dist/mep.canvas.js"],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "dev": {
@@ -1483,12 +1478,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/elementselector/src/styles"]
             },
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -1805,12 +1795,7 @@
             "stylePreprocessorOptions": {
               "includePaths": ["apps/productselector/src/styles"]
             },
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -2497,12 +2482,7 @@
               "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -2897,12 +2877,7 @@
               "apps/quickconnector/src/styles.scss"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -3750,12 +3725,7 @@
               "node_modules/devextreme/dist/css/dx.light.css"
             ],
             "scripts": [],
-            "allowedCommonJsDependencies": [
-              "devextreme",
-              "devextreme-angular",
-              "jquery",
-              "flat"
-            ]
+            "allowedCommonJsDependencies": ["devextreme", "devextreme-angular", "jquery", "flat"]
           },
           "configurations": {
             "production": {
@@ -4640,10 +4610,7 @@
               "libs/hcui/content-providers/item-library/data-access/tsconfig.lib.json",
               "libs/hcui/content-providers/item-library/data-access/tsconfig.spec.json"
             ],
-            "exclude": [
-              "**/node_modules/**",
-              "!libs/hcui/content-providers/item-library/data-access/**/*"
-            ]
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/item-library/data-access/**/*"]
           }
         },
         "test": {
@@ -4991,6 +4958,68 @@
             "main": "libs/hcui/mep-license/feature/src/test.ts",
             "tsConfig": "libs/hcui/mep-license/feature/tsconfig.spec.json",
             "karmaConfig": "libs/hcui/mep-license/feature/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-content-providers-assemblies-data-access": {
+      "projectType": "library",
+      "root": "libs/hcui/content-providers/assemblies/data-access",
+      "sourceRoot": "libs/hcui/content-providers/assemblies/data-access/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/content-providers/assemblies/data-access/tsconfig.lib.json",
+              "libs/hcui/content-providers/assemblies/data-access/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/assemblies/data-access/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/content-providers/assemblies/data-access/src/test.ts",
+            "tsConfig": "libs/hcui/content-providers/assemblies/data-access/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/content-providers/assemblies/data-access/karma.conf.js"
+          }
+        }
+      },
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      }
+    },
+    "hcui-content-providers-feature": {
+      "projectType": "library",
+      "root": "libs/hcui/content-providers/feature",
+      "sourceRoot": "libs/hcui/content-providers/feature/src",
+      "prefix": "hcworkspace",
+      "architect": {
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": [
+              "libs/hcui/content-providers/feature/tsconfig.lib.json",
+              "libs/hcui/content-providers/feature/tsconfig.spec.json"
+            ],
+            "exclude": ["**/node_modules/**", "!libs/hcui/content-providers/feature/**/*"]
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "libs/hcui/content-providers/feature/src/test.ts",
+            "tsConfig": "libs/hcui/content-providers/feature/tsconfig.spec.json",
+            "karmaConfig": "libs/hcui/content-providers/feature/karma.conf.js"
           }
         }
       },

@@ -8,7 +8,7 @@ import {
   ResultsGridComponent
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
-import { ContentProviderConfig } from '../models/content-provider-config';
+import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { EventPublisherService } from './event-publisher.service';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
@@ -55,7 +55,7 @@ export class ContentSearchService {
     private configurationService: ContentSearchConfigurationService
   ) {}
 
-  addContentProviders(providers: ContentProviderConfig[]) {
+  addContentProviders(providers: ContentSearchProviderConfig[]) {
     this.defaultSelected = false;
     this.contentProviderFacade.removeContentProviders();
     providers.forEach(provider => this.addContentProvider(provider));
@@ -63,7 +63,7 @@ export class ContentSearchService {
   /**
    * Register search providers that should be available to content search to perform searches against.
    **/
-  addContentProvider(providerConfig: ContentProviderConfig): void {
+  addContentProvider(providerConfig: ContentSearchProviderConfig): void {
     this.configurationService.validateProviderConfig(providerConfig);
 
     combineLatest([this.contentProviderFacade.contentProviders$, this.contentProviderFacade.selectedContentProviderId$])
