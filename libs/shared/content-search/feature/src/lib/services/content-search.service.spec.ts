@@ -7,17 +7,17 @@ import {
 } from '@hcworkspace/shared/content-search/data-access';
 import { of } from 'rxjs';
 import { ComponentRegistrationService } from './component-registration.service';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, Type } from '@angular/core';
 import {
   SearchBarComponent,
   ResultsComponentConfig,
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
   ResultsGridComponent,
-  PageChangeParams
+  PageChangeParams,
 } from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
-import { ContentProviderConfig } from '../models/content-provider-config';
+import { ContentSearchProviderConfig } from '../models/content-search-provider-config';
 import { EventPublisherService } from './event-publisher.service';
 import { ContentSearchOptions } from '../models/content-search-options';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
@@ -52,10 +52,18 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   enableColumnFilter: true;
 }
 
-class MockProviderConfig extends ContentProviderConfig {
+class MockProviderConfig implements ContentSearchProviderConfig {
   providerKey = '';
   providerName = '';
-  searchAdapter = undefined
+  searchAdapter = undefined;
+  components = {
+    searchComponent: {
+      componentOverride: undefined
+    }, 
+    resultsComponent: { 
+      componentConfig: undefined
+    }
+  }
 }
 
 describe('ContentSearchService', () => {

@@ -139,7 +139,11 @@
       ],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
       "@hcworkspace/hcui/mep-license/data-access": ["libs/hcui/mep-license/data-access/src/index.ts"],
-      "@hcworkspace/hcui/mep-license/feature": ["libs/hcui/mep-license/feature/src/index.ts"]
+      "@hcworkspace/hcui/mep-license/feature": ["libs/hcui/mep-license/feature/src/index.ts"],
+      "@hcworkspace/hcui/content-providers/assemblies/data-access": [
+        "libs/hcui/content-providers/assemblies/data-access/src/index.ts"
+      ],
+      "@hcworkspace/hcui/content-providers/feature": ["libs/hcui/content-providers/feature/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

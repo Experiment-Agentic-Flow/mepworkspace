@@ -1,0 +1,42 @@
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+import { take, filter } from 'rxjs/operators';
+import { scopeName } from '../transloco.scope';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
+
+@Injectable({ providedIn: HcuiContentProvidersFeatureModule })
+export class AssembliesContentProvider {
+   providerKey: string = 'assemblies-data'
+   contentSearchConfig: ContentSearchProviderConfig;
+
+  constructor(assembliesSearchAdapter: AssembliesSearchAdapter, private translocoService: TranslocoService) {
+
+    this.translocoService.events$
+      .pipe(
+        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        take(1)
+      )
+      .subscribe(() => {
+        this.contentSearchConfig = {
+          providerName: this.translocoService.translate('assembliesDataProvider.providerName'),
+          providerKey: this.providerKey,
+          searchAdapter: assembliesSearchAdapter,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                columnDefinitions: this.getGridColumns(),
+              }
+            },
+          },
+        };
+        
+      });
+  }
+
+  private getGridColumns(): GridColumn[] {
+    return [];
+  }
+}
