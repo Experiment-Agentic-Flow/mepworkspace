@@ -1,6 +1,5 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePicklistComponent } from './manage-picklist.component';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -49,7 +48,6 @@ describe('ManagePicklistComponent', () => {
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]

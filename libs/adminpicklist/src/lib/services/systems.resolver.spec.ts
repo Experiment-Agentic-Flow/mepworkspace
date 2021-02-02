@@ -5,7 +5,6 @@ import { LogsFacade } from '@hcworkspace/logger';
 import { of } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { MepFeatureConfigService } from '@hcworkspace/mepfeature';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { PicklistService } from '@hcworkspace/hcui/picklist/data-access';
@@ -39,7 +38,6 @@ describe('PicklistEditorService', () => {
         SystemsResolver,
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: PicklistService, useFactory: () => picklistServiceStub }
       ]

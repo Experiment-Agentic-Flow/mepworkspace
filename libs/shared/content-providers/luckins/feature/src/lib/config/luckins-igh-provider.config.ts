@@ -53,7 +53,7 @@ export class LuckinsIghProviderConfig extends ContentProviderConfig {
       },
       {
         dataField: 'finish',
-        caption: this.translocoService.translate('luckinsIghProvider.finish')
+        caption: this.translocoService.translate('luckinsIghProvider.material')
       },
       {
         dataField: 'manufacturer',

@@ -2,7 +2,7 @@ import { HideSystemsService } from './../services/hide-systems.service';
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';

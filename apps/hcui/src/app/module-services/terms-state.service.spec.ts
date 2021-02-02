@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { TermsStateService } from './terms-state.service';
-import { CustomerFacade } from '@hcworkspace/persist';
 import { of, EMPTY } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 describe('TermsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
