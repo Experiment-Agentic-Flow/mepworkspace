@@ -148,7 +148,7 @@ const getRegion = createSelector(
   getSelectedEstimate,
   getLoaded,
   (estimate: Estimate, isLoaded) => {
-    const selectedEstimateRegion = isLoaded ? estimate.region : null;
+    const selectedEstimateRegion = isLoaded && estimate ? estimate.region : null;
     return selectedEstimateRegion;
   }
 );
@@ -157,7 +157,7 @@ const getIndustry = createSelector(
   getSelectedEstimate,
   getLoaded,
   (estimate: Estimate, isLoaded) => {
-    const selectedEstimateIndustry = isLoaded ? estimate.industry : null;
+    const selectedEstimateIndustry = isLoaded && estimate ? estimate.industry : null;
     return selectedEstimateIndustry;
   }
 );

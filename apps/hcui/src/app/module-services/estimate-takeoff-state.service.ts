@@ -1,4 +1,4 @@
-import { takeWhile } from 'rxjs/operators';
+import { take, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
@@ -32,6 +32,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureWBS$: Observable<boolean>;
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
+  wbsLastCreatedNode$: Observable<WbsNode>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -94,10 +95,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
+    this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
   }
 
   addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.addItem(estimateItem);
+    this.estimateTakeoffFacade.addEstimateLineItem(estimateItem);
+  }
+
+  prepareWbsNodeCreation(nodeName: string) {
+    this.wbsFacade.prepareNodeCreation(nodeName);
   }
 
   ngOnDestroy() {
