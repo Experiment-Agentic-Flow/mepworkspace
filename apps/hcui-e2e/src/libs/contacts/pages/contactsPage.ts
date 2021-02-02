@@ -9,7 +9,7 @@ export class ContactsPage {
   pageTitle = element(by.id('contacts-title'));
   tableContacts = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
   rowContacts = element.all(by.css('.dx-datagrid-table .dx-row.dx-data-row'));
-  contactsName = this.rowContacts.all(by.tagName('td')).get(0);
+  contactsName = this.rowContacts.all(by.tagName('td')).get(1);
 
   //Method to click on Create New button
   async clickCreateNewButton(): Promise<void> {
