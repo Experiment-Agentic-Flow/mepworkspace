@@ -9,3 +9,10 @@
 .purchase-orders-header-space {
   padding-left: 16px;
 }
+
+:host ::ng-deep #createNewPurchaseOrder {
+  .btn-primary {
+    height: 32px;
+    padding: 5.5px 16px;
+  }
+}

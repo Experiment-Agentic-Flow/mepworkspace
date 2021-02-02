@@ -1,25 +1,15 @@
-<mep-ui-slider-panel
-  id="createPurchaseOrderPanel"
-  direction="right"
-  [canTrapFocus]="true"
-  [isOpen]="isPanelOpen"
-  [isFooterHidden]="false"
-  [isHeaderHidden]="false"
-  [showCloseBtn]="true"
-  (close)="this.closePanel()"
->
+<mep-ui-slider-panel id="createPurchaseOrderPanel" [panelWidth]="320" direction="right" [canTrapFocus]="true"
+  [isOpen]="isPanelOpen" [isFooterHidden]="false" [isHeaderHidden]="false" [showCloseBtn]="true"
+  (close)="this.closePanel()">
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <h2 class="title">{{t('panelTitle')}}</h2>
   </ng-template>
-
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
-    <div class="panel-content">
-    </div>
     <div class="panel-footer">
-      <trimble-button className="btn-secondary" id="cancelNewPurchaseOrder" (onClick)="closePanel()">
+      <trimble-button className="btn-secondary" id="cancelCreateNewPurchaseOrder" (onClick)="closePanel()">
         {{t('cancelButton')}}
       </trimble-button>
-      <trimble-button className="btn-primary" id="createNewPurchaseOrder" >
+      <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="closePanel()">
         {{t('createButton')}}
       </trimble-button>
     </div>

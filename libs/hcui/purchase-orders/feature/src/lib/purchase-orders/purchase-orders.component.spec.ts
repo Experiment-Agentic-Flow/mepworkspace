@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 
@@ -12,22 +11,15 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
   }
+  @Component({ selector: 'trimble-button', template: '' })
+  class TrimbleButtonStub {}
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        PurchaseOrdersComponent,
-        PurchaseOrdersPanelStub
-      ],
-      imports: [
-        TranslocoTestingModule,
-        UiCommonTestDoublesModule
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
-    })
-    .compileComponents();
+      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub, TrimbleButtonStub],
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -41,22 +33,14 @@ describe('PurchaseOrdersComponent', () => {
   });
 
   it('should open the purchase orders side panel', () => {
-    fixture = TestBed.createComponent(PurchaseOrdersComponent);
-    component = fixture.componentInstance;
-    component.isCreatePurchaseOrderPanelOpen = false;
-
-    component.createNewPurchaseOrder();
-
-    expect(component.isCreatePurchaseOrderPanelOpen).toBeTruthy();
+    component.isPurchaseOrdersPanelOpen = false;
+    component.openPurchaseOrdersPanel();
+    expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
   });
 
   it('should close the purchase orders side panel', () => {
-    fixture = TestBed.createComponent(PurchaseOrdersComponent);
-    component = fixture.componentInstance;
-    component.isCreatePurchaseOrderPanelOpen = true;
-
+    component.isPurchaseOrdersPanelOpen = true;
     component.closePurchaseOrdersPanel();
-
-    expect(component.isCreatePurchaseOrderPanelOpen).toBeFalsy();
+    expect(component.isPurchaseOrdersPanelOpen).toBeFalsy();
   });
 });

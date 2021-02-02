@@ -15,22 +15,15 @@ describe('PurchaseOrdersPanelComponent', () => {
     @Input() isFooterHidden = false;
     @Input() isHeaderHidden = false;
     @Input() showCloseBtn = true;
+    @Input() panelWidth = 320;
   }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        PurchaseOrdersPanelComponent,
-        SliderPanelStub
-      ],
-      imports: [
-        TranslocoTestingModule
-      ],
-      providers: [
-        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }
-      ]
-    })
-    .compileComponents();
+      declarations: [PurchaseOrdersPanelComponent, SliderPanelStub],
+      imports: [TranslocoTestingModule],
+      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -48,6 +41,6 @@ describe('PurchaseOrdersPanelComponent', () => {
 
     component.closePanel();
 
-    expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith("close");
+    expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
   });
 });
