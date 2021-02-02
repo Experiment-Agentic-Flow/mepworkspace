@@ -1,8 +1,8 @@
-import { take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
-import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
@@ -32,9 +32,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
-  isCustomItemSubmitted$: Observable<boolean>;
-  private customItemSubmittedSource = new BehaviorSubject(false);
-
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
@@ -95,11 +92,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-  }
-
-  updateCustomItemSubmittedSource(isSubmitted: boolean) {
-    this.customItemSubmittedSource.next(isSubmitted);
   }
 
   prepareWbsNodeCreation(nodeName: string) {

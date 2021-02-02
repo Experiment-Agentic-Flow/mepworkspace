@@ -120,7 +120,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         wbsMetadata: {},
       };
 
-      const selectedNode: WbsNode = this.itemForm.value.workBreakdown;
+      const selectedNode = this.itemForm.value.workBreakdown
+        ? this.itemForm.value.workBreakdown
+        : <WbsNode>{ id: null, treeId: null, nodeName: null, forestId: null };
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
       this.showBusy = true;
     }
