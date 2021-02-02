@@ -38,7 +38,7 @@ describe('Edit an existing custom item', () => {
 
   let editedData = [
     CustomItemListsResources.CustomItemDescriptionUpdated,
-    CustomItemListsResources.CustomItemDCatalogNumberUpdated,
+    CustomItemListsResources.CustomItemCatalogNumberUpdated,
     CustomItemListsResources.CustomItemPriceUpdated,
     CustomItemListsResources.CustomItemLaborUpdated,
     CustomItemListsResources.CustomItemPriceLaborUnitUpdated,
@@ -69,7 +69,7 @@ describe('Edit an existing custom item', () => {
   });
 
   describe('Edit an existing custom item for United States companies', () => {
-    it('should edit an existing custom item for US Mechanical company', async () => {
+    fit('should edit an existing custom item for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _itemManagerHelper.EditItem(
         CompanySettingsResources.UnitedStatesCompanyMechanical,
@@ -81,7 +81,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -114,7 +114,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -144,7 +144,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -173,7 +173,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -207,7 +207,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -240,7 +240,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -271,7 +271,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated
@@ -297,7 +297,7 @@ describe('Edit an existing custom item', () => {
       });
 
       expect(await _customItemPage.GetCatalogNumberDisplayedText()).toBe(
-        CustomItemListsResources.CustomItemDCatalogNumberUpdated
+        CustomItemListsResources.CustomItemCatalogNumberUpdated
       );
       expect(await _customItemPage.GetItemDescriptionDisplayedText()).toBe(
         CustomItemListsResources.CustomItemDescriptionUpdated

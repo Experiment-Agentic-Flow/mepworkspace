@@ -94,7 +94,7 @@ interface CustomItemLists {
   CustomItemDescriptionInitial: string;
   CustomItemDescriptionUpdated: string;
   CustomItemCatalogNumberInitial: string;
-  CustomItemDCatalogNumberUpdated: string;
+  CustomItemCatalogNumberUpdated: string;
   CustomItemPriceInitial: string;
   CustomItemPriceUpdated: string;
   CustomItemLaborInitial: string;
