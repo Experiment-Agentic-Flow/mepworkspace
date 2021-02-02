@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsStateApiService } from './wbs-state.service';
-import { AuthFacade } from '@hcworkspace/persist';
 import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('WbsStateService', () => {
-  const authFacadeStub = <any>{
+  const mepAuthenticateFacadeStub = <any>{
     token$: EMPTY
   };
 
@@ -18,8 +18,8 @@ describe('WbsStateService', () => {
       providers: [
         WbsStateApiService,
         {
-          provide: AuthFacade,
-          useFactory: () => authFacadeStub
+          provide: MepAuthenticateFacade,
+          useFactory: () => mepAuthenticateFacadeStub
         },
         {
           provide: ApplicationSettingsFacade,
@@ -30,8 +30,8 @@ describe('WbsStateService', () => {
   );
 
   it('should return token$ from AuthFacade', () => {
-    const authFacade: AuthFacade = TestBed.inject(AuthFacade);
-    authFacade.token$ = of(<string>'testToken');
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    mepAuthenticateFacade.token$ = of(<string>'testToken');
 
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 

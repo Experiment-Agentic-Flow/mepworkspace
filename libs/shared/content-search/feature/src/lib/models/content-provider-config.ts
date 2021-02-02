@@ -12,7 +12,7 @@ export abstract class ContentProviderConfig {
    **/
   abstract providerName: string;
   /**
-   * An identifier for the content being searche. This key will be passed as an event arg where applicable.
+   * An identifier for the content being searched. This key will be passed as an event arg where applicable.
    **/
   abstract providerKey: string;
   abstract searchAdapter: ContentSearchAdapter;
