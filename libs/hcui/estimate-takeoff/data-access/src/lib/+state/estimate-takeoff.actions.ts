@@ -13,7 +13,6 @@ export const toggleAddTakeoffItemSlider = createAction(
   props<{ opened: boolean }>()
 );
 
-export const addEstimateLineItem = createAction('[EstimateTakeoff] Add EstimateLineItem', props<{ estimateLineItem: EstimateLineItem }>());
 export const setSelectedEstimateLineItem = createAction(
   '[EstimateTakeoff] Set Selected EstimateLineItem',
   props<{ item: EstimateLineItem }>()

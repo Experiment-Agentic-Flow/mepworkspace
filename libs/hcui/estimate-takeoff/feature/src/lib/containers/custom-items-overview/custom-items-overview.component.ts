@@ -22,6 +22,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isAlive = true;
   filter: FilterOptions;
   isCustomItemSubmitted$: Observable<boolean>;
+  newItemRequest$: Observable<any>;
 
   constructor(
     private stateService: StateService,
@@ -37,33 +38,22 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
         };
         this.itemsDataSource = this.estimateLineItemService.loadItems(this.itemsDataSource, accessToken, this.filter);
       });
+
     this.isCustomItemSubmitted$ = this.stateService.isCustomItemSubmitted$;
   }
 
   ngOnInit() {}
 
-
   onCustomItemFormSubmit(eventObject) {
-
-    const insertAction$ = from(this.itemsDataSource.store().insert(eventObject.estimateItem));
-    insertAction$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
-      if (result && result.id) {
-        this.itemsDataSource.reload();
-      } else {
-        this.toastService.createToast('There was a server error and takeoff item result is not valid!', 'error');
-      }
-      this.stateService.updateCustomItemSubmittedSource(true);
-    });
-
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       if (featureWBS) {
-        if (node.id != null) {
+        if (node && node.id != null) {
           //the selected tag exists
           this.buildWbsMetadata(estimateLineItem, node);
-          this.stateService.addEstimateLineItem(estimateLineItem);
+          this.addEstimateLineItem(estimateLineItem);
         } else {
           //when the selected tag doesn't not exists, the tag will be created (new node) firstly, followed by adding the item to EstimateLineItem service
           this.stateService.prepareWbsNodeCreation(node.nodeName);
@@ -74,18 +64,29 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
             )
             .subscribe((createdNode) => {
               this.buildWbsMetadata(estimateLineItem, createdNode);
-              this.stateService.addEstimateLineItem(estimateLineItem);
+              this.addEstimateLineItem(estimateLineItem);
             });
         }
       } else {
-        this.stateService.addEstimateLineItem(estimateLineItem);
+        this.addEstimateLineItem(estimateLineItem);
       }
     });
   }
 
-
   ngOnDestroy(): void {
     this.isAlive = false;
+  }
+
+  private addEstimateLineItem(estimateItem: EstimateLineItem) {
+    this.newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
+    this.newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
+      if (result && result.id) {
+        this.itemsDataSource.reload();
+      } else {
+        this.toastService.createToast('There was a server error and takeoff item result is not valid!', 'error');
+      }
+      this.stateService.updateCustomItemSubmittedSource(true);
+    });
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
