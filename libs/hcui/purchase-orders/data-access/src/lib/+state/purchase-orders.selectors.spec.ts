@@ -19,21 +19,21 @@ describe('PurchaseOrders Selectors', () => {
       const loadedPurchaseOrders: PurchaseOrder[] = [
         {
           id: '111',
-          PONumber: '1234',
-          Status: 'Draft',
-          Supplier: 'Supplier 1',
-          Description: 'Description of the Purchase Order 1',
-          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
-          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+          poNumber: '1234',
+          status: 'Draft',
+          supplier: 'Supplier 1',
+          description: 'Description of the Purchase Order 1',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
         },
         {
           id: '222',
-          PONumber: '5678',
-          Status: 'Draft',
-          Supplier: 'Supplier 2',
-          Description: 'Description of the Purchase Order 2',
-          DateRequired: new Date('2021-01-25T06:28:18.000Z'),
-          CreationDate: new Date('2021-01-25T08:28:18.000Z'),
+          poNumber: '5678',
+          status: 'Draft',
+          supplier: 'Supplier 2',
+          description: 'Description of the Purchase Order 2',
+          dateRequired: new Date('2021-01-25T06:28:18.000Z'),
+          creationDate: new Date('2021-01-25T08:28:18.000Z'),
         },
       ];
       storeState.purchaseOrders.purchaseOrders = loadedPurchaseOrders;

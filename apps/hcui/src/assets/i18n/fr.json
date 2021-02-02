@@ -950,6 +950,19 @@
     "labor": "Main d'œuvre",
     "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
+  "purchaseOrders": {
+    "title": "Bons de commande",
+    "createNew": "Créer",
+    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
+    "poNumber": "N° de BC",
+    "status": "Statut",
+    "supplier": "Fournisseur",
+    "description":"Description",
+    "dateRequired": "Date requise",
+    "creationDate":"Date de création",
+    "draft": "En traitement",
+    "confirmed": "Confirmé"
+  },
   "sites": {
     "title": "Sites",
     "createNew": "Créer",

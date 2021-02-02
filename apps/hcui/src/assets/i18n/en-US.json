@@ -959,6 +959,19 @@
     "labor": "Labor (Hours)",
     "priceLaborUnit": "Price / Labor Unit"
   },
+  "purchaseOrders": {
+    "title": "Purchase Orders",
+    "createNew": "Create",
+    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
+    "poNumber": "PO Number",
+    "status": "Status",
+    "supplier": "Supplier",
+    "description":"Description",
+    "dateRequired": "Date Required",
+    "creationDate":"Creation Date",
+    "draft": "Draft",
+    "confirmed": "Confirmed"
+  },
   "sites": {
     "title": "Sites",
     "createNew": "Create New",
