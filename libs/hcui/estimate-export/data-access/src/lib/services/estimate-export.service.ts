@@ -149,9 +149,9 @@ export class EstimateExportService {
       submitByDate: {
         //first usage of the download button on an estimate retrieves the createdDate as a string, subsequent usage retrieve the createdDate as Date (as it is defined in model)
         cellValue:
-          typeof estimate.createdDate === 'string'
-            ? new Date(estimate.createdDate).toLocaleDateString(language)
-            : estimate.createdDate.toLocaleDateString(language),
+          estimate.dueDate === null
+            ? null
+            : new Date(estimate.dueDate).toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate')
       },
       exportDate: {
