@@ -2,7 +2,7 @@
   "providerName": "IGH",
   "catalogueNumber": "Catalogue Number",
   "description": "Item Description",
-  "finish": "Finish",
+  "material": "Material",
   "manufacturer": "Manufacturer",
   "price": "Price (CHF)",
   "pricePer": "Price / Labour Unit"

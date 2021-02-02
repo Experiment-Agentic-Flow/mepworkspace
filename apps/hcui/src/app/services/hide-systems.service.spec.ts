@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { HideSystemsService } from './hide-systems.service';
 import { EMPTY, of } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 
 describe('HideSystemsService', () => {

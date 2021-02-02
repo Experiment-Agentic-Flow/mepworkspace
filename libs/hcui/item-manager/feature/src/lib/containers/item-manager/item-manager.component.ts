@@ -6,7 +6,7 @@ import { takeWhile, map, delay,  filter } from 'rxjs/operators';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
 import { ItemManagerChildComponent } from '@hcworkspace/hcui/item-manager/data-access';
 import { Observable } from 'rxjs';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-item-manager',

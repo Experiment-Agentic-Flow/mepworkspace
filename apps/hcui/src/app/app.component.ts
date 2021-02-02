@@ -1,4 +1,3 @@
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { Component, Renderer2, OnInit, HostListener, OnDestroy, Inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Storage, AppState } from './+state/app.reducer';
@@ -15,6 +14,8 @@ import { ApplicationSettingsFacade, ApplicationSettingsConfig, ApplicationSettin
 import { IpAddressFacade } from '@hcworkspace/ipaddress';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { DxLoadMessages } from './dx-load-message.model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -39,7 +40,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
-    private authFacade: AuthFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private readonly renderer: Renderer2,
     private readonly store: Store<AppState>,
@@ -90,7 +91,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       });
 
-    appSettingsFacade.companySettings$.pipe(
+    this.appSettingsFacade.companySettings$.pipe(
       filter(companySettings => companySettings != null && companySettings.region !== null),
       takeWhile(() => this.alive))
       .subscribe(companySettings => {
@@ -118,10 +119,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.authFacade.sessionToken$.pipe(
+    this.mepAuthenticateFacade.sessionToken$.pipe(
       takeWhile(() => this.alive),
       filter(token => token !== null),
-      withLatestFrom(this.authFacade.isLogRocketEnabled$)
+      withLatestFrom(this.mepAuthenticateFacade.isLogRocketEnabled$)
     ).subscribe(([x, lr]) => {
       if (lr) {
         this.aptrinsicService.initializeGainsight();

@@ -2,6 +2,8 @@ import { DataGridConfigFactory } from '../../../regional-grid-configurations/dat
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/takeoff-audit-trail-base.component';
+import { ToastService } from '@hcworkspace/utils-common';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-north-america-mechanical',
@@ -10,8 +12,8 @@ import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/take
 })
 export class TakeoffAuditTrailNorthAmericaMechanicalComponent extends TakeoffAuditTrailBaseComponent
   implements OnInit, OnDestroy {
-  constructor(private dataGridConfigFactory: DataGridConfigFactory) {
-    super();
+  constructor(private dataGridConfigFactory: DataGridConfigFactory, toastService: ToastService, translocoService: TranslocoService) {
+    super(toastService, translocoService);
   }
 
   ngOnInit() {

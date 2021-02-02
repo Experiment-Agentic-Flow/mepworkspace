@@ -2,7 +2,7 @@
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
-  [panelWidth] = "385"
+  [panelWidth]="385"
   [isOpen]="true"
   [showCloseBtn]="false"
   [isFooterHidden]="false"
@@ -28,10 +28,7 @@
         ></mep-item-quantity>
       </div>
       <div class="wbs-form" *ngIf="featureWBS$ | async">
-        <mep-work-breakdown-selection
-          #workBreakdownSelection
-          [form]="itemForm"
-          [items]="wbsNodes$ | async">
+        <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async">
         </mep-work-breakdown-selection>
       </div>
       <mep-item-details
@@ -40,12 +37,13 @@
         [isSwissRegion]="isSwissRegion$ | async"
         [isEUContent]="isEUContent$ | async"
         [form]="itemForm"
+        [showFieldAsDropdown]="false"
       >
       </mep-item-details>
       <mep-pricing-labor
         [currencySymbol]="currencySymbol$ | async"
         [editable]="true"
-        [priceLaborQuantity]="priceLaborQuantity"
+        [(priceLaborQuantity)]="priceLaborQuantity"
       >
       </mep-pricing-labor>
     </form>

@@ -19,8 +19,14 @@ const getNodes = createSelector(
   state => state.nodes
 );
 
+const getLastCreatedNode = createSelector(
+  getWbsState,
+  state => state.lastCreatedNode
+);
+
 export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsByRegionIndustryName,
-  getNodes
+  getNodes,
+  getLastCreatedNode
 };
