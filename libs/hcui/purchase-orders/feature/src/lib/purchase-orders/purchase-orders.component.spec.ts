@@ -1,11 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { TranslocoConfig, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
+import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 
-
 import { PurchaseOrdersComponent } from './purchase-orders.component';
-
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
@@ -24,23 +22,29 @@ describe('PurchaseOrdersComponent', () => {
     },
   ];
   purchaseOrdersFacadeStub = <any>{
-    get purchaseOrders$(){
+    get purchaseOrders$() {
       return of(purchaseOrders);
-    }
-  }
+    },
+  };
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule],
-      declarations: [ PurchaseOrdersComponent ],
-      providers:[
-        { provide: TRANSLOCO_CONFIG, useValue: {
-        defaultLang: 'en',
-         missingHandler: { logMissingKey: false } } },
-        { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub }]
+  beforeEach(
+    waitForAsync(() => {
+      TestBed.configureTestingModule({
+        imports: [TranslocoTestingModule],
+        declarations: [PurchaseOrdersComponent],
+        providers: [
+          {
+            provide: TRANSLOCO_CONFIG,
+            useValue: {
+              defaultLang: 'en',
+              missingHandler: { logMissingKey: false },
+            },
+          },
+          { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
+        ],
+      }).compileComponents();
     })
-    .compileComponents();
-  }));
+  );
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
@@ -53,14 +57,15 @@ describe('PurchaseOrdersComponent', () => {
   });
 
   it('should load all purchase orders', waitForAsync(() => {
-    fixture.whenStable().then(() => {
-      let emits: PurchaseOrder[];
-      component.purchaseOrders$.subscribe(data => {
-        emits = data;
+      fixture.whenStable().then(() => {
+        let emits: PurchaseOrder[];
+        component.purchaseOrders$.subscribe((data) => {
+          emits = data;
+        });
+        expect(emits).toEqual(purchaseOrders);
       });
-      expect(emits).toEqual(purchaseOrders);
-    });
-  }));
+    })
+  );
 
   it('should format date', () => {
     const expectedDate = '09/24/2020';
@@ -74,9 +79,9 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should return date if date is valid while parsing it', () => {
     const date = new Date(2020, 8, 24);
-    spyOn(component.dateFns, "parse").and.returnValues(date);
-    spyOn(component.dateFns, "isValid").and.returnValues(true);
-    spyOn(component.dateFns, "toDate").and.callThrough();
+    spyOn(component.dateFns, 'parse').and.returnValues(date);
+    spyOn(component.dateFns, 'isValid').and.returnValues(true);
+    spyOn(component.dateFns, 'toDate').and.callThrough();
 
     const result = component.dateFormatter.parser(date);
 
@@ -85,13 +90,12 @@ describe('PurchaseOrdersComponent', () => {
 
   it('should return empty string if date is not valid while parsing it', () => {
     const date = 'invalid date';
-    spyOn(component.dateFns, "parse").and.returnValues(date);
-    spyOn(component.dateFns, "isValid").and.returnValues(false);
-    spyOn(component.dateFns, "toDate").and.callThrough();
+    spyOn(component.dateFns, 'parse').and.returnValues(date);
+    spyOn(component.dateFns, 'isValid').and.returnValues(false);
+    spyOn(component.dateFns, 'toDate').and.callThrough();
 
     const result = component.dateFormatter.parser(date);
 
     expect(result).toEqual('');
   });
-
 });
