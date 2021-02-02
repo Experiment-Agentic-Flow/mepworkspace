@@ -1,4 +1,7 @@
 <div class="custom-item-grid-container">
-  <mep-custom-item-grid [dataSource]="itemsDataSource" ></mep-custom-item-grid>
+  <mep-custom-item-grid [dataSource]="itemsDataSource"></mep-custom-item-grid>
 </div>
-<mep-takeoff-add-custom-item></mep-takeoff-add-custom-item>
+<mep-takeoff-add-custom-item
+  (formSubmitEvent)="onCustomItemFormSubmit($event)"
+  [isFormSubmitted$]="isCustomItemSubmitted$"
+></mep-takeoff-add-custom-item>

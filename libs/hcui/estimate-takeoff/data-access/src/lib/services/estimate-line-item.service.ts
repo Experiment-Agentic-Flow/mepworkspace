@@ -9,7 +9,6 @@ import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
-import { HttpClient } from '@angular/common/http';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
@@ -22,7 +21,6 @@ export class EstimateLineItemService {
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
-    private httpClient: HttpClient,
     private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private itemLibrarySearchService: ItemLibrarySearchService,
@@ -30,17 +28,13 @@ export class EstimateLineItemService {
     private topazSearchService: TopazSearchService
   ) {}
 
-  addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
-    return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
-  }
-
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
     const options: AspNetData.Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      onRemoved: () => datasource.reload(),
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
     };
 
     const store = AspNetData.createStore(options);
@@ -53,7 +47,7 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(filterOptions),
-      reshapeOnPush: true
+      reshapeOnPush: true,
     });
 
     return datasource;
@@ -66,13 +60,14 @@ export class EstimateLineItemService {
     return options;
   }
 
-  buildFilter(filterOptions: FilterOptions){
+  buildFilter(filterOptions: FilterOptions) {
     let filter = [['estimateId', '=', filterOptions.estimateId]];
-    if(filterOptions.catalog){
-      filter.push(['catalog', '=', filterOptions.catalog])
+    if (filterOptions.catalog) {
+      filter.push(['catalog', '=', filterOptions.catalog]);
     }
     return filter;
   }
+
   createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
     switch (catalogKey) {
       case 'building-data':

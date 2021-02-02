@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Observable } from 'rxjs';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
@@ -11,11 +12,13 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 @Component({
   selector: 'mep-takeoff-add-custom-item',
   templateUrl: './takeoff-add-custom-item.component.html',
-  styleUrls: ['./takeoff-add-custom-item.component.scss']
+  styleUrls: ['./takeoff-add-custom-item.component.scss'],
 })
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+  @Output() formSubmitEvent = new EventEmitter();
+  @Input() isFormSubmitted$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -32,7 +35,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.featureWBS$ = this.stateService.featureWBS$;
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedId) => {
       this.selectedEstimateId = selectedId;
     });
   }
@@ -41,7 +44,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
 
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -52,8 +55,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
 
-    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe(isItemAdded => {
-      if (isItemAdded) {
+    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((isSubmitted) => {
+      if (isSubmitted) {
         this.showBusy = false;
         this.clearForm();
       }
@@ -63,14 +66,14 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   initPriceLaborQuantity() {
     this.priceLaborQuantity = {
       price: {
-        price: 0
+        price: 0,
       },
       labor: {
-        labor: 0
+        labor: 0,
       },
       quantity: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
   }
 
@@ -84,7 +87,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         sizeThree: { value: '', disabled: true },
         itemType: '',
         manufacturer: '',
-        material: ''
+        material: '',
       },
       { validators: sizeValidator }
     );
@@ -94,7 +97,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const estimateItem: EstimateLineItem = {
+      const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
@@ -114,10 +117,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         size: null,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
-        quantity: this.priceLaborQuantity.quantity
+        quantity: this.priceLaborQuantity.quantity,
       };
 
-      this.stateService.addEstimateLineItem(estimateItem);
+      this.formSubmitEvent.emit({ estimateItem: estimateLineItem });
       this.showBusy = true;
     }
   }
