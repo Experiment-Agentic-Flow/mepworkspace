@@ -31,6 +31,7 @@ describe('CustomItemGridComponent', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
     component.gridOptions = <any>{};
+    component.dataSource = <any>{};
 
     fixture.detectChanges();
 
@@ -41,7 +42,16 @@ describe('CustomItemGridComponent', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const customItemGridConfigFactory: CustomItemGridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
-    const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions');
+
+    const gridOptions = <any>{
+      editing: {},
+      scrolling: {},
+      dataSource: <any>{},
+    };
+
+    const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(
+      gridOptions
+    );
 
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
