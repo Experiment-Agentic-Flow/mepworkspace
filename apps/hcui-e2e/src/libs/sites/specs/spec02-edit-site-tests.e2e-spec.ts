@@ -25,7 +25,7 @@ describe('Edit Sites Test', () => {
 
   it('Test01 verify the first site from the list', async () => {
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
 
   it('Test02 ensure that clicking on one site leads to Edit site page', async () => {
@@ -50,25 +50,25 @@ describe('Edit Sites Test', () => {
     await sitesDetailsPage.clickCancelButton();
     await sitesDetailsPage.acceptAlert();
     expect(await sitesPage.isTableSitesDisplayed()).toBe(true);
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
 
   it('Test06 verify Edit of Mandatory field of the site', async () => {
-    await editMandatoryFieldForSite(siteName);
+    await editSite(siteName, '', '', '', '', '');
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain('01 EditedSiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain('01 EditedSiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
 
   it('Test07 verify Edit for all fields of the contact', async () => {
     await editSite(siteName, addrLine1, addrLine2, cityName, stateName, postalCode);
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain(
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain(
       '01 EditedSiteName EditedAddr1, EditedAddr2, EditedCity, EditedBrasov, EditedPO123, Argentina');
   });
 
   afterAll(async done => {
-    await deleteSite();
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).not.toContain(
+    await deleteSite(siteName);
+    expect(await sitesDetailsPage.getSiteFromTable(0)).not.toContain(
       '  01 SiteName Addr1, Addr2, City, Brasov, PO123, Argentina');
     done();
   });

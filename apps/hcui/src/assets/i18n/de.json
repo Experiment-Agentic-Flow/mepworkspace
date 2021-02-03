@@ -1304,12 +1304,12 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Offerten-ID",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
-      "estimateTotal": "Projekt insgesamt",
+      "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
@@ -1326,6 +1326,11 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Zeichnungen",
+      "drawing": "Zeichnung",
+      "uploaded": "Hochgeladen"
     }
   }
 }
