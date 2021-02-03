@@ -234,4 +234,52 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.priceLaborQuantity.priceLaborUnit).toEqual(priceLaborUnit);
     expect(component.priceLaborQuantity.labor.labor).toEqual(labor);
   });
+
+  it('onFormSubmit() should create null selected node when workbreakdown is null', () => {
+    const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
+    component.initPriceLaborQuantity();
+
+    const expectedItem: EstimateLineItem = {
+      catalog: Catalog.Custom,
+      catalogNumber: 'catalogNumber',
+      itemDescription: 'description',
+      discountMultiplier: 1.0,
+      estimateId: '1234',
+      id: null,
+      itemId: null,
+      itemType: 'itemType',
+      labor: 0,
+      laborTotal: undefined,
+      manufacturer: 'manufacturerTest',
+      material: 'materialTest',
+      netPrice: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+      priceTotal: undefined,
+      size: null,
+      sizes: ['2', '10', '100'],
+      unitPrice: 0,
+      quantity: 0,
+      wbsMetadata: {},
+    };
+
+    const expectedNode: WbsNode = { id: null, treeId: null, nodeName: null, forestId: null };
+    component.itemForm = new FormBuilder().group({
+      description: expectedItem.itemDescription,
+      catalogNumber: expectedItem.catalogNumber,
+      sizeOne: '2',
+      sizeTwo: '10',
+      sizeThree: '100',
+      itemType: expectedItem.itemType,
+      manufacturer: expectedItem.manufacturer,
+      material: expectedItem.material,
+      workBreakdown: null,
+    });
+
+    component.onFormSubmit();
+
+    expect(component.isFormSubmitted).toBeTruthy();
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(component.showBusy).toBeTruthy();
+  });
 });
