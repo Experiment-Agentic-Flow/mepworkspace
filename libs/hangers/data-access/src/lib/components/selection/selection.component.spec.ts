@@ -13,7 +13,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { Store, StoreModule } from '@ngrx/store';
 import { hangersReducer } from '../../+state/hangers.reducer';
 
-fdescribe('SelectionComponent', () => {
+describe('SelectionComponent', () => {
   let component: SelectionComponent;
   let fixture: ComponentFixture<SelectionComponent>;
 
