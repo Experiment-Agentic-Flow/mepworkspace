@@ -93,9 +93,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   }
 
   private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
-    if (node == null) {
-      return;
-    }
     const TREE_KEY: string = 'mepwbsbase';
     estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
     estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {

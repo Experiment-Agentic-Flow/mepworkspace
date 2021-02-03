@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { CustomItemGridComponent } from './custom-item-grid.component';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -9,10 +9,8 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 describe('CustomItemGridComponent', () => {
-  let component: CustomItemGridComponent;
-  let fixture: ComponentFixture<CustomItemGridComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     const customItemGridConfigFactoryStub = <any>{
       getGridOptions() {
         return {
@@ -30,15 +28,24 @@ describe('CustomItemGridComponent', () => {
         { provide: StateService, useFactory: () => stateService }
       ]
     }).compileComponents();
-  }));
-
-  beforeEach(() => {
-    fixture = TestBed.createComponent(CustomItemGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
   it('should create', () => {
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.gridOptions = <any>{
+      editing: {
+        mode: 'cell'
+      },
+      scrolling: {
+        showScrollbar: 'onHover'
+      },
+      remoteOperations: true,
+      dataSource: <any> {}
+    }
+  
+    fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
@@ -50,10 +57,23 @@ describe('CustomItemGridComponent', () => {
       options: []
     });
 
-    fixture = TestBed.createComponent(CustomItemGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    const fixture = TestBed.createComponent(CustomItemGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = <any> {};
 
+    component.gridOptions = <any>{
+      editing: {
+        mode: 'cell'
+      },
+      scrolling: {
+        showScrollbar: 'onHover'
+      },
+      remoteOperations: true,
+      dataSource: <any> {}
+    }
+  
+    fixture.detectChanges();
+    
     expect(customItemGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.UK);
   });
 });

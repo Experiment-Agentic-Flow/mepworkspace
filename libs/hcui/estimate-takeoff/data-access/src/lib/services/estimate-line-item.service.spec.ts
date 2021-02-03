@@ -9,6 +9,9 @@ import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AuditTrailLoadService } from './audit-trail-load.service';
+import { FilterOptions } from '../models/filterOptions';
+import * as $ from 'jquery';
 
 describe('EstimateLineItemService', () => {
   const topazItem = {
@@ -47,6 +50,10 @@ describe('EstimateLineItemService', () => {
   const itemLibrarySearchServiceStub = {};
   const estimateTakeoffFacadeStub = {};
 
+  const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
+    getLoadFunction() {}
+  };
+
   beforeEach(() =>
     TestBed.configureTestingModule({
       imports: [],
@@ -57,6 +64,7 @@ describe('EstimateLineItemService', () => {
         { provide: TopazSearchService, useFactory: () => topazSearchServiceStub },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ],
     })
   );
@@ -335,4 +343,71 @@ describe('EstimateLineItemService', () => {
         });
       }
     );
+    
+   it('should check value of the data source on load', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then(value =>
+        deferred.resolve(value)
+      );
+
+      return deferred.promise();
+    });
+
+    const filterOptions: FilterOptions =  {
+      catalog: 'testCatalog',
+      estimateId: 'testEstimateId'
+    }
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const result = service.loadItems(null, "test", filterOptions);
+    
+
+    expect(result).toBeDefined();
+    expect(result.key()).toEqual('id');
+    result.load().done(result => expect(result[0].id).toEqual(123));
+  });
+
+  it('should set the accessToken and content type on the onBeforeSend method', () => {
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const options = { headers: {} };
+    const result = service.onBeforeSend('', options, 'testToken');
+
+    expect(result.headers['Authorization']).toEqual('testToken');
+  });
+
+  it('should set the filter with estimateId and catalog on the buildFilter method', () => {
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const filterOptions: FilterOptions = { estimateId: '123', catalog: 'Luckins'};
+    const result = service.buildFilter(filterOptions);
+
+    expect(result[0]).toEqual(["estimateId", "=", filterOptions.estimateId ]);
+    expect(result[1]).toEqual(["catalog", "=", filterOptions.catalog ]);
+  });
+
+  it('should set the filter with estimateId on the buildFilter method when catalog is not defined', () => {
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const filterOptions: FilterOptions = { estimateId: '123', catalog: undefined};
+    const result = service.buildFilter(filterOptions);
+
+    expect(result[0]).toEqual(["estimateId", "=", filterOptions.estimateId ]);
+  });
+
+  describe('updateCustomItemSubmittedSource', () => {
+    it('should update isCustomItemSubmitted$', () => {
+      const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+      const expected = true;
+      service.updateCustomItemSubmittedSource(expected);
+
+      const emits = [];
+      service.isCustomItemSubmitted$.subscribe(result => emits.push(result));
+      expect(emits[0]).toEqual(expected);
+    });
+  });
 });

@@ -1,4 +1,4 @@
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
@@ -6,6 +6,7 @@ import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.compone
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -40,8 +41,6 @@ describe('TakeoffAddCustomItemComponent', () => {
       return of();
     },
     selectedEstimateId$: of('1234'),
-    addEstimateLineItem() {},
-    isItemAdded$: EMPTY,
     get customerWbsNodes$() {
       return of();
     },
@@ -50,7 +49,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [TakeoffAddCustomItemComponent],
-      imports: [ReactiveFormsModule],
+      imports: [ReactiveFormsModule, TranslocoTestingModule],
       providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
   });
@@ -59,9 +58,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
 
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isItemAdded$ = of(false);
-
+    component.isFormSubmitted$ = of(false);
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
@@ -74,12 +71,18 @@ describe('TakeoffAddCustomItemComponent', () => {
   });
 
   it('should call clearForm onOpen', () => {
+    fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+    component = fixture.componentInstance;
+    component.isFormSubmitted$ = of(false);
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
 
-    spyOn(component, 'clearForm');
+    fixture.detectChanges();
+
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+
     component.onOpen();
 
-    expect(component.clearForm).toHaveBeenCalled();
+    expect(clearSpy).toHaveBeenCalled();
   });
 
   it('should create a form object ', () => {
@@ -147,25 +150,21 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.showBusy).toBeFalsy();
   });
 
-  it('clearForm() should be called only when isItemAdded$ is true', () => {
+  it('clearForm() should be called only when isFormSubmitted$ is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-
-    const stateService: StateService = TestBed.inject(StateService);
-    stateService.isItemAdded$ = of(true);
-
-    spyOn(component, 'clearForm');
-
+    const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
+    component.isFormSubmitted$ = of(true);
     component.alive = true;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-
+    
     fixture.detectChanges();
 
     expect(component.showBusy).toBeFalsy();
     expect(component.isFormSubmitted).toBeFalsy();
-    expect(component.clearForm).toHaveBeenCalled();
+    expect(clearSpy).toHaveBeenCalled();
   });
 
   it('clearForm() should set isFormSubmitted to false', () => {
@@ -192,6 +191,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
+    component.isFormSubmitted$ = of(false);
     fixture.detectChanges();
 
     let result: WbsNode[];
@@ -207,7 +207,7 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
-
+    component.isFormSubmitted$ = of(false);
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toEqual(undefined);
@@ -217,7 +217,7 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('should update quantity on onQuantityEdited()', () => {
     const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     const component = fixture.componentInstance;
-
+    component.isFormSubmitted$ = of(false);
     fixture.detectChanges();
 
     const price = 0;
