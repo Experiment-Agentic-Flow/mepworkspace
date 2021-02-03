@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 
@@ -11,13 +12,11 @@ describe('PurchaseOrdersComponent', () => {
   class PurchaseOrdersPanelStub {
     @Input() isPanelOpen = false;
   }
-  @Component({ selector: 'trimble-button', template: '' })
-  class TrimbleButtonStub {}
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub, TrimbleButtonStub],
-      imports: [TranslocoTestingModule],
+      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub],
+      imports: [TranslocoTestingModule, UiCommonTestDoublesModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });
