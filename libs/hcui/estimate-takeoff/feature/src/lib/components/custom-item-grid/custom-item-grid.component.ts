@@ -17,18 +17,18 @@ export class CustomItemGridComponent implements OnInit, OnDestroy {
   @Input() dataSource: DataSource;
 
   constructor(private customItemGridConfigFactory: CustomItemGridConfigFactory, private stateService: StateService) {
-    this.stateService.contentViewType$
-      .pipe(takeWhile(() => this.isAlive))
-      .subscribe((viewType) => (this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType)));
-
-    this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.remoteOperations = true;
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
+      this.gridOptions = this.customItemGridConfigFactory.getGridOptions(viewType);
+      this.gridOptions.editing.mode = 'cell';
+      this.gridOptions.scrolling.showScrollbar = 'onHover';
+      this.gridOptions.remoteOperations = true;
+    });
   }
 
   ngOnInit() {
     this.gridOptions.dataSource = this.dataSource;
   }
+
   ngOnDestroy(): void {
     this.isAlive = false;
   }
