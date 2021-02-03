@@ -40,7 +40,7 @@ export const mockPreference: DistributionPreferences = {
   tableId: '5fbbcbe60a11b2990615454c'
 };
 
-fdescribe('DistributionTableWsService', () => {
+describe('DistributionTableWsService', () => {
   let service: DistributionTableWsService;
   let httpClient: HttpClient;
 
