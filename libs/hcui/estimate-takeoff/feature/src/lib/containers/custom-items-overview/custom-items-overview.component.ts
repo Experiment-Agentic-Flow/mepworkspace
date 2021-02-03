@@ -9,7 +9,6 @@ import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { ToastService } from '@hcworkspace/utils-common';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
@@ -26,8 +25,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
 
   constructor(
     private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService,
-    private toastService: ToastService
+    private estimateLineItemService: EstimateLineItemService
   ) {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
@@ -85,8 +83,6 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     this.newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
       if (result && result.id) {
         this.itemsDataSource.reload();
-      } else {
-        this.toastService.createToast('There was a server error and takeoff item result is not valid!', 'error');
       }
       this.estimateLineItemService.updateCustomItemSubmittedSource(true);
     });
