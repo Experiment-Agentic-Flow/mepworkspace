@@ -10,19 +10,34 @@ import {
   MaterialPricingModel,
   RentalEquipmentPricingModel,
   SubContractorsPricingModel
-} from '../models/finalPricing';
+} from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutState } from './../+state/closeout.reducer';
+import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
+import { StateService } from '../aplication-services/state.service';
+import { of } from 'rxjs';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
-
+  let estimateExportStateServiceStub: StateService;
   beforeEach(() => {
+    estimateExportStateServiceStub = <any>{
+      allDrawings$: of(),
+      closeoutState$: of()
+    }
+
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, TranslocoTestingModule, TranslocoLocaleModule.init()],
-      providers: [EstimateExportService]
+      imports: [
+        HttpClientTestingModule,
+        TranslocoTestingModule,
+        TranslocoLocaleModule.init(),
+      ],
+      providers: [
+        EstimateExportService,
+        {provide: StateService, useValue: estimateExportStateServiceStub}
+      ]
     });
     estimateExportService = TestBed.inject(EstimateExportService);
   });
@@ -88,7 +103,7 @@ describe('EstimateExportService', () => {
         measurementSystem: 'measurementTest',
         laborUnits: 'laborTest',
         contentLanguage: 'en',
-        createdDate: '2020-07-30T08:16:22.164Z',
+        createdDate: new Date('20/1/2020'),
         currency: 'USD'
       };
       const finalPricingData = estimateExportService.getFinalPricingData(closeoutState, estimate);
@@ -108,7 +123,7 @@ describe('EstimateExportService', () => {
         totalLabourHours: <any>{
           cellValue: 2
         },
-        estimateTotal: <any>{
+        projectTotal: <any>{
           cellValue: '0.5'
         },
         footerOverhead: <any>{
@@ -144,7 +159,7 @@ describe('EstimateExportService', () => {
       expect(finalPricingData.totalLabourHours).toEqual(
         jasmine.objectContaining(expectedFinalPricingData.totalLabourHours)
       );
-      expect(finalPricingData.estimateTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.estimateTotal));
+      expect(finalPricingData.projectTotal).toEqual(jasmine.objectContaining(expectedFinalPricingData.projectTotal));
       expect(finalPricingData.footerOverhead).toEqual(
         jasmine.objectContaining(expectedFinalPricingData.footerOverhead)
       );
@@ -242,4 +257,67 @@ describe('EstimateExportService', () => {
       });
     });
   });
+  describe('export Drawings', () => {
+    it('should get drawings data', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+
+      const drawingList : Drawing[] = <any> [
+        {
+          name:'test',
+          createdDate: '2020-07-30T08:16:22.164Z'
+        }
+      ]
+
+      const drawingData = estimateExportService.getDrawingData(drawingList);
+      const expectedDrawingData = <any>{
+        name: 'test',
+        createdDate: '7/30/2020'
+      }
+
+      expect(drawingData.drawingName.values[0]).toEqual(expectedDrawingData.name);
+      expect(drawingData.uploadedDate.values[0]).toEqual(expectedDrawingData.createdDate);
+    })
+    using.
+    cases([
+    {
+      drawingName: <any>{
+        values: ['test1','test2'],
+        translatedHeader: 'Drawing'
+      },
+      uploadedDate: <any>{
+        values: ['test3','test4'],
+        translatedHeader: 'Uploaded'
+      }
+    }
+    ])
+  .it('should update drawing worksheet with drawing information' ,(drawingData: any) => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('Drawings');
+
+      const drawingList: Drawing[] = <any> []
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService, 'getDrawingData').and.returnValue(drawingData);
+      estimateExportService.exportDrawings(worksheet, drawingList);
+
+      expect(worksheet).toBeTruthy();
+      expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
+      expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);
+       let i = 0;
+       worksheet.eachRow((row, rowNumber) => {
+         const uploadDateCell = worksheet.getCell('B' + rowNumber);
+         const nameCell = worksheet.getCell('A' + rowNumber);
+         if(rowNumber>1){
+         expect(uploadDateCell.value).toEqual(drawingData.uploadedDate.values[i]);
+         expect(nameCell.value).toEqual(drawingData.drawingName.values[i]);
+         ++i;
+        }
+       });
+    })
+  describe('exportEstimate', () => {
+    it('should export the Estimate report', () => {
+
+    })
+  })
+  })
 });

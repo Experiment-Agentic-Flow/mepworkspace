@@ -3,34 +3,38 @@ import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Workbook, Worksheet, Row } from 'exceljs';
-import { FinalPricingPayloadModel } from './../models/finalPricing';
-import { CloseoutState } from './../+state/closeout.reducer';
 import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { FinalPricingRowTemplate } from '../models/finalPricing-row-template.model';
+import { RowTemplate } from '../models/row-template.model';
 import { saveAs } from 'file-saver';
-import { FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
+import { DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
+import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 
 type fileSaverType = { saveAs: Function };
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService
+    private translocoLocaleService: TranslocoLocaleService,
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
+  selectedDrawings: any[];
 
   getExcelTemplate(): Observable<Blob> {
     return this.httpClient.get('/assets/excel_templates/EstimateExportTemplate.xlsx', { responseType: 'blob' });
   }
 
-  exportEstimate(resource: Blob, closeoutState: CloseoutState, estimate: Estimate): Observable<ArrayBuffer> {
+  exportEstimate(
+    resource: Blob,
+    closeoutState: CloseoutState,
+    estimate: Estimate,
+    allDrawings: Drawing[]
+  ): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
     return from(
@@ -40,7 +44,9 @@ export class EstimateExportService {
           const finalPricingWorksheet: Worksheet = workbook.getWorksheet('Final Pricing');
           this.exportFinalPricing(finalPricingWorksheet, closeoutState, estimate);
           finalPricingWorksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
-
+          const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
+          this.exportDrawings(drawingsWorksheet, allDrawings);
+          drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -53,12 +59,12 @@ export class EstimateExportService {
     const rowsToDelete = [];
     let columnHeaderWidth = 10;
     let columnValueWidth = 10;
-    worksheet.eachRow((row: Row, rowNumber: string) => {
+    worksheet.eachRow((row: Row, rowNumber: number) => {
       //A column is the column that contains the headers
       const headerCell = worksheet.getCell('A' + rowNumber);
 
       if (headerCell.name != null) {
-        const dataCell: FinalPricingRowTemplate = finalPricingData[headerCell.name];
+        const dataCell: RowTemplate = finalPricingData[headerCell.name];
 
         if (dataCell != null) {
           //if data cell is a removable one for the estimate region, add it to the delete array
@@ -96,11 +102,38 @@ export class EstimateExportService {
     //set columns width
     worksheet.getColumn('A').width = columnHeaderWidth;
     worksheet.getColumn('B').width = columnValueWidth;
+    worksheet.getRow('1').height = 41;
+  }
+
+  exportDrawings(worksheet: Worksheet, drawingList: Drawing[]) {
+    const drawingsData = this.getDrawingData(drawingList);
+
+    let nameColumnWidth = 10;
+    let dateColumnWidth = 10;
+
+    const drawingNameValues = [drawingsData.drawingName.translatedHeader, ...drawingsData.drawingName.values];
+    worksheet.getColumn('A').values = drawingNameValues;
+
+    const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader, ...drawingsData.uploadedDate.values];
+    worksheet.getColumn('B').values = uploadedDateValues;
+
+    drawingNameValues.forEach(drawing => {
+      nameColumnWidth =
+        typeof drawing === 'string' && drawing.length > nameColumnWidth ? drawing.length : nameColumnWidth;
+    });
+
+    uploadedDateValues.forEach(drawing => {
+      dateColumnWidth =
+        typeof drawing === 'string' && drawing.length > dateColumnWidth ? drawing.length : dateColumnWidth;
+    });
+    worksheet.getColumn('A').width = nameColumnWidth;
+    worksheet.getColumn('B').width = dateColumnWidth;
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
     const finalPricingState: FinalPricingPayloadModel = closeoutState.finalPricing;
     const totalLabourHours = closeoutState.labor.totalHours;
+    const language = this.translocoService.getActiveLang();
     const data: FinalPricingSheetTemplate = {
       estimateExport: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateExport')
@@ -114,11 +147,15 @@ export class EstimateExportService {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateNumber')
       },
       submitByDate: {
-        cellValue: this.translocoLocaleService.localizeDate(estimate.createdDate),
+        //first usage of the download button on an estimate retrieves the createdDate as a string, subsequent usage retrieve the createdDate as Date (as it is defined in model)
+        cellValue:
+          estimate.dueDate === null
+            ? null
+            : new Date(estimate.dueDate).toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.submitByDate')
       },
       exportDate: {
-        cellValue: this.translocoLocaleService.localizeDate(new Date()),
+        cellValue: new Date().toLocaleDateString(language),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.exportDate')
       },
       contentLanguage: {
@@ -139,10 +176,11 @@ export class EstimateExportService {
         cellValue: totalLabourHours,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalLaborHours')
       },
-      estimateTotal: {
+      projectTotal: {
         cellValue: this.translocoLocaleService.localizeNumber(finalPricingState.footerProjectTotal, 'decimal'),
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.estimateTotal') +
-        ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+        translatedHeader:
+          this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
       finalTotalMarkup: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.finalTotalMarkup')
@@ -279,9 +317,33 @@ export class EstimateExportService {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
       },
-      subContractors_adjustment: <FinalPricingRowTemplate>{
+      subContractors_adjustment: {
         cellValue: finalPricingState.subContractorsPricing.adjustment,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.adjustment') + ' (%):'
+      }
+    };
+    return data;
+  }
+
+  getDrawingData(drawingList: Drawing[]) {
+    const names: string[] = [];
+    const uploadedDates: string[] = [];
+    const language = this.translocoService.getActiveLang();
+
+    drawingList.forEach(drawing => {
+      if (drawing.createdDate != null) {
+        names.push(drawing.name);
+        uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language));
+      }
+    });
+    const data: DrawingsSheetTemplate = {
+      drawingName: {
+        values: names,
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.drawing')
+      },
+      uploadedDate: {
+        values: uploadedDates,
+        translatedHeader: this.translocoService.translate('estimateExport.drawings.uploaded')
       }
     };
     return data;
