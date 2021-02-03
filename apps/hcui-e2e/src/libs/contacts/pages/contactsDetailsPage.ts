@@ -248,8 +248,8 @@ export class ContactsDetailsPage {
   async getContactsTableItems(): Promise<string> {
     return await this.tableContactsItems.getText();
   }
-  async getContactsTableFirstItem(): Promise<string> {
-    return await this.tableContactsItems.get(0).getText();
+  async getContactsFromTable(index: number): Promise<string> {
+    return await this.tableContactsItems.get(index).getText();
   }
 
   //Method to ckick on the first contact of the list
