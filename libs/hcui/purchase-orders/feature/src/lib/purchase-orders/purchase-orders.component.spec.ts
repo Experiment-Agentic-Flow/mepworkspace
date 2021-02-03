@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonTestDoublesModule } from '@hcworkspace/ui-common';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 
@@ -16,7 +15,7 @@ describe('PurchaseOrdersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub],
-      imports: [TranslocoTestingModule, UiCommonTestDoublesModule],
+      imports: [TranslocoTestingModule],
       providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
     }).compileComponents();
   });

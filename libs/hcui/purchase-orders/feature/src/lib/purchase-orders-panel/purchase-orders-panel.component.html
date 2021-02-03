@@ -6,12 +6,12 @@
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-footer">
-      <trimble-button className="btn-secondary" id="cancelCreateNewPurchaseOrder" (onClick)="closePanel()">
+      <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
         {{t('cancelButton')}}
-      </trimble-button>
-      <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="closePanel()">
+      </button>
+      <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()">
         {{t('createButton')}}
-      </trimble-button>
+      </button>
     </div>
   </ng-template>
 </mep-ui-slider-panel>

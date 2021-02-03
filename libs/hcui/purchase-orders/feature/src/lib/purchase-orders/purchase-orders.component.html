@@ -5,9 +5,10 @@
     </div>
   </div>
   <div class="row purchase-orders-create-button">
-    <trimble-button className="btn-primary" id="createNewPurchaseOrder" (onClick)="openPurchaseOrdersPanel()">
+    <button class="t-button --small" type="button" id="createNewPurchaseOrder"
+      (click)="openPurchaseOrdersPanel()">
       {{t('createPurchaseOrderButton')}}
-    </trimble-button>
+    </button>
   </div>
   <div>
     <mep-purchase-orders-panel [isPanelOpen]="isPurchaseOrdersPanelOpen"
