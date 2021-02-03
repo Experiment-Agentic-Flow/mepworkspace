@@ -1331,6 +1331,23 @@
       "drawingsSheet": "Dessins",
       "drawing": "Dessin",
       "uploaded": "Téléchargé"
+    },
+    "bom":{
+      "bomSheet": "Liste de matériaux",
+      "itemType": "Type d'article",
+      "catalogNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "size": "Dimensions",
+      "manufacturer": "Fabricant",
+      "vendor": "Fournisseur",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "netPrice": "Prix net",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "labor": "Main d'œuvre",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'œuvre"
     }
   }
 }
