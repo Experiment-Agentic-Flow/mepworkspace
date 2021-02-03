@@ -12,6 +12,7 @@ import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
+import { LogsFacade } from '@hcworkspace/logger';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +28,8 @@ export class EstimateLineItemService {
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
-    private topazSearchService: TopazSearchService
+    private topazSearchService: TopazSearchService,
+    private logsFacade: LogsFacade
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
   }
@@ -38,7 +40,8 @@ export class EstimateLineItemService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
-      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
+      errorHandler: (error) => this.onError(error)
     }
 
     const store = AspNetData.createStore(options);
@@ -57,8 +60,13 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  updateCustomItemSubmittedSource(isSubmitted: boolean) {
-    this.customItemSubmittedSource.next(isSubmitted);
+  onError(error: Error){
+    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    this.updateCustomItemSubmittedSource(true);
+  }
+
+  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
+    this.customItemSubmittedSource.next(shouldClearForm);
   }
 
   onBeforeSend(method: any, options: any, accessToken: string): any {
