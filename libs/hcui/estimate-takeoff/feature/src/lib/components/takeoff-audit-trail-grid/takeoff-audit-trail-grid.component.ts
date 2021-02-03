@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-// import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable, Subject, BehaviorSubject } from 'rxjs';
 import { delayWhen, filter, map, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -27,13 +26,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   private readonly keyFieldName = 'id';
-  private isUpdating$ = new BehaviorSubject(false);
 
   constructor(
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
-    private translocoService: TranslocoService,
-    private router: Router
+    private translocoService: TranslocoService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
