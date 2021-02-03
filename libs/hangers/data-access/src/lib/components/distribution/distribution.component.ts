@@ -58,18 +58,13 @@ export class DistributionComponent implements OnInit {
   }
 
   createTable(model: any): void {
-    this.distributionTableWSService.createTable(model).subscribe(error => {
-      console.log(error);
-    });
+    this.distributionTableWSService.createTable(model).subscribe();
   }
 
   updateTable(tableId: string, table: Table): void {
     this.distributionTableWSService.updateTable(tableId, table).subscribe(
       response => {
         this.updatedTable = response;
-      },
-      error => {
-        console.log(error);
       }
     );
   }
@@ -78,17 +73,12 @@ export class DistributionComponent implements OnInit {
     this.distributionTableWSService.updateDistributionPreferences(userId, updatedPreference).subscribe(
       response => {
         this.updatedPreference = response;
-      },
-      error => {
-        console.log(error);
       }
     );
   }
 
   deleteTable(tableId: string) {
-    this.distributionTableWSService.deleteTable(tableId).subscribe(error => {
-      console.log(error);
-    });
+    this.distributionTableWSService.deleteTable(tableId).subscribe();
   }
 
   onPresetChange(event) {
