@@ -147,25 +147,25 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     if ( e.rowIndex === undefined) { return; }
 
     // Only select/deselect row when clicking designated selection column cells
-    if ( e.columnIndex === 0 ) {
-      const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data.id) ) {
-        // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
-        // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => {
-          grid.deselectRows(e.data.id);
-          this.selectedItemId = undefined;
-          this.itemManagerFacade.setSelectedItem(undefined);
-          this.selectedItem = undefined;
-        });
-      }
-      else {
-        grid.selectRowsByIndexes([e.rowIndex]);
-        this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
-        this.itemManagerFacade.setSelectedItem(this.selectedItemId);
-        this.selectedItem = grid.getSelectedRowsData()[0];
-      }
+   
+    const grid = this.itemListGrid.instance;
+    if ( grid.isRowSelected(e.data.id) ) {
+      // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
+      // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
+      setTimeout(() => {
+        grid.deselectRows(e.data.id);
+        this.selectedItemId = undefined;
+        this.itemManagerFacade.setSelectedItem(undefined);
+        this.selectedItem = undefined;
+      });
     }
+    else {
+      grid.selectRowsByIndexes([e.rowIndex]);
+      this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
+      this.itemManagerFacade.setSelectedItem(this.selectedItemId);
+      this.selectedItem = grid.getSelectedRowsData()[0];
+    }
+    
 
     // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
     // so we need to stop events propagating here
