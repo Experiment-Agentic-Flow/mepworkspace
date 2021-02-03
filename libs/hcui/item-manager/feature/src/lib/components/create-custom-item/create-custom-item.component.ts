@@ -86,7 +86,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
-  private setFormData(){
+  setFormData(){
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
   }
