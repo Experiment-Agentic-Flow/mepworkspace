@@ -5,7 +5,7 @@ import { createPagingOptions, DxPagingOptions } from './paging-options';
 import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions } from './selection-options';
 import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
-
+import { dxDataGridOptions, dxDataGridColumn } from 'devextreme/ui/data_grid'
 
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
@@ -32,10 +32,12 @@ export interface DxGridOptions {
   width: number | string;
   onContentReady?: (event) => void;
   onEditorPreparing?: (event) => void;
+  
 }
 
-export interface MEPGridOptions extends DxGridOptions {
+export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'> {
   currencySymbol?: string;
+  columns: MEPColumnOptions
   extensionMethods?: MEPExtensionMethods;
 }
 

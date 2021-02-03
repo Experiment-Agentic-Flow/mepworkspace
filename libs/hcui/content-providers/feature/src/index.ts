@@ -6,4 +6,5 @@ export * from './lib/providers/luckins/luckins-content-provider';
 export * from './lib/providers/luckins/luckins-igh-content-provider';
 export * from './lib/providers/topaz/topaz-ca-electrical-content-provider';
 export * from './lib/providers/topaz/topaz-us-electrical-content-provider';
-export * from './lib/providers/content-provider'
+export * from './lib/models/content-provider'
+export * from './lib/models/content-item.model'

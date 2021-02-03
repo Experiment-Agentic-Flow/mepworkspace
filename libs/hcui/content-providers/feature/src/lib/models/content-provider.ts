@@ -1,8 +1,9 @@
 import { ContentSearchProviderConfig } from "@hcworkspace/shared/content-search/feature";
 import { Observable } from "rxjs";
+import { ContentItem } from "./content-item.model";
 
 export interface ContentProvider {
     providerKey: string
     contentSearchConfig: ContentSearchProviderConfig
-    getItemDetails: <T, U>(itemId: string, mapper: (item: U) => T) => Observable<T>;
+    getItemDetails: (itemId: string) => Observable<ContentItem>;
 }
