@@ -542,32 +542,31 @@ describe('CreateCustomItemComponent', () => {
   });
 
   describe('selectedItem input', () => {
-    it('Should call editForm if customItemFormModel is not null and not call clearForm', () => {
+    it('Should call editForm if customItemFormModel is not null and not call setFormData', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const editFormSpy =  spyOn(component, 'editForm');
-      const clearFormSpy =  spyOn(component, 'clearForm');
+      const setFormDataSpy =  spyOn(component, 'setFormData');
 
       const item = <any>{id: "test"};
 
       component.selectedItem = item;
 
       expect(editFormSpy).toHaveBeenCalledWith(item);
-      expect(clearFormSpy).not.toHaveBeenCalled();
+      expect(setFormDataSpy).not.toHaveBeenCalled();
     });
 
-    it('Should call clearForm if customItemFormModel is null and not call editForm', () => {
+    it('Should call setFormData if customItemFormModel is null and not call editForm', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const editFormSpy =  spyOn(component, 'editForm');
-      const clearFormSpy =  spyOn(component, 'clearForm');
-
+      const setFormDataSpy =  spyOn(component, 'setFormData');
       const item = null;
 
       component.selectedItem = item;
 
       expect(editFormSpy).not.toHaveBeenCalled();
-      expect(clearFormSpy).toHaveBeenCalled();
+      expect(setFormDataSpy).toHaveBeenCalled();
     });
   });
 
