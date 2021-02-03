@@ -8,9 +8,11 @@ import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { RowTemplate } from '../models/row-template.model';
 import { saveAs } from 'file-saver';
-import { DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
+import { BomSheetTemplate, DrawingsSheetTemplate, FinalPricingSheetTemplate } from './../models/estimate-export-sheet.model';
 import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
+import { PricedItemViewModel } from '@hcworkspace/hcui/summary/feature';
 
 type fileSaverType = { saveAs: Function };
 
@@ -19,7 +21,7 @@ export class EstimateExportService {
   constructor(
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
-    private translocoLocaleService: TranslocoLocaleService,
+    private translocoLocaleService: TranslocoLocaleService
   ) {}
 
   fileSaver: fileSaverType = { saveAs };
@@ -33,13 +35,14 @@ export class EstimateExportService {
     resource: Blob,
     closeoutState: CloseoutState,
     estimate: Estimate,
-    allDrawings: Drawing[]
+    allDrawings: Drawing[],
+    pricedItems: PricedItem[]
   ): Observable<ArrayBuffer> {
     const workbook: Workbook = new Workbook();
     const arrayBuffer = new Response(resource).arrayBuffer();
     return from(
       arrayBuffer
-        .then(data => workbook.xlsx.load(data))
+        .then((data) => workbook.xlsx.load(data))
         .then(() => {
           const finalPricingWorksheet: Worksheet = workbook.getWorksheet('Final Pricing');
           this.exportFinalPricing(finalPricingWorksheet, closeoutState, estimate);
@@ -47,6 +50,10 @@ export class EstimateExportService {
           const drawingsWorksheet: Worksheet = workbook.getWorksheet('Drawings');
           this.exportDrawings(drawingsWorksheet, allDrawings);
           drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
+          const bomWorksheet: Worksheet = workbook.getWorksheet('BOM');
+          this.exportBom(bomWorksheet, pricedItems);
+          bomWorksheet.name = "BOM"
+
           return workbook.xlsx.writeBuffer();
         })
     );
@@ -117,17 +124,132 @@ export class EstimateExportService {
     const uploadedDateValues = [drawingsData.uploadedDate.translatedHeader, ...drawingsData.uploadedDate.values];
     worksheet.getColumn('B').values = uploadedDateValues;
 
-    drawingNameValues.forEach(drawing => {
+    drawingNameValues.forEach((drawing) => {
       nameColumnWidth =
         typeof drawing === 'string' && drawing.length > nameColumnWidth ? drawing.length : nameColumnWidth;
     });
 
-    uploadedDateValues.forEach(drawing => {
+    uploadedDateValues.forEach((drawing) => {
       dateColumnWidth =
         typeof drawing === 'string' && drawing.length > dateColumnWidth ? drawing.length : dateColumnWidth;
     });
     worksheet.getColumn('A').width = nameColumnWidth;
     worksheet.getColumn('B').width = dateColumnWidth;
+  }
+
+
+  exportBom(worksheet: Worksheet, pricedItems: PricedItem[]) {
+    const bomData = this.getBomData(this.itemRollUp(pricedItems));
+
+    let itemTypeColumnWidth = 10;
+    let catalogNumberColumnWidth = 10;
+    let itemDescriptionColumnWidth = 10;
+    let sizeColumnWidth = 10;
+    let manufacturerColumnWidth = 10;
+    let vendorColumnWidth = 10;
+
+    let quantityColumnWidth = bomData.quantity.translatedHeader.length;
+    let priceColumnWidth = bomData.price.translatedHeader.length;
+    let discountMultiplierColumnWidth = bomData.discountMultiplier.translatedHeader.length;
+    let netPriceColumnWidth = bomData.netPrice.translatedHeader.length;
+
+    let priceLaborUnitColumnWidth = 10;
+
+    let laborColumnWidth = bomData.labor.translatedHeader.length;
+    let totalPriceColumnWidth = bomData.totalPrice.translatedHeader.length;
+    let totalLaborColumnWidth = bomData.totalLabor.translatedHeader.length;
+
+    const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
+    worksheet.getColumn('A').values = itemTypeValues;
+
+    const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
+    worksheet.getColumn('B').values = catalogNumberValues;
+
+    const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
+    worksheet.getColumn('C').values = itemDescriptionValues;
+
+    const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
+    worksheet.getColumn('D').values = sizeValues;
+
+    const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
+    worksheet.getColumn('E').values = manufacturerValues;
+
+    const vendorValues = [bomData.vendor.translatedHeader, ...bomData.vendor.values];
+    worksheet.getColumn('F').values = vendorValues;
+
+    const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
+    worksheet.getColumn('G').values = quantityValues;
+
+    const priceValues = [bomData.price.translatedHeader, ...bomData.price.values];
+    worksheet.getColumn('H').values = priceValues;
+
+    const discountMultiplierValues = [bomData.discountMultiplier.translatedHeader, ...bomData.discountMultiplier.values];
+    worksheet.getColumn('I').values = discountMultiplierValues;
+
+    const netPriceValues = [bomData.netPrice.translatedHeader, ...bomData.netPrice.values];
+    worksheet.getColumn('J').values = netPriceValues;
+
+    const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
+    worksheet.getColumn('K').values = priceLaborUnitValues;
+
+    const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
+    worksheet.getColumn('L').values = laborValues;
+
+    const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
+    worksheet.getColumn('M').values = totalPriceValues;
+
+    const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
+    worksheet.getColumn('N').values = totalLaborValues;
+
+    itemTypeValues.forEach((entry) => {
+      itemTypeColumnWidth =
+        typeof entry === 'string' && entry.length > itemTypeColumnWidth ? entry.length : itemTypeColumnWidth;
+    });
+
+    catalogNumberValues.forEach((entry) => {
+      catalogNumberColumnWidth =
+        typeof entry === 'string' && entry.length > catalogNumberColumnWidth ? entry.length : catalogNumberColumnWidth;
+    });
+
+    itemDescriptionValues.forEach((entry) => {
+      itemDescriptionColumnWidth =
+        typeof entry === 'string' && entry.length > itemDescriptionColumnWidth ? entry.length : itemDescriptionColumnWidth;
+    });
+
+    sizeValues.forEach((entry) => {
+      sizeColumnWidth =
+        typeof entry === 'string' && entry.length > sizeColumnWidth ? entry.length : sizeColumnWidth;
+    });
+
+    manufacturerValues.forEach((entry) => {
+      manufacturerColumnWidth =
+        typeof entry === 'string' && entry.length > manufacturerColumnWidth ? entry.length : manufacturerColumnWidth;
+    });
+
+    vendorValues.forEach((entry) => {
+      vendorColumnWidth =
+        typeof entry === 'string' && entry.length > vendorColumnWidth ? entry.length : vendorColumnWidth;
+    });
+
+    priceLaborUnitValues.forEach((entry) => {
+      priceLaborUnitColumnWidth =
+        typeof entry === 'string' && entry.length > priceLaborUnitColumnWidth ? entry.length : priceLaborUnitColumnWidth;
+    });
+
+    worksheet.getColumn('A').width = itemTypeColumnWidth;
+    worksheet.getColumn('B').width = catalogNumberColumnWidth;
+    worksheet.getColumn('C').width = itemDescriptionColumnWidth;
+    worksheet.getColumn('D').width = sizeColumnWidth;
+    worksheet.getColumn('E').width = manufacturerColumnWidth;
+    worksheet.getColumn('F').width = vendorColumnWidth;
+    worksheet.getColumn('G').width = quantityColumnWidth;
+    worksheet.getColumn('H').width = priceColumnWidth;
+    worksheet.getColumn('I').width = discountMultiplierColumnWidth;
+    worksheet.getColumn('J').width = netPriceColumnWidth;
+    worksheet.getColumn('K').width = priceLaborUnitColumnWidth;
+    worksheet.getColumn('L').width = laborColumnWidth;
+    worksheet.getColumn('M').width = totalPriceColumnWidth;
+    worksheet.getColumn('N').width = totalLaborColumnWidth;
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {
@@ -330,7 +452,7 @@ export class EstimateExportService {
     const uploadedDates: string[] = [];
     const language = this.translocoService.getActiveLang();
 
-    drawingList.forEach(drawing => {
+    drawingList.forEach((drawing) => {
       if (drawing.createdDate != null) {
         names.push(drawing.name);
         uploadedDates.push(new Date(drawing.createdDate).toLocaleDateString(language));
@@ -344,10 +466,137 @@ export class EstimateExportService {
       uploadedDate: {
         values: uploadedDates,
         translatedHeader: this.translocoService.translate('estimateExport.drawings.uploaded')
-      }
+      },
     };
     return data;
   }
+
+  getBomData(pricedItemList: PricedItemViewModel[]) {
+    const itemTypeList: string[] = [];
+    const catalogueNumberList: string[] = [];
+    const itemDescriptionList: string[] = [];
+    const sizeList: string[] = [];
+    const manufacturerList: string[] = [];
+    const vendorList: string[] = [];
+    const quantityList: number[] = [];
+    const priceList: number[] = [];
+    const discountMultiplierList: number[] = [];
+    const netPriceList: number[] = [];
+    const priceLaborUnitList: string[] = [];
+    const laborList: number[] = [];
+    const totalPriceList: number[] = [];
+    const totalLaborList: number[] = [];
+    const language = this.translocoService.getActiveLang();
+
+    pricedItemList.forEach((pricedItem : PricedItemViewModel) => {
+      itemTypeList.push(pricedItem.itemType);
+      catalogueNumberList.push(pricedItem.catalogueNumber);
+      itemDescriptionList.push(pricedItem.itemDescription);
+      sizeList.push(pricedItem.size);
+      manufacturerList.push(pricedItem.manufacturer);
+      vendorList.push(pricedItem.vendor);
+      quantityList.push(pricedItem.quantity);
+      priceList.push(pricedItem.price);
+      discountMultiplierList.push(pricedItem.discountMultiplier);
+      netPriceList.push(pricedItem.netPrice);
+      priceLaborUnitList.push(pricedItem.pricePerUnit);
+      laborList.push(pricedItem.laborHours);
+      totalPriceList.push(this.calculateTotalPrice(pricedItem.quantity, pricedItem.netPrice, pricedItem.pricePerUnit));
+      totalLaborList.push(this.calculateTotalLaborHours(pricedItem.laborHours, pricedItem.laborFactor, pricedItem.quantity, pricedItem.pricePerUnit));
+    });
+    const data: BomSheetTemplate = {
+      itemType: {
+        values: itemTypeList,
+        translatedHeader: "Item Type",
+      },
+      catalogNumber: {
+        values: catalogueNumberList,
+        translatedHeader: "Catalog Number",
+      },
+      itemDescription: {
+        values: itemDescriptionList,
+        translatedHeader: "Item Description",
+      },
+      size: {
+        values: sizeList,
+        translatedHeader: "Size",
+      },
+      manufacturer: {
+        values: manufacturerList,
+        translatedHeader: "Manufacturer",
+      },
+      vendor: {
+        values: vendorList,
+        translatedHeader: "Vendor",
+      },
+      quantity: {
+        values: quantityList,
+        translatedHeader: "Quantity",
+      },
+      price: {
+        values: priceList,
+        translatedHeader: "Price",
+      },
+      discountMultiplier: {
+        values: discountMultiplierList,
+        translatedHeader: "Discount Multiplier",
+      },
+      netPrice: {
+        values: netPriceList,
+        translatedHeader: "Net Price",
+      },
+      priceLaborUnit: {
+        values: priceLaborUnitList,
+        translatedHeader: "Price Labor Unit",
+      },
+      labor: {
+        values: laborList,
+        translatedHeader: "Labor",
+      },
+      totalPrice: {
+        values: totalPriceList,
+        translatedHeader: "Total Price",
+      },
+      totalLabor: {
+        values: totalLaborList,
+        translatedHeader: "Total Labor",
+      },
+    };
+    return data;
+  }
+  round(number: number, decimals: number) {
+    return Number(Math.round(<any>(number + 'e' + decimals)) + 'e-' + decimals);
+  }
+  calculateTotalPrice(quantity, netPrice, pricePerUnit) {
+    let total = quantity * netPrice;
+    const converted = Number(pricePerUnit);
+    if (!Number.isNaN(converted) && converted > 0) {
+      total /= converted;
+    }
+    return this.round(total, 2);
+  }
+
+
+  calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
+    let total = laborHours * laborFactor * quantity;
+    const converted = Number(pricePerUnit);
+    if (!Number.isNaN(converted) && converted > 0) {
+      total /= converted;
+    }
+    return total;
+  }
+
+  private itemRollUp = (items: PricedItem[]) => {
+    const keys = ['fittingId', 'size'];
+    const modelMap: { [key: string]: PricedItemViewModel; } = {};
+    items.forEach((item) => {
+      const mapKey = keys.reduce((key, rollUpKey) => key += item[rollUpKey], '');
+      modelMap[mapKey] = modelMap[mapKey] || new PricedItemViewModel();
+      modelMap[mapKey].addItem(item);
+    });
+    return Object.values(modelMap);
+  }
+
 
   downloadEstimateReport(data: ArrayBuffer, type: string) {
     const blob = new Blob([data], { type: type });
