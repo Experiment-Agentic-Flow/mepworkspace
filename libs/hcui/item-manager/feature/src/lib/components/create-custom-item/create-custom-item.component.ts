@@ -39,7 +39,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
       this.editForm(this._selectedItem);
     }
     else{
-      this.clearForm();
+      this.setFormData();
     }
 
   }
@@ -82,10 +82,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private decimalPipe: DecimalPipe
   ) {
     //needs to be created before inputs are set
+    this.setFormData();
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
+  }
+
+  private setFormData(){
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-
-    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
   public get price() {
