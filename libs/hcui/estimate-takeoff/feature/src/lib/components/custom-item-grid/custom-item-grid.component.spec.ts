@@ -9,14 +9,11 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 
 describe('CustomItemGridComponent', () => {
-
   beforeEach(() => {
     const customItemGridConfigFactoryStub = <any>{
       getGridOptions() {
-        return {
-          columnDefinitions: []
-        };
-      }
+        return <any>{ editing: {}, scrolling: {}, dataSource: <any>{} };
+      },
     };
     const stateService = { contentViewType$: EMPTY };
 
@@ -25,55 +22,45 @@ describe('CustomItemGridComponent', () => {
       declarations: [CustomItemGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: CustomItemGridConfigFactory, useFactory: () => customItemGridConfigFactoryStub },
-        { provide: StateService, useFactory: () => stateService }
-      ]
+        { provide: StateService, useFactory: () => stateService },
+      ],
     }).compileComponents();
   });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.gridOptions = <any>{
-      editing: {
-        mode: 'cell'
-      },
-      scrolling: {
-        showScrollbar: 'onHover'
-      },
-      remoteOperations: true,
-      dataSource: <any> {}
-    }
-  
+    component.gridOptions = <any>{};
+
     fixture.detectChanges();
 
     expect(component).toBeTruthy();
   });
 
-  it('should retrieve the grid configuration', () => {
+  it('should get the grid configuration from CustomItemGridConfigFactory and set the options', () => {
     const stateservice = TestBed.inject(StateService);
     stateservice.contentViewType$ = of(ContentViewType.UK);
     const customItemGridConfigFactory: CustomItemGridConfigFactory = TestBed.inject(CustomItemGridConfigFactory);
-    const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions').and.returnValue(<any>{
-      options: []
-    });
+    const customItemGridConfigFactorySpy = spyOn(customItemGridConfigFactory, 'getGridOptions');
 
     const fixture = TestBed.createComponent(CustomItemGridComponent);
     const component = fixture.componentInstance;
-    component.dataSource = <any> {};
+    component.dataSource = <any>{};
+    fixture.detectChanges();
 
-    component.gridOptions = <any>{
+    expect(customItemGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.UK);
+
+    const expectedGridOptions = <any>{
       editing: {
-        mode: 'cell'
+        mode: 'cell',
       },
       scrolling: {
-        showScrollbar: 'onHover'
+        showScrollbar: 'onHover',
       },
       remoteOperations: true,
-      dataSource: <any> {}
-    }
-  
-    fixture.detectChanges();
-    
-    expect(customItemGridConfigFactorySpy).toHaveBeenCalledWith(ContentViewType.UK);
+      dataSource: <any>{},
+    };
+
+    expect(component.gridOptions).toEqual(expectedGridOptions);
   });
 });
