@@ -13,7 +13,7 @@ import { DotNetRequestMessageService } from 'web-browser-bridge';
 import { Store, StoreModule } from '@ngrx/store';
 import { hangersReducer } from '../../+state/hangers.reducer';
 
-describe('SelectionComponent', () => {
+fdescribe('SelectionComponent', () => {
   let component: SelectionComponent;
   let fixture: ComponentFixture<SelectionComponent>;
 
@@ -44,7 +44,7 @@ describe('SelectionComponent', () => {
 
   it('should send selection', () => {
     const event = {
-      selectedItem: {
+      itemData: {
         ID: 'dummySelection'
       }
     };
@@ -76,7 +76,7 @@ describe('SelectionComponent', () => {
 
   it('should get no response', () => {
     const event = {
-      selectedItem: {
+      itemData: {
         ID: 'dummySelection'
       }
     };

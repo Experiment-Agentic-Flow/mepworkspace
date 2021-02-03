@@ -1,48 +1,136 @@
 <?xml version="1.0"?>
-<testsuite name="HeadlessChrome 77.0.3844 (Windows 10.0.0)" package="" timestamp="2021-02-03T13:27:33" id="0" hostname="SKOVACS-RO-DE" tests="103" errors="0" failures="0" time="0.178">
+<testsuite name="HeadlessChrome 77.0.3844 (Windows 10.0.0)" package="" timestamp="2021-02-03T13:42:04" id="0" hostname="SKOVACS-RO-DE" tests="103" errors="0" failures="0" time="0.108">
   <properties>
     <property name="browser.fullName" value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/77.0.3844.0 Safari/537.36"/>
   </properties>
-  <testcase name="DistributionTableWsService should get the correct distributionPreference" time="0.142" classname="DistributionTableWsService"/>
-  <testcase name="DistributionTableWsService should be created" time="0.009" classname="DistributionTableWsService"/>
-  <testcase name="DistributionTableWsService should put the correct data" time="0.005" classname="DistributionTableWsService"/>
-  <testcase name="DistributionTableWsService should post the correct data" time="0.006" classname="DistributionTableWsService"/>
-  <testcase name="DistributionTableWsService should get all tables" time="0.009" classname="DistributionTableWsService"/>
-  <testcase name="DistributionTableWsService should get the correct table" time="0.007" classname="DistributionTableWsService"/>
-  <testcase name="OptionsComponent should set preferences" time="0" classname="OptionsComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="OptionsComponent should create" time="0" classname="OptionsComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="HttpInterceptorService should be created" time="0" classname="HttpInterceptorService">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersModelChecksService getCheckIssueDefinitions should send request" time="0" classname="HangersModelChecksService">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersModelChecksService should be created" time="0" classname="HangersModelChecksService">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersModelChecksService getCheckIssues should send request" time="0" classname="HangersModelChecksService">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersModelChecksService runChecks should send request" time="0" classname="HangersModelChecksService">
-    <skipped/>
-  </testcase>
+  <testcase name="SelectionComponent should get no response" time="0.085" classname="SelectionComponent"/>
+  <testcase name="SelectionComponent should create" time="0.009" classname="SelectionComponent"/>
+  <testcase name="SelectionComponent should send no selection" time="0.007" classname="SelectionComponent"/>
+  <testcase name="SelectionComponent should send selection" time="0.007" classname="SelectionComponent"/>
   <testcase name="HangersPropertiesClientService should be created" time="0" classname="HangersPropertiesClientService">
     <skipped/>
   </testcase>
   <testcase name="HangersPropertiesClientService startReportCreation should send request" time="0" classname="HangersPropertiesClientService">
     <skipped/>
   </testcase>
-  <testcase name="HangerURLProvider getURL should return url" time="0" classname="HangerURLProvider">
+  <testcase name="HangerURLProvider getToken should return token" time="0" classname="HangerURLProvider">
     <skipped/>
   </testcase>
   <testcase name="HangerURLProvider should be created" time="0" classname="HangerURLProvider">
     <skipped/>
   </testcase>
-  <testcase name="HangersConfigService should be created" time="0" classname="HangersConfigService">
+  <testcase name="HangersDataAccesModule should create" time="0" classname="HangersDataAccesModule">
+    <skipped/>
+  </testcase>
+  <testcase name="OptionsComponent should create" time="0" classname="OptionsComponent">
+    <skipped/>
+  </testcase>
+  <testcase name="OptionsComponent should set preferences" time="0" classname="OptionsComponent">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersUiClientService getTicketFromSession should send request" time="0" classname="HangersUiClientService">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersUiClientService should be created" time="0" classname="HangersUiClientService">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersUiClientService getCalculationStatus should send request" time="0" classname="HangersUiClientService">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersUiUrlService should be created" time="0" classname="HangersUiUrlService">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersProgressConfigurator should create prepare resolve" time="0" classname="HangersProgressConfigurator">
+    <skipped/>
+  </testcase>
+  <testcase name="SelectionService getSelectionOptions should get the selection options from SelectionService" time="0" classname="SelectionService getSelectionOptions">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistributionSuccess should dispatch PollUploadModelStatus" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionSuccess" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure accessToken and sessionId are null" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure access_token is null" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistributionSuccess should dispatch LoadUserPreferences" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistributionFailure should dispatch InitDistributionNoAction" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionNoAction" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure sessionId is null" time="0" classname="Initialize Distribution Effects Test">
+    <skipped/>
+  </testcase>
+  <testcase name="HttpInterceptorService should be created" time="0" classname="HttpInterceptorService">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PrepareDistributionFailure should dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatusSuccess should dispatch StartPreCheck" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferences should dispatch LoadUserPreferencesSuccess" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests StartPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests StartPreCheck should log error and dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus failed should dispatch PrepareDistributionFailure " time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus completed should dispatch RunCheckFinished" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Warning" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished completed should dispatch CheckFinished" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Information" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferencesSuccess should dispatch PollUploadModelStatus" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled" time="0" classname="Hangers Prepare Distribution Effects Tests">
+    <skipped/>
+  </testcase>
+  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatus" time="0" classname="Hangers Prepare Distribution Effects Tests">
     <skipped/>
   </testcase>
   <testcase name="HangersConfigService getEstimate should return null" time="0" classname="HangersConfigService getEstimate">
@@ -54,43 +142,64 @@
   <testcase name="HangersConfigService isAvailable should be true" time="0" classname="HangersConfigService isAvailable">
     <skipped/>
   </testcase>
-  <testcase name="LoadingSpinnerComponent should create" time="0" classname="LoadingSpinnerComponent">
+  <testcase name="HangersConfigService should be created" time="0" classname="HangersConfigService">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistributionFailure should dispatch InitDistributionNoAction" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="ReducerTests InitTablesSuccess reducer test" time="0" classname="ReducerTests">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistributionSuccess should dispatch LoadUserPreferences" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="ReducerTests InitTableSuccess reducer test" time="0" classname="ReducerTests">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistributionSuccess should dispatch PollUploadModelStatus" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="ReducerTests InitDistributionSuccess reducer test" time="0" classname="ReducerTests">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionSuccess" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="ReducerTests UpdateValidSelection reducer test" time="0" classname="ReducerTests">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure access_token is null" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="ReducerTests InitPreferencesSuccess reducer test" time="0" classname="ReducerTests">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure accessToken and sessionId are null" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="UserpreferencesComponent should create" time="0" classname="UserpreferencesComponent">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionFailure sessionId is null" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="HangersSelectorTest Should select distributionPreferences " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
-  <testcase name="Initialize Distribution Effects Test InitDistribution should dispatch InitDistributionNoAction" time="0" classname="Initialize Distribution Effects Test">
+  <testcase name="HangersSelectorTest Should select table " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
-  <testcase name="HttpService execute get Request should call httpService" time="0" classname="HttpService">
+  <testcase name="HangersSelectorTest Should select platformURL " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
-  <testcase name="HttpService execute put request should call httpservice with body" time="0" classname="HttpService">
+  <testcase name="HangersSelectorTest Should select hangersOptions " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
-  <testcase name="HttpService execute post Request should call httpservice with body" time="0" classname="HttpService">
+  <testcase name="HangersSelectorTest Should select sessionId " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
-  <testcase name="HttpService execute delete request should call httpservice with body" time="0" classname="HttpService">
+  <testcase name="HangersSelectorTest Should select prepareStatus " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select accessToken " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select hangersOptionsLoaded " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select tables " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select issues " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select validSelection " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select distributionKey " time="0" classname="HangersSelectorTest">
+    <skipped/>
+  </testcase>
+  <testcase name="HangersSelectorTest Should select progressStatus " time="0" classname="HangersSelectorTest">
     <skipped/>
   </testcase>
   <testcase name="Hanger Distribution Router should send request on swiching selection" time="0" classname="Hanger Distribution Router">
@@ -102,166 +211,58 @@
   <testcase name="Hanger Distribution Router should be created" time="0" classname="Hanger Distribution Router">
     <skipped/>
   </testcase>
-  <testcase name="HangersShellComponent should create" time="0" classname="HangersShellComponent">
+  <testcase name="HangerURLProvider should be created" time="0" classname="HangerURLProvider">
     <skipped/>
   </testcase>
-  <testcase name="HangersDataAccesModule should create" time="0" classname="HangersDataAccesModule">
-    <skipped/>
-  </testcase>
-  <testcase name="ReducerTests InitTableSuccess reducer test" time="0" classname="ReducerTests">
-    <skipped/>
-  </testcase>
-  <testcase name="ReducerTests InitTablesSuccess reducer test" time="0" classname="ReducerTests">
-    <skipped/>
-  </testcase>
-  <testcase name="ReducerTests UpdateValidSelection reducer test" time="0" classname="ReducerTests">
-    <skipped/>
-  </testcase>
-  <testcase name="ReducerTests InitDistributionSuccess reducer test" time="0" classname="ReducerTests">
-    <skipped/>
-  </testcase>
-  <testcase name="ReducerTests InitPreferencesSuccess reducer test" time="0" classname="ReducerTests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Warning" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Information" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatus" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus completed should dispatch RunCheckFinished" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatusSuccess should dispatch StartPreCheck" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollCheckStatus failed should dispatch PrepareDistributionFailure " time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PrepareDistributionFailure should dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests StartPreCheck should log error and dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests StartPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferences should dispatch LoadUserPreferencesSuccess" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferencesSuccess should dispatch PollUploadModelStatus" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished failed should dispatch PrepareDistributionFailure" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests LoadUserPreferencesFailure should log error and dispatch PrepareDistributionIgnore" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests RunCheckFinished completed should dispatch CheckFinished" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="Hangers Prepare Distribution Effects Tests PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded" time="0" classname="Hangers Prepare Distribution Effects Tests">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersUiUrlService should be created" time="0" classname="HangersUiUrlService">
-    <skipped/>
-  </testcase>
-  <testcase name="HangersProgressConfigurator should create prepare resolve" time="0" classname="HangersProgressConfigurator">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent update table" time="0" classname="DistributionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent delete" time="0" classname="DistributionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent update preference" time="0" classname="DistributionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent should create distribution component" time="0" classname="DistributionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent get preference by userId" time="0" classname="DistributionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="DistributionComponent get table by id" time="0" classname="DistributionComponent">
+  <testcase name="HangerURLProvider getURL should return url" time="0" classname="HangerURLProvider">
     <skipped/>
   </testcase>
   <testcase name="DistributionComponent should create table" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
+  <testcase name="DistributionComponent should create distribution component" time="0" classname="DistributionComponent">
+    <skipped/>
+  </testcase>
   <testcase name="DistributionComponent get all tables success" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select issues " time="0" classname="HangersSelectorTest">
+  <testcase name="DistributionComponent get table by id" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select platformURL " time="0" classname="HangersSelectorTest">
+  <testcase name="DistributionComponent get preference by userId" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select hangersOptionsLoaded " time="0" classname="HangersSelectorTest">
+  <testcase name="DistributionComponent update table" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select hangersOptions " time="0" classname="HangersSelectorTest">
+  <testcase name="DistributionComponent update preference" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select validSelection " time="0" classname="HangersSelectorTest">
+  <testcase name="DistributionComponent delete" time="0" classname="DistributionComponent">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select table " time="0" classname="HangersSelectorTest">
+  <testcase name="HangersModelChecksService runChecks should send request" time="0" classname="HangersModelChecksService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select tables " time="0" classname="HangersSelectorTest">
+  <testcase name="HangersModelChecksService should be created" time="0" classname="HangersModelChecksService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select accessToken " time="0" classname="HangersSelectorTest">
+  <testcase name="HangersModelChecksService getCheckIssues should send request" time="0" classname="HangersModelChecksService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select distributionPreferences " time="0" classname="HangersSelectorTest">
+  <testcase name="HangersModelChecksService getCheckIssueDefinitions should send request" time="0" classname="HangersModelChecksService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select sessionId " time="0" classname="HangersSelectorTest">
+  <testcase name="HttpService execute get Request should call httpService" time="0" classname="HttpService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select distributionKey " time="0" classname="HangersSelectorTest">
+  <testcase name="HttpService execute delete request should call httpservice with body" time="0" classname="HttpService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select prepareStatus " time="0" classname="HangersSelectorTest">
+  <testcase name="HttpService execute put request should call httpservice with body" time="0" classname="HttpService">
     <skipped/>
   </testcase>
-  <testcase name="HangersSelectorTest Should select progressStatus " time="0" classname="HangersSelectorTest">
-    <skipped/>
-  </testcase>
-  <testcase name="SelectionComponent should send selection" time="0" classname="SelectionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="SelectionComponent should create" time="0" classname="SelectionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="SelectionComponent should send no selection" time="0" classname="SelectionComponent">
-    <skipped/>
-  </testcase>
-  <testcase name="SelectionComponent should get no response" time="0" classname="SelectionComponent">
+  <testcase name="HttpService execute post Request should call httpservice with body" time="0" classname="HttpService">
     <skipped/>
   </testcase>
   <testcase name="Entity model fromObject should instantiate" time="0" classname="Entity model">
@@ -279,29 +280,60 @@
   <testcase name="SWPrepareConfigurator should create prepare configurator" time="0" classname="SWPrepareConfigurator">
     <skipped/>
   </testcase>
-  <testcase name="UserpreferencesComponent should create" time="0" classname="UserpreferencesComponent">
+  <testcase name="HangersShellComponent should create" time="0" classname="HangersShellComponent">
     <skipped/>
   </testcase>
-  <testcase name="SelectionService getSelectionOptions should get the selection options from SelectionService" time="0" classname="SelectionService getSelectionOptions">
+  <testcase name="DistributionTableWsService should put the correct data" time="0" classname="DistributionTableWsService">
     <skipped/>
   </testcase>
-  <testcase name="HangersUiClientService should be created" time="0" classname="HangersUiClientService">
+  <testcase name="DistributionTableWsService should get the correct table" time="0" classname="DistributionTableWsService">
     <skipped/>
   </testcase>
-  <testcase name="HangersUiClientService getTicketFromSession should send request" time="0" classname="HangersUiClientService">
+  <testcase name="DistributionTableWsService should be created" time="0" classname="DistributionTableWsService">
     <skipped/>
   </testcase>
-  <testcase name="HangersUiClientService getCalculationStatus should send request" time="0" classname="HangersUiClientService">
+  <testcase name="DistributionTableWsService should get the correct distributionPreference" time="0" classname="DistributionTableWsService">
     <skipped/>
   </testcase>
-  <testcase name="HangerURLProvider should be created" time="0" classname="HangerURLProvider">
+  <testcase name="DistributionTableWsService should post the correct data" time="0" classname="DistributionTableWsService">
     <skipped/>
   </testcase>
-  <testcase name="HangerURLProvider getToken should return token" time="0" classname="HangerURLProvider">
+  <testcase name="DistributionTableWsService should get all tables" time="0" classname="DistributionTableWsService">
+    <skipped/>
+  </testcase>
+  <testcase name="LoadingSpinnerComponent should create" time="0" classname="LoadingSpinnerComponent">
     <skipped/>
   </testcase>
   <system-out>
-    <![CDATA[
+    <![CDATA[HeadlessChrome 77.0.3844 (Windows 10.0.0) LOG: 'External DotNetRequest message handler can't be found on window.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: ''dx-drop-down-button' is not a known element:
+1. If 'dx-drop-down-button' is an Angular component, then verify that it is part of this module.
+2. If 'dx-drop-down-button' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'splitButton' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'useSelectMode' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'items' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) LOG: 'External DotNetRequest message handler can't be found on window.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: ''dx-drop-down-button' is not a known element:
+1. If 'dx-drop-down-button' is an Angular component, then verify that it is part of this module.
+2. If 'dx-drop-down-button' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'splitButton' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'useSelectMode' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'items' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) LOG: 'External DotNetRequest message handler can't be found on window.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: ''dx-drop-down-button' is not a known element:
+1. If 'dx-drop-down-button' is an Angular component, then verify that it is part of this module.
+2. If 'dx-drop-down-button' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'splitButton' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'useSelectMode' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'items' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) LOG: 'External DotNetRequest message handler can't be found on window.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: ''dx-drop-down-button' is not a known element:
+1. If 'dx-drop-down-button' is an Angular component, then verify that it is part of this module.
+2. If 'dx-drop-down-button' is a Web Component then add 'CUSTOM_ELEMENTS_SCHEMA' to the '@NgModule.schemas' of this component to suppress this message.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'splitButton' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'useSelectMode' since it isn't a known property of 'dx-drop-down-button'.'
+,HeadlessChrome 77.0.3844 (Windows 10.0.0) WARN: 'Can't bind to 'items' since it isn't a known property of 'dx-drop-down-button'.'
+
 ]]>
   </system-out>
   <system-err/>
