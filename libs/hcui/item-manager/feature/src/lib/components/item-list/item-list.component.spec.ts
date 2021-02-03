@@ -1084,7 +1084,6 @@ describe('ItemManagerListComponent', () => {
       const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'))
        
       fixture.detectChanges();
-      console.log(filterGroupingEditToolbar);
       expect(filterGroupingEditToolbar).toBeTruthy();
 
     });
@@ -1098,11 +1097,29 @@ describe('ItemManagerListComponent', () => {
       const filterGroupingEditToolbar = fixture.debugElement.query(By.css('#filterGroupingEditToolbar'));
       fixture.detectChanges();
 
-      console.log(filterGroupingEditToolbar);
       expect(filterGroupingEditToolbar).toBeFalsy();
 
     });
 
+    it('should set canEdit to true if TruEst_EditItem is true', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: true });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(true);
+    });
+
+    it('should set canEdit to false if TruEst_EditItem is false', () => {
+      const stateService: ItemManagerStateService = TestBed.inject(ItemManagerStateService);      
+      stateService.featureFlagData$ = of(<any>{ TruEst_EditItem: false });
+      
+      const fixture = TestBed.createComponent(ItemManagerListComponent);
+      const component = fixture.componentInstance;
+
+      expect(component.canEdit).toEqual(false);
+    });
   });
 
 });
