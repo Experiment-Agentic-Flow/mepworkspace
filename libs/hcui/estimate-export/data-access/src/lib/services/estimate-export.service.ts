@@ -52,7 +52,7 @@ export class EstimateExportService {
           drawingsWorksheet.name = this.translocoService.translate('estimateExport.drawings.drawingsSheet');
           const bomWorksheet: Worksheet = workbook.getWorksheet('BOM');
           this.exportBom(bomWorksheet, pricedItems);
-          bomWorksheet.name = "BOM"
+          bomWorksheet.name = this.translocoService.translate('estimateExport.bom.bomSheet');
 
           return workbook.xlsx.writeBuffer();
         })
@@ -148,16 +148,16 @@ export class EstimateExportService {
     let manufacturerColumnWidth = 10;
     let vendorColumnWidth = 10;
 
-    let quantityColumnWidth = bomData.quantity.translatedHeader.length;
-    let priceColumnWidth = bomData.price.translatedHeader.length;
-    let discountMultiplierColumnWidth = bomData.discountMultiplier.translatedHeader.length;
-    let netPriceColumnWidth = bomData.netPrice.translatedHeader.length;
+    const quantityColumnWidth = bomData.quantity.translatedHeader.length;
+    const priceColumnWidth = bomData.price.translatedHeader.length;
+    const discountMultiplierColumnWidth = bomData.discountMultiplier.translatedHeader.length;
+    const netPriceColumnWidth = bomData.netPrice.translatedHeader.length;
 
     let priceLaborUnitColumnWidth = 10;
 
-    let laborColumnWidth = bomData.labor.translatedHeader.length;
-    let totalPriceColumnWidth = bomData.totalPrice.translatedHeader.length;
-    let totalLaborColumnWidth = bomData.totalLabor.translatedHeader.length;
+    const laborColumnWidth = bomData.labor.translatedHeader.length;
+    const totalPriceColumnWidth = bomData.totalPrice.translatedHeader.length;
+    const totalLaborColumnWidth = bomData.totalLabor.translatedHeader.length;
 
     const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
     worksheet.getColumn('A').values = itemTypeValues;
@@ -507,59 +507,59 @@ export class EstimateExportService {
     const data: BomSheetTemplate = {
       itemType: {
         values: itemTypeList,
-        translatedHeader: "Item Type",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.itemType')
       },
       catalogNumber: {
         values: catalogueNumberList,
-        translatedHeader: "Catalog Number",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.catalogNumber')
       },
       itemDescription: {
         values: itemDescriptionList,
-        translatedHeader: "Item Description",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.itemDescription')
       },
       size: {
         values: sizeList,
-        translatedHeader: "Size",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.size')
       },
       manufacturer: {
         values: manufacturerList,
-        translatedHeader: "Manufacturer",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.manufacturer')
       },
       vendor: {
         values: vendorList,
-        translatedHeader: "Vendor",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.vendor')
       },
       quantity: {
         values: quantityList,
-        translatedHeader: "Quantity",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.quantity')
       },
       price: {
         values: priceList,
-        translatedHeader: "Price",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.price')
       },
       discountMultiplier: {
         values: discountMultiplierList,
-        translatedHeader: "Discount Multiplier",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.discountMultiplier')
       },
       netPrice: {
         values: netPriceList,
-        translatedHeader: "Net Price",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.netPrice')
       },
       priceLaborUnit: {
         values: priceLaborUnitList,
-        translatedHeader: "Price Labor Unit",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.priceLaborUnit')
       },
       labor: {
         values: laborList,
-        translatedHeader: "Labor",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.labor')
       },
       totalPrice: {
         values: totalPriceList,
-        translatedHeader: "Total Price",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalPrice')
       },
       totalLabor: {
         values: totalLaborList,
-        translatedHeader: "Total Labor",
+        translatedHeader: this.translocoService.translate('estimateExport.bom.totalLabor')
       },
     };
     return data;
