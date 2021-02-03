@@ -31,6 +31,67 @@ describe('CreateCustomItemComponent', () => {
 
   });
 
+  describe('setFormData', () =>{
+    it('should set createCustomItemViewModel and customItemForm to the cached data if there is cached data', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.selectCachedCreateCustomItemFormData = <any>{
+        description: 'test',
+        catalogNumber: '123',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      const formData = component.createFormObject(component.selectCachedCreateCustomItemFormData);
+    
+      component.setFormData()     
+
+      expect(component.createCustomItemViewModel).toEqual(<any>{
+        description: 'test',
+        catalogNumber: '123',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      });
+      expect(component.customItemForm).toBeDefined();
+    });
+
+    it('should return empty view model when the cached data is false', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.selectCachedCreateCustomItemFormData = null;
+      component.setFormData();
+
+      expect(component.createCustomItemViewModel).toEqual(viewModel);
+      expect(component.customItemForm).toBeDefined();
+    });
+
+    it('should create a form object based on the view model', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.customItemForm = component.createFormObject(viewModel);
+      expect(component.customItemForm).toBeDefined();
+    });
+  });
+
   describe('Post-Constructor tests', () => {
     it('should create', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
