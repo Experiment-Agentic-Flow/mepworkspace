@@ -149,8 +149,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     // Ignore clicking header cells etc
     if ( e.rowIndex === undefined) { return; }
 
-    // Only select/deselect row when clicking designated selection column cells
-   
+    // TODO: initially setup to do custom row selection with selector cell on left
+    // This custom row select/deselct code maybe can be removed or modified af we move to mep-grid
+
     const grid = this.itemListGrid.instance;
     if ( grid.isRowSelected(e.data.id) ) {
       // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
