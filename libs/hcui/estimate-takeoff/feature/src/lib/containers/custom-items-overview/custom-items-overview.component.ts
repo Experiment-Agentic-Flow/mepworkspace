@@ -19,25 +19,20 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   isAlive = true;
-  filter: FilterOptions;
   isCustomItemSubmitted$: Observable<boolean>;
-  newItemRequest$: Observable<any>;
 
-  constructor(
-    private stateService: StateService,
-    private estimateLineItemService: EstimateLineItemService
-  ) {
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        this.filter = {
+        const filter: FilterOptions = {
           estimateId: selectedEstimateId,
           catalog: 'Custom',
         };
-        this.itemsDataSource = this.estimateLineItemService.loadItems(this.itemsDataSource, accessToken, this.filter);
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
       });
 
-    this.isCustomItemSubmitted$ = this.estimateLineItemService.isCustomItemSubmitted$;
+    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
   }
 
   ngOnInit() {}
@@ -56,7 +51,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
           this.buildWbsMetadata(estimateLineItem, node);
           this.addEstimateLineItem(estimateLineItem);
         } else {
-          //when the selected tag doesn't not exists, the tag will be created (new node) firstly, followed by adding the item to EstimateLineItem service
+          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
           this.stateService.prepareWbsNodeCreation(node.nodeName);
           this.stateService.wbsLastCreatedNode$
             .pipe(
@@ -73,18 +68,17 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       }
     });
   }
-
   ngOnDestroy(): void {
     this.isAlive = false;
   }
 
   private addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
-    this.newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
+    const newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
+    newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
       if (result && result.id) {
         this.itemsDataSource.reload();
       }
-      this.estimateLineItemService.updateCustomItemSubmittedSource(true);
+      this.estimateItemService.updateCustomItemSubmittedSource(true);
     });
   }
 
