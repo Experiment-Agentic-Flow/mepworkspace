@@ -61,6 +61,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   sidePanelOpen = false;
   featureFlagData$ = this.itemManagerStateService.featureFlagData$;
   selectedItem: CustomItemFormModel;
+  canEdit = false;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -113,6 +114,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
 
     this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
+
+    this.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe(data => this.canEdit = data.TruEst_EditItem);
   }
 
   ngOnInit() {

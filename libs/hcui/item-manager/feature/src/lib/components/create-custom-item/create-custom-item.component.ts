@@ -35,20 +35,29 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   _selectedItem: CustomItemFormModel
   @Input() set selectedItem(value: CustomItemFormModel){
     this._selectedItem = value;
-    if (this._selectedItem){
-      this.editForm(this._selectedItem);
+    if (this._selectedItem && this.canEdit){
+        this.inEditMode = true;
+        this.editForm(this._selectedItem);
     }
-    else{
+    else if (this.canEdit){
+      this.inEditMode = false;
       this.setFormData();
     }
+    else{
+      this.inEditMode = false;
+    }
+
 
   }
+
+  @Input() canEdit: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
 
+  inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
   alive = true;
   isElectricalIndustry = false;
