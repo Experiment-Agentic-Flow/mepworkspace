@@ -34,6 +34,10 @@ export class LuckinsContentProvider {
       });
   }
 
+  getContentItem() {
+    
+  }
+
   private getGridColumns(): GridColumn[] {
     return [
       {

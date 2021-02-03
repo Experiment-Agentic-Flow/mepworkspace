@@ -1,3 +1,11 @@
 <div class="summary-grid-container">
-  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [groupByColumns]="groupByColumns"></mep-grid>
+  <mep-grid id="summaryGrid" [gridOptions]="gridOptions" [groupByColumns]="groupByColumns">
+    <div *dxTemplate="let cell of 'defaultCellNoBold'" [attr.data-test-row]="cell.rowIndex" [attr.data-test-field]="cell.column.dataField">
+      {{cell.text}}
+  </div>
+
+  <div *mepCellTemplate="let cell of 'deleteButtonTemplate'">
+    <dx-button id='delete-selected-row' class="t-button --small action-item delete-button" (click)="deleteSelectedRow()" [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
+  </div>
+  </mep-grid>
 </div>

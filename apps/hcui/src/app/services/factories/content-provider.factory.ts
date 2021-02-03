@@ -13,7 +13,7 @@ import {
   TopazUsElectricalContentProvider,
   TopazCaElectricalContentProvider,
   ItemLibraryContentProvider,
-  ContentProvider
+  ContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
