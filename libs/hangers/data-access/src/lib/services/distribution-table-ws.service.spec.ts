@@ -1,10 +1,13 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Observable, of } from 'rxjs';
 import { DistributionPreferences } from '../models/distribution-preferences.model';
 import { Table } from '../models/table.model';
+import 'rxjs/add/observable/of';
 
 import { DistributionTableWsService } from './distribution-table-ws.service';
 import { DistributionTableWsServiceMocks } from './distribution-table-ws.service.mocks';
+import { HttpClient } from '@angular/common/http';
 
 export const mockTable: Table = {
   id: 'dummy',
@@ -31,12 +34,6 @@ export const newTable: Table = {
   distributionDimensionsList: null
 };
 
-export const updateTable: Table = {
-  id: 'dummy',
-  presetName: 'update',
-  distributionDimensionsList: null
-};
-
 export const mockPreference: DistributionPreferences = {
   equalDistances: false,
   distanceFromFitting: 22,
@@ -45,14 +42,14 @@ export const mockPreference: DistributionPreferences = {
 
 fdescribe('DistributionTableWsService', () => {
   let service: DistributionTableWsService;
-  let httpMock: HttpTestingController;
+  let httpClient: HttpClient;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [DistributionTableWsService, DistributionTableWsServiceMocks],
       imports: [HttpClientTestingModule]
     });
-    httpMock = TestBed.inject(HttpTestingController);
+    httpClient = TestBed.inject(HttpClient);
     service = TestBed.inject(DistributionTableWsService);
   });
 
@@ -61,66 +58,46 @@ fdescribe('DistributionTableWsService', () => {
   });
 
   it('should get the correct table', () => {
+    spyOn(httpClient, 'get').and.returnValue(of(mockTable));
+
     service.getTable('5fc7b552f019caab3a653370').subscribe((table: Table) => {
       expect(table.presetName).not.toBe(null);
       expect(JSON.stringify(table)).toEqual(JSON.stringify(mockTable));
     });
 
-    const req = httpMock.expectOne(
-      DistributionTableWsServiceMocks.baseUrl + `Table/5fc7b552f019caab3a653370`,
-      'call GET method'
-    );
-    expect(req.request.method).toBe('GET');
   });
 
   it('should get all tables', () => {
+    spyOn(httpClient, 'get').and.returnValue(of(mockTables));
+
     service.getAllTables().subscribe((tables: Table[]) => {
       expect(tables.length).not.toBe(null);
-      expect(JSON.stringify(tables)).toEqual(JSON.stringify(mockTable));
+      expect(JSON.stringify(tables)).toEqual(JSON.stringify(mockTables));
     });
-
-    const req = httpMock.expectOne(DistributionTableWsServiceMocks.baseUrl + `Table`, 'call GET method');
-    expect(req.request.method).toBe('GET');
   });
 
   it('should post the correct data', () => {
-    service.createTable(newTable).subscribe(tableData => {
-      expect(tableData.PresetName).toEqual('new');
-    });
+    spyOn(httpClient, 'post').and.returnValue(of(newTable));
 
-    service.getLast().subscribe(tableData => {
-      expect(tableData.PresetName).toEqual('new');
-      console.log(tableData.PresetName);
+    service.createTable(newTable).subscribe(table => {
+      expect(JSON.stringify(table)).toEqual(JSON.stringify(newTable));
     });
-
-    const req = httpMock.expectOne(DistributionTableWsServiceMocks.baseUrl + `Table/create`, 'call POST method');
-    expect(req.request.method).toBe('POST');
   });
 
   it('should put the correct data', () => {
-    service.updateTable('5fc7b552f019caab3a653370', mockTable).subscribe(tableData => {
-      expect(tableData.PresetName).toEqual('first');
-    });
+    spyOn(httpClient, 'put').and.returnValue(of(mockTable));
 
-    const req = httpMock.expectOne(
-      DistributionTableWsServiceMocks.baseUrl + `Table/update/5fc7b552f019caab3a653370`,
-      'call PUT method'
-    );
-    expect(req.request.method).toBe('PUT');
+    service.updateTable('5fc7b552f019caab3a653370', mockTable).subscribe(table => {
+      expect(JSON.stringify(table)).toEqual(JSON.stringify(mockTable));
+    });
   });
 
   it('should get the correct distributionPreference', () => {
+    spyOn(httpClient, 'get').and.returnValue(of(mockPreference));
+
     service.getDistributionPreferences('5fbbcbe60a11b2997777454c').subscribe((preference: DistributionPreferences) => {
       expect(preference.distanceFromFitting).not.toBe(null);
       expect(JSON.stringify(preference)).toEqual(JSON.stringify(mockPreference));
     });
-
-    const req = httpMock.expectOne(
-      DistributionTableWsServiceMocks.baseUrl + `DistributionPreferences/5fbbcbe60a11b2997777454c`,
-      'call to api'
-    );
-    expect(req.request.method).toBe('GET');
-
-    httpMock.verify();
   });
 });

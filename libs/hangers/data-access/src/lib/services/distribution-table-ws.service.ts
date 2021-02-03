@@ -21,10 +21,6 @@ export class DistributionTableWsService {
     return this.http.get(this.baseUrl + 'Table');
   }
 
-  getLast(): Observable<any> {
-    return this.http.get(this.baseUrl + 'Table/last');
-  }
-
   getTable(tableId: string): Observable<any> {
     return this.http.get(this.baseUrl + 'Table/' + tableId);
   }
