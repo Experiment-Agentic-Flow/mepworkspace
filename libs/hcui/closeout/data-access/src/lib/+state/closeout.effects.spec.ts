@@ -8,11 +8,10 @@ import { provideMockActions } from '@ngrx/effects/testing';
 
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
-import { cold, hot } from '@nrwl/angular/testing';
+import { hot } from '@nrwl/angular/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
-import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from '../services/closeout.service';
 import {
   LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated,
@@ -24,27 +23,20 @@ import {
   CreateBreakdownPayloadModel, CreateBreakdownPayloadModelSaved, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel, UpdateDrawingsBreakdownsModel,
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LaborLoadError,
   CreateFinalPricingPayloadModelSaveError, CreateEquipmentPayloadModelSaveError, LaborStartedError, EquipmentLoadError, GeneralExpenseLoadError,
-  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError,
-  ReadExportEstimateTemplate, ExportEstimate, ExportEstimateSuccess, ExportEstimateError, ReadExportEstimateTemplateError
+  CreateGeneralExpensePayloadModelSaveError, CreateSubPayloadModelSaveError, SubLoadError, FinalPricingLoadError, CreateBreakdownPayloadModelSaveError
 } from './closeout.actions';
 import {
   FinalPricingPayloadModel, RentalEquipmentPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, MaterialPricingModel, LaborPricingModel,
   AllLaborPayloadModel
 } from '../models';
 import { LaborSection } from './closeout.reducer';
-import { EstimateExportService } from '../services/estimate-export.service';
 import { CloseoutFacade } from './closeout.facade';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutServiceStub: CloseoutService;
-  const toastServiceStub = <any> {
-    error(message: string) {}
-  }
+
   closeoutServiceStub = <any>{
     initCloseData() {
       return of();
@@ -112,6 +104,13 @@ describe('CloseoutEffects', () => {
     }
   };
 
+  const closeoutFacadeStub = <any>{
+    get closeoutState$() {
+      return of(<any>{});
+    },
+    raiseApiError() {}
+  };
+
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
       id: 'id-1',
@@ -151,28 +150,13 @@ describe('CloseoutEffects', () => {
       estimates: { selectedId: 'est-1' }
     };
 
-    const estimateExportService = {
-      getExcelTemplate() {},
-      exportEstimate() {},
-      downloadEstimateReport() {}
-    };
-
-    const closeoutFacadeStub = <any>{
-      get closeoutState$() {
-        return of(<any>{});
-      },
-      raiseApiError() {}
-    };
-
     TestBed.configureTestingModule({
-      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([]), TranslocoLocaleModule.init(), TranslocoTestingModule],
+      imports: [NxModule.forRoot(), StoreModule.forRoot({}), EffectsModule.forRoot([])],
       providers: [
         CloseoutEffects,
         DataPersistence,
-        { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: CloseoutService, useValue: closeoutServiceStub },
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: EstimateExportService, useFactory: () => estimateExportService },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
     });
@@ -703,62 +687,5 @@ describe('CloseoutEffects', () => {
 
       expect(effects.updateDrawingBreakdowns$).toBeObservable(hot('-a-|', { a: new CreateBreakdownPayloadModelSaveError('error') }));
     });
-  });
-
-  describe('export estimate', () => {
-    it('should read estimate template and return ExportEstimate action', () => {
-      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      const resource = <any>{};
-      const selectedEstimate = <any>{};
-      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(of(resource));
-
-      actions = hot('a', { a: new ReadExportEstimateTemplate(<any>{}) });
-
-      expect(effects.readExportEstimateTemplate$).toBeObservable(
-        hot('a', { a: new ExportEstimate(resource, selectedEstimate) })
-      );
-    });
-
-    it('should create and download estimate export and return ExportEstimateSuccess action', () => {
-      const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'exportEstimate').and.returnValue(of(<any>{}));
-      const downloadSpy = spyOn(estimateExportService, 'downloadEstimateReport');
-
-      actions = hot('a', { a: new ExportEstimate(<any>{}, <any>{}) });
-
-      expect(effects.exportEstimate$).toBeObservable(hot('a', { a: new ExportEstimateSuccess() }));
-      expect(downloadSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      const estimate: Estimate = <any>{
-        id: 'estimateId'
-        }
-      spyOn(estimateExportService, 'exportEstimate').and.returnValue(cold('#', {}, 'error!'));
-
-
-      actions = hot('a', {a: new ExportEstimate(<any>{}, estimate) });
-
-      const subject: CloseoutEffects = TestBed.inject(CloseoutEffects)
-      expect(subject.exportEstimate$).toBeObservable(
-        hot('a', {a: new ExportEstimateError('error!') })
-      )
-    });
-
-    it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
-      const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(cold ('#', {} , 'error!'));
-
-      const estimate: Estimate = <any>{
-        id: 'estimateId'
-      }
-      actions = hot('a', {a: new ReadExportEstimateTemplate(estimate)})
-
-      const subject: CloseoutEffects = TestBed.inject(CloseoutEffects)
-      expect(subject.readExportEstimateTemplate$).toBeObservable(
-        hot('a', {a: new ReadExportEstimateTemplateError('error!')})
-      );
-    })
-  });
+  })
 });

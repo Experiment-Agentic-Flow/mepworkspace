@@ -35,20 +35,29 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   _selectedItem: CustomItemFormModel
   @Input() set selectedItem(value: CustomItemFormModel){
     this._selectedItem = value;
-    if (this._selectedItem){
-      this.editForm(this._selectedItem);
+    if (this._selectedItem && this.canEdit){
+        this.inEditMode = true;
+        this.editForm(this._selectedItem);
+    }
+    else if (this.canEdit){
+      this.inEditMode = false;
+      this.setFormData();
     }
     else{
-      this.clearForm();
+      this.inEditMode = false;
     }
 
+
   }
+
+  @Input() canEdit: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
 
+  inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
   alive = true;
   isElectricalIndustry = false;
@@ -82,10 +91,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private decimalPipe: DecimalPipe
   ) {
     //needs to be created before inputs are set
+    this.setFormData();
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
+  }
+
+  setFormData(){
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-
-    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
   public get price() {

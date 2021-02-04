@@ -134,6 +134,9 @@ import { wbsConfig } from './module-configs/wbs.config';
 import { WbsStateService as WbsStateServiceInterface } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiContractsFeatureModule } from '@hcworkspace/hcui/contracts/feature';
 import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-access';
+import { EstimateExportStateService as EstimateExportStateServiceInterface} from './module-services/estimate-export-state.service';
+import { StateService as EstimateExportStateService } from '@hcworkspace/hcui/estimate-export/data-access';
+import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access'
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
@@ -161,6 +164,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
     { provide: MepFeatureApi, useExisting: MepFeatureApiService },
     { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
+    { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     {
       provide: ScheduleItemsNavigationService,
       useExisting: NavigationService
@@ -259,6 +263,7 @@ import { StateService as ContentProvidersStateServiceInterface } from '@hcworksp
     HcuiMcaaDataAccessModule.forRoot(mcaaDataAccessConfig),
     HcuiMcaaFeatureModule,
     HcuiWbsDataAccessModule.forRoot(wbsConfig),
+    HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig)
