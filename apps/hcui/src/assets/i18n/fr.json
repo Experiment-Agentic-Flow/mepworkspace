@@ -1349,5 +1349,24 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'œuvre"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Créer un bon de commande",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Créer un bon de commande",
+      "cancelButton": "Annuler",
+      "createButton": "Créer",
+      "purchaseOrderNumber": "Numéro de bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
+      "purchaseOrderStatus": "Statut",
+      "purchaseOrderInternalNotes": "Notes internes",
+      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
+      "statuses": {
+        "draft": "En traitement",
+        "confirmed": "Confirmé"
+      }
+    }
   }
 }
