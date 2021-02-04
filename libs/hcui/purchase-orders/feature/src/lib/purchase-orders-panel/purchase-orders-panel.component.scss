@@ -1,0 +1,54 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+::ng-deep #createPurchaseOrderPanel #sidePanel .title {
+  font-size: 18px;
+  color: $col_gray_8;
+  padding: 8px;
+  margin: 4px 0px 0px 0px;
+}
+
+:host ::ng-deep #createPurchaseOrderPanel{
+  .side-panel-right.open{
+    height: 100%;
+    margin-top: 48px;
+  }
+}
+
+:host ::ng-deep .header{
+  background-color: $col_trimble_gray_light;
+  height: 44px;
+  width: 320px;
+}
+
+:host ::ng-deep #closePanel{
+  background-color: $col_trimble_gray_light;
+  padding: 8px;
+  margin: 4px 0px 0px 0px;
+}
+
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 320px;
+  height: 48px;
+  bottom: 0;
+  margin-left: -1px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  border-top: 1px solid $col_gray_2;
+  min-height: 48px;
+}
+
+:host ::ng-deep #createNewPurchaseOrder {
+  margin: 8px;
+  font-size: 14px;
+  
+}
+
+:host ::ng-deep #cancelCreateNewPurchaseOrder {
+  margin: 8px 0px 8px 8px;
+  font-size: 14px;
+
+}
+

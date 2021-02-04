@@ -1332,5 +1332,13 @@
       "drawing": "Zeichnung",
       "uploaded": "Hochgeladen"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Bestellung anlegen",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Bestellung anlegen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   }
 }
