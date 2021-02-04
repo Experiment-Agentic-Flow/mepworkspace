@@ -14,7 +14,7 @@ import { CloseoutConfig } from '../config/closeoutConfig';
 export class CloseoutService {
 
   constructor(@Inject(CloseoutConfig) private config: CloseoutConfig, private httpClient: HttpClient) { }
-
+ 
   duplicateCloseoutData(originalId: string, targetId: string) {
     return this.httpClient.get<boolean>(this.config.closeoutURI + '/estimate/copycloseout/' + originalId + '/' + targetId, { responseType: 'text' as 'json' });
   }

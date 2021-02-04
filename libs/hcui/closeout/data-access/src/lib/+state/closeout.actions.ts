@@ -6,7 +6,6 @@ import {
   GeneralExpensePricingModel, SubContractorsPricingModel, FinalPricingAdjustmentResponse, FinalPricingTOMmodel, AllLaborPayloadModel,
   Breakdown, BreakdownPayloadModel, GlobalFactors
 } from '../models';
-import { Estimate } from '@hcworkspace/hcui/estimates/data-access';
 
 export enum CloseoutActionTypes {
   ApiErrorCloseout = 'API Error Closeout',
@@ -68,14 +67,7 @@ export enum CloseoutActionTypes {
   UpdateTotals = "[Closeout] UpdateTotals",
   FinalPricingTotalsUpdated = "[Closeout] FinalPricingTotalsUpdated",
   LoadTotalLabor = "[Closeout] LoadTotalLabor",
-  TotalLaborLoaded = "[Closeout] TotalLaborLoaded",
-
-  ReadExportEstimateTemplate = "[Closeout] ReadExportEstimateTemplate",
-  ReadExportEstimateTemplateError = "[Closeout] ReadExportEstimateTemplateError",
-  ExportEstimate = "[Closeout] ExportEstimate",
-  ExportEstimateSuccess = "[Closeout] ExportEstimateSuccess",
-  ExportEstimateError = "[Closeout] ExportEstimateError"
-
+  TotalLaborLoaded = "[Closeout] TotalLaborLoaded"
 }
 
 
@@ -387,29 +379,6 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 
 //END BREAKDOWN
 
-export class ReadExportEstimateTemplate implements Action {
-  readonly type = CloseoutActionTypes.ReadExportEstimateTemplate;
-  constructor(public selectedEstimate: Estimate) {}
-}
-
-export class ExportEstimate implements Action {
-  readonly type = CloseoutActionTypes.ExportEstimate;
-  constructor(public resource: Blob, public selectedEstimate: Estimate) {}
-}
-
-export class ExportEstimateSuccess implements Action {
-  readonly type = CloseoutActionTypes.ExportEstimateSuccess;
-}
-
-export class ExportEstimateError implements Action {
-  readonly type = CloseoutActionTypes.ExportEstimateError;
-  constructor(public error: any) { }
-}
-
-export class ReadExportEstimateTemplateError implements Action {
-  readonly type = CloseoutActionTypes.ReadExportEstimateTemplateError;
-  constructor(public error: any) { }
-}
 
 export type CloseoutAction =
   ApiErrorCloseout |
@@ -483,13 +452,7 @@ export type CloseoutAction =
   UpdateDrawingsBreakdownsModel |
 
   ResetFinalPricing |
-  FinalPricingTotalsUpdated |
-
-  ReadExportEstimateTemplate |
-  ReadExportEstimateTemplateError |
-  ExportEstimate |
-  ExportEstimateSuccess |
-  ExportEstimateError;
+  FinalPricingTotalsUpdated ;
 
 
 export const fromCloseoutActions = {
@@ -563,11 +526,5 @@ export const fromCloseoutActions = {
   UpdateSystemsBreakdownsModel,
   UpdateDrawingsBreakdownsModel,
 
-  FinalPricingTotalsUpdated,
-
-  ReadExportEstimateTemplate,
-  ReadExportEstimateTemplateError,
-  ExportEstimate,
-  ExportEstimateSuccess,
-  ExportEstimateError
+  FinalPricingTotalsUpdated
 };
