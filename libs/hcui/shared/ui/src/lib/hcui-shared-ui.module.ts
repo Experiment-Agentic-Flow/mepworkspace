@@ -22,6 +22,7 @@ import { NotificationBoxComponent } from './components/messages/notification-box
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
+import { A11yModule } from '@angular/cdk/a11y';
 
 @NgModule({
   imports: [
@@ -35,7 +36,7 @@ import { SliderPanelComponent } from './components/slider-panel/slider-panel.com
     DxDataGridModule,
     DxNumberBoxModule,
     NgbTooltipModule,
-    SliderPanelComponent
+    A11yModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -50,7 +51,8 @@ import { SliderPanelComponent } from './components/slider-panel/slider-panel.com
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
-    WorkBreakdownSelectionComponent
+    WorkBreakdownSelectionComponent,
+    SliderPanelComponent
   ],
 
   exports: [
