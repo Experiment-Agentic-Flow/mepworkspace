@@ -16,11 +16,7 @@
 }
 
 :host ::ng-deep #createNewPurchaseOrder {
-  .btn-primary {
-    width: 111px;
-    height: 32px;
-    padding: 5px 0px 5px 0px;
-  }
+  font-size: 14px;
 }
 
 :host ::ng-deep #gridPurchaseOrders {

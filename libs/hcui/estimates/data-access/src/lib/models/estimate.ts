@@ -51,6 +51,7 @@ export interface Estimate {
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
   contentLanguage: string;
+  version?: number;
 }
 
 // this model is used to bind the data to the edit and create estimate form
@@ -83,6 +84,7 @@ export class EstimateViewModel implements Estimate {
   status: estimateStatus;
   isFinalPricingLoaded: boolean;
   contentLanguage: string;
+  version?: number;
 }
 
 export class DuplicateEstimateViewModel {
@@ -98,6 +100,7 @@ export class DuplicateEstimateViewModel {
   scheduleItemsFlagSet: boolean;
   isMCaaAuthenticated: boolean;
   contentLanguage: string;
+  version?: number;
 
   constructor(id: string, user: string, contentLanguage: string) {
     this.originalId = id;

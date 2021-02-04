@@ -950,19 +950,6 @@
     "labor": "Main d'œuvre",
     "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
-  "purchaseOrders": {
-    "title": "Bons de commande",
-    "createNew": "Créer",
-    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
-    "poNumber": "N° de BC",
-    "status": "Statut",
-    "supplier": "Fournisseur",
-    "description":"Description",
-    "dateRequired": "Date requise",
-    "creationDate":"Date de création",
-    "draft": "En traitement",
-    "confirmed": "Confirmé"
-  },
   "sites": {
     "title": "Sites",
     "createNew": "Créer",
@@ -1317,12 +1304,12 @@
       "finalPricingSheet": "Prix final",
       "estimateExport": "L'offre Export",
       "estimateName": "Nom de l'offre",
-      "estimateNumber": "Numéro de l'offre",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Unités de main d'œuvre",
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
       "totalLaborHours": "Total des heures de main d'œuvre",
-      "estimateTotal": "Total de l'offre",
+      "projectTotal": "Total de l'offre",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
@@ -1339,6 +1326,40 @@
       "subContractors": "Sous-traitants",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Dessins",
+      "drawing": "Dessin",
+      "uploaded": "Téléchargé"
+    }
+  },
+  "purchaseOrders": {
+    "title": "Bons de commande",
+    "createPurchaseOrderButton": "Créer un bon de commande",
+    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
+    "poNumber": "N° de BC",
+    "status": "Statut",
+    "supplier": "Fournisseur",
+    "description":"Description",
+    "dateRequired": "Date requise",
+    "creationDate":"Date de création",
+    "draft": "En traitement",
+    "confirmed": "Confirmé",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Créer un bon de commande",
+      "cancelButton": "Annuler",
+      "createButton": "Créer",
+      "purchaseOrderNumber": "Numéro de bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
+      "purchaseOrderStatus": "Statut",
+      "purchaseOrderInternalNotes": "Notes internes",
+      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
+      "statuses": {
+        "draft": "En traitement",
+        "confirmed": "Confirmé"
+      }
     }
   }
 }

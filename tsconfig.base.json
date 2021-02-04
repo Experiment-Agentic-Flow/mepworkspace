@@ -138,6 +138,7 @@
         "libs/shared/content-providers/assemblies/feature/src/index.ts"
       ],
       "@hcworkspace/shared/mep-authenticate/data-access": ["libs/shared/mep-authenticate/data-access/src/index.ts"],
+      "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
       "@hcworkspace/hcui/mep-license/data-access": ["libs/hcui/mep-license/data-access/src/index.ts"],
       "@hcworkspace/hcui/mep-license/feature": ["libs/hcui/mep-license/feature/src/index.ts"]
     }

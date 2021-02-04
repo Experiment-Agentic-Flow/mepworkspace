@@ -14,6 +14,7 @@ export class PurchaseOrdersComponent implements OnInit {
   purchaseOrders$: Observable<PurchaseOrder[]>;
   localizationLanguage = 'en-US';
   dateFns: dateFnsType = { isValid, parse, toDate };
+  isPurchaseOrdersPanelOpen: boolean;
 
   dateFormatter = {
     formatter: (date) => {
@@ -32,5 +33,13 @@ export class PurchaseOrdersComponent implements OnInit {
   ngOnInit() {
     this.purchaseOrders$ = this.purchaseOrdersFacade.purchaseOrders$;
     this.localizationLanguage = this.translocoService.getActiveLang();
+  }
+
+  openPurchaseOrdersPanel() {
+    this.isPurchaseOrdersPanelOpen = true;
+  }
+
+  closePurchaseOrdersPanel() {
+    this.isPurchaseOrdersPanelOpen = false;
   }
 }

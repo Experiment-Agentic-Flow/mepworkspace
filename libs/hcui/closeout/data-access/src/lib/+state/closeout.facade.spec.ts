@@ -7,7 +7,6 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 
-import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
 import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment,
@@ -15,7 +14,7 @@ import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, 
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel, LoadFinalPricing, CreateFinalPricingPayloadModel, UpdateTotals,
   UpdateMaterialPricingModel, UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel,
   UpdateSubContractorsPricingModel, LoadBreakdown, CreateBreakdownPayloadModel, UpdateGlobalFactorsModel, UpdateSystemsBreakdownsModel,
-  UpdateDrawingsBreakdownsModel, ApiErrorCloseout, ReadExportEstimateTemplate } from './closeout.actions';
+  UpdateDrawingsBreakdownsModel, ApiErrorCloseout } from './closeout.actions';
 import { CloseoutState, initialCloseoutState, closeoutReducer } from './closeout.reducer';
 import { CloseoutService } from '../services/closeout.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -290,9 +289,4 @@ describe('CloseoutFacade', () => {
     }
   });
 
-  it('exportEstimate() should dispatch ReadExportEstimateTemplate', () => {
-    const spy = spyOn(store, 'dispatch');
-    facade.exportEstimate(<any>{});
-    expect(spy).toHaveBeenCalledWith(new ReadExportEstimateTemplate(<any>{}));
-  });
 });

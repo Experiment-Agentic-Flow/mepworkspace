@@ -950,19 +950,6 @@
     "labor": "Arbeit (Std)",
     "priceLaborUnit": "Preis / Arbeitseinheit"
   },
-  "purchaseOrders": {
-    "title": "Bestellungen",
-    "createNew": "Erstellen",
-    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
-    "poNumber": "Bestellnummer",
-    "status": "Status",
-    "supplier": "Lieferant",
-    "description":"Bezeichnung",
-    "dateRequired": "Datum erforderlich",
-    "creationDate":"Datum der Erstellung",
-    "draft": "In Bearbeitung",
-    "confirmed": "Bestätigt"
-  },
   "sites": {
     "title": "Standorte",
     "createNew": "Neu Erstellen",
@@ -1317,12 +1304,12 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Offerten-ID",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
-      "estimateTotal": "Projekt insgesamt",
+      "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
@@ -1339,6 +1326,40 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Zeichnungen",
+      "drawing": "Zeichnung",
+      "uploaded": "Hochgeladen"
+    }
+  },
+  "purchaseOrders": {
+    "title": "Bestellungen",
+    "createPurchaseOrderButton": "Bestellung anlegen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "poNumber": "Bestellnummer",
+    "status": "Status",
+    "supplier": "Lieferant",
+    "description":"Bezeichnung",
+    "dateRequired": "Datum erforderlich",
+    "creationDate":"Datum der Erstellung",
+    "draft": "In Bearbeitung",
+    "confirmed": "Bestätigt",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Bestellung anlegen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen",
+      "purchaseOrderNumber": "Bestellnummer",
+      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
+      "purchaseOrderDescription": "Bezeichnung",
+      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Interne Notizen",
+      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
+      "statuses": {
+        "draft": "In Bearbeitung",
+        "confirmed": "Bestätigt"
+      }
     }
   }
 }
