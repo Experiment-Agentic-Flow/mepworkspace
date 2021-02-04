@@ -32,12 +32,10 @@ export interface DxGridOptions {
   width: number | string;
   onContentReady?: (event) => void;
   onEditorPreparing?: (event) => void;
-  
 }
 
-export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns'> {
+export interface MEPGridOptions extends DxGridOptions {
   currencySymbol?: string;
-  columns: MEPColumnOptions
   extensionMethods?: MEPExtensionMethods;
 }
 

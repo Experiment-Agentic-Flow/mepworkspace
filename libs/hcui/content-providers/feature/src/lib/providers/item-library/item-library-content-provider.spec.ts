@@ -1,19 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { ItemLibrarySearchAdapter, ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
-import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
-import { ItemLibraryProviderConfig } from './item-library-provider.config';
+import { StateService } from '../../application-services/state.service';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { ItemLibraryContentProvider } from './item-library-content-provider';
+import { scopeName } from '../../transloco.scope';
+import { ContentItem } from '../../models/content-item.model';
+import { MeasureType } from '../../models/measure-type.enum';
 
 describe('Item Library Provider Config', () => {
 
   beforeEach(() => {
-    const itemLibrarySearchProviderStub = {};
+    const itemLibrarySearchAdapterStub = {};
+    const itemLibrarySearchServiceStub = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: null } }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) { return item; }
     };
 
@@ -34,12 +38,13 @@ describe('Item Library Provider Config', () => {
         TranslocoTestingModule
       ],
       providers: [
+        ItemLibraryContentProvider,
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        ItemLibraryProviderConfig,
-        { provide: ItemLibrarySearchProvider, useFactory: () => itemLibrarySearchProviderStub },
+        { provide: ItemLibrarySearchAdapter, useFactory: () => itemLibrarySearchAdapterStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub }
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub },
       ]
     });
   });
@@ -54,88 +59,123 @@ describe('Item Library Provider Config', () => {
     });
 
     it('should create', () => {
-      const subject = TestBed.inject(ItemLibraryProviderConfig);
+      const subject = TestBed.inject(ItemLibraryContentProvider);
 
       expect(subject).toBeDefined();
     });
 
-    it('should configure the content provider name', () => {
-      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
-
-      expect(subject.providerName).toBeDefined();
-    });
-
-    it('should configure the content provider key', () => {
-      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
-
-      expect(subject.providerKey).toBeDefined();
-    });
-
-    it('should configure the content search provider', () => {
-      const mockSearchProvider = TestBed.inject(ItemLibrarySearchProvider);
-      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
-
-      expect(subject.searchAdapter).toBe(mockSearchProvider);
-    });
-
-    it('leave selectedEstimateIndustry as undefined if selectedEstimate is null', () => {
-      mockStateService.selectedEstimates$ = of(null);
-
-      const subject = TestBed.inject(ItemLibraryProviderConfig) as ItemLibraryProviderConfig;
-
-      expect(subject.selectedEstimateIndustry).toBe(undefined);
-    });
-  });
-
-  describe('getGridColumns()', () => {
-    let mockStateService;
-    let mockLicenseFacade;
-
-    beforeEach(() => {
-      mockStateService = TestBed.inject(StateService);
-      mockLicenseFacade = TestBed.inject(LicenseFacade);
-    });
-
-    it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
-      mockLicenseFacade.featureFlagData$ = of({
-        TruEst_UKLicense: false,
-        TruEst_SwissLicense: true
+    describe('Content Search Configuration', () => {
+      it('should configure the content provider name', () => {
+        const subject = TestBed.inject(ItemLibraryContentProvider);
+  
+        expect(subject.contentSearchConfig.providerName).toBeDefined();
       });
-
-      const subject = TestBed.inject(ItemLibraryProviderConfig);
-      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
-
-      const columns = columnDefs.filter(col => ['material', 'itemType', 'size'].includes(col.dataField));
-      expect(columns.length).toEqual(0);
-    });
-
-    it('should not return \'material\' and \'itemType\' if licence is UK', () => {
-      mockLicenseFacade.featureFlagData$ = of({
-        TruEst_UKLicense: true,
-        TruEst_SwissLicense: false
+  
+      it('should configure the content provider key', () => {
+        const subject = TestBed.inject(ItemLibraryContentProvider);
+  
+        expect(subject.providerKey).toBeDefined();
       });
+  
+      it('should configure the content search provider', () => {
+        const mockSearchProvider = TestBed.inject(ItemLibrarySearchAdapter);
+        const subject = TestBed.inject(ItemLibraryContentProvider);
+  
+        expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchProvider);
+      });
+  
 
-      const subject = TestBed.inject(ItemLibraryProviderConfig);
-      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
-
-      const columns = columnDefs.filter(col => ['material', 'itemType'].includes(col.dataField));
-      expect(columns.length).toEqual(0);
+      describe('getGridColumns()', () => {
+        let mockStateService;
+        let mockLicenseFacade;
+    
+        beforeEach(() => {
+          mockStateService = TestBed.inject(StateService);
+          mockLicenseFacade = TestBed.inject(LicenseFacade);
+        });
+    
+        it('should not return \'material\', \'itemType\' and \'size\' columns if licence is Swiss', () => {
+          mockLicenseFacade.featureFlagData$ = of({
+            TruEst_UKLicense: false,
+            TruEst_SwissLicense: true
+          });
+    
+          const subject = TestBed.inject(ItemLibraryContentProvider);
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+    
+          const columns = columnDefs.filter(col => ['material', 'itemType', 'size'].includes(col.dataField));
+          expect(columns.length).toEqual(0);
+        });
+    
+        it('should not return \'material\' and \'itemType\' if licence is UK', () => {
+          mockLicenseFacade.featureFlagData$ = of({
+            TruEst_UKLicense: true,
+            TruEst_SwissLicense: false
+          });
+    
+          const subject = TestBed.inject(ItemLibraryContentProvider);
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+    
+          const columns = columnDefs.filter(col => ['material', 'itemType'].includes(col.dataField));
+          expect(columns.length).toEqual(0);
+        });
+    
+        it('should not return \'material\' column if the estimate industry is Electrical', () => {
+          mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    
+          const subject = TestBed.inject(ItemLibraryContentProvider);
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+    
+          const columns = columnDefs.filter(col => ['material'].includes(col.dataField));
+          expect(columns.length).toEqual(0);
+        });
+    
+        it('should return all the columns', () => {
+          const subject = TestBed.inject(ItemLibraryContentProvider);
+          const columnDefs = subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions;
+          expect(columnDefs.length).toEqual(9);
+        })
+      });
     });
 
-    it('should not return \'material\' column if the estimate industry is Electrical', () => {
-      mockStateService.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
+    describe('Content Details', ()=> {
+      it('should return the correctly mapped content item', () => {
+        const searchService = TestBed.inject(ItemLibrarySearchService);
 
-      const subject = TestBed.inject(ItemLibraryProviderConfig);
-      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of({
+          description: 'item-description',
+          sizeString: 'size',
+          quantityIs: '0',
+          pricePer: 'price-per',
+          id: 'item-id',
+          manufacturer: 'manufacturer',
+          catalogNumber: 'catalog-number',
+          labor: 10,
+          price: 50,
+          itemType: 'item-type',
+          material: 'material'
+        }));
 
-      const columns = columnDefs.filter(col => ['material'].includes(col.dataField));
-      expect(columns.length).toEqual(0);
-    });
+        const subject = TestBed.inject(ItemLibraryContentProvider);
 
-    it('should return all the columns', () => {
-      const subject = TestBed.inject(ItemLibraryProviderConfig);
-      const columnDefs = subject.components.resultsComponent.componentConfig.columnDefinitions;
-      expect(columnDefs.length).toEqual(9);
+        let item: ContentItem;
+        subject.getContentDetails('item-id').subscribe(content => item = content);
+        
+        expect(item).toEqual({
+          catalog: Catalog.ItemLibrary,
+          catalogNumber: 'catalog-number',
+          itemDescription: 'item-description',
+          itemId: 'item-id',
+          itemType: 'item-type',
+          laborHours: 10,
+          manufacturerName: 'manufacturer',
+          materialName: 'material',
+          measureType: MeasureType.Count,
+          priceLaborUnit: 'price-per',
+          size: 'size',
+          unitPrice: 50
+        });
+      });
     })
   });
 });

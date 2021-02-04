@@ -2,8 +2,8 @@
   "assemblies": {
     "providerName": "Assemblages"
   },
-  "building-data": {
-    "catalogueNumber": "Référence catalogue",
+  "buildingData": {
+    "catalogNumber": "Référence catalogue",
     "providerName": "Trade Service",
     "itemDescription": "Description de l'article",
     "material": "Matériel",
@@ -12,9 +12,9 @@
     "itemType": "Type d'article",
     "manufacturer": "Fabricant"
   },
-  "item-library": {
+  "itemLibrary": {
     "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
+    "catalogNumber": "Référence catalogue",
     "itemDescription": "Description de l'article",
     "material": "Matériel",
     "itemType": "Type d'article",
@@ -26,16 +26,16 @@
   },
   "luckins": {
     "providerName": "Luckins",
-    "catalogueNumber": "Référence Catalogue",
+    "catalogNumber": "Référence Catalogue",
     "description": "Description de l'article",
     "size": "Dimension",
     "finish": "Finition",
     "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
-  "luckins-igh": {
+  "luckinsIgh": {
     "providerName": "IGH",
-    "catalogueNumber": "Référence Catalogue",
+    "catalogNumber": "Référence Catalogue",
     "description": "Description de l'article",
     "finish": "Finition",
     "manufacturer": "Fabricant",
@@ -44,7 +44,7 @@
   },
   "topaz": {
     "providerName": "Trade Service",
-    "catalogueNumber": "Référence catalogue",
+    "catalogNumber": "Référence catalogue",
     "description": "Description de l'article",
     "size": "Taille",
     "itemType": "Type d'article",

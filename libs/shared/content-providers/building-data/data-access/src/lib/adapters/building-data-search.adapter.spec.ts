@@ -2,29 +2,29 @@ import { TestBed } from '@angular/core/testing';
 import { BuildingDataSearchService } from '@hcworkspace/shared/content-providers/building-data/data-access';
 import { SearchParams } from '@hcworkspace/shared/content-search/data-access';
 import { of } from 'rxjs';
-import { BuildingDataSearchProvider } from './building-data-search-provider.adapter';
+import { BuildingDataSearchAdapter } from './building-data-search.adapter';
 
-describe('BuildingDataSearchProvider', () => {
+describe('BuildingDataSearchAdapter', () => {
   beforeEach(() => {
     const buildingDataSearchServiceStub = {
       search: () => {}
     };
     TestBed.configureTestingModule({
       providers: [
-        BuildingDataSearchProvider,
+        BuildingDataSearchAdapter,
         { provide: BuildingDataSearchService, useFactory: () => buildingDataSearchServiceStub }
       ]
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(BuildingDataSearchProvider);
+    const subject = TestBed.inject(BuildingDataSearchAdapter);
     expect(subject).toBeDefined();
   });
 
   describe('Pagination', () => {
     it('should be configured to support client side paging', () => {
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
       expect(subject.paginationMode).toEqual('client');
     });
   });
@@ -33,7 +33,7 @@ describe('BuildingDataSearchProvider', () => {
     it('should perform a building data search for the specified keyword', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
 
       // Act
       const emits = [];
@@ -48,7 +48,7 @@ describe('BuildingDataSearchProvider', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
 
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
 
       // Act
       const emits = [];
@@ -62,7 +62,7 @@ describe('BuildingDataSearchProvider', () => {
     it('should perform a building data search with no record offset', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
 
       // Act
       const emits = [];
@@ -76,7 +76,7 @@ describe('BuildingDataSearchProvider', () => {
     it('should perform a building data search for imperial items only', () => {
       const searchService = TestBed.inject(BuildingDataSearchService);
       const searchSpy = spyOn(searchService, 'search').and.returnValue(of());
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
 
       // Act
       const emits = [];
@@ -92,7 +92,7 @@ describe('BuildingDataSearchProvider', () => {
       spyOn(searchService, 'search').and.returnValue(
         of(<any>[{ fittingEntryID: 1, longDescription: 'item-a' }, { fittingEntryID: 2, longDescription: 'item-b' }])
       );
-      const subject = TestBed.inject(BuildingDataSearchProvider);
+      const subject = TestBed.inject(BuildingDataSearchAdapter);
 
       // Act
       const emits = [];

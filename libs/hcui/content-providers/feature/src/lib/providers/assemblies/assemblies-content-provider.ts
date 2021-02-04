@@ -1,15 +1,18 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { take, filter } from 'rxjs/operators';
-import { scopeName } from '../transloco.scope';
+import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
+import { ContentProvider } from '../../models/content-provider';
+import { of } from 'rxjs';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class AssembliesContentProvider {
-   providerKey: string = 'assemblies-data'
+export class AssembliesContentProvider implements ContentProvider {
+   providerKey = Catalog.Assemblies
    contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(assembliesSearchAdapter: AssembliesSearchAdapter, private translocoService: TranslocoService) {
@@ -21,7 +24,7 @@ export class AssembliesContentProvider {
       )
       .subscribe(() => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate('assembliesDataProvider.providerName'),
+          providerName: this.translocoService.translate(`${scopeName}.assemblies.providerName`),
           providerKey: this.providerKey,
           searchAdapter: assembliesSearchAdapter,
           components: {
@@ -34,6 +37,10 @@ export class AssembliesContentProvider {
         };
         
       });
+  }
+
+  getContentDetails(itemId: string) {
+    return of([]);
   }
 
   private getGridColumns(): GridColumn[] {

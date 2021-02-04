@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { LuckinsIghSearchProvider } from './luckins-igh-search-provider.adapter';
-import { LuckinsSearchService, LuckinsDataFilter } from '@hcworkspace/shared/content-providers/luckins/data-access';
+import { LuckinsDataFilter } from '../models/luckins-data-filter.model';
+import { LuckinsSearchService } from '../services/luckins-search.service';
+import { LuckinsIghSearchAdapter } from './luckins-igh-search.adapter';
 
-describe('LuckinsSearchProvider', () => {
+describe('LuckinsIghSearchAdapter', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{
     search(searchTerm: LuckinsDataFilter) {}
   };
@@ -10,19 +11,19 @@ describe('LuckinsSearchProvider', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        LuckinsIghSearchProvider,
+        LuckinsIghSearchAdapter,
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }
       ]
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(LuckinsIghSearchProvider);
+    const subject = TestBed.inject(LuckinsIghSearchAdapter);
     expect(subject).toBeDefined();
   });
 
   it('should disable drilldown filter support', () => {
-    const subject = TestBed.inject(LuckinsIghSearchProvider) as LuckinsIghSearchProvider;
+    const subject = TestBed.inject(LuckinsIghSearchAdapter);
     expect(subject.filterCategoriesSupported).toBeFalsy();
   });
 });

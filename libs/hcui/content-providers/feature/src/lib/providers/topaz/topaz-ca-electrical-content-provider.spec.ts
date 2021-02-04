@@ -1,15 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { TopazCaElectricalProviderConfig } from './topaz-ca-electrical-provider.config';
-import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
 import { of } from 'rxjs';
-import { scopeName } from '../transloco.scope';
+import { ContentItem } from '../../models/content-item.model';
+import { MeasureType } from '../../models/measure-type.enum';
+import { scopeName } from '../../transloco.scope';
+import { TopazCaElectricalContentProvider } from './topaz-ca-electrical-content-provider';
 
-describe('Topaz CA Electrical Provider Config', () => {
+describe('Topaz CA Electrical Content Provider', () => {
 
   beforeEach(() => {
-    const topazSearchProviderStub = {};
-
+    const TopazSearchAdapterStub = {};
+    const TopazSearchServiceStub = {};
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeName } }),
       translate(item) { return item; }
@@ -22,143 +25,184 @@ describe('Topaz CA Electrical Provider Config', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        TopazCaElectricalProviderConfig,
-        { provide: TopazSearchProvider, useFactory: () => topazSearchProviderStub }
+        TopazCaElectricalContentProvider,
+        { provide: TopazSearchAdapter, useFactory: () => TopazSearchAdapterStub },
+        { provide: TopazSearchService, useFactory: () => TopazSearchServiceStub },
       ]
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(TopazCaElectricalProviderConfig);
+    const subject = TestBed.inject(TopazCaElectricalContentProvider);
 
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content provider name', () => {
+  describe('Content Search Configuration', () => {
+    it('should configure the content provider name', () => {
 
-    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-    expect(subject.providerName).toBeDefined()
-  });
-
-  it('should configure the content provider key', () => {
-
-    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-    expect(subject.providerKey).toBeDefined()
-  });
-
-  it('should configure the content search adapter', () => {
-    const mockSearchProvider = TestBed.inject(TopazSearchProvider);
-    const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-    expect(subject.searchAdapter).toBe(mockSearchProvider);
-  });
-
-  describe('Results Component Configuration for Canada', () => {
-
-    it('should display the Catalogue Number column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'canCatalogueNumber',
-          caption: 'topazProvider.catalogueNumber',
-          allowFiltering: true,
-          allowSorting: true
-        }]
-      ));
+      const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+      expect(subject.contentSearchConfig.providerName).toBeDefined()
+    });
+  
+    it('should configure the provider key to match that of the provider', () => {
+  
+      const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+      expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
+    });
+  
+    it('should configure the content search adapter', () => {
+      const mockSearchProvider = TestBed.inject(TopazSearchAdapter);
+      const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+      expect(subject.contentSearchConfig.searchAdapter).toBe(mockSearchProvider);
+    });
+  
+    describe('Results Component Configuration for Canada', () => {
+      it('should display the Catalogue Number column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'canCatalogueNumber',
+            caption: 'contentProviders.topaz.catalogNumber',
+            allowFiltering: true,
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Description column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'longDescription',
+            caption: 'contentProviders.topaz.description',
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Size column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'size',
+            caption: 'contentProviders.topaz.size',
+            allowFiltering: true,
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Item Type column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'itemType',
+            caption: 'contentProviders.topaz.itemType',
+            allowFiltering: true,
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Manufacturer Name column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'manufacturerName',
+            caption: 'contentProviders.topaz.manufacturer',
+            allowFiltering: true,
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Price / Labor Unit column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'pricePerUnit',
+            caption: 'contentProviders.topaz.priceLaborUnit',
+            cellTextAlign: 'left',
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Price column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'canPrice',
+            caption: 'contentProviders.topaz.price',
+            cellTextAlign: 'right',
+            precision: 2,
+            allowSorting: true
+          }]
+        ));
+      });
+  
+      it('should display the Labor Hours column', () => {
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'trimbleLabor',
+            caption: 'contentProviders.topaz.laborHours',
+            precision: 3,
+            allowSorting: true
+          }]
+        ));
+      });
     });
 
-    it('should display the Description column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'longDescription',
-          caption: 'topazProvider.description',
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Size column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'size',
-          caption: 'topazProvider.size',
-          allowFiltering: true,
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Item Type column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'itemType',
-          caption: 'topazProvider.itemType',
-          allowFiltering: true,
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Manufacturer Name column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'manufacturerName',
-          caption: 'topazProvider.manufacturer',
-          allowFiltering: true,
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Price / Labor Unit column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'pricePerUnit',
-          caption: 'topazProvider.priceLaborUnit',
-          cellTextAlign: 'left',
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Price column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'canPrice',
-          caption: 'topazProvider.price',
-          cellTextAlign: 'right',
-          precision: 2,
-          allowSorting: true
-        }]
-      ));
-    });
-
-    it('should display the Labor Hours column', () => {
-      const subject = TestBed.inject(TopazCaElectricalProviderConfig) as TopazCaElectricalProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
-        [{
-          dataField: 'trimbleLabor',
-          caption: 'topazProvider.laborHours',
-          precision: 3,
-          allowSorting: true
-        }]
-      ));
-    });
+    describe('Content Details', ()=> {
+      it('should return the correctly mapped content item', () => {
+        const searchService = TestBed.inject(TopazSearchService);
+  
+        searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
+            longDescription: 'item-description',
+            measureType: 'Other',
+            trimbleLabor: 'labor',
+            usPrice: 100,
+            size: 'size',
+            itemId: 'item-id',
+            manufacturerName: 'manufacturer',
+            usCatalogueNumber: 'catalog-number',
+            product: 'item-type',
+            pricePerUnit: 'price-per'
+          }))
+        );
+  
+        const subject = TestBed.inject(TopazCaElectricalContentProvider);
+  
+        let item: ContentItem;
+        subject.getContentDetails('item-id').subscribe(content => item = content);
+        
+        expect(item).toEqual({
+          catalog: Catalog.TopazElectrical,
+          catalogNumber: 'catalog-number',
+          itemDescription: 'item-description',
+          itemId: 'item-id',
+          itemType: 'item-type',
+          laborHours: 'labor',
+          manufacturerName: 'manufacturer',
+          measureType: MeasureType.Count,
+          priceLaborUnit: 'price-per',
+          size: 'size',
+          unitPrice: 100
+        });
+      });
+    })
   });
 });

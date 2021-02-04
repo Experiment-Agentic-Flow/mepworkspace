@@ -1,133 +1,138 @@
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { StateService } from '../application-services/state.service';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ItemLibrarySearchProvider } from '../adapters/item-library-search-provider.adapter';
-import { filter, take } from 'rxjs/operators';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { filter, map, take } from 'rxjs/operators';
 import { combineLatest } from 'rxjs';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentProvider } from '../../models/content-provider';
+import { ContentItem } from '../../models/content-item.model';
+import {
+  ItemLibrarySearchAdapter,
+  ItemLibrarySearchService,
+} from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { MeasureType } from '../../models/measure-type.enum';
+import { StateService } from '../../application-services/state.service';
+import { scopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
-export class ItemLibraryContentProvider {
-  providerKey: string = 'item-library';
+export class ItemLibraryContentProvider implements ContentProvider {
+  providerKey = Catalog.ItemLibrary
   contentSearchConfig: ContentSearchProviderConfig;
-  isUKLicence = false;
-  isCHLicence = false;
-  selectedEstimateIndustry: DiscriminatorIndustry = undefined;
-
-  private translationLoaded = false;
 
   constructor(
-    searchAdapter: ItemLibrarySearchProvider,
+    searchAdapter: ItemLibrarySearchAdapter,
     private translocoService: TranslocoService,
     private stateService: StateService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private itemLibrarySearchService: ItemLibrarySearchService
   ) {
+    const translationsLoaded$ = this.translocoService.events$.pipe(
+      filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope == scopeName),
+      take(1)
+    );
 
-    this.contentSearchConfig = {
-      providerName: this.translocoService.translate('luckinsProvider.providerName'),
-      providerKey: this.providerKey,
-      searchAdapter: searchAdapter,
-      components: {
-        resultsComponent: {
-          componentConfig: {
-            columnDefinitions: this.getGridColumns(),
-          }
-        },
-      },
-    };
-
-    // Add this combineLatest with loaded$ in order to make sure we actually have the flags
-    combineLatest([this.licenseFacade.loaded$, this.licenseFacade.featureFlagData$, this.stateService.selectedEstimates$])
-      .subscribe(([loaded, featureFlags, selectedEstimate]) => {
-        this.isUKLicence = featureFlags.TruEst_UKLicense;
-        this.isCHLicence = featureFlags.TruEst_SwissLicense;
-        this.selectedEstimateIndustry = selectedEstimate?.industry;
-        if (this.translationLoaded) {
-          this.contentSearchConfig.components.resultsComponent = {
+    combineLatest([
+      this.licenseFacade.loaded$,
+      this.licenseFacade.featureFlagData$,
+      this.stateService.selectedEstimates$,
+      translationsLoaded$,
+    ]).subscribe(([licenseLoaded, featureFlags, selectedEstimate, _]) => {
+      this.contentSearchConfig = {
+        providerName: this.translocoService.translate(`${scopeName}.itemLibrary.providerName`),
+        providerKey: this.providerKey,
+        searchAdapter: searchAdapter,
+        components: {
+          resultsComponent: {
             componentConfig: {
-              columnDefinitions: this.getGridColumns()
-            }
-          }
-        }
-      });
-
-    this.translocoService.events$
-      .pipe(
-        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope == null),
-        take(1)
-      )
-      .subscribe(() => {
-        this.translationLoaded = true;
-        this.contentSearchConfig = {
-          providerName: this.translocoService.translate('itemLibraryProvider.providerName'),
-          providerKey: this.providerKey,
-          searchAdapter: searchAdapter,
-          components: {
-            resultsComponent: {
-              componentConfig: {
-                columnDefinitions: this.getGridColumns(),
-              }
+              columnDefinitions: this.getGridColumns(
+                featureFlags.TruEst_UKLicense,
+                featureFlags.TruEst_SwissLicense,
+                selectedEstimate?.industry
+              ),
             },
           },
-        };
-      });
+        },
+      };
+    });
   }
 
-  private getGridColumns() {
-    let allColumns = <any>[
+  getContentDetails(itemId: string) {
+    return this.itemLibrarySearchService.getItemDetails(itemId).pipe(
+      filter((details) => !!details),
+      map((itemLibraryItem) => {
+        const item: ContentItem = {
+          itemDescription: itemLibraryItem.description,
+          size: itemLibraryItem.sizeString,
+          measureType: itemLibraryItem.quantityIs?.toString() === '0' ? MeasureType.Count : MeasureType.Length,
+          priceLaborUnit: itemLibraryItem.pricePer,
+          itemId: itemLibraryItem.id,
+          manufacturerName: itemLibraryItem.manufacturer,
+          catalogNumber: itemLibraryItem.catalogNumber,
+          laborHours: itemLibraryItem.labor,
+          unitPrice: itemLibraryItem.price,
+          itemType: itemLibraryItem.itemType,
+          materialName: itemLibraryItem.material,
+          catalog: Catalog.ItemLibrary,
+        };
+        return item;
+      })
+    );
+  }
+
+  private getGridColumns(isUKLicence, isCHLicence, selectedEstimateIndustry) {
+    const allColumns = <any>[
       {
         dataField: 'catalogNumber',
-        caption: this.translocoService.translate('itemLibraryProvider.catalogueNumber')
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.catalogNumber`),
       },
       {
         dataField: 'description',
-        caption: this.translocoService.translate('itemLibraryProvider.itemDescription')
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemDescription`),
       },
       {
         dataField: 'material',
-        caption: this.translocoService.translate('itemLibraryProvider.material'),
-        allowFiltering: true
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.material`),
+        allowFiltering: true,
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate('itemLibraryProvider.itemType'),
-        allowFiltering: true
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.itemType`),
+        allowFiltering: true,
       },
       {
         dataField: 'sizeString',
-        caption: this.translocoService.translate('itemLibraryProvider.size')
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.size`),
       },
       {
         dataField: 'manufacturer',
-        caption: this.translocoService.translate('itemLibraryProvider.manufacturer'),
-        allowFiltering: true
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.manufacturer`),
+        allowFiltering: true,
       },
       {
         dataField: 'price',
-        caption: this.translocoService.translate('itemLibraryProvider.price'),
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.price`),
         precision: 2,
-        cellTextAlign: 'right'
+        cellTextAlign: 'right',
       },
       {
         dataField: 'labor',
-        caption: this.translocoService.translate('itemLibraryProvider.labor'),
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.labor`),
         cellTextAlign: 'right',
         precision: 3,
       },
       {
         dataField: 'pricePer',
-        caption: this.translocoService.translate('itemLibraryProvider.priceLaborUnit')
+        caption: this.translocoService.translate(`${scopeName}.itemLibrary.priceLaborUnit`),
       },
     ];
 
-    if (this.isCHLicence) {
-      return allColumns.filter(col => !['material', 'itemType', 'sizeString'].includes(col.dataField));
-    } else if (this.isUKLicence) {
-      return allColumns.filter(col => !['material', 'itemType'].includes(col.dataField));
-    } else if (this.selectedEstimateIndustry === DiscriminatorIndustry.Electrical) {
-      return allColumns.filter(col => col.dataField !== 'material');
+    if (isCHLicence) {
+      return allColumns.filter((col) => !['material', 'itemType', 'sizeString'].includes(col.dataField));
+    } else if (isUKLicence) {
+      return allColumns.filter((col) => !['material', 'itemType'].includes(col.dataField));
+    } else if (selectedEstimateIndustry === DiscriminatorIndustry.Electrical) {
+      return allColumns.filter((col) => col.dataField !== 'material');
     }
 
     return allColumns;

@@ -7,7 +7,7 @@ import { ContentProviderFacade } from './content-provider.facade';
 import { ContentSearchFacade } from './content-search.facade';
 import { PagedSearchParams } from '../models/search-params';
 import { SearchFilterCategory } from '../models/search-filter-category';
-import { SearchProvider } from '../models/content-provider';
+import { ContentSearchProvider } from '../models/content-search-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentSearchEffects {
@@ -54,7 +54,7 @@ export class ContentSearchEffects {
   );
 
 
-  private runSearchQuery(contentProvider: SearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
+  private runSearchQuery(contentProvider: ContentSearchProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
     return contentProvider.searchAdapter.runSearchQuery({ 
       searchTerm: searchTerm,
       filters: searchFilters
