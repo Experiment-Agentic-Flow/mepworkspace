@@ -1349,5 +1349,24 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Bestellung anlegen",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Bestellung anlegen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen",
+      "purchaseOrderNumber": "Bestellnummer",
+      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
+      "purchaseOrderDescription": "Bezeichnung",
+      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Interne Notizen",
+      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
+      "statuses": {
+        "draft": "In Bearbeitung",
+        "confirmed": "Bestätigt"
+      }
+    }
   }
 }
