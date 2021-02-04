@@ -5,7 +5,7 @@
         id='delete-selected-row'
         class="t-button --small action-item delete-button"
         (click)="deleteSelectedRow()"
-        [visible]="showDeleteButton"
+        [visible]="showDeleteButton$ | async"
         text="{{t('deleteItemAuditTrailButton')}}">
       </dx-button>
     </div>

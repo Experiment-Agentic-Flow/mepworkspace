@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -8,6 +8,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 
 import * as $ from 'jquery';
 import { ToastService } from '@hcworkspace/utils-common';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -18,8 +19,12 @@ import { ToastService } from '@hcworkspace/utils-common';
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   gridOptions: MEPGridOptions;
-  showDeleteButton = false;
+
+  private showDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showDeleteButton$ = this.showDeleteButtonSource.asObservable();
+
   selectedItemKeys: any[] = [];
+
   @Input() dataSource: DataSource;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -28,8 +33,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
-    private changeDetector : ChangeDetectorRef
+    private toastService: ToastService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -88,16 +92,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
       const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
       this.selectedItemKeys = [];
-      this.showDeleteButton = false;
-      this.changeDetector.detectChanges();
+      this.showDeleteButtonSource.next(false);
     }
   }
 
   onSelectionChanged(e) {
     if (e.selectedRowKeys.length > 0) {
       this.selectedItemKeys = e.selectedRowKeys;
-      this.showDeleteButton = true;
-      this.changeDetector.detectChanges();
+      this.showDeleteButtonSource.next(true);
     }
   }
 
@@ -117,8 +119,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
   onRowRemoved(e) {
     const itemDescription = e.data.itemDescription;
     this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
-    this.showDeleteButton = false;
-    this.changeDetector.detectChanges();
+    this.showDeleteButtonSource.next(false);
   }
 
   ngOnDestroy() {
