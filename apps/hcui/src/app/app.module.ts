@@ -31,9 +31,8 @@ import { StateService as SummaryStateServiceInterface } from '@hcworkspace/hcui/
 import { SummaryFeatureStateService } from './module-services/summary-feature-state.service';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { ContentDataStateService } from './module-services/content-data-state.service';
-import { ItemLibraryContentProvidersStateService } from './module-services/item-library-content-providers-state.service';
+import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { StateService as ContentDataStateServiceInterface, ContentDataModule } from '@hcworkspace/content-data';
-import { StateService as ItemLibraryContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/item-library/feature';
 import { LuckinsModule } from '@hcworkspace/luckinsmodule';
 import { translocoLoader, defaultsTranslocoConfig } from './transloco.loader';
 import { TranslocoModule, TRANSLOCO_CONFIG, TranslocoConfig } from '@ngneat/transloco';
@@ -138,7 +137,7 @@ import { HcuiContractsDataAccessModule } from '@hcworkspace/hcui/contracts/data-
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/data-access';
-
+import { StateService as ContentProvidersStateServiceInterface } from '@hcworkspace/hcui/content-providers/feature';
 
 @NgModule({
   declarations: [AppComponent, ParentnavComponent, ApierrorComponent, EstimateSetupComponent, SettingsMenuComponent],
@@ -148,7 +147,7 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     { provide: DrawingsStateServiceInterface, useExisting: DrawingsStateService },
     { provide: ScheduleItemsStateServiceInterface, useExisting: ScheduleItemsStateService },
     { provide: ContentDataStateServiceInterface, useExisting: ContentDataStateService },
-    { provide: ItemLibraryContentProvidersStateServiceInterface, useExisting: ItemLibraryContentProvidersStateService },
+    { provide: ContentProvidersStateServiceInterface, useExisting: ContentProvidersStateService },
     { provide: LuckinsStateServiceInterface, useExisting: LuckinsStateService },
     { provide: TakeoffStateServiceInterface, useExisting: TakeoffStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },

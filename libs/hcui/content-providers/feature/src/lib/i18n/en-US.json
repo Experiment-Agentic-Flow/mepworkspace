@@ -2,8 +2,8 @@
   "assemblies": {
     "providerName": "Assemblies"
   },
-  "building-data": {
-    "catalogueNumber": "Catalog Number",
+  "buildingData": {
+    "catalogNumber": "Catalog Number",
     "providerName": "Trade Service",
     "itemDescription": "Item Description",
     "material": "Material",
@@ -12,9 +12,9 @@
     "itemType": "Item Type",
     "manufacturer": "Manufacturer"
   },
-  "item-library": {
+  "itemLibrary": {
     "providerName": "Item Library",
-    "catalogueNumber": "Catalog Number",
+    "catalogNumber": "Catalog Number",
     "itemDescription": "Item Description",
     "material": "Material",
     "itemType": "Item Type",
@@ -26,16 +26,16 @@
   },
   "luckins": {
     "providerName": "Luckins",
-    "catalogueNumber": "Catalog Number",
+    "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",
     "finish": "Finish",
     "price": "Price (£)",
     "pricePer": "Price / Labor Unit"
   },
-  "luckins-igh": {
+  "luckinsIgh": {
     "providerName": "IGH",
-    "catalogueNumber": "Catalogue Number",
+    "catalogNumber": "Catalogue Number",
     "description": "Item Description",
     "finish": "Finish",
     "manufacturer": "Manufacturer",
@@ -44,7 +44,7 @@
   },
   "topaz": {
     "providerName": "Trade Service",
-    "catalogueNumber": "Catalog Number",
+    "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",
     "itemType": "Item Type",

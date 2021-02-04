@@ -7,8 +7,9 @@ import {
   } from "@hcworkspace/shared/content-search/data-access";
 import { Observable} from "rxjs";
 import { map, mergeMap, toArray } from "rxjs/operators";
-import {ItemLibrarySearchService, FolderViewModel } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { Guid } from "guid-typescript";
+import { ItemLibrarySearchService } from "../services/item-library-search.service";
+import { FolderViewModel } from "../models/folder-view.model";
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchAdapter implements ContentSearchAdapter {

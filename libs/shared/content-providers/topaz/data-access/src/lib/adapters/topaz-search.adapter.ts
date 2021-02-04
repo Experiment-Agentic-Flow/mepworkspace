@@ -5,8 +5,9 @@ import {
   SearchResults
   } from "@hcworkspace/shared/content-search/data-access";
 import { Observable } from "rxjs";
-import { SharedContentProvidersTopazDataAccessModule, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access'
 import { map, mergeMap, toArray } from 'rxjs/operators';
+import { TopazSearchService } from "../services/topaz-search.service";
+import { SharedContentProvidersTopazDataAccessModule } from "../shared-content-providers-topaz-data-access.module";
 
 @Injectable({ providedIn: SharedContentProvidersTopazDataAccessModule })
 export class TopazSearchAdapter implements ContentSearchAdapter {

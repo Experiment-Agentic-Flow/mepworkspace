@@ -8,3 +8,4 @@ export * from './lib/providers/topaz/topaz-ca-electrical-content-provider';
 export * from './lib/providers/topaz/topaz-us-electrical-content-provider';
 export * from './lib/models/content-provider'
 export * from './lib/models/content-item.model'
+export * from './lib/application-services/state.service';

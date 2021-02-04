@@ -1,18 +1,22 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, take } from 'rxjs/operators';
-import { scopeName } from '../transloco.scope';
+import { filter, map, take } from 'rxjs/operators';
+import { scopeName } from '../../transloco.scope';
 import { GridColumn } from '@hcworkspace/shared/content-search/ui';
-import { TopazSearchAdapter } from '@hcworkspace/shared/content-providers/topaz/data-access';
+import { TopazSearchAdapter, TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
+import { ContentProvider } from '../../models/content-provider';
+import { ContentItem } from '../../models/content-item.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { MeasureType } from '../../models/measure-type.enum';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
-export class TopazCaElectricalContentProvider {
-  providerKey: string = 'topaz-electrical-ca';
+export class TopazCaElectricalContentProvider implements ContentProvider {
+  providerKey = 'topaz-electrical-ca';
   contentSearchConfig: ContentSearchProviderConfig;
 
-  constructor(topazContentSearchAdapter: TopazSearchAdapter, private translocoService: TranslocoService) {
+  constructor(topazContentSearchAdapter: TopazSearchAdapter, private translocoService: TranslocoService, private topazSearchService: TopazSearchService,) {
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
@@ -20,7 +24,7 @@ export class TopazCaElectricalContentProvider {
       )
       .subscribe(() => {
         this.contentSearchConfig = {
-          providerName: this.translocoService.translate('topaz.providerName'),
+          providerName: this.translocoService.translate(`${scopeName}.topaz.providerName`),
           providerKey: this.providerKey,
           searchAdapter: topazContentSearchAdapter,
           components: {
@@ -34,53 +38,75 @@ export class TopazCaElectricalContentProvider {
       });
   }
 
+  getContentDetails(itemId: string) {
+    return this.topazSearchService.getItemDetails(itemId).pipe(
+      filter(details => !!details),
+      map(topazFitting => {
+        const item: ContentItem = {
+          itemDescription: topazFitting.longDescription,
+          size: topazFitting.size,
+          measureType: topazFitting.measureType === "Length" ? MeasureType.Length : MeasureType.Count,
+          laborHours: topazFitting.trimbleLabor,
+          unitPrice: topazFitting.usPrice,
+          itemId: itemId,
+          manufacturerName: topazFitting.manufacturerName,
+          catalogNumber: topazFitting.usCatalogueNumber,
+          itemType: topazFitting.product,
+          priceLaborUnit: topazFitting.pricePerUnit,
+          catalog: Catalog.TopazElectrical,
+        };
+        return item;
+      })
+    );
+  }
+
   private getGridColumns(): GridColumn[] {
     return [
       {
         dataField: 'canCatalogueNumber',
-        caption: this.translocoService.translate('topazProvider.catalogueNumber'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.catalogNumber`),
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'longDescription',
-        caption: this.translocoService.translate('topazProvider.description'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.description`),
         allowSorting: true,
       },
       {
         dataField: 'size',
-        caption: this.translocoService.translate('topazProvider.size'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.size`),
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'itemType',
-        caption: this.translocoService.translate('topazProvider.itemType'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.itemType`),
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'manufacturerName',
-        caption: this.translocoService.translate('topazProvider.manufacturer'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.manufacturer`),
         allowFiltering: true,
         allowSorting: true,
       },
       {
         dataField: 'canPrice',
-        caption: this.translocoService.translate('topazProvider.price'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.price`),
         cellTextAlign: 'right',
         precision: 2,
         allowSorting: true,
       },
       {
         dataField: 'trimbleLabor',
-        caption: this.translocoService.translate('topazProvider.laborHours'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.laborHours`),
         precision: 3,
         allowSorting: true,
       },
       {
         dataField: 'pricePerUnit',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        caption: this.translocoService.translate(`${scopeName}.topaz.priceLaborUnit`),
         cellTextAlign: 'left',
         allowSorting: true,
       },

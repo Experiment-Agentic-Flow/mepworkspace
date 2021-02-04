@@ -64,9 +64,12 @@ describe('GraphicalPanelBottomComponent', () => {
     expect(component.isPanelOpen).toBe(false);
   });
 
-  it('should add the content provider for each provider', () => {
+  it('should add content search configuration for all content providers', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{ id: '1'},{ id: '2'}]));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[
+      { id: '1', contentSearchConfig: { providerKey: 'first' } },
+      { id: '2', contentSearchConfig: { providerKey: 'second' } }
+    ]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
@@ -75,6 +78,9 @@ describe('GraphicalPanelBottomComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addContentProviderSpy).toHaveBeenCalledTimes(2);
+    expect(addContentProviderSpy.calls.allArgs()).toEqual([
+      <any>[{ providerKey: 'first' }], 
+      <any>[{ providerKey: 'second' }]
+    ]);
   });
 });

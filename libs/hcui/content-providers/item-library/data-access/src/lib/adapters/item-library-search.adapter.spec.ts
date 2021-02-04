@@ -1,10 +1,10 @@
 import { TestBed } from "@angular/core/testing";
-import { ItemLibrarySearchProvider } from "./item-library-search-provider.adapter";
+import { ItemLibrarySearchAdapter } from "./item-library-search.adapter";
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ItemLibraryDataAccessConfig, ItemLibrarySearchService } from "@hcworkspace/hcui/content-providers/item-library/data-access";
 import { of } from "rxjs";
 
-describe('ItemLibrarySearchProvider', () => {
+describe('ItemLibrarySearchAdapter', () => {
   const config: ItemLibraryDataAccessConfig = { 
     itemLibraryURI: "http://Test-ItemLibrary",
     itemManagerFolderURI:  "http://Test-ItemLibrary/folders"
@@ -18,24 +18,24 @@ describe('ItemLibrarySearchProvider', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        ItemLibrarySearchProvider,
+        ItemLibrarySearchAdapter,
         { provide: ItemLibraryDataAccessConfig, useFactory: () => config },
         { provide: ItemLibrarySearchService, useFactory: () => itemLibrarySearchServiceStub }]
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(ItemLibrarySearchProvider);
+    const subject = TestBed.inject(ItemLibrarySearchAdapter);
     expect(subject).toBeDefined();
   });
 
   it('should be configured to support category search', () => {
-    const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+    const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
     expect(subject.filterCategoriesSupported).toEqual(true);
   });
 
   it('should be configured to return perform client side paging', () => {
-    const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+    const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
     expect(subject.paginationMode).toEqual('client');
   });
 
@@ -45,7 +45,7 @@ describe('ItemLibrarySearchProvider', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -66,7 +66,7 @@ describe('ItemLibrarySearchProvider', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -86,7 +86,7 @@ describe('ItemLibrarySearchProvider', () => {
       const mockItemLibrarySearchService = TestBed.inject(ItemLibrarySearchService) as ItemLibrarySearchService;
       mockItemLibrarySearchService.search = jasmine.createSpy('search').and.returnValue(of([{ description: 'Test item' }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -115,7 +115,7 @@ describe('ItemLibrarySearchProvider', () => {
         isItemList: false
       }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -139,7 +139,7 @@ describe('ItemLibrarySearchProvider', () => {
         isItemList: true
       }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -165,7 +165,7 @@ describe('ItemLibrarySearchProvider', () => {
         isItemList: false
       }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];
@@ -188,7 +188,7 @@ describe('ItemLibrarySearchProvider', () => {
         isItemList: true
       }]));
         
-      const subject = TestBed.inject(ItemLibrarySearchProvider) as ItemLibrarySearchProvider;
+      const subject = TestBed.inject(ItemLibrarySearchAdapter) as ItemLibrarySearchAdapter;
 
       // Act
       const emits = [];

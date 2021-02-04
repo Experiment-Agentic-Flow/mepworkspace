@@ -45,9 +45,12 @@ describe('TakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should add the content provider', () => {
+  it('should add the content search configuration for each content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{}]));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[
+      { id: '1', contentSearchConfig: { providerKey: 'first' } },
+      { id: '2', contentSearchConfig: { providerKey: 'second' } }
+    ]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
@@ -56,6 +59,9 @@ describe('TakeoffSearchComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addContentProviderSpy).toHaveBeenCalled();
+    expect(addContentProviderSpy.calls.allArgs()).toEqual([
+      <any>[{ providerKey: 'first' }], 
+      <any>[{ providerKey: 'second' }]
+    ]);
   });
 });

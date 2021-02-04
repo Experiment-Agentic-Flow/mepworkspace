@@ -85,19 +85,19 @@ export class ContentSearchService {
             this.componentRegistrationService.registerComponent(
               providerId,
               ContentPanelComponentKey.searchBar,
-              providerConfig.components.searchComponent.componentOverride || SearchBarComponent
+              providerConfig.components.searchComponent?.componentOverride || SearchBarComponent
             );
 
             this.componentRegistrationService.registerComponent(
               providerId,
               ContentPanelComponentKey.searchFilter,
-              providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
+              providerConfig.components.filterComponent?.componentOverride || SearchFilterComponent
             );
 
             this.componentRegistrationService.registerComponent(
               providerId,
               ContentPanelComponentKey.searchBreadcrumb,
-              providerConfig.components.breadcrumbComponent.componentOverride || SearchBreadcrumbComponent
+              providerConfig.components.breadcrumbComponent?.componentOverride || SearchBreadcrumbComponent
             );
 
             this.componentRegistrationService.registerComponent(

@@ -1,5 +1,4 @@
 import { map, filter } from 'rxjs/operators';
-import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -27,11 +26,11 @@ export class ContentProviderFactory {
     private licenseFacade: LicenseFacade,
     private estimatesFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
-    private buildDataProvider: BuildingDataContentProvider,
+    private buildingDataProvider: BuildingDataContentProvider,
     private luckinsProvider: LuckinsContentProvider,
     private luckinsIghProvider: LuckinsIghContentProvider,
-    private topazUsElecProvider: TopazUsElectricalContentProvider,
-    private topazCaElecProvider: TopazCaElectricalContentProvider,
+    private topazUsElectricalProvider: TopazUsElectricalContentProvider,
+    private topazCaElectricalProvider: TopazCaElectricalContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesProvider: AssembliesContentProvider
   ) {
@@ -51,15 +50,15 @@ export class ContentProviderFactory {
           contentProviders.push(this.luckinsIghProvider);
         } else if (selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
           if (region === Discriminator.CA) {
-            contentProviders.push(this.topazCaElecProvider);
+            contentProviders.push(this.topazCaElectricalProvider);
           } else if (region === Discriminator.US) {
-            contentProviders.push(this.topazUsElecProvider);
+            contentProviders.push(this.topazUsElectricalProvider);
           }
         } else {
-          contentProviders.push(this.buildDataProvider);
+          contentProviders.push(this.buildingDataProvider);
         }
   
-        if (isAssembliesEnabled) {
+        if (isAssembliesEnabled && selectedEstimate.industry === DiscriminatorIndustry.Electrical) {
           contentProviders.push(this.assembliesProvider);
         }
         contentProviders.push(this.itemLibraryProvider);

@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { ContentSearchAdapter, SearchParams, SearchResults } from '@hcworkspace/shared/content-search/data-access';
-import { BuildingDataSearchService, FittingDataFilter, SharedContentProvidersBuildingDataDataAccessModule } from '@hcworkspace/shared/content-providers/building-data/data-access'
 import { map } from 'rxjs/operators';
+import { SharedContentProvidersBuildingDataDataAccessModule } from '../shared-content-providers-building-data-data-access.module';
+import { BuildingDataSearchService } from '../services/building-data-search.service';
+import { FittingDataFilter } from '../models/fitting-data-filter.model';
 
 @Injectable({ providedIn: SharedContentProvidersBuildingDataDataAccessModule })
 export class BuildingDataSearchAdapter implements ContentSearchAdapter {
@@ -22,6 +24,7 @@ export class BuildingDataSearchAdapter implements ContentSearchAdapter {
     }
     return this.buildingDataSearchService.search(fittingDataFilter).pipe(
       map(items => {
+        console.dir(items);
         const mapped: SearchResults = {
           data: items.map(item => ({ id: item.fittingEntryID, ...item}))
         };

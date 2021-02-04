@@ -1,5 +1,0 @@
-export class BuildingDataSearchConfig {
-    constructor() {
-        
-    }
-}

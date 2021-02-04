@@ -6,14 +6,14 @@ import { ContentSearchPartialState } from '../+state/content-search.reducer';
 import * as ContentSearchActions from './content-search.actions';
 import { Guid } from 'guid-typescript';
 import { ContentSearchAdapter } from '../models/content-search-adapter';
-import { SearchProvider } from '../models/content-provider';
+import { ContentSearchProvider } from '../models/content-search-provider';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProviderFacade {
   private searchAdapterMap = new Map<string, ContentSearchAdapter>();
 
   contentProviders$ = this.store.select(contentSearchQuery.getContentProviders).pipe(
-    map(providers => providers.map(p => <SearchProvider>{ ...p, searchAdapter: this.searchAdapterMap.get(p.id) }))
+    map(providers => providers.map(p => <ContentSearchProvider>{ ...p, searchAdapter: this.searchAdapterMap.get(p.id) }))
   );
 
   selectedContentProvider$ = this.store.select(contentSearchQuery.getSelectedProvider).pipe(

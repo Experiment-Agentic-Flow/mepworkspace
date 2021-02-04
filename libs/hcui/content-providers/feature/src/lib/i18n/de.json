@@ -2,9 +2,9 @@
   "assemblies": {
     "providerName": "Baugruppen"
   },
-  "building-data": {
+  "buildingData": {
     "providerName": "Trade Service",
-    "catalogueNumber": "Katalognummer",
+    "catalogNumber": "Katalognummer",
     "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "installMethod": "Installationstyp",
@@ -12,19 +12,27 @@
     "itemType": "Elementtyp",
     "manufacturer": "Hersteller"
   },
-  "luckins": {},
-  "luckins-igh": {
-    "providerName": "IGH",
-    "catalogueNumber": "Katalognummer",
+  "luckins": {
+    "providerName": "Luckins",
+    "catalogNumber": "Katalognummer",
     "description": "Artikel Bezeichnung",
-    "finish": "Ausführung",
+    "size": "Abmessung",
+    "material": "Material",
+    "price": "Preis (£)",
+    "pricePer": "Preis / Arbeitseinheit"
+  },
+  "luckinsIgh": {
+    "providerName": "IGH",
+    "catalogNumber": "Katalognummer",
+    "description": "Artikel Bezeichnung",
+    "material": "Material",
     "manufacturer": "Hersteller",
     "price": "Preis (CHF)",
     "pricePer": "Preis / Arbeitseinheit"
   },
-  "item-library": {
+  "itemLibrary": {
     "providerName": "Artikelbibliothek",
-    "catalogueNumber": "Katalognummer",
+    "catalogNumber": "Katalognummer",
     "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
@@ -36,7 +44,7 @@
   },
   "topaz": {
     "providerName": "Trade Service",
-    "catalogueNumber": "Katalognummer",
+    "catalogNumber": "Katalognummer",
     "description": "Artikel Bezeichnung",
     "size": "Abmessung",
     "itemType": "Elementtyp",

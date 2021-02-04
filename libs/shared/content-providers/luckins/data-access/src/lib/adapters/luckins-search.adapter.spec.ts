@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
-import { LuckinsSearchProvider } from './luckins-search-provider.adapter';
+import { LuckinsSearchAdapter } from './luckins-search.adapter';
 import {
   LuckinsSearchService,
   LuckinsDataFilter,
@@ -9,7 +9,7 @@ import {
 import { CategoryFilterKeys } from '../models/category-filter-keys';
 import { SearchFilterCategory } from '@hcworkspace/shared/content-search/data-access';
 
-describe('LuckinsSearchProvider', () => {
+describe('LuckinsSearchAdapter', () => {
   const luckinsSearchServiceStub = <LuckinsSearchService>{
     search(searchTerm: LuckinsDataFilter) { }
   };
@@ -17,21 +17,21 @@ describe('LuckinsSearchProvider', () => {
     TestBed.configureTestingModule({
       imports: [],
       providers: [
-        LuckinsSearchProvider,
+        LuckinsSearchAdapter,
         { provide: LuckinsSearchService, useFactory: () => luckinsSearchServiceStub }
       ]
     });
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(LuckinsSearchProvider);
+    const subject = TestBed.inject(LuckinsSearchAdapter);
     expect(subject).toBeDefined();
   });
 
   describe('Paged Search', () => {
     describe('First Page search', () => {
       it('should perform a keyword search using the specified page size', () => {
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
@@ -49,7 +49,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should perform a keyword search with filter using the specified page size', () => {
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
@@ -67,7 +67,7 @@ describe('LuckinsSearchProvider', () => {
       });
       
       it('should transform the keyword search results into the expected paged results format', () => {
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = jasmine
           .createSpy('search')
@@ -92,7 +92,7 @@ describe('LuckinsSearchProvider', () => {
 
     describe('Subsequent Pages Search', () => {
       it('should perform a lookup for the correct number of items based on the specified page size', () => {
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = () =>
           of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
@@ -107,7 +107,7 @@ describe('LuckinsSearchProvider', () => {
       });
 
       it('should transform the lookup results into the expected paged results format', () => {
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         const mockLuckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         mockLuckinsSearchService.search = () =>
           of(<any>[{ tsiItemCode: '1', catalogueNumber: 'cat-1' }, { tsiItemCode: '2' }, { tsiItemCode: '3' }]);
@@ -135,7 +135,7 @@ describe('LuckinsSearchProvider', () => {
           .createSpy('searchByCategoryFilters')
           .and.returnValue(of([]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
@@ -177,7 +177,7 @@ describe('LuckinsSearchProvider', () => {
           .createSpy('searchByCategoryFilters')
           .and.returnValue(of([]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         subject
           .runPagedSearchQuery(<any>{
             pageSize: 10,
@@ -212,7 +212,7 @@ describe('LuckinsSearchProvider', () => {
             ])
           );
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
         let pagedresults;
         subject
           .runPagedSearchQuery(<any>{
@@ -238,7 +238,7 @@ describe('LuckinsSearchProvider', () => {
 
   describe('loadFilterCategories', () => {
     it('should provide manufacturer filter categories', () => {
-      const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+      const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
       // Act
       const emits = [];
@@ -254,7 +254,7 @@ describe('LuckinsSearchProvider', () => {
     });
 
     it('should provide commodities filter categories', () => {
-      const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+      const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
       // Act
       const emits = [];
@@ -276,7 +276,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(CategoryFilterKeys.commodities, {
@@ -299,7 +299,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'commodity-1' }, { description: 'commodity-2' }]]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -321,7 +321,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -346,7 +346,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -368,7 +368,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -390,7 +390,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -409,7 +409,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(
@@ -451,7 +451,7 @@ describe('LuckinsSearchProvider', () => {
             of([[{ description: 'commodity-major-range-1' }, { description: 'commodity-major-range-2' }]])
           );
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -487,7 +487,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-major-range-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -526,7 +526,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -562,7 +562,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -598,7 +598,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -628,7 +628,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(
@@ -678,7 +678,7 @@ describe('LuckinsSearchProvider', () => {
             of([[{ description: 'commodity-minor-range-1' }, { description: 'commodity-miror-range-2' }]])
           );
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -718,7 +718,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'commodity-minor-range-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -761,7 +761,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -801,7 +801,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -841,7 +841,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'commodity-minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -871,7 +871,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(
@@ -933,7 +933,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'manufacturer-1' }, { description: 'manufacturer-2' }]]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -983,7 +983,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'manufacturer-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1036,7 +1036,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1086,7 +1086,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1136,7 +1136,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1172,7 +1172,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(CategoryFilterKeys.manufacturers, {
@@ -1193,7 +1193,7 @@ describe('LuckinsSearchProvider', () => {
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([[{ description: 'manufacturer-1' }, { description: 'manufacturer-2' }]]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1214,7 +1214,7 @@ describe('LuckinsSearchProvider', () => {
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ code: 'manufacturer-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1237,7 +1237,7 @@ describe('LuckinsSearchProvider', () => {
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1257,7 +1257,7 @@ describe('LuckinsSearchProvider', () => {
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1277,7 +1277,7 @@ describe('LuckinsSearchProvider', () => {
           .withArgs([{ tSIUniqueIdentifier: '', tSIUniqueIdentifierType: LuckinsIdentifierType.INFORMATION_PROVIDER }])
           .and.returnValue(of([{ description: 'manufacturer-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1296,7 +1296,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(
@@ -1327,7 +1327,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1357,7 +1357,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'major-range-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1390,7 +1390,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1420,7 +1420,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1450,7 +1450,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'major-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1477,7 +1477,7 @@ describe('LuckinsSearchProvider', () => {
         const luckinsSearchService = TestBed.inject(LuckinsSearchService) as LuckinsSearchService;
         luckinsSearchService.getProductCategories = jasmine.createSpy('getProductCategories').and.returnValue(EMPTY);
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         subject
           .loadFilterSubCategories(
@@ -1525,7 +1525,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([[{ description: 'major-range-1' }, { description: 'major-range-2' }]]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1565,7 +1565,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ code: 'minor-range-code-1' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1608,7 +1608,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1648,7 +1648,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject
@@ -1688,7 +1688,7 @@ describe('LuckinsSearchProvider', () => {
           ])
           .and.returnValue(of([{ description: 'minor-range-description' }]));
 
-        const subject = TestBed.inject(LuckinsSearchProvider) as LuckinsSearchProvider;
+        const subject = TestBed.inject(LuckinsSearchAdapter) as LuckinsSearchAdapter;
 
         let filters: SearchFilterCategory[];
         subject

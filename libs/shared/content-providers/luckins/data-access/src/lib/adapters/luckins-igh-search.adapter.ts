@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
-import { LuckinsSearchAdapter, LuckinsSearchService } from "@hcworkspace/shared/content-providers/luckins/data-access";
+import { LuckinsSearchService } from "../services/luckins-search.service";
+import { LuckinsSearchAdapter } from "./luckins-search.adapter";
 
 @Injectable({ providedIn: 'root' })
 export class LuckinsIghSearchAdapter extends LuckinsSearchAdapter {
