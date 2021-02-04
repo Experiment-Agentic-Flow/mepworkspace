@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentProviderFactory } from './content-provider.factory';
 import { of } from 'rxjs';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import {
@@ -163,7 +163,7 @@ describe('ContentProviderFactory ', () => {
     licenseFacade.featureAssemblies$ = of(false);
 
     const buildingDataContentProvider = TestBed.inject(BuildingDataContentProvider);
-    buildingDataContentProvider.providerKey = 'Building Data';
+    buildingDataContentProvider.providerKey = Catalog.BuildingData;
     const subject = TestBed.inject(ContentProviderFactory);
 
     // Act
@@ -185,7 +185,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-      assembliesContentProvider.providerKey = 'Assemblies';
+      assembliesContentProvider.providerKey = Catalog.Assemblies
       const subject = TestBed.inject(ContentProviderFactory);
 
       // Act
@@ -193,7 +193,7 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((p) => (providers = p));
 
       // Assert
-      expect(providers.find((p) => p.providerKey === 'Assemblies')).toBeTruthy();
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeTruthy();
     });
 
     it('should NOT be included when the selected estimate industry is NOT Electrical', () => {
@@ -206,7 +206,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-      assembliesContentProvider.providerKey = 'Assemblies';
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
       const subject = TestBed.inject(ContentProviderFactory);
 
       // Act
@@ -214,7 +214,7 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((p) => (providers = p));
 
       // Assert
-      expect(providers.find((p) => p.providerKey === 'Assemblies')).toBeFalsy();
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
     });
 
     it('should NOT be included when the TruEst_Assemblies feature is disabled', () => {
@@ -227,7 +227,7 @@ describe('ContentProviderFactory ', () => {
       estimateFacade.selectedEstimates$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
       const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
-      assembliesContentProvider.providerKey = 'Assemblies';
+      assembliesContentProvider.providerKey = Catalog.Assemblies;
       const subject = TestBed.inject(ContentProviderFactory);
 
       // Act
@@ -235,7 +235,7 @@ describe('ContentProviderFactory ', () => {
       subject.contentProviders$.subscribe((p) => (providers = p));
 
       // Assert
-      expect(providers.find((p) => p.providerKey === 'Assemblies')).toBeFalsy();
+      expect(providers.find((p) => p.providerKey === Catalog.Assemblies)).toBeFalsy();
     });
   });
 });
