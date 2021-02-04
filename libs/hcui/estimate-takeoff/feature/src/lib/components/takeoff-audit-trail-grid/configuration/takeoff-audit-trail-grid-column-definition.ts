@@ -20,9 +20,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
-    width: 300,
-    sortIndex: 1,
-    sortOrder: 'asc',
+    width: 300
   });
 
   size = createColumnOptions({
