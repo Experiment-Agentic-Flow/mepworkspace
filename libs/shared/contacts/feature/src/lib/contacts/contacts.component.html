@@ -3,10 +3,20 @@
     <h1 id="contacts-title">{{ t('title') }}</h1>
   </div>
 
-  <div class="row contacts-header-space">
+  <div *featureToggleWhenDisabled="'TruEst_Contacts_Slider'" class="row contacts-header-space">
     <trimble-button className="btn-primary" id="createNewContact" (onClick)="createNew()">{{
       t('createNew')
     }}</trimble-button>
+  </div>
+
+  <div *featureToggle="'TruEst_Contacts_Slider'" class="row contacts-header-space">
+    <button class="t-button --small" type="button" id="openSliderPanel" (click)="openContactsPanel()">
+      {{t('sidePanelButton')}}
+    </button>
+    <div>
+      <mep-contacts-panel [isPanelOpen]="isContactsPanelOpen" (closeContactsPanel)="closeContactsPanel()">
+      </mep-contacts-panel>
+    </div>
   </div>
 
   <div class="row">
