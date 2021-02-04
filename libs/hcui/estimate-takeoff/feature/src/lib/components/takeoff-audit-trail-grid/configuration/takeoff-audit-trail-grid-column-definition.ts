@@ -49,11 +49,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     alignment: 'right',
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('estimateTakeoff.grid.discountMultiplier'),
-    cellTemplate: 'discountMultiplierTemplate',
-    // customCellTemplate: {
-    //   templateName: 'discountMultiplierTemplate',
-    //   component: DiscountMultiplierCellTemplateComponent,
-    // },
+    customCellTemplate: {
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent,
+    },
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0 },
     validationRules: [

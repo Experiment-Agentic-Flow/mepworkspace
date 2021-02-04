@@ -35,6 +35,7 @@ export interface DxGridOptions {
   onToolbarPreparing?: (event) => void;
   onOptionChanged?: (event) => void;
   onSelectionChanged?: (event) => void;
+  onRowRemoved?: (event) => void;
 }
 
 export interface MEPGridOptions extends DxGridOptions {
