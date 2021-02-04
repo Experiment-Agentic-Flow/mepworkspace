@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { Component, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
-
 import { PurchaseOrdersComponent } from './purchase-orders.component';
 
 describe('PurchaseOrdersComponent', () => {
@@ -10,6 +10,10 @@ describe('PurchaseOrdersComponent', () => {
   let fixture: ComponentFixture<PurchaseOrdersComponent>;
   let purchaseOrdersFacadeStub: PurchaseOrdersFacade;
 
+  @Component({ selector: 'mep-purchase-orders-panel', template: '' })
+  class PurchaseOrdersPanelStub {
+    @Input() isPanelOpen = false;
+  }
   const purchaseOrders: PurchaseOrder[] = [
     {
       id: '111',
@@ -27,24 +31,16 @@ describe('PurchaseOrdersComponent', () => {
     },
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [TranslocoTestingModule],
-        declarations: [PurchaseOrdersComponent],
-        providers: [
-          {
-            provide: TRANSLOCO_CONFIG,
-            useValue: {
-              defaultLang: 'en',
-              missingHandler: { logMissingKey: false },
-            },
-          },
-          { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
-        ],
-      }).compileComponents();
-    })
-  );
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub],
+      imports: [TranslocoTestingModule],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
+      ],
+    }).compileComponents();
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(PurchaseOrdersComponent);
@@ -56,7 +52,19 @@ describe('PurchaseOrdersComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load all purchase orders', waitForAsync(() => {
+  it('should open the purchase orders side panel', () => {
+    component.isPurchaseOrdersPanelOpen = false;
+    component.openPurchaseOrdersPanel();
+    expect(component.isPurchaseOrdersPanelOpen).toBeTruthy();
+  });
+
+  it('should close the purchase orders side panel', () => {
+    component.isPurchaseOrdersPanelOpen = true;
+    component.closePurchaseOrdersPanel();
+    expect(component.isPurchaseOrdersPanelOpen).toBeFalsy();
+  });
+
+  it('should load all purchase orders', async() => {
       fixture.whenStable().then(() => {
         let emits: PurchaseOrder[];
         component.purchaseOrders$.subscribe((data) => {
@@ -64,8 +72,7 @@ describe('PurchaseOrdersComponent', () => {
         });
         expect(emits).toEqual(purchaseOrders);
       });
-    })
-  );
+    });
 
   it('should format date', () => {
     const expectedDate = '09/24/2020';

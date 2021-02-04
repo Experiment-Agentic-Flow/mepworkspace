@@ -1,12 +1,17 @@
+import { TranslocoModule } from '@ngneat/transloco';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Route } from '@angular/router';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { UiCommonModule } from '@hcworkspace/ui-common';
+import { PurchaseOrdersPanelComponent } from './purchase-orders-panel/purchase-orders-panel.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
+import { DxTextBoxModule } from 'devextreme-angular';
 import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
 import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { PurchaseOrdersResolverService } from '@hcworkspace/hcui/purchase-orders/data-access';
-import { TranslocoModule } from '@ngneat/transloco';
-import { UiCommonModule } from '@hcworkspace/ui-common';
 import { DxDataGridModule } from 'devextreme-angular';
 
 export const purchaseOrdersRoutes: Route[] = [
@@ -21,8 +26,8 @@ export const purchaseOrdersRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule, DxDataGridModule],
-  declarations: [PurchaseOrdersComponent],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, DxDataGridModule, NgSelectModule, FormsModule, ReactiveFormsModule, NgOptionHighlightModule, DxTextBoxModule],
+  declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelComponent],
   providers: [PurchaseOrdersFacade, PurchaseOrdersResolverService],
 })
 export class HcuiPurchaseOrdersFeatureModule {}

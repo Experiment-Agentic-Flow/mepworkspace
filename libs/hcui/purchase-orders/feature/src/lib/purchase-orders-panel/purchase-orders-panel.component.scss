@@ -1,0 +1,86 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+::ng-deep #createPurchaseOrderPanel #sidePanel .title {
+  font-size: 18px;
+  color: $col_gray_8;
+  padding: 8px;
+  margin: 4px 0px 0px 0px;
+}
+
+:host ::ng-deep #createPurchaseOrderPanel{
+  .side-panel-right.open{
+    height: calc(100% - 95px);
+    margin-top: 48px;
+  }
+}
+
+:host ::ng-deep .header{
+  background-color: $col_trimble_gray_light;
+  height: 44px;
+  width: 320px;
+}
+
+:host ::ng-deep #closePanel{
+  background-color: $col_trimble_gray_light;
+  padding: 8px;
+  margin: 4px 0px 0px 0px;
+}
+
+.panel-footer{
+  display: flex;
+  justify-content: flex-end;
+  position: fixed;
+  width: 320px;
+  height: 48px;
+  bottom: 0;
+  margin-left: -1px;
+  background-color: $col_white;
+  border-left: 1px solid $col_gray_2;
+  border-top: 1px solid $col_gray_2;
+  min-height: 48px;
+}
+
+:host ::ng-deep #createNewPurchaseOrder {
+  margin: 8px;
+  font-size: 14px;
+}
+
+:host ::ng-deep #cancelCreateNewPurchaseOrder {
+  margin: 8px 0px 8px 8px;
+  font-size: 14px;
+}
+
+:host ::ng-deep .ng-select.ng-select-opened.ng-select-bottom > .ng-select-container {
+  border-bottom: 2px solid $col_trimble_blue;
+}
+
+:host ::ng-deep .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
+  color: $col_trimble_blue;
+}
+
+.form-group {
+  margin: 8px 16px 0px 16px;
+
+  & .t-input-label {
+    margin-bottom: 4px;
+  }
+}
+
+.purchase-order-internal-notes-group {
+  margin-top: 12px !important;
+  flex-direction: column;
+}
+
+.purchase-order-internal-notes {
+  height: 107px;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  padding: 4px 8px 4px 8px;
+  border: 1px solid $col_gray_1;
+
+  &:focus {
+    border-bottom: 2px solid $col_trimble_blue;
+  }
+}
+

@@ -959,19 +959,6 @@
     "labor": "Labor (Hours)",
     "priceLaborUnit": "Price / Labor Unit"
   },
-  "purchaseOrders": {
-    "title": "Purchase Orders",
-    "createNew": "Create",
-    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
-    "poNumber": "PO Number",
-    "status": "Status",
-    "supplier": "Supplier",
-    "description":"Description",
-    "dateRequired": "Date Required",
-    "creationDate":"Creation Date",
-    "draft": "Draft",
-    "confirmed": "Confirmed"
-  },
   "sites": {
     "title": "Sites",
     "createNew": "Create New",
@@ -1326,12 +1313,12 @@
       "finalPricingSheet": "Final Pricing",
       "estimateExport": "Estimate Export",
       "estimateName": "Estimate name",
-      "estimateNumber": "Estimate ID",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Labor Units",
       "measurementUnits": "Measurement Units",
       "contentLanguage": "Content language",
       "totalLaborHours": "Total Labor Hours",
-      "estimateTotal": "Estimate Total",
+      "projectTotal": "Project Total",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "material": "Material",
       "labor": "Labor",
@@ -1348,6 +1335,40 @@
       "subContractors": "Sub-contractors",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Drawings",
+      "drawing": "Drawing",
+      "uploaded": "Uploaded"
+    }
+  },
+  "purchaseOrders": {
+    "title": "Purchase Orders",
+    "createPurchaseOrderButton": "Create Purchase Order",
+    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
+    "poNumber": "PO Number",
+    "status": "Status",
+    "supplier": "Supplier",
+    "description":"Description",
+    "dateRequired": "Date Required",
+    "creationDate":"Creation Date",
+    "draft": "Draft",
+    "confirmed": "Confirmed",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Create Purchase Order",
+      "cancelButton": "Cancel",
+      "createButton": "Create",
+      "purchaseOrderNumber": "Purchase Order Number",
+      "purchaseOrderNumberPlaceholder": "Enter purchase order number",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Enter description",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Internal Notes",
+      "purchaseOrderInternalNotesPlaceholder": "Enter internal notes",
+      "statuses": {
+        "draft": "Draft",
+        "confirmed": "Confirmed"
+      }
     }
   }
 }
