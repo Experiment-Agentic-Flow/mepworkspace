@@ -142,8 +142,10 @@ describe('LuckinsContentProvider', () => {
           sizesString: ['size'],
           sizes: [{ 
             priceUnit: "1", 
-            priceQuantity: 'price-per'}
-          ],
+            priceQuantity: 'price-per',
+            harrisonPriceData: 200,
+            stdLaborHours: 1.5,
+          }],
           quantityIs: '0',
           tsiItemCode: 'item-id',
           manufacturerName: 'manufacturer',
@@ -162,13 +164,13 @@ describe('LuckinsContentProvider', () => {
         itemDescription: 'item-description',
         itemId: 'item-id',
         itemType: 'item-type',
-        laborHours: 0,
+        laborHours: 1.5,
         manufacturerName: 'manufacturer',
         materialName: 'material',
         measureType: MeasureType.Count,
         priceLaborUnit: 'price-per',
         size: 'size',
-        unitPrice: 0
+        unitPrice: 200
       });
     });
   })

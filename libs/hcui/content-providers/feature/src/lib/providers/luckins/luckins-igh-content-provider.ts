@@ -53,9 +53,8 @@ export class LuckinsIghContentProvider implements ContentProvider {
             manufacturerName: luckinsFitting.manufacturerName,
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             materialName: luckinsFitting.materialName,
-            // price and labor are not fetched currently, the existing flow was for extra request. We may want to combine that here.
-            laborHours: 0,
-            unitPrice: 0,
+            laborHours: luckinsFitting.sizes[0]?.stdLaborHours || 0,
+            unitPrice:  luckinsFitting.sizes[0]?.harrisonPriceData || 0, 
             catalog: Catalog.LuckinsIGH
           };
           

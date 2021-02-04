@@ -13,7 +13,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class LuckinsContentProvider implements ContentProvider {
-  providerKey = 'luckins';
+  providerKey = 'luckins-uk';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(luckinsSearchAdapter: LuckinsSearchAdapter, private translocoService: TranslocoService, private luckinsSearchService: LuckinsSearchService) {
@@ -53,9 +53,8 @@ export class LuckinsContentProvider implements ContentProvider {
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             materialName: luckinsFitting.materialName,
             itemType: luckinsFitting.basicDetails.product,
-            // price and labor are not fetched currently, the existing flow was for extra request. We may want to combine that here.
-            laborHours: 0,
-            unitPrice: 0, 
+            laborHours: luckinsFitting.sizes[0]?.stdLaborHours || 0,
+            unitPrice:  luckinsFitting.sizes[0]?.harrisonPriceData || 0, 
             catalog: Catalog.Luckins
           };
           return item;

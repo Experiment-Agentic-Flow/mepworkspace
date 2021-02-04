@@ -23,7 +23,6 @@ export class CreateCustomItemService {
   }
 
   createCustomItemFromCatalog(itemId: string, catalogKey: string) {
-    console.log(catalogKey);
     switch (catalogKey) {
       case 'building-data':
         this.createBuildingDataItem(itemId);
@@ -31,7 +30,7 @@ export class CreateCustomItemService {
       case 'item-library':
         this.createItemLibraryItem(itemId);
         break;
-      case 'luckins':
+      case 'luckins-uk':
         this.createLuckinsItem(itemId, true);
         break;
       case 'luckins-igh':
@@ -68,7 +67,6 @@ export class CreateCustomItemService {
           if (includeProduct) {
             item.product = luckinsFitting.basicDetails.product;
           }
-          console.dir(luckinsFitting);
           return item;
         })
       )
@@ -81,7 +79,6 @@ export class CreateCustomItemService {
     this.topazSearchService.getItemDetails(itemId).pipe(
       filter(details => !!details),
       map(topazFitting => {
-        console.log(topazFitting);
         const item: CreateJobItemModel = <any>{
           itemName: topazFitting.longDescription,
           size: topazFitting.size,

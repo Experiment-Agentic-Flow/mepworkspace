@@ -24,7 +24,6 @@ export class BuildingDataSearchAdapter implements ContentSearchAdapter {
     }
     return this.buildingDataSearchService.search(fittingDataFilter).pipe(
       map(items => {
-        console.dir(items);
         const mapped: SearchResults = {
           data: items.map(item => ({ id: item.fittingEntryID, ...item}))
         };
