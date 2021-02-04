@@ -13,7 +13,7 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
@@ -33,7 +33,8 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    DxButtonModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,

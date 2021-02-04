@@ -1,4 +1,5 @@
 import {
+  AfterContentInit,
   AfterViewInit,
   Component,
   ComponentFactoryResolver,
@@ -26,7 +27,7 @@ import * as _ from 'lodash';
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
 })
-export class MEPGridComponent implements OnInit, AfterViewInit {
+export class MEPGridComponent implements OnInit, AfterViewInit, AfterContentInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
 
@@ -45,6 +46,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   isGroupingApplied = false;
 
   constructor(private componentFactoryResolver: ComponentFactoryResolver) {
+
     this.locale = navigator.language;
     switch (this.locale) {
       case 'en-GB': {
@@ -140,6 +142,10 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   format3DecimalPlaces = (e) => {
     return formatNumber(parseFloat(e.value), this.locale, '1.3-3');
   };
+
+  ngAfterContentInit (){
+
+  }
 
   applyColumnGroupings() {
     if (this.dxGrid) {
