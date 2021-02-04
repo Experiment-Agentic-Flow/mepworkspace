@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { combineLatest, Observable, Subject, BehaviorSubject } from 'rxjs';
+import { combineLatest, Observable, Subject, BehaviorSubject, of } from 'rxjs';
 import { delayWhen, filter, map, takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import ArrayStore from 'devextreme/data/array_store';
@@ -21,7 +21,8 @@ import * as $ from 'jquery';
 export class TakeoffAuditTrailGridComponent implements OnInit {
   isAlive = true;
   gridOptions: MEPGridOptions;
-
+  showDeleteButton = false;
+  selectedItemKeys: any[] = [];
   @Input() dataSource: DataSource;
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -43,6 +44,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
       this.addNoDataText(event);
     };
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
+    this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
+    this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
+    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
     window.onresize = () => {
       this.addNoDataText({
@@ -71,6 +75,41 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
 
   private buildDataSource() {
     this.gridOptions.dataSource = this.dataSource;
+  }
+
+  onToolbarPreparing(e) {
+    const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
+
+    items.unshift({
+      location: 'before',
+      template: 'deleteButtonTemplate'
+    });
+  }
+
+  onOptionChanged(e) {
+    if (e.fullName.indexOf('filterValue') !== -1) {
+      debugger;
+      const dataGrid = e.component;
+      const selectedKeys = dataGrid.getSelectedRowKeys();
+      dataGrid.deselectRows(selectedKeys);
+      this.selectedItemKeys =[];
+      this.showDeleteButton = false;
+    }
+  }
+
+  onSelectionChanged(e) {
+    debugger;
+    if (e.selectedRowKeys.length > 0) {
+      this.selectedItemKeys =e.selectedRowKeys;
+      this.showDeleteButton = true;
+    }
+  }
+
+  deleteSelectedRow(e) {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
+    dxGridInstance.deleteRow(selectedRowIndex);
+    this.selectedItemKeys = [];
   }
 
   onEditorPreparing(e) {

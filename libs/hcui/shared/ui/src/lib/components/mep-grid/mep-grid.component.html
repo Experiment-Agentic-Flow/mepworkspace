@@ -1,3 +1,9 @@
+<ng-container *ngFor="let template of customCellTemplateDirectives">
+  <div>
+    {{template.templateName}}aaaa
+  </div>
+</ng-container>
+
 <dx-data-grid #grid id="mepGrid" [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
   <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick" [autoExpandAll]="false"></dxo-grouping>
 
@@ -12,8 +18,6 @@
     <div
       *dxTemplate="let cell of 'template.templateName'"
       data-test="test"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
     >
       <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: cell }"></ng-container>
     </div>
@@ -22,3 +26,4 @@
   <!-- Provide the viewContainerRef where we can inject dxTemplates dynamically that have been specified as part of the grid column options -->
   <ng-template content-host></ng-template>
 </dx-data-grid>
+
