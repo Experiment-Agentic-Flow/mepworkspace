@@ -4,7 +4,7 @@ export enum Catalog {
   LuckinsIGH = 'LuckinsIGH',
   BuildingData = "BuildingData",
   Topaz = "Topaz",
-  TopazElectrical = "TopazElectrical",
+  TopazNaElectrical = "TopazNaElectrical",
   Assemblies = "Assemblies",
   ItemLibrary = "ItemLibrary"
 }

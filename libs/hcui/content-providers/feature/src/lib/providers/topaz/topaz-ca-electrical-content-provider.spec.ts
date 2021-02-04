@@ -190,7 +190,7 @@ describe('Topaz CA Electrical Content Provider', () => {
         subject.getContentDetails('item-id').subscribe(content => item = content);
         
         expect(item).toEqual({
-          catalog: Catalog.TopazElectrical,
+          catalog: Catalog.TopazNaElectrical,
           catalogNumber: 'catalog-number',
           itemDescription: 'item-description',
           itemId: 'item-id',
