@@ -58,7 +58,7 @@ export class TopazUsElectricalContentProvider implements ContentProvider {
           catalogNumber: topazFitting.usCatalogueNumber,
           itemType: topazFitting.product,
           priceLaborUnit: topazFitting.pricePerUnit,
-          catalog: Catalog.TopazElectrical,
+          catalog: Catalog.TopazNaElectrical,
         };
         return item;
       })
