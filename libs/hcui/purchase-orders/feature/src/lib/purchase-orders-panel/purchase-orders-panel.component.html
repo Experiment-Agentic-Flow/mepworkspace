@@ -1,4 +1,4 @@
-<mep-ui-slider-panel
+<mep-slider-panel
   id="createPurchaseOrderPanel"
   [panelWidth]="320"
   direction="right"
@@ -13,6 +13,54 @@
     <h2 class="title">{{ t('panelTitle') }}</h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
+    <div class="panel-content">
+      <form [formGroup]="purchaseOrderForm">
+        <div class="form-group">
+          <label class="t-input-label t-input-required-asterisk">{{ t('purchaseOrderNumber') }}</label>
+          <input
+            class="t-input"
+            name="purchaseOrderNumber"
+            formControlName="purchaseOrderNumber"
+            [placeholder]="t('purchaseOrderNumberPlaceholder')"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="t-input-label">{{ t('purchaseOrderStatus') }}</label>
+          <ng-select
+            class="purchase-orders-status-select"
+            [items]="statuses"
+            [ngModel]="currentStatus"
+            [ngModelOptions]="{ standalone: true }"
+            bindLabel="name"
+            [multiple]="false"
+            [clearable]="false"
+            (change)="onStatusChanged($event)"
+          >
+          </ng-select>
+        </div>
+
+        <div class="form-group">
+          <label class="t-input-label">{{ t('purchaseOrderDescription') }}</label>
+          <input
+            class="t-input"
+            name="description"
+            formControlName="description"
+            [placeholder]="t('purchaseOrderDescriptionPlaceholder')"
+          />
+        </div>
+
+        <div class="form-group d-flex purchase-order-internal-notes-group">
+          <label class="t-input-label">{{ t('purchaseOrderInternalNotes') }}</label>
+          <textarea
+            class="purchase-order-internal-notes"
+            name="internalNotes"
+            formControlName="internalNotes"
+            [placeholder]="t('purchaseOrderInternalNotesPlaceholder')"
+          ></textarea>
+        </div>
+      </form>
+    </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
         <button type="button" class="btn btn-labeled th-btn th-btn-delete">
@@ -21,12 +69,12 @@
       </div>
       <div class="panel-footer-right">
         <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
-          {{ t('cancelButton') }}
+        {{ t('cancelButton') }}
         </button>
         <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()">
-          {{ t('createButton') }}
+        {{ t('createButton') }}
         </button>
       </div>
     </div>
   </ng-template>
-</mep-ui-slider-panel>
+</mep-slider-panel>

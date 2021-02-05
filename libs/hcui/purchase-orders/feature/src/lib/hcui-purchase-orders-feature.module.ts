@@ -6,10 +6,11 @@ import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel/purchase-orders-panel.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { DxTextBoxModule } from 'devextreme-angular';
 import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const purchaseOrdersRoutes: Route[] = [
   {
@@ -21,7 +22,7 @@ export const purchaseOrdersRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule, NgSelectModule, FormsModule, NgOptionHighlightModule, DxTextBoxModule],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, NgSelectModule, FormsModule, ReactiveFormsModule, NgOptionHighlightModule, DxTextBoxModule, HcuiSharedUiModule],
   declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],
 })
 export class HcuiPurchaseOrdersFeatureModule {}
