@@ -18,6 +18,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
   @Output() formSubmitEvent = new EventEmitter();
   @Input() isFormSubmitted$: Observable<boolean>;
+  @Input() isSpinnerVisible$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -30,7 +31,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   alive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
-  showBusy: boolean;
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.featureWBS$ = this.stateService.featureWBS$;
@@ -55,8 +55,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.companyIndustry$ = this.stateService.companyIndustry$;
 
     this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((isSubmitted) => {
+      this.isFormSubmitted = isSubmitted;
       if (isSubmitted) {
-        this.showBusy = false;
         this.clearForm();
       }
     });
@@ -123,8 +123,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       const selectedNode = this.itemForm.value.workBreakdown
         ? this.itemForm.value.workBreakdown
         : <WbsNode>{ id: null, treeId: null, nodeName: null, forestId: null };
-      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
-      this.showBusy = true;
+
+      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode});
     }
   }
 
