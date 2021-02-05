@@ -17,5 +17,7 @@ export abstract class StateService {
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
   abstract isItemAdded$: Observable<boolean>;
+  abstract wbsLastCreatedNode$: Observable<WbsNode>;
   abstract addEstimateLineItem(estimateItem: EstimateLineItem);
+  abstract prepareWbsNodeCreation(nodeName: string);
 }

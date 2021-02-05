@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
 import { EstimateLineItem } from './../models/estimate-line-item';
+import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
 
 @Injectable({
@@ -16,8 +16,8 @@ export class EstimateTakeoffFacade {
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>) {}
 
-  addItem(estimateItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.addItem({ estimateLineItem: estimateItem }));
+  addEstimateLineItem(estimateItem: EstimateLineItem) {
+    this.store.dispatch(EstimateTakeoffActions.addEstimateLineItem ({ estimateLineItem: estimateItem }));
   }
 
   toggleAddTakeoffItemSlider(opened: boolean) {

@@ -1,6 +1,6 @@
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
@@ -19,7 +19,6 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -576,7 +575,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   // ** end aptrinsic
 
   exportEstimate() {
-    this.closeoutFacade.exportEstimate(this.selectedEstimate);
+    this.closeoutStateService.exportEstimate(this.selectedEstimate);
   }
 
   ngOnDestroy() {

@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { ToastService } from '@hcworkspace/utils-common';
+import { take } from 'rxjs/operators';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const stateServiceStub = { contentViewType$: of(ContentViewType.NAMechanical) };
@@ -148,6 +149,135 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('onToolbarPreparing', () => {
+    it('should add the delete button to the beginning of the toolbar', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+        },
+      });
+      fixture.detectChanges();
+
+      const args = { toolbarOptions: { items: [{ name: 'deleteButton' }] } };
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onToolbarPreparing(args);
+      fixture.detectChanges();
+
+      expect(args.toolbarOptions.items[0]).toEqual(<any>{ location: 'before', template: 'deleteButtonTemplate' });
+    });
+  });
+
+  it('onSelectionChanged() should show the delete button', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const selectedItemKeys: any[] = [];
+    selectedItemKeys.push({ key: '1' });
+
+    const options: any = { selectedRowKeys: selectedItemKeys };
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+    mepGrid.gridOptions.onSelectionChanged(options);
+    let showDeleteButton: boolean = false;
+    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+    expect(showDeleteButton).toBeTruthy();
+  });
+
+  it('onOptionChanged() should hide the delete button and reset selectedItemKeys on filter event', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemKeys: any[] = [];
+    selectedItemKeys.push({ key: '1' });
+
+    const event: any = {
+      fullName: 'columns[2].filterValue',
+      component: {
+        deselectRows: keys => {},
+        getSelectedRowKeys: () => {
+          return selectedItemKeys;
+        }
+      }
+    };
+
+    fixture.whenStable().then(() => {
+      spyOn(event.component, 'deselectRows');
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      mepGrid.gridOptions.onOptionChanged(event);
+      let showDeleteButton: boolean = false;
+      component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+
+      expect(showDeleteButton).toBe(false);
+      expect(component.selectedItemKeys.length).toEqual(0);
+      expect(event.deselectRows).toHaveBeenCalledWith(event.selectedItemKeys);
+    });
+  });
+
+  it('onRowRemoved() should create the success toast and hide the delete button', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const e = <any>{
+      data: <any>{
+        itemDescription: "Item Description"
+      }
+    };
+
+    const createToastSpy = spyOn(toastServiceStub, 'createToast');
+    fixture.detectChanges();
+
+    const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+    mepGrid.gridOptions.onRowRemoved(e);
+
+    expect(createToastSpy).toHaveBeenCalledTimes(1);
+    let showDeleteButton: boolean = false;
+    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+    expect(showDeleteButton).toBeFalsy();
+  });
+
+  it('deleteSelectedRow() should  hide the delete button and reset selectedItemKeys', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+      },
+    });
+    fixture.detectChanges();
+
+    component.mepGrid.dxGrid = <any>{
+      instance: <any>{
+        getRowIndexByKey: (key: string) => 1,
+        deleteRow: jasmine.createSpy('deleteRow')
+      }
+    }
+    fixture.detectChanges();
+
+    component.selectedItemKeys = ['1'];
+    fixture.detectChanges();
+
+    component.deleteSelectedRow();
+    let showDeleteButton: boolean = false;
+    component.showDeleteButton$.pipe(take(1)).subscribe(c => (showDeleteButton = c));
+
+    expect(component.mepGrid.dxGrid.instance.deleteRow).toHaveBeenCalledWith(1);
+    expect(component.selectedItemKeys.length).toEqual(0);
+    expect(showDeleteButton).toBeFalsy();
+  });
+
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', fakeAsync(() => {
       const translocoService = TestBed.inject(TranslocoService);
@@ -178,8 +308,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should show the corect numers of rows based on datasource', async () => {
-    const pricedItemsSource = new BehaviorSubject<any>([]);
-
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
 

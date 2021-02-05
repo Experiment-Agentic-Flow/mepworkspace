@@ -906,7 +906,7 @@
     "pricingSectionHeader": "Tarifs et main d'œuvre",
     "priceLabel": "Prix",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceValidationRangeMessage": "Le prix doit être compris entre 0,00 et 999'999.00",
     "pricePerLabel": "Unité Main d'œuvre / Prix",
     "pricePerPlaceholder": " ",
     "laborLabel": "Main d'oeuvre",
@@ -1309,12 +1309,12 @@
       "finalPricingSheet": "Prix final",
       "estimateExport": "L'offre Export",
       "estimateName": "Nom de l'offre",
-      "estimateNumber": "Numéro de l'offre",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Unités de main d'œuvre",
       "measurementUnits": "Unités de mesure",
       "contentLanguage": "Langue du catalogue",
       "totalLaborHours": "Total des heures de main d'œuvre",
-      "estimateTotal": "Total de l'offre",
+      "projectTotal": "Total de l'offre",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "material": "Matériel",
       "labor": "Main d'œuvre",
@@ -1331,6 +1331,30 @@
       "subContractors": "Sous-traitants",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Dessins",
+      "drawing": "Dessin",
+      "uploaded": "Téléchargé"
+    }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Créer un bon de commande",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Créer un bon de commande",
+      "cancelButton": "Annuler",
+      "createButton": "Créer",
+      "purchaseOrderNumber": "Numéro de bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
+      "purchaseOrderStatus": "Statut",
+      "purchaseOrderInternalNotes": "Notes internes",
+      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
+      "statuses": {
+        "draft": "En traitement",
+        "confirmed": "Confirmé"
+      }
     }
   }
 }
