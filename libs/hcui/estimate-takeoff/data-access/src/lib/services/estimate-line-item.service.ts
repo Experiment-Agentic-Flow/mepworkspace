@@ -21,6 +21,7 @@ export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private customItemSubmittedSource = new BehaviorSubject(false);
   private customItemSpinnerSource = new BehaviorSubject(false);
+
   isCustomItemSubmitted$: Observable<boolean>;
   isSpinnerVisible$: Observable<boolean>;
 

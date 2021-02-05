@@ -1,5 +1,5 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { from, of } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -14,7 +14,6 @@ import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
 import { LogsFacade } from '@hcworkspace/logger';
 import DataSource from 'devextreme/data/data_source';
-import { take } from 'rxjs/internal/operators/take';
 
 describe('EstimateLineItemService', () => {
   const topazItem = {
