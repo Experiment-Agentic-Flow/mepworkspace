@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
@@ -9,7 +9,8 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
-  styleUrls: ['./takeoff-audit-trail.component.scss']
+  styleUrls: ['./takeoff-audit-trail.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
@@ -33,7 +34,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        this.filter = <any>{
+        this.filter = <FilterOptions>{
           estimateId: selectedEstimateId
         }
         this.auditTrail = this.estimateLineItemService.loadItems(this.auditTrail, accessToken, this.filter);

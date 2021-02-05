@@ -25,9 +25,9 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        const filter: FilterOptions = {
+        const filter = <FilterOptions>{
           estimateId: selectedEstimateId,
-          catalog: 'Custom',
+          catalog: 'Custom'
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
       });
