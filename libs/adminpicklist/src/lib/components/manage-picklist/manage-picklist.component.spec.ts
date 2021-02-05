@@ -4,7 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
-import { ColorselectorComponent } from '@hcworkspace/share';
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 import { MockComponent } from 'ng-mocks';
 import { LogsFacade } from '@hcworkspace/logger';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -44,7 +44,7 @@ describe('ManagePicklistComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule, HttpClientTestingModule],
-      declarations: [ManagePicklistComponent, MockComponent(ColorselectorComponent)],
+      declarations: [ManagePicklistComponent, MockComponent(ColorSelectorComponent)],
       providers: [
         { provide: Store, useFactory: () => storeStub },
         { provide: LogsFacade, useFactory: () => logsFacade },
