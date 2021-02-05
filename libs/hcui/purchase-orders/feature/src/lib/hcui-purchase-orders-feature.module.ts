@@ -10,6 +10,7 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { NgOptionHighlightModule } from '@ng-select/ng-option-highlight';
 import { DxTextBoxModule } from 'devextreme-angular';
 import { PurchaseOrdersComponent } from './purchase-orders/purchase-orders.component';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const purchaseOrdersRoutes: Route[] = [
   {
@@ -21,7 +22,7 @@ export const purchaseOrdersRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, TranslocoModule, UiCommonModule, NgSelectModule, FormsModule, ReactiveFormsModule, NgOptionHighlightModule, DxTextBoxModule],
+  imports: [CommonModule, TranslocoModule, UiCommonModule, NgSelectModule, FormsModule, ReactiveFormsModule, NgOptionHighlightModule, DxTextBoxModule, HcuiSharedUiModule],
   declarations: [PurchaseOrdersPanelComponent, PurchaseOrdersComponent],
 })
 export class HcuiPurchaseOrdersFeatureModule {}
