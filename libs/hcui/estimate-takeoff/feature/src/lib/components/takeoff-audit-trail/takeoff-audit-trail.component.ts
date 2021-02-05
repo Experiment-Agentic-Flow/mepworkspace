@@ -1,6 +1,5 @@
-import { FilterOptions } from './../../../../../data-access/src/lib/models/filterOptions';
-import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { EstimateTakeoffConfig, EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
@@ -10,8 +9,7 @@ import { StateService } from '../../application-services/state.service';
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
-  styleUrls: ['./takeoff-audit-trail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./takeoff-audit-trail.component.scss']
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
@@ -21,7 +19,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   filter: FilterOptions;
 
   constructor(
-    @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
     private stateService: StateService,
     private estimateLineItemService: EstimateLineItemService
   ) { }
