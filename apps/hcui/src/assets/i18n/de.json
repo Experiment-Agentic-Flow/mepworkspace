@@ -901,7 +901,7 @@
     "pricingSectionHeader": "Preis und Arbeit",
     "priceLabel": "Preis",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "priceValidationRangeMessage": "Preis muss zwischen 0.00 und 999'999.00 liegen",
     "pricePerLabel": "Preis / Arbeitseinheit",
     "pricePerPlaceholder": " ",
     "laborLabel": "Arbeit",
