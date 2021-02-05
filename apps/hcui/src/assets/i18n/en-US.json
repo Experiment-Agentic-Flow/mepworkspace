@@ -911,6 +911,7 @@
     "pricingSectionHeader": "Pricing And Labor",
     "priceLabel": "Price",
     "pricePlaceholder": "0.00",
+    "priceValidationRangeMessage": "Price must be between 0.00 and 999,999.00",
     "pricePerLabel": "Price / Labor Unit",
     "pricePerPlaceholder": " ",
     "laborLabel": "Labor",
