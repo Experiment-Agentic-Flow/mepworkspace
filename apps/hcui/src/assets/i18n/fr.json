@@ -1338,7 +1338,8 @@
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "deleteButton": "Supprimer"
     }
   }
 }

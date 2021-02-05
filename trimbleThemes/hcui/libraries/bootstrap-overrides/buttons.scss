@@ -1,0 +1,45 @@
+//Theme button
+.th-btn {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 16px;
+  height: 32px;
+  padding: 0 16px;
+
+  i {
+    height: 16px;
+    line-height: 16px;
+    margin-right: 4px;
+  }
+
+  //Delete button theme
+  &.th-btn-delete {
+    border-style: none !important;
+    color: $col_red;
+    background-color: transparent;
+
+    &:hover:enabled {
+      color: $col_red_dark;
+      background-color: $col_gray_light;
+    }
+
+    &:focus-visible,
+    &:focus {
+      color: $col_red_dark;
+      outline-color: $col_red_dark;
+      box-shadow: 0 0 0 0.1rem $col_red_dark;
+      border-color: $col_red_dark !important;
+      background-color: transparent;
+    }
+
+    &:disabled,
+    &:hover:disabled {
+      color: $col_red_pale;
+    }
+
+    &:active {
+      color: $col_red;
+      background-color: $col_red_pale;
+    }
+  }
+}
