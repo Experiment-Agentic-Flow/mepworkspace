@@ -8,7 +8,6 @@ import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-
 import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { ContentProvider } from '../../models/content-provider';
 import { EMPTY, of } from 'rxjs';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
