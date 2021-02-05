@@ -10,7 +10,6 @@ import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-i
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent, canActivate: [MepAuthenticateGuard] }];
@@ -22,15 +21,13 @@ export const uiCommonRoutes: Route[] = [{ path: '', component: UiCommonComponent
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
     UiCommonComponent,
-    UiVersionBannerComponent,
-    SliderPanelComponent,
+    UiVersionBannerComponent
   ],
   exports: [
     TrimbleButtonComponent,
     TrimbleInputFieldComponent,
     TrimbleInfoBoxComponent,
-    UiVersionBannerComponent,
-    SliderPanelComponent,
+    UiVersionBannerComponent
   ],
 })
 export class UiCommonModule {}

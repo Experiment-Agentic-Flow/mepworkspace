@@ -17,7 +17,7 @@ import {
   DxListModule,
   DxFileUploaderModule
 } from 'devextreme-angular';
-import { SliderPanelComponent, UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
+import {  UiCommonTestDoublesModule } from "@hcworkspace/ui-common";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { FormsModule } from "@angular/forms";
 import { MepFeatureApi } from '@hcworkspace/mepfeature';
@@ -36,6 +36,7 @@ import { FilterGroupingEditToolbarComponent } from '../filter-grouping-edit-tool
 import { getTestScheduler } from '@nrwl/angular/testing';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { SliderPanelComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('ItemManagerListComponent', () => {
   let component: ItemManagerListComponent;
