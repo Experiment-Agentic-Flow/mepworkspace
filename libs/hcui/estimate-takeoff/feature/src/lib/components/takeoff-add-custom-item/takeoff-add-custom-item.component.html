@@ -7,7 +7,7 @@
   [showCloseBtn]="false"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
-  [showMepBusy]="showBusy"
+  [showMepBusy]="isSpinnerVisible$ | async"
   [mepBusySize]="'medium'"
   (open)="onOpen()"
   *transloco="let t; read: 'estimateTakeoff.customItem'"

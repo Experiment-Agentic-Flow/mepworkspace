@@ -20,7 +20,9 @@ import { FilterOptions } from '../models/filter-options';
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
   private customItemSubmittedSource = new BehaviorSubject(false);
+  private customItemSpinnerSource = new BehaviorSubject(false);
   isCustomItemSubmitted$: Observable<boolean>;
+  isSpinnerVisible$: Observable<boolean>;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
@@ -32,6 +34,7 @@ export class EstimateLineItemService {
     private logsFacade: LogsFacade
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
+    this.isSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
@@ -41,7 +44,7 @@ export class EstimateLineItemService {
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
-      errorHandler: (error) => this.onError(error)
+      errorHandler: (error) => this.onErrorHandler(error)
     }
 
     const store = AspNetData.createStore(options);
@@ -60,14 +63,10 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  private onError(error: Error){
+  private onErrorHandler(error: Error){
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
-    console.log("on error passed!!!!!!!")
-    //this.updateCustomItemSubmittedSource(true);
-  }
-
-  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
-    this.customItemSubmittedSource.next(shouldClearForm);
+    this.updateCustomItemSubmittedSource(false);
+    this.updateCustomItemSpinnerSource(false);
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {
@@ -78,11 +77,19 @@ export class EstimateLineItemService {
   }
 
   private buildFilter(filterOptions: FilterOptions) {
-    let filter = [['estimateId', '=', filterOptions.estimateId]];
+    const filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {
       filter.push(['catalog', '=', filterOptions.catalog]);
     }
     return filter;
+  }
+
+  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
+    this.customItemSubmittedSource.next(shouldClearForm);
+  }
+
+  updateCustomItemSpinnerSource(showSpinner: boolean) {
+    this.customItemSpinnerSource.next(showSpinner);
   }
 
   createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {

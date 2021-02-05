@@ -20,24 +20,28 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
+  showSpinner$: Observable<boolean>;
 
   constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-        const filter = <FilterOptions>{
+        const filter: FilterOptions = {
           estimateId: selectedEstimateId,
-          catalog: 'Custom'
+          catalog: 'Custom',
         };
         this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
       });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
+    this.showSpinner$ = this.estimateItemService.isSpinnerVisible$;
   }
 
   ngOnInit() {}
 
   onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateItemService.updateCustomItemSpinnerSource(true);
+
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
@@ -77,8 +81,9 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
       if (result && result.id) {
         this.itemsDataSource.reload();
+        this.estimateItemService.updateCustomItemSubmittedSource(true);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
       }
-      this.estimateItemService.updateCustomItemSubmittedSource(true);
     });
   }
 

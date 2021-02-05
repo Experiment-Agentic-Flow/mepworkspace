@@ -1,5 +1,5 @@
-import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { from, of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
 import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
@@ -14,6 +14,7 @@ import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
 import { LogsFacade } from '@hcworkspace/logger';
 import DataSource from 'devextreme/data/data_source';
+import { take } from 'rxjs/internal/operators/take';
 
 describe('EstimateLineItemService', () => {
   const topazItem = {
@@ -433,7 +434,7 @@ describe('EstimateLineItemService', () => {
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('loadItems should call the errorHandler when an error happens', () => {
+  it('loadItems should call the errorHandler when an error happens', async () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -454,17 +455,23 @@ describe('EstimateLineItemService', () => {
     };
 
     const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-    let resultDataSource: DataSource;
+    const spinnerSpy = spyOn(service, 'updateCustomItemSpinnerSource');
+
+    const resultDataSource: DataSource = service.loadItems(null, 'test', filterOptions);
+
     try {
-      resultDataSource = service.loadItems(null, 'test', filterOptions);
-
       //trigger one insert call, so the beforeSend() method is also called
-      resultDataSource.store().insert(null);
-    } catch(error){
+      await resultDataSource
+        .store()
+        .insert(null)
+        .then(function (value) {
+          expect(value).toBeDefined();
+        });
+    } catch (error) {
       expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
-    }finally{
+      expect(spinnerSpy).toHaveBeenCalledWith(false);
+    } finally {
       expect(resultDataSource).toBeDefined();
-
     }
   });
 
