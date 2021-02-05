@@ -1,4 +1,3 @@
-import { FilterOptions } from './../models/filterOptions';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
@@ -13,6 +12,7 @@ import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
+import { FilterOptions } from '../models/filter-options';
 
 @Injectable({
   providedIn: 'root',
@@ -54,7 +54,7 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(filterOptions),
-      reshapeOnPush: true,
+      reshapeOnPush: true
     });
 
     return datasource;
@@ -62,7 +62,8 @@ export class EstimateLineItemService {
 
   private onError(error: Error){
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
-    this.updateCustomItemSubmittedSource(true);
+    console.log("on error passed!!!!!!!")
+    //this.updateCustomItemSubmittedSource(true);
   }
 
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {

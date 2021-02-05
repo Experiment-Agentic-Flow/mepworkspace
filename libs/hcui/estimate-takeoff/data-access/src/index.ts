@@ -14,4 +14,4 @@ export * from './lib/models/estimate-line-item';
 export * from './lib/services/estimate-line-item.service';
 export * from './lib/models/grid-column';
 export * from './lib/models/grid-config';
-export * from './lib/models/filterOptions';
+export * from './lib/models/filter-options';

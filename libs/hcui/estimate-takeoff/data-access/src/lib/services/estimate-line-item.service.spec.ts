@@ -10,9 +10,10 @@ import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/it
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { FilterOptions } from '../models/filterOptions';
+import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';
 import { LogsFacade } from '@hcworkspace/logger';
+import DataSource from 'devextreme/data/data_source';
 
 describe('EstimateLineItemService', () => {
   const topazItem = {
@@ -349,8 +350,8 @@ describe('EstimateLineItemService', () => {
         });
       }
     );
-    
-   it('should check the value of the data source on load', () => {
+
+   it('loadItems should check the value of the data source', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -375,7 +376,7 @@ describe('EstimateLineItemService', () => {
     result.load().done(result => expect(result[0].id).toEqual(123));
   });
 
-  it('should set the filter with estimateId and catalog on load', () => {
+  it('loadItems should set the filter with estimateId and catalog', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -404,7 +405,7 @@ describe('EstimateLineItemService', () => {
     expect(result.filter()).toEqual(expectedFilterOptions);
   });
 
-  it('should set the filter only with estimateId when catalog is undefined on load', () => {
+  it('loadItems should set the filter only with estimateId when catalog is undefined', () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
 
     spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
@@ -430,6 +431,41 @@ describe('EstimateLineItemService', () => {
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
+  });
+
+  it('loadItems should call the errorHandler when an error happens', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
+        deferred.resolve(value)
+      );
+
+      return deferred.promise();
+    });
+
+    const logsFacade = TestBed.inject(LogsFacade);
+    const logsFacadeSpy = spyOn(logsFacade, 'saveLog');
+
+    const filterOptions: FilterOptions = {
+      estimateId: 'testEstimateId',
+      catalog: '123',
+    };
+
+    const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    let resultDataSource: DataSource;
+    try {
+      resultDataSource = service.loadItems(null, 'test', filterOptions);
+
+      //trigger one insert call, so the beforeSend() method is also called
+      resultDataSource.store().insert(null);
+    } catch(error){
+      expect(logsFacadeSpy).toHaveBeenCalledTimes(1);
+    }finally{
+      expect(resultDataSource).toBeDefined();
+
+    }
   });
 
   describe('updateCustomItemSubmittedSource', () => {
