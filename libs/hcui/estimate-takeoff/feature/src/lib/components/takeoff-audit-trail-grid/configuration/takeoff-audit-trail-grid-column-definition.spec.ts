@@ -35,10 +35,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           dataField: 'itemDescription',
           alignment: 'left',
           cellTemplate: 'defaultCell',
-          headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: true,
-          sortIndex: 1,
-          sortOrder: 'asc',
+          headerCellTemplate: 'defaultHeaderCell'
         },
       },
       {

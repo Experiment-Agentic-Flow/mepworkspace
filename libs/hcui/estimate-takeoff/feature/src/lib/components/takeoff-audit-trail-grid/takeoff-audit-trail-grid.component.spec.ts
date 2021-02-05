@@ -1,31 +1,21 @@
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Router } from '@angular/router';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService,  TranslocoTestingModule,  TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { ToastService } from '@hcworkspace/utils-common';
 
 describe('TakeoffAuditTrailGridComponent', () => {
-  let component: TakeoffAuditTrailGridComponent;
-  let fixture: ComponentFixture<TakeoffAuditTrailGridComponent>;
-
   const stateServiceStub = { contentViewType$: of(ContentViewType.NAMechanical) };
 
-  const translocoServiceStub = {
-    translate() {},
-  };
-
-  const routerStub = {
-    navigate() {},
-  };
-
-  const gridConfig = {
-    options: {
+  const gridConfig = <any>{
+    options: <any>{
       editing: {
         mode: undefined,
       },
@@ -34,6 +24,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
+      onToolbarPreparing: undefined,
+      onOptionChanged: undefined,
+      onSelectionChanged: undefined,
+      onRowRemoved: undefined,
       columns: [
         {
           dataField: 'catalogNumber',
@@ -42,23 +36,28 @@ describe('TakeoffAuditTrailGridComponent', () => {
     },
   };
 
+  const toastServiceStub: ToastService = <any>{
+    createToast(): any {}
+  };
+
   const gridConfigFactoryStub = {
     getGridOptions() {
       return gridConfig.options;
     },
   };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffAuditTrailGridComponent, MockComponent(MEPGridComponent)],
       providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: Router, useFactory: () => routerStub },
+        { provide: ToastService, useFactory: () => toastServiceStub }
       ],
     }).compileComponents();
-  }));
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
@@ -66,15 +65,39 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set alive to false when ngOnDestroy() is called', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    component.ngOnDestroy();
+    fixture.detectChanges();
+
+    expect(component.isAlive).toBeFalsy();
+  });
+
   it('should set specific configuration to the grid', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    component.dataSource = new DataSource({
+      store: {
+        type: 'array',
+        key: 'id',
+        data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
+      },
+    });
     fixture.detectChanges();
 
     const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+    expect(mepGrid).toBeTruthy();
     expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
+    expect(mepGrid.gridOptions.onOptionChanged).toBeDefined();
+    expect(mepGrid.gridOptions.onToolbarPreparing).toBeDefined();
+    expect(mepGrid.gridOptions.onRowRemoved).toBeDefined();
+    expect(mepGrid.gridOptions.onSelectionChanged).toBeDefined();
   });
 
   describe('OnContentReady', () => {
@@ -167,19 +190,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
         data: [<any>{ sizes: '1', quantity: 10 }, <any>{ sizes: '1', quantity: 20 }, <any>{ sizes: '2', quantity: 10 }],
       },
     });
+
     fixture.detectChanges();
     expect(await component.gridOptions.dataSource.store().totalCount()).toEqual(3);
-  });
-
-  describe('Datasource Updating', () => {
-    const pricedItems = [
-      <any>{ id: '1', sizes: '1', quantity: 10, discountMultiplier: 1, netPrice: 10, labor: 2 },
-      <any>{ id: '2', sizes: '1', quantity: 20, discountMultiplier: 1, netPrice: 10, labor: 2 },
-      <any>{ id: '3', sizes: '2', quantity: 10, discountMultiplier: 1, netPrice: 10, labor: 2 },
-      <any>{ id: '4', sizes: '2', quantity: 20, discountMultiplier: 1, netPrice: 10, labor: 2 },
-      <any>{ id: '5', sizes: '3', quantity: 10, discountMultiplier: 1, netPrice: 10, labor: 2 },
-      <any>{ id: '6', sizes: '2', quantity: 20, discountMultiplier: 1, netPrice: 10, labor: 2 },
-    ];
   });
 
   describe('onEditorPreparing', () => {
