@@ -8,7 +8,7 @@ describe('ContactsPanelComponent', () => {
   let component: ContactsPanelComponent;
   let fixture: ComponentFixture<ContactsPanelComponent>;
 
-  @Component({ selector: 'mep-ui-slider-panel', template: '' })
+  @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
     @Input() isOpen = false;
