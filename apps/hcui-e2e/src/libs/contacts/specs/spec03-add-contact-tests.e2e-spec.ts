@@ -1,4 +1,4 @@
-import { createNewContact, cancelCreateNewContact, createContactWithMandatoryField, deleteContact, backToContactsWhileAddingContact } from '../utils/create-edit-delete-contacts-helper.util';
+import { createNewContact, cancelCreateNewContact, deleteContact, backToContactsWhileAddingContact } from '../utils/create-edit-delete-contacts-helper.util';
 import { ContactsPage } from '../pages/contactsPage';
 import { ContactsDetailsPage } from '../pages/contactsDetailsPage';
 import { login } from '../../authenticate/utils/login-helper.util';
@@ -9,10 +9,9 @@ describe('Add Contacts Tests', () => {
   const contactsDetailsPage = new ContactsDetailsPage();
   const contactsPage = new ContactsPage();
   const firstName = contactsData.addContactDetails.firstName;
-  const lastName = contactsData.addContactDetails.lastName;
+  const contactName = contactsData.addContactDetails.contactName;
   const Email = contactsData.addContactDetails.Email;
   const companyName = contactsData.addContactDetails.companyName;
-  const lastName1 = contactsData.addMandatoryFieldForContact.lastName;
 
   beforeAll(async (done) => {
     await login();
@@ -21,7 +20,7 @@ describe('Add Contacts Tests', () => {
   });
 
   it('Test01 verify Alert is opened clicking on cancel button', async () => {
-    await cancelCreateNewContact(firstName, lastName, Email, companyName);
+    await cancelCreateNewContact(firstName, contactName, Email, companyName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toContain('Are you sure you want to discard the changes?');
   });
@@ -38,7 +37,7 @@ describe('Add Contacts Tests', () => {
   });
 
   it('Test04 verify Alert is opened when we click Back To Contacts link', async () => {
-    await backToContactsWhileAddingContact(lastName);
+    await backToContactsWhileAddingContact(contactName);
     expect(await contactsDetailsPage.isAlertDialogDisplayed()).toBe(true);
     expect(await contactsDetailsPage.getAlertText()).toContain('Are you sure you want to discard the changes?');
   });
@@ -55,22 +54,20 @@ describe('Add Contacts Tests', () => {
   });
 
   it('Test07 verify creating new contact only with mandatory field (Last Name)', async () => {
-    await createNewContact('', lastName1, '', '');
+    await createNewContact('', contactName, '', '');
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 LastName');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 LastName');
   });
 
   it('Test08 verify creating new contact with all fields filled in', async () => {
-    await createNewContact(firstName, lastName, Email, companyName);
+    await createNewContact(firstName, contactName, Email, companyName);
     expect(await contactsPage.isTableContactsDisplayed());
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).toContain('01 FirstName LastName test@test.com Company');
+    expect(await contactsDetailsPage.getContactsFromTable(0)).toContain('01 FirstName 01 LastName test@test.com Company');
   });
 
   afterAll(async (done) => {
-    await deleteContact();
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain('01 FirstName LastName test@test.com Company');
-    await deleteContact();
-    expect(await contactsDetailsPage.getContactsTableFirstItem()).not.toContain('01 LastName');
+    await deleteContact(firstName +' ' + contactName);  
+    await deleteContact(contactName); 
     done();
   });
 });

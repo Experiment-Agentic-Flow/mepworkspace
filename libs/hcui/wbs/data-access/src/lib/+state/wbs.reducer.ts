@@ -1,7 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
-import { WbsNode } from '../models/wbs-node.model';
+import { WbsNode } from '../models/wbs-node';
 
 export const wbsFeatureKey = 'workBreakdownStructures';
 
@@ -9,6 +9,7 @@ export interface WbsState {
   customerForest: string;
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
+  lastCreatedNode: WbsNode;
 }
 
 export interface WbsPartialState {
@@ -18,7 +19,8 @@ export interface WbsPartialState {
 export const initialState: WbsState = {
   customerForest: undefined,
   wbsReferenceDataList: null,
-  nodes: []
+  nodes: [],
+  lastCreatedNode: null
 };
 
 export const reducer = createReducer(
@@ -42,5 +44,26 @@ export const reducer = createReducer(
   on(WbsActions.loadNodesSuccess, (state, action) => ({
     ...state,
     nodes: action.payload
+  })),
+  on(WbsActions.prepareNodeCreation, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.createNode, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.createNodeSuccess, (state, action) => ({
+    ...state,
+    nodes: [...state.nodes, action.node],
+    lastCreatedNode: action.node
+  })),
+  on(WbsActions.wbsError, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.wbsSetupError, (state) => ({
+    ...state,
+    lastCreatedNode: null
   }))
 );

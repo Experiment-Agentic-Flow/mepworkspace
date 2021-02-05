@@ -1,7 +1,7 @@
 export const contactsData = {
   "addContactDetails": {
     "firstName": "01 FirstName",
-    "lastName": "LastName",
+    "contactName": "01 LastName",
     "Email": "test@test.com",
     "companyName": "Company"
   },
@@ -10,7 +10,7 @@ export const contactsData = {
   },
   "editContactDetails": {
     "firstName": "01 EditedFirstName",
-    "lastName": "EditedLastName",
+    "contactName": "01 EditedLastName",
     "Email": "EditedTest@test.com",
     "companyName": "EditedCompany"
   },  

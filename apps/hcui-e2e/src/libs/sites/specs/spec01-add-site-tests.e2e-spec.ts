@@ -14,8 +14,6 @@ describe('Add SitesTests', () => {
   const cityName = sitesData.addSiteDetails.cityName;
   const stateName = sitesData.addSiteDetails.stateName;
   const postalCode = sitesData.addSiteDetails.postalCode;
-// const countryName = sitesData.addSiteDetails.countryName;
-  const siteName1 = sitesData.addMandatoryFieldForSite.siteName;
 
   beforeAll(async (done) => {
     await login();
@@ -58,22 +56,19 @@ describe('Add SitesTests', () => {
   });
 
   it('Test07 verify creating new site only with mandatory field (Site Name)', async () => {
-    await createSiteWithMandatoryField(siteName1);
+    await createNewSite(siteName, '', '', '', '', '');
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).toContain('01 MandatorySiteName');
+    expect(await sitesDetailsPage.getSiteFromTable(0)).toContain('01 SiteName');
   });
 
   it('Test08 verify creating new site with all fields filled in', async () => {
     await createNewSite(siteName, addrLine1, addrLine2, cityName, stateName,postalCode);
     expect(await sitesPage.isTableSitesDisplayed());
-    expect(await sitesDetailsPage.getSitesTableSecondItem()).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    expect(await sitesDetailsPage.getSiteFromTable(1)).toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
   });
 
   afterAll(async (done) => {
-    await deleteSite();
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).not.toContain('01 MandatorySiteName');
-    await deleteSite();  
-    expect(await sitesDetailsPage.getSitesTableFirstItem()).not.toContain('01 SiteName Addr1, Addr2, City, Brasov, PO123, Afghanistan');
+    await deleteSite(siteName);
     done();
   });
 });

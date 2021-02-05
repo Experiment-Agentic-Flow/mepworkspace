@@ -41,14 +41,14 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.addItem.type: {
+    case EstimateTakeoffActions.addEstimateLineItem.type: {
       state = {
         ...state,
         isItemAdded: false
       };
       break;
     }
-    case EstimateTakeoffActions.addItemSuccess.type: {
+    case EstimateTakeoffActions.addEstimateLineItemSuccess.type: {
       state = {
         ...state,
         isItemAdded: action.isItemAdded
