@@ -9,7 +9,7 @@
 
 :host ::ng-deep #contactsPanel{
   .side-panel-right.open{
-    height: 100%;
+    height: calc(100% - 95px);
     margin-top: 48px;
   }
 }
