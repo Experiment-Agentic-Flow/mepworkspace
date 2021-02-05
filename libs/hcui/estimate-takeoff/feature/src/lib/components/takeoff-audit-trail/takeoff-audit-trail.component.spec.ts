@@ -29,10 +29,6 @@ describe('TakeoffAuditTrailComponent', () => {
     loadItems() {}
   };
 
-  const config: EstimateTakeoffConfig = <any>{
-    estimateItemURI: 'http://service/estimateLineItem'
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, HttpClientTestingModule],
@@ -40,7 +36,6 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
-        { provide: EstimateTakeoffConfig, useFactory: () => config },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub }
       ]
     }).compileComponents();

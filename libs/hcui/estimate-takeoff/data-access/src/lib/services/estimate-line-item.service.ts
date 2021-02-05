@@ -60,7 +60,7 @@ export class EstimateLineItemService {
     return datasource;
   }
 
-  onError(error: Error){
+  private onError(error: Error){
     this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
     this.updateCustomItemSubmittedSource(true);
   }
@@ -69,14 +69,14 @@ export class EstimateLineItemService {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
 
-  onBeforeSend(method: any, options: any, accessToken: string): any {
+  private onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
       Authorization: accessToken
     };
     return options;
   }
 
-  buildFilter(filterOptions: FilterOptions) {
+  private buildFilter(filterOptions: FilterOptions) {
     let filter = [['estimateId', '=', filterOptions.estimateId]];
     if (filterOptions.catalog) {
       filter.push(['catalog', '=', filterOptions.catalog]);
