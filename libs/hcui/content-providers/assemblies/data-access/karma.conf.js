@@ -4,13 +4,30 @@
 const { join } = require('path');
 const getBaseKarmaConfig = require('../../../../../karma.conf');
 
-module.exports = function (config) {
+module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../../testreports',
+      outputFile: 'hcui-content-providers-assemblies-data-access.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../../coverage/libs/hcui/content-providers/assemblies/data-access'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../../testreports/hcui-content-providers-assemblies-data-access/coverage')
     },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };

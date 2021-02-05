@@ -938,18 +938,6 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
-  "itemLibraryProvider": {
-    "providerName": "Artikelbibliothek",
-    "catalogueNumber": "Katalognummer",
-    "itemDescription": "Artikel Bezeichnung",
-    "material": "Material",
-    "itemType": "Elementtyp",
-    "size": "Abmessung",
-    "manufacturer": "Hersteller",
-    "price": "Preis",
-    "labor": "Arbeit (Std)",
-    "priceLaborUnit": "Preis / Arbeitseinheit"
-  },
   "sites": {
     "title": "Standorte",
     "createNew": "Neu Erstellen",

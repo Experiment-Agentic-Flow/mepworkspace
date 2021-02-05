@@ -12,7 +12,7 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class BuildingDataContentProvider implements ContentProvider {
-  providerKey = Catalog.BuildingData;
+  providerKey = 'building-data';
   contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(buildingDataSearchAdapter: BuildingDataSearchAdapter, private translocoService: TranslocoService) {
@@ -46,9 +46,10 @@ export class BuildingDataContentProvider implements ContentProvider {
       manufacturerName: undefined,
       measureType: undefined,
       priceLaborUnit: undefined,
+      priceLaborUnitMeasure: undefined,
       size: undefined,
-      laborHours: 0,
-      unitPrice: 0,
+      laborHours: undefined,
+      unitPrice: undefined,
     };
     return of(item);
   }

@@ -29,7 +29,7 @@
     "catalogNumber": "Référence Catalogue",
     "description": "Description de l'article",
     "size": "Dimension",
-    "finish": "Finition",
+    "material": "Matériel",
     "price": "Prix (£)",
     "pricePer": "Unité Main d'œuvre / Prix"
   },
@@ -37,7 +37,7 @@
     "providerName": "IGH",
     "catalogNumber": "Référence Catalogue",
     "description": "Description de l'article",
-    "finish": "Finition",
+    "material": "Matériel",
     "manufacturer": "Fabricant",
     "price": "Prix (CHF)",
     "pricePer": "Unité Main d'œuvre / Prix"

@@ -42,14 +42,14 @@ export class LuckinsIghContentProvider implements ContentProvider {
     return this.luckinsSearchService
       .getItemDetails(itemId)
       .pipe(
-        filter(details => !!details),
         map(luckinsFitting => {
           const item: ContentItem = {
             itemId: luckinsFitting.tsiItemCode,
             itemDescription: luckinsFitting.basicDetails.shortDescription,
             size: luckinsFitting.sizesString[0],
             measureType: luckinsFitting.sizes[0]?.priceUnit == "M" ? MeasureType.Length : MeasureType.Count,
-            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity?.toString(),
+            priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity || 0,
+            priceLaborUnitMeasure: luckinsFitting.sizes[0]?.priceUnit,
             manufacturerName: luckinsFitting.manufacturerName,
             catalogNumber: luckinsFitting.basicDetails.catalogueNumber,
             materialName: luckinsFitting.materialName,

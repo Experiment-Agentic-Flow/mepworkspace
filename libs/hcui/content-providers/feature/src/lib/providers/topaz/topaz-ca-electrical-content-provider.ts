@@ -40,19 +40,19 @@ export class TopazCaElectricalContentProvider implements ContentProvider {
 
   getContentDetails(itemId: string) {
     return this.topazSearchService.getItemDetails(itemId).pipe(
-      filter(details => !!details),
       map(topazFitting => {
         const item: ContentItem = {
           itemDescription: topazFitting.longDescription,
           size: topazFitting.size,
           measureType: topazFitting.measureType === "Length" ? MeasureType.Length : MeasureType.Count,
-          laborHours: topazFitting.trimbleLabor,
+          laborHours: parseFloat(topazFitting.trimbleLabor) || 0,
           unitPrice: topazFitting.usPrice,
           itemId: itemId,
           manufacturerName: topazFitting.manufacturerName,
           catalogNumber: topazFitting.usCatalogueNumber,
           itemType: topazFitting.product,
-          priceLaborUnit: topazFitting.pricePerUnit,
+          priceLaborUnit: parseInt(topazFitting.pricePerUnit) || 0,
+          priceLaborUnitMeasure: topazFitting.laborUnit,
           catalog: Catalog.TopazNaElectrical,
         };
         return item;

@@ -938,18 +938,6 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
-  "itemLibraryProvider": {
-    "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description de l'article",
-    "material": "Matériel",
-    "itemType": "Type d'article",
-    "size": "Dimensions",
-    "manufacturer": "Fabricant",
-    "price": "Prix",
-    "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix"
-  },
   "sites": {
     "title": "Sites",
     "createNew": "Créer",

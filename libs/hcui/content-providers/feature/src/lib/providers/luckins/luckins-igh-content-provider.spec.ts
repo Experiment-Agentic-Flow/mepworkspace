@@ -137,8 +137,8 @@ describe('LuckinsIghContentProvider', () => {
             },
             sizesString: ['size'],
             sizes: [{ 
-              priceUnit: "1", 
-              priceQuantity: 'price-per',
+              priceUnit: 'M', 
+              priceQuantity: 100,
               harrisonPriceData: 200,
               stdLaborHours: 1.5,
             }],
@@ -162,8 +162,9 @@ describe('LuckinsIghContentProvider', () => {
           laborHours: 1.5,
           manufacturerName: 'manufacturer',
           materialName: 'material',
-          measureType: MeasureType.Count,
-          priceLaborUnit: 'price-per',
+          measureType: MeasureType.Length,
+          priceLaborUnit: 100,
+          priceLaborUnitMeasure: 'M',
           size: 'size',
           unitPrice: 200
         });
