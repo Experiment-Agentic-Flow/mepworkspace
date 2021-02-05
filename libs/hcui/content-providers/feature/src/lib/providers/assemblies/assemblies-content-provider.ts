@@ -7,12 +7,12 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { ContentProvider } from '../../models/content-provider';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
-   providerKey = Catalog.Assemblies
+   providerKey = 'assemblies'
    contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(assembliesSearchAdapter: AssembliesSearchAdapter, private translocoService: TranslocoService) {
@@ -40,7 +40,7 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   getContentDetails(itemId: string) {
-    return of([]);
+    return EMPTY;
   }
 
   private getGridColumns(): GridColumn[] {

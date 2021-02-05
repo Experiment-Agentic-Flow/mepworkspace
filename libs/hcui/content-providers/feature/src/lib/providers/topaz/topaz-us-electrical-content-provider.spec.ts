@@ -174,14 +174,15 @@ describe('Topaz US Electrical Content Provider', () => {
       searchService.getItemDetails = jasmine.createSpy('getItemDetails').and.returnValue(of(({
           longDescription: 'item-description',
           measureType: 'Other',
-          trimbleLabor: 'labor',
-          usPrice: 100,
+          trimbleLabor: 1.5,
+          laborUnit: 'EACH',
+          usPrice: 10,
           size: 'size',
           itemId: 'item-id',
           manufacturerName: 'manufacturer',
           usCatalogueNumber: 'catalog-number',
           product: 'item-type',
-          pricePerUnit: 'price-per'
+          pricePerUnit: 100
         }))
       );
 
@@ -196,12 +197,13 @@ describe('Topaz US Electrical Content Provider', () => {
         itemDescription: 'item-description',
         itemId: 'item-id',
         itemType: 'item-type',
-        laborHours: 'labor',
+        laborHours: 1.5,
         manufacturerName: 'manufacturer',
         measureType: MeasureType.Count,
-        priceLaborUnit: 'price-per',
+        priceLaborUnit: 100,
+        priceLaborUnitMeasure: 'EACH',
         size: 'size',
-        unitPrice: 100
+        unitPrice: 10
       });
     });
   })

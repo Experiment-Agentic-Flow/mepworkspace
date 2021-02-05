@@ -29,7 +29,7 @@
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "size": "Size",
-    "finish": "Finish",
+    "material": "Material",
     "price": "Price (£)",
     "pricePer": "Price / Labor Unit"
   },
@@ -37,7 +37,7 @@
     "providerName": "IGH",
     "catalogNumber": "Catalogue Number",
     "description": "Item Description",
-    "finish": "Finish",
+    "material": "Material",
     "manufacturer": "Manufacturer",
     "price": "Price (CHF)",
     "pricePer": "Price / Labor Unit"

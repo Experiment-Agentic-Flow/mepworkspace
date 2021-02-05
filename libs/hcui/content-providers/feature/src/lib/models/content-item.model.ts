@@ -7,12 +7,12 @@ export interface ContentItem {
     itemDescription: string;
     itemId: string;
     itemType?: string;
-    laborHours: number | string;
+    laborHours: number;
     manufacturerName: string;
     materialName?: string;
     measureType: MeasureType;
-    parentId?: string;
-    priceLaborUnit: string;
+    priceLaborUnit: number;
+    priceLaborUnitMeasure: string;
     size: string;
     unitPrice: number;
 }

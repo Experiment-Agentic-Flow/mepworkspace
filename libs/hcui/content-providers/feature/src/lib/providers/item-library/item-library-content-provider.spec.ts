@@ -71,10 +71,10 @@ describe('Item Library Provider Config', () => {
         expect(subject.contentSearchConfig.providerName).toBeDefined();
       });
   
-      it('should configure the content provider key', () => {
+      it('should configure the provider key to match that of the provider', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
-  
-        expect(subject.providerKey).toBeDefined();
+    
+        expect(subject.contentSearchConfig.providerKey).toEqual(subject.providerKey);
       });
   
       it('should configure the content search provider', () => {
@@ -146,7 +146,7 @@ describe('Item Library Provider Config', () => {
           description: 'item-description',
           sizeString: 'size',
           quantityIs: '0',
-          pricePer: 'price-per',
+          pricePer: 100,
           id: 'item-id',
           manufacturer: 'manufacturer',
           catalogNumber: 'catalog-number',
@@ -171,7 +171,8 @@ describe('Item Library Provider Config', () => {
           manufacturerName: 'manufacturer',
           materialName: 'material',
           measureType: MeasureType.Count,
-          priceLaborUnit: 'price-per',
+          priceLaborUnit: 100,
+          priceLaborUnitMeasure: '',
           size: 'size',
           unitPrice: 50
         });

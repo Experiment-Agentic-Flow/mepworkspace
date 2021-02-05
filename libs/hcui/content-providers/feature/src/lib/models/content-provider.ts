@@ -5,5 +5,5 @@ import { ContentItem } from "./content-item.model";
 export interface ContentProvider {
     providerKey: string
     contentSearchConfig: ContentSearchProviderConfig
-    getContentDetails: (itemId: string) => Observable<ContentItem | ContentItem[]>;
+    getContentDetails: (itemId: string) => Observable<ContentItem>;
 }
