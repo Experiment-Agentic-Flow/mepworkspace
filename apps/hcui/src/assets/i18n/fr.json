@@ -907,7 +907,7 @@
     "pricingSectionHeader": "Tarifs et main d'œuvre",
     "priceLabel": "Prix",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceValidationRangeMessage": "Le prix doit être compris entre 0,00 et 999'999.00",
     "pricePerLabel": "Unité Main d'œuvre / Prix",
     "pricePerPlaceholder": " ",
     "laborLabel": "Main d'oeuvre",
