@@ -1331,5 +1331,24 @@
       "drawing": "Drawing",
       "uploaded": "Uploaded"
     }
+  },
+  "purchaseOrders": {
+    "createPurchaseOrderButton": "Create Purchase Order",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Create Purchase Order",
+      "cancelButton": "Cancel",
+      "createButton": "Create",
+      "purchaseOrderNumber": "Purchase Order Number",
+      "purchaseOrderNumberPlaceholder": "Enter purchase order number",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Enter description",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Internal Notes",
+      "purchaseOrderInternalNotesPlaceholder": "Enter internal notes",
+      "statuses": {
+        "draft": "Draft",
+        "confirmed": "Confirmed"
+      }
+    }
   }
 }

@@ -9,3 +9,7 @@
 .purchase-orders-header-space {
   padding-left: 16px;
 }
+
+:host ::ng-deep #createNewPurchaseOrder {
+  font-size: 14px;
+}

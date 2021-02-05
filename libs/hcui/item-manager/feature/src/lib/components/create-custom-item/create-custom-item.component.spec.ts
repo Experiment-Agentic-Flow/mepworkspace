@@ -31,6 +31,67 @@ describe('CreateCustomItemComponent', () => {
 
   });
 
+  describe('setFormData', () =>{
+    it('should set createCustomItemViewModel and customItemForm to the cached data if there is cached data', () => {
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.selectCachedCreateCustomItemFormData = <any>{
+        description: 'test',
+        catalogNumber: '123',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      };
+
+      const formData = component.createFormObject(component.selectCachedCreateCustomItemFormData);
+    
+      component.setFormData()     
+
+      expect(component.createCustomItemViewModel).toEqual(<any>{
+        description: 'test',
+        catalogNumber: '123',
+        price: null,
+        pricePer: '1',
+        labor: null,
+        sizeOne: '',
+        sizeTwo: '',
+        sizeThree: '',
+        material: null,
+        itemType: null,
+        manufacturer: null,
+        quantityIs: QuantityIs.CountBased
+      });
+      expect(component.customItemForm).toBeDefined();
+    });
+
+    it('should return empty view model when the cached data is false', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+
+      component.selectCachedCreateCustomItemFormData = null;
+      component.setFormData();
+
+      expect(component.createCustomItemViewModel).toEqual(viewModel);
+      expect(component.customItemForm).toBeDefined();
+    });
+
+    it('should create a form object based on the view model', () => {
+      const viewModel = CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
+      const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
+      const component: CreateCustomItemComponent = fixture.componentInstance;
+      component.customItemForm = component.createFormObject(viewModel);
+      expect(component.customItemForm).toBeDefined();
+    });
+  });
+
   describe('Post-Constructor tests', () => {
     it('should create', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
@@ -542,32 +603,39 @@ describe('CreateCustomItemComponent', () => {
   });
 
   describe('selectedItem input', () => {
-    it('Should call editForm if customItemFormModel is not null and not call clearForm', () => {
+    it('Should call editForm and set in edit mode if customItemFormModel is not null and canEdit true, and should NOT call setFormData', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const editFormSpy =  spyOn(component, 'editForm');
-      const clearFormSpy =  spyOn(component, 'clearForm');
+      const setFormDataSpy =  spyOn(component, 'setFormData');
+
 
       const item = <any>{id: "test"};
+      component.canEdit = true;
+      component.inEditMode = false;
 
       component.selectedItem = item;
 
       expect(editFormSpy).toHaveBeenCalledWith(item);
-      expect(clearFormSpy).not.toHaveBeenCalled();
+      expect(setFormDataSpy).not.toHaveBeenCalled();
+      expect(component.inEditMode).toEqual(true);
+
     });
 
-    it('Should call clearForm if customItemFormModel is null and not call editForm', () => {
+    it('Should call setFormData if customItemFormModel is null and canEdit true, and NOT call editForm', () => {
       const fixture: ComponentFixture<CreateCustomItemComponent> = TestBed.createComponent(CreateCustomItemComponent);
       const component: CreateCustomItemComponent = fixture.componentInstance;
       const editFormSpy =  spyOn(component, 'editForm');
-      const clearFormSpy =  spyOn(component, 'clearForm');
+      const setFormDataSpy =  spyOn(component, 'setFormData');
 
-      const item = null;
+      component.canEdit = true;
+      component.inEditMode = true;
 
-      component.selectedItem = item;
+      component.selectedItem = null;
 
       expect(editFormSpy).not.toHaveBeenCalled();
-      expect(clearFormSpy).toHaveBeenCalled();
+      expect(setFormDataSpy).toHaveBeenCalled();
+      expect(component.inEditMode).toEqual(false);
     });
   });
 
