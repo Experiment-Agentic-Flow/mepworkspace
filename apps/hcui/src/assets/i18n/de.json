@@ -1338,7 +1338,8 @@
     "purchaseOrdersPanel": {
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "deleteButton": "Löschen"
     }
   }
 }

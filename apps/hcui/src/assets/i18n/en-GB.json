@@ -1337,7 +1337,8 @@
     "purchaseOrdersPanel": {
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
-      "createButton": "Create"
+      "createButton": "Create",
+      "deleteButton": "Delete"
     }
   }
 }
