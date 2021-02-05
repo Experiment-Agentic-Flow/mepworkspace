@@ -901,7 +901,7 @@
     "pricingSectionHeader": "Tarifs et main d'œuvre",
     "priceLabel": "Prix",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceValidationRangeMessage": "Le prix doit être compris entre 0,00 et 999'999.00",
     "pricePerLabel": "Unité Main d'œuvre / Prix",
     "pricePerPlaceholder": " ",
     "laborLabel": "Main d'oeuvre",
@@ -1339,7 +1339,18 @@
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
       "createButton": "Créer",
-      "deleteButton": "Supprimer"
+      "deleteButton": "Supprimer",
+      "purchaseOrderNumber": "Numéro de bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
+      "purchaseOrderStatus": "Statut",
+      "purchaseOrderInternalNotes": "Notes internes",
+      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
+      "statuses": {
+        "draft": "En traitement",
+        "confirmed": "Confirmé"
+      }
     }
   }
 }
