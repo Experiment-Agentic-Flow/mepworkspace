@@ -95,13 +95,13 @@ describe('ContactsComponent', () => {
     expect(router.navigate).toHaveBeenCalledWith(['contacts/details'], { queryParams: { id: selectedId } });
   });
 
-  it('should open the purchase orders side panel', () => {
+  it('should open the contacts side panel', () => {
     component.isContactsPanelOpen = false;
     component.openContactsPanel();
     expect(component.isContactsPanelOpen).toBeTruthy();
   });
 
-  it('should close the purchase orders side panel', () => {
+  it('should close the contacts side panel', () => {
     component.isContactsPanelOpen = true;
     component.closeContactsPanel();
     expect(component.isContactsPanelOpen).toBeFalsy();
