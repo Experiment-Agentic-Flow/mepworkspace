@@ -20,7 +20,7 @@ describe('GraphicalPanelBottomComponent', () => {
       options: {
         persistSearchState: false
       },
-      addContentProvider() {}
+      addSearchProvider() {}
     };
 
     const stateServiceStub = <any>{
@@ -72,13 +72,13 @@ describe('GraphicalPanelBottomComponent', () => {
     ]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
+    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => { });
 
     fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addContentProviderSpy.calls.allArgs()).toEqual([
+    expect(addSearchProviderSpy.calls.allArgs()).toEqual([
       <any>[{ providerKey: 'first' }], 
       <any>[{ providerKey: 'second' }]
     ]);
