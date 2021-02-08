@@ -69,7 +69,7 @@ describe('Edit an existing custom item', () => {
   });
 
   describe('Edit an existing custom item for United States companies', () => {
-    fit('should edit an existing custom item for US Mechanical company', async () => {
+    it('should edit an existing custom item for US Mechanical company', async () => {
       await _customerHelper.ChooseYourCompany(CompanySettingsResources.UnitedStatesCompanyMechanical);
       await _itemManagerHelper.EditItem(
         CompanySettingsResources.UnitedStatesCompanyMechanical,
