@@ -617,7 +617,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Artikel hinzufügen",
+    "takeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",
