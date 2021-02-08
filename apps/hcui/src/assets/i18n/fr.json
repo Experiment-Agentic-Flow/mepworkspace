@@ -901,7 +901,7 @@
     "pricingSectionHeader": "Tarifs et main d'œuvre",
     "priceLabel": "Prix",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceValidationRangeMessage": "Le prix doit être compris entre 0,00 et 999'999.00",
     "pricePerLabel": "Unité Main d'œuvre / Prix",
     "pricePerPlaceholder": " ",
     "laborLabel": "Main d'oeuvre",
@@ -1334,7 +1334,17 @@
     }
   },
   "purchaseOrders": {
+    "title": "Bons de commande",
     "createPurchaseOrderButton": "Créer un bon de commande",
+    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
+    "poNumber": "N° de BC",
+    "status": "Statut",
+    "supplier": "Fournisseur",
+    "description":"Description",
+    "dateRequired": "Date requise",
+    "creationDate":"Date de création",
+    "draft": "En traitement",
+    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
