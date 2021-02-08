@@ -37,3 +37,34 @@ $tb_row_height: 48px;
 $tb_row_alphanumeric_align: left;
 $tb_row_numeric_align: right;
 
+// common grids variables
+$tb_common_header_font_size: 12px;
+$tb_common_header_font_weight: 600;
+
+$tb_common_header_color: $col_gray_8;
+$tb_common_header_background_color: $col_gray_half;
+$tb_common_header_border_color: $col_gray_2;
+$tb_common_row_color: $col_trimble_gray;
+$tb_common_row_background_color: $col_white;
+$tb_common_row_border: $col_gray_2;
+
+$tb_common_header_cell_padding_left:  $spacing-03;
+$tb_common_header_cell_padding_right: $spacing-03;
+$tb_common_header_spacer_column_width: $spacing-05;
+$tb_common_row_cell_padding_left: $spacing-03;
+$tb_common_row_cell_padding_right: $spacing-03;
+
+// compact table variables
+$tb_compact_header_border_width: 1px;
+$tb_compact_header_border_style: solid;
+$tb_compact_header_height: 24px;
+$tb_compact_header_padding_left_right: 8px;
+$tb_compact_header_padding_top_bottom: 0px;
+
+$tb_compact_row_font-size: 12px;
+$tb_compact_row_font_weight: 400;
+
+
+
+
+
