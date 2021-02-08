@@ -49,6 +49,7 @@ export interface IEnvironment {
     readonly scheduleItemsURI: string,
     readonly sitesURI: string,
     readonly summaryV2_URI: string,
+    readonly summaryV3_URI: string,
     readonly systemURI: string,
     readonly takeoffV2_URI: string,
     readonly termsURI: string,
