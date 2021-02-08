@@ -21,6 +21,7 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -33,7 +34,8 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    SharedUiModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
