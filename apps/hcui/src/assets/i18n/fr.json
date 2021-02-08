@@ -617,7 +617,7 @@
     }
   },
   "takeoff": {
-    "takeoffItem": "Ajouter l'article",
+    "takeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",

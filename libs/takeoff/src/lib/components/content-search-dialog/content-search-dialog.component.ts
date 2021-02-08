@@ -48,7 +48,7 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
 
   dialogInitialized = () => {
     const options = this.contentSearchService.options;
-    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffItem');
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.takeoffButton');
     options.actions.createNewItem.isVisible = true;
 
     this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
