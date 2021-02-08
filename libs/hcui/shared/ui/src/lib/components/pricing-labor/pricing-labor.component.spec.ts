@@ -41,6 +41,28 @@ describe('PricingLaborComponent', () => {
     expect(setSpy).toHaveBeenCalledWith(newValue);
   });
 
+  it('ngOnChanges() should update the datasources', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    component.priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    fixture.detectChanges();
+
+    component.ngOnChanges();
+
+    expect(component.laborDataSource[0].priceLaborUnit).toEqual(1);
+    expect(component.laborDataSource[0].labor).toEqual(40);
+    expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toEqual('1');
+    expect(component.priceDataSource[0].priceLaborUnit).toEqual(1);
+    expect(component.priceDataSource[0].price).toEqual(30);
+    expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toEqual('1');
+  });
+
   it('onPricePerLaborUnitChanged() should set the value of priceLaborUnit in takeoff pricing grid', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -161,7 +183,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 200 },
       quantity: 4,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
 
     component.calculateTotalPrice(rowData);
@@ -184,7 +206,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
 
     component.calculateTotalLabor(rowData);

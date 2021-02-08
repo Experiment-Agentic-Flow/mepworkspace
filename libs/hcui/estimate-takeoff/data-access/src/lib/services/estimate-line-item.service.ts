@@ -1,12 +1,11 @@
 import { Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { HttpClient } from '@angular/common/http';
 

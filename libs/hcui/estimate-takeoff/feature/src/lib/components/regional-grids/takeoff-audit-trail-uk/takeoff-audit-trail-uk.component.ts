@@ -1,9 +1,9 @@
 import { TakeoffAuditTrailBaseComponent } from './../takeoff-audit-trail-base/takeoff-audit-trail-base.component';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { DataGridConfigFactory } from '../../../regional-grid-configurations/data-grid-config-factory';
-import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-uk',
@@ -17,7 +17,7 @@ export class TakeoffAuditTrailUkComponent extends TakeoffAuditTrailBaseComponent
 
   ngOnInit() {
     super.ngOnInit();
-    this.gridConfig = this.dataGridConfigFactory.getGridConfig(DataGridRegion.UK);
+    this.gridConfig = this.dataGridConfigFactory.getGridConfig(ContentViewType.UK);
   }
 
   ngOnDestroy() {

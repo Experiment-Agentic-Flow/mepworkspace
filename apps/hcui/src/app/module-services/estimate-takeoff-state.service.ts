@@ -1,17 +1,17 @@
-import { take, takeWhile } from 'rxjs/operators';
+import { takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { EstimateLineItem, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
@@ -23,7 +23,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   contentProviders$: Observable<ContentProviderConfig[]>;
   currencySymbol$: Observable<string>;
-  region$: Observable<DataGridRegion>;
+  region$: Observable<ContentViewType>;
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
@@ -65,25 +65,25 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       takeWhile(() => this.alive),
       map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
         if (isUkLicenseFlag) {
-          return DataGridRegion.UK;
+          return ContentViewType.UK;
         }
 
         if (isCHLicenseFlag) {
-          return DataGridRegion.Swiss;
+          return ContentViewType.Swiss;
         }
 
         if (
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
           companySettings.industry === DiscriminatorIndustry.Mechanical
         ) {
-          return DataGridRegion.NAMechanical;
+          return ContentViewType.NAMechanical;
         }
 
         if (
           (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
           companySettings.industry === DiscriminatorIndustry.Electrical
         ) {
-          return DataGridRegion.NAElectrical;
+          return ContentViewType.NAElectrical;
         }
       })
     );

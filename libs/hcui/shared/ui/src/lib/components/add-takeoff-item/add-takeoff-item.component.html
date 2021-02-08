@@ -3,7 +3,7 @@
   [canTrapFocus]="true"
   [panelWidth]="382"
   direction="right"
-  [isOpen]="isOpen$ | async"
+  [isOpen]="isOpen"
   [showCloseBtn]="false"
   [isHeaderHidden]="false"
   *transloco="let t; read: 'estimateTakeoff.addItem'"
@@ -21,11 +21,11 @@
         </div>
 
         <div class="col-md-6">
-          <ng-container *ngIf="region === dataGridRegion.NAMechanical || region === dataGridRegion.NAElectrical">
+          <ng-container *ngIf="region === contentViewType.NAMechanical || region === contentViewType.NAElectrical">
             <div class="size-title">{{ t('size') }}</div>
             <div class="size">{{ estimateLineItem.size }}</div>
           </ng-container>
-          <ng-container *ngIf="region === dataGridRegion.UK || region === dataGridRegion.Swiss">
+          <ng-container *ngIf="region === contentViewType.UK || region === contentViewType.Swiss">
             <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
             <div class="catalog-number">{{ estimateLineItem.catalogNumber }}</div>
           </ng-container>
@@ -43,7 +43,7 @@
       </div>
       <mep-pricing-labor
         [priceLaborQuantity]="priceLaborQuantity"
-        [currencySymbol]="currencySymbol$ | async"
+        [currencySymbol]="currencySymbol"
       ></mep-pricing-labor>
     </ng-container>
   </ng-template>
