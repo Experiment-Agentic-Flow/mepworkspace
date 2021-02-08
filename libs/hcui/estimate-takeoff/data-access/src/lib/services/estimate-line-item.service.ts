@@ -23,7 +23,7 @@ export class EstimateLineItemService {
   private customItemSpinnerSource = new BehaviorSubject(false);
 
   isCustomItemSubmitted$: Observable<boolean>;
-  isSpinnerVisible$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
@@ -35,7 +35,7 @@ export class EstimateLineItemService {
     private logsFacade: LogsFacade
   ) {
     this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
-    this.isSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
   }
 
   loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {

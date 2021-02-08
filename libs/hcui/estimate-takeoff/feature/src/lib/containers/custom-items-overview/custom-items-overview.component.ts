@@ -20,7 +20,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   itemsDataSource: DataSource;
   isAlive = true;
   isCustomItemSubmitted$: Observable<boolean>;
-  showSpinner$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
 
   constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -34,7 +34,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       });
 
     this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
-    this.showSpinner$ = this.estimateItemService.isSpinnerVisible$;
+    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
   }
 
   ngOnInit() {}

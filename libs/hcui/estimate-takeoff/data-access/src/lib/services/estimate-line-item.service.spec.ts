@@ -488,14 +488,14 @@ describe('EstimateLineItemService', () => {
   });
 
   describe('updateCustomItemSpinnerSource', () => {
-    it('should update isSpinnerVisible$', () => {
+    it('should update isCustomItemSpinnerVisible$', () => {
       const service: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
 
       const expected = true;
       service.updateCustomItemSpinnerSource(expected);
 
       const emits = [];
-      service.isSpinnerVisible$.subscribe((result) => emits.push(result));
+      service.isCustomItemSpinnerVisible$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(expected);
     });
   });
