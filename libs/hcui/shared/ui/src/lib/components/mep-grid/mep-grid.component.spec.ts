@@ -14,7 +14,7 @@ import { BaseCellTemplateComponent } from './templates/common/base-cell-template
 import {
   createExtensionMethods,
   defaultMEPExtensionMethods,
-  MEPExtensionMethods,
+  MEPExtensionMethods
 } from './extensions/extension-methods';
 
 @Component({ selector: 'mock-cell-template' })
@@ -41,7 +41,7 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
     <mep-grid>
       <div *mepCellTemplate="let cell of 'custom-cell-template'">customized text</div>
     </mep-grid>
-  `,
+  `
 })
 class GridWrapperComponent {}
 
@@ -57,9 +57,9 @@ describe('MEPGridComponent', () => {
         MockComponent(CommonCellTemplatesComponent),
         MockDirective(MEPGridOptionsDirective),
         MockDirective(MEPCellTemplateDirective),
-        GridWrapperComponent,
+        GridWrapperComponent
       ],
-      providers: [],
+      providers: []
     }).compileComponents();
   }));
 
@@ -72,12 +72,12 @@ describe('MEPGridComponent', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{
       columns: [{}],
-      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
+      dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }]
     };
     fixture.detectChanges();
     expect(fixture.componentInstance.dxGrid.dataSource).toEqual([
       { itemDescription: 'item description 1' },
-      { itemDescription: 'item description 2' },
+      { itemDescription: 'item description 2' }
     ]);
   });
 
@@ -144,7 +144,7 @@ describe('MEPGridComponent', () => {
       it(`should create the cell template and configure the cellTemplate name`, () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
-          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
+          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }]
         };
         fixture.detectChanges();
 
@@ -158,8 +158,8 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           columns: [
             {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
-            },
+              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent }
+            }
           ],
         };
         fixture.detectChanges();
@@ -177,9 +177,9 @@ describe('MEPGridComponent', () => {
               customHeaderCellTemplate: {
                 templateName: 'header-cell-template',
                 component: MockHeaderCellTemplateComponent,
-              },
-            },
-          ],
+              }
+            }
+          ]
         };
         fixture.detectChanges();
 
@@ -192,7 +192,7 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-          extensionMethods: createExtensionMethods(),
+          extensionMethods: createExtensionMethods()
         };
         fixture.detectChanges();
 
@@ -207,10 +207,10 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           columns: [
             {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
-            },
+              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent }
+            }
           ],
-          extensionMethods: createExtensionMethods(),
+          extensionMethods: createExtensionMethods()
         };
         fixture.detectChanges();
 
@@ -227,11 +227,11 @@ describe('MEPGridComponent', () => {
             {
               customHeaderCellTemplate: {
                 templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent,
-              },
-            },
+                component: MockHeaderCellTemplateComponent
+              }
+            }
           ],
-          extensionMethods: createExtensionMethods(),
+          extensionMethods: createExtensionMethods()
         };
         fixture.detectChanges();
 
@@ -297,7 +297,7 @@ describe('MEPGridComponent', () => {
 
       component.gridOptions = <any>{
         columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-        editing: { allowUpdating: true },
+        editing: { allowUpdating: true }
       };
       fixture.detectChanges();
 
@@ -359,8 +359,8 @@ describe('MEPGridComponent', () => {
         columns: [
           { dataField: 'col-1', summaryDecimalPlaces: 2 },
           { dataField: 'col-2' },
-          { dataField: 'col-3', summaryDecimalPlaces: 3 },
-        ],
+          { dataField: 'col-3', summaryDecimalPlaces: 3 }
+        ]
       };
       fixture.detectChanges();
 
