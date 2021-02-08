@@ -1349,7 +1349,17 @@
     }
   },
   "purchaseOrders": {
+    "title": "Purchase Orders",
     "createPurchaseOrderButton": "Create Purchase Order",
+    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
+    "poNumber": "PO Number",
+    "status": "Status",
+    "supplier": "Supplier",
+    "description":"Description",
+    "dateRequired": "Date Required",
+    "creationDate":"Creation Date",
+    "draft": "Draft",
+    "confirmed": "Confirmed",
     "purchaseOrdersPanel": {
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",

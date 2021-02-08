@@ -6,10 +6,49 @@
   color: $col_trimble_gray;
 }
 
+.row {
+  margin-left: -24px;
+  margin-right: -24px;
+}
+
 .purchase-orders-header-space {
   padding-left: 16px;
 }
 
 :host ::ng-deep #createNewPurchaseOrder {
   font-size: 14px;
+  margin-left: 16px;
+}
+
+:host ::ng-deep #gridPurchaseOrders {
+  margin-top: 16px;
+}
+
+:host ::ng-deep #gridPurchaseOrders .dx-datagrid .dx-row > td {
+  background-color: $col_white;
+  padding-left: 16px;
+}
+
+:host ::ng-deep #gridPurchaseOrders .dx-datagrid .dx-header-row {
+  height: 40px;
+}
+
+:host ::ng-deep #gridPurchaseOrders .dx-datagrid .dx-header-row > td {
+  background-color: $col_gray_half;
+  padding-left: 0px;
+}
+
+:host ::ng-deep #gridPurchaseOrders .dx-row {
+  height: 48px;
+  font-size: $font-size-regular;
+  line-height: 19px;
+}
+
+:host
+  ::ng-deep
+  #gridPurchaseOrders
+  .dx-data-row.dx-state-hover:not(.dx-selection):not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row)
+  > td:not(.dx-focused) {
+  background-color: $col_blue_pale_2;
+  cursor: pointer;
 }

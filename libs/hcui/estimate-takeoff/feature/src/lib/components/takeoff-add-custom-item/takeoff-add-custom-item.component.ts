@@ -126,6 +126,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
   clearForm() {
     this.itemForm.reset();
+    this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
     setTimeout(() => {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();

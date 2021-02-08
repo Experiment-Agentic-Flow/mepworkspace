@@ -23,6 +23,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { A11yModule } from '@angular/cdk/a11y';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
   imports: [
@@ -37,7 +38,8 @@ import { A11yModule } from '@angular/cdk/a11y';
     DxNumberBoxModule,
     NgbTooltipModule,
     DxButtonModule,
-    A11yModule
+    A11yModule,
+    UtilsCommonModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
