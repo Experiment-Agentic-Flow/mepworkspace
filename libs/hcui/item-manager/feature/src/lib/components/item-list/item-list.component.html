@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
-  <mep-ui-slider-panel
+  <mep-slider-panel
     direction="right"
     [canTrapFocus]="true"
     [panelWidth]="345"
@@ -31,7 +31,7 @@
         [canEdit]="canEdit"
       ></mep-mycontent-custom-item>
     </ng-template>
-  </mep-ui-slider-panel>
+  </mep-slider-panel>
 
   <mep-filter-grouping-edit-toolbar *featureToggle="'TruEst_EditItem'" id="filterGroupingEditToolbar"
   [showEdit]="selectedItemId"

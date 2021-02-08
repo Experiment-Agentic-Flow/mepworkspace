@@ -183,6 +183,34 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(formSpy).toHaveBeenCalled();
   });
 
+  it('clearForm() should reset priceLaborQuantity', () => {
+    component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
+    component.itemDetails = mockItemDetailsComponent;
+    component.isFormSubmitted = true;
+    component.itemForm = new FormBuilder().group({});
+    component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
+    const expectedPriceLaborQuantity = {
+      price: {
+        price: 0,
+      },
+      labor: {
+        labor: 0,
+      },
+      quantity: 0,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1'
+    };
+    
+    const priceLaborSpy = spyOn(component, 'initPriceLaborQuantity');
+    component.clearForm();
+
+    fixture.detectChanges();
+
+    expect(component.isFormSubmitted).toBeFalsy();
+    expect(priceLaborSpy).toHaveBeenCalled();
+    expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
+  });
+
   it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
     spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
