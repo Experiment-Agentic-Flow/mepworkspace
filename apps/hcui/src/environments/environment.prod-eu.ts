@@ -55,6 +55,7 @@ export const environment: IEnvironment = {
   scheduleItemsURI: 'https://euservices.trimbleplatform.com/estimates/scheduleitem',
   sitesURI: "https://euservices.trimbleplatform.com/sites/site",
   summaryV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2/summary',
+  summaryV3_URI: "https://euservices.trimbleplatform.com/estimatelineitem/summary",
   systemURI: 'https://euservices.trimbleplatform.com/estimates/system',
   takeoffV2_URI: 'https://euservices.trimbleplatform.com/takeoffs/V2',
   termsURI: 'https://services.trimbleplatform.com/termsofservices',

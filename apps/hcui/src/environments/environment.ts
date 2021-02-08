@@ -71,8 +71,8 @@ export const environment : IEnvironment = {
       //return "http://localhost:49791/drawings";
     },
     get estimateLineItemURI() {
-      return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
-      //return  "http://localhost:50648/estimatelineitem/estimatelineitem";
+      //return "https://dev-services.trimbleplatform.ninja/estimatelineitem/estimatelineitem";
+      return  "http://localhost:50648/estimatelineitem/estimatelineitem";
     },
     get estimateURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/estimate";
@@ -143,6 +143,10 @@ export const environment : IEnvironment = {
     get summaryV2_URI() {
       return "https://dev-services.trimbleplatform.ninja/takeoffs/V2/summary";
       //return "http://localhost:49792/takeoffs/v2/summary";
+    },
+    get summaryV3_URI() {
+      //return "https://dev-services.trimbleplatform.ninja/estimatelineitem/summary";
+      return  "http://localhost:50648/estimatelineitem/summary";
     },
     get systemURI() {
       return "https://dev-services.trimbleplatform.ninja/estimates/system";

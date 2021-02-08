@@ -56,6 +56,7 @@ export const environment: IEnvironment = {
   scheduleItemsURI: "https://stg-services.trimbleplatform.ninja/estimates/scheduleitem",
   sitesURI: "https://stg-services.trimbleplatform.ninja/sites/site",
   summaryV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2/summary",
+  summaryV3_URI: "https://stg-services.trimbleplatform.ninja/estimatelineitem/summary",
   systemURI: "https://stg-services.trimbleplatform.ninja/estimates/system",
   takeoffV2_URI: "https://stg-services.trimbleplatform.ninja/takeoffs/V2",
   termsURI: "https://stg-services.trimbleplatform.ninja/termsofservices",

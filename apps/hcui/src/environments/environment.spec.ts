@@ -171,6 +171,11 @@ describe('environment', () => {
     expect(environment.summaryV2_URI).toEqual(expectedUri);
   });
 
+  it('should get summaryV3_URI', () => {
+    const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimatelineitem/summary';
+    expect(environment.summaryV3_URI).toEqual(expectedUri);
+  });
+
   it('should get systemURI', () => {
     const expectedUri = 'https://dev-services.trimbleplatform.ninja/estimates/system';
     expect(environment.systemURI).toEqual(expectedUri);
