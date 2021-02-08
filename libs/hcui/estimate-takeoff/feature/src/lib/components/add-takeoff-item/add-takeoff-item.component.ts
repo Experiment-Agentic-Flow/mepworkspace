@@ -21,7 +21,7 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   estimateLineItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
 
-  region: ContentViewType;
+  viewType: ContentViewType;
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$: Observable<EstimateLineItem> = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
@@ -44,8 +44,8 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.stateService.contentViewType$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
-      this.region = region;
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.alive)).subscribe((viewType) => {
+      this.viewType = viewType;
     });
 
     this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
