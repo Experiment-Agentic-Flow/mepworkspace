@@ -37,7 +37,7 @@ describe('ContactsPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit an event which indicates closing of the purchase orders side panel', () => {
+  it('should emit an event which indicates closing of the contacts side panel', () => {
     spyOn(component.closeContactsPanel, 'emit');
 
     component.closePanel();
