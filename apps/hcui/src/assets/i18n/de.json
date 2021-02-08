@@ -1339,7 +1339,17 @@
     }
   },
   "purchaseOrders": {
+    "title": "Bestellungen",
     "createPurchaseOrderButton": "Bestellung anlegen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "poNumber": "Bestellnummer",
+    "status": "Status",
+    "supplier": "Lieferant",
+    "description":"Bezeichnung",
+    "dateRequired": "Datum erforderlich",
+    "creationDate":"Datum der Erstellung",
+    "draft": "In Bearbeitung",
+    "confirmed": "Bestätigt",
     "purchaseOrdersPanel": {
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
