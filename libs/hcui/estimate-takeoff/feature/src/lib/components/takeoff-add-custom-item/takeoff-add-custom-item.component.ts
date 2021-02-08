@@ -54,9 +54,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
 
-    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((isSubmitted) => {
-      this.isFormSubmitted = isSubmitted;
-      if (isSubmitted) {
+    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.isFormSubmitted = value;
+      if (this.isFormSubmitted) {
         this.clearForm();
       }
     });
