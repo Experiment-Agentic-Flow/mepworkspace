@@ -7,9 +7,15 @@
 :host ::ng-deep ng-dropdown-panel {
     width: auto;
     min-width: 280px;
+    background-color: $col_gray_light;
 
     & > .ng-dropdown-header {
         padding: 8px;
+    }
+
+    & > .ng-dropdown-footer {
+        background-color: $col_white;
+        padding: 0;
     }
 }
 
@@ -173,11 +179,20 @@ i.drawing-select-toggle {
     border-top: 1px solid $col_gray_2;
     border-bottom: 1px solid $col_gray_2;
     margin: 8px 0;
+    background-color: $col_white;
 
     & .drawing-select-footer-upload {
       margin-left: auto;
       display: flex;
       align-items: center;
+
+      & .t-button {
+          font-size: 16px;
+
+          & .ticons {
+              font-size: 16px;
+          }
+      }
     }
 }
 
