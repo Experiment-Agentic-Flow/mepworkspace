@@ -1,12 +1,10 @@
 import { AuditTrailLoadService } from './../../../../../data-access/src/lib/services/audit-trail-load.service';
-import { using } from 'jasmine-test-cases';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
-import CustomStore from 'devextreme/data/custom_store';
 import * as $ from 'jquery';
 
 describe('TakeoffAuditTrailComponent', () => {
@@ -55,8 +53,6 @@ describe('TakeoffAuditTrailComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  using;
 
   it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);

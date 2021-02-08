@@ -111,13 +111,10 @@ describe('AddTakeoffItemComponent', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
 
-    const estimateTakeoffStateService = TestBed.inject(StateService);
-
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(estimateLineItem);
 
     const fixture = TestBed.createComponent(AddTakeoffItemComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
     addItemSubject.next(estimateLineItem);
     fixture.detectChanges();
