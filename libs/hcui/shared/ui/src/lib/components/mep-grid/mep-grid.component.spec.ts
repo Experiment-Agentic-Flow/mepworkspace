@@ -39,11 +39,13 @@ class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
   selector: 'wrapper-component',
   template: `
     <mep-grid>
-      <div *mepCellTemplate="let cell of 'custom-cell-template'">customized text</div>
+      <div *mepCellTemplate="let cell of 'custom-cell-template'">
+        customized text
+      </div>
     </mep-grid>
   `
 })
-class GridWrapperComponent {}
+class GridWrapperComponent { }
 
 describe('MEPGridComponent', () => {
   beforeEach(async(() => {
@@ -157,10 +159,8 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [
-            {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent }
-            }
-          ],
+            { customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent } }
+          ]
         };
         fixture.detectChanges();
 
@@ -176,7 +176,7 @@ describe('MEPGridComponent', () => {
             {
               customHeaderCellTemplate: {
                 templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent,
+                component: MockHeaderCellTemplateComponent
               }
             }
           ]
@@ -206,9 +206,7 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [
-            {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent }
-            }
+            { customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent } }
           ],
           extensionMethods: createExtensionMethods()
         };
@@ -295,10 +293,7 @@ describe('MEPGridComponent', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
 
-      component.gridOptions = <any>{
-        columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-        editing: { allowUpdating: true }
-      };
+      component.gridOptions = <any>{ columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }], editing: { allowUpdating: true } };
       fixture.detectChanges();
 
       component.dxGrid.editing = { allowUpdating: true };
@@ -359,16 +354,16 @@ describe('MEPGridComponent', () => {
         columns: [
           { dataField: 'col-1', summaryDecimalPlaces: 2 },
           { dataField: 'col-2' },
-          { dataField: 'col-3', summaryDecimalPlaces: 3 }
+          { dataField: 'col-3', summaryDecimalPlaces: 3 },
         ]
       };
       fixture.detectChanges();
 
       fixture.whenStable().then(() => {
-        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map((gi) => gi.column);
+        const groupItemsCols = fixture.componentInstance.dxGrid.summary.groupItems.map(gi => gi.column);
         expect(groupItemsCols).toEqual(['col-1', 'col-3']);
       });
-      expect(true).toEqual(true); // Avoid "No Expectations" Jasmine warning
+      expect(true).toEqual(true);  // Avoid "No Expectations" Jasmine warning
     });
 
     it(`should support 2 decimal place formatting`, () => {
