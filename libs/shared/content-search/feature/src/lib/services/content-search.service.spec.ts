@@ -73,9 +73,8 @@ describe('ContentSearchService', () => {
       selectedContentProviderId$: of(''),
       selectedContentProvider$: of(),
       addContentProvider() { },
-      addContentProviders() { },
+      selectContentProvider() { },
       removeContentProviders() {},
-      selectContentProvider() { }
     };
 
     const componentRegistrationServiceStub: ComponentRegistrationService = <any>{
@@ -106,8 +105,8 @@ describe('ContentSearchService', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('AddContentProviders', () => {
-    it('should call addContentProvider for every provider in the list', () => {
+  describe('AddSearchProviders', () => {
+    it('should call addSearchProvider for every provider in the list', () => {
       const subject = TestBed.inject(ContentSearchService) as ContentSearchService;
       const contentProviderStub = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
 
@@ -121,13 +120,13 @@ describe('ContentSearchService', () => {
 
       const providerConfigs = [providerConfig];
 
-      subject.addContentProviders(providerConfigs);
+      subject.addSearchProviders(providerConfigs);
 
       expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
     });
   });
 
-  describe('AddContentProvider', () => {
+  describe('AddSearchProvider', () => {
     it('should check that the specified provider configuration is valid', () => {
       const configService = TestBed.inject(ContentSearchConfigurationService) as ContentSearchConfigurationService;
       configService.validateProviderConfig = jasmine.createSpy('validateProviderConfig');
@@ -136,7 +135,7 @@ describe('ContentSearchService', () => {
       const providerConfig = new MockProviderConfig();
       providerConfig.providerName = 'mock-provider';
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(configService.validateProviderConfig).toHaveBeenCalledWith(providerConfig);
     });
@@ -152,7 +151,7 @@ describe('ContentSearchService', () => {
       providerConfig.providerKey = 'mock-provider-key';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(contentProviderStub.addContentProvider).toHaveBeenCalledWith('mock-provider', 'mock-provider-key', mockContentSearchAdapter);
     });
@@ -168,7 +167,7 @@ describe('ContentSearchService', () => {
       providerConfig.providerKey = 'mock-provider-key';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(contentProviderStub.addContentProvider).not.toHaveBeenCalled();
     });
@@ -184,7 +183,7 @@ describe('ContentSearchService', () => {
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(contentProviderStub.selectContentProvider).toHaveBeenCalledWith('provider-id');
     });
@@ -200,7 +199,7 @@ describe('ContentSearchService', () => {
       providerConfig.providerName = 'mock-provider';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(contentProviderStub.selectContentProvider).toHaveBeenCalled();
     });
@@ -215,11 +214,11 @@ describe('ContentSearchService', () => {
       providerConfig.providerName = 'first-mock-provider';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
       providerConfig.providerName = 'second-mock-provider';
       providerConfig.searchAdapter = mockContentSearchAdapter;
 
-      subject.addContentProvider(providerConfig);
+      subject.addSearchProvider(providerConfig);
 
       expect(contentProviderStub.selectContentProvider).toHaveBeenCalledTimes(1);
     });
@@ -242,7 +241,7 @@ describe('ContentSearchService', () => {
         providerConfig.searchAdapter = mockContentSearchAdapter;
         providerConfig.components.searchComponent.componentOverride = MockSearchBarComponent;
 
-        subject.addContentProvider(providerConfig);
+        subject.addSearchProvider(providerConfig);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
@@ -267,7 +266,7 @@ describe('ContentSearchService', () => {
         providerConfig.providerName = 'mock-provider';
         providerConfig.searchAdapter = mockContentSearchAdapter;
 
-        subject.addContentProvider(providerConfig);
+        subject.addSearchProvider(providerConfig);
 
         expect(componentRegistrationServiceStub.registerComponent).toHaveBeenCalledWith(
           jasmine.any(String),
@@ -300,7 +299,7 @@ describe('ContentSearchService', () => {
             }
           }
         };
-        subject.addContentProvider(<any>providerConfig);
+        subject.addSearchProvider(<any>providerConfig);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
@@ -332,7 +331,7 @@ describe('ContentSearchService', () => {
             resultsComponent: {}
           }
         };
-        subject.addContentProvider(<any>providerConfig);
+        subject.addSearchProvider(<any>providerConfig);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
@@ -366,7 +365,7 @@ describe('ContentSearchService', () => {
             }
           }
         };
-        subject.addContentProvider(<any>providerConfig);
+        subject.addSearchProvider(<any>providerConfig);
 
         expect(registerSpy.calls.all()[3].args).toEqual([
           jasmine.any(String),
