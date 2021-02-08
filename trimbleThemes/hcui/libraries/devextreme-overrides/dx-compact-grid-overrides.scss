@@ -1,0 +1,16 @@
+:host ::ng-deep .mep-grid-compact tr.dx-row.dx-header-row td {
+  height: $tb_compact_header_height;
+
+  & div.dx-datagrid-text-content {
+    height: $tb_compact_header_height;
+  }
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
+  & .dx-datagrid-table .dx-row {
+    > td {
+      border-width: $tb_compact_header_border_width;
+      border-style: $tb_compact_header_border_style;
+    }
+  }
+}
