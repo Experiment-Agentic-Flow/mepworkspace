@@ -1340,7 +1340,17 @@
     }
   },
   "purchaseOrders": {
+    "title": "Bons de commande",
     "createPurchaseOrderButton": "Créer un bon de commande",
+    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
+    "poNumber": "N° de BC",
+    "status": "Statut",
+    "supplier": "Fournisseur",
+    "description":"Description",
+    "dateRequired": "Date requise",
+    "creationDate":"Date de création",
+    "draft": "En traitement",
+    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
