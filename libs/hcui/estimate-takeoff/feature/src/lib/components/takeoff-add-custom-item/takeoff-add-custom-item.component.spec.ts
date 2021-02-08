@@ -135,7 +135,6 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
-    expect(component.showBusy).toBeTruthy();
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -147,23 +146,23 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).not.toHaveBeenCalled();
-    expect(component.showBusy).toBeFalsy();
   });
 
   it('clearForm() should be called only when isFormSubmitted$ is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
+
     const clearSpy = spyOn(component, 'clearForm').and.callFake(() => {});
     component.isFormSubmitted$ = of(true);
+
     component.alive = true;
     component.itemCatalogDescription = () => mockItemCatalogDescriptionComponent;
     component.itemDetails = mockItemDetailsComponent;
     component.itemCatalogDescription.txtItemDescription = mockTxtItemDescription;
-    
+
     fixture.detectChanges();
 
-    expect(component.showBusy).toBeFalsy();
-    expect(component.isFormSubmitted).toBeFalsy();
+    expect(component.isFormSubmitted).toBeTruthy();
     expect(clearSpy).toHaveBeenCalled();
   });
 
@@ -200,7 +199,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1'
     };
-    
+
     const priceLaborSpy = spyOn(component, 'initPriceLaborQuantity');
     component.clearForm();
 
@@ -308,6 +307,5 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
-    expect(component.showBusy).toBeTruthy();
   });
 });
