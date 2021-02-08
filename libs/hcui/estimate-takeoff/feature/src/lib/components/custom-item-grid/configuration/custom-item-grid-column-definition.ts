@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { SizesCellTemplateComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -29,7 +30,11 @@ export class CustomItemGridColumnDefinition {
 
   size = createColumnOptions({
     dataField: 'size',
-    caption: this.translocoService.translate('estimateTakeoff.grid.size')
+    caption: this.translocoService.translate('estimateTakeoff.grid.size'),
+    customCellTemplate: {
+      templateName: 'sizesTemplate',
+      component: SizesCellTemplateComponent
+    }
   });
 
   manufacturer = createColumnOptions({
