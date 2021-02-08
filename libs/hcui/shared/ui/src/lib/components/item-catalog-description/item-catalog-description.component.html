@@ -14,15 +14,8 @@
         type="search"
         title="{{ description.value }}"
         [class.invalid]="description.errors && isFormSubmitted"
+        [clearButton]="description.value"
       />
-      <button
-        id="btnItemDescriptionClear"
-        *ngIf="!!description.value"
-        class="t-input-icon clear ticons ticons-clear"
-        (click)="clearInput('description')"
-        placement="top"
-        ngbTooltip="{{ tc('clear') }}"
-      ></button>
     </div>
     <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
       {{ t('itemNameRequired') }}
@@ -40,15 +33,8 @@
         formControlName="catalogNumber"
         [placeholder]="t('catalogNumberPlaceholder')"
         type="search"
+        [clearButton]="catalogNumber.value"
       />
-      <button
-        id="btnCatalogNumberClear"
-        *ngIf="!!catalogNumber.value"
-        class="t-input-icon clear ticons ticons-clear"
-        (click)="clearInput('catalogNumber')"
-        placement="top"
-        ngbTooltip="{{ tc('clear') }}"
-      ></button>
     </div>
   </div>
 </div>
