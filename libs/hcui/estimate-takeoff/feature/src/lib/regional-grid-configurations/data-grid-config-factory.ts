@@ -1,9 +1,9 @@
 import { SwissProviderConfig } from './regions/swiss-provider.config';
-import { DataGridRegion } from './data-grid-region';
 import { Injectable } from '@angular/core';
 import { NorthAmericaElectricalProviderConfig } from './regions/north-america-electrical-provider.config';
 import { NorthAmericaMechanicalProviderConfig } from './regions/north-america-mechanical-provider.config';
 import { UKProviderConfig } from './regions/uk-provider.config';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Injectable({ providedIn: 'root' })
 export class DataGridConfigFactory {
@@ -14,18 +14,18 @@ export class DataGridConfigFactory {
     private ukProviderConfig: UKProviderConfig
   ) {}
 
-  public getGridConfig(gridType: DataGridRegion) {
+  public getGridConfig(gridType: ContentViewType) {
     switch (gridType) {
-      case DataGridRegion.NAElectrical: {
+      case ContentViewType.NAElectrical: {
         return this.northAmericaElectricalProviderConfig.gridConfig;
       }
-      case DataGridRegion.NAMechanical: {
+      case ContentViewType.NAMechanical: {
         return this.northAmericaMechanicalProviderConfig.gridConfig;
       }
-      case DataGridRegion.Swiss: {
+      case ContentViewType.Swiss: {
         return this.swissProviderConfig.gridConfig;
       }
-      case DataGridRegion.UK: {
+      case ContentViewType.UK: {
         return this.ukProviderConfig.gridConfig;
       }
       default: {

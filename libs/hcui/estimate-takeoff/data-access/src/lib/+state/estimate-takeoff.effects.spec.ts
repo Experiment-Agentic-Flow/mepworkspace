@@ -1,5 +1,4 @@
 import { cold, hot } from '@nrwl/angular/testing';
-import { EstimateLineItem } from './../models/estimate-line-item';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Observable, of } from 'rxjs';
@@ -8,6 +7,7 @@ import { NxModule } from '@nrwl/angular';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { LogsFacade } from '@hcworkspace/logger';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: Observable<any>;

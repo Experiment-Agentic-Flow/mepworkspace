@@ -23,7 +23,6 @@ import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeof
 import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
-import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
@@ -123,7 +122,6 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    AddTakeoffItemComponent,
     CustomItemGridComponent,
     CustomItemsOverviewComponent
   ],

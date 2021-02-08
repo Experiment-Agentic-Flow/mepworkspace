@@ -2,11 +2,11 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
-import { EstimateLineItem } from '../models/estimate-line-item';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
 import { EMPTY, of } from 'rxjs';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoffFacade', () => {
   beforeEach(() => {

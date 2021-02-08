@@ -15,3 +15,4 @@ export * from './lib/components/messages/notification-box/notification-box.compo
 export * from './lib/components/mep-grid/templates/common/base-cell-template.component';
 export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/extensions/extension-methods';
+export * from './lib/components/add-takeoff-item/add-takeoff-item.component';

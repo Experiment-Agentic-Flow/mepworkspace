@@ -1,8 +1,8 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ToastService } from '@hcworkspace/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { DataGridConfigFactory } from '../../../regional-grid-configurations/data-grid-config-factory';
-import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-region';
 import { TakeoffAuditTrailBaseComponent } from '../takeoff-audit-trail-base/takeoff-audit-trail-base.component';
 
 @Component({
@@ -17,7 +17,7 @@ export class TakeoffAuditTrailSwissComponent extends TakeoffAuditTrailBaseCompon
 
   ngOnInit() {
     super.ngOnInit();
-    this.gridConfig = this.dataGridConfigFactory.getGridConfig(DataGridRegion.Swiss);
+    this.gridConfig = this.dataGridConfigFactory.getGridConfig(ContentViewType.Swiss);
   }
 
   ngOnDestroy() {

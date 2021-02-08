@@ -1,5 +1,5 @@
 import { switchMap, take } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { catchError, exhaustMap, map } from 'rxjs/operators';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { Actions, createEffect, ofType } from '@ngrx/effects';

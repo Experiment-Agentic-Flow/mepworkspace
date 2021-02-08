@@ -1,6 +1,6 @@
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { Component, OnInit } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { filter, take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 

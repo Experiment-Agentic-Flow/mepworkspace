@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DataGridConfigFactory } from './data-grid-config-factory';
-import { DataGridRegion } from './data-grid-region';
 
 describe('DataGridConfigFactory', () => {
   beforeEach(() => {
@@ -23,7 +23,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Na Mechanical column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridRegion.NAMechanical);
+    const config = factory.getGridConfig(ContentViewType.NAMechanical);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -31,7 +31,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Na Electrical column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridRegion.NAElectrical);
+    const config = factory.getGridConfig(ContentViewType.NAElectrical);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -39,7 +39,7 @@ describe('DataGridConfigFactory', () => {
   it('should get UK column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridRegion.UK);
+    const config = factory.getGridConfig(ContentViewType.UK);
 
     expect(config.columnDefinitions.length).toEqual(11);
   });
@@ -47,7 +47,7 @@ describe('DataGridConfigFactory', () => {
   it('should get Swiss column config', () => {
     const factory = TestBed.inject(DataGridConfigFactory);
 
-    const config = factory.getGridConfig(DataGridRegion.Swiss);
+    const config = factory.getGridConfig(ContentViewType.Swiss);
 
     expect(config.columnDefinitions.length).toEqual(10);
   });

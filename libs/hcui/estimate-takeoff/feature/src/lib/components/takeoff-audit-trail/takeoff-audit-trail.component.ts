@@ -4,18 +4,18 @@ import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
-import { DataGridRegion } from './../../regional-grid-configurations/data-grid-region';
 import { StateService } from '../../application-services/state.service';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
-  region: DataGridRegion;
+  region: ContentViewType;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
 
@@ -26,7 +26,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
+    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
       this.region = region;
     });
 
@@ -42,7 +42,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
           loadUrl: `${this.env.estimateLineItemURI}/records`,
-          deleteUrl: `${this.env.estimateLineItemURI}/records`
+          deleteUrl: `${this.env.estimateLineItemURI}/records`,
         };
 
         const store = AspNetData.createStore(options);
@@ -54,14 +54,14 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
         this.auditTrail = new DataSource({
           store: store,
-          filter: [['estimateId', '=', selectedEstimateId]]
+          filter: [['estimateId', '=', selectedEstimateId]],
         });
       });
   }
 
   onBeforeSend(method: any, options: any, accessToken: string): any {
     options.headers = {
-      Authorization: accessToken
+      Authorization: accessToken,
     };
     return options;
   }
@@ -70,7 +70,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
-  get dataGridRegion(): typeof DataGridRegion {
-    return DataGridRegion;
+  get contentViewType(): typeof ContentViewType {
+    return ContentViewType;
   }
 }

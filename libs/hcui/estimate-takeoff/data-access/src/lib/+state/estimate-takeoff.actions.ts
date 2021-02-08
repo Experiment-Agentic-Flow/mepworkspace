@@ -1,5 +1,5 @@
 import { createAction, props, union } from '@ngrx/store';
-import { EstimateLineItem } from '../models/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
