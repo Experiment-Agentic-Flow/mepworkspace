@@ -1,0 +1,87 @@
+$tb_button_font_size: 14px;
+$tb_button_font_weight: 600;
+$tb_button_padding_left: 16px;
+$tb_button_padding_right: 16px;
+$tb_button_padding_top: 0;
+$tb_button_padding_bottom: 0;
+$tb_button_icon_height: 16px;
+$tb_button_icon_line_hight: 16px;
+$tb_button_icon_margin_right: 4px;
+$tb_button_height: 32px;
+$tb_button_min_width: 48px;
+$tb_button_line_height: 16px;
+
+$tb_button_border_width: 1px;
+$tb_button_border_style: solid;
+
+$tb_button_delete_color: $col_red;
+$tb_button_delete_background_color: transparent;
+$tb_button_delete_icon_color: $col_red;
+$tb_button_delete_border_style: none;
+
+$tb_button_delete_hover_color: $col_red_dark;
+$tb_button_delete_hover_background_color: $col_gray_light;
+$tb_button_delete_hover_icon_color: $col_red_dark;
+$tb_button_delete_hover_border_style: none;
+
+$tb_button_delete_pressed_color: $col_red_dark;
+$tb_button_delete_pressed_background_color: transparent;
+$tb_button_delete_pressed_icon_color: $col_red_dark;
+$tb_button_delete_pressed_border_color: $col_red_dark;
+$tb_button_delete_pressed_border_style: solid;
+
+$tb_button_delete_disabled_color: $col_red_pale;
+$tb_button_delete_disabled_background_color: transparent;
+$tb_button_delete_disabled_icon_color: $col_red_pale;
+$tb_button_delete_disabled_border_style: none;
+
+$tb_button_delete_active_color: $col_red;
+$tb_button_delete_active_background_color: $col_red_pale;
+$tb_button_delete_active_icon_color: $col_red;
+$tb_button_delete_active_border_style: none;
+
+//Theme button
+.th-btn {
+  font-size: $tb_button_font_size;
+  font-weight: $tb_button_font_weight;
+  line-height: $tb_button_line_height;
+  height: $tb_button_height;
+  padding: $tb_button_padding_top $tb_button_padding_right $tb_button_padding_bottom $tb_button_padding_left;
+
+  i {
+    height: $tb_button_icon_height;
+    line-height: $tb_button_icon_line_hight;
+    margin-right: $tb_button_icon_margin_right;
+  }
+
+  //Delete button theme
+  &.th-btn-delete {
+    border-style: $tb_button_delete_border_style;
+    color: $tb_button_delete_color;
+    background-color: $tb_button_delete_background_color;
+
+    &:hover:enabled {
+      color: $tb_button_delete_hover_color;
+      background-color: $tb_button_delete_hover_background_color;
+    }
+
+    &:focus-visible,
+    &:focus {
+      color: $tb_button_delete_pressed_color;
+      outline-color: $tb_button_delete_pressed_border_color;
+      box-shadow: 0 0 0 0.1rem $tb_button_delete_pressed_border_color;
+      border-color: $tb_button_delete_pressed_border_color !important;
+      background-color: $tb_button_delete_pressed_background_color;
+    }
+
+    &:disabled,
+    &:hover:disabled {
+      color: $tb_button_delete_disabled_color;
+    }
+
+    &:active {
+      color: $tb_button_delete_active_color;
+      background-color: $tb_button_delete_active_background_color;
+    }
+  }
+}
