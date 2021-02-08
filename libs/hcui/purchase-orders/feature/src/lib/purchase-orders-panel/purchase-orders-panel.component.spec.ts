@@ -9,7 +9,7 @@ describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
 
-  @Component({ selector: 'mep-ui-slider-panel', template: '' })
+  @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
     @Input() canTrapFocus = true;
     @Input() isOpen = false;
