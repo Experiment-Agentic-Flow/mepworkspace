@@ -31,7 +31,7 @@ describe('TakeoffAuditTrailComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, HttpClientTestingModule],
+      imports: [TranslocoTestingModule],
       declarations: [TakeoffAuditTrailComponent],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },

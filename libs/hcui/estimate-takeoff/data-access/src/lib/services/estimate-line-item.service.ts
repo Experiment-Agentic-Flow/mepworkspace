@@ -45,8 +45,8 @@ export class EstimateLineItemService {
       loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
       insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
-      errorHandler: (error) => this.onErrorHandler(error)
-    }
+      errorHandler: (error) => this.onErrorHandler(error),
+    };
 
     const store = AspNetData.createStore(options);
     const loadFunction = this.auditTrailLoadService.getLoadFunction();
@@ -58,33 +58,11 @@ export class EstimateLineItemService {
     datasource = new DataSource({
       store: store,
       filter: this.buildFilter(filterOptions),
-      reshapeOnPush: true
+      reshapeOnPush: true,
     });
 
     return datasource;
   }
-
-  private onErrorHandler(error: Error){
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
-    this.updateCustomItemSubmittedSource(false);
-    this.updateCustomItemSpinnerSource(false);
-  }
-
-  private onBeforeSend(method: any, options: any, accessToken: string): any {
-    options.headers = {
-      Authorization: accessToken
-    };
-    return options;
-  }
-
-  private buildFilter(filterOptions: FilterOptions) {
-    const filter = [['estimateId', '=', filterOptions.estimateId]];
-    if (filterOptions.catalog) {
-      filter.push(['catalog', '=', filterOptions.catalog]);
-    }
-    return filter;
-  }
-
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
@@ -251,5 +229,26 @@ export class EstimateLineItemService {
       .subscribe((item) => {
         this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
       });
+  }
+
+  private onErrorHandler(error: Error) {
+    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    this.updateCustomItemSubmittedSource(false);
+    this.updateCustomItemSpinnerSource(false);
+  }
+
+  private onBeforeSend(method: any, options: any, accessToken: string): any {
+    options.headers = {
+      Authorization: accessToken,
+    };
+    return options;
+  }
+
+  private buildFilter(filterOptions: FilterOptions) {
+    const filter = [['estimateId', '=', filterOptions.estimateId]];
+    if (filterOptions.catalog) {
+      filter.push(['catalog', '=', filterOptions.catalog]);
+    }
+    return filter;
   }
 }
