@@ -21,7 +21,7 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
-import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
+import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
@@ -39,7 +39,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     DxNumberBoxModule,
     NgbTooltipModule,
     A11yModule,
-    UtilsCommonModule
+    UtilsCommonModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -55,8 +55,8 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     MepEstimateFooterComponent,
     NotificationBoxComponent,
     WorkBreakdownSelectionComponent,
-    AddTakeoffItemComponent,
-    SliderPanelComponent
+    TakeoffAddItemComponent,
+    SliderPanelComponent,
   ],
 
   exports: [
@@ -69,8 +69,8 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     MepEstimateFooterComponent,
     NotificationBoxComponent,
     WorkBreakdownSelectionComponent,
-    AddTakeoffItemComponent,
-    SliderPanelComponent
-  ]
+    TakeoffAddItemComponent,
+    SliderPanelComponent,
+  ],
 })
 export class HcuiSharedUiModule {}

@@ -4,11 +4,11 @@ import { ContentViewType, ItemQuantityComponent, PricingLaborComponent } from '@
 import { TranslocoPipe, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockPipe } from 'ng-mocks';
-import { AddTakeoffItemComponent } from './add-takeoff-item.component';
+import { TakeoffAddItemComponent } from './takeoff-add-item.component';
 
-describe('AddTakeoffItemComponent', () => {
-  let component: AddTakeoffItemComponent;
-  let fixture: ComponentFixture<AddTakeoffItemComponent>;
+describe('TakeoffAddItemComponent', () => {
+  let component: TakeoffAddItemComponent;
+  let fixture: ComponentFixture<TakeoffAddItemComponent>;
 
   const estimateLineItem: EstimateLineItem = {
     id: '',
@@ -40,7 +40,7 @@ describe('AddTakeoffItemComponent', () => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
-        AddTakeoffItemComponent,
+        TakeoffAddItemComponent,
         MockComponent(ItemQuantityComponent),
         MockComponent(PricingLaborComponent),
         MockPipe(TranslocoPipe, () => translocoPipeStub.transform()),
@@ -53,20 +53,20 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    fixture = TestBed.createComponent(TakeoffAddItemComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
   it('should create', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   it("should update the price and labor when it's emited", () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
 
     component.priceLaborQuantity = {
@@ -88,7 +88,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('should update the quantity when the form is submitted', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     const estimateLineItemSubmittedSpy = spyOn(component.estimateLineItemSubmitted, 'emit');
 
@@ -102,7 +102,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('should update the labor and price when estimateLineItem changes', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
 
     component.estimateLineItem = {
@@ -125,7 +125,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('should not update the labor and price when estimateLineItem is undefined', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
 
     component.estimateLineItem = undefined;
@@ -136,7 +136,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('should close the slider when the form is canceled', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     const formCanceledSpy = spyOn(component.formCanceled, 'emit');
     fixture.detectChanges();
@@ -147,7 +147,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('shoud return the correct contentViewType value from the enum', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
@@ -155,7 +155,7 @@ describe('AddTakeoffItemComponent', () => {
   });
 
   it('should set alive to false when component is destroyed', () => {
-    const fixture = TestBed.createComponent(AddTakeoffItemComponent);
+    const fixture = TestBed.createComponent(TakeoffAddItemComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
