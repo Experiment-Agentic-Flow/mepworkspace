@@ -948,18 +948,6 @@
       "deleteItemListErrorMessage": "Error with item deletion"
     }
   },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalog Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labor (Hours)",
-    "priceLaborUnit": "Price / Labor Unit"
-  },
   "sites": {
     "title": "Sites",
     "createNew": "Create New",

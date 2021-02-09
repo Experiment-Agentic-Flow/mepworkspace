@@ -1,11 +1,11 @@
 import { Observable } from 'rxjs';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItem, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 export abstract class StateService {
-  abstract contentProviders$: Observable<ContentProviderConfig[]>;
+  abstract contentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract region$: Observable<ContentViewType>;
   abstract selectedEstimateId$: Observable<string>;
