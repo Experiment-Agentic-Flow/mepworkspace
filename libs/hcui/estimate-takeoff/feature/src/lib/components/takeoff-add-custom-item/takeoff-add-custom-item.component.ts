@@ -95,6 +95,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   onFormSubmit() {
     this.isFormSubmitted = true;
 
+    const sizeDataSizeCollapse = this.formatSizes(
+      this.itemForm.value.sizeOne,
+      this.itemForm.value.sizeTwo,
+      this.itemForm.value.sizeThree
+    );
+
     if (this.itemForm.valid) {
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
@@ -113,7 +119,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
-        size: null,
+        sizeString: sizeDataSizeCollapse,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
@@ -126,6 +132,20 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
+  }
+
+  formatSizes(sizeOne, sizeTwo, sizeThree) {
+    let sizeDataSizeCollapse = null;
+    if (sizeOne) {
+      sizeDataSizeCollapse = sizeOne;
+    }
+    if (sizeTwo) {
+      sizeDataSizeCollapse = sizeDataSizeCollapse + 'x' + sizeTwo;
+    }
+    if (sizeThree) {
+      sizeDataSizeCollapse = sizeDataSizeCollapse + 'x' + sizeThree;
+    }
+    return sizeDataSizeCollapse;
   }
 
   clearForm() {

@@ -24,7 +24,7 @@ export class ColumnDefinition {
   };
 
   size: GridColumn = {
-    dataField: 'sizes',
+    dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     allowFiltering: true,
     minWidth: 50,
