@@ -63,16 +63,14 @@
     </div>
     <div class="panel-footer">
       <div class="panel-footer-left">
-        <button type="button" class="btn btn-labeled th-btn th-btn-delete">
-          <span class="btn-label"><i class="ticons ticons-delete"></i></span>{{ t('deleteButton') }}
-        </button>
+        <button type="button" class="th-btn-delete"><i class="ticons ticons-delete"></i>{{ t('deleteButton') }}</button>
       </div>
       <div class="panel-footer-right">
-        <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
-        {{ t('cancelButton') }}
+        <button class="th-btn-secondary" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
+          {{ t('cancelButton') }}
         </button>
-        <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()">
-        {{ t('createButton') }}
+        <button class="th-btn-primary" id="createNewPurchaseOrder" (click)="closePanel()">
+          {{ t('createButton') }}
         </button>
       </div>
     </div>
