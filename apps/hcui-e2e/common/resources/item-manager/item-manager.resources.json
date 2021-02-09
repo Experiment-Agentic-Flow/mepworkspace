@@ -1,5 +1,6 @@
 {
   "AlphaNumericLong": "0{param1} This is to add a {param2}",
+  "DuplicateFolderError": "Please enter a unique folder name.",
   "DuplicateNameError": "{param1} {param2} already exists. Please enter a new name.",
   "Folder": "Folder",
   "ItemList": "Item List",

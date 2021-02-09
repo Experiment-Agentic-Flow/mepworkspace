@@ -901,7 +901,7 @@
     "pricingSectionHeader": "Preis und Arbeit",
     "priceLabel": "Preis",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "priceValidationRangeMessage": "Preis muss zwischen 0.00 und 999'999.00 liegen",
     "pricePerLabel": "Preis / Arbeitseinheit",
     "pricePerPlaceholder": " ",
     "laborLabel": "Arbeit",
@@ -1334,11 +1334,32 @@
     }
   },
   "purchaseOrders": {
+    "title": "Bestellungen",
     "createPurchaseOrderButton": "Bestellung anlegen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "poNumber": "Bestellnummer",
+    "status": "Status",
+    "supplier": "Lieferant",
+    "description":"Bezeichnung",
+    "dateRequired": "Datum erforderlich",
+    "creationDate":"Datum der Erstellung",
+    "draft": "In Bearbeitung",
+    "confirmed": "Bestätigt",
     "purchaseOrdersPanel": {
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
-      "createButton": "Erstellen"
+      "createButton": "Erstellen",
+      "purchaseOrderNumber": "Bestellnummer",
+      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
+      "purchaseOrderDescription": "Bezeichnung",
+      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Interne Notizen",
+      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
+      "statuses": {
+        "draft": "In Bearbeitung",
+        "confirmed": "Bestätigt"
+      }
     }
   }
 }

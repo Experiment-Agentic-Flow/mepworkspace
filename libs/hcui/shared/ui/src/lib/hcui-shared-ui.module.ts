@@ -21,6 +21,9 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
+import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
+import { A11yModule } from '@angular/cdk/a11y';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 @NgModule({
   imports: [
@@ -33,7 +36,9 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
-    NgbTooltipModule
+    NgbTooltipModule,
+    A11yModule,
+    UtilsCommonModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -48,7 +53,8 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
-    WorkBreakdownSelectionComponent
+    WorkBreakdownSelectionComponent,
+    SliderPanelComponent
   ],
 
   exports: [
@@ -60,7 +66,8 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
-    WorkBreakdownSelectionComponent
+    WorkBreakdownSelectionComponent,
+    SliderPanelComponent
   ]
 })
 export class HcuiSharedUiModule {}
