@@ -1274,7 +1274,8 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "quantityPlaceholder": "Menge eingeben"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
