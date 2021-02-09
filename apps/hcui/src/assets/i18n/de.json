@@ -891,7 +891,6 @@
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
     "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
-    "createPurchaseOrderButton": "Bestellung anlegen",
     "sidePanelButton": "Kontakt Erstellen",
     "contactsPanel": {
       "panelTitle": "Kontakt Erstellen",
