@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/closeout/feature';
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes, Route } from '@angular/router';
-import { estimatesRoutes, EstimateNameComponent, EstimateNewFullScreenTakeoffGuard } from '@hcworkspace/hcui/estimates/feature';
+import { estimatesRoutes, EstimateNameComponent, EstimateV2Guard } from '@hcworkspace/hcui/estimates/feature';
 import { graphicalTakeoffRoutes } from '@hcworkspace/hcui/graphical-takeoff/feature';
 import {
   MepCustomerComponent,
@@ -46,7 +46,7 @@ import {
   SystemSetupEstimateResolver,
   PicklistSetupEstimateResolver,
 } from '@hcworkspace/hcui/picklist/feature';
-import { estimateTakeoffRoutes, EstimateTakeoffGuard } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { estimateTakeoffRoutes, EstimateV1Guard } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { HideSystemsGuard } from './services/guards/hide-systems.guard';
 import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
@@ -151,7 +151,7 @@ const appRoutes: Routes = [
       MepAuthenticateGuard,
       AccessGuard,
       EstimatesGuard,
-      EstimateNewFullScreenTakeoffGuard,
+      EstimateV2Guard,
       UnassignedScheduleItemsGuard,
       ScheduleItemsSavingGuard,
       TakeoffGuard,
@@ -169,7 +169,7 @@ const appRoutes: Routes = [
       MepAuthenticateGuard,
       AccessGuard,
       EstimatesGuard,
-      EstimateNewFullScreenTakeoffGuard,
+      EstimateV2Guard,
       UnassignedScheduleItemsGuard,
       ScheduleItemsSavingGuard,
     ],
@@ -182,7 +182,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     children: [...estimateTakeoffRoutes],
-    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateTakeoffGuard],
+    canActivate: [FeatureFlagGuard, EstimatesGuard, EstimateV1Guard],
     data: {
       estimateTakeoffGuard: { redirectTo: 'takeoff' },
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
@@ -208,7 +208,7 @@ const appRoutes: Routes = [
   {
     path: 'drawings',
     children: [...drawingRoutes, estimateNameRoute],
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard,EstimateNewFullScreenTakeoffGuard, PhysicalDrawingsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimatesGuard,EstimateV2Guard, PhysicalDrawingsGuard],
     resolve: [DrawingsResolver],
     data: {
       estimatesGuard: { redirectTo: 'estimates' } ,

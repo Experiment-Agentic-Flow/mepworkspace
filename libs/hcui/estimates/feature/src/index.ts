@@ -3,4 +3,4 @@ export * from './lib/components/estimate-name/estimate-name.component';
 export * from './lib/services/user-resolver.service';
 export * from './lib/services/estimates.guard';
 export * from './lib/application-services/state.service';
-export * from './lib/services/estimate-new-full-screen-takeoff.guard';
+export * from './lib/services/estimate-V2.guard';

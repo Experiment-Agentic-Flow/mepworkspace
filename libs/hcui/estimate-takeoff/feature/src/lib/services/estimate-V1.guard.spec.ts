@@ -5,10 +5,10 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { using } from 'jasmine-test-cases';
 import { Observable, of } from 'rxjs';
-import { EstimateTakeoffGuard } from './estimate-takeoff.guard';
+import { EstimateV1Guard } from './estimate-V1.guard';
 
 describe('EstimateTakeoffGuard', () => {
-  let guard: EstimateTakeoffGuard;
+  let guard: EstimateV1Guard;
 
   beforeEach(() => {
     const routerStub: Router = <any>{
@@ -24,14 +24,14 @@ describe('EstimateTakeoffGuard', () => {
     const estimateFacadeStub: EstimatesFacade = <any>{};
     TestBed.configureTestingModule({
       providers: [
-        EstimateTakeoffGuard,
+        EstimateV1Guard,
         { provide: Router, useFactory: () => routerStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
-    guard = TestBed.inject(EstimateTakeoffGuard);
+    guard = TestBed.inject(EstimateV1Guard);
   });
 
   it('should be created', () => {
@@ -60,7 +60,7 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
     const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
@@ -72,7 +72,7 @@ describe('EstimateTakeoffGuard', () => {
   });
 
   it('should  get the url from router when you call buildTree method ', () => {
-    const estimateShowNewFullScreenTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
     const emits = [];
 
     (estimateShowNewFullScreenTakeoffGuard.buildTree('takeoff') as Observable<UrlTree>).subscribe((result) =>
@@ -103,7 +103,7 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
     const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
@@ -136,7 +136,7 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
     const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
@@ -171,7 +171,7 @@ describe('EstimateTakeoffGuard', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(estimate);
 
-      const estimateTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+      const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
       const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
@@ -204,7 +204,7 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateTakeoffGuard = TestBed.inject(EstimateTakeoffGuard);
+    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
     const emits = [];
     (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
