@@ -68,6 +68,7 @@ import { StateService as EstimatesStateServiceInterface } from '@hcworkspace/hcu
 import { EstimatesStateService } from './module-services/estimates-state.service';
 import { ScheduleItemsNavigationService } from '@hcworkspace/schedule-items';
 import { itemManagerConfig } from './module-configs/item-manager.config';
+import { annotationsConfig } from './module-configs/annotations.config';
 import { closeoutConfig } from './module-configs/closeout.config';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiCloseoutFeatureModule } from '@hcworkspace/hcui/closeout/feature';
@@ -122,6 +123,7 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { estimateTakeoffConfig } from './module-configs/estimate-takeoff.config';
 import { ItemManagerApiService } from './module-services/item-manager-state.service';
 import { HcuiContentProvidersItemLibraryDataAccessModule } from '@hcworkspace/hcui/content-providers/item-library/data-access';
+import { SharedAnnotationsDataAccessModule } from '@hcworkspace/shared/annotations/data-access';
 import { HcuiSummaryDataAccessModule } from '@hcworkspace/hcui/summary/data-access';
 import { HttpinterceptService } from './services/httpintercept.service';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -267,7 +269,8 @@ import { HcuiMepLicenseDataAccessModule } from '@hcworkspace/hcui/mep-license/da
     HcuiEstimateExportDataAccessModule,
     HcuiContractsFeatureModule,
     HcuiContractsDataAccessModule,
-    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig)
+    SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
+    SharedAnnotationsDataAccessModule.forRoot(annotationsConfig)
   ],
   bootstrap: [AppComponent]
 })
