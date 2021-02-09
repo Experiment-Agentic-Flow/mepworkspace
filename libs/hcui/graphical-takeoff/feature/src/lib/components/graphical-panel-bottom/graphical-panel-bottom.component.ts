@@ -21,9 +21,9 @@ export class GraphicalPanelBottomComponent implements OnInit {
   @Output() public close = new EventEmitter<boolean>();
 
   ngOnInit() {
-    // Load contentProviders for the search (this is necessary to render the search bar)
+    // Load search configuration for the content providers (this is necessary to render the search bar)
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
-      providers.forEach(provider => this.contentSearchService.addContentProvider(provider));
+      providers.forEach(provider => this.contentSearchService.addSearchProvider(provider.contentSearchConfig));
     });
     this.contentSearchService.options.persistSearchState = true;
   }

@@ -9,9 +9,9 @@ import {
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsStateService } from './drawings-state.service';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -29,7 +29,7 @@ export class GraphicalTakeoffStateService extends StateService {
   selectedEstimateId$: Observable<string>;
   accessToken$: Observable<string>;
   userId$: Observable<string>;
-  contentProviders$: Observable<ContentProviderConfig[]>;
+  contentProviders$: Observable<ContentProvider[]>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
