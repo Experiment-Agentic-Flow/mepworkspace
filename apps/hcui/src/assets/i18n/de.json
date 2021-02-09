@@ -273,7 +273,15 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "nextTakeOff": "Weiter: Stückliste erstellen",
+    "calibrate": {
+      "title": "Zeichnung kalibrieren",
+      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
+      "labelUS": "Entfernung in Fuss",
+      "labelMetric": "Entfernung in Metern",
+      "placeholder": "Entfernung eingeben",
+      "setScale": "Masstab setzen"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -680,7 +688,7 @@
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
-      "calibrateDrawing": "Calibrate Drawing"
+      "calibrateDrawing": "Zeichnung kalibrieren"
     }
   },
   "breakdownFactoring": {
@@ -1274,7 +1282,8 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "quantityPlaceholder": "Menge eingeben"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
