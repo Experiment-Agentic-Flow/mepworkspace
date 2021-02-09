@@ -22,6 +22,7 @@
         (keyup)="emitCurrentQuantity($event)"
         (change)="formatQuantity()"
         formControlName="quantity"
+        [placeholder]="t('itemQuantity.quantityPlaceholder')"
         [clearButton]="quantity.value"
         (onClearButtonPressed)="clearQuantityInput()"
       />
