@@ -1,11 +1,10 @@
-import { take, takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { map } from 'rxjs/operators';
+import { map, switchMap, takeWhile } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
@@ -33,6 +32,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
+  regionIndustryReferenceTreeId$: Observable<string>;
+  customerForest$: Observable<string>;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -96,6 +97,18 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
     this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
+    this.regionIndustryReferenceTreeId$ = combineLatest([
+      this.estimatesFacade.selectedEstimateRegion$,
+      this.estimatesFacade.selectedEstimateIndustry$,
+    ]).pipe(
+      takeWhile(() => this.alive),
+      switchMap(([region, industry]) => {
+        return this.wbsFacade
+          .getWbsReferenceData(region, industry, 'Work Breakdown')
+          .pipe(map((referenceTree) => referenceTree.treeId));
+      })
+    );
+    this.customerForest$ = this.wbsFacade.customerForestId$;
   }
 
   addEstimateLineItem(estimateItem: EstimateLineItem) {
@@ -104,6 +117,10 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   prepareWbsNodeCreation(nodeName: string) {
     this.wbsFacade.prepareNodeCreation(nodeName);
+  }
+
+  loadNodes(forestId: string, treeId: string) {
+    this.wbsFacade.loadNodes(forestId, treeId);
   }
 
   ngOnDestroy() {

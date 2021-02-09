@@ -5,7 +5,14 @@ import { Inject, Injectable } from '@angular/core';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
-import { CreateNodeRequest, CreateTreeRequest, ListNodesResponse, NodeResponse } from 'trimble-connect-sdk';
+import {
+  CreateNodeRequest,
+  CreateTreeRequest,
+  ListNodesResponse,
+  ListTreesResponse,
+  NodeResponse,
+  TreeResponse,
+} from 'trimble-connect-sdk';
 import { WbsNode } from '../models/wbs-node';
 
 @Injectable({
@@ -22,10 +29,20 @@ export class WbsOrganizerService {
     this.validateConfiguration();
     this.validateWbsReferenceTreeId(treeId);
 
+    forestId = `${forestId}_${this.wbsConfig.environmentType}`;
+    const treeName = 'Work Breakdown';
+
+    return this.createTree(forestId, treeId, treeName);
+  }
+
+  createTree(forestId: string, treeId: string, treeName: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+    this.validateConfiguration();
+    this.validateWbsReferenceTreeId(treeId);
+
     const treeRequest: CreateTreeRequest = {
       id: treeId,
       type: 'MEP Estimation WBS',
-      name: 'Work Breakdown',
+      name: treeName,
       policy: {
         statements: [
           {
@@ -38,7 +55,6 @@ export class WbsOrganizerService {
       },
     };
 
-    forestId = `${forestId}_${this.wbsConfig.environmentType}`;
     const createTreeResult = this.organizerClient.createTree(forestId, treeRequest) as Promise<
       TC.ServiceResponse<WbsTreeResponse>
     >;
@@ -55,6 +71,10 @@ export class WbsOrganizerService {
 
   listNodes(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>> {
     return from(this.organizerClient.listNodes(forestId, treeId));
+  }
+
+  listTrees(forestId: string): Observable<TC.ServiceResponse<ListTreesResponse>> {
+    return from(this.organizerClient.listTrees(forestId));
   }
 
   private validateConfiguration() {

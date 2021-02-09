@@ -53,6 +53,7 @@ import { McaaAuthenticationComponent } from '@hcworkspace/hcui/mcaa/feature';
 import { purchaseOrdersRoutes } from '@hcworkspace/hcui/purchase-orders/feature';
 import { MepAuthenticateGuard, MepLoginAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { AccessGuard } from './services/guards/access.guard';
+import { EstimateTakeoffResolverService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 
 const estimateNameRoute: Route = { path: '', outlet: 'nav-center', component: EstimateNameComponent };
 const estimateNameMenu: Route = { path: '', outlet: 'estimate-name', component: EstimateNameComponent };
@@ -93,8 +94,8 @@ const estimateSetupRoutes: Route[] = [
 ];
 
 const appRoutes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, 
-    canActivate: [RedirectGuard] 
+  { path: 'externalRedirect', component: RedirectGuard,
+    canActivate: [RedirectGuard]
   },
   { path: '',
     redirectTo: 'estimates',
@@ -179,6 +180,7 @@ const appRoutes: Routes = [
       featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
       estimatesGuard: { redirectTo: 'estimates' },
     },
+    resolve: { EstimateTakeoffResolverService }
   },
   {
     path: 'graphical-takeoff',

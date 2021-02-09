@@ -24,9 +24,22 @@ const getLastCreatedNode = createSelector(
   state => state.lastCreatedNode
 );
 
+const getWbsByRegionName = createSelector(
+  getAllWbsReferenceData,
+  (wbsReferenceData: WbsReferenceData[], props: { region: string, treeName: string }) =>
+  wbsReferenceData ? wbsReferenceData.filter(data => data.region === props.region && data.treeName === props.treeName) : null
+);
+
+const getForestId = createSelector(
+  getWbsState,
+  state => state.customerForest
+);
+
 export const wbsQuery = {
   getAllWbsReferenceData,
   getWbsByRegionIndustryName,
   getNodes,
-  getLastCreatedNode
+  getLastCreatedNode,
+  getWbsByRegionName,
+  getForestId
 };
