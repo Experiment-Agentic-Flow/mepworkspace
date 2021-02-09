@@ -561,8 +561,7 @@ export class ItemManagerHelper {
   }
 
   public async CreateDuplicateFolder(name) {
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.NavigateToMyContent();
     await browser.sleep(1000);
     await this.CreateFolder(name);
     await browser.sleep(1000);
@@ -572,8 +571,7 @@ export class ItemManagerHelper {
   }
 
   public async CreateDuplicateItemList(name) {
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.NavigateToMyContent();
     await browser.sleep(1000);
     await this.CreateItemList(name);
     await browser.sleep(1000);
