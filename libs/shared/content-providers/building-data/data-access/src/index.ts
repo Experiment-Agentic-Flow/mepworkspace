@@ -3,3 +3,4 @@ export * from './lib/services/building-data-search.service'
 export * from './lib/models/fitting-data-filter.model'
 export * from './lib/models/search-results-view.model';
 export * from './lib/config/building-data-access.config'
+export * from './lib/adapters/building-data-search.adapter';

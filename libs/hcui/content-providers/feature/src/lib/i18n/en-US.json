@@ -1,0 +1,56 @@
+{
+  "assemblies": {
+    "providerName": "Assemblies"
+  },
+  "buildingData": {
+    "catalogNumber": "Catalog Number",
+    "providerName": "Trade Service",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "installMethod": "Install Method",
+    "productLine": "Product Line",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer"
+  },
+  "itemLibrary": {
+    "providerName": "Item Library",
+    "catalogNumber": "Catalog Number",
+    "itemDescription": "Item Description",
+    "material": "Material",
+    "itemType": "Item Type",
+    "size": "Size",
+    "manufacturer": "Manufacturer",
+    "price": "Price",
+    "labor": "Labor (Hours)",
+    "priceLaborUnit": "Price / Labor Unit"
+  },
+  "luckins": {
+    "providerName": "Luckins",
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "size": "Size",
+    "material": "Material",
+    "price": "Price (£)",
+    "pricePer": "Price / Labor Unit"
+  },
+  "luckinsIgh": {
+    "providerName": "IGH",
+    "catalogNumber": "Catalogue Number",
+    "description": "Item Description",
+    "material": "Material",
+    "manufacturer": "Manufacturer",
+    "price": "Price (CHF)",
+    "pricePer": "Price / Labor Unit"
+  },
+  "topaz": {
+    "providerName": "Trade Service",
+    "catalogNumber": "Catalog Number",
+    "description": "Item Description",
+    "size": "Size",
+    "itemType": "Item Type",
+    "manufacturer": "Manufacturer",
+    "priceLaborUnit": "Price / Labor Unit",
+    "price": "Price",
+    "laborHours": "Labor (Hours)"
+  }
+}

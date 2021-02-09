@@ -1,4 +1,4 @@
-import { cold, hot } from '@nrwl/angular/testing';
+import { cold } from '@nrwl/angular/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { EMPTY, of, Subject } from 'rxjs';
@@ -47,8 +47,8 @@ describe('TakeoffSearchComponent', () => {
     options: {
       persistSearchState: false,
     },
-    addContentProviders() {},
-    addContentProvider() {},
+    addSearchProviders() {},
+    addSearchProvider() {},
   };
 
   const estimateTakeoffStateServiceStub = <any>{
@@ -101,18 +101,26 @@ describe('TakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should add the content provider', () => {
+  it('should add the content search configuration for each content provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{}]));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(
+      of(<any>[
+        { id: '1', contentSearchConfig: { providerKey: 'first' } },
+        { id: '2', contentSearchConfig: { providerKey: 'second' } },
+      ])
+    );
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
-    const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => {});
+    const addSearchProviderSpy = spyOn(contentSearchService, 'addSearchProvider').and.callFake(() => {});
 
     fixture = TestBed.createComponent(TakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(addContentProviderSpy).toHaveBeenCalled();
+    expect(addSearchProviderSpy.calls.allArgs()).toEqual([
+      <any>[{ providerKey: 'first' }],
+      <any>[{ providerKey: 'second' }],
+    ]);
   });
 
   it('should toggle the slider when an item is emitted from search', () => {
