@@ -54,3 +54,7 @@
     }
   }
 }
+
+::ng-deep .canvas-calibrate {
+  cursor: crosshair !important;
+}
