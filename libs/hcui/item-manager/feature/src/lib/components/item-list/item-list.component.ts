@@ -237,6 +237,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         result.show().then((dialogResult: any) =>{
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
+            this.selectedItemId = undefined;
+            this.itemManagerFacade.setSelectedItem(undefined);
+            this.selectedItem = undefined;
           }
         });
       }
