@@ -27,12 +27,5 @@ describe('EstimateTakeoff Selectors', () => {
 
       expect(result).toEqual(item);
     });
-
-    it("getIsItemAdded() should return the value of 'isItemAdded'", () => {
-      const storeState = { estimateTakeoff: { isItemAdded: true } };
-      const result = estimateTakeoffQuery.getIsItemAdded(storeState);
-
-      expect(result).toBeTruthy();
-    });
   });
 });
