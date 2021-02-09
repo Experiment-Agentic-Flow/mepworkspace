@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route } from '@angular/router';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
@@ -18,6 +18,7 @@ import { SharedContentSearchFeatureModule } from '@hcworkspace/shared/content-se
 import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/ui';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -37,10 +38,12 @@ export const graphicalTakeoffRoutes: Route[] = [
     CanvasModule, 
     TranslocoModule, 
     NgSelectModule, 
+    ReactiveFormsModule,
     FormsModule,
     SharedContentSearchFeatureModule,
     SharedContentSearchUiModule,
     HcuiSharedUiModule,
+    NgbTooltipModule,
     DxPopupModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent]
 })
