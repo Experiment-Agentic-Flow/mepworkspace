@@ -1,4 +1,4 @@
-import { Directive, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output } from '@angular/core';
+import { Directive, ElementRef, Input, OnChanges, OnInit, Renderer2 } from '@angular/core';
 
 @Directive({
   selector: '[clearButton]',
@@ -7,22 +7,21 @@ import { Directive, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output }
 export class ClearButtonDirective implements OnInit, OnChanges {
   @Input() clearButton: any;
 
-  @Output() onClearButtonPressed = new EventEmitter();
-
   clearButtonId = this.elementRef.nativeElement.id + 'ClearIcon';
 
-  constructor(private elementRef: ElementRef) {}
+  constructor(private elementRef: ElementRef, private renderer: Renderer2) {}
   ngOnInit(): void {
     const inputField = this.elementRef.nativeElement as HTMLInputElement;
-    const clearBtn = document.createElement('span') as HTMLElement;
-    clearBtn.id = this.clearButtonId;
+    const clearBtn =this.renderer.createElement('span') as HTMLElement;
+    this.renderer.setAttribute(clearBtn, 'id', this.clearButtonId);
 
     clearBtn.addEventListener('click', () => {
-      this.onClearButtonPressed.emit();
+      this.renderer.setProperty(this.elementRef.nativeElement, 'value', '');
+      this.hideElement();
     });
 
-    clearBtn.setAttribute('style', 'display:none');
-    clearBtn.className = 't-input-icon clear ticons ticons-clear';
+    this.renderer.setAttribute(clearBtn,'style', 'display:none');
+    this.renderer.setAttribute(clearBtn,'class', 't-input-icon clear ticons ticons-clear'); 
 
     inputField.insertAdjacentElement('afterend', clearBtn);
   }
@@ -40,15 +39,15 @@ export class ClearButtonDirective implements OnInit, OnChanges {
   showElement() {
     const clearIcon = document.getElementById(this.clearButtonId);
     if (clearIcon) {
-      clearIcon.removeAttribute('style');
-      clearIcon.setAttribute('style', 'font-size: 16px; top: 21%; left: 90%;');
+      this.renderer.removeAttribute(clearIcon, 'style');
+      this.renderer.setAttribute(clearIcon, 'style', 'font-size: 16px; top: 21%; left: 90%;')
     }
   }
 
   hideElement() {
     const clearIcon = document.getElementById(this.clearButtonId);
     if (clearIcon) {
-      clearIcon.setAttribute('style', 'display:none');
+      this.renderer.setAttribute(clearIcon, 'style', 'display:none');
     }
   }
 }
