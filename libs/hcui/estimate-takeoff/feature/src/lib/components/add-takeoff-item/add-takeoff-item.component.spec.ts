@@ -1,8 +1,6 @@
-import { EstimateLineItem } from './../../../../../data-access/src/lib/models/estimate-line-item';
-import { WbsMetadata } from './../../../../../../wbs/data-access/src/lib/models/wbs-metadata';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItem, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ItemQuantityComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
@@ -70,7 +68,7 @@ describe('AddTakeoffItemComponent', () => {
 
   const translocoPipeStub = <any>{ transform() {} };
 
-  beforeEach(async(() => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [TranslocoTestingModule, TranslocoLocaleModule.init()],
       declarations: [
@@ -88,7 +86,7 @@ describe('AddTakeoffItemComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
       ],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AddTakeoffItemComponent);
