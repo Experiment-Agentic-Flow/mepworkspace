@@ -232,7 +232,7 @@ describe('GraphicalTakeoffComponent', () => {
       options: {
         persistSearchState: false
       },
-      addContentProvider() {}
+      addSearchProvider() {}
     };
 
     TestBed.configureTestingModule({
