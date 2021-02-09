@@ -3,7 +3,6 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
@@ -14,13 +13,14 @@ import { ContentViewTypeService } from '../services/content-view-type.service';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
   alive = true;
 
   accessToken$: Observable<string>;
-  contentProviders$: Observable<ContentProviderConfig[]>;
+  contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
   region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
