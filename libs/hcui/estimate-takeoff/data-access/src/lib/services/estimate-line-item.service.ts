@@ -1,4 +1,4 @@
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
 import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
@@ -7,25 +7,67 @@ import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luck
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
-import { HttpClient } from '@angular/common/http';
+import DataSource from 'devextreme/data/data_source';
+import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { AuditTrailLoadService } from './audit-trail-load.service';
+import { LogsFacade } from '@hcworkspace/logger';
+import { FilterOptions } from '../models/filter-options';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemService {
   headers = { headers: { 'No-Toast-On-Error': 'true' } };
+  private customItemSubmittedSource = new BehaviorSubject(false);
+  private customItemSpinnerSource = new BehaviorSubject(false);
+
+  isCustomItemSubmitted$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
 
   constructor(
     @Inject(EstimateTakeoffConfig) private takeoffConfig: EstimateTakeoffConfig,
-    private httpClient: HttpClient,
+    private auditTrailLoadService: AuditTrailLoadService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private itemLibrarySearchService: ItemLibrarySearchService,
     private luckinsSearchService: LuckinsSearchService,
-    private topazSearchService: TopazSearchService
-  ) {}
+    private topazSearchService: TopazSearchService,
+    private logsFacade: LogsFacade
+  ) {
+    this.isCustomItemSubmitted$ = this.customItemSubmittedSource.asObservable();
+    this.isCustomItemSpinnerVisible$ = this.customItemSpinnerSource.asObservable();
+  }
 
-  addItem(estimateItem: EstimateLineItem): Observable<EstimateLineItem> {
-    return this.httpClient.post<EstimateLineItem>(this.takeoffConfig.estimateLineItemURI, estimateItem, this.headers);
+  loadItems(datasource: DataSource, accessToken: string, filterOptions: FilterOptions) {
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
+      loadUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
+      deleteUrl: `${this.takeoffConfig.estimateLineItemURI}/records`,
+      insertUrl: `${this.takeoffConfig.estimateLineItemURI}`,
+      errorHandler: (error) => this.onErrorHandler(error),
+    };
+
+    const store = AspNetData.createStore(options);
+    const loadFunction = this.auditTrailLoadService.getLoadFunction();
+
+    if (loadFunction !== undefined) {
+      store.load = loadFunction;
+    }
+
+    datasource = new DataSource({
+      store: store,
+      filter: this.buildFilter(filterOptions),
+      reshapeOnPush: true,
+    });
+
+    return datasource;
+  }
+  updateCustomItemSubmittedSource(shouldClearForm: boolean) {
+    this.customItemSubmittedSource.next(shouldClearForm);
+  }
+
+  updateCustomItemSpinnerSource(showSpinner: boolean) {
+    this.customItemSpinnerSource.next(showSpinner);
   }
 
   createEstimateLineItemFromCatalog(itemId: string, catalogKey: string, estimateId: string) {
@@ -186,5 +228,26 @@ export class EstimateLineItemService {
       .subscribe((item) => {
         this.estimateTakeoffFacade.setSelectedEstimateLineItem(item);
       });
+  }
+
+  private onErrorHandler(error: Error) {
+    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    this.updateCustomItemSubmittedSource(false);
+    this.updateCustomItemSpinnerSource(false);
+  }
+
+  private onBeforeSend(method: any, options: any, accessToken: string): any {
+    options.headers = {
+      Authorization: accessToken,
+    };
+    return options;
+  }
+
+  private buildFilter(filterOptions: FilterOptions) {
+    const filter = [['estimateId', '=', filterOptions.estimateId]];
+    if (filterOptions.catalog) {
+      filter.push(['catalog', '=', filterOptions.catalog]);
+    }
+    return filter;
   }
 }

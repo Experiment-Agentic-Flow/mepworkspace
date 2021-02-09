@@ -17,17 +17,4 @@ describe('EstimateTakeoff Actions', () => {
       '[EstimateTakeoff] Toggle Add to Takeoff Item Slider'
     );
   });
-
-  it('should return addEstimateLineItem action', () => {
-    const estimateItem = <EstimateLineItem>{};
-    expect(EstimateTakeoffActions.addEstimateLineItem({ estimateLineItem: estimateItem }).type).toBe(
-      '[EstimateTakeoff] Add EstimateLineItem'
-    );
-  });
-
-  it('should return addEstimateLineItemSuccess action', () => {
-    expect(EstimateTakeoffActions.addEstimateLineItemSuccess({ isItemAdded: false }).type).toBe(
-      '[EstimateTakeoff] Add EstimateLineItem Success'
-    );
-  });
 });

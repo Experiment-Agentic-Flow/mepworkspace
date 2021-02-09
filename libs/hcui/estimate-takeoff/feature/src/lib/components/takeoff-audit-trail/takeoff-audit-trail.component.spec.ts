@@ -1,13 +1,11 @@
-import { AuditTrailLoadService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { using } from 'jasmine-test-cases';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
+import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
-import * as $ from 'jquery';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -26,12 +24,8 @@ describe('TakeoffAuditTrailComponent', () => {
     region$: of(),
   };
 
-  const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
-    getLoadFunction() {},
-  };
-
-  const config: EstimateTakeoffConfig = <any>{
-    estimateItemURI: 'http://service/estimateLineItem',
+  const estimateItemServiceStub: EstimateLineItemService = <any>{
+    loadItems() {},
   };
 
   beforeEach(() => {
@@ -41,8 +35,7 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
-        { provide: EstimateTakeoffConfig, useFactory: () => config },
-        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
       ],
     }).compileComponents();
   });
@@ -80,48 +73,19 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.alive).toBeFalsy();
   });
 
-  it('should use selectedEstimateId to create the custom store for the audit trail datagrid', () => {
+  it('should call loadItems on ngOnInit()', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('selectedEstimateId'));
+
+    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimateId'));
+    spyOnProperty(stateService, 'accessToken$').and.returnValue(of('accessToken'));
+
+    const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
+    const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.auditTrail).toBeDefined();
-    expect(component.auditTrail.key()).toEqual('id');
-  });
-
-  it('should check value of the audit trail data source on load', () => {
-    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
-
-    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
-      const deferred = $.Deferred();
-      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then((value) =>
-        deferred.resolve(value)
-      );
-
-      return deferred.promise();
-    });
-
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.auditTrail).toBeDefined();
-    expect(component.auditTrail.key()).toEqual('id');
-    component.auditTrail.load().done((result) => expect(result[0].id).toEqual(123));
-  });
-
-  it('should set the accessToken and content type on the onBeforeSend method', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const options = { headers: {} };
-    const result = component.onBeforeSend('', options, 'testToken');
-
-    expect(result.headers['Authorization']).toEqual('testToken');
+    expect(loadItemsSpy).toHaveBeenCalled();
   });
 });

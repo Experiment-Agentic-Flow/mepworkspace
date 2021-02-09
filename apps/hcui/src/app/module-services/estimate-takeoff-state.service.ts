@@ -7,11 +7,10 @@ import { ContentProviderConfig } from '@hcworkspace/shared/content-search/featur
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { map } from 'rxjs/operators';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
-import { Discriminator, DiscriminatorIndustry, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsFacade, WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
@@ -33,13 +32,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   isItemAdded$: Observable<boolean>;
   customerWbsNodes$: Observable<WbsNode[]>;
   wbsLastCreatedNode$: Observable<WbsNode>;
-
   constructor(
     private contentProviderFactory: ContentProviderFactory,
     private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private wbsFacade: WbsFacade
@@ -94,12 +91,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.companyIndustry$ = this.appSettingsFacade.companyIndustry$;
     this.featureWBS$ = this.licenseFacade.featureWBS$;
     this.customerWbsNodes$ = this.wbsFacade.customerWbsNodes$;
-    this.isItemAdded$ = this.estimateTakeoffFacade.isItemAdded$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
-  }
-
-  addEstimateLineItem(estimateItem: EstimateLineItem) {
-    this.estimateTakeoffFacade.addEstimateLineItem(estimateItem);
   }
 
   prepareWbsNodeCreation(nodeName: string) {
