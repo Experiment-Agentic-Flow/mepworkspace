@@ -94,34 +94,40 @@ $tb_button_delete_active_background_color: $col_red_pale;
 @mixin theme-btn(
   $color,
   $background_color,
-  $border_color,
-  $hover_color,
-  $hover_background_color,
-  $hover_border_color,
-  $focused_color,
-  $focused_background_color,
-  $focused_border_color,
-  $disabled_color,
-  $disabled_background_color,
-  $disabled_border_color,
+  $border_color: null,
+  $hover_color: null,
+  $hover_background_color: null,
+  $hover_border_color: null,
+  $focused_color: null,
+  $focused_background_color: null,
+  $focused_border_color: null,
+  $disabled_color: null,
+  $disabled_background_color: null,
+  $disabled_border_color: null,
   $active_color: null,
   $active_background_color: null,
   $active_border_color: null
 ) {
   @include state($color, $background_color, $border_color);
 
-  #{'&'}:hover:enabled {
-    @include state($hover_color, $hover_background_color, $hover_border_color);
+  @if $hover_color != null {
+    #{'&'}:hover:enabled {
+      @include state($hover_color, $hover_background_color, $hover_border_color);
+    }
   }
 
-  #{'&'}:focus-visible,
-  #{'&'}:focus {
-    @include state($focused_color, $focused_background_color, $focused_border_color);
+  @if $focused_color != null {
+    #{'&'}:focus-visible,
+    #{'&'}:focus {
+      @include state($focused_color, $focused_background_color, $focused_border_color);
+    }
   }
 
-  #{'&'}:disabled,
-  #{'&'}:hover:disabled {
-    @include state($disabled_color, $disabled_background_color, $disabled_border_color);
+  @if $disabled_color != null {
+    #{'&'}:disabled,
+    #{'&'}:hover:disabled {
+      @include state($disabled_color, $disabled_background_color, $disabled_border_color);
+    }
   }
 
   @if $active_color != null {
@@ -132,7 +138,7 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Theme button
-.th-btn {
+.theme-button {
   font-size: $tb_button_font_size;
   font-weight: $tb_button_font_weight;
   line-height: $tb_button_line_height;
@@ -148,8 +154,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Primary button theme
-.th-btn-primary {
-  @extend .th-btn;
+.theme-button-primary {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_primary_color,
     $tb_button_primary_background_color,
@@ -167,8 +173,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Secondary button theme
-.th-btn-secondary {
-  @extend .th-btn;
+.theme-button-secondary {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_secondary_color,
     $tb_button_secondary_background_color,
@@ -185,8 +191,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
   );
 }
 
-.th-btn-outline {
-  @extend .th-btn;
+.theme-button-outline {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_outline_color,
     $tb_button_outline_background_color,
@@ -204,8 +210,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Ghost button theme
-.th-btn-ghost {
-  @extend .th-btn;
+.theme-button-ghost {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_ghost_color,
     $tb_button_ghost_background_color,
@@ -226,8 +232,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Delete button theme
-.th-btn-delete {
-  @extend .th-btn;
+.theme-button-delete {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_delete_color,
     $tb_button_delete_background_color,
@@ -248,8 +254,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
 }
 
 //Danger button theme
-.th-btn-danger {
-  @extend .th-btn;
+.theme-button-danger {
+  @extend .theme-button;
   @include theme-btn(
     $tb_button_danger_color,
     $tb_button_danger_background_color,
