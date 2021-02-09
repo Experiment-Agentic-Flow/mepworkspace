@@ -23,6 +23,7 @@
         (change)="formatQuantity()"
         formControlName="quantity"
         [clearButton]="quantity.value"
+        (onClearButtonPressed)="clearQuantityInput()"
       />
       <div
         class="t-input-error-message"
