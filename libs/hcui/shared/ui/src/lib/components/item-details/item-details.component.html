@@ -17,7 +17,6 @@
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               [clearButton]="form.value.sizeOne"
-              (onClearButtonPressed)="resetSize('sizeOne')"
             />
           </div>
         </div>
@@ -37,7 +36,6 @@
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               [clearButton]="form.value.sizeTwo"
-              (onClearButtonPressed)="resetSize('sizeTwo')"
             />
           </div>
         </div>
@@ -56,7 +54,6 @@
               [placeholder]="t('itemDetails.sizeThreePlaceholder')"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               [clearButton]="form.value.sizeThree"
-              (onClearButtonPressed)="resetSize('sizeThree')"
             />
           </div>
         </div>
@@ -94,7 +91,6 @@
             [placeholder]="t('itemDetails.materialPlaceholder')"
             *ngIf="!showFieldAsDropdown"
             [clearButton]="form.value.material"
-            (onClearButtonPressed)="resetInput('material')"
           />
         </div>
       </div>
@@ -127,7 +123,6 @@
             [placeholder]="t('itemDetails.itemTypePlaceholder')"
             *ngIf="!showFieldAsDropdown"
             [clearButton]="form.value.itemType"
-            (onClearButtonPressed)="resetInput('itemType')"
           />
         </div>
       </div>
@@ -159,7 +154,6 @@
             [placeholder]="t('itemDetails.manufacturerPlaceholder')"
             *ngIf="!showFieldAsDropdown"
             [clearButton]="form.value.manufacturer"
-            (onClearButtonPressed)="resetInput('manufacturer')"
           />
         </div>
       </div>
