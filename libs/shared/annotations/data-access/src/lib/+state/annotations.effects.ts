@@ -38,7 +38,7 @@ export class AnnotationEffects {
     concatMap(action => {
       return this.annotationsService.getAnnotationTemplates().pipe(
         map(retrievedTemplates => {
-          return AnnotationActions.loadAnnotationTemplatesSuccess(retrievedTemplates);
+          return AnnotationActions.loadAnnotationsTemplateSuccess(retrievedTemplates);
         }),
         catchError(_ => {
           return of(

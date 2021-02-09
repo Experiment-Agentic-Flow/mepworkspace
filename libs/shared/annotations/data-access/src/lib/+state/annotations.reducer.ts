@@ -1,7 +1,7 @@
 
 import { on, createReducer, Action } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
-import { AnnotationActionsUnion, loadAnnotationsSuccess, loadAnnotationTemplatesSuccess } from './annotations.actions';
+import { AnnotationActionsUnion, loadAnnotationsSuccess, loadAnnotationsTemplateSuccess } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 
@@ -9,12 +9,12 @@ export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
   loadedAnnotationTemplatesStatus: boolean;
   isBusy: boolean; // used for busy spinner
-  annotationTemplates: any[]
+  annotationsTemplate: any;
 }
 
 export const initialState: AnnotationsState = {
   annotationGroups: [],
-  annotationTemplates: [],
+  annotationsTemplate: null,
   isBusy: false,
   loadedAnnotationTemplatesStatus: false
 };
@@ -34,10 +34,10 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
       break;
     }
 
-    case loadAnnotationTemplatesSuccess.type: {
+    case loadAnnotationsTemplateSuccess.type: {
       state = {
         ...state,
-        annotationTemplates: [...action.payload]
+        annotationsTemplate: action.payload
       };
       break;
     }
