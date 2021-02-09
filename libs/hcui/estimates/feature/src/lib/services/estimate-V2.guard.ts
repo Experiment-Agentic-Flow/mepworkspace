@@ -11,7 +11,7 @@ import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models'
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateNewFullScreenTakeoffGuard implements CanActivate {
+export class EstimateV2Guard implements CanActivate {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,

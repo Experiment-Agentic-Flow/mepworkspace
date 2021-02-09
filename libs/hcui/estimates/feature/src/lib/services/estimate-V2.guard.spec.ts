@@ -4,12 +4,12 @@ import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
 import { DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { Observable, of } from 'rxjs';
 
-import { EstimateNewFullScreenTakeoffGuard } from './estimate-new-full-screen-takeoff.guard';
+import { EstimateV2Guard } from './estimate-V2.guard';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { using } from 'jasmine-test-cases';
 
 describe('EstimateShowNewFullScreenTakeoffGuard', () => {
-  let guard: EstimateNewFullScreenTakeoffGuard;
+  let guard: EstimateV2Guard;
   beforeEach(() => {
     const routerStub: Router = <any>{
       parseUrl() {
@@ -25,14 +25,14 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateNewFullScreenTakeoffGuard,
+        EstimateV2Guard,
         { provide: Router, useFactory: () => routerStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
-    guard = TestBed.inject(EstimateNewFullScreenTakeoffGuard);
+    guard = TestBed.inject(EstimateV2Guard);
   });
 
   it('should be created', () => {
@@ -60,8 +60,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
     (estimateShowNewFullScreenTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) =>
@@ -94,8 +94,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
     (estimateShowNewFullScreenTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) =>
@@ -127,8 +127,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
     (estimateShowNewFullScreenTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) =>
@@ -161,8 +161,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
     (estimateShowNewFullScreenTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) =>
@@ -195,8 +195,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
     const newFullScreenUrl = new UrlTree();
@@ -214,8 +214,8 @@ describe('EstimateShowNewFullScreenTakeoffGuard', () => {
   });
 
   it('should  get the url from router when you call buildTree method ', () => {
-    const estimateShowNewFullScreenTakeoffGuard: EstimateNewFullScreenTakeoffGuard = TestBed.inject(
-      EstimateNewFullScreenTakeoffGuard
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(
+      EstimateV2Guard
     );
     const emits = [];
 

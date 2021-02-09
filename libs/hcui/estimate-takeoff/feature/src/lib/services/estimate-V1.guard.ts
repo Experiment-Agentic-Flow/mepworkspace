@@ -10,7 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateTakeoffGuard implements CanActivate {
+export class EstimateV1Guard implements CanActivate {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
