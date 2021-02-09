@@ -8,7 +8,7 @@ import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { MockComponent } from 'ng-mocks';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
-import { AddTakeoffItemComponent } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAddItemComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -80,7 +80,7 @@ describe('TakeoffSearchComponent', () => {
       declarations: [
         TakeoffSearchComponent,
         MockComponent(ContentSearchComponent),
-        MockComponent(AddTakeoffItemComponent),
+        MockComponent(TakeoffAddItemComponent),
       ],
       providers: [
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
@@ -186,7 +186,7 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next({ providerKey: '', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalled();
+    expect(createItemSpy).toHaveBeenCalledWith('1', '', 'estimate-1');
   });
 
   it('should not update the estimateLineItem if there is no selectedEstimate', () => {
@@ -209,7 +209,7 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next({ providerKey: '', data: { id: '1' } });
     fixture.detectChanges();
 
-    expect(createItemSpy).toHaveBeenCalled();
+    expect(createItemSpy).toHaveBeenCalledWith('1', '', 'estimate-1');
     expect(component.estimateLineItem).not.toEqual(estimateLineItem);
   });
 

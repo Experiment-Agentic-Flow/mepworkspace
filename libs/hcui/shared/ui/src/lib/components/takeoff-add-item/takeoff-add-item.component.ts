@@ -1,24 +1,24 @@
-import {  EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Component, OnInit, OnDestroy, Input, OnChanges, Output, EventEmitter } from '@angular/core';
 import { PriceLaborQuantity } from '../../models/price-labor-quantity';
 import { ContentViewType } from '../../models/content-view-type';
 
 @Component({
-  selector: 'mep-add-takeoff-item',
-  templateUrl: './add-takeoff-item.component.html',
-  styleUrls: ['./add-takeoff-item.component.scss'],
+  selector: 'mep-takeoff-add-item',
+  templateUrl: './takeoff-add-item.component.html',
+  styleUrls: ['./takeoff-add-item.component.scss'],
 })
-export class AddTakeoffItemComponent implements OnInit, OnChanges, OnDestroy {
-  alive = true;
-  priceLaborQuantity: PriceLaborQuantity;
-
+export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() estimateLineItem: EstimateLineItem;
   @Input() region: ContentViewType;
   @Input() currencySymbol: string;
-  @Input() isOpen: boolean;
+  @Input() isSliderOpened: boolean;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
+
+  alive = true;
+  priceLaborQuantity: PriceLaborQuantity;
 
   constructor() {}
 

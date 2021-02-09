@@ -17,7 +17,7 @@ export class TakeoffSearchComponent implements OnInit, OnDestroy {
 
   region$ = this.stateService.region$;
   currencySymbol$ = this.stateService.currencySymbol$;
-  isOpen$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
+  isSliderOpened$ = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$ = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
 
   constructor(
