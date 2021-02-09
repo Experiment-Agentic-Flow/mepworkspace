@@ -27,6 +27,7 @@ export class DrawingListItemComponent implements OnInit, AfterViewInit {
   @Input() drawing: DrawingListModel;
   @Input() isEditing: boolean;
   @Input() index: number;
+  @Input() isNewGraphicalTakeoff: boolean;
 
   ngAfterViewInit(): void {
 

@@ -42,6 +42,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
+    @Input() drawingsAndConversions: [];
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -129,23 +130,28 @@ describe('GraphicalTakeoffComponent', () => {
         {
           id: 'mockDrawingId1',
           name: 'MockSVGDrawing',
-          order: 1
+          order: 1,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId3',
           name: 'MockSVGDrawing3',
-          order: 3
+          order: 3,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId2',
           name: 'MockSVGDrawing2',
-          order: 2
+          order: 2,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId4',
           name: 'MockSVGDrawing4',
-          order: 3
+          order: 3,
+          isDigitalDrawing: true
         }]),
+      convertingDrawings$: of([{ id: 'conversionDrawingAbc123', name: 'Mock Conversion Drawing', isConverting: true, isDigitalDrawing: true }]),
       canvasMetrics$: of(),
       selectDrawingScale(scaleId: string) {},
       addCanvasCommand(command: CanvasCommand) {},
@@ -340,6 +346,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should set the list of drawings including "conversion" drawings in ngOnInit', () => {
+      fixture.componentInstance.drawingsAndConversions$.subscribe(combined => {
+        const found = combined.find(d => d.isConverting === true);
+        expect(combined.length).toEqual(5);
+        expect(found.id).toEqual("conversionDrawingAbc123");
+      });
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
