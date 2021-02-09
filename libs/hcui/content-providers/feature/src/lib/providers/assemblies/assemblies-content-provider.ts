@@ -7,7 +7,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content-search/
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { AssembliesSearchAdapter } from '@hcworkspace/hcui/content-providers/assemblies/data-access';
 import { ContentProvider } from '../../models/content-provider';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
