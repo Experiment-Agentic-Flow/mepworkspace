@@ -4988,7 +4988,11 @@
           "options": {
             "main": "libs/hcui/estimate-export/data-access/src/test.ts",
             "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
-            "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js"
+            "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js",
+            "styles": ["apps/hcui/src/styles.scss"],
+            "stylePreprocessorOptions": {
+              "includePaths": ["apps/hcui/src/styles"]
+            }
           }
         }
       },

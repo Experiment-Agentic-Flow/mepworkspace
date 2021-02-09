@@ -18,6 +18,7 @@ import { Worksheet, Workbook } from 'exceljs';
 import { StateService } from '../aplication-services/state.service';
 import { of } from 'rxjs';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
+import { PricedItem } from '@hcworkspace/hcui/summary/data-access';
 
 describe('EstimateExportService', () => {
   let estimateExportService: EstimateExportService;
@@ -25,7 +26,8 @@ describe('EstimateExportService', () => {
   beforeEach(() => {
     estimateExportStateServiceStub = <any>{
       allDrawings$: of(),
-      closeoutState$: of()
+      closeoutState$: of(),
+      pricedItems$: of()
     }
 
     TestBed.configureTestingModule({
@@ -317,6 +319,62 @@ describe('EstimateExportService', () => {
   describe('exportEstimate', () => {
     it('should export the Estimate report', () => {
 
+    })
+  })
+  describe('export BOM', () => {
+    it('should get BOM data', () => {
+      const estimateExportService = TestBed.inject(EstimateExportService);
+
+      const pricedItemList : any[] = <any> [
+        {
+          itemType:'test',
+          size: 'sizeTest'
+        }
+      ]
+      const bomData = estimateExportService.getBomData(pricedItemList);
+      const expectedBomData = <any>{
+        itemType: 'test',
+        size: 'sizeTest'
+      }
+
+      expect(bomData.itemType.values[0]).toEqual(expectedBomData.itemType);
+      expect(bomData.size.values[0]).toEqual(expectedBomData.size);
+    })
+    using.
+    cases([
+      {
+        itemType: <any>{
+          values: ['test1','test2'],
+          translatedHeader: 'Item type'
+        },
+        size: <any>{
+          values: ['test3','test4'],
+          translatedHeader: 'Size'
+        },
+        quantity: <any>{
+          values: ['test5','test6'],
+          translatedHeader: 'Quantity'
+        }
+      }
+    ]).it('should update BOM worksheet with BOM information', (bomData: any) => {
+      const workbook: Workbook = new Workbook();
+      const worksheet: Worksheet = workbook.addWorksheet('BOM');
+
+      const pricedItems: PricedItem[] = <any> [
+        {
+          itemType: <any>{
+            values: ['test1','test2'],
+            translatedHeader: 'Item type'
+        }
+      }
+      ]
+
+      const estimateExportService = TestBed.inject(EstimateExportService);
+      spyOn(estimateExportService, 'getBomData').and.returnValue(bomData);
+      estimateExportService.exportBom(worksheet, pricedItems);
+      // expect(worksheet).toBeTruthy();
+      // expect('Hello').toEqual(bomData.itemType.translatedHeader);
+      // expect('Hello2').toEqual(bomData.size.translatedHeader);
     })
   })
   })
