@@ -14,12 +14,14 @@
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'contacts.contactsPanel'">
     <div class="panel-footer">
-      <button class="t-button secondary-color --small" id="cancelCreateNewContact" (click)="closePanel()">
-        {{t('cancelButton')}}
-      </button>
-      <button class="t-button --small" id="createNewContact" (click)="closePanel()">
-        {{t('createButton')}}
-      </button>
+      <div class="panel-footer-right">
+        <button class="t-button secondary-color --small" id="cancelCreateNewContact" (click)="closePanel()">
+          {{t('cancelButton')}}
+        </button>
+        <button class="t-button --small" id="createNewContact" (click)="closePanel()">
+          {{t('createButton')}}
+        </button>
+      </div>
     </div>
   </ng-template>
 </mep-slider-panel>
