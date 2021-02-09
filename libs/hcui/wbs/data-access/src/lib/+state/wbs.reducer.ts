@@ -2,11 +2,13 @@ import { createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
 import { WbsNode } from '../models/wbs-node';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
   customerForest: string;
+  customerTrees: WbsTreeResponse[];
   wbsReferenceDataList: WbsReferenceData[];
   nodes: WbsNode[];
   lastCreatedNode: WbsNode;
@@ -18,6 +20,7 @@ export interface WbsPartialState {
 
 export const initialState: WbsState = {
   customerForest: undefined,
+  customerTrees: [],
   wbsReferenceDataList: null,
   nodes: [],
   lastCreatedNode: null
@@ -27,7 +30,8 @@ export const reducer = createReducer(
   initialState,
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
-    customerForest: action.wbsTreeResponse.forestId
+    customerForest: action.wbsTreeResponse.forestId,
+    customerTrees: [...state.customerTrees, action.wbsTreeResponse]
   })),
   on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
     ...state,
@@ -65,5 +69,18 @@ export const reducer = createReducer(
   on(WbsActions.wbsSetupError, (state) => ({
     ...state,
     lastCreatedNode: null
+  })),
+  on(WbsActions.createAdditionalTreesForForestSuccess, (state, action) => ({
+    ...state,
+    customerTrees: [...action.customerTrees]
+  })),
+  on(WbsActions.setCustomerTrees, (state, action) => ({
+    ...state,
+    customerTrees: [...action.customerTrees]
+  })),
+  on(WbsActions.checkForCustomerWbsForest, (state) => ({
+    ...state,
+    customerForest: null,
+    customerTrees: []
   }))
 );
