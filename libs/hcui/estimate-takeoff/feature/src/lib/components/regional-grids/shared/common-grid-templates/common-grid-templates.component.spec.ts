@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CommonGridTemplatesComponent } from './common-grid-templates.component';
 
@@ -6,7 +6,7 @@ describe('CommonGridTemplatesComponent', () => {
   let component: CommonGridTemplatesComponent;
   let fixture: ComponentFixture<CommonGridTemplatesComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CommonGridTemplatesComponent ]
     })
