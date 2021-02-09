@@ -9,7 +9,6 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DiscountMultiplierCellTemplateComponent } from './components/templates/discount-multiplier-cell-template.component';
 import { PricePerUnitCellTemplateComponent } from './components/templates/price-per-unit-cell-template.component';
 import { windowProvider, WindowToken } from './window';
-import { SizesCellTemplateComponent } from './components/templates/sizes-cell-template.component';
 
 @NgModule({
   imports: [
@@ -23,8 +22,8 @@ import { SizesCellTemplateComponent } from './components/templates/sizes-cell-te
     TranslocoLocaleModule.init(),
     AngularSvgIconModule
   ],
-  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent, SizesCellTemplateComponent],
-  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent, SizesCellTemplateComponent]
+  declarations: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent],
+  exports: [TakeoffToolbarComponent, DiscountMultiplierCellTemplateComponent, PricePerUnitCellTemplateComponent]
 })
 export class HcuiEstimateTakeoffUiModule {
   public static forRoot(): ModuleWithProviders<HcuiEstimateTakeoffUiModule> {
