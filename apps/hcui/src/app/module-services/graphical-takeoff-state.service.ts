@@ -30,6 +30,7 @@ export class GraphicalTakeoffStateService extends StateService {
   accessToken$: Observable<string>;
   userId$: Observable<string>;
   contentProviders$: Observable<ContentProvider[]>;
+  convertingDrawings$: Observable<Drawing[]>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
@@ -54,6 +55,7 @@ export class GraphicalTakeoffStateService extends StateService {
     this.allScales$ = this.drawingsFacade.allScales$
     this.selectedDrawing$ =this.drawingsFacade.selectedDrawing$
     this.allDrawings$ = this.drawingsFacade.allDrawings$;
+    this.convertingDrawings$ = this.drawingsFacade.convertingDrawings$;
 
     this.auditTrail$ = this.takeoffFacade.auditTrail$;
     this.allTakeoffs$ = this.takeoffFacade.allTakeoff$;
