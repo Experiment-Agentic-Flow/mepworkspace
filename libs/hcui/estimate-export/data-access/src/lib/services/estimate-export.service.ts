@@ -141,115 +141,103 @@ export class EstimateExportService {
   exportBom(worksheet: Worksheet, pricedItems: PricedItem[]) {
     const bomData = this.getBomData(this.itemRollUp(pricedItems));
 
-    let itemTypeColumnWidth = 10;
-    let catalogNumberColumnWidth = 10;
-    let itemDescriptionColumnWidth = 10;
-    let sizeColumnWidth = 10;
-    let manufacturerColumnWidth = 10;
-    let vendorColumnWidth = 10;
-
-    const quantityColumnWidth = bomData.quantity.translatedHeader.length;
-    const priceColumnWidth = bomData.price.translatedHeader.length;
-    const discountMultiplierColumnWidth = bomData.discountMultiplier.translatedHeader.length;
-    const netPriceColumnWidth = bomData.netPrice.translatedHeader.length;
-
-    let priceLaborUnitColumnWidth = 10;
-
-    const laborColumnWidth = bomData.labor.translatedHeader.length;
-    const totalPriceColumnWidth = bomData.totalPrice.translatedHeader.length;
-    const totalLaborColumnWidth = bomData.totalLabor.translatedHeader.length;
+    let columnWidth = 10;
 
     const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
     worksheet.getColumn('A').values = itemTypeValues;
+    itemTypeValues.forEach((entry) => {
+      columnWidth = bomData.itemType.translatedHeader.length
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('A').width = columnWidth + 5;
+        columnWidth = 5;
+    });
 
     const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
     worksheet.getColumn('B').values = catalogNumberValues;
+    catalogNumberValues.forEach((entry) => {
+      columnWidth = bomData.catalogNumber.translatedHeader.length
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('B').width = columnWidth + 5;
+        columnWidth = 5;
+    })
 
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
     worksheet.getColumn('C').values = itemDescriptionValues;
+    itemDescriptionValues.forEach((entry) => {
+      columnWidth = bomData.itemDescription.translatedHeader.length
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('C').width = columnWidth + 5;
+        columnWidth = 5;
+    })
 
     const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
     worksheet.getColumn('D').values = sizeValues;
+    sizeValues.forEach((entry) => {
+      columnWidth = bomData.size.translatedHeader.length
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('D').width = columnWidth + 5;
+        columnWidth = 5;
+    })
 
     const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
     worksheet.getColumn('E').values = manufacturerValues;
+    manufacturerValues.forEach((entry) => {
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('E').width = columnWidth + 5;
+        columnWidth = 5;
+      })
 
     const vendorValues = [bomData.vendor.translatedHeader, ...bomData.vendor.values];
     worksheet.getColumn('F').values = vendorValues;
+    vendorValues.forEach((entry) => {
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('F').width = columnWidth + 5;
+        columnWidth = 5;
+      })
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
     worksheet.getColumn('G').values = quantityValues;
+    worksheet.getColumn('G').width = bomData.quantity.translatedHeader.length;
 
     const priceValues = [bomData.price.translatedHeader, ...bomData.price.values];
     worksheet.getColumn('H').values = priceValues;
+    worksheet.getColumn('H').width = bomData.price.translatedHeader.length;;
 
     const discountMultiplierValues = [bomData.discountMultiplier.translatedHeader, ...bomData.discountMultiplier.values];
     worksheet.getColumn('I').values = discountMultiplierValues;
+    worksheet.getColumn('I').width = bomData.discountMultiplier.translatedHeader.length;
 
     const netPriceValues = [bomData.netPrice.translatedHeader, ...bomData.netPrice.values];
     worksheet.getColumn('J').values = netPriceValues;
+    worksheet.getColumn('J').width = bomData.netPrice.translatedHeader.length;;
 
     const priceLaborUnitValues = [bomData.priceLaborUnit.translatedHeader, ...bomData.priceLaborUnit.values];
     worksheet.getColumn('K').values = priceLaborUnitValues;
+    priceLaborUnitValues.forEach((entry) => {
+      columnWidth = bomData.priceLaborUnit.translatedHeader.length
+      columnWidth =
+        typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
+        worksheet.getColumn('K').width = columnWidth + 5;
+        columnWidth = 5;
+      })
 
     const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
     worksheet.getColumn('L').values = laborValues;
+    worksheet.getColumn('L').width = bomData.labor.translatedHeader.length;;
 
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     worksheet.getColumn('M').values = totalPriceValues;
+    worksheet.getColumn('M').width = bomData.totalPrice.translatedHeader.length;;
 
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalLabor.values];
     worksheet.getColumn('N').values = totalLaborValues;
-
-    itemTypeValues.forEach((entry) => {
-      itemTypeColumnWidth =
-        typeof entry === 'string' && entry.length > itemTypeColumnWidth ? entry.length : itemTypeColumnWidth;
-    });
-
-    catalogNumberValues.forEach((entry) => {
-      catalogNumberColumnWidth =
-        typeof entry === 'string' && entry.length > catalogNumberColumnWidth ? entry.length : catalogNumberColumnWidth;
-    });
-
-    itemDescriptionValues.forEach((entry) => {
-      itemDescriptionColumnWidth =
-        typeof entry === 'string' && entry.length > itemDescriptionColumnWidth ? entry.length : itemDescriptionColumnWidth;
-    });
-
-    sizeValues.forEach((entry) => {
-      sizeColumnWidth =
-        typeof entry === 'string' && entry.length > sizeColumnWidth ? entry.length : sizeColumnWidth;
-    });
-
-    manufacturerValues.forEach((entry) => {
-      manufacturerColumnWidth =
-        typeof entry === 'string' && entry.length > manufacturerColumnWidth ? entry.length : manufacturerColumnWidth;
-    });
-
-    vendorValues.forEach((entry) => {
-      vendorColumnWidth =
-        typeof entry === 'string' && entry.length > vendorColumnWidth ? entry.length : vendorColumnWidth;
-    });
-
-    priceLaborUnitValues.forEach((entry) => {
-      priceLaborUnitColumnWidth =
-        typeof entry === 'string' && entry.length > priceLaborUnitColumnWidth ? entry.length : priceLaborUnitColumnWidth;
-    });
-
-    worksheet.getColumn('A').width = itemTypeColumnWidth;
-    worksheet.getColumn('B').width = catalogNumberColumnWidth;
-    worksheet.getColumn('C').width = itemDescriptionColumnWidth;
-    worksheet.getColumn('D').width = sizeColumnWidth;
-    worksheet.getColumn('E').width = manufacturerColumnWidth;
-    worksheet.getColumn('F').width = vendorColumnWidth;
-    worksheet.getColumn('G').width = quantityColumnWidth;
-    worksheet.getColumn('H').width = priceColumnWidth;
-    worksheet.getColumn('I').width = discountMultiplierColumnWidth;
-    worksheet.getColumn('J').width = netPriceColumnWidth;
-    worksheet.getColumn('K').width = priceLaborUnitColumnWidth;
-    worksheet.getColumn('L').width = laborColumnWidth;
-    worksheet.getColumn('M').width = totalPriceColumnWidth;
-    worksheet.getColumn('N').width = totalLaborColumnWidth;
+    worksheet.getColumn('N').width = bomData.totalLabor.translatedHeader.length;
   }
 
   getFinalPricingData(closeoutState: CloseoutState, estimate: Estimate) {

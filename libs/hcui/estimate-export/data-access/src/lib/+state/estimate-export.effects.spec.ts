@@ -43,6 +43,9 @@ describe('EstimateExportEffects', () => {
       },
       get allDrawings$() {
         return of(<any>{});
+      },
+      get pricedItems$() {
+        return of(<any>{});
       }
     };
 
