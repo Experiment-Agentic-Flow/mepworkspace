@@ -273,7 +273,15 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "nextTakeOff": "Suivant : Commencer la saisie",
+    "calibrate": {
+      "title": "Calibrer le dessin",
+      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
+      "labelUS": "Distance en pieds",
+      "labelMetric": "Distance en mètres",
+      "placeholder": "Entrer la distance",
+      "setScale": "Configurer l'échelle"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -680,7 +688,7 @@
       "drawNotificationMessage": "Cliquez pour dessiner deux points d'une distance connue.",
       "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
-      "calibrateDrawing": "Calibrate Drawing"
+      "calibrateDrawing": "Calibrer le dessin"
     }
   },
   "breakdownFactoring": {
@@ -901,7 +909,7 @@
     "pricingSectionHeader": "Tarifs et main d'œuvre",
     "priceLabel": "Prix",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+    "priceValidationRangeMessage": "Le prix doit être compris entre 0,00 et 999'999.00",
     "pricePerLabel": "Unité Main d'œuvre / Prix",
     "pricePerPlaceholder": " ",
     "laborLabel": "Main d'oeuvre",
@@ -937,18 +945,6 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description de l'article",
-    "material": "Matériel",
-    "itemType": "Type d'article",
-    "size": "Dimensions",
-    "manufacturer": "Fabricant",
-    "price": "Prix",
-    "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
   "sites": {
     "title": "Sites",
@@ -1274,7 +1270,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+    "quantityPlaceholder": "Saisir la quantité"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
@@ -1334,11 +1331,32 @@
     }
   },
   "purchaseOrders": {
+    "title": "Bons de commande",
     "createPurchaseOrderButton": "Créer un bon de commande",
+    "noPurchaseOrders": "Aucun bon de commande à afficher. Créez un bon de commande en appuyant sur le bouton \"Créer un bon de commande\".",
+    "poNumber": "N° de BC",
+    "status": "Statut",
+    "supplier": "Fournisseur",
+    "description":"Description",
+    "dateRequired": "Date requise",
+    "creationDate":"Date de création",
+    "draft": "En traitement",
+    "confirmed": "Confirmé",
     "purchaseOrdersPanel": {
       "panelTitle": "Créer un bon de commande",
       "cancelButton": "Annuler",
-      "createButton": "Créer"
+      "createButton": "Créer",
+      "purchaseOrderNumber": "Numéro de bon de commande",
+      "purchaseOrderNumberPlaceholder": "Entrer le numéro du bon de commande",
+      "purchaseOrderDescription": "Description",
+      "purchaseOrderDescriptionPlaceholder": "Entrer une description",
+      "purchaseOrderStatus": "Statut",
+      "purchaseOrderInternalNotes": "Notes internes",
+      "purchaseOrderInternalNotesPlaceholder": "Entrer les notes internes",
+      "statuses": {
+        "draft": "En traitement",
+        "confirmed": "Confirmé"
+      }
     }
   }
 }
