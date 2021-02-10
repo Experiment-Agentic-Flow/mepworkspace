@@ -575,6 +575,7 @@
     "discountMultiplierARequiredValue": "Discount multiplier is a required value",
     "netPrice": "Net price must be between 0.00 and 99999.00",
     "laborGreater": "Labour must be a value of 0.0 or greater",
+    "quantityMessage": "Quantity must be a number between 0.00 and 99999.00",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",

@@ -33,6 +33,15 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'quantity',
     caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
     cellTemplate: 'precisionTwoCell',
+    allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0 },
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate('estimateTakeoff.quantityMessage'),
+      }),
+    ],
   });
 
   price = createColumnOptions({
