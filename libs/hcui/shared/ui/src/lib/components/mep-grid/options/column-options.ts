@@ -21,9 +21,9 @@ export interface DxColumnOptions {
   allowResizing?: boolean;
   allowSorting?: boolean;
   caption: string;
-  /** 
-  * Specify a MEPCellTemplate type. 
-  * 
+  /**
+  * Specify a MEPCellTemplate type.
+  *
   * For custom templates use the customCellTemplate property or declare a template
   * inline using the *mepCellTemplate directive.
   **/

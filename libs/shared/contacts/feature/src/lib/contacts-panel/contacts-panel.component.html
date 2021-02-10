@@ -1,0 +1,27 @@
+<mep-slider-panel
+  id="contactsPanel"
+  [panelWidth]="320"
+  direction="right"
+  [canTrapFocus]="true"
+  [isOpen]="isPanelOpen"
+  [isFooterHidden]="false"
+  [isHeaderHidden]="false"
+  [showCloseBtn]="true"
+  (close)="this.closePanel()"
+  >
+  <ng-template #headerTitleTemplate *transloco="let t; read: 'contacts.contactsPanel'">
+    <h2 class="title">{{t('panelTitle')}}</h2>
+  </ng-template>
+  <ng-template #panelContent *transloco="let t; read: 'contacts.contactsPanel'">
+    <div class="panel-footer">
+      <div class="panel-footer-right">
+        <button class="t-button secondary-color --small" id="cancelCreateNewContact" (click)="closePanel()">
+          {{t('cancelButton')}}
+        </button>
+        <button class="t-button --small" id="createNewContact" (click)="closePanel()">
+          {{t('createButton')}}
+        </button>
+      </div>
+    </div>
+  </ng-template>
+</mep-slider-panel>
