@@ -10,6 +10,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 export class DrawingTabComponent implements OnInit {
   @ViewChild(NgSelectComponent) drawingsDropDown: NgSelectComponent;
   @Input() drawings: any[];
+  @Input() drawingsAndConversions: any[];
   @Input() allScales: any[] = [];
   @Input() selectedDrawing: any;
   @Input() uploadHeaders;
@@ -63,6 +64,10 @@ export class DrawingTabComponent implements OnInit {
 
   handleFileUploadError(event: FileUploadErrorEvent) {
     this.fileUploadError.emit(event)
+  }
+
+  closeUploadModal(e) {
+    this.popupUploadDrawingVisible = false;
   }
 
   onCloseUploadModal = () => {

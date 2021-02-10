@@ -14,6 +14,7 @@ export class SummaryGridUkConfig {
   options: MEPGridOptions;
 
   constructor(private columnDefinitions: SummaryGridColumnDefinition, private stateService: StateService) {
+
     this.options = createGridOptions({
       columns: this.getGridColumns()
     });
