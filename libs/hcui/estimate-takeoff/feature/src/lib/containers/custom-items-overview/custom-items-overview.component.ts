@@ -1,10 +1,7 @@
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import {
-  EstimateLineItem,
-  EstimateLineItemService,
-  FilterOptions,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, from } from 'rxjs';
 import { filter, take, takeWhile } from 'rxjs/operators';

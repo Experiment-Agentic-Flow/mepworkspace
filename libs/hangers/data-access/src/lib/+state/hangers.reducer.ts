@@ -3,7 +3,9 @@
  */
 
 import { createReducer, on, Action } from '@ngrx/store';
+import { DistributionPreferences } from '../models/distribution-preferences.model';
 import { Issue } from '../models/issue.model';
+import { Table } from '../models/table.model';
 import * as HangersInitializeActions from './hangers-initialize.actions';
 
 
@@ -19,6 +21,10 @@ export interface HangersState {
   platformURL: string;
   hangersOptions: HangersOptions;
   hangersOptionsLoaded: boolean;
+  table: Table;
+  tables: Table[];
+  distributionPreferences: DistributionPreferences;
+  validSelection:boolean;
 }
 
 export interface HangersPartialState {
@@ -38,7 +44,17 @@ export const initialHangersState: HangersState = {
     EqualDistances: false,
     DistanceFromFitting: 0.0
   },
-  hangersOptionsLoaded: false
+  table: {
+    id : '',
+    presetName: '',
+    distributionDimensionsList: null
+  },
+  tables: [{id : '',
+  presetName: '',
+  distributionDimensionsList: null}],
+  hangersOptionsLoaded: false,
+  distributionPreferences: {equalDistances:false, distanceFromFitting:250, tableId:''},
+  validSelection:false
 };
 
 export class HangersOptions {
@@ -61,6 +77,42 @@ const reducerHangers = createReducer(
       };
     }
   ),
+  on(
+    HangersInitializeActions.InitPreferencesSuccess,
+    (state, { distributionPreferences}) => {
+      return {
+        ...state,
+        distributionPreferences
+      };
+    }
+  ),
+  on(
+    HangersInitializeActions.InitTableSuccess,
+    (state, { table}) => {
+      return {
+        ...state,
+        table
+      };
+    }
+  ),
+  on(
+    HangersInitializeActions.InitTablesSuccess,
+    (state, { tables}) => {
+      return {
+        ...state,
+        tables
+      };
+    }
+  ),
+  on(
+    HangersInitializeActions. UpdateValidSelection,
+    (state, { validSelection}) => {
+      return {
+        ...state,
+        validSelection
+      };
+    }
+  )
 );
 
 export function hangersReducer(state: HangersState | undefined, action: Action): HangersState {
