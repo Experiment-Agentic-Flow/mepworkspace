@@ -31,6 +31,10 @@ export interface DxGridOptions {
   width: number | string;
   onContentReady?: (event) => void;
   onEditorPreparing?: (event) => void;
+  onToolbarPreparing?: (event) => void;
+  onOptionChanged?: (event) => void;
+  onSelectionChanged?: (event) => void;
+  onRowRemoved?: (event) => void;
 }
 
 export interface MEPGridOptions extends DxGridOptions {
