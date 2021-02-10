@@ -39,15 +39,10 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
         this.inEditMode = true;
         this.editForm(this._selectedItem);
     }
-    else if (this.canEdit){
+    else {
       this.inEditMode = false;
       this.setFormData();
     }
-    else{
-      this.inEditMode = false;
-    }
-
-
   }
 
   @Input() canEdit: boolean;
@@ -176,7 +171,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    if(!this.inEditMode){
+      this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    }
   }
 
   numericOnly(event: KeyboardEvent) {

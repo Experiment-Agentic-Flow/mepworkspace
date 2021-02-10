@@ -67,6 +67,7 @@ var MEPCanvas = (function (self) {
                           );
                         runStarted = false;
                         self.canvas.add(circle2);
+                        self.canvas.requestRenderAll();
                         self.canvas.fire(self.EVENTS.calculateCalibration);
                     }
 

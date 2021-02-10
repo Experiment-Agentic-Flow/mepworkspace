@@ -1,4 +1,4 @@
-<mep-ui-slider-panel
+<mep-slider-panel
   id="customItemSidePanel"
   direction="right"
   [canTrapFocus]="true"
@@ -7,7 +7,7 @@
   [showCloseBtn]="false"
   [isFooterHidden]="false"
   [isHeaderHidden]="false"
-  [showMepBusy]="showBusy"
+  [showMepBusy]="isSpinnerVisible$ | async"
   [mepBusySize]="'medium'"
   (open)="onOpen()"
   *transloco="let t; read: 'estimateTakeoff.customItem'"
@@ -48,4 +48,4 @@
       </mep-pricing-labor>
     </form>
   </ng-template>
-</mep-ui-slider-panel>
+</mep-slider-panel>
