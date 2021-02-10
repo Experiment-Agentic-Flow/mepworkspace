@@ -62,7 +62,7 @@ import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access'
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade, setActivateTakeoff } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
@@ -656,20 +656,11 @@ describe('Orchestration effects', () => {
   });
 
   describe('loadAnnotationsTemplate', () => {
-    it('should dispatch loadAnnotationsTemplate action on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is true ', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true }) });
-  
+    it('should dispatch loadAnnotationsTemplate action on setActivateTakeoff action ', () => {
+      actions$ = hot('a', { a: setActivateTakeoff({activated:true}) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
   
       expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
-    });
-  
-    it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is false', () => {
-      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: false }) });
-  
-      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
-  
-      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   })
 
