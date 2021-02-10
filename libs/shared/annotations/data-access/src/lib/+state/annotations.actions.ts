@@ -16,7 +16,7 @@ export const loadAnnotationsError = createAction(
   (payload: any) => ({payload})
 );
 
-export const loadAnnotationTemplates = createAction(
+export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
 );
 export const loadAnnotationsTemplateSuccess = createAction(
@@ -24,7 +24,7 @@ export const loadAnnotationsTemplateSuccess = createAction(
   (payload: any) => ({payload})
 );
 
-export const loadAnnotationTemplatesError = createAction(
+export const loadAnnotationsTemplateError = createAction(
   '[Annotations] Load Annotation Templates Error',
   (payload: any) => ({payload})
 );
@@ -33,9 +33,9 @@ const allAnnotationActions = union({
   loadAnnotations,
   loadAnnotationsSuccess,
   loadAnnotationsError,
-  loadAnnotationTemplates,
-  loadAnnotationTemplatesSuccess: loadAnnotationsTemplateSuccess,
-  loadAnnotationTemplatesError
+  loadAnnotationsTemplate,
+  loadAnnotationsTemplateSuccess: loadAnnotationsTemplateSuccess,
+  loadAnnotationsTemplateError
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

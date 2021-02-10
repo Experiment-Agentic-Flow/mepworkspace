@@ -71,6 +71,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
 import { DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
@@ -653,6 +654,25 @@ describe('Orchestration effects', () => {
     expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
+
+  describe('loadAnnotationsTemplate', () => {
+    it('should dispatch loadAnnotationsTemplate action on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is true ', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true }) });
+  
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
+    });
+  
+    it('should dispatch [Wbs] Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is false', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: false }) });
+  
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
+    });
+  })
+
 
   it('should dispatch [Wbs] Load Wbs Reference Data on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
     actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true }) });
