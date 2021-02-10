@@ -3,18 +3,16 @@ import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estima
 import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
-import { DataGridRegion } from './../../regional-grid-configurations/data-grid-region';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
-  region: DataGridRegion;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
@@ -25,10 +23,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit() {
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
-      this.region = region;
-    });
-
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -43,9 +37,5 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-  }
-
-  get dataGridRegion(): typeof DataGridRegion {
-    return DataGridRegion;
   }
 }

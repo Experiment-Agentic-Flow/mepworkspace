@@ -63,14 +63,21 @@
         </ng-template>
     </ng-select>
 
-  <dx-popup [width]="670" [height]="425" [showTitle]="true" [dragEnabled]="false" [closeOnOutsideClick]="true"
-            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal()">
+  <dx-popup [width]="670" [height]="700" [showTitle]="false" [dragEnabled]="false" [closeOnOutsideClick]="true"
+            [(visible)]="popupUploadDrawingVisible" (onHidden)="onCloseUploadModal()" class="graphical-takeoff-upload-drawing-modal">
 
-    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+    <div *dxTemplate="let data of 'content'">
+      <dx-scroll-view [useNative]='false' showScrollbar='always' >
+
         <div class="card upload-card">
           <div class="card-body">
             <div class="row">
-              <div class="col text-center upload-title">{{ t('uploadYourDrawingsModalTitle') }}</div>
+              <div id="uploadTitleContainer" class="col-10 offset-1">{{ t('uploadYourDrawingsModalTitle') }}</div>
+              <div id="closeModalBtnContainer" class="col-1">
+                <button id="closeModalBtn" class="btn close-icon-holder" (click)="closeUploadModal()">
+                  <i class="ticons ticons-content_close"></i>
+                </button>
+              </div>
             </div>
             <div class="uploader-holder">
               <mep-file-upload
@@ -81,8 +88,19 @@
               >
               </mep-file-upload>
             </div>
+
+            <div class="row search-list-holder">
+              <div class="col">
+                <mep-drawings-list 
+                  [drawings]="drawingsAndConversions" 
+                  [isNewGraphicalTakeoff]="true">
+                </mep-drawings-list>
+              </div>
+            </div>
+
           </div>
         </div>
+      </dx-scroll-view>
     </div>
   </dx-popup>
 </div>
