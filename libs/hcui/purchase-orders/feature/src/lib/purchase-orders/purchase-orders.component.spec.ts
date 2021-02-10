@@ -2,9 +2,9 @@ import { Component, Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { DevExtremeModule } from 'devextreme-angular';
 import { BehaviorSubject, of } from 'rxjs';
 import { PurchaseOrdersComponent } from './purchase-orders.component';
+import { DxDataGridModule } from 'devextreme-angular';
 
 describe('PurchaseOrdersComponent', () => {
   let component: PurchaseOrdersComponent;
@@ -46,7 +46,7 @@ describe('PurchaseOrdersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseOrdersComponent, PurchaseOrdersPanelStub, BusyStubDirective],
-      imports: [TranslocoTestingModule, DevExtremeModule],
+      imports: [TranslocoTestingModule, DxDataGridModule],
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: PurchaseOrdersFacade, useValue: purchaseOrdersFacadeStub },
@@ -146,7 +146,7 @@ describe('PurchaseOrdersComponent', () => {
     expect(result).toEqual('');
   });
 
-  fit('should show busy spinner if the current status for the busy spinner is true', () => {
+  it('should show busy spinner if the current status for the busy spinner is true', () => {
     const isBusySubject = new BehaviorSubject<boolean>(true);
     spyOnProperty(purchaseOrdersFacadeStub, 'busySpinnerStatus$').and.returnValue(isBusySubject.asObservable());
 

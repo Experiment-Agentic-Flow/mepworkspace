@@ -20,7 +20,7 @@
       [showBorders]="true"
       [hoverStateEnabled]="true"
     >
-      <dxi-column id="sorter" [visible]="false" dataField="poNumber" sortOrder="asc" name="sorter"> </dxi-column>
+      <dxi-column id="sorter" [visible]="false" dataField="creationDate" sortOrder="desc" name="sorter"> </dxi-column>
       <dxi-column dataField="poNumber" caption="{{ t('poNumber') }}" [allowSorting]="false" cssClass="header-column" [width]="100">
       </dxi-column>
       <dxi-column dataField="status" caption="{{ t('status') }}" [customizeText]="translateStatus" cssClass="header-column" [allowSorting]="false">
@@ -53,9 +53,12 @@
       >
       </dxi-column>
     </dx-data-grid>
-  <div>
-    <mep-purchase-orders-panel [isPanelOpen]="isPurchaseOrdersPanelOpen"
-      (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()">
-    </mep-purchase-orders-panel>
+    <div>
+      <mep-purchase-orders-panel
+        [isPanelOpen]="isPurchaseOrdersPanelOpen"
+        (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
+      >
+      </mep-purchase-orders-panel>
+    </div>
   </div>
 </div>

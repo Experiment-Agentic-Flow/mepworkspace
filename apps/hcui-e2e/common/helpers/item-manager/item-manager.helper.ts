@@ -20,6 +20,7 @@ import { TicksheetPage } from '../../../page-models/estimates/takeoff/ticksheet.
 import { CustomItemPage } from '../../../page-models/item-manager/item-library/custom-item.page';
 import { ItemManagerPage } from '../../../page-models/item-manager/item-manager.page';
 import { EstimatesHelper } from '../estimates/estimates.helper';
+import { ModalPage } from '../../../page-models/item-manager/modal.page';
 
 export class ItemManagerHelper {
   constructor() {
@@ -32,6 +33,7 @@ export class ItemManagerHelper {
     this.HeaderPage = new HeaderPage();
     this.ItemManagerPage = new ItemManagerPage();
     this.ModalHelper = new ModalHelper();
+    this.ModalPage = new ModalPage();
     this.NavigationHelper = new NavigationHelper();
     this.SearchPage = new SearchPage();
     this.SystemsPage = new SystemsPage();
@@ -47,6 +49,7 @@ export class ItemManagerHelper {
   HeaderPage: HeaderPage;
   ItemManagerPage: ItemManagerPage;
   ModalHelper: ModalHelper;
+  ModalPage: ModalPage;
   NavigationHelper: NavigationHelper;
   SearchPage: SearchPage;
   SystemsPage: SystemsPage;
@@ -259,6 +262,7 @@ export class ItemManagerHelper {
 
   public async DisplayAddNewFolderModal() {
     await this.ItemManagerPage.ClickAddNewButton();
+    await browser.sleep(1000);
     await this.ItemManagerPage.ClickAddNewFolderButton();
   }
 
@@ -554,6 +558,26 @@ export class ItemManagerHelper {
 
     await this.SearchPage.ClickAllItemLibraryCategoryChildSubFoldersByName('F5F1L2List3');
     await browser.sleep(5000);
+  }
+
+  public async CreateDuplicateFolder(name) {
+    await this.NavigateToMyContent();
+    await browser.sleep(1000);
+    await this.CreateFolder(name);
+    await browser.sleep(1000);
+    await this.DisplayAddNewFolderModal();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(name);
+  }
+
+  public async CreateDuplicateItemList(name) {
+    await this.NavigateToMyContent();
+    await browser.sleep(1000);
+    await this.CreateItemList(name);
+    await browser.sleep(1000);
+    await this.DisplayAddNewItemListModal();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(name);
   }
 
   public async EditItem(region, initialData, editedData) {
