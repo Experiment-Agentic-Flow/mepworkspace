@@ -3,7 +3,7 @@
   [canTrapFocus]="true"
   [panelWidth]="382"
   direction="right"
-  [isOpen]="isOpen$ | async"
+  [isOpen]="isSliderOpened"
   [showCloseBtn]="false"
   [isHeaderHidden]="false"
   *transloco="let t; read: 'estimateTakeoff.addItem'"
@@ -43,7 +43,7 @@
       </div>
       <mep-pricing-labor
         [priceLaborQuantity]="priceLaborQuantity"
-        [currencySymbol]="currencySymbol$ | async"
+        [currencySymbol]="currencySymbol"
       ></mep-pricing-labor>
     </ng-container>
   </ng-template>
