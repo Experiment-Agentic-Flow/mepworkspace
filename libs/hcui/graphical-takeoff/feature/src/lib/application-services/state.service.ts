@@ -26,4 +26,5 @@ export abstract class StateService {
   abstract loadAll(selectedDrawingId: any): any;
   abstract unloadTakeoff();
   abstract contentProviders$: Observable<ContentProvider[]>
+  abstract convertingDrawings$: Observable<Drawing[]>;
 }
