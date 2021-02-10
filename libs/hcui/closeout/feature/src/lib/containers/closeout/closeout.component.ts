@@ -1,19 +1,24 @@
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
-import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, Output, EventEmitter, OnDestroy, Input } from '@angular/core';
+import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { getCurrencySymbol } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { takeWhile, map, take, filter } from 'rxjs/operators';
 import * as _ from 'lodash';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { diff } from 'deep-object-diff';
-import { FinalPricingPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
+import {
+  FinalPricingPayloadModel,
+  EquipmentPayloadModel,
+  GeneralExpensePayloadModel,
+  LaborPayloadModel,
+  LaborRateType
+} from '@hcworkspace/hcui/closeout/data-access';
 import { watch } from 'rxjs-watcher';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
-
 @Component({
   selector: 'mep-closeout',
   templateUrl: './closeout.component.html',
@@ -56,24 +61,23 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
-  set finalPricingPayloadModel(value: FinalPricingPayloadModel){
-    if(!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
+  set finalPricingPayloadModel(value: FinalPricingPayloadModel) {
+    if (!this._finalPricingPayloadModel || this._finalPricingPayloadModel == undefined) {
       this._finalPricingPayloadModel = value;
-    }
-    else {
-      if (this._finalPricingPayloadModel){
+    } else {
+      if (this._finalPricingPayloadModel) {
         this._finalPricingPayloadModel.id = value.id;
         this._finalPricingPayloadModel.footerProjectTotal = value.footerProjectTotal;
       }
     }
   }
-  get finalPricingPayloadModel(){
+  get finalPricingPayloadModel() {
     return this._finalPricingPayloadModel;
-  };
+  }
 
   @Output() finalPricingChanged: EventEmitter<FinalPricingPayloadModel> = new EventEmitter();
   nextButtonTranslation: string;
-
+  selectedEstimate: Estimate;
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -81,59 +85,71 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     private estimatesFacade: EstimatesFacade,
     private translocoService: TranslocoService,
     private aptrinsic: AptrinsicService,
-    private closeoutStateService: CloseoutStateService
-  ) {}
+    private closeoutStateService: CloseoutStateService) {}
 
   ngOnInit() {
-    this.closeoutFacade.equipment$.pipe(takeWhile(() => this.alive),
-    watch('equipment', 900)
-    ).subscribe(x => {
-
-      this.updatedEquipmentPayload = _.cloneDeep(x);
-      this.equipmentState = x;
-    });
+    this.closeoutFacade.equipment$
+      .pipe(
+        takeWhile(() => this.alive),
+        watch('equipment', 900)
+      )
+      .subscribe(x => {
+        this.updatedEquipmentPayload = _.cloneDeep(x);
+        this.equipmentState = x;
+      });
     this.closeoutFacade.generalExpense$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.updatedGeneralExpensePayload = _.cloneDeep(x);
       this.expenseState = x;
     });
 
-    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)  ).subscribe( x => {
+    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe(x => {
       this.laborState = _.cloneDeep(x);
     });
 
     // Only intention of this subject in closeoutfacade is to provide a way to "route"
     // from a grandhild component (eg, mep-finallabordetail) into a tab or subsection of a closeout tab
     // Note: this.subSection used as @Input on child component (see labor.component for example)
-    this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe( closeoutNavModel => {
+    this.closeoutFacade.closeoutNavModel$.pipe(takeWhile(() => this.alive)).subscribe(closeoutNavModel => {
       this.showPanel(closeoutNavModel.startTab, closeoutNavModel.subSection);
-    })
+    });
 
     this.selectedPanel = 'labor';
-    this.navToLaborLanding = false;//if we're coming from another lib/outside closeout menu, we want
+    this.navToLaborLanding = false; //if we're coming from another lib/outside closeout menu, we want
     //to navigate to rental equipment on RentalEquipment click
     //vs..when we're in a button click of the page, we want to
     //stay on the labor page via LaborLandingShow(true)
     this.closeoutFacade.loadFinalPricing();
 
-
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map(data => {
-        return getCurrencySymbol(data.toString(), "narrow");
-      }
-      ));
+        return getCurrencySymbol(data.toString(), 'narrow');
+      })
+    );
 
-    this.closeoutFacade.finalPricing$.pipe(
+    this.closeoutFacade.finalPricing$
+      .pipe(
         filter(data => !!data),
         takeWhile(() => this.alive)
       )
       .subscribe(data => {
-          this.finalPricingPayloadModel = _.cloneDeep(data);
-          this.finalPricingState = data;
-      })
+        this.finalPricingPayloadModel = _.cloneDeep(data);
+        this.finalPricingState = data;
+      });
 
-    this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate('closeout.header.rentalEquipment');
-    this.featureFlagData$ =  this.closeoutStateService.featureFlagData$;
+    this.nextButtonText = this.nextButtonTranslation = this.translocoService.translate(
+      'closeout.header.rentalEquipment'
+    );
+    this.featureFlagData$ = this.closeoutStateService.featureFlagData$;
+
+    combineLatest([this.estimatesFacade.allEstimates$, this.closeoutFacade.finalPricing$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([estimates, finalPricing]) => finalPricing != null)
+      )
+      .subscribe(([estimates, finalPricing]) => {
+        this.selectedEstimate = estimates.find(estimate => estimate.id === finalPricing.estimateId);
+      });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
@@ -154,42 +170,39 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   onUpdateFooterNav(callingComponent: string) {
     this.callingComponetRef = callingComponent;
     switch (callingComponent) {
-      case 'mep-crewrate':
-        {
-          this.navToLaborLanding = true;
-          this.nextButtonText = this.translocoService.translate('labor');
-          this.selectedPanel = 'labor'
-          this.showLabor = true;
-          this.showEquipment = false;
-          this.showGE = false;
-          this.showSubContractors = false;
-          this.showFinal = false;
-          break;
-        }
-      case 'mep-indirectlabor':
-        {
-          this.navToLaborLanding = true;
-          this.nextButtonText = this.translocoService.translate('labor');
-          this.selectedPanel = 'labor'
-          this.showLabor = true;
-          this.showEquipment = false;
-          this.showGE = false;
-          this.showSubContractors = false;
-          this.showFinal = false;
-          break;
-        }
-      case 'mep-breakmaster':
-        {
-          this.navToLaborLanding = true;
-          this.nextButtonText = this.translocoService.translate('labor');
-          this.selectedPanel = 'labor'
-          this.showLabor = true;
-          this.showEquipment = false;
-          this.showGE = false;
-          this.showSubContractors = false;
-          this.showFinal = false;
-          break;
-        }
+      case 'mep-crewrate': {
+        this.navToLaborLanding = true;
+        this.nextButtonText = this.translocoService.translate('labor');
+        this.selectedPanel = 'labor';
+        this.showLabor = true;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = false;
+        this.showFinal = false;
+        break;
+      }
+      case 'mep-indirectlabor': {
+        this.navToLaborLanding = true;
+        this.nextButtonText = this.translocoService.translate('labor');
+        this.selectedPanel = 'labor';
+        this.showLabor = true;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = false;
+        this.showFinal = false;
+        break;
+      }
+      case 'mep-breakmaster': {
+        this.navToLaborLanding = true;
+        this.nextButtonText = this.translocoService.translate('labor');
+        this.selectedPanel = 'labor';
+        this.showLabor = true;
+        this.showEquipment = false;
+        this.showGE = false;
+        this.showSubContractors = false;
+        this.showFinal = false;
+        break;
+      }
     }
     this.callingComponetRef = null;
   }
@@ -238,7 +251,7 @@ export class CloseoutComponent implements OnInit, OnDestroy {
 
       case 'labor':
       default:
-        this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
+        this.closeoutFacade.LaborLandingShow(true); //is false on init intentionally
         this.nextButtonText = this.nextButtonTranslation;
         this.showLabor = true;
         this.showEquipment = false;
@@ -293,15 +306,14 @@ export class CloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.DirectLaborTotalsShow(true);
 
         this.selectedPanel = 'labor';
-        if (this.navToLaborLanding)//infers we're showing/hiding page content via button clicks vs original navigation to page
-        {
-          this.closeoutFacade.LaborLandingShow(true);//is false on init intentionally
+        if (this.navToLaborLanding) {
+          //infers we're showing/hiding page content via button clicks vs original navigation to page
+          this.closeoutFacade.LaborLandingShow(true); //is false on init intentionally
           this.nextButtonText = this.nextButtonTranslation;
           this.showLabor = true;
           this.showEquipment = false;
-        }
-        else //infers original navigation to this page where this.navToLaborLanding = false
-        {
+        } //infers original navigation to this page where this.navToLaborLanding = false
+        else {
           this.nextButtonText = this.translocoService.translate('closeout.header.generalExpenses');
           this.showLabor = false;
           this.showEquipment = true;
@@ -321,11 +333,10 @@ export class CloseoutComponent implements OnInit, OnDestroy {
   }
 
   onFocusInAction(e: any) {
-    const inputEl = e.element.querySelector(".dx-texteditor-input");
+    const inputEl = e.element.querySelector('.dx-texteditor-input');
     inputEl.selectionStart = 0;
     inputEl.selectionEnd = inputEl.value.length;
   }
-
 
   //  ** begin aptrinsic
   aptriniscHandleDataChange(e) {
@@ -337,16 +348,31 @@ export class CloseoutComponent implements OnInit, OnDestroy {
     var ekp = diff(this.finalPricingState, this.finalPricingPayloadModel);
     var keys = Object.keys(ekp);
 
-    if(keys[0] === "footerTax") {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    if (keys[0] === 'footerTax') {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
+        [this.aptrinsic.Activity]: 'Final Pricing',
+        [this.aptrinsic.Level]: 'Estimate',
+        [this.aptrinsic.IsChange]: changed,
+        [this.aptrinsic.Value]: e.value
+      });
     }
 
-    if (keys[0] === "footerOverhead") {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    if (keys[0] === 'footerOverhead') {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
+        [this.aptrinsic.Activity]: 'Final Pricing',
+        [this.aptrinsic.Level]: 'Estimate',
+        [this.aptrinsic.IsChange]: changed,
+        [this.aptrinsic.Value]: e.value
+      });
     }
 
-    if (keys[0] === "footerMarkup") {
-      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Final Pricing", [this.aptrinsic.Level]: "Estimate", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: e.value });
+    if (keys[0] === 'footerMarkup') {
+      this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
+        [this.aptrinsic.Activity]: 'Final Pricing',
+        [this.aptrinsic.Level]: 'Estimate',
+        [this.aptrinsic.IsChange]: changed,
+        [this.aptrinsic.Value]: e.value
+      });
     }
   }
 
@@ -359,34 +385,48 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       var ekp = diff(this.equipmentState, equipment);
       this.iterate(ekp);
 
-      if (this.key !== "delete" ) {
-        if (this.key === "tax") {
+      if (this.key !== 'delete') {
+        if (this.key === 'tax') {
           let changed = true;
-          if( this.equipmentState.equipmentList[this.index].tax === 0) {
+          if (this.equipmentState.equipmentList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
+            [this.aptrinsic.Activity]: 'Rental Equipment',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
 
-        if (this.key === "overhead") {
+        if (this.key === 'overhead') {
           let changed = true;
-          if( this.equipmentState.equipmentList[this.index].overhead === 0) {
+          if (this.equipmentState.equipmentList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
+            [this.aptrinsic.Activity]: 'Rental Equipment',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
 
-        if (this.key === "markup") {
+        if (this.key === 'markup') {
           let changed = true;
-          if( this.equipmentState.equipmentList[this.index].markup === 0) {
+          if (this.equipmentState.equipmentList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "Rental Equipment", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
+            [this.aptrinsic.Activity]: 'Rental Equipment',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
       }
-    }
-    catch(e) {
-      console.error("handle equipment failure " + e);
+    } catch (e) {
+      console.error('handle equipment failure ' + e);
     }
   }
 
@@ -399,54 +439,66 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       var ekp = diff(this.expenseState, expense);
       this.iterate(ekp);
 
-      if (this.key !== "delete" ) {
-        if (this.key === "tax") {
+      if (this.key !== 'delete') {
+        if (this.key === 'tax') {
           let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].tax === 0) {
+          if (this.expenseState.generalExpenseList[this.index].tax === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeTax, {
+            [this.aptrinsic.Activity]: 'General Expenses',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
 
-        if (this.key === "overhead") {
+        if (this.key === 'overhead') {
           let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].overhead === 0) {
+          if (this.expenseState.generalExpenseList[this.index].overhead === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeOverhead, {
+            [this.aptrinsic.Activity]: 'General Expenses',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
 
-        if (this.key === "markup") {
+        if (this.key === 'markup') {
           let changed = true;
-          if( this.expenseState.generalExpenseList[this.index].markup === 0) {
+          if (this.expenseState.generalExpenseList[this.index].markup === 0) {
             changed = false;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {[this.aptrinsic.Activity]: "General Expenses", [this.aptrinsic.Level]: "Item", [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value   });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeMarkup, {
+            [this.aptrinsic.Activity]: 'General Expenses',
+            [this.aptrinsic.Level]: 'Item',
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value
+          });
         }
       }
-    }
-    catch(e) {
-      console.error("handle expense failure " + e);
+    } catch (e) {
+      console.error('handle expense failure ' + e);
     }
   }
 
   iterate(obj) {
     if (obj) {
       Object.keys(obj).forEach(key => {
-
         const parse = Number(key);
 
-        if( !isNaN(parse)) {
+        if (!isNaN(parse)) {
           this.index = parse;
         }
         if (typeof obj[key] === 'object') {
-          this.iterate(obj[key])
-        }
-        else {
+          this.iterate(obj[key]);
+        } else {
           this.key = key;
           this.value = obj[key];
         }
-      })
+      });
     }
   }
 
@@ -460,66 +512,77 @@ export class CloseoutComponent implements OnInit, OnDestroy {
       this.iterate(ekp);
 
       let bothPopulated = false;
-      let tableType = "Average";
+      let tableType = 'Average';
       if (labor.rateType === LaborRateType.Crew) {
-        tableType = "Calculated";
+        tableType = 'Calculated';
       }
 
-      if (this.key !== "delete" ) {
-        if (this.key === "burden") {
+      if (this.key !== 'delete') {
+        if (this.key === 'burden') {
           let changed = true;
           if (labor.rateType === LaborRateType.Blended) {
             if (this.laborState.blended.burden === 0) {
               changed = false;
             }
             bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          }
-          else {
+          } else {
             if (this.laborState.crewItemList[this.index].burden === 0) {
               changed = false;
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeBurden, {
+            [this.aptrinsic.TableType]: tableType,
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value,
+            [this.aptrinsic.AreBothPopulated]: bothPopulated
+          });
         }
 
-        if (this.key === "fringe") {
+        if (this.key === 'fringe') {
           let changed = true;
           if (labor.rateType === LaborRateType.Blended) {
             if (this.laborState.blended.fringe === 0) {
               changed = false;
             }
             bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          }
-          else {
+          } else {
             if (this.laborState.crewItemList[this.index].fringe === 0) {
               changed = false;
             }
             bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
           }
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, { [this.aptrinsic.TableType]: tableType, [this.aptrinsic.IsChange]: changed, [this.aptrinsic.Value]: this.value, [this.aptrinsic.AreBothPopulated]:  bothPopulated  });
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeFringe, {
+            [this.aptrinsic.TableType]: tableType,
+            [this.aptrinsic.IsChange]: changed,
+            [this.aptrinsic.Value]: this.value,
+            [this.aptrinsic.AreBothPopulated]: bothPopulated
+          });
         }
 
-        if (this.key === "description") {
-          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, { [this.aptrinsic.RowNum]: this.index, [this.aptrinsic.NewName]: this.value });
+        if (this.key === 'description') {
+          this.aptrinsic.aptrinsicTrack(this.aptrinsic.CL_ChangeCalcLaborName, {
+            [this.aptrinsic.RowNum]: this.index,
+            [this.aptrinsic.NewName]: this.value
+          });
         }
       }
-
-
-    }
-    catch(e) {
-      console.error("handle labor failure " + e);
+    } catch (e) {
+      console.error('handle labor failure ' + e);
     }
   }
 
   // ** end aptrinsic
 
+  exportEstimate() {
+    this.closeoutStateService.exportEstimate(this.selectedEstimate);
+  }
+
   ngOnDestroy() {
     // Ensure pricing data is not preserved on state when going estimate1 -> estimates -> new estimate
     this.closeoutFacade.resetFinalPricing();
     // Set some default values for the closeout nav/routing tracker
-    this.closeoutFacade.setCloseoutNavModel( { startTab: 'labor', subSection: null } );
+    this.closeoutFacade.setCloseoutNavModel({ startTab: 'labor', subSection: null });
     this.alive = false;
   }
-
 }

@@ -7,7 +7,7 @@ import { FilterPanelComponent } from './filter-panel.component';
 import { ISearchFilterPanelComponent } from '@hcworkspace/shared/content-search/ui';
 import { EventEmitter } from '@angular/core';
 import { MockDirective } from 'ng-mocks';
-import { BusyDirective } from '@hcworkspace/utils-common';
+import { SpinnerDirective } from '@hcworkspace/shared/ui';
 import { By } from '@angular/platform-browser';
 
 describe('FilterPanelComponent', () => {
@@ -40,7 +40,7 @@ describe('FilterPanelComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(BusyDirective)],
+      declarations: [FilterPanelComponent, ContentHostDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: ComponentCreatorService, useFactory: () => componentCreatorServiceStub },
         { provide: ContentProviderFacade, useFactory: () => contentproviderFacadeStub },
@@ -81,9 +81,9 @@ describe('FilterPanelComponent', () => {
     const fixture = TestBed.createComponent(FilterPanelComponent);
     fixture.detectChanges();
 
-    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+    const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-    expect(busy.mepBusy).toBeTruthy();
+    expect(busy.mepSpinner).toBeTruthy();
   });
 
   it('should not display a busy spinner when loading filters is complete', () => {
@@ -93,9 +93,9 @@ describe('FilterPanelComponent', () => {
     const fixture = TestBed.createComponent(FilterPanelComponent);
     fixture.detectChanges();
 
-    const busy = fixture.debugElement.query(By.directive(BusyDirective)).injector.get(BusyDirective);
+    const busy = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
 
-    expect(busy.mepBusy).toBeFalsy();
+    expect(busy.mepSpinner).toBeFalsy();
   });
 
   describe('Filter Panel Component Inputs', () => {
@@ -139,7 +139,7 @@ describe('FilterPanelComponent', () => {
 
     it('should stop subscriptions after the panel is destroyed', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: { paginationMode: 'client' } });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: { paginationMode: 'client' } });
 
       const contentSearchFacade = TestBed.inject(ContentSearchFacade) as ContentSearchFacade;
       const filterSource = new BehaviorSubject([]);
@@ -163,7 +163,7 @@ describe('FilterPanelComponent', () => {
   describe('Filter Panel Component Outputs', () => {
     it('should update the selected filters when a filter is expanded to include the expanded filter', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -184,7 +184,7 @@ describe('FilterPanelComponent', () => {
 
     it('should update the selected filters to be the parents of the collapsed filter', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);
@@ -206,7 +206,7 @@ describe('FilterPanelComponent', () => {
 
     it('should update the selected filters when a filter selection is changed', () => {
       const contentProviderFacade = TestBed.inject(ContentProviderFacade) as ContentProviderFacade;
-      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchProvider: {} });
+      contentProviderFacade.selectedContentProvider$ = of(<any>{ id: '1', searchAdapter: {} });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
       componentCreatorService.loadComponent = () => of(filterComponentMock);

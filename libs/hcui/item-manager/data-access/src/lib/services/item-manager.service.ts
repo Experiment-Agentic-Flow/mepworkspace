@@ -5,7 +5,7 @@ import { catchError } from 'rxjs/operators';
 import { TakeoffList } from '../models/takeoff-list.model';
 import { ItemManagerObject, Discriminator, Origin, PartViewModel } from '../models/item-manager.model';
 import { Observable, of } from 'rxjs';
-import { CreateCustomItemFormModel } from '@hcworkspace/hcui/shared/ui';
+import { CustomItemFormModel } from '../models/custom-item-form.model';
 
 @Injectable( )
 export class ItemManagerService {
@@ -64,8 +64,12 @@ export class ItemManagerService {
     return this.httpClient.put<TakeoffList>(`${this.config.itemManagerFolderURI}/takeofflist`, takeoffList)
   }
 
-  createCustomItem(customItem: CreateCustomItemFormModel): Observable<PartViewModel> {
+  createCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
     return this.httpClient.post<PartViewModel>(this.config.itemManagerPartURI, customItem);
+  }
+
+  updateCustomItem(customItem: CustomItemFormModel): Observable<PartViewModel> {
+    return this.httpClient.put<PartViewModel>(this.config.itemManagerPartURI, customItem);
   }
 
   loadMaterialsList(): Observable<string[]> {

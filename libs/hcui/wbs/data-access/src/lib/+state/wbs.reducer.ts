@@ -1,11 +1,15 @@
 import { createReducer, on } from '@ngrx/store';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import * as WbsActions from './wbs.actions';
+import { WbsNode } from '../models/wbs-node';
+
 export const wbsFeatureKey = 'workBreakdownStructures';
 
 export interface WbsState {
-  customerHasWbsForest: boolean;
-  wbsReferenceData: WbsReferenceData[];
+  customerForest: string;
+  wbsReferenceDataList: WbsReferenceData[];
+  nodes: WbsNode[];
+  lastCreatedNode: WbsNode;
 }
 
 export interface WbsPartialState {
@@ -13,19 +17,53 @@ export interface WbsPartialState {
 }
 
 export const initialState: WbsState = {
-  customerHasWbsForest: false,
-  wbsReferenceData: null
+  customerForest: undefined,
+  wbsReferenceDataList: null,
+  nodes: [],
+  lastCreatedNode: null
 };
 
 export const reducer = createReducer(
   initialState,
   on(WbsActions.createCustomerForestWbsSuccess, (state, action) => ({
     ...state,
-    customerHasWbsForest: true
+    customerForest: action.wbsTreeResponse.forestId
   })),
-
   on(WbsActions.loadWbsReferenceDataSuccess, (state, action) => ({
     ...state,
-    wbsReferenceData: action.payload
+    wbsReferenceDataList: action.payload
+  })),
+  on(WbsActions.setCustomerForest, (state, action) => ({
+    ...state,
+    customerForest: action.forestId
+  })),
+  on(WbsActions.loadNodes, (state) => ({
+    ...state,
+    nodes: []
+  })),
+  on(WbsActions.loadNodesSuccess, (state, action) => ({
+    ...state,
+    nodes: action.payload
+  })),
+  on(WbsActions.prepareNodeCreation, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.createNode, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.createNodeSuccess, (state, action) => ({
+    ...state,
+    nodes: [...state.nodes, action.node],
+    lastCreatedNode: action.node
+  })),
+  on(WbsActions.wbsError, (state) => ({
+    ...state,
+    lastCreatedNode: null
+  })),
+  on(WbsActions.wbsSetupError, (state) => ({
+    ...state,
+    lastCreatedNode: null
   }))
 );

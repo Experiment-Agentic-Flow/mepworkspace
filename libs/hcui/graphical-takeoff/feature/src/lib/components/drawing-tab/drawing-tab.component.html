@@ -1,3 +1,88 @@
 <div class="drawing-tab" *transloco="let t; read:'graphicalTakeoff'">
-    {{drawings && drawings.length > 0 ? drawings[0].name : t('loading')+"..."}} <i class="ticons ticons-arrow_drop_down"></i>
+    <ng-select
+        [items]="drawings"
+        bindLabel="name"
+        [multiple]="false"
+        [clearable]="false"
+        placeholder="loading..."
+        [(ngModel)]="selectedDrawing"
+        [searchable]="false"
+        (change)="onSelectedDrawingChanged($event)"
+        [isOpen] ="isOpen"
+        [closeOnSelect]="false"
+    >
+        <!-- FILTER WAS IMPLEMENTED BUT OUT OF SCOPE FOR THE TICKET AFTER TALKING TO BROOKE
+        <ng-template ng-header-tmp>
+            <div class="drawing-select-filter">
+                <div class="t-input-icon ticons ticons-filter"></div>
+                <input
+                type="text"
+                class="t-input input-with-icon"
+                placeholder="Filter list"
+                />
+            </div>
+        </ng-template> -->
+        <!-- <ng-template ng-label-tmp let-item="item">
+            <img height="15" width="15" [src]="item.avatar" />
+            <b>{{ item.name }}</b> is cool
+        </ng-template> -->
+        <ng-template ng-option-tmp let-item="item" let-index="index">
+            <div class="drawing-option" [ngClass]="{ 'drawing-option-selected' : item.id == (selectedDrawing.id), 'no-drawing' : item.isDigitalDrawing}">
+                <div class="drawing-option-namescale">
+                    <div class="drawing-option-name">
+                        {{item.name}}
+                    </div>
+                    <div class="drawing-option-scale">
+                        {{t('footer.scale')}}:
+                        <span *ngIf="item.scaleId && item.scaleId != 'Not Set'" class="drawing-option-scale-value">
+                            {{getScaleStringById(item.scaleId)}}
+                        </span>
+                        <span *ngIf="!item.scaleId || item.scaleId == 'Not Set'" class="drawing-option-scale-value no-scale">
+                            {{t('drawingScale.noScaleSet')}}
+                        </span>
+
+                    </div>
+                </div>
+                <div class="drawing-option-selected">
+                    <i class="ticons ticons-check"></i>
+                </div>
+                <div class="drawing-option-delete" *ngIf="item.isDigitalDrawing">
+                    <i class="ticons ticons-solid_trash" (click)="onDeleteClicked(item, $event)">
+                    </i>
+                </div>
+            </div>
+        </ng-template>
+        <ng-template ng-footer-tmp>
+            <div class="drawing-select-footer">
+              <div class="drawing-select-footer-upload">
+                <button id="uploadDrawing" class="t-button ghost-button x-small" (click)="onOpenUploadModal()">
+                  <i class="ticons ticons-add_circle_outline"></i>{{ t('upload')}}
+                </button>
+              </div>
+            </div>
+        </ng-template>
+    </ng-select>
+
+  <dx-popup [width]="670" [height]="425" [showTitle]="true" [dragEnabled]="false" [closeOnOutsideClick]="true"
+            [(visible)]="popupUploadDrawingVisible" [showCloseButton]="true" (onHidden)="onCloseUploadModal()">
+
+    <div *dxTemplate="let data of 'content'" class="fill-modal-space">
+        <div class="card upload-card">
+          <div class="card-body">
+            <div class="row">
+              <div class="col text-center upload-title">{{ t('uploadYourDrawingsModalTitle') }}</div>
+            </div>
+            <div class="uploader-holder">
+              <mep-file-upload
+                [uploadUrl]="uploadUrl"
+                [httpHeaders]="uploadHeaders"
+                (uploaded)="handleFileUploadComplete($event)"
+                (uploadError)="handleFileUploadError($event)"
+              >
+              </mep-file-upload>
+            </div>
+          </div>
+        </div>
+    </div>
+  </dx-popup>
 </div>

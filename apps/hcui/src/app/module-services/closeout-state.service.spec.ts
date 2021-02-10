@@ -1,8 +1,10 @@
+import { provideMockStore } from '@ngrx/store/testing';
 import { HideSystemsService } from '../services/hide-systems.service';
 import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { CloseoutStateApiService } from './closeout-state.service';
-import { LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
+import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 
 describe('TakeoffStateService', () => {
   beforeEach(() => {
@@ -16,7 +18,9 @@ describe('TakeoffStateService', () => {
       providers: [
         CloseoutStateApiService,
         { provide: HideSystemsService, useFactory: () => hideSystemsServiceStub },
-        { provide: LicenseFacade, useValue: {} }
+        { provide: LicenseFacade, useValue: {} },
+        EstimateExportFacade,
+        provideMockStore()
       ]
     });
   });
@@ -36,4 +40,16 @@ describe('TakeoffStateService', () => {
 
     expect(emits[0]).toEqual(true);
   });
+  it('should export estimate on click', () => {
+    const exportEstimateFacade: EstimateExportFacade = TestBed.inject(EstimateExportFacade)
+    const exportSpy = spyOn(exportEstimateFacade,'exportEstimate')
+
+    const subject: CloseoutStateApiService = TestBed.inject(CloseoutStateApiService);
+    const estimate: any = {}
+
+    subject.exportEstimate(estimate);
+
+    expect(exportSpy).toHaveBeenCalled();
+  });
+
 });

@@ -4,7 +4,7 @@ import { Injectable } from '@angular/core';
 import { Observable, combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
-import { AuthFacade, LicenseFacade } from '@hcworkspace/persist';
+import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/summary/feature';
 import { LuckinsFacade } from '@hcworkspace/luckinsmodule';
@@ -14,7 +14,7 @@ import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { getCurrencySymbol } from '@angular/common';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
@@ -47,7 +47,7 @@ export class SummaryFeatureStateService extends StateService {
 
   constructor(
     estimatesFacade: EstimatesFacade,
-    authFacade: AuthFacade,
+    mepAuthenticateFacade: MepAuthenticateFacade,
     licenseFacade: LicenseFacade,
     contactsFacade: ContactsFacade,
     private luckinsFacade: LuckinsFacade,
@@ -55,12 +55,12 @@ export class SummaryFeatureStateService extends StateService {
     contentViewTypeService: ContentViewTypeService
   ) {
     super();
-    this.sessionToken$ = authFacade.sessionToken$;
-    this.userId$ = authFacade.userId$;
+    this.sessionToken$ = mepAuthenticateFacade.sessionToken$;
+    this.userId$ = mepAuthenticateFacade.userId$;
     this.currency$ = estimatesFacade.currency$;
     this.currencySymbol$ = this.currency$.pipe(
-      filter(currency => !!currency),
-      map(currency => {
+      filter((currency) => !!currency),
+      map((currency) => {
         return getCurrencySymbol(currency.toString(), 'narrow');
       })
     );
@@ -80,11 +80,11 @@ export class SummaryFeatureStateService extends StateService {
 
     this.datePriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.datePriceUpdateAvailable)
+      map((e) => e.datePriceUpdateAvailable)
     );
     this.isPriceUpdateAvailable$ = estimatesFacade.selectedEstimates$.pipe(
       take(1),
-      map(e => e.priceUpdateAvailable as boolean)
+      map((e) => e.priceUpdateAvailable as boolean)
     );
 
     this.contacts$ = contactsFacade.contacts$;

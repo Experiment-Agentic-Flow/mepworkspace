@@ -30,14 +30,11 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { AccessGuard } from '@hcworkspace/meplicense';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 
 export const estimatesRoutes: Route[] = [
   {
     path: '',
     component: EstimatesComponent,
-    canActivate: [MepAuthGuard, AccessGuard],
     resolve: {
       EstimatesResolverService,
       user: UserResolverService

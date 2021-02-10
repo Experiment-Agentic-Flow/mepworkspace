@@ -11,7 +11,7 @@ describe('LuckinsIghProviderConfig', () => {
     const mockLuckinsIghSearchProvider = {};
 
     const translocoServiceStub: TranslocoService = <any>{
-      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeNameSwiss }  }),
+      events$: of({ type: 'translationLoadSuccess', payload: { scope: scopeNameSwiss } }),
       translate(item) { return item; }
     };
 
@@ -34,17 +34,23 @@ describe('LuckinsIghProviderConfig', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content name', () => {
+  it('should configure the content provider name', () => {
     const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
     expect(subject.providerName).toBeDefined();
   });
 
-  it('should configure the content search provider', () => {
+  it('should configure the content provider key', () => {
+    const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
+
+    expect(subject.providerName).toBeDefined();
+  });
+
+  it('should configure the content search adapter', () => {
     const mockAdapter = TestBed.inject(LuckinsIghSearchProvider);
     const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockAdapter);
+    expect(subject.searchAdapter).toBe(mockAdapter);
   });
 
   describe('Results Component Configuration', () => {
@@ -70,13 +76,13 @@ describe('LuckinsIghProviderConfig', () => {
       ));
     });
 
-    it('should display the Finish column', () => {
+    it('should display the Material column', () => {
       const subject = TestBed.inject(LuckinsIghProviderConfig) as LuckinsIghProviderConfig;
 
       expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
         [{
           dataField: 'finish',
-          caption: 'luckinsIghProvider.finish'
+          caption: 'luckinsIghProvider.material'
         }]
       ));
     });

@@ -8,9 +8,25 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../testreports',
+      outputFile: 'logger.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../coverage/libs/logger'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../testreports/logger/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
@@ -20,6 +36,7 @@ module.exports = function(config) {
           lines: 76
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };

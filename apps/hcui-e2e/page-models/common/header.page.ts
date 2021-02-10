@@ -18,6 +18,7 @@ export class HeaderPage {
   UserName = element(by.css('[class="user-name"]'));
   UserSettings = element(by.id('settings-cog'));
   ContantactsLink = element(by.id('contactsMenuLink'));
+  SitesLink = element(by.id('sitesMenuLink'));
 
   public async GetEstimateName() {
     await this.EventHandler.GetElementText(this.EstimateName);
@@ -71,4 +72,9 @@ export class HeaderPage {
   public async ClickContactsLink() {
     await this.EventHandler.Click(this.ContantactsLink);
   }
+
+  public async ClickSitesLink() {
+    await this.EventHandler.Click(this.SitesLink);
+  }
+
 } // end HeaderPage

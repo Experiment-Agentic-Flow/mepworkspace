@@ -11,6 +11,7 @@
   "continue": "Continue",
   "statusLabel": "Status",
   "ok": "Ok",
+  "clear": "Clear",
   "estimates": {
     "createEstimate": "Create Estimate",
     "filterEstimates": "Filter estimates",
@@ -261,8 +262,9 @@
     "selectSystems": "Next: Systems",
     "continueWithoutDrawings": "Continue without drawings",
     "deleteDrawing": "Delete drawing",
+    "delete": "Delete",
     "cannotDeleteMessage": "You can not remove this drawing from this estimate because there are takeoffs or annotations already associated with this drawing.",
-    "removeDrawing": "Remove Drawing",
+    "cannotDeleteHeader": "Unable to delete drawing",
     "sureToDelete": "Are you sure you want to delete the drawing \"{{drawingName}}\" ?",
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
@@ -283,7 +285,8 @@
     "contractManagement": "Contract Management",
     "myContent": "My Content",
     "companySettings": "Company Settings",
-    "contacts": "Contacts"
+    "contacts": "Contacts",
+    "sites": "Sites"
   },
   "systems": {
     "title": "Define your systems",
@@ -474,7 +477,7 @@
       "general": " ",
       "expenses": "Overheads",
       "finalTotalMarkup": "Final Total Markups and Taxes",
-      "estimateExportButton" : "Download Estimate"
+      "estimateExportButton": "Download Estimate"
     },
     "grid": {
       "noData": "No data"
@@ -548,7 +551,15 @@
     "auditTrail": "Audit Trail"
   },
   "graphicalTakeoff":{
-    "loading": "Loading"
+    "loading": "Loading",
+    "footer": {
+      "scale": "Scale"
+    },
+    "drawingScale": {
+      "noScaleSet": "No Scale Set"
+    },
+    "upload": "Upload",
+    "uploadYourDrawingsModalTitle": "Upload your drawings"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
@@ -565,7 +576,7 @@
       "discountMultiplier": "Discount Multiplier",
       "labor": "Labour",
       "hrs": "Hrs",
-      "pricePerUnit": "Price / Labour Unit",
+      "priceLaborUnit": "Price / Labour Unit",
       "netPrice": "Net Price",
       "pricePer": "Price per",
       "totalPrice": "Total Price",
@@ -586,8 +597,23 @@
         "between": "Between"
       }
     },
+    "addItem": {
+      "takeoffItem": "Takeoff Item",
+      "commit": "Commit",
+      "cancel": "Cancel",
+      "itemDescription": "Item Description",
+      "size": "Size",
+      "catalogNumber": "Catalogue Number"
+    },
     "customItem": {
-      "customItemTitle": "Create and Takeoff Item"
+      "customItemTitle": "Create and Takeoff Item",
+      "commit": "Create and Commit"
+    },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} successfully deleted from Audit Trail"
+    },
+    "footer": {
+      "nextSummary": "Next: Summary"
     }
   },
   "takeoff": {
@@ -723,6 +749,7 @@
   "itemManager": {
     "addTakeofflistError": "An error occured while saving the takeoff list. Please try again.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
     "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Managed items could not be loaded",
@@ -792,6 +819,7 @@
     "labor": "Labour",
     "pricePer": "Price / Labour Unit",
     "quantityIs": "Quantity Is",
+    "catalogNumber": "Catalogue Number",
     "noItemsMessage": "There are no items here! Click \"Create Item\" to add your first item to this item list."
   },
   "sidebar": {
@@ -866,6 +894,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
+    "editItemPanelTitle": "Edit Row",
     "itemDescription": "Item Description",
     "itemDescriptionPlaceholder": "Enter Description",
     "itemNameRequired": "Description is required",
@@ -897,6 +926,8 @@
     "count-based": "Count Based",
     "length-based": "Length Based",
     "clearButtonText": "Clear",
+    "cancelButtonText": "Cancel",
+    "saveButtonText": "Save",
     "submitButtonText": "Create",
     "deleteDialog": {
       "title": "Delete Item",
@@ -943,8 +974,19 @@
     "stateProvince": "State / Province / Region",
     "postalCode": "ZIP / Postal Code",
     "country": "Country",
+    "siteNamePlaceholder":"Enter site name",
+    "addressLine1Placeholder":"Enter address line 1",
+    "addressLine2Placeholder":"Enter address line 2",
+    "cityPlaceholder":"Enter city",
+    "stateProvincePlaceholder":"Enter state / province / region",
+    "postalCodePlaceholder":"Enter ZIP / postal code",
+    "countryPlaceholder":"Enter country",
+    "noCountriesFound":"No country found",
     "failedLoadSites": "Failed to load sites",
-    "failedSaveSite": "Failed to save the site"
+    "failedSaveSite": "Failed to save the site",
+    "failedDeleteSite": "Failed to delete the site",
+    "deleteSite":"Delete Site",
+    "warningDelete":"Are you sure you want to delete this site?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Item Description",
@@ -971,8 +1013,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Work Breakdown",
-      "workBreakdownPlaceholder": "Type to filter or enter a new tag"
+      "workBreakdownSection": "Work Breakdown",
+      "workBreakdownPlaceholder": "Filter or add new tag"
     }
   },
   "countries": {
@@ -1228,5 +1270,66 @@
     "YE": "Yemen",
     "ZM": "Zambia",
     "ZW": "Zimbabwe"
+  },
+  "itemQuantity": {
+    "quantity": "Quantity",
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Pricing and Labour",
+    "price": "Price",
+    "priceLaborUnit": "Price / Labour Unit",
+    "totalPrice": "Total Price",
+    "labor": "Labour",
+    "totalLabor": "Total Labour",
+    "hrs": "Hrs",
+    "noData": "No data",
+    "priceValidationRangeMessage": "Price must be a number between 0.00 and 99999.00",
+    "laborValidationRangeMessage": "Labour must be a value of 0.0 or greater",
+    "priceLaborValidationRangeMessage": "This value must be a number greater than 0"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Name",
+      "description": "Description",
+      "creationDate": "Creation Date",
+      "status": "Status"
+    },
+    "failedLoadContracts": "Failed to load contracts"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Final Pricing",
+      "estimateExport": "Estimate Export",
+      "estimateName": "Estimate name",
+      "estimateNumber": "Estimate Number",
+      "laborUnits": "Labour Units",
+      "measurementUnits": "Measurement Units",
+      "contentLanguage": "Content language",
+      "totalLaborHours": "Total Labour Hours",
+      "projectTotal": "Estimate Total",
+      "finalTotalMarkup": "Final Total Markups and Taxes",
+      "material": "Material",
+      "labor": "Labour",
+      "equipment": "Prelims",
+      "expenses": "Overheads",
+      "tax": "Tax",
+      "subtotal": "Sub-Total",
+      "overhead": "Overhead",
+      "markup": "Markup",
+      "total": "Total",
+      "adjustment": "Adjustment",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Sub-contractors",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings":{
+      "drawingsSheet": "Drawings",
+      "drawing": "Drawing",
+      "uploaded": "Uploaded"
+    }
   }
 }

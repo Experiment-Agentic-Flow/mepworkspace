@@ -8,18 +8,35 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../testreports',
+      outputFile: 'shared-content-search-data-access.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/shared/content-search/data-access'),
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/shared-content-search-data-access/coverage'),
       thresholds: {
         emitWarning: false,
         global: {
-          statements: 100,
-          branches: 100,
+          statements: 99,
+          branches: 95,
           functions: 100,
-          lines: 100,
+          lines: 99,
         }
       }
-    }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };

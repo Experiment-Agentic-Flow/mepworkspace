@@ -1,3 +1,4 @@
+import { AuditTrailLoadService } from './../../../../../data-access/src/lib/services/audit-trail-load.service';
 import { using } from 'jasmine-test-cases';
 import { DataGridRegion } from '../../../lib/regional-grid-configurations/data-grid-region';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
@@ -6,6 +7,8 @@ import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-a
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import CustomStore from 'devextreme/data/custom_store';
+import * as $ from 'jquery';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -16,12 +19,16 @@ describe('TakeoffAuditTrailComponent', () => {
       return of();
     },
     get selectedEstimateId$() {
-      return of();
+      return of('test');
     },
     get accessToken$() {
       return of('testToken');
     },
     region$: of()
+  };
+
+  const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
+    getLoadFunction() {}
   };
 
   const config: EstimateTakeoffConfig = <any>{
@@ -35,7 +42,8 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
-        { provide: EstimateTakeoffConfig, useFactory: () => config }
+        { provide: EstimateTakeoffConfig, useFactory: () => config },
+        { provide: AuditTrailLoadService, useFactory: () => auditTrailLoadServiceStub }
       ]
     }).compileComponents();
   }));
@@ -85,6 +93,28 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component.auditTrail.key()).toEqual('id');
   });
 
+  it('should check value of the audit trail data source on load', () => {
+    const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
+
+    spyOn(auditTrailLoadService, 'getLoadFunction').and.returnValue(() => {
+      const deferred = $.Deferred();
+      const _ = new Promise<any>((resolve, _) => resolve([{ id: 123, itemName: 'widget' }])).then(value =>
+        deferred.resolve(value)
+      );
+
+      return deferred.promise();
+    });
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.auditTrail).toBeDefined();
+    expect(component.auditTrail.key()).toEqual('id');
+    component.auditTrail.load().done(result => expect(result[0].id).toEqual(123));
+  });
+
   it('should set the accessToken and content type on the onBeforeSend method', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -94,21 +124,5 @@ describe('TakeoffAuditTrailComponent', () => {
     const result = component.onBeforeSend('', options, 'testToken');
 
     expect(result.headers['Authorization']).toEqual('testToken');
-  });
-
-
-  it('onRowRemoved() should call refresh()', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.auditTrail = <any>{ reload() {} };
-    const refreshSpy = spyOn(component.auditTrail, 'reload').and.callFake(() => Promise.resolve());
-
-    // Act
-    component.onRowRemoved();
-
-    // Assert
-    expect(refreshSpy).toHaveBeenCalled();
   });
 });

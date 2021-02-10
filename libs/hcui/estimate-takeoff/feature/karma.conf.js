@@ -8,9 +8,35 @@ module.exports = function(config) {
   const baseConfig = getBaseKarmaConfig();
   config.set({
     ...baseConfig,
+    junitReporter: {
+      outputDir: '../../../../testreports',
+      outputFile: 'hcui-estimate-takeoff-feature.xml',
+      suite: '',
+      useBrowserName: false,
+      nameFormatter: undefined,
+      classNameFormatter: undefined,
+      properties: {},
+      xmlVersion: null
+    },
     coverageIstanbulReporter: {
       ...baseConfig.coverageIstanbulReporter,
-      dir: join(__dirname, '../../../../coverage/libs/hcui/estimate-takeoff/feature')
-    }
+      reports: ['html', 'lcovonly', 'clover', 'text-summary'],
+      'report-config': {
+        html: {
+          subdir: 'html'
+        }
+      },
+      dir: join(__dirname, '../../../../testreports/hcui-estimate-takeoff-feature/coverage'),
+      thresholds: {
+        emitWarning: true,
+        global: {
+          functions: 97,
+          statements: 98,
+          branches: 92,
+          lines: 98
+        }
+      }
+    },
+    reporters: ['progress', 'junit', 'kjhtml', 'verbose']
   });
 };

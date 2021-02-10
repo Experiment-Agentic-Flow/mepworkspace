@@ -17,7 +17,7 @@ import {
   SaveAndRefreshPage,
   RequestVendorQuote,
   RequestVendorQuoteSent,
-  RequestVendorQuoteError
+  RequestVendorQuoteError,
 } from './summary.actions';
 import { SummaryService } from '../services/summary.service';
 import { TakeoffSummary } from '../models/takeoff-summary.model';
@@ -30,6 +30,7 @@ import { LogsFacade } from '@hcworkspace/logger';
 // In this instance the summary API currently has hard depedencies on the estimate and drawing models and cannot be avoided.
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Drawing, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('SummaryEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -38,52 +39,39 @@ describe('SummaryEffects', () => {
     <any>{
       id: id,
       name: name,
-      estimateId: estimateId
+      estimateId: estimateId,
     };
   const initialState = {
-    auth: {
-      authenticated: true,
-      token: {
-        uuid: 'abc',
-        email: 'email',
-        name: 'name'
-      },
-      mcaaAuthDetails: {
-        mcaaToken: undefined,
-        mcaaLinkDate: undefined,
-        mcaaTokenExpired: undefined
-      }
-    },
     license: {
-      productSku: 'sku'
+      productSku: 'sku',
     },
     customer: {
       customer: {
         accountId: '123',
         accountName: 'accname',
-        sku: 'sku'
-      }
+        sku: 'sku',
+      },
     },
     summary: {
       summary: {
         id: 'summary-id',
-        pricedItems: []
-      }
+        pricedItems: [],
+      },
     },
     estimates: {
       estimateList: [<any>{ id: 'id112', status: 'Pending', measurementSystem: 'US' }],
-      selectedId: 'id112'
+      selectedId: 'id112',
     },
     drawings: {
       drawingsList: [
         createDrawings('DRAWING-AAA', '123'),
         createDrawings('DRAWING-BBB', '456'),
-        createDrawings('DRAWING-CCC', '789')
+        createDrawings('DRAWING-CCC', '789'),
       ],
       selectedId: 'DRAWING-BBB',
       error: ERROR_MSG,
-      loaded: true
-    }
+      loaded: true,
+    },
   };
 
   beforeEach(() => {
@@ -98,12 +86,16 @@ describe('SummaryEffects', () => {
       },
       postVendorQuote() {
         return of();
-      }
+      },
+    };
+
+    const mepAuthenticateFacadeStub = {
+      isAuthenticated$: of(true),
     };
 
     const toastServiceStub = <any>{
       error(message: string) {},
-      success() {}
+      success() {},
     };
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -111,16 +103,16 @@ describe('SummaryEffects', () => {
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
-        reRenderOnLangChange: false
+        reRenderOnLangChange: false,
       },
-      langChanges$: of()
+      langChanges$: of(),
     };
     const estimatesFacade = {
-      selectedEstimates$: EMPTY
+      selectedEstimates$: EMPTY,
     };
     const drawingsFacade = {
-      allDrawings$: EMPTY
-    }
+      allDrawings$: EMPTY,
+    };
 
     TestBed.configureTestingModule({
       imports: [],
@@ -134,8 +126,9 @@ describe('SummaryEffects', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
         { provide: LogsFacade, useValue: { saveLog: () => {} } },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub }
-      ]
+        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
+      ],
     });
   });
 
@@ -167,14 +160,14 @@ describe('SummaryEffects', () => {
       drawingsFacade.allDrawings$ = of([]);
 
       const pricedItem: PricedItem = <any>{
-        id: 'id'
+        id: 'id',
       };
 
       const summary: TakeoffSummary = {
         id: '1',
         materialTotal: 0,
         totalLaborHours: 0,
-        pricedItems: [pricedItem]
+        pricedItems: [pricedItem],
       };
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       spyOn(summaryService, 'getSummaryWithDrawings').and.returnValue(of(summary));
@@ -182,7 +175,7 @@ describe('SummaryEffects', () => {
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
 
       const emits = [];
-      subject.loadSummary$.subscribe(result => emits.push(result));
+      subject.loadSummary$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(new LoadSummary());
@@ -226,7 +219,7 @@ describe('SummaryEffects', () => {
       actions$.next(new SaveSummary());
 
       const result: any[] = [];
-      subject.saveSummary$.subscribe(res => result.push(res));
+      subject.saveSummary$.subscribe((res) => result.push(res));
       expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
     });
 
@@ -244,7 +237,7 @@ describe('SummaryEffects', () => {
       actions$.next(new SaveSummary());
 
       const result: any[] = [];
-      subject.saveSummary$.subscribe(res => result.push(res));
+      subject.saveSummary$.subscribe((res) => result.push(res));
 
       expect(summaryService.putSummaryWithDrawings).toHaveBeenCalled();
       expect(result.length).toEqual(1);
@@ -256,7 +249,7 @@ describe('SummaryEffects', () => {
       estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
-      
+
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const toastServiceStub = TestBed.inject(ToastService);
@@ -332,11 +325,11 @@ describe('SummaryEffects', () => {
 
       const subject: SummaryEffects = TestBed.inject(SummaryEffects);
       const emits = [];
-      subject.applyPricingUpdate$.subscribe(result => emits.push(result));
+      subject.applyPricingUpdate$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(new ApplyPricingUpdate());
-      
+
       // Assert
       expect(emits).toEqual([new ApplyPricingUpdateSuccess('estimate-id'), new LoadSummary()]);
     });
@@ -377,7 +370,7 @@ describe('SummaryEffects', () => {
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(<any>{}));
 
       const result: any[] = [];
-      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      subject.vendorQuoteRequest$.subscribe((res) => result.push(res));
 
       expect(result.length).toEqual(1);
       expect(result[0]).toEqual(new RequestVendorQuoteSent(<any>{}));
@@ -398,7 +391,7 @@ describe('SummaryEffects', () => {
       const requestQuoteSpy = spyOn(summaryService, 'postVendorQuote').and.returnValue(of(undefined));
 
       const result: any[] = [];
-      subject.vendorQuoteRequest$.subscribe(res => result.push(res));
+      subject.vendorQuoteRequest$.subscribe((res) => result.push(res));
 
       expect(result.length).toEqual(1);
       expect(result[0]).toBeUndefined();

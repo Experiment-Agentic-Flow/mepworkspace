@@ -9,10 +9,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { NxModule } from '@nrwl/angular';
 import { DataPersistence } from '@nrwl/angular';
 import { hot } from '@nrwl/angular/testing';
-import { provideMockStore, MockState } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 
 import { CloseoutEffects } from './closeout.effects';
-import { ToastService } from '@hcworkspace/utils-common';
 import { CloseoutService } from '../services/closeout.service';
 import {
   LaborLoaded, LoadLabor, UpdateRentalEquipmentPricingModel, RentalEquipmentUpdated, UpdateGeneralExpensePricingModel, GeneralExpenseUpdated,
@@ -31,6 +30,7 @@ import {
   AllLaborPayloadModel
 } from '../models';
 import { LaborSection } from './closeout.reducer';
+import { CloseoutFacade } from './closeout.facade';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -104,6 +104,13 @@ describe('CloseoutEffects', () => {
     }
   };
 
+  const closeoutFacadeStub = <any>{
+    get closeoutState$() {
+      return of(<any>{});
+    },
+    raiseApiError() {}
+  };
+
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
       id: 'id-1',
@@ -148,8 +155,8 @@ describe('CloseoutEffects', () => {
       providers: [
         CloseoutEffects,
         DataPersistence,
-        { provide: ToastService, useFactory: () => { } },
         { provide: CloseoutService, useValue: closeoutServiceStub },
+        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockStore({ initialState }),
         provideMockActions(() => actions)],
     });
@@ -157,7 +164,7 @@ describe('CloseoutEffects', () => {
     effects = TestBed.inject(CloseoutEffects);
   });
 
-  describe('Load Closeout', () => {    
+  describe('Load Closeout', () => {
     it('should load labour', () => {
       const closeoutService = TestBed.inject(CloseoutService) as jasmine.SpyObj<CloseoutService>;
       spyOn(closeoutService, 'getLabor').and.returnValue(of({ id: 'mock' }));

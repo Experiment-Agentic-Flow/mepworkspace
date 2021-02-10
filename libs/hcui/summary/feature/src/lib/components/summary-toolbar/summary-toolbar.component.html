@@ -1,38 +1,51 @@
 <div class="summary-toolbar-container">
-  <dx-toolbar class="summary-toolbar" [height]="32" *transloco="let t; read: 'newSummary.grouping'">
+  <dx-toolbar class="summary-toolbar" [height]="32">
     <dxi-item [template]="'itemsGroupingTemplate'" location="before"></dxi-item>
-    <dxi-item [template]="'showNotificationsTemplate'" location="before"></dxi-item>
+    <dxi-item
+      [template]="'showNotificationsTemplate'"
+      location="before"
+      [visible]="(notifications$ | async)?.length >= 1"
+    ></dxi-item>
 
-    <div *dxTemplate="let data of 'itemsGroupingTemplate'">
-      <a id="itemGroupingBtn" class="btn btn-light toolbar-button" (click)="onItemGroupingsClick()">
-        <i class="ticons ticons-solid_view_list"></i>
-      </a>
-
-      <mep-selection-grouping
-        id="groupingTarget"
-        positionTarget="#itemGroupingBtn"
-        title="{{ t('itemsGrouping') }}"
-        addGroupingPlaceholder="{{ t('addGrouping') }}"
-        clearAllButtonLabel="{{ t('clearAll') }}"
-        [availableList]="itemGroupingsList"
-        [selectedIds]="itemGroupingIds"
-        [visible]="itemGroupingsVisible"
-        (selectionChanged)="onItemGroupingsChanged()"
-        (dialogHidden)="onItemGroupingsHidden()"
+    <div *dxTemplate="let data of 'itemsGroupingTemplate'" id="itemGroupingBtn">
+      <button
+        id="summaryGroupingsToolbarItem"
+        class="btn btn-light summary-toolbar-button"
+        [ngClass]="{ active: itemGroupingsVisible }"
+        (click)="onItemGroupingsClick()"
       >
-      </mep-selection-grouping>
+        <i class="ticons ticons-solid_view_list small-icon"></i>
+      </button>
     </div>
 
-    <div *dxTemplate="let data of 'showNotificationsTemplate'">
-      <a
-        id="notificationsBtn"
-        class="btn btn-light toolbar-button"
+    <div *dxTemplate="let data of 'showNotificationsTemplate'" id="notificationsBtn">
+      <button
+        id="summaryNoticationsToolbarItem"
+        class="btn btn-light summary-toolbar-button"
+        [ngClass]="{ active: toolbarPopupVisible }"
         (click)="onToolbarButtonClicked($event, 'notificationsBtn')"
       >
-        <i class="ticons ticons-solid_alert"></i>
-      </a>
+        <i class="ticons ticons-solid_alert small-icon"></i>
+      </button>
     </div>
   </dx-toolbar>
+
+  <ng-container *transloco="let t; read: 'newSummary.grouping'">
+    <mep-selection-grouping
+      id="groupingTarget"
+      positionTarget="#itemGroupingBtn"
+      title="{{ t('itemsGrouping') }}"
+      addGroupingPlaceholder="{{ t('addGrouping') }}"
+      clearAllButtonLabel="{{ t('clearAll') }}"
+      [availableList]="itemGroupingsList"
+      [(selectedIds)]="groupingIds"
+      [visible]="itemGroupingsVisible"
+      [shading]="false"
+      (selectionChanged)="onItemGroupingsChanged()"
+      (dialogHidden)="onItemGroupingsHidden()"
+    >
+    </mep-selection-grouping>
+  </ng-container>
 
   <dx-popup
     id="toolbarPopup"
@@ -40,7 +53,7 @@
     [height]="'auto'"
     [showTitle]="false"
     [dragEnabled]="false"
-    [shading]="true"
+    [shading]="false"
     [closeOnOutsideClick]="true"
     [showCloseButton]="false"
     [(visible)]="toolbarPopupVisible"

@@ -3,9 +3,10 @@ import { Observable } from 'rxjs';
 import {take, takeWhile} from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { CompanySettings, RegionRecord, Customer, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings, RegionRecord, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AppSettingsStateService } from '../../application-services/state.service';
 import { ApplicationSettingsFacade } from '../../+state/application-settings.facade';
+import { Customer } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({
   selector: 'mep-region-selection',
@@ -83,6 +84,7 @@ export class RegionSelectionComponent implements OnInit, OnDestroy {
     this.appSettingsFacade.companySettings$.pipe(take(1)).subscribe((companySettings: CompanySettings) => {
       this.companySettingsModel.industry = companySettings.industry;
       this.companySettingsModel.region = companySettings.region;
+      this.companySettingsModel.estimationSettings = companySettings.estimationSettings;
       this.isRegionSaved = !!companySettings.region;
       this.isIndustrySaved = !!companySettings.industry;
     });

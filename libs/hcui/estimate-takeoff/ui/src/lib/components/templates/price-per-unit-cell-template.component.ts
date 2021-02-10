@@ -1,17 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Component({
   template: `
-    <div *dxTemplate="let cell of 'pricePerUnitTemplate'"
+    <div
+      *dxTemplate="let cell of 'pricePerUnitTemplate'"
       [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField">
+      [attr.data-test-field]="cell.column.dataField"
+    >
       {{ formatPricePerUnit(cell.data.pricePerUnit) }}
     </div>
   `
 })
-export class PricePerUnitCellTemplateComponent {
-  constructor(private translocoLocaleService: TranslocoLocaleService) { }
+export class PricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+  
+  constructor(private translocoLocaleService: TranslocoLocaleService) {
+    super();
+  }
 
   public formatPricePerUnit = value => {
     const converted = Number(value);

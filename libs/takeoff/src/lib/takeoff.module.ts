@@ -14,12 +14,11 @@ import {
   DxButtonModule,
   DxListModule,
   DxFormModule,
-  DxNumberBoxModule
+  DxNumberBoxModule,
 } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { DetachedTicksheetComponent } from './containers/detached/detached-ticksheet.component';
 import { TranslocoModule } from '@ngneat/transloco';
@@ -43,11 +42,13 @@ import { SharedContentProvidersBuildingDataFeatureModule } from '@hcworkspace/sh
 import { SharedContentProvidersTopazFeatureModule } from '@hcworkspace/shared/content-providers/topaz/feature';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
+import { SharedContentProvidersAssembliesFeatureModule } from '@hcworkspace/shared/content-providers/assemblies/feature';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
-export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthGuard] }];
+export const takeoffRoutes: Route[] = [{ path: '', component: TakeoffComponent, canActivate: [MepAuthenticateGuard] }];
 
 export const ticksheetRoutes: Route[] = [
-  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthGuard] }
+  { path: '', component: DetachedTicksheetComponent, canActivate: [MepAuthenticateGuard] },
 ];
 
 @NgModule({
@@ -80,7 +81,8 @@ export const ticksheetRoutes: Route[] = [
     TranslocoLocaleModule.init(),
     SharedContentProvidersBuildingDataFeatureModule,
     SharedContentProvidersLuckinsFeatureModule,
-    SharedContentProvidersTopazFeatureModule
+    SharedContentProvidersTopazFeatureModule,
+    SharedContentProvidersAssembliesFeatureModule,
   ],
   declarations: [
     ContentSearchDialogComponent,
@@ -91,9 +93,9 @@ export const ticksheetRoutes: Route[] = [
     JobItemComponent,
     NewSizeComponent,
     TakeoffInstructComponent,
-    AddTakeoffComponent
+    AddTakeoffComponent,
   ],
   providers: [SettingsService, MEPCanvasProvider],
-  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent]
+  exports: [TakeoffTicksheetComponent, TicksheetTotalsComponent],
 })
 export class TakeoffModule {}

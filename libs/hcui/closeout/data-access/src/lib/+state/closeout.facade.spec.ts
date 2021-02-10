@@ -7,7 +7,6 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { NxModule } from '@nrwl/angular';
 
-import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 
 import { LaborLoaded, ResetFinalPricing, LoadTotalLabor, LoadLabor, StartLabor, CreateLaborPayloadModel, LoadEquipment,
@@ -32,8 +31,7 @@ describe('CloseoutFacade', () => {
     @NgModule({
       imports: [
         HttpClientTestingModule,
-        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  }),
-        EffectsModule.forFeature([CloseoutEffects])
+        StoreModule.forFeature('closeout', closeoutReducer, {  initialState: initialCloseoutState  })
       ],
       providers: [
         CloseoutFacade,

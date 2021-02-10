@@ -103,6 +103,17 @@ describe('Priced Item View Model', () => {
     expect(subject.totalLabor).toEqual(30);
   });
 
+  it('should calculate the labor total for Luckins items using the quantity of items rolled up', () => {
+    const vqViewModel = new Array<VendorQuote>();
+    const pricedItemA = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 10, vendorQuotes: vqViewModel, catalog: 'Luckins' };
+    const pricedItemB = <any>{ laborHours: 1, laborFactor: 1.000, quantity: 20, vendorQuotes: vqViewModel, catalog: 'Luckins' };
+
+    const subject = new PricedItemViewModel();
+    subject.addItem(<any>pricedItemA);
+    subject.addItem(<any>pricedItemB);
+    expect(subject.totalLabor).toEqual(30);
+  });
+
   describe('sortableSize', () => {
     const testData = [
       { value: '1/100', expected: '000000.010000x000000.000000x000000.000000' },

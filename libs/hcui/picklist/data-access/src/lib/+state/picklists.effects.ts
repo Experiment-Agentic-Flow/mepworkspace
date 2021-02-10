@@ -11,10 +11,10 @@ import { PicklistService } from '../services/picklist.service';
 import { SystemSetupPayload } from '../models/system-setup-payload.model';
 import { CreateJobItemModel } from '../models/create-job-item.model';
 import { ContextSetting } from '../models/context-setting.model';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable()
 export class PicklistsEffects {
+
   @Effect()
   loadPicklists$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklists, {
     run: (action: PicklistsActions.LoadPicklists, state: any) => {
@@ -33,6 +33,7 @@ export class PicklistsEffects {
       return new PicklistsActions.PicklistsLoadError(error);
     }
   });
+
   @Effect()
   loadPicklistsForTenant$ = this.dataPersistence.fetch(PicklistsActions.PicklistsActionTypes.LoadPicklistsForTenant, {
     run: (action: PicklistsActions.LoadPicklistsForTenant, state: any) => {
@@ -50,6 +51,7 @@ export class PicklistsEffects {
       return new PicklistsActions.PicklistsLoadErrorForTenant(error);
     }
   });
+
   @Effect()
   createConfigure$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateSystem, {
     run: (action: PicklistsActions.CreateSystem, state: any) => {
@@ -71,6 +73,7 @@ export class PicklistsEffects {
       return new PicklistsActions.CreateSystemCreateError(error);
     }
   });
+
   @Effect()
   deleteSystem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.DeleteSystem, {
     run: (action: PicklistsActions.DeleteSystem, state: any) => {
@@ -124,16 +127,16 @@ export class PicklistsEffects {
   @Effect()
   createNewJobItem$ = this.dataPersistence.pessimisticUpdate(PicklistsActions.PicklistsActionTypes.CreateNewJobItem, {
     run: (action: PicklistsActions.CreateNewJobItem, state: any) => {
-      const { 
-        itemName, 
-        laborHours, 
-        unitPrice, 
-        size, 
-        shortDescription, 
-        fittingEntryId, 
-        luckinsManufacturerName, 
+      const {
+        itemName,
+        laborHours,
+        unitPrice,
+        size,
+        shortDescription,
+        fittingEntryId,
+        luckinsManufacturerName,
         catalogueNumber,
-        catalog, 
+        catalog,
         product,
         pricePerUnit,
         materialName
@@ -155,7 +158,6 @@ export class PicklistsEffects {
         pricePerUnit,
         materialName
       };
-
       return this.picklistService.addCustomItem(payload).pipe(
         map(customId => {
           this.logsFacade.saveLog('New item ' + action.payload.itemName + ' created', 'success');
@@ -242,5 +244,5 @@ export class PicklistsEffects {
     private dataPersistence: DataPersistence<PicklistsPartialState>,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private picklistsFacade: PicklistsFacade
-  ) {}
+  ) { }
 }

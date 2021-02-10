@@ -36,7 +36,10 @@ import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { NavigationSidebarComponent } from './components/navigation-sidebar/navigation-sidebar.component';
 import { MyContentGuard } from './my-content.guard';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
+import { FilterGroupingEditToolbarComponent } from './components/filter-grouping-edit-toolbar/filter-grouping-edit-toolbar.component';
+import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 export const itemManagerRoutes: Routes = [
   {
@@ -48,7 +51,7 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists/:id',
         pathMatch: 'full',
         component: TakeoffListComponent,
-        canActivate: [FeatureFlagGuard, MepAuthGuard],
+        canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         resolve: [TakeoffListsResolverService],
         data: { featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } }
       },
@@ -56,7 +59,7 @@ export const itemManagerRoutes: Routes = [
         path: 'takeofflists',
         component: TakeoffListsComponent,
         data: { itemSelected: 'false', featureFlagGuard: { name: 'TruEst_TakeoffListMgmt', redirectTo: 'estimates' } },
-        canActivate: [FeatureFlagGuard, MepAuthGuard],
+        canActivate: [FeatureFlagGuard, MepAuthenticateGuard],
         resolve: [TakeoffListsResolverService]
       },
 
@@ -64,13 +67,13 @@ export const itemManagerRoutes: Routes = [
         path: ':folderId',
         pathMatch: 'full',
         component: ItemLibraryComponent,
-        canActivate: [MyContentGuard, MepAuthGuard]
+        canActivate: [MyContentGuard, MepAuthenticateGuard]
       },
       {
         path: 'lists/:listId',
         pathMatch: 'full',
         component: ItemManagerListComponent,
-        canActivate: [MyContentGuard, MepAuthGuard]
+        canActivate: [MyContentGuard, MepAuthenticateGuard]
       },
 
       {
@@ -107,20 +110,23 @@ export const itemManagerRoutes: Routes = [
     UtilsCommonModule,
     UiCommonModule,
     NgSelectModule,
-    HcuiSharedUiModule
+    HcuiSharedUiModule,
+    FeatureToggleModule
   ],
   providers: [TakeoffListsResolverService, DecimalPipe],
   declarations: [
     ItemManagerComponent,
     ContentPaneComponent,
     ItemManagerListComponent,
+    CreateCustomItemComponent,
     ItemManagerModalComponent,
     ItemLibraryComponent,
     TakeoffListsComponent,
     TakeoffListComponent,
     UniqueItemNameDirective,
     NoItemsComponent,
-    NavigationSidebarComponent
+    NavigationSidebarComponent,
+    FilterGroupingEditToolbarComponent
   ]
 })
 export class HcuiItemManagerFeatureModule {}

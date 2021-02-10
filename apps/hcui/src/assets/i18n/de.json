@@ -11,6 +11,7 @@
   "continue": "Fortfahren",
   "statusLabel": "Status",
   "ok": "OK",
+  "clear": "Löschen",
   "estimates": {
     "createEstimate": "Offerte erstellen",
     "filterEstimates": "Offerten filtern",
@@ -261,8 +262,9 @@
     "selectSystems": "Weiter: Systeme",
     "continueWithoutDrawings": "Ohne Zeichnungen fortfahren",
     "deleteDrawing": "Zeichnung löschen",
+    "delete": "Löschen",
     "cannotDeleteMessage": "Sie können diese Zeichnung nicht aus diesem Kostenvoranschlag entfernen, da dieser Zeichnung bereits Abnahmen oder Anmerkungen zugeordnet sind.",
-    "removeDrawing": "Zeichnung entfernen",
+    "cannotDeleteHeader": "Zeichnung kann nicht gelöscht werden",
     "sureToDelete": "Möchten Sie die Zeichnung \"{{drawingName}}\" wirklich löschen?",
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
@@ -283,7 +285,8 @@
     "contractManagement": "Vertragsmanagement",
     "myContent": "Meine Kataloge",
     "companySettings": "Unternehmenseinstellungen",
-    "contacts": "Kontakte"
+    "contacts": "Kontakte",
+    "sites": "Standorte"
   },
   "systems": {
     "title": "Definieren Sie Ihre Systeme",
@@ -548,7 +551,15 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
-    "loading": "Laden"
+    "loading": "Laden",
+    "footer": {
+      "scale": "Massstab"
+    },
+    "drawingScale": {
+      "noScaleSet": "Kein Massstab gesetzt"
+    },
+    "upload": "Hochladen",
+    "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
@@ -565,7 +576,7 @@
       "discountMultiplier": "Rabattfaktor",
       "labor": "Arbeit",
       "hrs": "Std",
-      "pricePerUnit": "Preis / Arbeitseinheit",
+      "priceLaborUnit": "Preis / Arbeitseinheit",
       "netPrice": "Nettopreis",
       "pricePer": "Preis pro",
       "totalPrice": "Gesamtpreis",
@@ -586,8 +597,23 @@
         "between": "Zwischen"
       }
     },
+    "addItem": {
+      "takeoffItem": "Artikel hinzufügen",
+      "commit": "Übernehmen",
+      "cancel": "Abbrechen",
+      "itemDescription": "Artikel Bezeichnung",
+      "size": "Abmessung",
+      "catalogNumber": "Katalognummer"
+    },
     "customItem": {
-      "customItemTitle": "Artikel erstellen und hinzufügen"
+      "customItemTitle": "Artikel erstellen und hinzufügen",
+      "commit": "Erstellen und festlegen"
+    },
+    "deleteItem": {
+      "successDelete": "{{itemDescription}} erfolgreich von Stückliste gelöscht"
+    },
+    "footer": {
+      "nextSummary": "Weiter: Zusammenfassung"
     }
   },
   "takeoff": {
@@ -723,6 +749,7 @@
   "itemManager": {
     "addTakeofflistError": "Beim Speichern der Artikelliste ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
     "createCustomItemError": "An error occured while creating a new custom item. Please try again.",
+    "editCustomItemError": "An error occured while editing a custom item. Please try again.",
     "getPartListError": "An error occured while fetching the list. Please try again.",
     "deleteCustomItemError": "An error occured while deleting the item. Please try again.",
     "loadError": "Verwaltete Artikel konnten nicht geladen werden",
@@ -792,6 +819,7 @@
     "labor": "Arbeit",
     "pricePer": "Preis / Arbeitseinheit",
     "quantityIs": "Menge ist",
+    "catalogNumber": "Katalognummer",
     "noItemsMessage": "Hier gibt es keine Artikel! Tippen Sie auf „Artikel erstellen“, um Ihr erstes Artikel in diese Artikelliste einzutragen."
   },
   "sidebar": {
@@ -866,6 +894,7 @@
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Ein Artikel erstellen",
+    "editItemPanelTitle": "Zeile bearbeiten",
     "itemDescription": "Artikel Bezeichnung",
     "itemDescriptionPlaceholder": "Artikelbeschreibung eingeben",
     "itemNameRequired": "Die Bezeichnung ist erforderlich",
@@ -898,6 +927,8 @@
     "count-based": "Anzahl basiert",
     "length-based": "Länge basiert",
     "clearButtonText": "Löschen",
+    "cancelButtonText": "Abbrechen",
+    "saveButtonText": "Speichern",
     "submitButtonText": "Erstellen",
     "deleteDialog": {
       "title": "Artikel löschen",
@@ -910,7 +941,7 @@
   "itemLibraryProvider": {
     "providerName": "Artikelbibliothek",
     "catalogueNumber": "Katalognummer",
-    "itemDescription": "Bezeichnung",
+    "itemDescription": "Artikel Bezeichnung",
     "material": "Material",
     "itemType": "Elementtyp",
     "size": "Abmessung",
@@ -944,8 +975,19 @@
     "stateProvince": "Bundesland / Landkreis / Region",
     "postalCode": "PLZ / Postleitzahl",
     "country": "Land",
+    "siteNamePlaceholder":"[Enter site name]",
+    "addressLine1Placeholder":"[Enter address line 1]",
+    "addressLine2Placeholder":"[Enter address line 2]",
+    "cityPlaceholder":"[Enter city]",
+    "stateProvincePlaceholder":"[Enter state / province / region]",
+    "postalCodePlaceholder":"[Enter ZIP / postal code]",
+    "countryPlaceholder":"[Enter country]",
+    "noCountriesFound":"Kein Land gefunden",
     "failedLoadSites": "Fehler beim Laden der Standorte",
-    "failedSaveSite": "Fehler beim Speichern des Standorts"
+    "failedSaveSite": "Fehler beim Speichern des Standorts",
+    "failedDeleteSite": "Fehler beim Löschen des Standorts",
+    "deleteSite":"Baustelle löschen",
+    "warningDelete":"Soll diese Baustelle wirklich gelöscht werden?"
   },
   "itemCatalogDescription": {
     "itemDescription": "Artikel Bezeichnung",
@@ -972,8 +1014,8 @@
   },
   "workBreakdownStructure": {
     "workBreakdownSelection": {
-      "workBreakdownLabel": "Gliederung",
-      "workBreakdownPlaceholder": "Filterbegriff oder ein neues Etikett eingeben"
+      "workBreakdownSection": "Gliederung",
+      "workBreakdownPlaceholder": "[Filtern oder neues Tag hinzufügen]"
     }
   },
   "countries": {
@@ -1229,5 +1271,66 @@
     "EH": "Western Sahara",
     "CF": "Zentralafrikanische Republik",
     "CY": "Zypern"
+  },
+  "itemQuantity": {
+    "quantity": "Menge",
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+  },
+  "pricingLabor": {
+    "pricingAndLabor": "Preisgestaltung und Arbeit",
+    "price": "Preis",
+    "priceLaborUnit": "Preis / Arbeitseinheit",
+    "totalPrice": "Gesamtpreis",
+    "labor": "Arbeit",
+    "totalLabor": "Gesamtarbeit",
+    "hrs": "Std",
+    "noData": "Keine Daten",
+    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "laborValidationRangeMessage": "Die Arbeit muss einen Wert von 0,0 oder höher haben",
+    "priceLaborValidationRangeMessage": "Dieser Wert muss eine Zahl grösser als 0 sein"
+  },
+  "contracts": {
+    "grid": {
+      "id": "ID",
+      "name": "Name",
+      "description": "Bezeichnung",
+      "creationDate": "Erstellungsdatum",
+      "status": "Status"
+    },
+    "failedLoadContracts": "Fehler beim Laden der Aufträge"
+  },
+  "estimateExport": {
+    "finalPricing": {
+      "finalPricingSheet": "Endgültige Preisgestaltung",
+      "estimateExport": "Offert Export",
+      "estimateName": "Offerten-Name",
+      "estimateNumber": "Estimate Number",
+      "laborUnits": "Arbeitseinheiten",
+      "measurementUnits": "Mengeneinheiten",
+      "contentLanguage": "Katalogsprache",
+      "totalLaborHours": "Arbeitsstunden insgesamt",
+      "projectTotal": "Projekt insgesamt",
+      "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
+      "material": "Material",
+      "labor": "Arbeit",
+      "equipment": "Mietausrüstung",
+      "expenses": "Kosten",
+      "tax": "MWST",
+      "subTotal": "Zwischensumme",
+      "overhead": "Gemeinkosten",
+      "markup": "Zuschlag",
+      "total": "Total",
+      "adjustment": "Anpassung",
+      "submitByDate": "Submit by date",
+      "exportDate": "Export date",
+      "subContractors": "Subunternehmer",
+      "estimateExportError": "Failed to export estimate",
+      "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Zeichnungen",
+      "drawing": "Zeichnung",
+      "uploaded": "Hochgeladen"
+    }
   }
 }

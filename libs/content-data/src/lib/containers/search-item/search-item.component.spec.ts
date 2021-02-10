@@ -37,7 +37,7 @@ describe('SearchItemComponent', () => {
   @Component({ selector: 'mep-data-grid', template: '' })
   class DataGridStubComponent {}
 
-  @Component({ selector: 'mep-item-details', template: '' })
+  @Component({ selector: 'mep-luckins-item-details', template: '' })
   class ItemDetailsStubComponent {
     @Input() selectedItemDetails;
   }
@@ -70,27 +70,27 @@ describe('SearchItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render <mep-item-details> when isEUContent is true', () => {
+  it('should render <mep-luckins-item-details> when isEUContent is true', () => {
     fixture = TestBed.createComponent(SearchItemComponent);
     component = fixture.componentInstance;
     component.isEUContent$ = of(true);
     fixture.detectChanges();
 
     const compiledElement = fixture.debugElement.nativeElement;
-    const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
+    const itemDetailsComponent = compiledElement.querySelector('mep-luckins-item-details');
 
     expect(itemDetailsComponent).toBeDefined();
     expect(itemDetailsComponent).not.toEqual(null);
   });
 
-  it('should not render <mep-item-details> when isEUContent is false', () => {
+  it('should not render <mep-luckins-item-details> when isEUContent is false', () => {
     fixture = TestBed.createComponent(SearchItemComponent);
     component = fixture.componentInstance;
     component.isEUContent$ = of(false);
     fixture.detectChanges();
 
     const compiledElement = fixture.debugElement.nativeElement;
-    const itemDetailsComponent = compiledElement.querySelector('mep-item-details');
+    const itemDetailsComponent = compiledElement.querySelector('mep-luckins-item-details');
 
     expect(itemDetailsComponent).toBeDefined();
     expect(itemDetailsComponent).toEqual(null);

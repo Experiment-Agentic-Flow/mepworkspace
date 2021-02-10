@@ -2,8 +2,9 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TakeoffSearchComponent } from './takeoff-search.component';
 import { of } from 'rxjs';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { ContentSearchService, SharedContentSearchTestDoublesModule } from '@hcworkspace/shared/content-search/feature';
+import { ContentSearchComponent, ContentSearchService} from '@hcworkspace/shared/content-search/feature';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { MockComponent } from 'ng-mocks';
 
 describe('TakeoffSearchComponent', () => {
   let component: TakeoffSearchComponent;
@@ -25,8 +26,8 @@ describe('TakeoffSearchComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [SharedContentSearchTestDoublesModule, HcuiEstimateTakeoffUiModule.forRoot()],
-      declarations: [TakeoffSearchComponent],
+      imports: [HcuiEstimateTakeoffUiModule.forRoot()],
+      declarations: [TakeoffSearchComponent, MockComponent(ContentSearchComponent)],
       providers: [
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
         { provide: StateService, useFactory: () => providerFactoryStub }

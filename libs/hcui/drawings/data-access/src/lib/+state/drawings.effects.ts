@@ -148,11 +148,11 @@ export class DrawingsEffects {
   editDrawingScale$ = this.actions$.pipe(
     ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
     concatMap((action) => {
-      return this.drawingService.updateDrawingScale(action.drawingId, action.newScale).pipe(
+      return this.drawingService.updateDrawingScale(action.drawingId, action.newScale.id).pipe(
         skip(1), // ignore the OK response but still return an error observable if necessary.
         catchError(err => {
-          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale);
-          return of(new EditDrawingScaleError(action.drawingId, action.oldScale));
+          this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name);
+          return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
         }),
       );
     })

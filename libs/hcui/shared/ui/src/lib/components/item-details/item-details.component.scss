@@ -1,17 +1,13 @@
 @import 'theme.scss';
 
-.item-details {
-  padding: 10px;
-
+#item-details {
   :host .row {
     display: flex;
     flex-wrap: wrap;
-    margin-right: -15px;
-    margin-left: -15px;
   }
 
   .size-box {
-    max-width: 77px;
+    max-width: 100%;
 
     &.invalid {
       // Custom here because our generic invalid waits for the form to be submitted, but for sizes we don't
@@ -31,18 +27,50 @@
     & button.t-input-icon.clear.ticons.ticons-clear {
       top: 8px;
       font-size: 16px;
+      right: 5px;
     }
   }
 
   .size-container {
-    max-width: 77px;
+    max-width: 89px;
   }
 
-  ::ng-deep .ng-select.disable-arrow .ng-arrow-wrapper .ng-arrow {
-    display: none;
+  .panel-heading {
+    font-weight: 600;
+    height: 44px;
+    padding: 8px;
+    background: $col_gray_half;
   }
 
-  ::ng-deep .ng-select.disable-dropdown .ng-dropdown-panel {
-    display: none;
+  .panel-body-container {
+    margin-left: 16px;
+    margin-right: 16px;
   }
+
+  .form-control {
+    padding-right: 8px;
+  }
+  
+  .form-control::placeholder {
+    font-size: 14px;
+    font-style: italic;
+  }
+
+  .t-input::placeholder {
+    font-size: 14px;
+    font-style: italic;
+  }
+}
+
+:host #item-details ::ng-deep .form-group {
+  margin-bottom: 9px;
+}
+
+:host #item-details ::ng-deep .mb-3 {
+  margin-bottom: 9px !important;
+}
+
+:host #item-details ::ng-deep .ng-select .ng-select-container .ng-value-container .ng-placeholder {
+  font-style: italic;
+  color: $col_gray_5;
 }

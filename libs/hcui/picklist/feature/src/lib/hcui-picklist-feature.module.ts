@@ -2,8 +2,17 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PicklistComponent } from './containers/picklist/picklist.component';
 import { RouterModule, Route } from '@angular/router';
-import { DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-  DxListModule, DxPopupModule, DxFormModule, DxDataGridModule, DxCheckBoxModule
+import {
+  DxButtonModule,
+  DxSelectBoxModule,
+  DxValidatorModule,
+  DxTextBoxModule,
+  DxValidationSummaryModule,
+  DxListModule,
+  DxPopupModule,
+  DxFormModule,
+  DxDataGridModule,
+  DxCheckBoxModule,
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
@@ -14,31 +23,47 @@ import { SystemUpdateComponent } from './components/system-update/system-update.
 import { PicklisteditComponent } from './components/picklistedit/picklistsedit.component';
 import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/picklisteditjobitem.component';
 import { ShareModule } from '@hcworkspace/share';
-import { StoreModule } from '@ngrx/store';
-import { EffectsModule } from '@ngrx/effects';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { MepAuthGuard } from '@hcworkspace/mepauthenticate';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
 
-export const picklistRoutes: Route[] = [{ path: '', component: PicklistComponent, canActivate: [MepAuthGuard] }];
+export const picklistRoutes: Route[] = [
+  { path: '', component: PicklistComponent, canActivate: [MepAuthenticateGuard] },
+];
 
 @NgModule({
   imports: [
     CommonModule,
     RouterModule,
-    DxButtonModule, DxSelectBoxModule, DxValidatorModule, DxTextBoxModule, DxValidationSummaryModule,
-    DxListModule, DxPopupModule, DxFormModule, DxDataGridModule, DxCheckBoxModule,
+    DxButtonModule,
+    DxSelectBoxModule,
+    DxValidatorModule,
+    DxTextBoxModule,
+    DxValidationSummaryModule,
+    DxListModule,
+    DxPopupModule,
+    DxFormModule,
+    DxDataGridModule,
+    DxCheckBoxModule,
     UtilsCommonModule,
     NgSelectModule,
     FormsModule,
     ShareModule,
     TranslocoModule,
-    DragDropModule
+    DragDropModule,
   ],
-  declarations: [PicklistComponent, SystemhostComponent, SystemhostlistComponent, SystemselectorComponent, SystemUpdateComponent, PicklisteditComponent, PicklisteditjobitemComponent, AssignScheduleComponent],
-  exports: [AssignScheduleComponent]
+  declarations: [
+    PicklistComponent,
+    SystemhostComponent,
+    SystemhostlistComponent,
+    SystemselectorComponent,
+    SystemUpdateComponent,
+    PicklisteditComponent,
+    PicklisteditjobitemComponent,
+    AssignScheduleComponent,
+  ],
+  exports: [AssignScheduleComponent],
 })
 export class HcuiPicklistFeatureModule {}
-

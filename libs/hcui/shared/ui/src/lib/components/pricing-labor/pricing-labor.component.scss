@@ -1,0 +1,76 @@
+@import 'theme.scss';
+
+.takeoff-pricing-labor-container {
+  .panel-body {
+    font-weight: 600;
+    margin-bottom: 5px;
+    font-size: 10px;
+    line-height: 15px;
+  }
+  .panel-heading {
+    font-weight: 600;
+    height: 44px;
+    padding: 8px;
+    background: $col_gray_half;
+  }
+  .panel-default {
+    margin-top: 10px;
+  }
+
+  .panel-body-container {
+    margin-left: 10px;
+    margin-right: 10px;
+  }
+}
+
+:host #priceLaborPanel ::ng-deep .dx-datagrid {
+  .dx-datagrid-content {
+    tr.dx-data-row td {
+      height: 32px;
+      background-color: $col_gray_light;
+      div.dx-template-wrapper {
+        background: $col_gray_light;
+        height: 32px;
+        line-height: 32px;
+      }
+    }
+    tr.dx-data-row.dx-state-hover td {
+      background-color: $col_yellow_pale_darkened;
+      div.dx-template-wrapper {
+        background: $col_yellow_pale_darkened;
+      }
+    }
+  }
+}
+
+:host #priceLaborPanel ::ng-deep tr.dx-row.dx-header-row td {
+  height: 24px;
+
+  & div.dx-datagrid-text-content {
+    height: 24px;
+    display: inline-flex;
+    justify-content: flex-end;
+  }
+}
+
+:host #priceLaborPanel ::ng-deep .dx-invalid-message > .dx-overlay-content {
+  background-color: $col_red;
+  border-radius: 0px;
+  position: absolute;
+  font-family: Open Sans;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 10px;
+  line-height: 15px;
+
+  display: flex;
+  letter-spacing: 0.005em;
+  color: $col_white;
+  padding: 4px;
+}
+
+:host #priceLaborPanel ::ng-deep .dx-validator.dx-datagrid-invalid.dx-focused.dx-cell-modified::after,
+.dx-validator.dx-datagrid-invalid.dx-focused.dx-datagrid-invalid::after {
+  border: 2px solid $col_red;
+  border-bottom: none;
+}

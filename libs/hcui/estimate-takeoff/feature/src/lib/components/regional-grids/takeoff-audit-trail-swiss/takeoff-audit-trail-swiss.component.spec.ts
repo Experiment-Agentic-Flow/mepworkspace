@@ -7,7 +7,7 @@ import { DataGridRegion } from '../../../regional-grid-configurations/data-grid-
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { TakeoffAuditTrailSwissComponent } from './takeoff-audit-trail-swiss.component';
 import { CommonGridTemplatesComponent } from '../shared/common-grid-templates/common-grid-templates.component';
-import { GridConfig } from '../../../models/grid-config';
+import { GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('TakeoffAuditTrailChComponent', () => {
   let component: TakeoffAuditTrailSwissComponent;

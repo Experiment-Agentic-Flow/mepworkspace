@@ -1,4 +1,3 @@
-import { MepAuthConfigService } from 'libs/mepauthenticate/src/lib/config/MepAuthConfigService';
 import { NavigationService } from './services/navigation.service';
 import { TestBed, async, ComponentFixture } from '@angular/core/testing';
 import { AppComponent } from './app.component';
@@ -8,7 +7,6 @@ import { Store } from '@ngrx/store';
 import { of, EMPTY } from 'rxjs';
 import { Router, Routes } from '@angular/router';
 import { LoggerConfigService } from '@hcworkspace/logger';
-import { AuthFacade, CustomerFacade } from '@hcworkspace/persist';
 import { DataPersistence } from '@nrwl/angular';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -23,6 +21,8 @@ import {
 } from '@hcworkspace/application-settings';
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
@@ -65,7 +65,8 @@ describe('AppComponent', () => {
       { path: 'ticksheet', component: StubComponent },
       { path: 'eula', component: StubComponent },
       { path: 'region', component: StubComponent },
-      { path: 'customers', component: StubComponent }
+      { path: 'customers', component: StubComponent },
+      { path: 'estimate-takeoff', component: StubComponent } 
     ];
 
     const storeStub = {
@@ -78,7 +79,7 @@ describe('AppComponent', () => {
         return;
       }
     };
-    const authFacadeStub: AuthFacade = <any>{
+    const mepAuthenticateFacadeStub: MepAuthenticateFacade = <any>{
       get sessionToken$() {
         return of('token123');
       },
@@ -129,8 +130,7 @@ describe('AppComponent', () => {
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: Store, useFactory: () => storeStub },
         { provide: NavigationService, useFactory: () => navigationServiceStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
-        { provide: MepAuthConfigService, useValue: {} },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: LoggerConfigService, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ProductSetupService, useFactory: () => productSetupStub },
@@ -205,6 +205,19 @@ describe('AppComponent', () => {
     const router: Router = TestBed.inject(Router);
 
     router.navigate(['/ticksheet']).then(() => {
+      fixture = TestBed.createComponent(AppComponent);
+      subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.isMenuHidden).toBe(false);
+      done();
+    });
+  });
+
+  it('should set isMenuHidden false when route url starts with /estimate-takeoff', async done => {
+    const router: Router = TestBed.inject(Router);
+
+    router.navigate(['/estimate-takeoff']).then(() => {
       fixture = TestBed.createComponent(AppComponent);
       subject = fixture.componentInstance;
       fixture.detectChanges();
@@ -374,8 +387,8 @@ describe('AppComponent', () => {
   });
 
   it('should enable gainsight tracking when logging is enabled', () => {
-    const authFacade = TestBed.inject(AuthFacade) as AuthFacade;
-    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    spyOnProperty(mepAuthenticateFacade, 'isLogRocketEnabled$').and.returnValue(of(true));
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');
@@ -388,8 +401,8 @@ describe('AppComponent', () => {
   });
 
   it('should disable gainsight tracking when logging is disabled', () => {
-    const authFacade = TestBed.inject(AuthFacade) as AuthFacade;
-    spyOnProperty(authFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
+    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+    spyOnProperty(mepAuthenticateFacade, 'isLogRocketEnabled$').and.returnValue(of(false));
 
     const aptrinsicService = TestBed.inject(AptrinsicService) as AptrinsicService;
     aptrinsicService.initializeGainsight = jasmine.createSpy('initializeGainsight');

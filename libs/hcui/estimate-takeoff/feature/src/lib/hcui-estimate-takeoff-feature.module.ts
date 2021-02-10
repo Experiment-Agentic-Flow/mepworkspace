@@ -1,5 +1,6 @@
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -22,11 +23,12 @@ import { TakeoffAuditTrailUkComponent } from './components/regional-grids/takeof
 import { TakeoffAuditTrailSwissComponent } from './components/regional-grids/takeoff-audit-trail-swiss/takeoff-audit-trail-swiss.component';
 import { DataGridConfigFactory } from './regional-grid-configurations/data-grid-config-factory';
 import { CommonGridTemplatesComponent } from './components/regional-grids/shared/common-grid-templates/common-grid-templates.component';
+import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
-import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
+import { CustomItemsOverviewComponent } from './containers/custom-items-overview/custom-items-overview.component';
 
 export const estimateTakeoffRoutes: Route[] = [
   {
@@ -41,7 +43,10 @@ export const estimateTakeoffRoutes: Route[] = [
             component: QuickTakeoffComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'search',
@@ -51,7 +56,10 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffSearchComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'audit-trail',
@@ -61,22 +69,28 @@ export const estimateTakeoffRoutes: Route[] = [
             component: TakeoffAuditTrailComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       },
       {
         path: 'custom-item',
         children: [
           {
             path: '',
-            component: TakeoffAddCustomItemComponent
+            component: CustomItemsOverviewComponent
           }
         ],
-        data: { featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' }, estimatesGuard: { redirectTo: 'estimates' }}
+        data: {
+          featureFlagGuard: { name: 'TruEst_NewTakeoff', redirectTo: 'estimates' },
+          estimatesGuard: { redirectTo: 'estimates' }
+        }
       }
     ],
     canActivate: [FeatureFlagGuard],
     canActivateChild: [FeatureFlagGuard],
-    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' }}
+    data: { featureFlagGuard: { name: 'TruEst_NewTakeoff' } }
   }
 ];
 
@@ -91,11 +105,11 @@ export const estimateTakeoffRoutes: Route[] = [
     DxDataGridModule,
     NgSelectModule,
     FeatureToggleModule,
+    UiCommonModule,
+    HcuiSharedUiModule,
     TranslocoModule,
     TranslocoLocaleModule.init(),
-    DxButtonModule,
-    UiCommonModule,
-    HcuiSharedUiModule
+    DxButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -109,12 +123,14 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffAuditTrailUkComponent,
     TakeoffAuditTrailSwissComponent,
     CommonGridTemplatesComponent,
-    CustomItemGridComponent
+    AddTakeoffItemComponent,
+    CustomItemGridComponent,
+    CustomItemsOverviewComponent
   ],
   providers: [DataGridConfigFactory, CustomItemGridConfigFactory]
 })
 export class HcuiEstimateTakeoffFeatureModule {
-  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders {
+  static forRoot(config: EstimateTakeoffConfig): ModuleWithProviders<HcuiEstimateTakeoffFeatureModule> {
     return {
       ngModule: HcuiEstimateTakeoffFeatureModule,
       providers: [{ provide: EstimateTakeoffConfig, useValue: config }]
