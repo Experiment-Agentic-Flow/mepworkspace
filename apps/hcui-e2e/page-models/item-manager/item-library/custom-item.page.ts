@@ -17,6 +17,7 @@ export class CustomItemPage {
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
   CreateItemButton = element(by.id('btnCreateCustomItem'));
   DuplicateFolderText = element(by.css('[class="text-danger"]'));
+  DuplicateItemListText = element(by.css('[class="text-danger"]'));
   EditPencil = element(by.id('btnEdit'));
   ItemDescriptionDisplayed = element.all(by.css('[id*=description-]')).get(0);
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
@@ -133,6 +134,10 @@ export class CustomItemPage {
 
   public async GetDuplicateFolderText() {
     return await this.EventHandler.GetElementText(this.DuplicateFolderText);
+  }
+
+  public async GetDuplicateItemListText() {
+    return await this.EventHandler.GetElementText(this.DuplicateItemListText);
   }
 
   public async GetItemDescriptionDisplayedText() {

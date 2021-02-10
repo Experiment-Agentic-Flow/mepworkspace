@@ -1,0 +1,50 @@
+import { Type } from '@angular/core';
+import {
+  ISearchPanelComponent,
+  ISearchFilterPanelComponent,
+  IBreadcrumbPanelComponent,
+  ISearchResultsPanelComponent,
+} from '@hcworkspace/shared/content-search/ui';
+import { ResultsComponentConfig } from '@hcworkspace/shared/content-search/ui';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
+
+/**
+ * Configuration required by a content provider to be searchable by content search
+ */
+export interface ContentSearchProviderConfig {
+  /**
+   * Display name of the provider
+   **/
+  providerName: string;
+  /**
+   * An identifier for the content being searched. This key will be specified as part of any event arg where applicable.
+   **/
+  providerKey: string;
+  /**
+   * Adapter to perform searches against the underlying provider
+   */
+  searchAdapter: ContentSearchAdapter;
+  /**
+   * Provider level configuration for content search components.
+   * 
+   * Consumer level configuration should be specified via content search options.
+   */
+  components: {
+    searchComponent?: {
+      componentOverride?: Type<ISearchPanelComponent>;
+    };
+
+    filterComponent?: {
+      componentOverride?: Type<ISearchFilterPanelComponent>;
+    };
+
+    breadcrumbComponent?: {
+      componentOverride?: Type<IBreadcrumbPanelComponent>;
+    };
+
+    resultsComponent: {
+      componentOverride?: Type<ISearchResultsPanelComponent>;
+      componentConfig: ResultsComponentConfig;
+    };
+  };
+}
