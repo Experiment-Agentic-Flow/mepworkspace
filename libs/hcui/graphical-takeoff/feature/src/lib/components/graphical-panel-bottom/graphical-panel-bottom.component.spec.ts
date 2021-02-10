@@ -6,9 +6,10 @@ import { ContentSearchService } from '@hcworkspace/shared/content-search/feature
 import { StateService } from '../../application-services/state.service';
 import { of } from 'rxjs';
 import { Component } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
 
-@Component({selector: 'mep-content-search', template: ''})
-class MockContentSearchComponent{
+@Component({ selector: 'mep-content-search', template: '' })
+class MockContentSearchComponent {
 }
 
 describe('GraphicalPanelBottomComponent', () => {
@@ -18,24 +19,35 @@ describe('GraphicalPanelBottomComponent', () => {
   beforeEach(async(() => {
     const contentSearchServiceStub = {
       options: {
-        persistSearchState: false
+        persistSearchState: false,
+        actions: {
+          addSearchItem: {},
+        }
       },
-      addContentProvider() {}
+      addContentProvider() { }
     };
 
     const stateServiceStub = <any>{
       get contentProviders$() { return of([{}]) }
     }
+    const translocoServceStub = {
+      translateObject() { },
+      config: {
+        reRenderOnLangChange: false
+      },
+      langChanges$: of()
+    };
 
     TestBed.configureTestingModule({
       imports: [UiCommonModule],
-      declarations: [ GraphicalPanelBottomComponent, MockContentSearchComponent ],
+      declarations: [GraphicalPanelBottomComponent, MockContentSearchComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub}
+        { provide: ContentSearchService, useFactory: () => contentSearchServiceStub },
+        { provide: TranslocoService, useFactory: () => translocoServceStub },
       ]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {
@@ -66,7 +78,7 @@ describe('GraphicalPanelBottomComponent', () => {
 
   it('should add the content provider for each provider', () => {
     const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{ id: '1'},{ id: '2'}]));
+    spyOnProperty(stateService, 'contentProviders$').and.returnValue(of(<any>[{ id: '1' }, { id: '2' }]));
 
     const contentSearchService: ContentSearchService = TestBed.inject(ContentSearchService);
     const addContentProviderSpy = spyOn(contentSearchService, 'addContentProvider').and.callFake(() => { });
@@ -76,5 +88,21 @@ describe('GraphicalPanelBottomComponent', () => {
     fixture.detectChanges();
 
     expect(addContentProviderSpy).toHaveBeenCalledTimes(2);
+  });
+  it('should add selected button text for takeoff in content serach', () => {
+    const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
+    translocoService.translateObject = () => <any>'add-takeoff-button';
+
+    const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
+    contentSearchService.options.actions.addSearchItem = { text: '' };
+
+    const fixture = TestBed.createComponent(GraphicalPanelBottomComponent);
+    const component = fixture.componentInstance;
+    component.visible = true;
+    fixture.detectChanges();
+
+
+
+    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
   });
 });

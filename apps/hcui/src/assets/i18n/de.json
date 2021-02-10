@@ -551,6 +551,7 @@
     "auditTrail": "Stückliste"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Hinzufügen",
     "loading": "Laden",
     "footer": {
       "scale": "Massstab"
@@ -562,6 +563,7 @@
     "uploadYourDrawingsModalTitle": "Ihre Zeichnungen hochladen"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Hinzufügen",
     "deleteItemAuditTrailButton": "Löschen",
     "grid": {
       "catalogueNumber": "Katalognummer",
@@ -617,7 +619,7 @@
     }
   },
   "takeoff": {
-    "takeoffButton": "Hinzufügen",
+    "addTakeoffButton": "Hinzufügen",
     "uploadNewDrawing": "Neue Zeichnung hochladen",
     "manageDrawingList": "Zeichnungsliste verwalten",
     "addTakeoffText": "Klicken Sie auf die Leinwand, um Rechts die Anzahl oder den Typ des Artikel hinzuzufügen.",

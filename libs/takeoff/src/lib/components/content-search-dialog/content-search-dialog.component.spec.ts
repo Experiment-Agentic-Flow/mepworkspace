@@ -171,9 +171,9 @@ describe('ContentSearchDialogComponent', () => {
     expect(contentSearch).toBeNull();
   });
 
-  fit('should customize content search add selected button text for takeoff', () => {
+  it('should customize content search add selected button text for takeoff', () => {
     const translocoService = TestBed.inject(TranslocoService) as TranslocoService;
-    translocoService.translateObject = () => <any>'takeoff-button';
+    translocoService.translateObject = () => <any>'add-takeoff-button';
 
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
     contentSearchService.options.actions.addSearchItem = { text: '' };
@@ -190,7 +190,7 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Assert
-    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('takeoff-button');
+    expect(contentSearchService.options.actions.addSearchItem.text).toEqual('add-takeoff-button');
   });
 
   it('should configure content search to display the "Create New Item" button', () => {
