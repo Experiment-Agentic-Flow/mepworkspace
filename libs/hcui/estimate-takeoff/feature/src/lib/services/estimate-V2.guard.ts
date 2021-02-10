@@ -10,7 +10,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateV1Guard implements CanActivate {
+export class EstimateV2Guard implements CanActivate {
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
@@ -33,20 +33,20 @@ export class EstimateV1Guard implements CanActivate {
     ]).pipe(
       switchMap(([featureNewTakeoff, selectedEstimate, allDrawings]) => {
         if (featureNewTakeoff === false) {
-          return this.buildTree(next.data?.estimateTakeoffGuard?.redirectTo);
+          return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
         const hasDigitalDrawing = allDrawings.filter((d) => d.isDigitalDrawing);
         if (hasDigitalDrawing.length !== 0) {
-          return this.buildTree(next.data?.estimateTakeoffGuard?.redirectTo);
+          return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
         if (selectedEstimate.version != 2) {
-          return this.buildTree(next.data?.estimateTakeoffGuard?.redirectTo);
+          return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
         if (
           (selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') &&
           selectedEstimate.industry === DiscriminatorIndustry.Mechanical
         ) {
-          return this.buildTree(next.data?.estimateTakeoffGuard?.redirectTo);
+          return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
         return of(true);
       })

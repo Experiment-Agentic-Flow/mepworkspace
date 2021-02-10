@@ -5,10 +5,10 @@ import { Estimate, EstimatesFacade } from '@hcworkspace/hcui/estimates/data-acce
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { using } from 'jasmine-test-cases';
 import { Observable, of } from 'rxjs';
-import { EstimateV1Guard } from './estimate-V1.guard';
+import { EstimateV2Guard } from './estimate-V2.guard';
 
 describe('EstimateTakeoffGuard', () => {
-  let guard: EstimateV1Guard;
+  let guard: EstimateV2Guard;
 
   beforeEach(() => {
     const routerStub: Router = <any>{
@@ -24,14 +24,14 @@ describe('EstimateTakeoffGuard', () => {
     const estimateFacadeStub: EstimatesFacade = <any>{};
     TestBed.configureTestingModule({
       providers: [
-        EstimateV1Guard,
+        EstimateV2Guard,
         { provide: Router, useFactory: () => routerStub },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimateFacadeStub },
       ],
     });
-    guard = TestBed.inject(EstimateV1Guard);
+    guard = TestBed.inject(EstimateV2Guard);
   });
 
   it('should be created', () => {
@@ -46,7 +46,7 @@ describe('EstimateTakeoffGuard', () => {
     drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateTakeoffGuard: { redirectTo: 'takeoff' },
+        estimateV2Guard: { redirectTo: 'takeoff' },
       },
     };
 
@@ -60,11 +60,11 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+    const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
-    (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
+    const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+    (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(takeoffUrl);
@@ -72,7 +72,7 @@ describe('EstimateTakeoffGuard', () => {
   });
 
   it('should  get the url from router when you call buildTree method ', () => {
-    const estimateShowNewFullScreenTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+    const estimateShowNewFullScreenTakeoffGuard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
 
     (estimateShowNewFullScreenTakeoffGuard.buildTree('takeoff') as Observable<UrlTree>).subscribe((result) =>
@@ -89,7 +89,7 @@ describe('EstimateTakeoffGuard', () => {
     drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateTakeoffGuard: { redirectTo: 'takeoff' },
+        estimateV2Guard: { redirectTo: 'takeoff' },
       },
     };
 
@@ -103,11 +103,11 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+    const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
-    (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
+    const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+    (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(takeoffUrl);
@@ -122,7 +122,7 @@ describe('EstimateTakeoffGuard', () => {
     drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateTakeoffGuard: { redirectTo: 'takeoff' },
+        estimateV2Guard: { redirectTo: 'takeoff' },
       },
     };
 
@@ -136,11 +136,11 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+    const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
     const takeoffUrl = new UrlTree();
-    const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
-    (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
+    const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+    (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(takeoffUrl);
@@ -157,7 +157,7 @@ describe('EstimateTakeoffGuard', () => {
       drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateTakeoffGuard: { redirectTo: 'takeoff' },
+          estimateV2Guard: { redirectTo: 'takeoff' },
         },
       };
 
@@ -171,11 +171,11 @@ describe('EstimateTakeoffGuard', () => {
       const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
       estimatesFacade.selectedEstimates$ = of(estimate);
 
-      const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+      const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
       const emits = [];
       const takeoffUrl = new UrlTree();
-      const spyOnBuildTree = spyOn(estimateTakeoffGuard, 'buildTree').and.returnValue(of(takeoffUrl));
-      (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
+      const spyOnBuildTree = spyOn(estimateV2Guard, 'buildTree').and.returnValue(of(takeoffUrl));
+      (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
       expect(emits.length).toEqual(1);
       expect(emits[0]).toEqual(takeoffUrl);
@@ -190,7 +190,7 @@ describe('EstimateTakeoffGuard', () => {
     drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateTakeoffGuard: { redirectTo: 'estimate-takeoff/search' },
+        estimateV2Guard: { redirectTo: 'estimate-takeoff/search' },
       },
     };
 
@@ -204,9 +204,9 @@ describe('EstimateTakeoffGuard', () => {
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimates$ = of(estimate);
 
-    const estimateTakeoffGuard: EstimateV1Guard = TestBed.inject(EstimateV1Guard);
+    const estimateV2Guard: EstimateV2Guard = TestBed.inject(EstimateV2Guard);
     const emits = [];
-    (estimateTakeoffGuard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
+    (estimateV2Guard.canActivate(next) as Observable<boolean>).subscribe((result) => emits.push(result));
 
     expect(emits.length).toEqual(1);
     expect(emits[0]).toEqual(true);
