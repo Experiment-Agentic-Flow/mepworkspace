@@ -39,7 +39,7 @@ export class EstimateV2Guard implements CanActivate {
         if (hasDigitalDrawing.length !== 0) {
           return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
-        if (selectedEstimate.version != 2) {
+        if (selectedEstimate.version !== 2) {
           return this.buildTree(next.data?.estimateV2Guard?.redirectTo);
         }
         if (

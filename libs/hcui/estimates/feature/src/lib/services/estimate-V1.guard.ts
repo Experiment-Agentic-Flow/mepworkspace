@@ -47,7 +47,7 @@ export class EstimateV1Guard implements CanActivate {
         ) {
           return of(true);
         }
-        if (selectedEstimate.version != 2) {
+        if (selectedEstimate.version !== 2) {
           return of(true);
         }
 
