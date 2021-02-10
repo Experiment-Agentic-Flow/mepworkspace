@@ -273,7 +273,15 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -895,7 +903,13 @@
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first"
+    "pleaseAddContact": "Please add a contact first",
+    "sidePanelButton": "Create Contact",
+    "contactsPanel": {
+      "panelTitle": "Create Contact",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -942,18 +956,6 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalogue Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labour (Hours)",
-    "priceLaborUnit": "Price / Labour Unit"
   },
   "sites": {
     "title": "Sites",
@@ -1279,7 +1281,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "quantityPlaceholder": "Enter Quantity"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",

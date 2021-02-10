@@ -905,7 +905,13 @@
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first"
+    "pleaseAddContact": "Please add a contact first",
+    "sidePanelButton": "Create Contact",
+    "contactsPanel": {
+      "panelTitle": "Create Contact",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -952,18 +958,6 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalog Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labor (Hours)",
-    "priceLaborUnit": "Price / Labor Unit"
   },
   "sites": {
     "title": "Sites",
@@ -1289,7 +1283,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "quantityPlaceholder": "Enter Quantity"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labor",

@@ -273,7 +273,15 @@
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",
-    "nextTakeOff": "Suivant : Commencer la saisie"
+    "nextTakeOff": "Suivant : Commencer la saisie",
+    "calibrate": {
+      "title": "Calibrer le dessin",
+      "message": "Cliquez sur le dessin pour dessiner la distance entre deux points connus.",
+      "labelUS": "Distance en pieds",
+      "labelMetric": "Distance en mètres",
+      "placeholder": "Entrer la distance",
+      "setScale": "Configurer l'échelle"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Gestion de la liste d'articles",
@@ -685,7 +693,7 @@
       "drawNotificationMessage": "Cliquez pour dessiner deux points d'une distance connue.",
       "noScale": "Aucune échelle",
       "noScaleSet": "Aucune échelle définie",
-      "calibrateDrawing": "Calibrate Drawing"
+      "calibrateDrawing": "Calibrer le dessin"
     }
   },
   "breakdownFactoring": {
@@ -895,7 +903,13 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
+    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "sidePanelButton": "Créer un contact",
+    "contactsPanel": {
+      "panelTitle": "Créer un contact",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",
@@ -942,18 +956,6 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description de l'article",
-    "material": "Matériel",
-    "itemType": "Type d'article",
-    "size": "Dimensions",
-    "manufacturer": "Fabricant",
-    "price": "Prix",
-    "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
   "sites": {
     "title": "Sites",
@@ -1279,7 +1281,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999"
+    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
+    "quantityPlaceholder": "Saisir la quantité"
   },
   "pricingLabor": {
     "pricingAndLabor": "Prix et Main-d'œuvre",
