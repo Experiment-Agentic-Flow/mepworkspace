@@ -1,28 +1,27 @@
 import {
   EstimateLineItem,
   EstimateLineItemService,
-  EstimateTakeoffFacade
+  EstimateTakeoffFacade,
 } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
-import { PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
+import { PriceLaborQuantity, ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '../../application-services/state.service';
-import { DataGridRegion } from '../../regional-grid-configurations/data-grid-region';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-add-takeoff-item',
   templateUrl: './add-takeoff-item.component.html',
-  styleUrls: ['./add-takeoff-item.component.scss']
+  styleUrls: ['./add-takeoff-item.component.scss'],
 })
 export class AddTakeoffItemComponent implements OnInit, OnDestroy {
   alive = true;
 
   estimateLineItem: EstimateLineItem;
   priceLaborQuantity: PriceLaborQuantity;
-  region: DataGridRegion;
 
+  viewType: ContentViewType;
   currencySymbol$ = this.stateService.currencySymbol$;
   isOpen$: Observable<boolean> = this.estimateTakeoffFacade.isAddTakeoffItemSliderOpened$;
   selectedEstimateLineItem$: Observable<EstimateLineItem> = this.estimateTakeoffFacade.getSelectedEstimateLineItem$;
@@ -45,11 +44,11 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
         );
       });
 
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe(region => {
-      this.region = region;
+    this.stateService.contentViewType$.pipe(takeWhile(() => this.alive)).subscribe((viewType) => {
+      this.viewType = viewType;
     });
 
-    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe(selectedItem => {
+    this.selectedEstimateLineItem$.pipe(takeWhile(() => this.alive)).subscribe((selectedItem) => {
       if (selectedItem) {
         this.estimateLineItem = selectedItem;
         this.updateLaborAndPrice();
@@ -78,21 +77,21 @@ export class AddTakeoffItemComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 
+  get contentViewType(): typeof ContentViewType {
+    return ContentViewType;
+  }
+
   private updateLaborAndPrice() {
     this.priceLaborQuantity = {
       price: {
-        price: this.estimateLineItem.unitPrice
+        price: this.estimateLineItem.unitPrice,
       },
       labor: {
-        labor: this.estimateLineItem.labor
+        labor: this.estimateLineItem.labor,
       },
       quantity: this.estimateLineItem.quantity,
       priceLaborUnit: this.estimateLineItem.priceLaborUnit,
       priceLaborUnitDisplayValue: this.estimateLineItem.priceLaborUnitDisplayValue
     };
-  }
-
-  get dataGridRegion(): typeof DataGridRegion {
-    return DataGridRegion;
   }
 }

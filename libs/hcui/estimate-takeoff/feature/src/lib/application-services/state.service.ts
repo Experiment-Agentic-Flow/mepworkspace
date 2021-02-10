@@ -1,5 +1,4 @@
 import { Observable } from 'rxjs';
-import { DataGridRegion } from '../regional-grid-configurations/data-grid-region';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
@@ -8,7 +7,6 @@ import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
-  abstract region$: Observable<DataGridRegion>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;

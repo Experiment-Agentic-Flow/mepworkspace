@@ -1,0 +1,13 @@
+<div class="audit-trail-grid-container" *transloco="let t; read: 'estimateTakeoff'">
+  <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions">
+    <div *mepCellTemplate="let cell of 'deleteButtonTemplate'">
+      <dx-button
+        id='delete-selected-row'
+        class="t-button --small action-item delete-button"
+        (click)="deleteSelectedRow()"
+        [visible]="showDeleteButton$ | async"
+        text="{{t('deleteItemAuditTrailButton')}}">
+      </dx-button>
+    </div>
+  </mep-grid>
+</div>

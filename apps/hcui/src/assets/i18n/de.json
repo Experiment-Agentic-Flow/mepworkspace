@@ -571,6 +571,10 @@
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Löschen",
+    "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
+    "discountMultiplierARequiredValue": "Der Rabattfaktor ist ein erforderlicher Wert",
+    "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
+    "laborGreater": "Die Arbeit muss einen Wert von 0.0 oder höher haben",
     "grid": {
       "catalogueNumber": "Katalognummer",
       "itemDescription": "Artikel Bezeichnung",
@@ -590,6 +594,7 @@
       "totalPrice": "Gesamtpreis",
       "totalLabor": "Gesamtarbeit",
       "noData": "Keine Daten",
+      "noDataText": "Keine Artikel zum Anzeigen vorhanden.",
       "options": {
         "reset": "Zurücksetzen",
         "contains": "Enthält",
