@@ -46,6 +46,8 @@ export class ContentSearchEffects {
               pageSize: pageSize
             })
           );
+        } else if (action.payload === '' || action.payload === undefined || action.payload === null) {
+          return of(ContentSearchActions.loadSearchResultsSuccess([]));
         } else {
           return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
         }
@@ -55,17 +57,17 @@ export class ContentSearchEffects {
 
 
   private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchAdapter.runSearchQuery({ 
-      searchTerm: searchTerm,
-      filters: searchFilters
-    }).pipe(
-      map(results => {
-        return ContentSearchActions.loadSearchResultsSuccess(results.data);
-      }),
-      catchError(() => {
-        return of(ContentSearchActions.loadSearchResultsFailed());
-      })
-    );
+      return contentProvider.searchAdapter.runSearchQuery({ 
+        searchTerm: searchTerm,
+        filters: searchFilters
+      }).pipe(
+        map(results => {
+          return ContentSearchActions.loadSearchResultsSuccess(results.data);
+        }),
+        catchError(() => {
+          return of(ContentSearchActions.loadSearchResultsFailed());
+        })
+      );
   }
 
   loadFilterSearchResults$ = createEffect(() =>
