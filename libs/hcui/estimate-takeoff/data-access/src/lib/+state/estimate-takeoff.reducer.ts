@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '../models/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';

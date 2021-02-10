@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { using } from 'jasmine-test-cases';
-import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import { EstimateLineItemService } from './estimate-line-item.service';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { FilterOptions } from '../models/filter-options';
 import * as $ from 'jquery';

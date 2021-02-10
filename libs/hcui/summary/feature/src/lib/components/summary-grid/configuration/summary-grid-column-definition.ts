@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import {
-  DiscountMultiplierCellTemplateComponent,
-  PricePerUnitCellTemplateComponent
-} from '@hcworkspace/hcui/estimate-takeoff/ui';
+import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
+import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class SummaryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   itemType = createColumnOptions({
     dataField: 'itemType',
@@ -45,7 +43,7 @@ export class SummaryGridColumnDefinition {
   vendor = createColumnOptions({
     dataField: 'vendor',
     caption: this.translocoService.translate('summary.grid.vendor'),
-    allowEditing: true
+    allowEditing: true,
   });
 
   quantity = createColumnOptions({
@@ -60,7 +58,7 @@ export class SummaryGridColumnDefinition {
     dataField: 'price',
     caption: this.translocoService.translate('summary.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
-    cellTemplate: 'precisionTwoCell'
+    cellTemplate: 'precisionTwoCell',
   });
 
   discountMultiplier = createColumnOptions({
@@ -68,17 +66,17 @@ export class SummaryGridColumnDefinition {
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('summary.grid.discountMultiplier'),
     customCellTemplate: {
-      templateName: 'discountMultiplierTemplate',
-      component: DiscountMultiplierCellTemplateComponent
+      templateName: 'summaryDiscountMultiplierTemplate',
+      component: SummaryDiscountMultiplierCellTemplateComponent,
     },
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate('summary.discountMultiplierGreater')
-      })
-    ]
+        message: this.translocoService.translate('summary.discountMultiplierGreater'),
+      }),
+    ],
   });
 
   netPrice = createColumnOptions({
@@ -93,9 +91,9 @@ export class SummaryGridColumnDefinition {
       createRangeRule({
         max: 99999.0,
         min: 0.0,
-        message: this.translocoService.translate('summary.netPrice')
-      })
-    ]
+        message: this.translocoService.translate('summary.netPrice'),
+      }),
+    ],
   });
 
   labor = createColumnOptions({
@@ -110,16 +108,19 @@ export class SummaryGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
-        message: this.translocoService.translate('summary.laborGreater')
-      })
-    ]
+        message: this.translocoService.translate('summary.laborGreater'),
+      }),
+    ],
   });
 
   pricePerUnit = createColumnOptions({
     alignment: 'right',
     dataField: 'pricePerUnit',
     caption: this.translocoService.translate('summary.grid.pricePer'),
-    customCellTemplate: { templateName: 'pricePerUnitTemplate', component: PricePerUnitCellTemplateComponent },
+    customCellTemplate: {
+      templateName: 'summaryPricePerUnitTemplate',
+      component: SummaryPricePerUnitCellTemplateComponent,
+    },
   });
 
   totalPrice = createColumnOptions({
@@ -128,31 +129,33 @@ export class SummaryGridColumnDefinition {
     caption: this.translocoService.translate('summary.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    summaryDecimalPlaces: 2
+    summaryDecimalPlaces: 2,
   });
 
   totalLabor = createColumnOptions({
     alignment: 'right',
     dataField: 'totalLabor',
-    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate('summary.grid.hrs')})`,
+    caption: `${this.translocoService.translate('summary.grid.totalLabor')} (${this.translocoService.translate(
+      'summary.grid.hrs'
+    )})`,
     cellTemplate: 'precisionThreeCell',
-    summaryDecimalPlaces: 3
+    summaryDecimalPlaces: 3,
   });
 
   // Hidden columns (required for grouping)
   drawingName = createColumnOptions({
     dataField: 'drawingName',
     caption: this.translocoService.translate('newSummary.grouping.drawing'),
-    visible: false
+    visible: false,
   });
   material = createColumnOptions({
     dataField: 'material',
     caption: this.translocoService.translate('newSummary.grouping.material'),
-    visible: false
+    visible: false,
   });
   system = createColumnOptions({
     dataField: 'system',
     caption: this.translocoService.translate('newSummary.grouping.system'),
-    visible: false
+    visible: false,
   });
 }

@@ -41,6 +41,34 @@ describe('PricingLaborComponent', () => {
     expect(setSpy).toHaveBeenCalledWith(newValue);
   });
 
+  it('ngOnChanges() should update the datasources', async () => {
+    const fixture = TestBed.createComponent(PricingLaborComponent);
+    const component = fixture.componentInstance;
+    const priceLaborQuantity = {
+      price: { price: 30, totalPrice: 20 },
+      labor: { labor: 40, totalLabor: 80 },
+      quantity: 10,
+      priceLaborUnit: 1,
+      priceLaborUnitDisplayValue: '1',
+    };
+    component.priceLaborQuantity = priceLaborQuantity;
+
+    fixture.detectChanges();
+
+    component.ngOnChanges();
+
+    expect(component.laborDataSource[0].priceLaborUnit).toEqual(priceLaborQuantity.priceLaborUnit);
+    expect(component.laborDataSource[0].labor).toEqual(priceLaborQuantity.labor.labor);
+    expect(component.laborDataSource[0].priceLaborUnitDisplayValue).toEqual(
+      priceLaborQuantity.priceLaborUnitDisplayValue
+    );
+    expect(component.priceDataSource[0].priceLaborUnit).toEqual(priceLaborQuantity.priceLaborUnit);
+    expect(component.priceDataSource[0].price).toEqual(priceLaborQuantity.price.price);
+    expect(component.priceDataSource[0].priceLaborUnitDisplayValue).toEqual(
+      priceLaborQuantity.priceLaborUnitDisplayValue
+    );
+  });
+
   it('onPricePerLaborUnitChanged() should set the value of priceLaborUnit in takeoff pricing grid', async () => {
     const fixture = TestBed.createComponent(PricingLaborComponent);
     const component = fixture.componentInstance;
@@ -161,7 +189,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 200 },
       quantity: 4,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
 
     component.calculateTotalPrice(rowData);
@@ -184,7 +212,7 @@ describe('PricingLaborComponent', () => {
       labor: { labor: 40, totalLabor: 80 },
       quantity: 10,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
 
     component.calculateTotalLabor(rowData);
