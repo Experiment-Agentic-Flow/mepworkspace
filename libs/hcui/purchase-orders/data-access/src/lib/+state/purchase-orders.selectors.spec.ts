@@ -20,20 +20,22 @@ describe('PurchaseOrders Selectors', () => {
         {
           id: '111',
           poNumber: '1234',
-          status: 'Draft',
+          status: 'draft',
           supplier: 'Supplier 1',
           description: 'Description of the Purchase Order 1',
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
         },
         {
           id: '222',
           poNumber: '5678',
-          status: 'Draft',
+          status: 'draft',
           supplier: 'Supplier 2',
           description: 'Description of the Purchase Order 2',
           dateRequired: new Date('2021-01-25T06:28:18.000Z'),
           creationDate: new Date('2021-01-25T08:28:18.000Z'),
+          internalNotes: 'Notes',
         },
       ];
       storeState.purchaseOrders.purchaseOrders = loadedPurchaseOrders;

@@ -15,4 +15,8 @@ export class PurchaseOrdersService {
   getPurchaseOrders(): Observable<PurchaseOrder[]> {
     return this.httpClient.get<PurchaseOrder[]>(this.env.purchaseOrdersURI, this.headers);
   }
+
+  savePurchaseOrder(purchaseOrder: PurchaseOrder): Observable<PurchaseOrder> {
+    return this.httpClient.put<PurchaseOrder>(this.env.purchaseOrdersURI, purchaseOrder, this.headers);
+  }
 }

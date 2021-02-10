@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { PurchaseOrder, PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 @Component({
   selector: 'mep-purchase-orders-panel',
@@ -14,7 +15,11 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   statuses: { type: string; name: any }[];
   currentStatus: { type: string; name: any };
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {}
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService,
+    private purchaseOrdersFacade: PurchaseOrdersFacade
+  ) {}
 
   ngOnInit(): void {
     this.purchaseOrderForm = this.formBuilder.group({
@@ -33,8 +38,28 @@ export class PurchaseOrdersPanelComponent implements OnInit {
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
   }
 
+  onSubmit() {
+    const purchaseOrder: PurchaseOrder = {
+      id: '',
+      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
+      status: this.currentStatus.type.trim(),
+      description: this.purchaseOrderForm.get('description').value?.trim(),
+      supplier: '',
+      dateRequired: null,
+      creationDate: new Date(),
+      internalNotes: this.purchaseOrderForm.get('internalNotes').value?.trim(),
+    };
+    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+    this.closePurchaseOrdersPanel.emit('close');
+  }
+
   closePanel() {
     this.closePurchaseOrdersPanel.emit('close');
+  }
+
+  onOpen() {
+    this.purchaseOrderForm.reset();
+    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
   }
 
   onStatusChanged(event) {
