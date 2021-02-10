@@ -1,7 +1,7 @@
-import { switchMap, count, distinct, mergeMap, map } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
-import { of, combineLatest } from 'rxjs';
-import { PricedItem, SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
+import { combineLatest } from 'rxjs';
+import { SummaryFacade } from '@hcworkspace/hcui/summary/data-access';
 import { StateService } from '../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import { SummaryNotificationModel } from '../models/summary-notification.model';
@@ -10,7 +10,7 @@ import { SummaryNotificationModel } from '../models/summary-notification.model';
   providedIn: 'root'
 })
 export class NotificationService {
-  
+
   priceUpdateNotification$ = combineLatest([
     this.stateService.isPriceUpdateAvailable$,
     this.stateService.isLuckinsPriceUpdateAvailable$
@@ -30,9 +30,9 @@ export class NotificationService {
     })
   );
 
-  missingPriceNotification$ = this.summaryFacade.pricedItems$
+  missingPriceNotification$ = this.summaryFacade.summaryNotifications$
     .pipe(
-      switchMap(items => this.distinctCount(items.filter(item => !item.netPrice), this.uniqueItemSelector)),
+      map(notification => notification.missingPriceInformation.missingNetPriceCount),
       map(missingPriceCount => {
         return missingPriceCount
           ? [
@@ -47,9 +47,9 @@ export class NotificationService {
       })
     );
 
-  missingLaborNotification$ = this.summaryFacade.pricedItems$
+  missingLaborNotification$ = this.summaryFacade.summaryNotifications$
     .pipe(
-      switchMap(items => this.distinctCount(items.filter(item => !item.laborHours), this.uniqueItemSelector)),
+      map(notification => notification.missingPriceInformation.missingLaborCount),
       map(missingLaborCount => {
         return missingLaborCount
           ? [
@@ -82,14 +82,4 @@ export class NotificationService {
     private stateService: StateService,
     private transloco: TranslocoService
   ) { }
-
-  private distinctCount(items: PricedItem[], selector) {
-    return of(items).pipe(
-      mergeMap(filteredItems => filteredItems),
-      distinct(selector),
-      count()
-    );
-  }
-
-  private uniqueItemSelector = item => item.fittingId + item.size;  
 }

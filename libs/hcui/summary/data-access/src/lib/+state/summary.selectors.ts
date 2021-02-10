@@ -67,6 +67,11 @@ const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: Sum
   return isLoaded ? vendorViewArray : [];
 });
 
+const getSummaryNotificationLoaded = createSelector(getSummaryState, (state: SummaryState) => state.summaryNotificationLoaded);
+
+const getSummaryNotifications = createSelector(getSummaryState, getSummaryNotificationLoaded, (state: SummaryState, isLoaded) =>
+  isLoaded ? state.summaryNotification : { missingPriceInformation: { missingLaborCount: 0, missingNetPriceCount: 0 }});
+
 export const summaryQuery = {
   getSummaryLoaded,
   getSummary,
@@ -77,5 +82,7 @@ export const summaryQuery = {
   getVendors,
   getSelectedPricedItems,
   getTotalMaterialCost,
-  gettotalLaborHours
+  gettotalLaborHours,
+  getSummaryNotificationLoaded,
+  getSummaryNotifications
 };

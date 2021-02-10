@@ -107,6 +107,9 @@ describe('Notification Service', () => {
       { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
       { netPrice: 5, laborHours: 0, fittingId: 2, size: 'B' },
     ]);
+
+    summaryFacade.summaryNotifications$ = of(<any>{ 
+      missingPriceInformation: { missingLaborCount: 1, missingNetPriceCount: 1}});
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
