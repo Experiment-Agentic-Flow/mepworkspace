@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -11,9 +12,12 @@ import { StateService } from '../../application-services/state.service';
 export class GraphicalPanelBottomComponent implements OnInit {
 
   alive: boolean = true;
+  visible: boolean;
 
   constructor(private contentSearchService: ContentSearchService,
-    private stateService: StateService) { }
+    private stateService: StateService,
+    private translocoService: TranslocoService,
+  ) { }
 
   @Input('isPanelOpen') public isPanelOpen = true;
   @Input('activePanel') public activePanel = "search";
@@ -21,6 +25,8 @@ export class GraphicalPanelBottomComponent implements OnInit {
   @Output() public close = new EventEmitter<boolean>();
 
   ngOnInit() {
+    const options = this.contentSearchService.options;
+    options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
     // Load contentProviders for the search (this is necessary to render the search bar)
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
       providers.forEach(provider => this.contentSearchService.addContentProvider(provider));

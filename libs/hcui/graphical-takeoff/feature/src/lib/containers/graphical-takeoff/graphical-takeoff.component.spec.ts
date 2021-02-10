@@ -30,6 +30,7 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 import { Component, EventEmitter, Input, Output} from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -237,7 +238,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     TestBed.configureTestingModule({
       imports:[TranslocoTestingModule, CanvasModule, HcuiEstimateTakeoffUiModule.forRoot(), HttpClientTestingModule, DxPopupModule, UiCommonModule, NgSelectModule, FormsModule],
-      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, GraphicalPanelBottomComponent, 
+      declarations: [ GraphicalTakeoffComponent, CanvasToolbarComponent, MockComponent(GraphicalPanelBottomComponent), 
                       DrawingRotationComponent, MockDrawingTabComponent],
       providers:[
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},

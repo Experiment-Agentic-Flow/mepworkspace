@@ -551,6 +551,7 @@
     "auditTrail": "Liste d'articles"
   },
   "graphicalTakeoff":{
+    "addTakeoffButton": "Ajouter",
     "loading": "Chargement",
     "footer": {
       "scale": "Échelle"
@@ -562,6 +563,7 @@
     "uploadYourDrawingsModalTitle": "Télécharger vos dessins"
   },
   "estimateTakeoff": {
+    "addTakeoffButton": "Ajouter",
     "deleteItemAuditTrailButton": "Supprimer",
     "grid": {
       "catalogueNumber": "Référence catalogue",
@@ -617,7 +619,7 @@
     }
   },
   "takeoff": {
-    "takeoffButton": "Ajouter",
+    "addTakeoffButton": "Ajouter",
     "uploadNewDrawing": "Télécharger un nouveau dessin",
     "manageDrawingList": "Gérer la liste de dessins",
     "addTakeoffText": "Cliquez sur le dessin pour enlever des articles\n ou tapez une quantité dans le tableau.",
