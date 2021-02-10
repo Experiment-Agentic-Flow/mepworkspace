@@ -4,7 +4,7 @@ import { AnnotationsConfig } from './config/annotations.config';
 import * as fromAnnotations from './+state/annotations.reducer';
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
-import { AnnotationEffects } from './+state/annotations.effects';
+import { AnnotationsEffects } from './+state/annotations.effects';
 import { AnnotationsFacade } from './+state/annotations.facade';
 import { AnnotationsService } from './services/annotations.service';
 
@@ -13,7 +13,7 @@ import { AnnotationsService } from './services/annotations.service';
   imports: [
     CommonModule,
     StoreModule.forFeature(fromAnnotations.ANNOTATIONS_FEATURE_KEY, fromAnnotations.annotationsReducer),
-    EffectsModule.forFeature([AnnotationEffects])
+    EffectsModule.forFeature([AnnotationsEffects])
   ],
   providers: [AnnotationsFacade, AnnotationsService]
 })
