@@ -9,12 +9,14 @@ describe('Wbs Reducer', () => {
   it('should set customerForest with forestId on createCustomerForestWbsSuccess', () => {
     const treeResponse: WbsTreeResponse = <any>{
       forestId: 'testForestId',
+      id: 'testTreeId'
     };
     const action = WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: treeResponse });
 
     const newState = reducer(initialState, action);
 
     expect(newState.customerForest).toEqual(treeResponse.forestId);
+    expect(newState.customerTrees).toEqual([treeResponse]);
   });
 
   it('should load wbsReferenceData with loadReferenceDataSuccess action payload', () => {
@@ -37,7 +39,7 @@ describe('Wbs Reducer', () => {
 
   it('should set customerForest with forestId on setCustomerForest', () => {
     const forestId = 'testForestId';
-    const action = WbsActions.setCustomerForest({ forestId: forestId, referenceTreeId: '' });
+    const action = WbsActions.setCustomerForest({ forestId: forestId, referenceTreeIdList: [''] });
 
     const newState = reducer(initialState, action);
 
@@ -133,5 +135,33 @@ describe('Wbs Reducer', () => {
     const newState = reducer(initialState, action);
 
     expect(newState.lastCreatedNode).toBeNull();
+  });
+
+  it('createAdditionalTreesForForestSuccess action should set customerTrees', () => {
+    const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
+    const action = WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: expectedCustomerTrees});
+
+    const newState = reducer(initialState, action);
+
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+  });
+
+  it('setCustomerTrees action should set customerTrees', () => {
+    const expectedCustomerTrees = [<any>{ forestId: 'id', treeId: 'tree123' }];
+    const action = WbsActions.setCustomerTrees({ customerTrees: expectedCustomerTrees});
+
+    const newState = reducer(initialState, action);
+
+    expect(newState.customerTrees).toEqual(expectedCustomerTrees);
+  });
+
+  it('checkForCustomerWbsForest action should clear customerForest and customerTrees', () => {
+    const initialState: WbsState = <any>{ customerForest: 'test', customerTrees: [<any>{ forestId: 'id', treeId: 'tree123' }] };
+    const action = WbsActions.checkForCustomerWbsForest({ referenceTreeIdList: []});
+
+    const newState = reducer(initialState, action);
+
+    expect(newState.customerForest).toBeNull();
+    expect(newState.customerTrees).toEqual([]);
   });
 });
