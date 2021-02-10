@@ -12,6 +12,9 @@ import { ContactDetailsComponent } from './contact-details/contact-details.compo
 import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
 import { SharedContactsUiModule } from '@hcworkspace/shared/contacts/ui';
 import { ContactPopupComponent } from './contact-popup/contact-popup.component';
+import { ContactsPanelComponent } from './contacts-panel/contacts-panel.component';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const newContactPopupRoute: Route = {
   path: 'contact',
@@ -50,13 +53,15 @@ export const contactsFeatureRoutes: Route[] = [
     SharedContactsUiModule,
     TranslocoModule,
     UiCommonModule,
+    HcuiSharedUiModule,
     DxDataGridModule,
     DxPopupModule,
     FormsModule,
     ReactiveFormsModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    FeatureToggleModule
   ],
-  declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent],
+  declarations: [ContactsComponent, ContactDetailsComponent, ContactPopupComponent, ContactsPanelComponent],
   providers: [ContactsFacade, ContactsResolverService],
   exports: [ContactPopupComponent]
 })

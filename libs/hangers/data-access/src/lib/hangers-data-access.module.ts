@@ -15,10 +15,10 @@ import { SelectionComponent } from './components/selection/selection.component';
 import { OptionsComponent } from './components/options/options.component';
 import { UserpreferencesComponent } from './components/userpreferences/userpreferences.component';
 import { HangersShellComponent } from './components/hangers-shell/hangers-shell.component';
-// import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
-// import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
-// import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
-// import { HangersProgressResolver } from './progress/hangers-progress.resolver';
+import { HangersPrepareConfigurator } from './prepare/hangers-prepare-config';
+import { HangersPrepareResolver } from './prepare/hangers-prepare.resolver';
+import { HangersProgressConfigurator } from './progress/hangers-progress-configurator';
+import { HangersProgressResolver } from './progress/hangers-progress.resolver';
 import { TeklamepSharedButtonsModule } from '../../../../teklamep/shared/buttons/src/lib/teklamep-shared-buttons.module';
 import { HangersPrepareEffects } from './+state/hangers-prepare.effects';
 import { DistributionServiceClientModule } from './distribution-service-client.module';
@@ -26,9 +26,12 @@ import { HangersTokenProvider } from './services/hangers-token-provider';
 import { HangerURLProvider } from './services/hangers-url-provider';
 import { HangersConfigServiceProvider } from './services/hangers-config-service-provider';
 import { BrowserModule } from '@angular/platform-browser';
-import { DxSelectBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule } from 'devextreme-angular';
+import { FormsModule ,ReactiveFormsModule} from '@angular/forms';
+import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, DxTextBoxModule, DxButtonModule, DxDropDownButtonModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
-import { WebBrowserBridgeModule } from '@mep/web-browser-bridge'
+import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
+import { MatProgressSpinnerModule } from '@angular/material';
 
 @NgModule({
   imports: [
@@ -42,10 +45,17 @@ import { WebBrowserBridgeModule } from '@mep/web-browser-bridge'
     BrowserModule,
     DxSelectBoxModule,
     DxTextBoxModule,
+    DxCheckBoxModule,
+    DxDropDownButtonModule,
+    DxFormModule,
     DxTemplateModule,
     DxButtonModule,
     TranslocoModule,
-    WebBrowserBridgeModule
+    FormsModule,
+    ReactiveFormsModule,
+    DxDataGridModule,
+    DxTreeListModule,
+    MatProgressSpinnerModule
     // EffectsModule.forRoot([HangersInitializeEffects]), // todo
     // EffectsModule.forRoot([HangersPrepareEffects])
   ],
@@ -55,10 +65,11 @@ import { WebBrowserBridgeModule } from '@mep/web-browser-bridge'
     SelectionComponent,
     OptionsComponent,
     UserpreferencesComponent,
-    HangersShellComponent
+    HangersShellComponent,
+    LoadingSpinnerComponent
   ],
   exports: [HangersShellComponent],
-  //providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
+  providers: [HangersPrepareConfigurator, HangersPrepareResolver, HangersProgressConfigurator, HangersProgressResolver],
 })
 export class HangersDataAccessModule {
   static forRoot(config: Type<HangersConfigServiceProvider>): ModuleWithProviders<DistributionServiceClientModule> {

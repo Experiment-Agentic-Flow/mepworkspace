@@ -571,6 +571,10 @@
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
+    "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
+    "discountMultiplierARequiredValue": "Discount multiplier is a required value",
+    "netPrice": "Net price must be between 0.00 and 99999.00",
+    "laborGreater": "Labour must be a value of 0.0 or greater",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
@@ -590,6 +594,7 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "noData": "No data",
+      "noDataText": "There are no items to display.",
       "options": {
         "reset": "Reset",
         "contains": "Contains",
@@ -898,7 +903,13 @@
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first"
+    "pleaseAddContact": "Please add a contact first",
+    "sidePanelButton": "Create Contact",
+    "contactsPanel": {
+      "panelTitle": "Create Contact",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -945,18 +956,6 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalogue Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labour (Hours)",
-    "priceLaborUnit": "Price / Labour Unit"
   },
   "sites": {
     "title": "Sites",

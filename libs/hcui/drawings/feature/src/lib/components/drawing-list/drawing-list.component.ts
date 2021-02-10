@@ -28,6 +28,7 @@ export class DrawingListComponent implements OnInit {
   currentlyPreviewingDrawing: DrawingListModel;
   hasImageLoaded = false;
   allowReordering$: Observable<boolean>;
+  @Input() isNewGraphicalTakeoff: boolean;
 
   constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService, private translocoService: TranslocoService) { }
 

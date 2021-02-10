@@ -1,0 +1,31 @@
+import { Injectable } from '@angular/core';
+import { ContentViewType, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
+import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
+import { TakeoffAuditTrailGridSwissConfig } from './takeoff-audit-trail-grid-swiss.config';
+import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class TakeoffAuditTrailGridConfigFactory {
+  constructor(
+    private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
+    private gridConfigNAElectrical: TakeoffAuditTrailGridNaElectricalConfig,
+    private gridConfigUK: TakeoffAuditTrailGridUkConfig,
+    private gridConfigSwiss: TakeoffAuditTrailGridSwissConfig
+  ) {}
+
+  getGridOptions = (viewType: ContentViewType): MEPGridOptions => {
+    switch (viewType) {
+      case ContentViewType.NAMechanical:
+        return this.gridConfigNAMechancial.options;
+      case ContentViewType.NAElectrical:
+        return this.gridConfigNAElectrical.options;
+      case ContentViewType.UK:
+        return this.gridConfigUK.options;
+      case ContentViewType.Swiss:
+        return this.gridConfigSwiss.options;
+    }
+  };
+}
