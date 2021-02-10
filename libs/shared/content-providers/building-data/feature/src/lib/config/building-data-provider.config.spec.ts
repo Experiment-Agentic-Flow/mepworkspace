@@ -33,20 +33,40 @@ describe('BuildingDataProviderConfig', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should configure the content name', () => {
+  it('should configure the content provider name', () => {
     const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
 
     expect(subject.providerName).toBeDefined();
+  });
+
+  it('should configure the content provider key', () => {
+    const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+    expect(subject.providerKey).toBeDefined();
   });
 
   it('should configure the content search provider', () => {
     const mockAdapter = TestBed.inject(BuildingDataSearchProvider);
     const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
 
-    expect(subject.searchProvider).toBe(mockAdapter);
+    expect(subject.searchAdapter).toBe(mockAdapter);
   });
 
   describe('Results Component Configuration', () => {
+
+    it('should display the Catalogue Number column', () => {
+      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
+
+      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+        [{
+          dataField: 'catalogueNumber',
+          caption: 'buildingDataProvider.catalogueNumber',
+          allowFiltering: true,
+          allowSorting: true
+        }]
+      ));
+    });
+
     it('should display the Item Description column', () => {
       const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
 
@@ -84,21 +104,6 @@ describe('BuildingDataProviderConfig', () => {
           {
             dataField: 'installType',
             caption: 'buildingDataProvider.installMethod',
-            allowFiltering: true,
-            allowSorting: true
-          }
-        ])
-      );
-    });
-
-    it('should display the Product Line column', () => {
-      const subject = TestBed.inject(BuildingDataProviderConfig) as BuildingDataProviderConfig;
-
-      expect(subject.components.resultsComponent.componentConfig.columnDefinitions).toEqual(
-        jasmine.arrayContaining([
-          {
-            dataField: 'productLine',
-            caption: 'buildingDataProvider.productLine',
             allowFiltering: true,
             allowSorting: true
           }

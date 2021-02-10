@@ -1,7 +1,7 @@
+import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { CreateCustomItemComponent } from './components/create-custom-item/create-custom-item.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -12,8 +12,10 @@ import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
 import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
-import { DxDataGridModule } from 'devextreme-angular';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
+import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
+import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
+import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
 import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep-estimate-footer.component';
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
@@ -29,10 +31,11 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     TranslocoLocaleModule.init(),
     NgSelectModule,
     ReactiveFormsModule,
-    DxDataGridModule
+    DxDataGridModule,
+    DxNumberBoxModule,
+    NgbTooltipModule
   ],
   declarations: [
-    CreateCustomItemComponent,
     ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPGridOptionsDirective,
@@ -40,16 +43,20 @@ import { WorkBreakdownSelectionComponent } from './components/work-breakdown-sel
     CommonHeaderCellTemplatesComponent,
     CommonCellTemplatesComponent,
     ContentHostDirective,
+    ItemQuantityComponent,
+    PricingLaborComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,
     WorkBreakdownSelectionComponent
   ],
+
   exports: [
-    CreateCustomItemComponent,
-    ItemCatalogDescriptionComponent,
     MEPGridComponent,
     MEPCellTemplateDirective,
+    ItemQuantityComponent,
+    PricingLaborComponent,
+    ItemCatalogDescriptionComponent,
     ItemDetailsComponent,
     MepEstimateFooterComponent,
     NotificationBoxComponent,

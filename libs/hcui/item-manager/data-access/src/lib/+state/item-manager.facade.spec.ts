@@ -181,17 +181,16 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('SetClearForm', () => {
-    it('should dispatch an action to set the clearForm value', () => {
+  describe('editCustomItem', () => {
+    it('should dispatch an action to edit a custom Item', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(ItemManagerFacade);
-      subject.setClearForm(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.setClearForm(true));
+      subject.editCustomItem(<any>{description: "test"});
+      expect(dispatchSpy).toHaveBeenCalledWith(ItemManagerActions.editCustomItem(<any>{description: "test"}));
     });
-
   });
-
+ 
   describe('loadMaterialsList', () => {
     it('should dispatch an action to get the materials list', () => {
       const storeStub = TestBed.inject(Store);

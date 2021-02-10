@@ -18,11 +18,12 @@ import { map, concatMap } from 'rxjs/operators';
 import { ESTIMATE_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CloseoutFacade } from './closeout.facade';
-import { EMPTY } from 'rxjs';
 
 @Injectable()
 export class CloseoutEffects {
-
+  constructor(private closeoutFacade: CloseoutFacade,
+    private dataPersistence: DataPersistence<CloseoutPartialState>,
+    private closeoutService: CloseoutService) { }
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
   @Effect()
   loadLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadLabor, {
@@ -534,22 +535,18 @@ export class CloseoutEffects {
   });
   //END BREAKDOWN FACTORING
 
-  constructor(private closeoutFacade: CloseoutFacade,
-    private dataPersistence: DataPersistence<CloseoutPartialState>,
-    private closeoutService: CloseoutService) { }
-
   errorMessage = { customText: '', error: '' }
 
   private apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
-      //Backend returns unsuccessful response codes such as 404, 500 etc.				  
+      //Backend returns unsuccessful response codes such as 404, 500 etc.
       console.error('Backend returned status code: ', error.status);
       console.error('Response body:', error.message);
       this.errorMessage.customText = "Backend returned error message in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);
     }
     else {
-      //A client-side or network error occurred.	          
+      //A client-side or network error occurred.
       console.error('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = "A client-side or network error occurred in action: " + action + ".";
       this.errorMessage.error = JSON.stringify(error.message);

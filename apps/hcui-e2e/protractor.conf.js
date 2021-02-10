@@ -149,7 +149,7 @@ exports.config = {
       platform = caps.get('platform');
 
       testConfig = {
-        reportTitle: 'Protractor Test Execution Report',
+        reportTitle: process.env.E2E_COMPANY_REGION+' Test Execution Report',
         outputPath: process.env.E2E_REPORTS_PATH,
         outputFilename: 'ProtractorTestReport',
         screenshotPath: './screenshots',

@@ -5,10 +5,11 @@ import { Inject, Injectable } from '@angular/core';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { OrganizerClient } from './organizer.client';
 import * as TC from 'trimble-connect-sdk';
-import { CreateTreeRequest } from 'trimble-connect-sdk';
+import { CreateNodeRequest, CreateTreeRequest, ListNodesResponse, NodeResponse } from 'trimble-connect-sdk';
+import { WbsNode } from '../models/wbs-node';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class WbsOrganizerService {
   constructor(
@@ -17,12 +18,24 @@ export class WbsOrganizerService {
     private logsFacade: LogsFacade
   ) {}
 
-  createCustomerForest(forestId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
+  createCustomerForest(forestId: string, treeId: string): Observable<TC.ServiceResponse<WbsTreeResponse>> {
     this.validateConfiguration();
+    this.validateWbsReferenceTreeId(treeId);
+
     const treeRequest: CreateTreeRequest = {
-      id: null, //use here the treeId from WBS Reference Data Trimble Forest WBS Tree
+      id: treeId,
       type: 'MEP Estimation WBS',
-      name: 'Work Breakdown'
+      name: 'Work Breakdown',
+      policy: {
+        statements: [
+          {
+            effect: 'Allow',
+            principal: '*',
+            action: '*',
+            resource: '*',
+          },
+        ],
+      },
     };
 
     forestId = `${forestId}_${this.wbsConfig.environmentType}`;
@@ -32,11 +45,29 @@ export class WbsOrganizerService {
     return from(createTreeResult);
   }
 
+  createNode(wbsNode: WbsNode): Observable<TC.ServiceResponse<NodeResponse>> {
+    const nodeRequest: CreateNodeRequest = {
+      id: null,
+      name: wbsNode.nodeName,
+    };
+    return from(this.organizerClient.createNode(wbsNode.forestId, wbsNode.treeId, nodeRequest));
+  }
+
+  listNodes(forestId: string, treeId: string): Observable<TC.ServiceResponse<ListNodesResponse>> {
+    return from(this.organizerClient.listNodes(forestId, treeId));
+  }
+
   private validateConfiguration() {
     if (this.organizerClient.config.credentials?.token == null) {
       const errorMessage = 'WbsOrganizerService setup failed: Organizer Client credentials are not initialized!';
       this.logsFacade.saveLog(errorMessage, 'error');
       throw new Error(errorMessage);
+    }
+  }
+
+  private validateWbsReferenceTreeId(treeId) {
+    if (!treeId) {
+      throw new Error('Workbreakdown Reference Tree Id is not defined');
     }
   }
 }

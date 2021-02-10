@@ -27,7 +27,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     this.contentSearchOptions = this.configurationService.options;
 
     this.showFilterPanel$ = contentProviderFacade.selectedContentProvider$.pipe(
-      map(provider => this.contentSearchOptions.showFilterPanel && provider.searchProvider.filterCategoriesSupported)
+      map(provider => this.contentSearchOptions.showFilterPanel && provider.searchAdapter.filterCategoriesSupported)
     );
 
     this.showBreadcrumb$ = contentSearchFacade.selectedFilterCategories$.pipe(
@@ -41,15 +41,21 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
       this.contentSearchFacade.clearState();
     }
 
+    this.contentSearchFacade.searchTerm$.pipe(takeWhile(() => !this.isSearchPerformed)).subscribe(searchTerm => {
+      if (searchTerm !== '') {
+        this.isSearchPerformed = true;
+      }
+    });
+
     if (this.contentSearchOptions.searchTerm) {
       this.contentSearchFacade.updateSearchTerm(this.contentSearchOptions.searchTerm);
     }
-
+    
     this.contentSearchFacade.isSearching$
-      .pipe(takeWhile(() => !this.isSearchPerformed))
-      .subscribe(isSearchPerformed => {
-        this.isSearchPerformed = isSearchPerformed;
-      });
+    .pipe(takeWhile(() => !this.isSearchPerformed))
+    .subscribe(isSearchPerformed => {
+      this.isSearchPerformed = isSearchPerformed;
+    });
   }
 
   ngOnDestroy() {
@@ -60,7 +66,7 @@ export class ContentSearchComponent implements OnInit, OnDestroy {
     this.eventPublisherService.completeEventStreams();
   }
 
-  onActionClicked = (e: { actionKey: string; data: any }) => {
-    this.eventPublisherService.publishEvent(e.actionKey, e.data);
+  onActionClicked = (e: { actionKey: string; args: any }) => {
+    this.eventPublisherService.publishEvent(e.actionKey, e.args);
   };
 }

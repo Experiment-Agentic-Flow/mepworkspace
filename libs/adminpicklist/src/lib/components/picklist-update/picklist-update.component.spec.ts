@@ -1,7 +1,6 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistUpdateComponent } from './picklist-update.component';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { PersistConfigService } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -45,7 +44,6 @@ describe('PicklistUpdateComponent', () => {
       providers: [
         { provide: Store, useFactory: () => ({ select: () => of(), dispatch: () => { }, pipe: () => { } }) },
         { provide: LogsFacade, useFactory: () => logsFacade },
-        { provide: PersistConfigService, useValue: {} },
         { provide: MepFeatureConfigService, useValue: {} },
         { provide: AdminPicklistService, useFactory: () => adminPicklistServiceStub }
       ]

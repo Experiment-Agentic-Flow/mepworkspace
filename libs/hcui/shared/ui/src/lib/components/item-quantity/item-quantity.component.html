@@ -1,0 +1,58 @@
+<form
+  id="quantityForm"
+  [formGroup]="quantityForm"
+  autocomplete="off"
+  (ngSubmit)="onFormSubmit()"
+  *transloco="let t"
+>
+  <div class="row quantity-form-inputs">
+    <div class="col-12 col-md-5">
+      <!-- This is where count/length dropdown will be implemented  -->
+    </div>
+
+    <div class="form-group col-12 col-md-7">
+      <label class="quantity-label" for="quantity"
+        >{{ t('itemQuantity.quantity') }} <span class="dx-field-item-required-mark">&nbsp;*</span></label
+      >
+      <input
+        id="quantityInput"
+        class="t-input input-with-icon input-with-clear"
+        [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
+        (keypress)="onlyNumbers($event)"
+        (keyup)="emitCurrentQuantity($event)"
+        (change)="formatQuantity()"
+        formControlName="quantity"
+      />
+      <button
+        id="btnClearQuantityInput"
+        *ngIf="!!quantity.value"
+        class="t-input-icon clear ticons ticons-clear"
+        (click)="clearQuantityInput()"
+        placement="top"
+        ngbTooltip="{{ t('clear') }}"
+      ></button>
+      <div
+        class="t-input-error-message"
+        *ngIf="quantity.invalid && quantity.errors && (quantity.dirty || quantity.touched)"
+      >
+        <div>{{ t('itemQuantity.quantityValidationRangeMessage') }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="row quantity-form-controls">
+    <div class="col-12 text-right">
+      <button *ngIf="showCancelButton" id="cancelQuantityForm" type="button" class="btn btn-secondary" (click)="cancelForm()">
+        {{ cancelButtonText }}
+      </button>
+      <button
+        id="submitQuantityForm"
+        type="button"
+        class="btn btn-primary"
+        (click)="onFormSubmit()"
+        [disabled]="!quantity.value || quantity.invalid || quantity.errors"
+      >
+        {{ submitButtonText }}
+      </button>
+    </div>
+  </div>
+</form>

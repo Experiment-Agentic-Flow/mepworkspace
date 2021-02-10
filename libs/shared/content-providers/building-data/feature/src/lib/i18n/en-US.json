@@ -1,6 +1,7 @@
 {
+    "catalogueNumber": "Catalog Number",
     "providerName": "Trade Service",
-    "itemDescription": "Description",
+    "itemDescription": "Item Description",
     "material": "Material",
     "installMethod": "Install Method",
     "productLine": "Product Line",

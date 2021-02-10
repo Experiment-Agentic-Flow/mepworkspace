@@ -5,14 +5,20 @@ import { TopazSearchProvider } from '../adapters/topaz-search-provider.adapter';
 import { filter, take } from 'rxjs/operators';
 import { scopeName } from '../transloco.scope';
 import { SharedContentProvidersTopazFeatureModule } from '../shared-content-providers-topaz-feature.module';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
+import { GridColumn } from '@hcworkspace/shared/content-search/ui';
 
 @Injectable({ providedIn: SharedContentProvidersTopazFeatureModule })
 export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
+  providerName: string;
+  providerKey: string = 'topaz-electrical-ca'
+  searchAdapter: ContentSearchAdapter;
+
   constructor(
     searchProvider: TopazSearchProvider,
     private translocoService: TranslocoService) {
     super();
-    this.searchProvider = searchProvider;
+    this.searchAdapter = searchProvider;
 
     this.translocoService.events$
       .pipe(
@@ -38,8 +44,8 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
       });
   }
 
-  private getGridColumns() {
-    return <any>[
+  private getGridColumns(): GridColumn[] {
+    return[
       {
         dataField: 'canCatalogueNumber',
         caption: this.translocoService.translate('topazProvider.catalogueNumber'),
@@ -70,12 +76,6 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
         allowSorting: true
       },
       {
-        dataField: 'pricePerUnit',
-        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
-        cellTextAlign: 'right',
-        allowSorting: true
-      },
-      {
         dataField: 'canPrice',
         caption: this.translocoService.translate('topazProvider.price'),
         cellTextAlign: 'right',
@@ -87,7 +87,13 @@ export class TopazCaElectricalProviderConfig extends ContentProviderConfig {
         caption: this.translocoService.translate('topazProvider.laborHours'),
         precision: 3,
         allowSorting: true
-      }
+      },
+      {
+        dataField: 'pricePerUnit',
+        caption: this.translocoService.translate('topazProvider.priceLaborUnit'),
+        cellTextAlign: 'left',
+        allowSorting: true
+      },
     ];
   }
 }

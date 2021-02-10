@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Site, SitesConfig } from '..';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { SitesService } from './sites.service';
+import { HttpResponse } from '@angular/common/http';
 
 describe('SitesService', () => {
   const config: SitesConfig = <any>{};
@@ -180,4 +181,64 @@ describe('SitesService', () => {
       httpTestingController.verify();
     });
   });
+
+  describe("DeleteSite()", () => {
+    it('should return No Content on received No Contetnt server response', () => {
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      let receivedResponse;
+      sitesService.deleteSite("id").subscribe(data => (receivedResponse = data));
+
+      const deleteUri = uri + "/id";
+      const siteDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Content';
+      const code = 204;
+      siteDeleteRequest.flush(new HttpResponse({ status: code, statusText: message}));
+
+      expect(receivedResponse.status).toBe(code);
+      expect(receivedResponse.statusText).toEqual(message);
+      expect(siteDeleteRequest.request.method).toEqual('DELETE');
+      expect(siteDeleteRequest.request.url).toEqual(deleteUri);
+
+      httpTestingController.verify();
+    });
+
+    it('should return Not Found error on not received Not Found server response', () => {
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const errors = [];
+      sitesService.deleteSite("id").subscribe({
+        error: result => {
+          errors.push(result);
+        }
+      });
+
+      const deleteUri = uri + "/id";
+      const siteDeleteRequest = httpTestingController.expectOne(deleteUri);
+      const message = 'No Found';
+      const code = 404;
+      siteDeleteRequest.flush(null, { status: code, statusText: message});
+
+      expect(siteDeleteRequest.request.method).toEqual('DELETE');
+      expect(siteDeleteRequest.request.url).toEqual(deleteUri);
+      expect(errors.length).toEqual(1);
+      expect(errors[0].status).toBe(code);
+      expect(errors[0].statusText).toEqual(message);
+      httpTestingController.verify();
+    });
+
+    it('should be a DELETE call to sites delete uri with "No-Toast-On-Error" in headers', () => {
+      const sitesService: SitesService = TestBed.inject(SitesService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      sitesService.deleteSite('id').subscribe();
+      const deleteUri = uri + "/id";
+      const req = httpTestingController.expectOne(deleteUri);
+      expect(req.request.method).toEqual('DELETE');
+      expect(req.request.headers.get('NO-Toast-On-Error')).toEqual('true');
+      httpTestingController.verify();
+    })
+  })
 });

@@ -3,41 +3,23 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
-import {
-  AuthActionTypes,
-  AuthFacade,
-  CustomerActionTypes,
-  LicenseActionTypes,
-  LicenseFacade,
-  SendGainsightInfo,
-  CustomerSelected,
-  NewCustomerSelection,
-  CustomerClaimAdded,
-  CheckoutLicense,
-  GetSession,
-  RequestInitialFeatureFlags,
-  LoadFeatureFlagsByGroup,
-  RequestTrial,
-  CustomerFacade,
-  ClearCustomerState,
-  NavigateToCustomer
-} from '@hcworkspace/persist';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, concatMap } from 'rxjs/operators';
+
 import {
   EstimatesActionTypes,
   LoadEstimate,
   EstimatesFacade,
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
-  LoadFinalPricingError
+  LoadFinalPricingError,
+  EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
-import { MepCredentialService } from '@hcworkspace/mepauthenticate';
 
 import {
   TakeoffActionTypes,
   CollapseTicksheetPanel,
-  TakeoffSetCustomSize
+  TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/takeoff/data-access';
 import { of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
@@ -50,7 +32,7 @@ import {
   CompanySettingsSaved,
   UpdateCompanySettingsLoading,
   ApplicationSettingsFacade,
-  SaveCompanyWbsForest
+  SaveCompanyWbsForest,
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -60,14 +42,25 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
+import { DrawingsActionTypes, DrawingsFacade, fromDrawingsActions, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  MepAuthenticateFacade,
+  MepCredentialService,
+  MepAuthenticateActionTypes,
+  GetSession,
+} from '@hcworkspace/shared/mep-authenticate/data-access';
+import { getBrowserCultureLang } from '@ngneat/transloco';
+import { AptrinsicService, GainsightAccount, GainsightUser } from '@hcworkspace/gainsight';
+import { CheckoutLicense, ClearCustomerState, ClearLicenseState, CustomerActionTypes, CustomerClaimAdded, CustomerFacade, CustomerSelected, FeatureFlagsByGroupSuccess, LicenseActionTypes, LicenseFacade, LoadFeatureFlagsByGroup, NewCustomerSelection, RequestInitialFeatureFlags, RequestTrial } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
   constructor(
     private actions$: Actions,
     private router: Router,
-    private authFacade: AuthFacade,
-    private credentialsService: MepCredentialService,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
+    private mepCredentialService: MepCredentialService,
     private licenseFacade: LicenseFacade,
     private customerFacade: CustomerFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
@@ -75,8 +68,10 @@ export class OrchestrationEffects {
     private estimatesFacade: EstimatesFacade,
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
-    private appSettingsFacade: ApplicationSettingsFacade
-  ) { }
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private drawingFacade: DrawingsFacade,
+    private aptrinsicService: AptrinsicService
+  ) {}
 
   @Effect()
   navigateFromEstimateSelectedToDrawings$ = this.actions$.pipe(
@@ -92,11 +87,11 @@ export class OrchestrationEffects {
   @Effect({ dispatch: false })
   navigateToEstimateSetup$ = this.actions$.pipe(
     filter(
-      action =>
+      (action) =>
         action.type === EstimatesActionTypes.EstimateCreated || action.type === EstimatesActionTypes.EstimateDuplicated
     ),
     switchMapTo(this.licenseFacade.featureScheduleItems$),
-    tap(scheduleItemsFeatureFlag => {
+    tap((scheduleItemsFeatureFlag) => {
       if (scheduleItemsFeatureFlag) {
         this.router.navigate(['estimate-setup/drawings'], { state: { waitForResolver: false } });
       } else {
@@ -115,12 +110,12 @@ export class OrchestrationEffects {
 
   @Effect({ dispatch: false })
   loggedOut$ = this.actions$.pipe(
-    ofType(AuthActionTypes.LOG_OUT_SUCCESS),
-    switchMapTo(this.authFacade.isAuthenticated$),
-    filter(authenticated => !authenticated),
+    ofType(MepAuthenticateActionTypes.LOG_OUT_SUCCESS),
+    switchMapTo(this.mepAuthenticateFacade.isAuthenticated$),
+    filter((authenticated) => !authenticated),
     tap(() => {
       this.mcaaFacade.clearMcaaToken();
-      this.router.navigate(['externalRedirect', { externalUrl: this.credentialsService.logoutUrl }]);
+      this.router.navigate(['externalRedirect', { externalUrl: this.mepCredentialService.logoutUrl }]);
     })
   );
 
@@ -156,7 +151,7 @@ export class OrchestrationEffects {
       EstimatesActionTypes.ApiErrorEstimates,
       TakeoffActionTypes.ApiErrorTakeoff
     ),
-    withLatestFrom(this.authFacade.isAuthenticated$),
+    withLatestFrom(this.mepAuthenticateFacade.isAuthenticated$),
     filter(([action, authed]) => authed === true),
     tap(([errorString, auth]: [any, boolean]) => {
       this.navigateApiError(errorString);
@@ -222,7 +217,7 @@ export class OrchestrationEffects {
   activateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATION),
     map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url
+      url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
       return url.startsWith('/estimate-takeoff');
@@ -234,7 +229,7 @@ export class OrchestrationEffects {
   deactivateEstimateTakeoff$ = this.actions$.pipe(
     ofType(ROUTER_REQUEST),
     map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url
+      url: r.payload.routerState.url,
     })),
     filter(({ url }) => {
       return !url.startsWith('/estimate-takeoff');
@@ -246,7 +241,7 @@ export class OrchestrationEffects {
   clearSearchContent$ = this.actions$.pipe(
     ofType(ROUTER_NAVIGATED),
     map((r: RouterNavigationAction) => ({
-      url: r.payload.routerState.url
+      url: r.payload.routerState.url,
     })),
     withLatestFrom(this.estimateTakeoffFacade.activated$),
     filter(([{ url }, activated]) => {
@@ -259,21 +254,14 @@ export class OrchestrationEffects {
 
   @Effect()
   fetchFlags$ = this.actions$.pipe(
-    ofType(AuthActionTypes.SessionAcquired),
+    ofType(MepAuthenticateActionTypes.SessionAcquired),
     map(() => new RequestInitialFeatureFlags())
   );
 
   @Effect()
   loadSettings$ = this.actions$.pipe(
     ofType(LicenseActionTypes.InitialFeatureFlagSuccess),
-    withLatestFrom(this.licenseFacade.featureFlagData$),
-    mergeMap(([_, featureData]) => {
-      if (featureData.TruEst_Dev_BaseWBS) {
-        return [new LoadCompanySettings(), WbsActions.loadWbsReferenceData()];
-      } else {
-        return [new LoadCompanySettings()];
-      }
-    })
+    map(() => new LoadCompanySettings())
   );
 
   @Effect({ dispatch: false })
@@ -294,10 +282,10 @@ export class OrchestrationEffects {
       AppSettingsActionTypes.CompanySettingsLoaded,
       AppSettingsActionTypes.CompanySettingsSaved
     ),
-    mergeMap(action => [
-      new SendGainsightInfo(),
+    mergeMap((action) => [
+      OrchestrationActions.sendGainsightInfo(),
       new LoadFeatureFlagsByGroup(action.payload.region),
-      new UpdateCompanySettingsLoading(true)
+      new UpdateCompanySettingsLoading(true),
     ])
   );
 
@@ -312,7 +300,7 @@ export class OrchestrationEffects {
   authenticateMCAAToken$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     switchMapTo(this.licenseFacade.featureMCAALabor$),
-    filter(flag => flag === true),
+    filter((flag) => flag === true),
     take(1),
     tap(() => {
       const mcaaAuthDetailsAsCookieString = this.cookieService.get('MEPMcaa');
@@ -328,32 +316,12 @@ export class OrchestrationEffects {
     })
   );
 
-  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
-    const mcaa = cookie as McaaAuthDetails;
-    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
-  }
-
   @Effect()
-  checkforCustomerWbsForest$ = this.actions$.pipe(
+  loadWbsReferenceData$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
-    switchMapTo(this.licenseFacade.featureWBS$),
-    map(featureWBS => {
-      if(featureWBS) {
-        return WbsActions.checkforCustomerWbsForest();
-      }
-      else {
-        return OrchestrationActions.navigateToEstimates();
-      }
-    })
-  );
-
-  @Effect()
-  createCustomerWbsForest$ = this.actions$.pipe(
-    ofType(WbsActions.checkforCustomerWbsForest),
-    withLatestFrom(this.appSettingsFacade.companySettings$),
-    map(([_, companySettings]) => {
-      if (companySettings.estimationSettings?.wbsForestId == null) {
-        return WbsActions.createCustomerWbsForest({ customerId: companySettings.tenant });
+    map((action: FeatureFlagsByGroupSuccess) => {
+      if (action.payload.TruEst_Dev_BaseWBS) {
+        return WbsActions.loadWbsReferenceData();
       } else {
         return OrchestrationActions.navigateToEstimates();
       }
@@ -366,12 +334,23 @@ export class OrchestrationEffects {
     withLatestFrom(this.appSettingsFacade.companySettings$),
     mergeMap(([action, companySettings]) => {
       companySettings.estimationSettings = {
-        wbsForestId: action.wbsTreeResponse.forestId
+        wbsForestId: action.wbsTreeResponse.forestId,
       };
-      return [new SaveCompanyWbsForest(companySettings),
-        OrchestrationActions.navigateToEstimates()
+      return [
+        new SaveCompanyWbsForest(companySettings),
+        WbsActions.loadNodes({ forestId: action.wbsTreeResponse.forestId, treeId: action.wbsTreeResponse.id }),
+        OrchestrationActions.navigateToEstimates(),
       ];
     })
+  );
+
+  @Effect()
+  setCustomerForest$ = this.actions$.pipe(
+    ofType(WbsActions.setCustomerForest),
+    mergeMap((action) => [
+      WbsActions.loadNodes({ forestId: action.forestId, treeId: action.referenceTreeId }),
+      OrchestrationActions.navigateToEstimates(),
+    ])
   );
 
   loadContacts$ = createEffect(() =>
@@ -386,7 +365,7 @@ export class OrchestrationEffects {
     ofType(EstimatesActionTypes.LoadEstimateFinalPricing),
     switchMap((action: LoadEstimateFinalPricing) => {
       return this.closeoutService.getFinalPricing(action.payload).pipe(
-        map(data => {
+        map((data) => {
           this.estimatesFacade.setFinalPricingCheckInProgress(false);
           if (data && data.footerProjectTotal > 0) {
             return new EstimateFinalPricingLoaded(true, action.payload);
@@ -394,7 +373,7 @@ export class OrchestrationEffects {
             return new EstimateFinalPricingLoaded(false, action.payload);
           }
         }),
-        catchError(error => {
+        catchError((error) => {
           return of(new LoadFinalPricingError(error, action.payload));
         })
       );
@@ -403,18 +382,94 @@ export class OrchestrationEffects {
 
   @Effect()
   setToken$ = this.actions$.pipe(
-    ofType(AuthActionTypes.SetToken),
-    map(() => new ClearCustomerState())
+    ofType(MepAuthenticateActionTypes.SetToken),
+    mergeMap(() => [new ClearCustomerState(), new ClearLicenseState()])
   );
 
   @Effect()
   clearCustomerState$ = this.actions$.pipe(
     ofType(CustomerActionTypes.ClearCustomerState),
-    map(() => new NavigateToCustomer())
+    map(() => OrchestrationActions.navigateToCustomers())
   );
+
+  @Effect({ dispatch: false })
+  sendGainSightInfo$ = this.actions$.pipe(
+    ofType(OrchestrationActions.sendGainsightInfo),
+    withLatestFrom(
+      this.mepAuthenticateFacade.sessionToken$,
+      this.licenseFacade.license$,
+      this.customerFacade.customer$,
+      this.appSettingsFacade.companySettings$
+    ),
+    map(([_, sessionToken, license, customer, companySettings]) => {
+      const userFields = new GainsightUser();
+      userFields.id = sessionToken.uuid;
+      userFields.email = sessionToken.email;
+      userFields.lastName = sessionToken.name;
+      // don't have sign up date
+      // userFields.plan = license.productSku;
+      userFields.subscriptionId = license.productSku;
+      userFields.RegionNameCustom = companySettings.region;
+      userFields.IndustrySettingCustom = companySettings.industry;
+      userFields.BrowserLanguage = getBrowserCultureLang();
+
+      const accountFields = new GainsightAccount();
+      accountFields.id = customer.accountId;
+      accountFields.name = customer.accountName;
+      accountFields.Program = customer.sku;
+
+      this.aptrinsicService.aptrinsicIdentify(userFields, accountFields);
+    })
+  );
+
+  @Effect()
+  loginIsValid$ = this.actions$.pipe(
+    ofType(MepAuthenticateActionTypes.LoginIsValid),
+    map(() => OrchestrationActions.navigateToEstimates())
+  );
+
+  @Effect({ dispatch: false })
+  navigateToCustomers$ = this.actions$.pipe(
+    ofType(OrchestrationActions.navigateToCustomers),
+    tap(() => this.router.navigate(['customers']))
+  );
+
+  @Effect()
+  updateEstimateVersion$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
+    concatMap((action) => of(action).pipe(
+      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
+        if( featureNewTakeoff === false){
+          return false;
+        }
+        if(hasDigitalDrawing.length !== 0 ){
+          return false;
+        }
+        if(selectedEstimate.version == 2){
+           return false;
+        }
+        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
+          return false;
+        }
+        return true;
+      }),
+    )),
+    map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+      selectedEstimate.version = 2;
+      return new EditEstimate(selectedEstimate,featureScheduleItems );
+    })
+  );
+
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);
     this.router.navigate(['apiError'], { queryParams: { errorMessage: errorStringText } });
+  }
+
+  private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {
+    const mcaa = cookie as McaaAuthDetails;
+    return mcaa.mcaaTokenExpired != null && mcaa.mcaaLinkDate != null && mcaa.mcaaToken != null;
   }
 }

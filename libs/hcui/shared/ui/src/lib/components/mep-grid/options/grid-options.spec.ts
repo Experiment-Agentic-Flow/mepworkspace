@@ -1,8 +1,10 @@
+import { defaultMEPExtensionMethods } from '../extensions/extension-methods';
 import { defaultEditingOptions } from './editing-options';
 import { createGridOptions } from './grid-options';
 import { defaultPagingOptions } from './paging-options';
 import { defaultScrollOptions } from './scroll-options';
 import { defaultSelectionOptions } from './selection-options';
+import { defaultStateStoreOptions } from './state-store-options';
 
 describe('createGridOptions', () => {
   it('should validate that column options have been specified', () => {
@@ -16,10 +18,10 @@ describe('createGridOptions', () => {
 
     expect(options.dataSource).toEqual([]);
     expect(options.allowColumnReordering).toEqual(true);
-    expect(options.allowColumnResizing).toEqual(false);
+    expect(options.allowColumnResizing).toEqual(true);
     expect(options.columnAutoWidth).toEqual(true);
     expect(options.columns).toEqual(<any>[{}]);
-    expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual("100%");
+    expect(options.editing).toEqual(defaultEditingOptions), expect(options.height).toEqual('100%');
     expect(options.hoverStateEnabled).toEqual(true);
     expect(options.keyExpr).toEqual('id');
     expect(options.noDataText).toEqual(undefined);
@@ -29,13 +31,18 @@ describe('createGridOptions', () => {
     expect(options.showBorders).toEqual(true);
     expect(options.showColumnHeaders).toEqual(true);
     expect(options.scrolling).toEqual(defaultScrollOptions);
-    expect(options.sorting).toEqual({});
+    expect(options.sorting).toEqual({ mode: 'none' });
     expect(options.visible).toEqual(true);
     expect(options.onContentReady).toEqual(undefined);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
+    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
+    expect(options.onContentReady).toBeUndefined();
+    expect(options.onEditorPreparing).toBeUndefined();
   });
 
   it('should maintain configured column options over their defaults', () => {
-    const onContentReady = event => {};
+    const onContentReady = event => { };
+    const onEditorPreparing = event => { };
 
     const options = createGridOptions({
       dataSource: [{}],
@@ -44,7 +51,7 @@ describe('createGridOptions', () => {
       allowColumnResizing: false,
       columnAutoWidth: false,
       hoverStateEnabled: false,
-      height: "50%",
+      height: '50%',
       keyExpr: 'key',
       noDataText: 'no-data',
       remoteOperations: true,
@@ -52,7 +59,8 @@ describe('createGridOptions', () => {
       showColumnHeaders: false,
       sorting: null,
       visible: false,
-      onContentReady: onContentReady
+      onContentReady: onContentReady,
+      onEditorPreparing: onEditorPreparing
     });
 
     expect(options.dataSource).toEqual([{}]);
@@ -61,7 +69,7 @@ describe('createGridOptions', () => {
     expect(options.columnAutoWidth).toEqual(false);
     expect(options.columns).toEqual(<any>[{}]);
     expect(options.editing).toEqual(defaultEditingOptions);
-    expect(options.height).toEqual("50%");
+    expect(options.height).toEqual('50%');
     expect(options.hoverStateEnabled).toEqual(false);
     expect(options.keyExpr).toEqual('key');
     expect(options.noDataText).toEqual('no-data');
@@ -74,5 +82,8 @@ describe('createGridOptions', () => {
     expect(options.sorting).toEqual(null);
     expect(options.visible).toEqual(false);
     expect(options.onContentReady).toEqual(onContentReady);
+    expect(options.stateStoring).toEqual(defaultStateStoreOptions)
+    expect(options.extensionMethods).toEqual(defaultMEPExtensionMethods);
+    expect(options.onEditorPreparing).toEqual(onEditorPreparing);
   });
 });

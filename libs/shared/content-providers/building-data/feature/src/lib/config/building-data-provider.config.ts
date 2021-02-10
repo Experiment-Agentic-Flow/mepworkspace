@@ -6,12 +6,17 @@ import { take, filter } from 'rxjs/operators';
 import { SharedContentProvidersBuildingDataFeatureModule } from '../shared-content-providers-building-data-feature.module';
 import { BuildingDataSearchProvider } from '../adapters/building-data-search-provider.adapter';
 import { scopeName } from '../transloco.scope';
+import { ContentSearchAdapter } from '@hcworkspace/shared/content-search/data-access';
 
 @Injectable({ providedIn: SharedContentProvidersBuildingDataFeatureModule })
 export class BuildingDataProviderConfig extends ContentProviderConfig {
+  providerName: string;
+  providerKey: string = 'building-data'
+  searchAdapter: ContentSearchAdapter;
+
   constructor(searchProvider: BuildingDataSearchProvider, private translocoService: TranslocoService) {
     super();
-    this.searchProvider = searchProvider;
+    this.searchAdapter = searchProvider;
 
     this.translocoService.events$
       .pipe(
@@ -39,6 +44,12 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
   private getGridColumns(): GridColumn[] {
     return [
       {
+        dataField: 'catalogueNumber',
+        caption: this.translocoService.translate('buildingDataProvider.catalogueNumber'),
+        allowFiltering: true,
+        allowSorting: true
+      },
+      {
         dataField: 'longDescription',
         caption: this.translocoService.translate('buildingDataProvider.itemDescription'),
         allowSorting: true
@@ -55,12 +66,7 @@ export class BuildingDataProviderConfig extends ContentProviderConfig {
         allowFiltering: true,
         allowSorting: true
       },
-      {
-        dataField: 'productLine',
-        caption: this.translocoService.translate('buildingDataProvider.productLine'),
-        allowFiltering: true,
-        allowSorting: true
-      },
+
       {
         dataField: 'product',
         caption: this.translocoService.translate('buildingDataProvider.itemType'),

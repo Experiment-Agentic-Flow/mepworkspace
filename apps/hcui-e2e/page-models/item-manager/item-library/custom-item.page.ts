@@ -1,5 +1,6 @@
-import { by, element, protractor } from 'protractor/built';
+import { browser, by, element, protractor } from 'protractor/built';
 import { EventHandler } from '../../../common/handlers/event-handler';
+import { QuantityIs } from '../../../../../libs/data-models/estimate-models/src/lib/models/quantity-is';
 
 export class CustomItemPage {
   constructor() {
@@ -8,15 +9,20 @@ export class CustomItemPage {
 
   EventHandler: EventHandler;
 
-  CountBased = element(by.id('count-based'));
+  CatalogNumber = element(by.id('txtCatalogNumber'));
+  // partial ID
+  CatalogNumberDisplayed = element.all(by.css('[id*=catalogNumber-]')).get(0);  
+  CountBased = element.all(by.id('count-based')).get(0);
+  QuantityIsArrow = element(by.css('[class="ng-arrow"]'));
   CreateButtonOnSlidout = element(by.id('btnCreateNewCustomItem'));
   CreateItemButton = element(by.id('btnCreateCustomItem'));
-  ItemDescriptionDisplayed = element.all(by.css('[id*=description]')).get(0);
+  EditPencil = element(by.id('btnEdit'));
+  ItemDescriptionDisplayed = element.all(by.css('[id*=description-]')).get(0); 
   ItemDescriptionTextbox = element(by.id('txtItemDescription'));
   ItemLibraryBreadcrumb = element.all(by.css('[class="breadcrumb-inactive"]')).get(0);
   ItemTypeDisplayed = element.all(by.css('[id*=itemType]')).get(0);
   ItemTypeTextbox = element(by.id('txtItemType')).element(by.tagName('input'));
-  LaborDisplayed = element.all(by.css('[id*=labor]')).get(0);
+  LaborDisplayed = element.all(by.css('[id*=labor-]')).get(0);
   LaborTextbox = element(by.id('txtLabor'));
   LengthBased = element(by.id('length-based'));
   ManufacturerDisplayed = element.all(by.css('[id*=manufacturer]')).get(0);
@@ -29,6 +35,8 @@ export class CustomItemPage {
   PriceTextbox = element(by.id('txtPrice'));
   QuantityIsDisplayed = element.all(by.css('[id*=quantityIs]')).get(0);
   QuantityIsSelectorDropdown = element(by.id('quantity-is')).element(by.css('[class="ng-arrow-wrapper"]'));
+  SaveButton = element(by.id('btnCreateNewCustomItem'));
+  SelectRow = element.all(by.css('[id*=undefined-]'));
   SizeDisplayed = element.all(by.css('[id*=sizeString]')).get(0);
   SizeOneTextbox = element(by.id('txtSizeOne'));
   SizeThreeTextbox = element(by.id('txtSizeThree'));
@@ -42,6 +50,10 @@ export class CustomItemPage {
     await this.EventHandler.Click(this.CreateItemButton);
   }
 
+  public async ClickEditPencil() {
+    await this.EventHandler.Click(this.EditPencil);
+  }
+
   public async ClickItemLibraryBreadcrumb() {
     await this.EventHandler.Click(this.ItemLibraryBreadcrumb);
   }
@@ -50,16 +62,27 @@ export class CustomItemPage {
     await this.EventHandler.Click(this.QuantityIsSelectorDropdown);
   }
 
+  public async ClickSaveButton() {
+    await this.EventHandler.Click(this.SaveButton);
+  }
+
+  public async ClickSelectRow(rowNumber) {
+    await this.EventHandler.Click(this.SelectRow.get(rowNumber));
+  }
+
   public async EnterValueInItemDescriptionTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.ItemDescriptionTextbox);
     await this.EventHandler.SendKeys(value, this.ItemDescriptionTextbox);
   }
 
   public async EnterValueInItemTypeTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.ItemTypeTextbox);
     await this.EventHandler.SendKeys(value, this.ItemTypeTextbox);
     await this.EventHandler.SendKeys(protractor.Key.TAB);
   }
 
   public async EnterValueInLaborTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.LaborTextbox);
     await this.EventHandler.SendKeys(value, this.LaborTextbox);
   }
 
@@ -79,19 +102,32 @@ export class CustomItemPage {
   }
 
   public async EnterValueInPriceTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.PriceTextbox);
     await this.EventHandler.SendKeys(value, this.PriceTextbox);
   }
 
+  public async EnterValueInCatalogNumber(value) {
+    await this.EventHandler.ClearAndClick(this.CatalogNumber);
+    await this.EventHandler.SendKeys(value, this.CatalogNumber)
+  }
+
   public async EnterValueInSizeOneTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.SizeOneTextbox);
     await this.EventHandler.SendKeys(value, this.SizeOneTextbox);
   }
 
   public async EnterValueInSizeThreeTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.SizeThreeTextbox);
     await this.EventHandler.SendKeys(value, this.SizeThreeTextbox);
   }
 
   public async EnterValueInSizeTwoTextbox(value) {
+    await this.EventHandler.ClearAndClick(this.SizeTwoTextbox);
     await this.EventHandler.SendKeys(value, this.SizeTwoTextbox);
+  }
+
+  public async GetCatalogNumberDisplayedText() {
+    return await this.EventHandler.GetElementText(this.CatalogNumberDisplayed);
   }
 
   public async GetItemDescriptionDisplayedText() {

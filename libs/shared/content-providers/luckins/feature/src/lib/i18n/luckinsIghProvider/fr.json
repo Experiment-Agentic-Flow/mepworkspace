@@ -1,8 +1,8 @@
 {
   "providerName": "IGH",
   "catalogueNumber": "Référence Catalogue",
-  "description": "Description",
-  "finish": "Finition",
+  "description": "Description de l'article",
+  "material": "Matériel",
   "manufacturer": "Fabricant",
   "price": "Prix (CHF)",
   "pricePer": "Unité Main d'œuvre / Prix"

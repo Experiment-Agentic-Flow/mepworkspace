@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { GridColumn } from '../../models/grid-column';
-import { GridConfig } from '../../models/grid-config';
+import { GridColumn, GridConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ColumnDefinition } from '../column-definition';
 
 @Injectable({
@@ -17,13 +16,13 @@ export class SwissProviderConfig {
   private getGridColumns() {
     return <GridColumn[]>[
       this.gridDefinition.catalogNumber,
-      this.gridDefinition.itemName,
+      this.gridDefinition.itemDescription,
       this.gridDefinition.quantity,
       this.gridDefinition.unitPrice,
       this.gridDefinition.discountMultiplier,
       this.gridDefinition.netPrice,
-      this.gridDefinition.unitLabor,
-      this.gridDefinition.pricePerUnit,
+      this.gridDefinition.labor,
+      this.gridDefinition.priceLaborUnitDisplayValue,
       this.gridDefinition.priceTotal,
       this.gridDefinition.laborTotal
     ];

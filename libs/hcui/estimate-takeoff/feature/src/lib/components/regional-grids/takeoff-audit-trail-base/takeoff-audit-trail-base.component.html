@@ -3,12 +3,10 @@
     #takeoffAuditTrailGrid
     id="takeoffAuditTrailGrid"
     class="fullscreen-takeoff-audit-trail-grid"
-    keyExpr="id"
     [columnAutoWidth]="true"
     [showColumnHeaders]="true"
     [showBorders]="true"
     [hoverStateEnabled]="true"
-    [allowColumnResizing]="false"
     [height]="'100%'"
     [noDataText]="t('grid.noData')"
     [dataSource]="dataSource"
@@ -18,12 +16,15 @@
     (onOptionChanged)="onOptionChanged($event)"
     (onToolbarPreparing)="onToolbarPreparing($event)"
     (onSelectionChanged)="onSelectionChanged($event)"
+    (onRowRemoved)="onRowRemoved($event)"
   >
   <div *dxTemplate="let data of 'deleteButtonTemplate'">
-    <dx-button id='delete-selected-row'  class="t-button --small action-item delete-button" (click)="deleteSelectedRow()"  [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
+    <dx-button id='delete-selected-row' class="t-button --small action-item delete-button" (click)="deleteSelectedRow()" [visible]="showDeleteButton" text="{{t('deleteItemAuditTrailButton')}}"></dx-button>
   </div>
 
-  <dxo-selection mode="single"></dxo-selection>
+    <dxo-load-panel indicatorSrc="/assets/images/blueSpinner.gif" text=""> </dxo-load-panel>
+
+    <dxo-selection mode="single"></dxo-selection>
 
     <dxo-scrolling mode="virtual" rowRenderingMode="virtual" [useNative]="true"></dxo-scrolling>
     <dxo-paging [pageSize]="100"></dxo-paging>
@@ -43,8 +44,8 @@
       >
       </dxo-operation-descriptions>
     </dxo-filter-row>
-    <dxo-editing mode="row" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
-      <dxo-texts [confirmDeleteMessage]="null"></dxo-texts>
+
+    <dxo-editing mode="row" [confirmDelete]="false" [allowUpdating]="false" [allowDeleting]="false" [allowAdding]="false" [useIcons]="true">
     </dxo-editing>
 
     <ng-container *ngFor="let column of gridConfig.columnDefinitions">

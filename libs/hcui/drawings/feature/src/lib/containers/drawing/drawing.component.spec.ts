@@ -8,7 +8,7 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { LoggerConfig, LogsFacade } from '@hcworkspace/logger';
-import { Routes } from '@angular/router';
+import { Router, Routes } from '@angular/router';
 import { DrawingsNavigationService } from '../../application-services/drawings-navigation.service';
 import { DrawingsFacade, Drawing, DrawingsDataAccessConfig } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '../../application-services/state.service';
@@ -78,7 +78,9 @@ describe('DrawingComponent', () => {
 
     const stateServiceStub = {
       selectedEstimateId$: EMPTY,
-      clearToken: () => { }
+      clearToken: () => { },
+      selectedEstimate$ :of({}),
+      accessToken$: of('accessToken')
     };
 
     TestBed.configureTestingModule({
@@ -257,8 +259,8 @@ describe('DrawingComponent', () => {
     });
 
     it('should bind the upload component httpHeaders property', () => {
-      const store = TestBed.inject(Store);
-      store.select = () => of('-accessToken-');
+      const stateService = TestBed.inject(StateService);
+      stateService.accessToken$ = of('-accessToken-');
 
       const testfixture = TestBed.createComponent(DrawingComponent);
       const uploadComponentStub = testfixture.debugElement
@@ -448,38 +450,83 @@ describe('DrawingComponent', () => {
     });
   });
 
+  describe('okNavigateSystems', () => {
+    it('should update estimate version when the estimate do not have any drawings', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.componentInstance.selectedEstimate ={id:"estimate-id"}
+      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
+      fixture.componentInstance.digitalDrawings =[];
+      fixture.componentInstance.onNavigateSystems('/systems');
+      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
+
+    });
+  });
+
+  describe('okNavigateTicksheet', () => {
+    it('should update estimate version when the estimate do not have any drawings', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.componentInstance.selectedEstimate ={id:"estimate-id1"}
+      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
+      fixture.componentInstance.digitalDrawings =[];
+      fixture.componentInstance.onNavigateTicksheet('/ticksheet');
+      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
+
+    });
+  });
+
+  describe('okNavigateTakeOff', () => {
+    it('should update estimate version when the estimate do not have any drawings', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.componentInstance.selectedEstimate ={id:"estimate-id2"}
+      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
+      fixture.componentInstance.digitalDrawings =[];
+      fixture.componentInstance.takeoffLink ='/takeoff';
+      fixture.componentInstance.onNavigateTakeOff();
+      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
+
+    });
+  });
+
   describe('Next: Begin Takeoff', () => {
     it('should navigate to the location specified by the navigation service for Takeoff ("/takeoff") menu item.', fakeAsync(() => {
       const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Takeoff menu item', link: '/takeoff' }]);
       navService.hideSystems$ = of(true);
+      const routerStub = TestBed.inject(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
 
       const fixture = TestBed.createComponent(DrawingComponent);
-
+      fixture.componentInstance.digitalDrawings =[];
       fixture.detectChanges();
 
-      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
-      linkElement.nativeElement.click();
-      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
-
-      flush();
-      expect(stub.navigatedTo).toEqual(['/takeoff']);
+      fixture.componentInstance.onNavigateTakeOff();
+      expect(routerSpy).toHaveBeenCalledWith(['/takeoff'])
+      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
     }));
 
     it('should navigate to the location specified by the navigation service for Takeoff ("/ticksheet") menu item.', fakeAsync(() => {
       const navService: DrawingsNavigationService = TestBed.inject(DrawingsNavigationService);
       navService.menuItems$ = of([<any>{ text: 'Ticksheet menu item', link: '/ticksheet' }]);
       navService.hideSystems$ = of(true);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.updateEstimateVersion = jasmine.createSpy('updateEstimateVersion');
+      const routerStub = TestBed.inject(Router);
+      const routerSpy = spyOn(routerStub, 'navigate');
 
       const fixture = TestBed.createComponent(DrawingComponent);
+      fixture.componentInstance.digitalDrawings =[];
       fixture.detectChanges();
 
-      const linkElement = fixture.debugElement.query(By.css('#nextTakeOffButton'));
-      linkElement.nativeElement.click();
-      const stub = linkElement.injector.get(RouterLinkDirectiveStub);
+      fixture.componentInstance.onNavigateTakeOff();
+      expect(routerSpy).toHaveBeenCalledWith(['/ticksheet'])
+      expect(drawingsFacade.updateEstimateVersion).toHaveBeenCalled();
 
-      flush();
-      expect(stub.navigatedTo).toEqual(['/ticksheet']);
+
     }));
   });
 });

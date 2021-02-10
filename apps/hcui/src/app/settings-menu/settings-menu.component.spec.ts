@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testi
 import { By } from '@angular/platform-browser';
 import { SettingsMenuComponent } from './settings-menu.component';
 import { of, BehaviorSubject, Observable } from 'rxjs';
-import { AuthFacade, CustomerFacade, LicenseFacade } from '@hcworkspace/persist';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Routes, Router } from '@angular/router';
@@ -12,12 +11,14 @@ import { LogsComponent } from '@hcworkspace/logger';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { MockComponent } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { authQuery } from 'libs/persist/src/lib/+state/authenticate/auth.selectors';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
-import { AuthState, FeatureToggleData, SessionToken } from '@hcworkspace/data-models/estimate-models';
+import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { AptrinsicService } from '@hcworkspace/gainsight';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { using } from 'jasmine-test-cases';
+import { MepAuthenticateFacade, mepAuthenticateQuery, MepAuthenticateState, SessionToken } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 
 @Component({ template: '' })
 class FakeComponent { }
@@ -35,7 +36,7 @@ describe('SettingsMenuComponent', () => {
   let mockAptrinsic: AptrinsicService;
   let fixture: ComponentFixture<SettingsMenuComponent>;
   let storeState: {
-    auth: AuthState
+    mepauthenticate: MepAuthenticateState
   };
 
   beforeEach(() => {
@@ -45,7 +46,8 @@ describe('SettingsMenuComponent', () => {
       { path: 'other', component: FakeComponent },
       { path: 'mcaaauthentication', component: FakeComponent },
       { path: 'mycontent', component: FakeComponent },
-      { path: 'contacts', component: FakeComponent }
+      { path: 'contacts', component: FakeComponent },
+      { path: 'sites', component: FakeComponent }
     ];
 
     const appSettingsFacadeStub = <any>{
@@ -59,7 +61,7 @@ describe('SettingsMenuComponent', () => {
       })
     };
 
-    const authFacadeStub = {
+    const mepAuthenticateFacadeStub = {
       isAuthenticated$: of(true),
       get userName$() { return of(null); },
       logout() { }
@@ -78,7 +80,7 @@ describe('SettingsMenuComponent', () => {
     };
 
     storeState = {
-      auth: <any>{
+      mepauthenticate: <any>{
         accessToken: '',
         authenticated: false,
         token: undefined,
@@ -97,7 +99,7 @@ describe('SettingsMenuComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
-        { provide: AuthFacade, useFactory: () => authFacadeStub },
+        { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: AptrinsicService, useFactory: () => mockAptrinsic },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
@@ -120,8 +122,8 @@ describe('SettingsMenuComponent', () => {
     fixture.detectChanges();
 
     spyOn(dialog, 'custom').and.callThrough();
-    const stub = TestBed.inject(AuthFacade);
-    spyOn(stub, 'logout');
+    const mepAuthenticateFacadeStub = TestBed.inject(MepAuthenticateFacade);
+    spyOn(mepAuthenticateFacadeStub, 'logout');
 
     component.logout();
   });
@@ -177,7 +179,8 @@ describe('SettingsMenuComponent', () => {
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
-  it('clickContactsLink() should trigger a router navigation to /contacts ', fakeAsync(async () => {
+  using.cases('contacts', 'sites')
+  .it('clickLink() should trigger a router navigation to the received route', fakeAsync(async (route) => {
     // Arrange
     fixture = TestBed.createComponent(SettingsMenuComponent);
     component = fixture.componentInstance;
@@ -186,12 +189,12 @@ describe('SettingsMenuComponent', () => {
     const fakeEvent = { stopImmediatePropagation() { } } as Event;
 
     // Act
-    component.clickContactsLink(fakeEvent);
+    component.clickLink(fakeEvent, route);
     flush();
     fixture.detectChanges();
 
     // Assert
-    expect(routerSpy).toHaveBeenCalledWith('/contacts');
+    expect(routerSpy).toHaveBeenCalledWith(`/${route}`);
     expect(component.userSettingsPopupVisible).toBeFalsy();
   }));
 
@@ -214,8 +217,8 @@ describe('SettingsMenuComponent', () => {
 
     component.featureToggleData$ = <Observable<FeatureToggleData>>of({
       TruEst_MCAA_Labor: true,
-      TRUEST_ITEMMANAGER: true,
-      TruEst_Contacts: true
+      TruEst_Contacts: true,
+      TruEst_Sites: true
     });
 
     fixture.detectChanges();
@@ -227,11 +230,12 @@ describe('SettingsMenuComponent', () => {
 
     expect(settingsCog).toBeTruthy();
     expect(userSettings).toBeTruthy();
-    expect(menuItemsUnderSettingsCog.length).toBe(4);
+    expect(menuItemsUnderSettingsCog.length).toBe(5);
     expect(menuItemsUnderSettingsCog[0].nativeElement.id).toBe('companySettingsMenuLink');
     expect(menuItemsUnderSettingsCog[1].nativeElement.id).toBe('contactsMenuLink');
-    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('itemManagerMenuLink');
-    expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('ampMenuLink');
+    expect(menuItemsUnderSettingsCog[2].nativeElement.id).toBe('sitesMenuLink');
+    expect(menuItemsUnderSettingsCog[3].nativeElement.id).toBe('itemManagerMenuLink');
+    expect(menuItemsUnderSettingsCog[4].nativeElement.id).toBe('ampMenuLink');
   });
 
   describe('Aptrinsic Bot', () => {
@@ -240,8 +244,7 @@ describe('SettingsMenuComponent', () => {
       component = fixture.componentInstance;
 
       component.featureToggleData$ = <Observable<FeatureToggleData>>of({
-        TruEst_MCAA_Labor: true,
-        TRUEST_ITEMMANAGER: true
+        TruEst_MCAA_Labor: true
       });
     });
 
@@ -283,8 +286,7 @@ describe('SettingsMenuComponent', () => {
       component = fixture.componentInstance;
 
       component.featureToggleData$ = <Observable<FeatureToggleData>>of({
-        TruEst_MCAA_Labor: true,
-        TRUEST_ITEMMANAGER: true
+        TruEst_MCAA_Labor: true
       });
 
       startSpy = spyOn(component, 'startGainsightBot').and.callFake(() => {
@@ -443,9 +445,9 @@ describe('SettingsMenuComponent', () => {
     });
 
     it('should return the Trimble Admin ', () => {
-      storeState.auth.token = <SessionToken>{ uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt: null }
+      storeState.mepauthenticate.token = <SessionToken>{ uuid: 'id', expires: null, accessToken: 'token', idToken: null, name: null, email: null, roles: ['theron-admin'], jwt: null }
 
-      const result = authQuery.isTrimbleAdmin(storeState);
+      const result = mepAuthenticateQuery.isTrimbleAdmin(storeState);
       expect(result).toBeTruthy();
     });
 

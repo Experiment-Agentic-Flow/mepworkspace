@@ -141,7 +141,7 @@ export class PricedItemViewModel {
 export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
   let total = quantity * netPrice;
   const converted = Number(pricePerUnit);
-  if ( !Number.isNaN(converted) && converted > 0 ) {
+  if (!Number.isNaN(converted) && converted > 0) {
     total /= converted;
   }
   return round(total, 2);
@@ -150,7 +150,7 @@ export function calculateTotalPrice(quantity, netPrice, pricePerUnit) {
 export function calculateTotalLaborHours(laborHours, laborFactor, quantity, pricePerUnit) {
   let total = laborHours * laborFactor * quantity;
   const converted = Number(pricePerUnit);
-  if ( !Number.isNaN(converted) && converted > 0 ) {
+  if (!Number.isNaN(converted) && converted > 0) {
     total /= converted;
   }
   return total;

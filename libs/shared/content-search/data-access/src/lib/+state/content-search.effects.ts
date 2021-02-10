@@ -39,7 +39,7 @@ export class ContentSearchEffects {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
-        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+        } else if (selectedContent.searchAdapter.paginationMode === 'server') {
           return of(
             ContentSearchActions.loadPagedSearchResults({
               pageNumber: 1,
@@ -55,7 +55,7 @@ export class ContentSearchEffects {
 
 
   private runSearchQuery(contentProvider: ContentProvider, searchTerm: string, searchFilters: SearchFilterCategory[] = []){
-    return contentProvider.searchProvider.runSearchQuery({
+    return contentProvider.searchAdapter.runSearchQuery({ 
       searchTerm: searchTerm,
       filters: searchFilters
     }).pipe(
@@ -84,7 +84,7 @@ export class ContentSearchEffects {
         if (action.type === ContentSearchActions.cancelSearch.type
           || action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
-        } else if (selectedContent.searchProvider.paginationMode === 'server') {
+        } else if (selectedContent.searchAdapter.paginationMode === 'server') {
           return of(
             ContentSearchActions.loadPagedSearchResults({
               pageNumber: 1,
@@ -112,7 +112,7 @@ export class ContentSearchEffects {
           action.type === ContentSearchActions.clearState.type) {
           return EMPTY;
         } else {
-          return selectedContent.searchProvider
+          return selectedContent.searchAdapter
             .runPagedSearchQuery(<PagedSearchParams>{
               searchTerm: searchTerm,
               pageNumber: action.payload.pageNumber,
@@ -151,8 +151,8 @@ export class ContentSearchEffects {
             )
           );
         } else {
-          return selectedContent.searchProvider.loadFilterCategories
-            ? selectedContent.searchProvider.loadFilterCategories().pipe(
+          return selectedContent.searchAdapter.loadFilterCategories
+            ? selectedContent.searchAdapter.loadFilterCategories().pipe(
               mergeMap(results => {
                 return [
                   ContentSearchActions.loadFilterCategoriesSuccess(<any>results),
@@ -219,7 +219,7 @@ export class ContentSearchEffects {
         ) {
           return of(ContentSearchActions.updateFilterLoading(false));
         } else {
-          return selectedContent.searchProvider
+          return selectedContent.searchAdapter
             .loadFilterSubCategories(action.payload.filterKey, action.payload.filterValue, action.payload.parentFilters)
             .pipe(
               map(results => {

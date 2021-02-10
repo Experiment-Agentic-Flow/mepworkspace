@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 export class DotNetRequestMessageServiceMock {
   public sendRequest(message: string) {
     return 'test';
@@ -11,5 +15,5 @@ export class ReceiveMessageHandlerMock {
 export class SystemManagerRequestControllerMock {
   public getSystemProperties() {}
 
-  public closeWindow() {}
+  public closeWindow(output: string) {}
 }

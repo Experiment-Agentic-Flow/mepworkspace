@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { AuditTrailLoadService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -21,7 +21,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(EstimateTakeoffConfig) private env: EstimateTakeoffConfig,
-    private stateService: StateService
+    private stateService: StateService,
+    private auditTrailLoadService: AuditTrailLoadService
   ) {}
 
   ngOnInit() {
@@ -37,17 +38,22 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([selectedEstimateId, accessToken]) => {
-
         const options: AspNetData.Options = {
           key: 'id',
           onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
           loadUrl: `${this.env.estimateLineItemURI}/records`,
-          deleteUrl: `${this.env.estimateLineItemURI}/records`,
-          onRemoved: () => this.onRowRemoved()
+          deleteUrl: `${this.env.estimateLineItemURI}/records`
         };
 
+        const store = AspNetData.createStore(options);
+        const loadFunction = this.auditTrailLoadService.getLoadFunction();
+
+        if (loadFunction !== undefined) {
+          store.load = loadFunction;
+        }
+
         this.auditTrail = new DataSource({
-          store: AspNetData.createStore(options),
+          store: store,
           filter: [['estimateId', '=', selectedEstimateId]]
         });
       });
@@ -58,11 +64,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       Authorization: accessToken
     };
     return options;
-  }
-
-
-  onRowRemoved() {
-    this.auditTrail.reload();
   }
 
   ngOnDestroy() {

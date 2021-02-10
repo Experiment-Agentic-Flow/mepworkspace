@@ -12,8 +12,8 @@ import { ResultsPanelComponent } from './components/content-panels/results-panel
 import { ActionPanelComponent } from './components/content-panels/action-panel/action-panel.component';
 import { ContentSearchComponent } from './container/content-search/content-search.component';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-import { ContentSearchTestDoubleComponent } from './doubles/content-search.test-double';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
+import { SharedUiModule } from '@hcworkspace/shared/ui';
 
 @NgModule({
   imports: [
@@ -22,9 +22,10 @@ import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope'
     DxButtonModule,
     TranslocoModule,
     SharedContentSearchUiModule,
-    UtilsCommonModule
+    UtilsCommonModule,
+    SharedUiModule
   ],
-  exports: [ContentSearchComponent],
+  exports: [ContentSearchComponent, ContentHostDirective],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,
@@ -50,9 +51,3 @@ export class SharedContentSearchFeatureModule {
     overrideTranslations(translation);
   }
 }
-
-@NgModule({
-  exports: [ContentSearchTestDoubleComponent],
-  declarations: [ContentSearchTestDoubleComponent]
-})
-export class SharedContentSearchTestDoublesModule {}

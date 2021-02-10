@@ -1,14 +1,20 @@
 import { Injectable } from '@angular/core';
 import { ContentProviderFacade } from '@hcworkspace/shared/content-search/data-access';
 import { ComponentRegistrationService } from './component-registration.service';
-import { SearchBarComponent, SearchFilterComponent, SearchBreadcrumbComponent, ResultsGridComponent } from '@hcworkspace/shared/content-search/ui';
+import {
+  SearchBarComponent,
+  SearchFilterComponent,
+  SearchBreadcrumbComponent,
+  ResultsGridComponent
+} from '@hcworkspace/shared/content-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
 import { ContentProviderConfig } from '../models/content-provider-config';
 import { EventPublisherService } from './event-publisher.service';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { ContentSearchEventKeys } from '../models/content-search-event-keys';
 import { ContentSearchConfigurationService } from './content-search-configuration.service';
-import { take } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
+import { ItemAddedEvent } from '../models/events/item-added-event';
 
 /**
  * Service that provides all interactions with Content Search
@@ -16,7 +22,6 @@ import { take } from 'rxjs/operators';
 @Injectable({ providedIn: 'root' })
 export class ContentSearchService {
   private defaultSelected = false;
-
   /**
    * Options to customize the look and functionality of content search.
    *
@@ -34,7 +39,7 @@ export class ContentSearchService {
   get events() {
     const eventService = this.eventPublisherService;
     return {
-      get searchItemAdded$(): Observable<any> {
+      get searchItemAdded$(): Observable<ItemAddedEvent> {
         return eventService.getEventObservable(ContentSearchEventKeys.actions.addSearchItem);
       },
       get createNewItem$(): Observable<any> {
@@ -61,49 +66,55 @@ export class ContentSearchService {
   addContentProvider(providerConfig: ContentProviderConfig): void {
     this.configurationService.validateProviderConfig(providerConfig);
 
-    this.contentProviderFacade.contentProviders$.pipe(
-      take(1)
-    ).subscribe(providers => {
-      const provider = providers.find(provider => provider.name === providerConfig.providerName);
+    combineLatest([this.contentProviderFacade.contentProviders$, this.contentProviderFacade.selectedContentProviderId$])
+      .pipe(
+        take(1),
+        map(([contentProviders, selectedContentProviderId]) => {
+          const existingProvider = contentProviders.find(provider => provider.name === providerConfig.providerName);
+          if (existingProvider) {
+            if (selectedContentProviderId === '') {
+              this.contentProviderFacade.selectContentProvider(existingProvider.id);
+            }
+          } else {
+            const providerId = this.contentProviderFacade.addContentProvider(
+              providerConfig.providerName,
+              providerConfig.providerKey,
+              providerConfig.searchAdapter
+            );
 
-      if (provider) {
-        this.contentProviderFacade.selectContentProvider(provider.id);
-      } else {
-        const providerId = this.contentProviderFacade.addContentProvider(
-          providerConfig.providerName,
-          providerConfig.searchProvider);
+            this.componentRegistrationService.registerComponent(
+              providerId,
+              ContentPanelComponentKey.searchBar,
+              providerConfig.components.searchComponent.componentOverride || SearchBarComponent
+            );
 
-        this.componentRegistrationService.registerComponent(
-          providerId,
-          ContentPanelComponentKey.searchBar,
-          providerConfig.components.searchComponent.componentOverride || SearchBarComponent
-        );
+            this.componentRegistrationService.registerComponent(
+              providerId,
+              ContentPanelComponentKey.searchFilter,
+              providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
+            );
 
-        this.componentRegistrationService.registerComponent(
-          providerId,
-          ContentPanelComponentKey.searchFilter,
-          providerConfig.components.filterComponent.componentOverride || SearchFilterComponent
-        );
+            this.componentRegistrationService.registerComponent(
+              providerId,
+              ContentPanelComponentKey.searchBreadcrumb,
+              providerConfig.components.breadcrumbComponent.componentOverride || SearchBreadcrumbComponent
+            );
 
-        this.componentRegistrationService.registerComponent(
-          providerId,
-          ContentPanelComponentKey.searchBreadcrumb,
-          providerConfig.components.breadcrumbComponent.componentOverride || SearchBreadcrumbComponent
-        );
+            this.componentRegistrationService.registerComponent(
+              providerId,
+              ContentPanelComponentKey.searchResults,
+              providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
+              providerConfig.components.resultsComponent.componentConfig
+            );
 
-        this.componentRegistrationService.registerComponent(
-          providerId,
-          ContentPanelComponentKey.searchResults,
-          providerConfig.components.resultsComponent.componentOverride || ResultsGridComponent,
-          providerConfig.components.resultsComponent.componentConfig
-        );
-
-        // First content added is selected by default.
-        if (!this.defaultSelected) {
-          this.contentProviderFacade.selectContentProvider(providerId);
-          this.defaultSelected = true;
-        }
-      }
-    });
+            // First content added is selected by default.
+            if (!this.defaultSelected) {
+              this.contentProviderFacade.selectContentProvider(providerId);
+              this.defaultSelected = true;
+            }
+          }
+        })
+      )
+      .subscribe();
   }
 }

@@ -9,10 +9,7 @@ const getFolders = createSelector(
   (state: ItemManagerState) => state.childFolders
 );
 
-const getSelectedItem = createSelector(
-  getItemManagerState,
-  (state: ItemManagerState) => state.id
-);
+
 
 const getActiveArea = createSelector(
   getItemManagerState,
@@ -46,16 +43,21 @@ export const getId = createSelector(getItemManagerState, (state) => state.id);
 
 export const getSelectedItemId = createSelector(getItemManagerState, (state) => state.selectedItemId);
 
+const getSelectedItem = createSelector(getItemManagerState, getSelectedItemId,
+  (state, selectedItemId) => {
+    const selectedItem = [...state.parentFolders, ...state.childFolders].find(x => x.id == selectedItemId);
+    return selectedItem;
+});
+
 export const getSelectedPartName = createSelector( getPartList, getSelectedItemId, (state, id) => state.find(part => part.id === id)?.description || '');
 
-export const getSelectedItemName = createSelector(getItemManagerState, getSelectedItemId,
-    (state, selectedItemId) => {
-  const selectedItem = [...state.parentFolders, ...state.childFolders].find(x => x.id == selectedItemId);
+export const getSelectedItemName = createSelector(getSelectedItem,
+    (selectedItem) => {
   return selectedItem ? selectedItem.name: '';
 });
 
-export const getSelectedIsItemList = createSelector(getItemManagerState, getSelectedItemId, (state, selectedItemId) => {
-  const selectedItem = [...state.parentFolders, ...state.childFolders].find(x => x.id == selectedItemId);
+export const getSelectedIsItemList = createSelector(getSelectedItem,
+  (selectedItem) => {
   return selectedItem ? selectedItem.isItemList : false;
 });
 
@@ -82,8 +84,6 @@ export const getCreateCustomItemModalState = createSelector(getItemManagerState,
 
 export const getPartListForSelectedItemList = createSelector(getItemManagerState, getId, (state, itemId) =>
     [...state.childFolders, ...state.parentFolders].find(x => x.id == itemId)?.partList);
-
-export const getClearForm = createSelector(getItemManagerState, (state) => state.clearForm);
 
 export const getMaterialsList = createSelector(getItemManagerState, (state) => state.materialsList);
 
@@ -114,7 +114,6 @@ export const itemManagerQuery = {
   getTakeoffListsLoaded,
   getCreateCustomItemModalState,
   getPartListForSelectedItemList,
-  getClearForm,
   getMaterialsList,
   getItemTypesList,
   getManufacturersList,

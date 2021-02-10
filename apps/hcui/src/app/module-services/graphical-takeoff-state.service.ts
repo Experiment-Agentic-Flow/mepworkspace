@@ -8,6 +8,10 @@ import {
   AuditTrailRecord, CanvasCommand,
   PhysicalDrawing, TakeoffViewModel,
 } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsStateService } from './drawings-state.service';
+import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
+import { ContentProviderFactory } from '../services/factories/content-provider.factory';
+import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class GraphicalTakeoffStateService extends StateService {
@@ -23,18 +27,26 @@ export class GraphicalTakeoffStateService extends StateService {
   allDrawings$: Observable<Drawing[]>;
   canvasMetrics$: any;
   selectedEstimateId$: Observable<string>;
+  accessToken$: Observable<string>;
+  userId$: Observable<string>;
+  contentProviders$: Observable<ContentProviderConfig[]>;
 
   selectDrawingScale = (scaleId: string) => this.drawingsFacade.selectDrawingScale(scaleId);
   addCanvasCommand = (command: CanvasCommand) => this.takeoffFacade.addCanvasCommand(command);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   loadAll = (drawingId: string) => this.takeoffFacade.loadAll(drawingId);
   unloadTakeoff = () => this.takeoffFacade.unloadTakeoff();
-
+  canDeleteDrawing = (id: string) => this.drawingsStateService.canDeleteDrawing(id);
+  convertDrawing = (convertId: string, filename: string, estimateId, userId: string) => this.drawingsFacade.convertDrawing(convertId, filename, estimateId, userId);
+  clearSession = () => this.mepAuthenticationFacade.clearSession();
 
   constructor(
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
-    private takeoffFacade: TakeoffFacade
+    private drawingsStateService: DrawingsStateService,
+    private takeoffFacade: TakeoffFacade,
+    private mepAuthenticationFacade: MepAuthenticateFacade,
+    private contentProviderFactory: ContentProviderFactory
   ) {
     super();
 
@@ -48,12 +60,15 @@ export class GraphicalTakeoffStateService extends StateService {
     this.runActive$ = this.takeoffFacade.runActive$
     this.canvasMetrics$ = this.takeoffFacade.canvasMetrics$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.accessToken$ = this.mepAuthenticationFacade.token$;
+    this.userId$ = this.mepAuthenticationFacade.userId$;
 
+    this.contentProviders$ = this.contentProviderFactory.contentProviders$;
   }
 
   public setScale(scale, activeDrawing): void {
     if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale.id, activeDrawing?.scaleId);
+      this.drawingsFacade.editDrawingScale(activeDrawing?.id, scale, activeDrawing?.scaleId);
     }
   }
 }
