@@ -28,7 +28,7 @@ export class CustomItemGridColumnDefinition {
   });
 
   size = createColumnOptions({
-    dataField: 'size',
+    dataField: 'sizes',
     caption: this.translocoService.translate('estimateTakeoff.grid.size')
   });
 
@@ -39,13 +39,13 @@ export class CustomItemGridColumnDefinition {
 
   price = createColumnOptions({
     alignment: 'right',
-    dataField: 'price',
+    dataField: 'unitPrice',
     caption: this.translocoService.translate('estimateTakeoff.grid.price')
   });
 
   labor = createColumnOptions({
     alignment: 'right',
-    dataField: 'laborHours',
+    dataField: 'labor',
     caption: this.translocoService.translate('estimateTakeoff.grid.labor')
   });
 
@@ -56,7 +56,7 @@ export class CustomItemGridColumnDefinition {
   });
 
   quantityIs = createColumnOptions({
-    dataField: 'quantityIs',
+    dataField: 'quantity',
     caption: this.translocoService.translate('estimateTakeoff.grid.quantityIs')
   });
 }

@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { async, ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Drawing, Scale } from '@hcworkspace/hcui/drawings/data-access';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { CanvasModule, ToolsService } from '@hcworkspace/canvas';
 import { DxPopupModule} from 'devextreme-angular';
 import {
@@ -10,7 +10,8 @@ import {
   KEY_BINDING_ACTION,
   MEPCanvas,
   TOOL_CATEGORY,
-  TOOL_TYPE
+  TOOL_TYPE,
+  CANVAS_CALLBACK
 } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade } from '@hcworkspace/hcui/drawings/data-access';
 import { StateService } from '@hcworkspace/hcui/graphical-takeoff/feature';
@@ -28,6 +29,7 @@ import { DrawingRotationComponent, DrawingListModel } from '@hcworkspace/hcui/dr
 import { UiCommonModule } from "@hcworkspace/ui-common";
 import { Component, EventEmitter, Input, Output} from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -40,6 +42,7 @@ describe('GraphicalTakeoffComponent', () => {
     @Input() selectedDrawing: any;
     @Input() uploadHeaders: any;
     @Input() uploadUrl: any;
+    @Input() drawingsAndConversions: [];
     @Output() fileUploadComplete: EventEmitter<any> = new EventEmitter<any>();
     @Output() fileUploadError: EventEmitter<any> = new EventEmitter<any>();
   }
@@ -127,23 +130,28 @@ describe('GraphicalTakeoffComponent', () => {
         {
           id: 'mockDrawingId1',
           name: 'MockSVGDrawing',
-          order: 1
+          order: 1,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId3',
           name: 'MockSVGDrawing3',
-          order: 3
+          order: 3,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId2',
           name: 'MockSVGDrawing2',
-          order: 2
+          order: 2,
+          isDigitalDrawing: true
         },
         {
           id: 'mockDrawingId4',
           name: 'MockSVGDrawing4',
-          order: 3
+          order: 3,
+          isDigitalDrawing: true
         }]),
+      convertingDrawings$: of([{ id: 'conversionDrawingAbc123', name: 'Mock Conversion Drawing', isConverting: true, isDigitalDrawing: true }]),
       canvasMetrics$: of(),
       selectDrawingScale(scaleId: string) {},
       addCanvasCommand(command: CanvasCommand) {},
@@ -230,7 +238,7 @@ describe('GraphicalTakeoffComponent', () => {
       options: {
         persistSearchState: false
       },
-      addContentProvider() {}
+      addSearchProvider() {}
     };
 
     TestBed.configureTestingModule({
@@ -338,6 +346,14 @@ describe('GraphicalTakeoffComponent', () => {
       component.closeActiveBottomPanel();
 
       expect(toolbarSpy).toHaveBeenCalled();
+    });
+
+    it('should set the list of drawings including "conversion" drawings in ngOnInit', () => {
+      fixture.componentInstance.drawingsAndConversions$.subscribe(combined => {
+        const found = combined.find(d => d.isConverting === true);
+        expect(combined.length).toEqual(5);
+        expect(found.id).toEqual("conversionDrawingAbc123");
+      });
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
@@ -553,7 +569,86 @@ describe('GraphicalTakeoffComponent', () => {
       })
     });
 
+    describe('onNotifyUser', () => {
+      it('should return immediately if event is null', () => {
+        const clearSpy = spyOn(component, "clearActiveCommand");
+        component.onNotifyUser(null);
+
+        expect(clearSpy).not.toHaveBeenCalled();
+      });
+
+      it('should set calculatedScale and call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack', () => {
+        const calculatedScale = "calculatedScale";
+        const activeCommandId = "activeCommandId";
+        const event = {name: CANVAS_CALLBACK.presentCalibratedScaleCallBack, data: {calculatedScale: calculatedScale}};
+        const clearSpy = spyOn(component, "clearActiveCommand");
+        component.activeCommandId = activeCommandId;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        
+        expect(component.calculatedScale).toEqual(calculatedScale);
+        expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+      });
+
+      it('should call clearActiveCommand with the commandId if called with calibrationCompleteCallBack', () => {
+        const activeCommandId = "activeCommandId";
+        const event = {name: CANVAS_CALLBACK.calibrationCompleteCallBack};
+        const clearSpy = spyOn(component, "clearActiveCommand");
+        component.activeCommandId = activeCommandId;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        
+        expect(clearSpy).toHaveBeenCalledWith(activeCommandId);
+      });
+
+      it('should set calculatedScale and NOT call clearActiveCommand with the commandId if called with presentCalibratedScaleCallBack and activeCommandId is null', () => {
+        const calculatedScale = "calculatedScale";
+        const activeCommandId = null;
+        const event = {name: CANVAS_CALLBACK.presentCalibratedScaleCallBack, data: {calculatedScale: calculatedScale}};
+        const clearSpy = spyOn(component, "clearActiveCommand");
+        component.activeCommandId = activeCommandId;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        
+        expect(component.calculatedScale).toEqual(calculatedScale);
+        expect(clearSpy).not.toHaveBeenCalled();
+      });
+
+      it('should NOT call clearActiveCommand with the commandId if called with calibrationCompleteCallBack and activeCommandId is null', () => {
+        const activeCommandId = null;
+        const event = {name: CANVAS_CALLBACK.calibrationCompleteCallBack};
+        const clearSpy = spyOn(component, "clearActiveCommand");
+        component.activeCommandId = activeCommandId;
+
+        component.onNotifyUser(event);
+        fixture.detectChanges();
+        
+        expect(clearSpy).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('clearActiveCommand', () => {
+      it('should set activeCommandId and activeCommand to null', () => {
+        component.activeCommandId = "test";
+        component.activeCommand = {} as CanvasCommand;
+
+        component.clearActiveCommand(null);
+
+        expect(component.activeCommandId).toBeNull();
+        expect(component.activeCommand).toBeNull();
+      });
+    });
+
     describe('Calibration', () => {
+      beforeEach(() => {
+        const canvasElement = document.createElement('canvas');
+        canvasElement.classList.add('upper-canvas');
+        document.getElementsByClassName = jasmine.createSpy('HTML Element').and.returnValue([canvasElement]);
+      });
+
       it('onCalibrateClicked sets isCalibratePaneVisible to true', () => {
         component.isCalibratePaneVisible = false;
         component.onCalibrateClicked(null);
@@ -605,8 +700,76 @@ describe('GraphicalTakeoffComponent', () => {
         component.ngOnInit();
         expect(component.isMetric).toBeFalsy();
       });
-    });
 
+      describe('canvasClickHandler', () => {
+        it('should set isCalibrateCanvasClicked to true if it is false', () => {
+          component.isCalibrateCanvasClicked = false;
+          
+          component.canvasClickHandler();
+
+          expect(component.isCalibrateCanvasClicked).toBeTruthy();
+        });
+
+        it('should set isCalibrationSet to true if it is false and isCalibrateCanvasClicked is true', () => {
+          component.isCalibrateCanvasClicked = true;
+          component.isCalibrationSet = false;
+          const inputElement = document.createElement('input');
+          inputElement.id = "paneInput";
+          document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
+          spyOn(inputElement, 'focus');
+          
+          component.canvasClickHandler();
+
+          expect(component.isCalibrationSet).toBeTruthy();
+        });
+
+        it('should call inputElement.focus if isCalibrateCanvasClicked is true', fakeAsync(() => {
+          component.isCalibrateCanvasClicked = true;
+          const inputElement = document.createElement('input');
+          inputElement.id = "paneInput";
+          document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(inputElement);
+          const focusSpy = spyOn(inputElement, 'focus');
+          
+          component.canvasClickHandler();
+          tick(5);
+          fixture.detectChanges();
+
+          expect(focusSpy).toHaveBeenCalled();
+        }));
+      });
+
+      describe('onCalibrateInputChanged', () => {
+        it('should set knownLength.value from the passed event', () => {
+          const event = 4;
+          component.knownLength.value = null;
+          spyOn(component, "onCalibrateKnownLengthChangedEvent");
+
+          component.onCalibrateInputChanged(event);
+
+          expect(component.knownLength.value).toEqual(4);
+        });
+
+        it('should call onCalibrateKnownLengthChangedEvent with knownLength', () => {
+          const event = 4;
+          component.knownLength.value = null;
+          const calibrateSpy = spyOn(component, "onCalibrateKnownLengthChangedEvent");
+
+          component.onCalibrateInputChanged(event);
+
+          expect(calibrateSpy).toHaveBeenCalledWith(component.knownLength);
+        });
+      });
+
+      describe('onCalibrateKnownLengthChangedEvent', () => {
+        it('should call setActiveCommand', () => {
+          const commandSpy = spyOn(component, "setActiveCommand");
+
+          component.onCalibrateKnownLengthChangedEvent('test');
+
+          expect(commandSpy).toHaveBeenCalled();
+        });
+      });
+    });
   });
 
   describe('test defaults overwritten', () => {
