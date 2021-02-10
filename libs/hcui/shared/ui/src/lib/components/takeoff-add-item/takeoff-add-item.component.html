@@ -1,0 +1,50 @@
+<mep-slider-panel
+  id="addTakeoffItemSlider"
+  [canTrapFocus]="true"
+  [panelWidth]="382"
+  direction="right"
+  [isOpen]="isSliderOpened"
+  [showCloseBtn]="false"
+  [isHeaderHidden]="false"
+  *transloco="let t; read: 'estimateTakeoff.addItem'"
+>
+  <ng-template #headerTitleTemplate>
+    <h2 class="title">{{ t('takeoffItem') }}</h2>
+  </ng-template>
+
+  <ng-template #panelContent>
+    <ng-container *ngIf="estimateLineItem">
+      <div class="row item-details">
+        <div class="col-md-6">
+          <div class="item-description-title">{{ t('itemDescription') }}</div>
+          <div class="item-description">{{ estimateLineItem.itemDescription }}</div>
+        </div>
+
+        <div class="col-md-6">
+          <ng-container *ngIf="viewType === contentViewType.NAMechanical || viewType === contentViewType.NAElectrical">
+            <div class="size-title">{{ t('size') }}</div>
+            <div class="size">{{ estimateLineItem.size }}</div>
+          </ng-container>
+          <ng-container *ngIf="viewType === contentViewType.UK || viewType === contentViewType.Swiss">
+            <div class="catalog-number-title">{{ t('catalogNumber') }}</div>
+            <div class="catalog-number">{{ estimateLineItem.catalogNumber }}</div>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="quantity-form-container">
+        <mep-item-quantity
+          [submitButtonText]="t('commit')"
+          [cancelButtonText]="t('cancel')"
+          (cancelFormEvent)="onCancelForm()"
+          (quantityEdited)="onQuantityEdited($event)"
+          (quantitySubmitted)="onQuantitySubmitted($event)"
+        ></mep-item-quantity>
+      </div>
+      <mep-pricing-labor
+        [priceLaborQuantity]="priceLaborQuantity"
+        [currencySymbol]="currencySymbol"
+      ></mep-pricing-labor>
+    </ng-container>
+  </ng-template>
+</mep-slider-panel>
