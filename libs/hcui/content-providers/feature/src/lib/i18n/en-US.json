@@ -52,5 +52,8 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)"
+  },
+  "assembly": {
+    "assemblyDescription": "Assembly Description"
   }
 }
