@@ -27,7 +27,7 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitPreferences),
       mergeMap(() =>
         this.distributionTableService
-        //TO DO: Get Distribution Preferences of current`s user
+        //TODO : Get Distribution Preferences of current`s user
           .getDistributionPreferences('5fb65376720105907390542x')
           .pipe(
             map((result: DistributionPreferences) =>
