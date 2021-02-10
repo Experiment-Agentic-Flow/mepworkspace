@@ -20,6 +20,7 @@ export interface IFeatureToggle {
   TruEst_PurchaseOrders: boolean;
   TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
+  TruEst_Contacts_Slider: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -45,8 +46,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Contracts: boolean;
   TruEst_Dev_EstimateExport: boolean;
   TruEst_PurchaseOrders: boolean;
-  TruEst_Assemblies: boolean;  
+  TruEst_Assemblies: boolean;
   TruEst_EditItem: boolean;
+  TruEst_Contacts_Slider: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -73,5 +75,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Dev_EstimateExport: false,
   TruEst_PurchaseOrders: false,
   TruEst_Assemblies: false,
-  TruEst_EditItem: false
+  TruEst_EditItem: false,
+  TruEst_Contacts_Slider: false
 };
