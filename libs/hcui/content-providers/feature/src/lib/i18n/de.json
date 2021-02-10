@@ -52,5 +52,8 @@
     "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
     "laborHours": "Arbeit (Std)"
+  },
+  "assembly": {
+    "assemblyDescription": "Baugruppenname"
   }
 }
