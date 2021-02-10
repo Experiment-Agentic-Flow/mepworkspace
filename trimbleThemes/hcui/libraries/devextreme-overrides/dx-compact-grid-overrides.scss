@@ -31,7 +31,29 @@
 :host ::ng-deep .mep-grid-compact .dx-datagrid-focus-overlay {
   border: $tb_compact_edit_cell_border_width $tb_compact_edit_cell_border_style $tb_compact_edit_cell_border_color;
   box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.2);
-  // background-color: $tb_compact_edit_cell_background_color;
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid .dx-datagrid-content tr.dx-data-row {
+  &.dx-state-hover:not(.dx-row-inserted):not(.dx-row-removed):not(.dx-edit-row):not(.dx-row-focused) {
+    & > td:not(.dx-focused) {
+      background-color: $tb_compact_hover_row_background_color;
+
+      &.read-only-cell {
+        background-color: $tb_compact_row_read_only_background_color;
+      }
+    }
+  }
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid {
+  tr.dx-data-row {
+    &:hover {
+      border: 2px $tb_compact_row_border_style $tb_compact_hover_row_border_color;
+    }
+    &.dx-selection {
+      border: 2px $tb_compact_row_border_style $tb_compact_selected_row_border_color;
+    }
+  }
 }
 
 :host ::ng-deep .mep-grid-compact .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell {
@@ -40,5 +62,12 @@
 
   > div.dx-template-wrapper {
     background-color: $tb_compact_row_read_only_background_color;
+  }
+}
+
+:host::ng-deep .dx-datagrid-rowsview .dx-selection.dx-row.dx-state-hover:not(.dx-row-focused) {
+  & > td,
+  & > tr > td {
+    background-color: $tb_compact_hover_row_background_color;
   }
 }
