@@ -1,11 +1,6 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #addTakeoffItemSlider {
-  .side-panel-right.open {
-    min-height: 845px;
-    margin-top: 95px;
-  }
-
   .header {
     background-color: $col_gray_light;
     height: 48px;
