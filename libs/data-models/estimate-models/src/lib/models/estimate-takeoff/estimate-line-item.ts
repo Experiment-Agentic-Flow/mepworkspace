@@ -1,5 +1,6 @@
-import { WbsMetadata } from '@hcworkspace/hcui/wbs/data-access';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { WbsMetadata } from '../wbs/wbs-metadata';
+import { Catalog } from '../catalog';
+
 export interface EstimateLineItem {
   id: string;
   catalog: Catalog;
