@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -294,9 +295,6 @@ export class GraphicalTakeoffComponent implements OnInit {
   onCalibrateComplete() {
     this.isCalibratePaneVisible = false;
 
-    // This was done as part of HON-7084 to get the initial calibration to work.
-    // This is out of scope until HON-7087, though, so just uncomment this once it's needed.
-    /*
     if (this.calculatedScale) {
       if (this.calculatedScale.drawingUoM.isMetric) {
         this.calculatedScale.name =
@@ -313,10 +311,12 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.calculatedScale.drawingId = this.activeDrawing.id;
       this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
       this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
-      this.onScaleChanged(this.calculatedScale);
+
+      // We will need logic here to re-calculate annotations and estimate line item quantities based on scale changing 
+      // (see takeoff.component.ts onScaleChangedEvent function)
+
+      this.onCancelCalibrateScaleEvent();
     }
-    */
-    this.onCancelCalibrateScaleEvent();
   }
 
   onCalibrateScaleEvent(event: any) {
