@@ -6,7 +6,6 @@ import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions } from './selection-options';
 import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
 
-
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
   dataSource: any;
