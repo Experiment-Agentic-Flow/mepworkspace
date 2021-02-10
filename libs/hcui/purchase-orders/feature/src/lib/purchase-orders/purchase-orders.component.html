@@ -1,7 +1,7 @@
 <div *transloco="let t; read: 'purchaseOrders'">
   <div class="container-fluid p-0">
     <div class="row purchase-orders-header-space">
-      <h1 id="purchaseOrdersTitle">Purchase Orders</h1>
+      <h1 id="purchaseOrdersTitle">{{ t('title') }}</h1>
     </div>
   </div>
   <div class="row purchase-orders-create-button">
@@ -10,9 +10,55 @@
       {{t('createPurchaseOrderButton')}}
     </button>
   </div>
-  <div>
-    <mep-purchase-orders-panel [isPanelOpen]="isPurchaseOrdersPanelOpen"
-      (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()">
-    </mep-purchase-orders-panel>
+  <div class="row">
+    <dx-data-grid
+      id="gridPurchaseOrders"
+      noDataText="{{ t('noPurchaseOrders') }}"
+      [dataSource]="purchaseOrders$ | async"
+      [showColumnLines]="false"
+      [showRowLines]="true"
+      [showBorders]="true"
+      [hoverStateEnabled]="true"
+    >
+      <dxi-column id="sorter" [visible]="false" dataField="creationDate" sortOrder="desc" name="sorter"> </dxi-column>
+      <dxi-column dataField="poNumber" caption="{{ t('poNumber') }}" [allowSorting]="false" cssClass="header-column" [width]="100">
+      </dxi-column>
+      <dxi-column dataField="status" caption="{{ t('status') }}" cssClass="header-column" [allowSorting]="false">
+      </dxi-column>
+      <dxi-column dataField="supplier" caption="{{ t('supplier') }}" cssClass="header-column" [allowSorting]="false">
+      </dxi-column>
+      <dxi-column
+        dataField="description"
+        caption="{{ t('description') }}"
+        cssClass="header-column"
+        [allowSorting]="false"
+      >
+      </dxi-column>
+      <dxi-column
+        dataField="dateRequired"
+        dataType="date"
+        [format]="dateFormatter"
+        caption="{{ t('dateRequired') }}"
+        cssClass="header-column"
+        [allowSorting]="false"
+      >
+      </dxi-column>
+      <dxi-column
+        dataField="creationDate"
+        dataType="date"
+        [format]="dateFormatter"
+        caption="{{ t('creationDate') }}"
+        cssClass="header-column"
+        [allowSorting]="false"
+      >
+      </dxi-column>
+    </dx-data-grid>
+    <div>
+      <mep-purchase-orders-panel
+        [isPanelOpen]="isPurchaseOrdersPanelOpen"
+        (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
+      >
+      </mep-purchase-orders-panel>
+    </div>
   </div>
 </div>

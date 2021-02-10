@@ -1,0 +1,85 @@
+//Brand colors
+$col_trimble_blue: #00437b;
+$col_trimble_blue_mid: #005f9e;
+$col_trimble_blue_light: #009ad9;
+
+//Grayscale
+$col_white: #ffffff;
+$col_gray_1: #e2e2e7;
+$col_gray_2: #d0d0d7;
+$col_gray_4: #aeaeb6;
+$col_trimble_gray: #363545;
+
+.options {
+  display: flex;
+  flex-direction: column;
+  margin-left: 20px;
+  padding-top: 13px;
+}
+
+.fitting {
+  display: flex;
+  padding-bottom: 12px;
+}
+
+.dx-field-label {
+  width: 109px;
+  padding-right: 16px;
+}
+
+.text {
+  font-family: 'Segoe UI';
+  font-size: 12px;
+  color: $col_trimble_gray;
+}
+
+dx-text-box {
+  margin-top: 5px;
+}
+
+::ng-deep .dx-datagrid-checkbox-size .dx-checkbox-icon {
+  width: 12px;
+  height: 12px;
+  border-radius: 0px;
+  border-color: $col_gray_1;
+  background-color: $col_white;
+}
+
+::ng-deep .dx-texteditor-input {
+  color: $col_trimble_gray;
+}
+
+::ng-deep .dx-checkbox-checked .dx-checkbox-icon {
+  font-weight: bold;
+  color: $col_trimble_blue_mid;
+}
+
+::ng-deep .dx-checkbox.dx-state-hover .dx-checkbox-icon {
+  border-color: $col_trimble_blue_light;
+}
+
+::ng-deep .dx-checkbox.dx-state-active .dx-checkbox-icon {
+  border-color: $col_trimble_blue_mid;
+  background-color: $col_white;
+}
+
+.dx-texteditor {
+  border-radius: 0px;
+  &.dx-state-hover {
+    border-color: $col_trimble_blue_light;
+  }
+  &.dx-state-focused,
+  &.dx-state-active {
+    border-color: $col_trimble_blue_mid;
+  }
+}
+
+.textinput ::ng-deep .dx-texteditor-input {
+  padding-top: 10px;
+}
+
+::ng-deep dx-text-box .dx-texteditor-input {
+  padding-top: 0px;
+  padding-bottom: 0px;
+  padding-right: 0px;
+}

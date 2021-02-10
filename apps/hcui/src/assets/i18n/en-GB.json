@@ -273,7 +273,15 @@
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
     "editDrawingRotation": "Failed to update the drawing rotation to ",
-    "nextTakeOff": "Next: Begin Takeoff"
+    "nextTakeOff": "Next: Begin Takeoff",
+    "calibrate": {
+      "title": "Calibrate Drawing",
+      "message": "Click on the drawing to draw the distance between two known points.",
+      "labelUS": "Distance In Feet",
+      "labelMetric": "Distance In Meters",
+      "placeholder": "Enter Distance",
+      "setScale": "Set Scale"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Item List Management",
@@ -563,6 +571,10 @@
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
+    "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
+    "discountMultiplierARequiredValue": "Discount multiplier is a required value",
+    "netPrice": "Net price must be between 0.00 and 99999.00",
+    "laborGreater": "Labour must be a value of 0.0 or greater",
     "grid": {
       "catalogueNumber": "Catalogue Number",
       "itemDescription": "Item Description",
@@ -582,6 +594,7 @@
       "totalPrice": "Total Price",
       "totalLabor": "Total Labour",
       "noData": "No data",
+      "noDataText": "There are no items to display.",
       "options": {
         "reset": "Reset",
         "contains": "Contains",
@@ -890,7 +903,13 @@
     "lastNameRequired": "Last Name is required",
     "emailIsInvalid": "Email is invalid",
     "oneOrMoreContactsHasInvalidEmail": "One or more contacts have an invalid email address",
-    "pleaseAddContact": "Please add a contact first"
+    "pleaseAddContact": "Please add a contact first",
+    "sidePanelButton": "Create Contact",
+    "contactsPanel": {
+      "panelTitle": "Create Contact",
+      "cancelButton": "Cancel",
+      "createButton": "Create"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Create An Item",
@@ -937,18 +956,6 @@
       "cancelButton": "Cancel",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Item Library",
-    "catalogueNumber": "Catalogue Number",
-    "itemDescription": "Item Description",
-    "material": "Material",
-    "itemType": "Item Type",
-    "size": "Size",
-    "manufacturer": "Manufacturer",
-    "price": "Price",
-    "labor": "Labour (Hours)",
-    "priceLaborUnit": "Price / Labour Unit"
   },
   "sites": {
     "title": "Sites",
@@ -1274,7 +1281,8 @@
   },
   "itemQuantity": {
     "quantity": "Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999"
+    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
+    "quantityPlaceholder": "Enter Quantity"
   },
   "pricingLabor": {
     "pricingAndLabor": "Pricing and Labour",
@@ -1334,7 +1342,17 @@
     }
   },
   "purchaseOrders": {
+    "title": "Purchase Orders",
     "createPurchaseOrderButton": "Create Purchase Order",
+    "noPurchaseOrders": "There are no purchase orders to display. Create a purchase order by pressing the \"Create Purchase Order\" button.",
+    "poNumber": "PO Number",
+    "status": "Status",
+    "supplier": "Supplier",
+    "description":"Description",
+    "dateRequired": "Date Required",
+    "creationDate":"Creation Date",
+    "draft": "Draft",
+    "confirmed": "Confirmed",
     "purchaseOrdersPanel": {
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
