@@ -22,7 +22,7 @@ describe('TakeoffAuditTrailComponent', () => {
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
-    loadItems() {}
+    loadItems() {},
   };
 
   beforeEach(() => {
@@ -32,8 +32,8 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub }
-      ]
+        { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+      ],
     }).compileComponents();
   });
 
