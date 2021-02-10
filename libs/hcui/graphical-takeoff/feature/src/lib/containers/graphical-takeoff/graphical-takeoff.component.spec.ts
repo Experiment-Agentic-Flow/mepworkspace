@@ -228,7 +228,8 @@ describe('GraphicalTakeoffComponent', () => {
       allDrawings$: of(),
       loadAllScales() {},
       deleteDrawing() {},
-      editDrawingScale() {}
+      editDrawingScale() {},
+      saveCalibratedDrawingScale() {}
     };
 
     const mockDrawingConfig = <any> {
@@ -767,6 +768,78 @@ describe('GraphicalTakeoffComponent', () => {
           component.onCalibrateKnownLengthChangedEvent('test');
 
           expect(commandSpy).toHaveBeenCalled();
+        });
+      });
+
+      describe('onCalibrateComplete', () => {
+        it('should call saveCalibratedDrawingScale and editDrawingScale from drawingsfacade with metric scale', () => {
+          const drawingsFacade = TestBed.inject(DrawingsFacade);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: true
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(drawingsFacade, 'saveCalibratedDrawingScale');
+          spyOn(drawingsFacade, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00cm = 1.00m'
+          }));
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('should call saveCalibratedDrawingScale and editDrawingScale from drawingsfacade with imperial scale', () => {
+          const drawingsFacade = TestBed.inject(DrawingsFacade);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: false
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(drawingsFacade, 'saveCalibratedDrawingScale');
+          spyOn(drawingsFacade, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00" = 1\''
+          }));
+          expect(drawingsFacade.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('isCalibratePaneVisible should be set to false', () => {
+          component.isCalibratePaneVisible = true;
+
+          component.onCalibrateComplete();
+
+          expect(component.isCalibratePaneVisible).toBeFalsy();
         });
       });
     });
