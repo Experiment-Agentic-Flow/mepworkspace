@@ -76,7 +76,7 @@ export class MEPGridComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Dynamically load any custom templates defined in the specified column options and set 
+   * Dynamically load any custom templates defined in the specified column options and set
    * the appropriate cellTemplate name to match that of the custom template.
    **/
   private loadCustomCellTemplates(columns: MEPColumnOptions[]) {

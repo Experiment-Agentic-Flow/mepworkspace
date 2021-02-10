@@ -44,6 +44,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentRotation = 0;
   defaultTakeoffToolbarActiveItem = '';
   drawings$: Observable<any>;
+  drawingsAndConversions$: Observable<any>;
   drawingToDelete = null;
   editActiveScale = false;
   editRotation = false;
@@ -55,7 +56,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
-
+  
   tools: Array<CanvasCommand>;
 
   knownLength = {
@@ -115,17 +116,25 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.defaultTakeoffToolbarActiveItem = 'search';
     }
 
-    // Drawing select populate
+    // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$]).pipe(
-        map(([selectedDrawing, allDrawings]) => {
-          if (allDrawings && allDrawings.length > 0) {
-            allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-            if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
-          }
-          else { allDrawings = []; }
+      map(([selectedDrawing, allDrawings]) => {
+        if (allDrawings && allDrawings.length > 0) {
+          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
+        }
+        else { allDrawings = []; }
 
-          return allDrawings;
-        }));
+        return allDrawings;
+      }));
+
+    // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
+    this.drawingsAndConversions$ = combineLatest([this.stateService.allDrawings$, this.stateService.convertingDrawings$]).pipe(
+      map(([allDrawings, convertingDrawings]) => {
+        allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
+        return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
+      })
+    );
 
     // Maybe move this later? In old takeoff.component.ts this is in it's own little wrapper function
     // This is required (!!) by the canvas library in order to load the drawing
