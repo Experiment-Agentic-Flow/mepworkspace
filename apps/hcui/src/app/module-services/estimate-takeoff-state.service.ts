@@ -1,6 +1,6 @@
 import { takeWhile } from 'rxjs/operators';
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { DataGridRegion, StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
+import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { Injectable, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -22,7 +22,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
-  region$: Observable<DataGridRegion>;
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
@@ -54,36 +53,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.region$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.appSettingsFacade.companySettings$,
-    ]).pipe(
-      takeWhile(() => this.alive),
-      map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
-        if (isUkLicenseFlag) {
-          return DataGridRegion.UK;
-        }
-
-        if (isCHLicenseFlag) {
-          return DataGridRegion.Swiss;
-        }
-
-        if (
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Mechanical
-        ) {
-          return DataGridRegion.NAMechanical;
-        }
-
-        if (
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Electrical
-        ) {
-          return DataGridRegion.NAElectrical;
-        }
-      })
-    );
     this.contentViewType$ = this.contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;

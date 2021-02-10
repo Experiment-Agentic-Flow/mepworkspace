@@ -11,11 +11,11 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcu
         'cell-value-manually-changed': isCellManuallyChanged(cell)
       }"
     >
-      <span *ngIf="cell.data.price > 0">
+      <span *ngIf="cell.data.unitPrice > 0">
         {{ cell.data.discountMultiplier | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
       </span>
     </div>
-  `
+  `,
 })
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
