@@ -9,10 +9,11 @@ import * as WbsActions from './wbs.actions';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
-    customerForest: undefined,
+    customerForest: 'forestId',
+    customerTrees: [],
     wbsReferenceDataList: null,
-    nodes: [],
-    lastCreatedNode: null
+    nodes: [<any>{ treeName: 'treeName' }],
+    lastCreatedNode: <any>{ treeName: 'treeName' },
   };
 
   let store: MockStore<WbsPartialState>;
@@ -48,6 +49,23 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(<any>{ treeName: treeName, region: region, industry: industry });
   });
 
+  it('getRegionalWbsReferenceData should return WbsReferenceData list by region and treeName', () => {
+    const subject = TestBed.inject(WbsFacade);
+
+    const treeName = 'Wbs test tree';
+    const region = 'UK';
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getWbsByRegionName) {
+        return of([<any>{ treeName: treeName, region: region }]);
+      }
+      return EMPTY;
+    });
+
+    const emits = [];
+    subject.getRegionalWbsReferenceData(region, treeName).subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
+  });
+
   it('prepareNodeCreation() should dispatch an prepareNodeCreation() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');
@@ -57,5 +75,65 @@ describe('WbsFacade', () => {
     subject.prepareNodeCreation(newNode);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.prepareNodeCreation({ nodeName: newNode }));
+  });
+
+  it('loadNodes() should dispatch an loadNodes() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(WbsFacade);
+
+    const forestId = 'ForestTest';
+    const treeId = 'TreeTest';
+    subject.loadNodes(forestId, treeId);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.loadNodes({ forestId: forestId, treeId: treeId }));
+  });
+
+  it('customerWbsNodes$ should return the nodes provided by selector from store', () => {
+    const expectedNodes = [<any>{ treeName: 'treeName' }];
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getNodes) {
+        return of(expectedNodes);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.customerWbsNodes$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedNodes);
+  });
+
+  it('lastCreatedNode$ should return the node provided by selector from store', () => {
+    const expectedNode = <any>{ treeName: 'treeName' };
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getLastCreatedNode) {
+        return of(expectedNode);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.lastCreatedNode$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedNode);
+  });
+
+  it('customerForestId$ should return the nodes provided by selector from store', () => {
+    const expectedForesId = 'forestId';
+
+    spyOn(store, 'select').and.callFake((selector) => {
+      if (selector === wbsQuery.getForestId) {
+        return of(expectedForesId);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(WbsFacade);
+    const emits = [];
+    subject.customerForestId$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expectedForesId);
   });
 });

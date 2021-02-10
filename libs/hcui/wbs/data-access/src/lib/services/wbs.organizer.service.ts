@@ -11,7 +11,6 @@ import {
   ListNodesResponse,
   ListTreesResponse,
   NodeResponse,
-  TreeResponse,
 } from 'trimble-connect-sdk';
 import { WbsNode } from '../models/wbs-node';
 
