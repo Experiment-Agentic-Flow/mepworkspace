@@ -1,25 +1,3 @@
 <div class="takeoff-audit-trail-container">
-  <mep-takeoff-audit-trail-north-america-mechanical
-    *ngIf="region === contentViewType.NAMechanical"
-    [currencySymbol]="currencySymbol$ | async"
-    [dataSource]="auditTrail"
-  ></mep-takeoff-audit-trail-north-america-mechanical>
-
-  <mep-takeoff-audit-trail-north-america-electrical
-    *ngIf="region === contentViewType.NAElectrical"
-    [currencySymbol]="currencySymbol$ | async"
-    [dataSource]="auditTrail"
-  ></mep-takeoff-audit-trail-north-america-electrical>
-
-  <mep-takeoff-audit-trail-uk
-    *ngIf="region === contentViewType.UK"
-    [currencySymbol]="currencySymbol$ | async"
-    [dataSource]="auditTrail"
-  ></mep-takeoff-audit-trail-uk>
-
-  <mep-takeoff-audit-trail-swiss
-    *ngIf="region === contentViewType.Swiss"
-    [currencySymbol]="currencySymbol$ | async"
-    [dataSource]="auditTrail"
-  ></mep-takeoff-audit-trail-swiss>
+  <mep-takeoff-audit-trail-grid [dataSource]="auditTrail"></mep-takeoff-audit-trail-grid>
 </div>

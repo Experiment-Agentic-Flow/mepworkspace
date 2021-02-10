@@ -10,7 +10,7 @@ import { ContentViewType } from '../../models/content-view-type';
 })
 export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() estimateLineItem: EstimateLineItem;
-  @Input() region: ContentViewType;
+  @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() isSliderOpened: boolean;
 

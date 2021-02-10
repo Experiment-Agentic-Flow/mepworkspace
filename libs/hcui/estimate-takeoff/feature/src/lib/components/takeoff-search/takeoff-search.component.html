@@ -2,7 +2,7 @@
   <mep-content-search data-test="new-content-search"> </mep-content-search>
   <mep-takeoff-add-item
     [estimateLineItem]="estimateLineItem"
-    [region]="region$ | async"
+    [viewType]="viewType$ | async"
     [currencySymbol]="currencySymbol$ | async"
     [isSliderOpened]="isSliderOpened$ | async"
     (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"

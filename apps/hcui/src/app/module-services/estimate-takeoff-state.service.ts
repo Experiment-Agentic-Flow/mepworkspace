@@ -22,7 +22,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   accessToken$: Observable<string>;
   contentProviders$: Observable<ContentProvider[]>;
   currencySymbol$: Observable<string>;
-  region$: Observable<ContentViewType>;
   selectedEstimateId$: Observable<string>;
   contentViewType$: Observable<ContentViewType>;
   isEUContent$: Observable<boolean>;
@@ -54,36 +53,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.region$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.isCHLicenseFlag$,
-      this.appSettingsFacade.companySettings$,
-    ]).pipe(
-      takeWhile(() => this.alive),
-      map(([isUkLicenseFlag, isCHLicenseFlag, companySettings]) => {
-        if (isUkLicenseFlag) {
-          return ContentViewType.UK;
-        }
-
-        if (isCHLicenseFlag) {
-          return ContentViewType.Swiss;
-        }
-
-        if (
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Mechanical
-        ) {
-          return ContentViewType.NAMechanical;
-        }
-
-        if (
-          (companySettings.region === Discriminator.US || companySettings.region === Discriminator.CA) &&
-          companySettings.industry === DiscriminatorIndustry.Electrical
-        ) {
-          return ContentViewType.NAElectrical;
-        }
-      })
-    );
     this.contentViewType$ = this.contentViewTypeService.viewType$;
 
     this.isEUContent$ = this.licenseFacade.isEUContent$;

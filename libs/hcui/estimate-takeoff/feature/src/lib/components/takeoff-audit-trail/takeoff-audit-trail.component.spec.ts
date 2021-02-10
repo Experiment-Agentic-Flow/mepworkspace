@@ -1,7 +1,5 @@
-import { using } from 'jasmine-test-cases';
 import { StateService } from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimateLineItemService } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { of } from 'rxjs';
@@ -21,7 +19,6 @@ describe('TakeoffAuditTrailComponent', () => {
     get accessToken$() {
       return of('testToken');
     },
-    region$: of(),
   };
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
@@ -50,19 +47,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  using
-    .cases(ContentViewType.NAMechanical, ContentViewType.NAElectrical, ContentViewType.Swiss, ContentViewType.UK)
-    .it('should use the grid columns based on region', (userRegion) => {
-      const stateService: StateService = TestBed.inject(StateService);
-      stateService.region$ = of(userRegion);
-
-      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.region).toEqual(userRegion);
-    });
-
   it('should set alive to false when ngOnDestroy() is called', () => {
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -83,7 +67,6 @@ describe('TakeoffAuditTrailComponent', () => {
     const loadItemsSpy = spyOn(estimateLineItemService, 'loadItems');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
 
     expect(loadItemsSpy).toHaveBeenCalled();

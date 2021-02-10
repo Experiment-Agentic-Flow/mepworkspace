@@ -7,7 +7,6 @@ import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
-  abstract region$: Observable<ContentViewType>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
   abstract contentViewType$: Observable<ContentViewType>;
