@@ -898,7 +898,13 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
+    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "sidePanelButton": "Créer un contact",
+    "contactsPanel": {
+      "panelTitle": "Créer un contact",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",
