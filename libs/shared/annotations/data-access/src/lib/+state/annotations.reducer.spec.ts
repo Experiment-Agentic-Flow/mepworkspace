@@ -5,6 +5,15 @@ import * as annotationsActions from './annotations.actions';
 describe('EstimateTakeoff Reducer', () => {
     beforeEach(() => { });
 
+    describe('default', () => {
+        it('should return init state', () => {
+          const action = {} as any;
+          const newState: AnnotationsState = annotationsReducer(undefined, action);
+  
+          expect(newState).toEqual(initialState);
+        });
+      });
+
     describe('loadAnnotationsTemplateSuccess$', () => {
         it('should set annotationsTemplate and annotationsTemplateLoaded to true in state if loadAnnotationsTemplateSuccess action is executed', () => {
             const template = {

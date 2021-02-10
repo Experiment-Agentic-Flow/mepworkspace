@@ -1,7 +1,7 @@
 
 import { on, createReducer, Action } from '@ngrx/store';
 import { AnnotationGroup } from '../models/annotation-group.model';
-import { AnnotationActionsUnion, loadAnnotationsSuccess, loadAnnotationsTemplateSuccess } from './annotations.actions';
+import { AnnotationActionsUnion, loadAnnotationsTemplateSuccess } from './annotations.actions';
 
 export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 
@@ -26,22 +26,22 @@ export interface AnnotationsPartialState {
 export function annotationsReducer(state: AnnotationsState = initialState, action: AnnotationActionsUnion): AnnotationsState {
   switch (action.type) {
 
-    case loadAnnotationsSuccess.type: {
-      //Not sure how to make this a pure function
-      let mergedAnnotations = [];
-    action.payload.forEach(annotationGroup => {
-      annotationGroup.annotations.forEach(annotation => {
-        //will create a new object overwriting properties in annotationTemplate with the ones in annotation
-        mergedAnnotations.push({ ...state.annotationsTemplate, ...annotation });
-      });
-    });
+    // case loadAnnotationsSuccess.type: {
+    //   //Not sure how to make this a pure function
+    //   let mergedAnnotations = [];
+    // action.payload.forEach(annotationGroup => {
+    //   annotationGroup.annotations.forEach(annotation => {
+    //     //will create a new object overwriting properties in annotationTemplate with the ones in annotation
+    //     mergedAnnotations.push({ ...state.annotationsTemplate, ...annotation });
+    //   });
+    // });
 
-      state = {
-        ...state,
-        annotationGroups: [...mergedAnnotations]
-      };
-      break;
-    }
+    //   state = {
+    //     ...state,
+    //     annotationGroups: [...mergedAnnotations]
+    //   };
+    //   break;
+    // }
 
     case loadAnnotationsTemplateSuccess.type: {
       state = {
