@@ -33,8 +33,8 @@ export class AnnotationEffects {
     })
   ));
 
-  loadAnnotationTemplates$ = createEffect(() => this.actions$.pipe(
-    ofType(AnnotationActions.loadAnnotationTemplates.type),
+  loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
+    ofType(AnnotationActions.loadAnnotationsTemplate.type),
     concatMap(action => {
       return this.annotationsService.getAnnotationTemplates().pipe(
         map(retrievedTemplates => {
@@ -42,7 +42,7 @@ export class AnnotationEffects {
         }),
         catchError(_ => {
           return of(
-            AnnotationActions.loadAnnotationTemplatesError("")
+            AnnotationActions.loadAnnotationsTemplateError("")
           );
         })
       )

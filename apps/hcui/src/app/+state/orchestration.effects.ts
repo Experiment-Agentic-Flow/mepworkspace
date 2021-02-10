@@ -318,11 +318,11 @@ export class OrchestrationEffects {
   );
 
   @Effect()
-  loadAnnotationTemplates$ = this.actions$.pipe(
+  loadAnnotationsTemplate$ = this.actions$.pipe(
     ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
     map((action: FeatureFlagsByGroupSuccess) => {
       if (action.payload.TruEst_NewGraphicalTakeoff) {
-        return annotationsActions.loadAnnotationTemplates();
+        return annotationsActions.loadAnnotationsTemplate();
       } else {
         return OrchestrationActions.navigateToEstimates();
       }

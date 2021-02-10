@@ -17,8 +17,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.loadAnnotations(estimateId,drawingId));
   }
 
-  loadAnnotationTemplates() {
-    this.store.dispatch(AnnotationActions.loadAnnotationTemplates());
+  loadAnnotationsTemplate() {
+    this.store.dispatch(AnnotationActions.loadAnnotationsTemplate());
   }
 
   
