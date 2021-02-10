@@ -13,7 +13,7 @@
             </label>
             <input type="number" id="paneInput" class="t-input pane-input-field form-control input-with-icon input-with-clear" [placeholder]="inputPlaceholderText" 
                 [required]="isInputRequired" (focus)="onInputChanged($event)" (keyup)="onInputChanged($event)" (change)="onInputChanged($event)" 
-                min="1" autocomplete="off" formControlName="paneInput"/>
+                min="0.001" autocomplete="off" formControlName="paneInput" step="0.001"/>
                 <button
                     id="clearInputButton"
                     *ngIf="!!paneInput.value"
