@@ -4,6 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { Store } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import { annotationsQuery } from './annotations.selectors';
+import * as annotationsActions from './annotations.actions';
 
 describe('AnnotationsFacade', () => {
   beforeEach(() => {
@@ -44,6 +45,16 @@ describe('AnnotationsFacade', () => {
       const emits = [];
       subject.annotationsTemplate$.subscribe((result) => emits.push(result));
       expect(emits[0]).toEqual(annotationTemplate);
+    });
+  });
+
+  describe('loadAnnotationsTemplate', () => {
+    it('should dispatch an action to load the annotation templates', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+      subject.loadAnnotationsTemplate();
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadAnnotationsTemplate());
     });
   });
 });
