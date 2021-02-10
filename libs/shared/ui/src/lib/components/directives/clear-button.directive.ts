@@ -19,7 +19,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
     this.renderer.setAttribute($clearButton, 'id', this.CLEAR_BUTTON_ID);
     this.renderer.setAttribute($clearButton, 'style', 'display:none');
-    this.renderer.setAttribute($clearButton, 'class', 't-input-icon ticons ticons-clear');
+    this.renderer.setAttribute($clearButton, 'class', 'ticons ticons-clear clear-button');
 
     $inputField.insertAdjacentElement('afterend', $clearButton);
 
@@ -55,8 +55,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
 
   showElement() {
     if (this.$clearButtonElement) {
-      this.renderer.removeAttribute(this.$clearButtonElement, 'style');
-      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'font-size: 16px; top: 25%; right: 10%;');
+      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'display:block');
     }
   }
 
@@ -65,6 +64,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
       this.renderer.setAttribute(this.$clearButtonElement, 'style', 'display:none');
     }
   }
+
   ngOnDestroy() {
     this.isAlive = false;
   }
