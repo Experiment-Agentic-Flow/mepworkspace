@@ -14,3 +14,31 @@
     }
   }
 }
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid .dx-datagrid-content tr.dx-data-row td {
+  border-width: $tb_compact_row_border_width;
+  border-style: $tb_compact_row_border_style;
+  height: $tb_compact_row_height;
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid .dx-datagrid-content tr.dx-data-row td div.dx-template-wrapper {
+  height: $tb_compact_row_height;
+  line-height: $tb_compact_row_height;
+  font-size: $tb_compact_row_font-size;
+  font-weight: $tb_compact_row_font_weight;
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid-focus-overlay {
+  border: $tb_compact_edit_cell_border_width $tb_compact_edit_cell_border_style $tb_compact_edit_cell_border_color;
+  box-shadow: 0px 0px 4px rgba(54, 53, 69, 0.2);
+  // background-color: $tb_compact_edit_cell_background_color;
+}
+
+:host ::ng-deep .mep-grid-compact .dx-datagrid .dx-datagrid-content tr.dx-data-row td.read-only-cell {
+  background-color: $tb_compact_row_read_only_background_color;
+  border-color: $tb_compact_row_read_only_border_color;
+
+  > div.dx-template-wrapper {
+    background-color: $tb_compact_row_read_only_background_color;
+  }
+}
