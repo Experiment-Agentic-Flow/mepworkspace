@@ -8,7 +8,7 @@ import { annotationQuery } from "./annotations.selectors";
 @Injectable()
 export class AnnotationsFacade {
   annotationGroups$ = this.store.select(annotationQuery.getAnnotationGroups);
-  annotationTemplates$ = this.store.select(annotationQuery.getAnnotationTemplates);
+  annotationsTemplate$ = this.store.select(annotationQuery.getAnnotationsTemplate);
 
 
   constructor(private store: Store<AnnotationsPartialState>) { }
