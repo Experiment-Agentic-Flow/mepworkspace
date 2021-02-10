@@ -571,6 +571,10 @@
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Supprimer",
+    "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
+    "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
+    "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+    "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "grid": {
       "catalogueNumber": "Référence catalogue",
       "itemDescription": "Description de l'article",
@@ -590,6 +594,7 @@
       "totalPrice": "Prix total",
       "totalLabor": "Total de la main d'oeuvre",
       "noData": "Pas de données",
+      "noDataText": "Il n'y a pas d'articles à afficher.",
       "options": {
         "reset": "Réinitialiser",
         "contains": "Contient",
@@ -898,7 +903,13 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
+    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "sidePanelButton": "Créer un contact",
+    "contactsPanel": {
+      "panelTitle": "Créer un contact",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",

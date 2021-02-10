@@ -47,7 +47,7 @@ describe('AddTakeoffItemComponent', () => {
   };
 
   const estimateTakeoffStateServiceStub = <any>{
-    get region$() {
+    get contentViewType$() {
       return EMPTY;
     },
     get selectedEstimateId$() {
@@ -109,20 +109,15 @@ describe('AddTakeoffItemComponent', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
 
-    const estimateTakeoffStateService = TestBed.inject(StateService);
-    spyOnProperty(estimateTakeoffStateService, 'region$').and.returnValue(of('UK'));
-
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(estimateLineItem);
 
     const fixture = TestBed.createComponent(AddTakeoffItemComponent);
-    const component = fixture.componentInstance;
     fixture.detectChanges();
     addItemSubject.next(estimateLineItem);
     fixture.detectChanges();
 
     expect(toggleSpy).toHaveBeenCalled();
-    expect(component.region).toEqual('UK');
   });
 
   it("should update the price and labor when it's emited", () => {

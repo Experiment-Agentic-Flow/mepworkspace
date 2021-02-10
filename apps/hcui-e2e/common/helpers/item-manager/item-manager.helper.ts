@@ -561,8 +561,7 @@ export class ItemManagerHelper {
   }
 
   public async CreateDuplicateFolder(name) {
-    await this.HeaderPage.ClickUserSettings();
-    await this.HeaderPage.ClickItemManagerLink();
+    await this.NavigateToMyContent();
     await browser.sleep(1000);
     await this.CreateFolder(name);
     await browser.sleep(1000);
@@ -571,6 +570,15 @@ export class ItemManagerHelper {
     await this.ModalPage.EnterValueInTextbox(name);
   }
 
+  public async CreateDuplicateItemList(name) {
+    await this.NavigateToMyContent();
+    await browser.sleep(1000);
+    await this.CreateItemList(name);
+    await browser.sleep(1000);
+    await this.DisplayAddNewItemListModal();
+    await browser.sleep(3000);
+    await this.ModalPage.EnterValueInTextbox(name);
+  }
 
   public async EditItem(region, initialData, editedData) {
     await this.HeaderPage.ClickUserSettings();

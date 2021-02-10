@@ -8,7 +8,7 @@ import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
+import { DxPopupModule, DxScrollViewModule } from 'devextreme-angular';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { GraphicalPanelBottomComponent } from './components/graphical-panel-bottom/graphical-panel-bottom.component';
 import { UiCommonModule } from '@hcworkspace/ui-common';
@@ -19,6 +19,7 @@ import { SharedContentSearchUiModule } from '@hcworkspace/shared/content-search/
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { CalibrateDrawingPaneComponent } from './components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 import { NgbTooltipModule } from '@ng-bootstrap/ng-bootstrap';
+import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -44,7 +45,9 @@ export const graphicalTakeoffRoutes: Route[] = [
     SharedContentSearchUiModule,
     HcuiSharedUiModule,
     NgbTooltipModule,
-    DxPopupModule],
+    DxPopupModule,
+    DxScrollViewModule,
+    UtilsCommonModule],
   declarations: [GraphicalTakeoffComponent, GraphicalPanelBottomComponent, CanvasToolbarComponent, DrawingTabComponent, CalibrateDrawingPaneComponent]
 })
 export class HcuiGraphicalTakeoffFeatureModule {}

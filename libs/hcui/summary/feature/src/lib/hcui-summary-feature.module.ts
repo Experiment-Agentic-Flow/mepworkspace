@@ -39,6 +39,8 @@ import { UiCommonModule } from '@hcworkspace/ui-common';
 import { ShareModule } from '@hcworkspace/share';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
 import { SummaryGridComponent } from './components/summary-grid/summary-grid.component';
+import { SummaryDiscountMultiplierCellTemplateComponent } from './components/summary-grid/templates/summary-discount-multiplier-cell-template.component';
+import { SummaryPricePerUnitCellTemplateComponent } from './components/summary-grid/templates/summary-price-per-unit-cell-template.component';
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SummaryToolbarComponent } from './components/summary-toolbar/summary-toolbar.component';
 import { SummaryNotificationsComponent } from './components/summary-notifications/summary-notifications.component';
@@ -99,8 +101,17 @@ export const summaryRoutes: Route[] = [
     SummaryGridComponent,
     SummaryToolbarComponent,
     SummaryNotificationsComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryPricePerUnitCellTemplateComponent,
   ],
-  exports: [SummaryComponent, PricedItemsComponent, SummaryNavigationComponent, ApplyDiscountComponent],
+  exports: [
+    SummaryComponent,
+    PricedItemsComponent,
+    SummaryNavigationComponent,
+    ApplyDiscountComponent,
+    SummaryDiscountMultiplierCellTemplateComponent,
+    SummaryPricePerUnitCellTemplateComponent,
+  ],
   providers: [SummaryResolverService, PricedItemsOrderService, NotificationService],
 })
 export class HcuiSummaryFeatureModule {}
