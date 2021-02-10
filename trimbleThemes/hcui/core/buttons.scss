@@ -84,7 +84,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
   background-color: $background_color;
 
   @if $border_color == null {
-    border-style: none;
+    outline-color: transparent;
+    border-color: transparent;
   } @else {
     outline-color: $border_color;
     border-color: $border_color;
@@ -118,6 +119,7 @@ $tb_button_delete_active_background_color: $col_red_pale;
 
   @if $focused_color != null {
     #{'&'}:focus-visible,
+    #{'&'}:focus-within,
     #{'&'}:focus {
       @include state($focused_color, $focused_background_color, $focused_border_color);
     }
