@@ -5,7 +5,7 @@
 import { Component, OnInit } from '@angular/core';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
-import { DistributionTableWsService } from '../../services/distribution-table-ws.service';
+import { DistributionTableService } from '../../services/distribution-table.service';
 import { HangersState } from '../../+state/hangers.reducer';
 import { select, Store } from '@ngrx/store';
 import { InitPreferences, InitTable, InitTables } from '../../+state/hangers-initialize.actions';
@@ -25,7 +25,7 @@ export class DistributionComponent implements OnInit {
   selectedTableId: string;
   last: Table;
 
-  constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableWsService) {}
+  constructor(protected store: Store<HangersState>, private distributionTableWSService: DistributionTableService) {}
 
   ngOnInit() {
     this.store.dispatch(InitPreferences());

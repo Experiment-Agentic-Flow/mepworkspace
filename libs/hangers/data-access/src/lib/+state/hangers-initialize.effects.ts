@@ -10,7 +10,7 @@ import * as HangersPrepareActions from './hangers-prepare.actions';
 import { Store } from '@ngrx/store';
 import { HangersConfigService } from '../services/hangers-config.service';
 import { map, withLatestFrom, concatMap, mergeMap } from 'rxjs/operators';
-import { DistributionTableWsService } from '../services/distribution-table-ws.service';
+import { DistributionTableService } from '../services/distribution-table.service';
 import { DistributionPreferences } from '../models/distribution-preferences.model';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class HangersInitializeEffects {
     private readonly action$: Actions,
     private readonly store$: Store<any>,
     private readonly configService: HangersConfigService,
-    private readonly distributionTableService: DistributionTableWsService
+    private readonly distributionTableService: DistributionTableService
   ) {}
 
   initPreferences = createEffect(() =>
@@ -27,6 +27,7 @@ export class HangersInitializeEffects {
       ofType(HangersInitializeActions.InitPreferences),
       mergeMap(() =>
         this.distributionTableService
+        //TO DO: Get Distribution Preferences of current`s user
           .getDistributionPreferences('5fb65376720105907390542x')
           .pipe(
             map((result: DistributionPreferences) =>

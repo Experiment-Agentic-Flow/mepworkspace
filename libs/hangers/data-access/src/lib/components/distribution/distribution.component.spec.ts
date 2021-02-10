@@ -9,7 +9,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { HangersState } from '../../+state/hangers.reducer';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
 import { Table } from '../../models/table.model';
-import { DistributionTableWsService } from '../../services/distribution-table-ws.service';
+import { DistributionTableService } from '../../services/distribution-table.service';
 import { DistributionComponent } from './distribution.component';
 import { getDistributionPreferences, getTablePreferences, getTables } from '../../+state/hangers.selectors';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -82,7 +82,7 @@ describe('DistributionComponent', () => {
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       declarations: [DistributionComponent],
-      providers: [DistributionTableWsService, Store, provideMockStore({ initialState: mockedState })],
+      providers: [DistributionTableService, Store, provideMockStore({ initialState: mockedState })],
       imports: [FormsModule, ReactiveFormsModule, HttpClientTestingModule, StoreModule.forRoot({})]
     }).compileComponents();
   }));

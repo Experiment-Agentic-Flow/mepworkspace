@@ -5,8 +5,8 @@ import { DistributionPreferences } from '../models/distribution-preferences.mode
 import { Table } from '../models/table.model';
 import 'rxjs/add/observable/of';
 
-import { DistributionTableWsService } from './distribution-table-ws.service';
-import { DistributionTableWsServiceMocks } from './distribution-table-ws.service.mocks';
+import { DistributionTableService } from './distribution-table.service';
+import { DistributionTableWsServiceMocks } from './distribution-table.service.mocks';
 import { HttpClient } from '@angular/common/http';
 
 export const mockTable: Table = {
@@ -41,16 +41,16 @@ export const mockPreference: DistributionPreferences = {
 };
 
 describe('DistributionTableWsService', () => {
-  let service: DistributionTableWsService;
+  let service: DistributionTableService;
   let httpClient: HttpClient;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [DistributionTableWsService, DistributionTableWsServiceMocks],
+      providers: [DistributionTableService, DistributionTableWsServiceMocks],
       imports: [HttpClientTestingModule]
     });
     httpClient = TestBed.inject(HttpClient);
-    service = TestBed.inject(DistributionTableWsService);
+    service = TestBed.inject(DistributionTableService);
   });
 
   it('should be created', () => {
