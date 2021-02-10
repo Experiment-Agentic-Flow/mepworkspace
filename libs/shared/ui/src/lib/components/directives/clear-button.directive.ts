@@ -1,53 +1,71 @@
-import { Directive, ElementRef, Input, OnChanges, OnInit, Renderer2 } from '@angular/core';
+import { takeWhile } from 'rxjs/operators';
+import { Directive, ElementRef, HostListener, OnInit, Renderer2, Self, OnDestroy } from '@angular/core';
+import { NgControl } from '@angular/forms';
 
 @Directive({
   selector: '[clearButton]',
   exportAs: 'clearButton',
 })
-export class ClearButtonDirective implements OnInit, OnChanges {
-  @Input() clearButton: any;
+export class ClearButtonDirective implements OnInit, OnDestroy {
+  CLEAR_BUTTON_ID = this.elementRef.nativeElement.id + 'ClearBtn';
+  $clearButtonElement: HTMLElement;
+  isAlive = true;
 
-  clearButtonId = this.elementRef.nativeElement.id + 'ClearIcon';
+  constructor(private elementRef: ElementRef, private renderer: Renderer2, @Self() private ngControl: NgControl) {}
 
-  constructor(private elementRef: ElementRef, private renderer: Renderer2) {}
   ngOnInit(): void {
-    const inputField = this.elementRef.nativeElement as HTMLInputElement;
-    const clearBtn =this.renderer.createElement('span') as HTMLElement;
-    this.renderer.setAttribute(clearBtn, 'id', this.clearButtonId);
+    const $inputField = this.elementRef.nativeElement as HTMLInputElement;
+    const $clearButton = this.renderer.createElement('span') as HTMLElement;
 
-    clearBtn.addEventListener('click', () => {
-      this.renderer.setProperty(this.elementRef.nativeElement, 'value', '');
+    this.renderer.setAttribute($clearButton, 'id', this.CLEAR_BUTTON_ID);
+    this.renderer.setAttribute($clearButton, 'style', 'display:none');
+    this.renderer.setAttribute($clearButton, 'class', 't-input-icon ticons ticons-clear');
+
+    $inputField.insertAdjacentElement('afterend', $clearButton);
+
+    //when X button is pressed: clears the input value and the value of the ngControl
+    $clearButton.addEventListener('click', () => {
+      this.renderer.setProperty($inputField, 'value', '');
+      if (this.ngControl) {
+        this.ngControl.reset();
+      }
       this.hideElement();
     });
 
-    this.renderer.setAttribute(clearBtn,'style', 'display:none');
-    this.renderer.setAttribute(clearBtn,'class', 't-input-icon clear ticons ticons-clear'); 
+    if (this.ngControl) {
+      //after form is submitted: hides the X button
+      this.ngControl.control.valueChanges.pipe(takeWhile(() => this.isAlive)).subscribe(() => {
+        if (!this.ngControl.value || this.ngControl.value.length == 0) {
+          this.hideElement();
+        }
+      });
+    }
 
-    inputField.insertAdjacentElement('afterend', clearBtn);
+    this.$clearButtonElement = document.getElementById(this.CLEAR_BUTTON_ID);
   }
 
-  //current input is used in order to detect changes
-  ngOnChanges(): void {
-    if (this.elementRef.nativeElement) {
+  @HostListener('input', ['$event.target.value'])
+  onValueChanged(value: string) {
+    if (value && value.trim().length > 0) {
       this.showElement();
-    }
-    if (!this.elementRef.nativeElement || this.elementRef.nativeElement.value === '') {
+    } else {
       this.hideElement();
     }
   }
 
   showElement() {
-    const clearIcon = document.getElementById(this.clearButtonId);
-    if (clearIcon) {
-      this.renderer.removeAttribute(clearIcon, 'style');
-      this.renderer.setAttribute(clearIcon, 'style', 'font-size: 16px; top: 21%; left: 90%;')
+    if (this.$clearButtonElement) {
+      this.renderer.removeAttribute(this.$clearButtonElement, 'style');
+      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'font-size: 16px; top: 25%; right: 10%;');
     }
   }
 
   hideElement() {
-    const clearIcon = document.getElementById(this.clearButtonId);
-    if (clearIcon) {
-      this.renderer.setAttribute(clearIcon, 'style', 'display:none');
+    if (this.$clearButtonElement) {
+      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'display:none');
     }
+  }
+  ngOnDestroy() {
+    this.isAlive = false;
   }
 }
