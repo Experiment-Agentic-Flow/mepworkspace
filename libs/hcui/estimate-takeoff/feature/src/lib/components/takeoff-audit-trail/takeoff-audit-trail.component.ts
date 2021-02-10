@@ -4,7 +4,6 @@ import { combineLatest, Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'hcworkspace-takeoff-audit-trail',
@@ -14,7 +13,6 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
-  region: ContentViewType;
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
@@ -22,10 +20,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
 
   ngOnInit() {
-    this.stateService.region$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
-      this.region = region;
-    });
-
     this.currencySymbol$ = this.stateService.currencySymbol$;
 
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
@@ -40,9 +34,5 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.alive = false;
-  }
-
-  get contentViewType(): typeof ContentViewType {
-    return ContentViewType;
   }
 }

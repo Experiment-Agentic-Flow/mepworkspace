@@ -52,7 +52,7 @@ describe('TakeoffSearchComponent', () => {
   };
 
   const estimateTakeoffStateServiceStub = <any>{
-    get region$() {
+    get contentViewType$() {
       return EMPTY;
     },
     get selectedEstimateId$() {
@@ -132,7 +132,7 @@ describe('TakeoffSearchComponent', () => {
     const toggleSpy = spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider').and.callFake(() => {});
 
     const estimateTakeoffStateService = TestBed.inject(StateService);
-    spyOnProperty(estimateTakeoffStateService, 'region$').and.returnValue(cold('a|', { a: 'UK' }));
+    spyOnProperty(estimateTakeoffStateService, 'contentViewType$').and.returnValue(cold('a|', { a: 'UK' }));
 
     const facade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     facade.getSelectedEstimateLineItem$ = of(estimateLineItem);
@@ -144,7 +144,7 @@ describe('TakeoffSearchComponent', () => {
     addItemSubject.next(estimateLineItem);
     fixture.detectChanges();
 
-    expect(component.region$).toBeObservable(cold('a|', { a: 'UK' }));
+    expect(component.viewType$).toBeObservable(cold('a|', { a: 'UK' }));
     expect(toggleSpy).toHaveBeenCalled();
   });
 
