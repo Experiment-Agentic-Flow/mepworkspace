@@ -1353,8 +1353,6 @@
     "description":"Description",
     "dateRequired": "Date Required",
     "creationDate":"Creation Date",
-    "draft": "Draft",
-    "confirmed": "Confirmed",
     "purchaseOrdersPanel": {
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
@@ -1370,6 +1368,7 @@
         "draft": "Draft",
         "confirmed": "Confirmed"
       }
-    }
+    },
+    "failedSavePurchaseOrder": "Failed to save purchase order"
   }
 }

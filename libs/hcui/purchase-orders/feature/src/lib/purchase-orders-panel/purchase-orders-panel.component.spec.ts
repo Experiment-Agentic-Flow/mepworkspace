@@ -4,10 +4,16 @@ import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
 
 import { PurchaseOrdersPanelComponent } from './purchase-orders-panel.component';
+import { PurchaseOrdersFacade } from '@hcworkspace/hcui/purchase-orders/data-access';
 
 describe('PurchaseOrdersPanelComponent', () => {
   let component: PurchaseOrdersPanelComponent;
   let fixture: ComponentFixture<PurchaseOrdersPanelComponent>;
+  let purchaseOrderssFacadeStub: PurchaseOrdersFacade;
+
+  purchaseOrderssFacadeStub = <any>{
+    savePurchaseOrder(purchaseOrder) {},
+  };
 
   @Component({ selector: 'mep-slider-panel', template: '' })
   class SliderPanelStub {
@@ -19,11 +25,17 @@ describe('PurchaseOrdersPanelComponent', () => {
     @Input() panelWidth = 320;
   }
 
+  @Component({ selector: 'hcworkspace-purchase-orders', template: '' })
+  class PurchaseOrdersComponent {}
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseOrdersPanelComponent, SliderPanelStub],
+      declarations: [PurchaseOrdersPanelComponent,PurchaseOrdersComponent, SliderPanelStub],
       imports: [TranslocoTestingModule, ReactiveFormsModule],
-      providers: [{ provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } }],
+      providers: [
+        { provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false } } },
+        { provide: PurchaseOrdersFacade, useFactory: () => purchaseOrderssFacadeStub },
+      ],
     }).compileComponents();
   });
 
@@ -51,5 +63,40 @@ describe('PurchaseOrdersPanelComponent', () => {
     component.onStatusChanged(status);
 
     expect(component.currentStatus).toEqual(status);
+  });
+
+  describe('onSubmit', () => {
+    it('should call savePurchaseOrder when the form is valid', () => {
+      spyOn(purchaseOrderssFacadeStub, 'savePurchaseOrder');
+      const status = { type: 'confirmed', name: 'Confirmed' };
+      component.currentStatus = status;
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.purchaseOrderForm.valid).toEqual(true);
+      expect(purchaseOrderssFacadeStub.savePurchaseOrder).toHaveBeenCalledTimes(1);
+    });
+
+
+    it('should close the slider when the form is submitted', () => {
+      const status = { type: 'confirmed', name: 'Confirmed' };
+      component.currentStatus = status;
+      spyOn(component.closePurchaseOrdersPanel, 'emit').and.callThrough();
+      fixture.detectChanges();
+
+      component.onSubmit();
+
+      expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
+    });
+
+    it('should clear the form onOpen', () => {
+      const formSpy = spyOn(component.purchaseOrderForm, 'reset');
+      fixture.detectChanges();
+
+      component.onOpen();
+
+      expect(formSpy).toHaveBeenCalled();
+    });
   });
 });
