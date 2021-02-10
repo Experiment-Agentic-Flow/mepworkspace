@@ -8,7 +8,7 @@ import { Table } from '../models/table.model';
 @Injectable({
   providedIn: 'root'
 })
-export class DistributionTableWsService {
+export class DistributionTableService {
   baseUrl = 'http://localhost:49791/api/';
 
   constructor(private http: HttpClient) {}
