@@ -8,12 +8,12 @@ const getAnnotationGroups = createSelector(
   (state: AnnotationsState) => state.annotationGroups
 );
 
-const getAnnotationTemplates = createSelector(
+const getAnnotationsTemplate = createSelector(
   getAnnotationsState,
-  (state: AnnotationsState) => state.annotationTemplates
+  (state: AnnotationsState) => state.annotationsTemplate
 );
 
 export const annotationQuery = {
   getAnnotationGroups,
-  getAnnotationTemplates
+  getAnnotationsTemplate: getAnnotationsTemplate
 };

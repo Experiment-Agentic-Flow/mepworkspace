@@ -22,7 +22,7 @@ export class AnnotationsService {
 
   }
 
-  getAnnotationTemplates(): Observable<any>{
+  getAnnotationsTemplate(): Observable<any>{
 
     var annotationTemplate = JSON.parse(this.getAnnotationTemplateData())
     return of(annotationTemplate);

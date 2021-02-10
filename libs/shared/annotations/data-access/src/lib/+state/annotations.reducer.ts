@@ -7,7 +7,7 @@ export const ANNOTATIONS_FEATURE_KEY = 'annotations';
 
 export interface AnnotationsState {
   annotationGroups: AnnotationGroup[];
-  loadedAnnotationTemplatesStatus: boolean;
+  annotationsTemplateLoaded: boolean;
   isBusy: boolean; // used for busy spinner
   annotationsTemplate: any;
 }
@@ -16,7 +16,7 @@ export const initialState: AnnotationsState = {
   annotationGroups: [],
   annotationsTemplate: null,
   isBusy: false,
-  loadedAnnotationTemplatesStatus: false
+  annotationsTemplateLoaded: false
 };
 
 export interface AnnotationsPartialState {
@@ -46,7 +46,8 @@ export function annotationsReducer(state: AnnotationsState = initialState, actio
     case loadAnnotationsTemplateSuccess.type: {
       state = {
         ...state,
-        annotationsTemplate: action.payload
+        annotationsTemplate: action.payload,
+        annotationsTemplateLoaded: true
       };
       break;
     }
