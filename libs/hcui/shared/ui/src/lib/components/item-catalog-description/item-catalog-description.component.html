@@ -14,7 +14,7 @@
         type="search"
         title="{{ description.value }}"
         [class.invalid]="description.errors && isFormSubmitted"
-        [clearButton]="description.value"
+        clearButton
       />
     </div>
     <div class="t-input-error-message" *ngIf="description.errors && isFormSubmitted && description.errors.required">
@@ -33,7 +33,7 @@
         formControlName="catalogNumber"
         [placeholder]="t('catalogNumberPlaceholder')"
         type="search"
-        [clearButton]="catalogNumber.value"
+        clearButton
       />
     </div>
   </div>
