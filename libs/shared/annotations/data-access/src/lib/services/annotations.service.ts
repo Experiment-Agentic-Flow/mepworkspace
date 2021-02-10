@@ -15,12 +15,12 @@ export class AnnotationsService {
 
   //constructor(@Inject(AnnotationsConfig) private env: AnnotationsConfig, private httpClient: HttpClient) { }
 
-  getAnnotations(estimateId: string, drawingId: string): Observable<AnnotationGroup[]> {
-    //return this.httpClient.get<AnnotationGroup[]>(this.env.AnnotationsURI, this.headers);
-    return of(this.getAnnotationData());
+  // getAnnotations(estimateId: string, drawingId: string): Observable<AnnotationGroup[]> {
+  //   //return this.httpClient.get<AnnotationGroup[]>(this.env.AnnotationsURI, this.headers);
+  //   return of(this.getAnnotationData());
 
 
-  }
+  // }
 
   getAnnotationsTemplate(): Observable<any>{
 
@@ -29,7 +29,7 @@ export class AnnotationsService {
 
   }
 
-  getAnnotationTemplateData(){
+  private getAnnotationTemplateData(){
      return `{
        "type":"triangle",
        "version":1,
@@ -107,7 +107,7 @@ export class AnnotationsService {
   //   return this.httpClient.delete(`${this.env.AnnotationsURI}/${AnnotationId}`, this.headers);
   // }
 
-  getAnnotationData() : AnnotationGroup[]{
+  private getAnnotationData() : AnnotationGroup[]{
     return <AnnotationGroup[]>[
       {
         id: "ag_123456",
