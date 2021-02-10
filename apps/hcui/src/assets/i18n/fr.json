@@ -898,7 +898,13 @@
     "lastNameRequired": "Le nom de famille est requis",
     "emailIsInvalid": "L'e-mail est invalide",
     "oneOrMoreContactsHasInvalidEmail": "Un ou plusieurs contacts ont une adresse mail invalide",
-    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact"
+    "pleaseAddContact": "Veuillez ajouter tout d'abord un contact",
+    "sidePanelButton": "Créer un contact",
+    "contactsPanel": {
+      "panelTitle": "Créer un contact",
+      "cancelButton": "Annuler",
+      "createButton": "Créer"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Créer un article",
@@ -945,18 +951,6 @@
       "cancelButton": "Annuler",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Bibliothèque d'articles",
-    "catalogueNumber": "Référence catalogue",
-    "itemDescription": "Description de l'article",
-    "material": "Matériel",
-    "itemType": "Type d'article",
-    "size": "Dimensions",
-    "manufacturer": "Fabricant",
-    "price": "Prix",
-    "labor": "Main d'œuvre",
-    "priceLaborUnit": "Unité Main d'œuvre / Prix"
   },
   "sites": {
     "title": "Sites",
