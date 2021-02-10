@@ -14,7 +14,8 @@ import {
   UpdatePricedItemVendor,
   RequestVendorQuote,
   SaveAndRefreshPage,
-  LoadContacts
+  LoadContacts,
+  LoadSummaryNotification
 } from './summary.actions';
 import { MantaEmailRequestModel } from '../models/send-quote.model';
 
@@ -31,11 +32,14 @@ export class SummaryFacade {
   selectedPricedItems$ = this.store.select(summaryQuery.getSelectedPricedItems);
   totalMaterialCosts$ = this.store.select(summaryQuery.getTotalMaterialCost);
   totalLaborHours$ = this.store.select(summaryQuery.gettotalLaborHours);
+  summaryNotifications$ = this.store.select(summaryQuery.getSummaryNotifications);
+  summaryNotificationLoaded$ = this.store.select(summaryQuery.getSummaryNotificationLoaded);
 
   constructor(private store: Store<SummaryPartialState>) { }
 
   loadSummary() {
     this.store.dispatch(new LoadSummary());
+    this.store.dispatch(new LoadSummaryNotification());
   }
 
   saveSummary() {
