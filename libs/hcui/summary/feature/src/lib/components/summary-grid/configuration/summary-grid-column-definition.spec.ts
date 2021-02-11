@@ -49,9 +49,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'sizes',
+        propertyName: 'sizeString',
         expected: {
-          dataField: 'sizes',
+          dataField: 'sizeString',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',

@@ -30,8 +30,8 @@ export class SummaryGridColumnDefinition {
     sortOrder: 'asc',
   });
 
-  sizes = createColumnOptions({
-    dataField: 'sizes',
+  sizeString = createColumnOptions({
+    dataField: 'sizeString',
     caption: this.translocoService.translate('summary.grid.size'),
   });
 
