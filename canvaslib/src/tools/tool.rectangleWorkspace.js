@@ -1,5 +1,13 @@
 var MEPCanvas = (function (self) {
-
+ /** Rectangle Workspace Tool
+ *  Draws a simple transparent rectangle with optional label and scale 
+ * 
+ *  canvas.manager.js init calls bindToolRectangleWorkspace
+ *  set self.tool.name = 'rectangleWorkspace' to activate
+ * 
+ * Note: rectangle workspace is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing 
+ * 
+ */
     self.bindToolRectangleWorkspace = function() {
         var mouseState, rectangle, mouseStartCoord;
         //var newObject = function (args) {

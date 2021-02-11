@@ -1,4 +1,17 @@
 var MEPCanvas = (function(self) {
+ /** SVGPointGroup Tool
+ *  Creates a collection of points used to count items on the canvas
+ *  Supports an optional SVG file path that will use that to render the point, otherwise it will default to a circle
+ * 
+ *  canvas.manager.js init calls bindToolPointSVGGroup
+ *  set self.tool.name = 'pointGroup' to activate
+ * 
+ *  Callbacks:
+ *            self.CALLBACK.getCurrentRunCallBack
+ *            self.CALLBACK.cancelRunCallBack
+ *            self.CALLBACK.endRunCallBack
+ * 
+ */
   self.bindToolPointSVGGroup = function() {
     var isPointGroup = function() {
       return self.tool && "pointGroup" === self.tool.name && self.keys.activeCode !== 32 && self.mode.name !== self.MODES.pan;

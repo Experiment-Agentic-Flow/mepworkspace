@@ -1,5 +1,13 @@
 var MEPCanvas = (function (self) {
-
+ /** Rectangle Tool
+ *  Draws a simple rectangle with no connecting lines, rectangle area and Perimeter are calculated and displayed
+ * 
+ *  canvas.manager.js init calls bindToolRectangle
+ *  set self.tool.name = 'rectangle' to activate
+ * 
+ * Note: rectangle is saved in events.object.js onNewObjectAdded  (confusing I know) TODO: make less confusing 
+ * 
+ */
     self.bindToolRectangle = function() {
         var mouseState, rectangle, mouseStartCoord;
 
