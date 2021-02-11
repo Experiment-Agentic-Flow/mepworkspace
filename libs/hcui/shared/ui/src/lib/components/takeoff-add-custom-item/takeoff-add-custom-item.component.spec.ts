@@ -1,11 +1,12 @@
 import { of } from 'rxjs';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { SliderPanelComponent } from '../slider-panel/slider-panel.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -25,31 +26,13 @@ describe('TakeoffAddCustomItemComponent', () => {
     setSizeFieldsDisabled() {},
   };
 
-  const stateServiceStub: StateService = <any>{
-    get featureWBS$() {
-      return of(false);
-    },
-    currencySymbol$: of(),
-    get isEUContent$() {
-      return of();
-    },
-    get companyIndustry$() {
-      return of();
-    },
-    get isSwissRegion$() {
-      return of();
-    },
-    selectedEstimateId$: of('1234'),
-    get customerWbsNodes$() {
-      return of();
-    },
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TakeoffAddCustomItemComponent],
+      declarations: [
+        TakeoffAddCustomItemComponent,
+        MockComponent(SliderPanelComponent)
+      ],
       imports: [ReactiveFormsModule, TranslocoTestingModule],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
     }).compileComponents();
   });
 
@@ -92,13 +75,14 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('onFormSubmit() should emit an event with the estimateLineItem object when form is valid', () => {
     const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
+    component.selectedEstimateId = '1234';
 
     const expectedItem: EstimateLineItem = {
       catalog: Catalog.Custom,
       catalogNumber: 'catalogNumber',
       itemDescription: 'description',
       discountMultiplier: 1.0,
-      estimateId: '1234',
+      estimateId: component.selectedEstimateId,
       id: null,
       itemId: null,
       itemType: 'itemType',
@@ -133,7 +117,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -209,31 +193,21 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
   });
 
-  it('should set wbsNodes$ with customerWbsNodes$ and add wbs control when featureWBS is true', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(true));
-    const nodes = [<any>{ nodeName: 'test' }];
-    spyOnProperty(stateService, 'customerWbsNodes$').and.returnValue(of(nodes));
-
+  it('should add wbs control when featureWBS is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
+    component.featureWBS = true;
     fixture.detectChanges();
 
-    let result: WbsNode[];
-    component.wbsNodes$.subscribe((res) => (result = res));
-
-    expect(result).toEqual(nodes);
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not set wbsNodes$ and not add wbs control when featureWBS is false', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'featureWBS$').and.returnValue(of(false));
-
+  it('should not add wbs control when featureWBS is false', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
+    component.featureWBS = false;
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toEqual(undefined);
@@ -264,13 +238,14 @@ describe('TakeoffAddCustomItemComponent', () => {
   it('onFormSubmit() should create null selected node when workbreakdown is null', () => {
     const onFormSubmitEventSpy = spyOn(component.formSubmitEvent, 'emit');
     component.initPriceLaborQuantity();
+    component.selectedEstimateId = '1234';
 
     const expectedItem: EstimateLineItem = {
       catalog: Catalog.Custom,
       catalogNumber: 'catalogNumber',
       itemDescription: 'description',
       discountMultiplier: 1.0,
-      estimateId: '1234',
+      estimateId: component.selectedEstimateId,
       id: null,
       itemId: null,
       itemType: 'itemType',

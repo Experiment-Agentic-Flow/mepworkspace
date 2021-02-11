@@ -5,7 +5,7 @@ import { RouterModule } from '@angular/router';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
 import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
@@ -25,7 +25,7 @@ import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-a
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
-
+import { TakeoffAddCustomItemComponent } from './components/takeoff-add-custom-item/takeoff-add-custom-item.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -40,6 +40,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     NgbTooltipModule,
     A11yModule,
     UtilsCommonModule,
+    FormsModule
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -57,6 +58,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     WorkBreakdownSelectionComponent,
     TakeoffAddItemComponent,
     SliderPanelComponent,
+    TakeoffAddCustomItemComponent
   ],
 
   exports: [
@@ -71,6 +73,7 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     WorkBreakdownSelectionComponent,
     TakeoffAddItemComponent,
     SliderPanelComponent,
-  ],
+    TakeoffAddCustomItemComponent
+  ]
 })
 export class HcuiSharedUiModule {}
