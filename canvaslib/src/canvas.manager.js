@@ -6,7 +6,7 @@ var MEPCanvas = (function(self) {
  *  Over the years we've just dumped everything in here and it's in need of a major refactor
  * 
  * Call Init with a canvas html element reference to instantiate
- * load annotations 
+ * loads annotations 
  * Sets background images
  * cooks dinner
  * walks the dog
