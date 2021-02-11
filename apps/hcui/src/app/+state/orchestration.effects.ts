@@ -1,3 +1,4 @@
+import { id } from './../../../../../libs/teklamep/shared/data-access-msds/src/lib/services/msds.attributes';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Injectable } from '@angular/core';
@@ -14,7 +15,7 @@ import {
   LoadFinalPricingError,
   EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
-import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutActionTypes, CloseoutService, LoadTotalLaborV1, LoadTotalLaborV2 } from '@hcworkspace/hcui/closeout/data-access';
 
 import {
   TakeoffActionTypes,
@@ -223,6 +224,20 @@ export class OrchestrationEffects {
       return url.startsWith('/estimate-takeoff');
     }),
     map(() => EstimateTakeoffActions.setActivateTakeoff({ activated: true }))
+  );
+
+  @Effect()
+  loadTotalLabor$ = this.actions$.pipe(
+    ofType(CloseoutActionTypes.LoadTotalLabor),
+    withLatestFrom(this.estimatesFacade.selectedEstimates$),
+    map(([action, selectedEstimate]) => {
+      debugger;
+      if (selectedEstimate.version === 2) {
+        return new LoadTotalLaborV2(selectedEstimate.id)
+      }
+
+      return new LoadTotalLaborV1(selectedEstimate.id);
+    })
   );
 
   @Effect()

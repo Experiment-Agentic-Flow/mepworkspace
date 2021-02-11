@@ -3,7 +3,7 @@ import { Effect } from '@ngrx/effects';
 import { DataPersistence } from '@nrwl/angular';
 import { CloseoutPartialState, CLOSEOUT_FEATURE_KEY, LaborSection } from './closeout.reducer';
 import {
-  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError, LoadTotalLabor,
+  LoadLabor, LaborLoaded, LaborLoadError, CloseoutActionTypes, LoadEquipment, EquipmentLoaded, EquipmentLoadError,
   LoadGeneralExpense, GeneralExpenseLoaded, GeneralExpenseLoadError, LoadSub, SubLoaded, SubLoadError,
   LoadFinalPricing, FinalPricingLoaded, FinalPricingLoadError, CreateEquipmentPayloadModel, CreateEquipmentPayloadModelSaveError,
   CreateEquipmentPayloadModelSaved, CreateGeneralExpensePayloadModel, CreateGeneralExpensePayloadModelSaved, CreateGeneralExpensePayloadModelSaveError,
@@ -11,7 +11,7 @@ import {
   UpdateSubPayloadModel, UpdateQuoteSubPayloadModel as UpdateQuoteSubPayloadModel, UpdateMaterialPricingModel, CreateFinalPricingPayloadModelSaved, CreateFinalPricingPayloadModelSaveError,
   UpdateLaborPricingModel, UpdateRentalEquipmentPricingModel, UpdateGeneralExpensePricingModel, UpdateSubContractorsPricingModel, UpdateSystemsBreakdownsModel, CreateBreakdownPayloadModelSaveError,
   CreateBreakdownPayloadModelSaved, LoadBreakdown, BreakdownLoaded, UpdateDrawingsBreakdownsModel, UpdateGlobalFactorsModel, StartLabor, LaborStarted, LaborStartedError, CreateBreakdownPayloadModel,
-  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded
+  CreateFinalPricingPayloadModel, RentalEquipmentUpdated, GeneralExpenseUpdated, SubContractorUpdated, MaterialPricingUpdated, LaborPricingUpdated, UpdateTotals, FinalPricingTotalsUpdated, TotalLaborLoaded, LoadTotalLaborV1, LoadTotalLaborV2
 } from './closeout.actions';
 import { CloseoutService } from '../services/closeout.service';
 import { map, concatMap } from 'rxjs/operators';
@@ -43,16 +43,31 @@ export class CloseoutEffects {
   });
 
   @Effect()
-  loadTotalLabor$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLabor, {
-    run: (action: LoadTotalLabor, state: any) => {
-      const stateEstimate = { ...state[ESTIMATE_FEATURE_KEY] };
-      return this.closeoutService.getTotalLabor(stateEstimate.selectedId).pipe(
+  loadTotalLaborV1$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborV1, {
+    run: (action: LoadTotalLaborV1) => {
+      return this.closeoutService.getTotalLabor(action.estimateId).pipe(
         map(data => {
           return new TotalLaborLoaded(data);
         })
       )
     },
-    onError: (action: LoadTotalLabor, error) => {
+    onError: (action: LoadTotalLaborV1, error) => {
+      console.error('Error', error);
+      this.apiErrorRaise(error, 'LoadLabor');
+      return new LaborLoadError(error);
+    }
+  });
+
+  @Effect()
+  loadTotalLaborV2$ = this.dataPersistence.fetch(CloseoutActionTypes.LoadTotalLaborV2, {
+    run: (action: LoadTotalLaborV2) => {
+      return this.closeoutService.getTotalLabor(action.estimateId).pipe(
+        map(data => {
+          return new TotalLaborLoaded(data);
+        })
+      )
+    },
+    onError: (action: LoadTotalLaborV2, error) => {
       console.error('Error', error);
       this.apiErrorRaise(error, 'LoadLabor');
       return new LaborLoadError(error);
