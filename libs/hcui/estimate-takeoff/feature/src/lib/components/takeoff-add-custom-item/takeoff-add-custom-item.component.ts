@@ -95,6 +95,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
+      const sizesDisplayValue = this.formatSizes(
+        this.itemForm.value.sizeOne,
+        this.itemForm.value.sizeTwo,
+        this.itemForm.value.sizeThree
+      );
+
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
@@ -112,7 +118,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
-        size: null,
+        sizeString: sizesDisplayValue,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
@@ -125,6 +131,20 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
+  }
+
+  formatSizes(sizeOne, sizeTwo, sizeThree) {
+    let sizesFormat = null;
+    if (sizeOne) {
+      sizesFormat = sizeOne;
+    }
+    if (sizeTwo) {
+      sizesFormat = sizesFormat + 'x' + sizeTwo;
+    }
+    if (sizeThree) {
+      sizesFormat = sizesFormat + 'x' + sizeThree;
+    }
+    return sizesFormat;
   }
 
   clearForm() {

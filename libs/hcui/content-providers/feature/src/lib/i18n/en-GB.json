@@ -1,6 +1,7 @@
 {
   "assemblies": {
-    "providerName": "Assemblies"
+    "providerName": "Assemblies",
+    "assemblyDescription": "Assembly Description"
   },
   "buildingData": {
     "catalogNumber": "Catalogue Number",
@@ -29,7 +30,7 @@
     "catalogNumber": "Catalogue Number",
     "description": "Item Description",
     "size": "Size",
-    "finish": "Finish",
+    "material": "Material",
     "price": "Price (£)",
     "pricePer": "Price / Labour Unit"
   },
