@@ -1,6 +1,9 @@
 var MEPCanvas = (function (self) {
-
-    // capture the search area coordinates
+/** Puts the canvas in pattern search capture mode
+ *  changes click and drag behavior to draw a dotted line rectangle around an area to search and 
+ *  mouse up sends the coordinates to the self.CALLBACK.patternSearchAreaCallBack callback
+ *  
+*/
     self.bindModePatternSearch = function() {
         var mouseState, rectangle, mouseStartCoord;
         var isPatternSearch = function() {
