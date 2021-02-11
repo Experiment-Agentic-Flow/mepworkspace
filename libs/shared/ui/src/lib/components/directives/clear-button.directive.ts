@@ -31,9 +31,9 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     this.$inputField = this.elementRef.nativeElement as HTMLInputElement;
     this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 
-    const clearBtnId = this.$inputField.id + 'ClearBtn';
-    this.renderer.setAttribute(this.$clearButton, 'id', clearBtnId);
-    this.renderer.setAttribute(this.$clearButton, 'data-test', clearBtnId);
+    const clearButtonId = this.$inputField.id + 'ClearBtn';
+    this.renderer.setAttribute(this.$clearButton, 'id', clearButtonId);
+    this.renderer.setAttribute(this.$clearButton, 'data-test', clearButtonId);
     this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
     this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button');
 
@@ -57,6 +57,7 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   clearHandler() {
     if (this.ngControl) {
       this.ngControl.reset();
+      this.$inputField.dispatchEvent(new CustomEvent('change', { bubbles: true }));
     }
     this.renderer.setProperty(this.$inputField, 'value', '');
     this.hideElement();

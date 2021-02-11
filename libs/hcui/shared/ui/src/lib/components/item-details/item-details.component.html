@@ -14,6 +14,7 @@
               formControlName="sizeOne"
               autocomplete="false"
               [placeholder]="t('itemDetails.sizeOnePlaceholder')"
+              (change)="setSizeFieldsDisabled()"
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               clearButton
@@ -33,6 +34,7 @@
               formControlName="sizeTwo"
               autocomplete="false"
               [placeholder]="t('itemDetails.sizeTwoPlaceholder')"
+              (change)="setSizeFieldsDisabled()"
               (keyup)="setSizeFieldsDisabled()"
               [ngClass]="{ invalid: form.errors?.sizeFormatError }"
               clearButton
