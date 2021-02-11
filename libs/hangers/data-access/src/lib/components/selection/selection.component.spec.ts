@@ -10,6 +10,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { SelectionService } from './selection.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { DotNetRequestMessageService } from 'web-browser-bridge';
+import { Store, StoreModule } from '@ngrx/store';
+import { hangersReducer } from '../../+state/hangers.reducer';
 
 describe('SelectionComponent', () => {
   let component: SelectionComponent;
@@ -17,9 +19,16 @@ describe('SelectionComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule, RouterTestingModule, HttpClientTestingModule],
+      imports: [
+        TranslocoTestingModule,
+        RouterTestingModule,
+        HttpClientTestingModule,
+        StoreModule.forRoot({
+          reducer: hangersReducer
+        })
+      ],
       declarations: [SelectionComponent],
-      providers: [DistributionRouter, SelectionService, DotNetRequestMessageService]
+      providers: [DistributionRouter, SelectionService, DotNetRequestMessageService, Store]
     }).compileComponents();
   }));
 
@@ -35,7 +44,7 @@ describe('SelectionComponent', () => {
 
   it('should send selection', () => {
     const event = {
-      selectedItem: {
+      itemData: {
         ID: 'dummySelection'
       }
     };
@@ -62,6 +71,24 @@ describe('SelectionComponent', () => {
     component.sendSelectionMethod(event);
 
     expect(routerSpy).toHaveBeenCalledTimes(0);
+    expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
+  });
+
+  it('should get no response', () => {
+    const event = {
+      itemData: {
+        ID: 'dummySelection'
+      }
+    };
+
+    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+    const expectedResult = null;
+    const expectedNumberOfSelectedElement = 0;
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
+
+    component.sendSelectionMethod(event);
+
+    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
     expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
   });
 });

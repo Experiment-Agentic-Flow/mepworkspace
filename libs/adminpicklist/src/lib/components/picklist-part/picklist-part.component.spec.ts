@@ -1,4 +1,3 @@
-import { ColorselectorComponent } from '@hcworkspace/share';
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { PicklistPartComponent } from './picklist-part.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
@@ -11,6 +10,7 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { PickList, ContextSetting, SystemViewModel } from '@hcworkspace/hcui/picklist/data-access';
 import { AdminPicklistService } from '../../services/adminpicklist.service';
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 
 describe('PicklistPartsComponent', () => {
   @Directive({ selector: '[mepBusy]' })
@@ -42,7 +42,7 @@ describe('PicklistPartsComponent', () => {
         PicklistPartComponent,
         MockComponent(ManagePicklistComponent),
         MockComponent(ManagePartsComponent),
-        MockComponent(ColorselectorComponent),
+        MockComponent(ColorSelectorComponent),
         BusyStubDirective
       ],
       providers: [

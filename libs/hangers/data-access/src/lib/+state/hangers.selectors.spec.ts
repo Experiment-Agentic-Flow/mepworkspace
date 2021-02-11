@@ -3,7 +3,7 @@
  */
 
 import { initialHangersState } from "./hangers.reducer";
-import { getAccessToken, getDistributionKey, getHangersOptions, getHangersOptionsLoaded, getIssues, getPlatformURL, getPrepareStatus, getProgressStatus, getSessionId } from "./hangers.selectors";
+import { getAccessToken, getDistributionKey, getHangersOptions, getHangersOptionsLoaded, getIssues, getPlatformURL, getPrepareStatus, getProgressStatus, getSessionId, getValidSelection, getTables, getTablePreferences, getDistributionPreferences } from "./hangers.selectors";
 
 const createState = {
   hangers: {
@@ -19,7 +19,17 @@ const createState = {
       EqualDistances: false,
       DistanceFromFitting: 0.0
       },
-      hangersOptionsLoaded: false
+      hangersOptionsLoaded: false,
+      validSelection: false,
+      table: {
+        id : '',
+        presetName: '',
+        distributionDimensionsList: null
+      },
+      tables: [{id : '',
+      presetName: '',
+      distributionDimensionsList: null}],
+      distributionPreferences: {equalDistances:false, distanceFromFitting:250, tableId:''},
   }
 };
 
@@ -68,5 +78,26 @@ describe('HangersSelectorTest', () => {
     const expectedHangersOptionsLoaded = getHangersOptionsLoaded(createState);
     expect(expectedHangersOptionsLoaded).toEqual(initialHangersState.hangersOptionsLoaded);
   });
+
+  it('Should select validSelection ', () => {
+    const expectedHangersValidSelection = getValidSelection(createState);
+    expect(expectedHangersValidSelection).toEqual(initialHangersState.validSelection);
+  });
+
+  it('Should select tables ', () => {
+    const expectedTables = getTables(createState);
+    expect(expectedTables).toEqual(initialHangersState.tables);
+  });
+
+  it('Should select table ', () => {
+    const expectedTable = getTablePreferences(createState);
+    expect(expectedTable).toEqual(initialHangersState.table);
+  });
+
+  it('Should select distributionPreferences ', () => {
+    const expectedPreferences = getDistributionPreferences(createState);
+    expect(expectedPreferences).toEqual(initialHangersState.distributionPreferences);
+  });
+
 });
 
