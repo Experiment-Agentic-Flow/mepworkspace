@@ -7,8 +7,8 @@ import { NgControl } from '@angular/forms';
   exportAs: 'clearButton',
 })
 export class ClearButtonDirective implements OnInit, OnDestroy {
-  CLEAR_BUTTON_ID = this.elementRef.nativeElement.id + 'ClearBtn';
-  $clearButtonElement: HTMLElement;
+  $clearButton: HTMLElement;
+  $inputField: HTMLInputElement;
   isAlive = true;
 
   @HostListener('input', ['$event.target.value'])
@@ -20,26 +20,29 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('keydown.escape')
+  onEscapeKeyPressed() {
+    this.clearHandler();
+  }
+
   constructor(private elementRef: ElementRef, private renderer: Renderer2, @Self() private ngControl: NgControl) {}
 
   ngOnInit(): void {
-    const $inputField = this.elementRef.nativeElement as HTMLInputElement;
-    const $clearButton = this.renderer.createElement('span') as HTMLElement;
+    this.$inputField = this.elementRef.nativeElement as HTMLInputElement;
+    this.$clearButton = this.renderer.createElement('span') as HTMLElement;
 
-    this.renderer.setAttribute($clearButton, 'id', this.CLEAR_BUTTON_ID);
-    this.renderer.setAttribute($clearButton, 'style', 'display:none');
-    this.renderer.setAttribute($clearButton, 'class', 'ticons ticons-clear clear-button');
-
-    $inputField.insertAdjacentElement('afterend', $clearButton);
+    const clearBtnId = this.$inputField.id + 'ClearBtn';
+    this.renderer.setAttribute(this.$clearButton, 'id', clearBtnId);
+    this.renderer.setAttribute(this.$clearButton, 'data-test', clearBtnId);
+    this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
+    this.renderer.setAttribute(this.$clearButton, 'class', 'ticons ticons-clear clear-button');
 
     //when X button is pressed: clears the input value and the value of the ngControl
-    $clearButton.addEventListener('click', () => {
-      this.renderer.setProperty($inputField, 'value', '');
-      if (this.ngControl) {
-        this.ngControl.reset();
-      }
-      this.hideElement();
+    this.$clearButton.addEventListener('click', () => {
+      this.clearHandler();
     });
+
+    this.$inputField.insertAdjacentElement('afterend', this.$clearButton);
 
     if (this.ngControl) {
       //after form is submitted: hides the X button
@@ -49,19 +52,25 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
         }
       });
     }
+  }
 
-    this.$clearButtonElement = document.getElementById(this.CLEAR_BUTTON_ID);
+  clearHandler() {
+    if (this.ngControl) {
+      this.ngControl.reset();
+    }
+    this.renderer.setProperty(this.$inputField, 'value', '');
+    this.hideElement();
   }
 
   showElement() {
-    if (this.$clearButtonElement) {
-      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'display:block');
+    if (this.$clearButton) {
+      this.renderer.setAttribute(this.$clearButton, 'style', 'display:block');
     }
   }
 
   hideElement() {
-    if (this.$clearButtonElement) {
-      this.renderer.setAttribute(this.$clearButtonElement, 'style', 'display:none');
+    if (this.$clearButton) {
+      this.renderer.setAttribute(this.$clearButton, 'style', 'display:none');
     }
   }
 
