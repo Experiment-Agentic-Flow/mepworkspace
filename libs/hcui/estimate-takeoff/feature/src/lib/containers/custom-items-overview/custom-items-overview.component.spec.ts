@@ -2,12 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { CustomItemsOverviewComponent } from './custom-items-overview.component';
 import { StateService } from '../../application-services/state.service';
-import {
-  EstimateLineItem,
-  EstimateLineItemService,
-  EstimateTakeoffConfig,
-} from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItemService, EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import DataSource from 'devextreme/data/data_source';
 
 describe('CustomItemsOverviewComponent', () => {

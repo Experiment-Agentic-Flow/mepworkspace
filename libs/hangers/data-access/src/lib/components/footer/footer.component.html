@@ -1,11 +1,10 @@
-<div class="container-selector-buttons" >
+<div class="container-selector-buttons">
   <dx-button
     class="ok_button"
     [disabled]="!placeButtonEnableState"
     type="default"
     [text]="placeButtonTextName | transloco"
     [focusStateEnabled]="placeButtonEnableState"
-    (onClick)="sendPlaceCommand()"
   >
   </dx-button>
 
@@ -17,4 +16,5 @@
     [focusStateEnabled]="cancelButtonEnableState"
   >
   </dx-button>
+  <mep-hangers-spinner></mep-hangers-spinner>
 </div>
