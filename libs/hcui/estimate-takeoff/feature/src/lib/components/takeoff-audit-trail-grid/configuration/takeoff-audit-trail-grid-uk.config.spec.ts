@@ -41,7 +41,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
     const dataFields = [
       'catalogNumber',
       'itemDescription',
-      'sizes',
+      'sizeString',
       'quantity',
       'unitPrice',
       'discountMultiplier',

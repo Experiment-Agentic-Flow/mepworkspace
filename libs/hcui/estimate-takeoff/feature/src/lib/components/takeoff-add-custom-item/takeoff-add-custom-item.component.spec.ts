@@ -6,6 +6,7 @@ import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.compone
 import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -110,7 +111,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
-      size: null,
+      sizeString: '2x10x100',
       sizes: ['2', '10', '100'],
       unitPrice: 0,
       quantity: 0,
@@ -282,7 +283,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
-      size: null,
+      sizeString: '2x10x100',
       sizes: ['2', '10', '100'],
       unitPrice: 0,
       quantity: 0,
@@ -306,5 +307,23 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+  });
+
+  describe('formatSizes', () => {
+    using
+      .cases(
+        [null, null, null, null],
+        ['1', null, null, '1'],
+        ['1', '2', null, '1x2'],
+        ['1', '2', '3', '1x2x3']
+      )
+      .it('formatSizes should return the sizes concatenated', (sizeOne, sizeTwo, sizeThree, expectedResult) => {
+        const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+        const component = fixture.componentInstance;
+
+        const result = component.formatSizes(sizeOne, sizeTwo, sizeThree);
+
+        expect(result).toEqual(expectedResult);
+      });
   });
 });
