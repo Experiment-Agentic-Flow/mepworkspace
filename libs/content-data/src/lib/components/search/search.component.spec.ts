@@ -77,7 +77,7 @@ describe('SearchComponent', () => {
     get isEUContent$() {
       return of(true);
     },
-    $: of({ industry: '' })
+    selectedEstimate$: of({ industry: '' })
   };
 
   beforeEach(async(() => {
