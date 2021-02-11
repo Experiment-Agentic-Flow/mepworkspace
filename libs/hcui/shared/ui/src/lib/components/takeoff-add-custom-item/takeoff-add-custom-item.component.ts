@@ -24,7 +24,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @Input() isEUContent$: Observable<boolean>;
   @Input() companyIndustry$: Observable<DiscriminatorIndustry>;
   @Input() currencySymbol$: Observable<string>;
-  @Input() featureWBS: boolean;
+  @Input() featureWbs: boolean;
   @Input() wbsNodes$: Observable<WbsNode[]>;
   @Input() selectedEstimateId: string;
 
@@ -40,7 +40,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
 
-    if (this.featureWBS) {
+    if (this.featureWbs) {
       this.itemForm.addControl('workBreakdown', new FormControl(''));
     }
 

@@ -24,7 +24,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
   isEUContent$: Observable<boolean>;
   companyIndustry$: Observable<DiscriminatorIndustry>;
   currencySymbol$: Observable<string>;
-  featureWBS: boolean;
+  featureWbs: boolean;
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
 
@@ -43,7 +43,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.featureWBS$.pipe(takeWhile(() => this.isAlive)).subscribe((featureWBS) => {
-      this.featureWBS = featureWBS;
+      this.featureWbs = featureWBS;
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
       }
@@ -63,7 +63,7 @@ export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
-    if (this.featureWBS) {
+    if (this.featureWbs) {
       if (node.id == null && node.nodeName == null) {
         //no tag has been selected
         this.addEstimateLineItem(estimateLineItem);
