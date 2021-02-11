@@ -3,10 +3,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAddCustomItemComponent } from './takeoff-add-custom-item.component';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { Catalog, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { using } from 'jasmine-test-cases';
 
 describe('TakeoffAddCustomItemComponent', () => {
   let component: TakeoffAddCustomItemComponent;
@@ -111,7 +111,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
-      size: null,
+      sizeString: '2x10x100',
       sizes: ['2', '10', '100'],
       unitPrice: 0,
       quantity: 0,
@@ -134,7 +134,7 @@ describe('TakeoffAddCustomItemComponent', () => {
     component.onFormSubmit();
 
     expect(component.isFormSubmitted).toBeTruthy();
-    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+    expect(onFormSubmitEventSpy).toHaveBeenCalledWith({ estimateItem: expectedItem, node: expectedNode });
   });
 
   it('onFormSubmit() should not emit an event with the estimateLineItem object when form is invalid', () => {
@@ -283,7 +283,7 @@ describe('TakeoffAddCustomItemComponent', () => {
       priceLaborUnit: 1,
       priceLaborUnitDisplayValue: '1',
       priceTotal: undefined,
-      size: null,
+      sizeString: '2x10x100',
       sizes: ['2', '10', '100'],
       unitPrice: 0,
       quantity: 0,
@@ -307,5 +307,23 @@ describe('TakeoffAddCustomItemComponent', () => {
 
     expect(component.isFormSubmitted).toBeTruthy();
     expect(onFormSubmitEventSpy).toHaveBeenCalledWith({estimateItem: expectedItem, node: expectedNode});
+  });
+
+  describe('formatSizes', () => {
+    using
+      .cases(
+        [null, null, null, null],
+        ['1', null, null, '1'],
+        ['1', '2', null, '1x2'],
+        ['1', '2', '3', '1x2x3']
+      )
+      .it('formatSizes should return the sizes concatenated', (sizeOne, sizeTwo, sizeThree, expectedResult) => {
+        const fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
+        const component = fixture.componentInstance;
+
+        const result = component.formatSizes(sizeOne, sizeTwo, sizeThree);
+
+        expect(result).toEqual(expectedResult);
+      });
   });
 });

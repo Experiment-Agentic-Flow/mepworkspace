@@ -2,10 +2,9 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } 
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
@@ -96,6 +95,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
+      const sizesDisplayValue = this.formatSizes(
+        this.itemForm.value.sizeOne,
+        this.itemForm.value.sizeTwo,
+        this.itemForm.value.sizeThree
+      );
+
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
@@ -113,7 +118,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
-        size: null,
+        sizeString: sizesDisplayValue,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
@@ -126,6 +131,20 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
 
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
+  }
+
+  formatSizes(sizeOne, sizeTwo, sizeThree) {
+    let sizesFormat = null;
+    if (sizeOne) {
+      sizesFormat = sizeOne;
+    }
+    if (sizeTwo) {
+      sizesFormat = sizesFormat + 'x' + sizeTwo;
+    }
+    if (sizeThree) {
+      sizesFormat = sizesFormat + 'x' + sizeThree;
+    }
+    return sizesFormat;
   }
 
   clearForm() {
