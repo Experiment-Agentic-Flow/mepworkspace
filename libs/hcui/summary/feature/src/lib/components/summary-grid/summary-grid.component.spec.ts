@@ -2,70 +2,74 @@ import { async, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ContentViewType, MEPGridComponent } from '@hcworkspace/hcui/shared/ui';
-import { AspNetOptionsService, SummaryDataAccessConfig, SummaryFacade, Vendor } from '@hcworkspace/hcui/summary/data-access';
+import {
+  EstimateLineItemSummaryService,
+  SummaryDataAccessConfig,
+  SummaryFacade,
+} from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockComponent } from 'ng-mocks';
-import { BehaviorSubject, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
 
 describe('SummaryGridComponent', () => {
-  const stateServiceStub = { contentViewType$: of(ContentViewType.NAMechanical), 
-    get selectedEstimateId$() {
-      return of('estimate-1');
-    },
+  const stateServiceStub = {
+    contentViewType$: of(ContentViewType.NAMechanical),
+    selectedEstimateId$: of('estimate-1'),
+    sessionToken$: of({ accessToken: 'accessToken' }),
   };
-
-  const aspNetOptionsServiceStub = {
-    getOptions() {}
-  }
 
   const summaryFacadeStub = {
     pricedItems$: of([]),
     vendors$: of(undefined),
-    updatePricedItemDiscountMultiplier() { },
-    updatePricedItemNetPrice() { },
-    updatePricedItemLaborHours() { },
-    updatePricedItemVendor() { },
-    saveSummary() { }
+    updatePricedItemDiscountMultiplier() {},
+    updatePricedItemNetPrice() {},
+    updatePricedItemLaborHours() {},
+    updatePricedItemVendor() {},
+    saveSummary() {},
+  };
+
+  const estimateLineItemSummaryServiceStub = {
+    getDataSource: () => EMPTY,
   };
 
   const translocoServiceStub = {
-    translate() { }
+    translate() {},
   };
 
   const routerStub = {
-    navigate() { }
+    navigate() {},
   };
 
   const gridConfig = {
     options: {
       editing: {
-        mode: undefined
+        mode: undefined,
       },
       scrolling: {
-        showScrollbar: undefined
+        showScrollbar: undefined,
       },
       sorting: {
-        mode: 'none'
+        mode: 'none',
       },
       onContentReady: undefined,
       onEditorPreparing: undefined,
       columns: [
         {
           dataField: 'vendor',
-          lookup: undefined
-        }
+          lookup: undefined,
+        },
       ],
-      dataSource: {}
-    }
+      dataSource: {},
+    },
   };
 
   const gridConfigFactoryStub = {
     getGridOptions() {
       return gridConfig.options;
-    }
+    },
   };
 
   beforeEach(async(() => {
@@ -77,9 +81,9 @@ describe('SummaryGridComponent', () => {
         { provide: SummaryFacade, useFactory: () => summaryFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: Router, useFactory: () => routerStub },
-        { provide: AspNetOptionsService, useFactory: () => aspNetOptionsServiceStub },
-        { provide: SummaryDataAccessConfig, useValue: {} }
-      ]
+        { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
+        { provide: SummaryDataAccessConfig, useValue: {} },
+      ],
     }).compileComponents();
   }));
 
@@ -99,6 +103,7 @@ describe('SummaryGridComponent', () => {
     expect(mepGrid.gridOptions.onContentReady).toBeDefined();
     expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
     expect(mepGrid.gridOptions.onEditorPreparing).toBeDefined();
+    expect(mepGrid.gridOptions.remoteOperations).toBeTruthy();
   });
 
   describe('OnContentReady', () => {
@@ -116,8 +121,8 @@ describe('SummaryGridComponent', () => {
         component: {
           element() {
             return grid;
-          }
-        }
+          },
+        },
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -149,8 +154,8 @@ describe('SummaryGridComponent', () => {
         component: {
           element() {
             return grid;
-          }
-        }
+          },
+        },
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -171,8 +176,8 @@ describe('SummaryGridComponent', () => {
         component: {
           element() {
             return grid;
-          }
-        }
+          },
+        },
       };
 
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -205,8 +210,8 @@ describe('SummaryGridComponent', () => {
         instance: {
           element() {
             return grid;
-          }
-        }
+          },
+        },
       };
 
       window.dispatchEvent(new Event('resize'));
@@ -217,31 +222,17 @@ describe('SummaryGridComponent', () => {
   });
 
   it('should use selectedEstimateId to create the custom store for the summary datagrid', () => {
-    debugger;
-    const stateService: StateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate-1'));
+    const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
+    spyOn(estimateLineItemSummaryService, 'getDataSource')
+      .withArgs('estimate-1', 'accessToken')
+      .and.returnValue(<any>['item 1', 'item 2']);
 
     const fixture = TestBed.createComponent(SummaryGridComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.gridOptions.dataSource).toBeDefined();
+    expect(component.gridOptions.dataSource).toEqual(['item 1', 'item 2']);
   });
-
-  // Won't work without update connecting to get summary items from new service
-  // it('should create a custom vendor', () => {
-  //   const summaryFacade = TestBed.inject(SummaryFacade);
-  //   summaryFacade.vendors$ = of([{ vendor: 'vendor1' }, { vendor: 'vendor2' }]);
-
-  //   const fixture = TestBed.createComponent(SummaryGridComponent);
-  //   const component = fixture.componentInstance;
-  //   fixture.detectChanges();
-
-  //   const editorOptions: any = component.gridOptions.columns[0].editorOptions;
-  //   const vendor = editorOptions.onCustomItemCreating({ text: 'vendor3' });
-
-  //   expect(vendor).toEqual({ vendor: 'vendor3' });
-  // });
 
   describe('onEditorPreparing', () => {
     it('should cancel discount multiplier edit when price is zero', () => {
@@ -252,7 +243,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 0 } },
-        component: { cancelEditData() { } }
+        component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 
@@ -269,7 +260,7 @@ describe('SummaryGridComponent', () => {
       const editingEvent = {
         dataField: 'discountMultiplier',
         row: { data: { price: 1 } },
-        component: { cancelEditData() { } }
+        component: { cancelEditData() {} },
       };
       spyOn(editingEvent.component, 'cancelEditData');
 

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
 import { SummaryGridNaElectricalConfig } from './summary-grid-na-electrical.config';
@@ -39,28 +39,24 @@ describe('SummaryGridNaElectricalConfig', () => {
   it('should provide the right columns to summary grid for NA Electrical', () => {
     const dataFields = [
       'itemType',
-      'catalogueNumber',
+      'catalogNumber',
       'itemDescription',
-      'size',
+      'sizes',
       'manufacturer',
-      'vendor',
       'quantity',
-      'price',
+      'unitPrice',
       'discountMultiplier',
       'netPrice',
-      'laborHours',
-      'pricePerUnit',
-      'totalPrice',
-      'totalLabor',
-      // Hidden columns (required for grouping)
-      'drawingName',
-      'material',
-      'system'
+      'labor',
+      'priceLaborUnitDisplayValue',
+      'priceTotal',
+      'laborTotal',
     ];
     const config = TestBed.inject(SummaryGridNaElectricalConfig);
 
     expect(config.options.columns.length).toEqual(dataFields.length);
     dataFields.forEach((dataField, index) => {
+      console.log(config.options.columns[index].dataField + "," + dataField);
       expect(config.options.columns[index].dataField).toEqual(dataField);
     });
   });
