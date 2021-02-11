@@ -1,7 +1,28 @@
 var MEPCanvas = (function(self) {
-  // object connector
-  // connect objects to each other
-  // primary use is connecting lines to circles
+  /** Connections enables the you to connect one or more objects together
+   * so that they move in tandem with each other
+   * option mirror property allows two objects to move in tandem but with their orientations mirrored
+   * To use:
+   * pass the object and a connection object to self.connections.connect
+   * object is a standard fabric object
+   * connection is an array 
+   * [{ 
+   *  attach: "start" | "end" what part of the line are we connecting too
+   *  line: canvas line object, 
+   *  mirror: true | false, will mirror the object below in orientation 
+   *  mirrorObj: canvas object 
+   *  }
+   * ]
+   * 
+   * connecting an object creates a connectionIds array that is serialized 
+   * when saving the object self.bindConnectedObjects in canvas.manager.js uses these to reconnect objects on load
+   * 
+   * Functions:
+   * connect
+   * creates 2 new functions on the object
+   * updateConnections call to update the position of any connected objects
+   * removeConnection removes the connection by id
+   */
 
   self.connections = {
     connect: function(object, connection) {
