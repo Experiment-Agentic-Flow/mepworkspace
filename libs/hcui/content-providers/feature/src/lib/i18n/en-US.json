@@ -1,6 +1,7 @@
 {
   "assemblies": {
-    "providerName": "Assemblies"
+    "providerName": "Assemblies",
+    "assemblyDescription": "Assembly Description"
   },
   "buildingData": {
     "catalogNumber": "Catalog Number",
@@ -52,8 +53,5 @@
     "priceLaborUnit": "Price / Labor Unit",
     "price": "Price",
     "laborHours": "Labor (Hours)"
-  },
-  "assembly": {
-    "assemblyDescription": "Assembly Description"
   }
 }

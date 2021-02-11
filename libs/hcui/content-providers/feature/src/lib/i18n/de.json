@@ -1,6 +1,7 @@
 {
   "assemblies": {
-    "providerName": "Baugruppen"
+    "providerName": "Baugruppen",
+    "assemblyDescription": "Baugruppenname"
   },
   "buildingData": {
     "providerName": "Trade Service",
@@ -52,8 +53,5 @@
     "priceLaborUnit": "Preis / Arbeit pro",
     "price": "Preis",
     "laborHours": "Arbeit (Std)"
-  },
-  "assembly": {
-    "assemblyDescription": "Baugruppenname"
   }
 }

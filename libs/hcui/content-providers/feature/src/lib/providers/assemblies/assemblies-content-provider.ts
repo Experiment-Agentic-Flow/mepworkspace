@@ -44,7 +44,7 @@ export class AssembliesContentProvider implements ContentProvider {
     return [
       {
         dataField: 'assemblyDescription',
-        caption: this.translocoService.translate(`${scopeName}.assembly.assemblyDescription`)
+        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`)
       },
     ];
   }
