@@ -14,4 +14,4 @@ export * from './lib/models/vendor-quote.model';
 export * from './lib/+state/summary.facade';
 export * from './lib/models/price-update-status.enum';
 export * from './lib/config/summary.config';
-export * from './lib/services/aspnet-options.service';
+export * from './lib/services/estimate-line-item-summary-service';

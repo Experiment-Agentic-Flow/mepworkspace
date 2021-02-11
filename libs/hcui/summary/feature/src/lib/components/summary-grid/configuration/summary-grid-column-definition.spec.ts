@@ -29,7 +29,7 @@ describe('SummaryGridColumnDefinition', () => {
       {
         propertyName: 'catalogNumber',
         expected: {
-          dataField: 'catalogueNumber',
+          dataField: 'catalogNumber',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -49,9 +49,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'size',
+        propertyName: 'sizes',
         expected: {
-          dataField: 'size',
+          dataField: 'sizes',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -90,9 +90,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'price',
+        propertyName: 'unitPrice',
         expected: {
-          dataField: 'price',
+          dataField: 'unitPrice',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
@@ -144,7 +144,7 @@ describe('SummaryGridColumnDefinition', () => {
       {
         propertyName: 'labor',
         expected: {
-          dataField: 'laborHours',
+          dataField: 'labor',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -161,9 +161,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'pricePerUnit',
+        propertyName: 'priceLaborUnit',
         expected: {
-          dataField: 'pricePerUnit',
+          dataField: 'priceLaborUnitDisplayValue',
           alignment: 'right',
           customCellTemplate: {
             templateName: 'summaryPricePerUnitTemplate',
@@ -174,9 +174,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'totalPrice',
+        propertyName: 'priceTotal',
         expected: {
-          dataField: 'totalPrice',
+          dataField: 'priceTotal',
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
@@ -184,9 +184,9 @@ describe('SummaryGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'totalLabor',
+        propertyName: 'laborTotal',
         expected: {
-          dataField: 'totalLabor',
+          dataField: 'laborTotal',
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
