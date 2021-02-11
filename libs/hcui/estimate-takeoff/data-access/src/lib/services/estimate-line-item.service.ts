@@ -1,12 +1,11 @@
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Inject, Injectable } from '@angular/core';
 import { filter, map } from 'rxjs/operators';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchService } from '@hcworkspace/hcui/content-providers/item-library/data-access';
 import { LuckinsSearchService } from '@hcworkspace/shared/content-providers/luckins/data-access';
 import { TopazSearchService } from '@hcworkspace/shared/content-providers/topaz/data-access';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
-import { EstimateLineItem } from '../models/estimate-line-item';
 import { EstimateTakeoffConfig } from '../config/estimate-takeoff.config';
 import DataSource from 'devextreme/data/data_source';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -128,7 +127,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: 0,
             priceLaborUnitDisplayValue: itemLibraryItem.pricePer,
-            size: itemLibraryItem.sizeString,
+            sizeString: itemLibraryItem.sizeString,
             sizes: [],
             unitPrice: itemLibraryItem.price,
             quantity: 0,
@@ -170,7 +169,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: luckinsFitting.sizes[0]?.priceQuantity,
             priceLaborUnitDisplayValue: `${luckinsFitting.sizes[0]?.priceQuantity} ${luckinsFitting.sizes[0]?.priceUnit}`,
-            size: luckinsFitting.sizesString[0],
+            sizeString: luckinsFitting.sizesString[0],
             sizes: [],
             unitPrice: 0,
             quantity: 0,
@@ -207,7 +206,7 @@ export class EstimateLineItemService {
             priceTotal: 0,
             priceLaborUnit: 0,
             priceLaborUnitDisplayValue: topazFitting.laborUnit,
-            size: topazFitting.size,
+            sizeString: topazFitting.size,
             sizes: [],
             unitPrice: topazFitting.usPrice,
             quantity: 0,

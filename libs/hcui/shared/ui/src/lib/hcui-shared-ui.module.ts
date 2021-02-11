@@ -13,7 +13,7 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPCellTemplateDirective } from './components/mep-grid/templates/mep-cell-template.directive';
 import { ItemCatalogDescriptionComponent } from './components/item-catalog-description/item-catalog-description.component';
-import { DxDataGridModule, DxNumberBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxNumberBoxModule, DxPopupModule } from 'devextreme-angular';
 import { ItemQuantityComponent } from './components/item-quantity/item-quantity.component';
 import { PricingLaborComponent } from './components/pricing-labor/pricing-labor.component';
 import { ItemDetailsComponent } from './components/item-details/item-details.component';
@@ -21,7 +21,9 @@ import { MepEstimateFooterComponent } from './components/mep-estimate-footer/mep
 import { NotificationBoxComponent } from './components/messages/notification-box/notification-box.component';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { WorkBreakdownSelectionComponent } from './components/work-breakdown-selection/work-breakdown-selection.component';
+import { TakeoffAddItemComponent } from './components/takeoff-add-item/takeoff-add-item.component';
 import { SliderPanelComponent } from './components/slider-panel/slider-panel.component';
+import { ColorSelectorComponent } from './components/colorselector/colorselector.component';
 import { A11yModule } from '@angular/cdk/a11y';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 
@@ -36,9 +38,10 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     ReactiveFormsModule,
     DxDataGridModule,
     DxNumberBoxModule,
+    DxPopupModule,
     NgbTooltipModule,
     A11yModule,
-    UtilsCommonModule
+    UtilsCommonModule,
   ],
   declarations: [
     ItemCatalogDescriptionComponent,
@@ -54,7 +57,9 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     MepEstimateFooterComponent,
     NotificationBoxComponent,
     WorkBreakdownSelectionComponent,
-    SliderPanelComponent
+    TakeoffAddItemComponent,
+    SliderPanelComponent,
+    ColorSelectorComponent
   ],
 
   exports: [
@@ -67,7 +72,9 @@ import { UtilsCommonModule } from '@hcworkspace/utils-common';
     MepEstimateFooterComponent,
     NotificationBoxComponent,
     WorkBreakdownSelectionComponent,
-    SliderPanelComponent
+    TakeoffAddItemComponent,
+    SliderPanelComponent,
+    ColorSelectorComponent
   ]
 })
-export class HcuiSharedUiModule {}
+export class HcuiSharedUiModule { }

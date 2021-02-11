@@ -41,7 +41,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       {
         propertyName: 'size',
         expected: {
-          dataField: 'sizes',
+          dataField: 'sizeString',
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',

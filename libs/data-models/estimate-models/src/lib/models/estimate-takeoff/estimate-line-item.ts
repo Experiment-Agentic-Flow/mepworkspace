@@ -1,5 +1,6 @@
-import { WbsMetadata } from '@hcworkspace/hcui/wbs/data-access';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { WbsMetadata } from '../wbs/wbs-metadata';
+import { Catalog } from '../catalog';
+
 export interface EstimateLineItem {
   id: string;
   catalog: Catalog;
@@ -17,7 +18,7 @@ export interface EstimateLineItem {
   priceLaborUnit: number;
   priceLaborUnitDisplayValue: string;
   priceTotal: number;
-  size: string; // used for size property from a Content Source
+  sizeString: string; // used for size property from a Content Source
   sizes: string[]; // used to store size1, size2, size3
   unitPrice: number;
   quantity: number;
