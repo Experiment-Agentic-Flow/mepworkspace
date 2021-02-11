@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { mockAssemblyContent } from '../mockAssemblyContent';
+import { mockAssemblyContent } from '../mock-assembly-content.data';
 import { AssemblyDataFilter } from '../models/assembly-data-filter.model';
 import { AssemblySearchResultViewModel } from '../models/assembly-search-results-view.model';
 
