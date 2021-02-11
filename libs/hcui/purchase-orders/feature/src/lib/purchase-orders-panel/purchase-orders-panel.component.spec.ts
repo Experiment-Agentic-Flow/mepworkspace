@@ -47,6 +47,7 @@ describe('PurchaseOrdersPanelComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+    expect(component.purchaseOrderForm).not.toBeNull();
   });
 
   it('should emit an event which indicates closing of the purchase orders side panel', () => {
@@ -90,13 +91,15 @@ describe('PurchaseOrdersPanelComponent', () => {
       expect(component.closePurchaseOrdersPanel.emit).toHaveBeenCalledWith('close');
     });
 
-    it('should clear the form onOpen', () => {
-      const formSpy = spyOn(component.purchaseOrderForm, 'reset');
+    it('should clear the form after onSubmit', () => {
+      const status = { type: 'confirmed', name: 'Confirmed' };
+      component.currentStatus = status;
+      const spy = spyOn(component, 'initForm').and.callThrough();
       fixture.detectChanges();
 
-      component.onOpen();
+      component.onSubmit();
 
-      expect(formSpy).toHaveBeenCalled();
+      expect(spy).toHaveBeenCalled();
     });
   });
 });

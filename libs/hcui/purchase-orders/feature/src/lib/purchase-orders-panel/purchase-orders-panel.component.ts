@@ -22,6 +22,30 @@ export class PurchaseOrdersPanelComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.initForm();
+  }
+
+  onSubmit() {
+    const purchaseOrder: PurchaseOrder = {
+      id: '',
+      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
+      status: this.currentStatus.type.trim(),
+      description: this.purchaseOrderForm.get('description').value.trim(),
+      supplier: '',
+      dateRequired: null,
+      creationDate: new Date(),
+      internalNotes: this.purchaseOrderForm.get('internalNotes').value.trim(),
+    };
+    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
+    this.closePanel();
+  }
+
+  closePanel() {
+    this.initForm();
+    this.closePurchaseOrdersPanel.emit('close');
+  }
+
+  initForm() {
     this.purchaseOrderForm = this.formBuilder.group({
       purchaseOrderNumber: '',
       status: '',
@@ -35,30 +59,6 @@ export class PurchaseOrdersPanelComponent implements OnInit {
       type: key,
       name: value,
     }));
-    this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
-  }
-
-  onSubmit() {
-    const purchaseOrder: PurchaseOrder = {
-      id: '',
-      poNumber: this.purchaseOrderForm.get('purchaseOrderNumber').value.trim(),
-      status: this.currentStatus.type.trim(),
-      description: this.purchaseOrderForm.get('description').value?.trim(),
-      supplier: '',
-      dateRequired: null,
-      creationDate: new Date(),
-      internalNotes: this.purchaseOrderForm.get('internalNotes').value?.trim(),
-    };
-    this.purchaseOrdersFacade.savePurchaseOrder(purchaseOrder);
-    this.closePurchaseOrdersPanel.emit('close');
-  }
-
-  closePanel() {
-    this.closePurchaseOrdersPanel.emit('close');
-  }
-
-  onOpen() {
-    this.purchaseOrderForm.reset();
     this.currentStatus = this.statuses.filter((status) => status.type === 'draft')[0];
   }
 
