@@ -19,7 +19,7 @@ import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawin
   styleUrls: ['./graphical-takeoff.component.scss']
 })
 export class GraphicalTakeoffComponent implements OnInit {
-  
+
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
@@ -56,7 +56,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
-  
+
   tools: Array<CanvasCommand>;
 
   knownLength = {
@@ -79,6 +79,46 @@ export class GraphicalTakeoffComponent implements OnInit {
   selectedEstimateId = null;
   userId = null;
 
+  //********************************
+  activeRun: any;
+  notificationMessage = null;
+  displayNotificationPanel = false;
+  contextInfo = null;
+  displayContext = false;
+  displayHoverPanel = false;
+  contextPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
+  loading = false;
+  hoverInfo = null;
+  hoverPanelPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
+  selectedObject = null;
+  displaySelectedObjectBar = false;
+  selectedObjectPosition = {
+    position: 'absolute',
+    top: '100px',
+    left: '100px',
+    height: 'inherit',
+    overflow: 'visible'
+  };
+  isEUContent: boolean;
+  runValid$ = this.stateService.runValid$;
+  pendingCommands;
+  systems;
+  takeoffItems;
+  keybindings;
+  //**********************************************
+
   get headers$(): Observable<{ Authorization: string }> {
     return this.stateService.accessToken$.pipe(map(token => ({ Authorization: `Bearer ${token}` })));
   }
@@ -98,6 +138,8 @@ export class GraphicalTakeoffComponent implements OnInit {
 
   ngOnInit(){
     this.streamSelectedDrawing();
+    this.streamPendingCanvasCommand();
+    this.streamActiveCanvasCommand();
 
     this.scales$.pipe(take(1)).subscribe(data => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
@@ -146,6 +188,40 @@ export class GraphicalTakeoffComponent implements OnInit {
     this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe(userId => this.userId = userId);
   }
 
+  processActiveCommand(command){
+    if (command.instructions) {
+      this.displayNotificationMessage(command.instructions);
+    }
+    this.activeCommandId = command.id;
+    this.activeCommand = command;
+
+  }
+   displayNotificationMessage(message) {
+    this.displayNotificationPanel = true;
+    this.notificationMessage = message;
+  }
+
+  clearNotificationMessage() {
+    this.displayNotificationPanel = false;
+    this.notificationMessage = null;
+  }
+
+  private streamActiveCanvasCommand() {
+    this.stateService.activeCommand$.pipe(takeWhile(() => this.alive)).subscribe(command => {
+      console.log('Active Command: ', command);
+      if ((command && !this.activeCommandId) || (command && command.executeImmediately)) {
+        this.processActiveCommand(command);
+      }
+    });
+  }
+
+  private streamPendingCanvasCommand() {
+    this.stateService.canvasCommands$.pipe(takeWhile(() => this.alive)).subscribe(commands => {
+      this.pendingCommands = commands;
+    });
+  }
+
+
   onNotifyUser(event: any) {
     if (!event) return;
     switch (event.name) {
@@ -160,8 +236,30 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.clearActiveCommand(this.activeCommandId);
         }
         break;
+      case CANVAS_CALLBACK.getCurrentRunCallBack:
+        this.activeRun = event.data.currentRun;
+        const count = this.countRun(event.data.currentRun);
+        // this.takeoffFacade.updateNewRunQuantity(count, this.isEUContent);
+        // const rawShapes = this.extractRawShape(this.activeRun);
+        // this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
+        console.log('New Run updated - Count', count);
+        break;
     }
   }
+  countRun(currentRun: any) {
+    let count = 0;
+    let length = 0;
+    currentRun.forEach(element => {
+      if (element.counted) {
+        count++;
+        if (element.length) {
+          length += element.length;
+        }
+      }
+    });
+    return length > 0 ? length : count;
+  }
+
 
   clearActiveCommand(commandId) {
     this.activeCommandId = null;
@@ -193,7 +291,7 @@ export class GraphicalTakeoffComponent implements OnInit {
     const canDeleteDrawing = await this.stateService.canDeleteDrawing(drawing.id).pipe(
       take(1),
     ).toPromise();
-    
+
     if(canDeleteDrawing) {
       this.isDeleteDialogVisible = true;
       this.isRemoveDialogVisible = false;
@@ -399,5 +497,9 @@ export class GraphicalTakeoffComponent implements OnInit {
     if (event.httpStatus === 401) {
       this.stateService.clearSession();
     }
+  }
+
+  public handleTakeoffItemSelected($event: any){
+   console.log('GT handleTakeoffItemSelected: ', $event);
   }
 }

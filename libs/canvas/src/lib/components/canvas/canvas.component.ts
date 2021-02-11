@@ -107,7 +107,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     const width = this.masterContainerElement.offsetWidth;
     return { width: width, height: height };
   }
-  
+
   // simple little change tracker, copied verbatim from angular.io tutorials
   // tracks initial and changed states of any @Input() variable
   // if Input() canvasCommand has a 'type' property we can process it change state or execute commands against the canvas
@@ -125,8 +125,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
           log.push(`${propName} changed from ${from} to ${to}`);
           // console.log(log);
         }
-
         if (propName === 'canvasCommand') {
+          console.log('ngOnchanges propName == canvasCommand');
           if (changedProp.currentValue !== null && changedProp.currentValue.type !== null) {
             this.processCommand(changedProp.currentValue);
           }
@@ -162,6 +162,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
 
   // switch tool commands to activate the correct canvas behavior
   processCommand(command: CanvasCommand) {
+    console.log('processing command..', command);
     if (command !== null && command.type !== null) {
       switch (command.type) {
         case TOOL_TYPE.mode:
@@ -245,9 +246,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit {
     if (callbackEvent !== null && callbackEvent.type !== null) {
       switch (callbackEvent.type) {
         case CANVAS_CALLBACK_TYPE.data:
+          console.log('Canvas callbackDelegate dataChanged', callbackEvent);
           this.dataChangedEvent.emit(callbackEvent);
           break;
         case CANVAS_CALLBACK_TYPE.input:
+          console.log('Canvas callbackDelegate input required', callbackEvent);
           this.inputRequiredEvent.emit(callbackEvent);
           break;
         case CANVAS_CALLBACK_TYPE.notify:

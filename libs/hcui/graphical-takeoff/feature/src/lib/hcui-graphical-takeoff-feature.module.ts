@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route } from '@angular/router';
 import { CanvasModule } from '@hcworkspace/canvas';
 import { HcuiDrawingsFeatureModule } from '@hcworkspace/hcui/drawings/feature';
+import {HcuiEstimateTakeoffFeatureModule} from '@hcworkspace/hcui/estimate-takeoff/feature';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -32,13 +33,13 @@ export const graphicalTakeoffRoutes: Route[] = [
 ];
 
 @NgModule({
-  imports: [CommonModule, 
-    HcuiEstimateTakeoffUiModule.forRoot(), 
-    UiCommonModule, 
-    HcuiDrawingsFeatureModule, 
-    CanvasModule, 
-    TranslocoModule, 
-    NgSelectModule, 
+  imports: [CommonModule,
+    HcuiEstimateTakeoffUiModule.forRoot(),
+    UiCommonModule,
+    HcuiDrawingsFeatureModule,
+    CanvasModule,
+    TranslocoModule,
+    NgSelectModule,
     ReactiveFormsModule,
     FormsModule,
     SharedContentSearchFeatureModule,
