@@ -14,8 +14,7 @@ export class EstimateLineItemSummaryService {
         private summaryConfig: SummaryDataAccessConfig,
         private httpClient: HttpClient) { }
 
-    getMissingLaborAndNetPriceItemsCoung(estimateId: string): Observable<SummaryNotification> {
+    getMissingLaborAndNetPriceItemsCount(estimateId: string): Observable<SummaryNotification> {
         return this.httpClient.get<SummaryNotification>(this.summaryConfig.estimateLineItemSummaryURI + '/notifications?estimateID=' + estimateId, this.headers);
     }
-
 }

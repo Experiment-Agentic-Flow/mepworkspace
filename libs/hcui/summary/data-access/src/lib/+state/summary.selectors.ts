@@ -70,7 +70,7 @@ const getVendors = createSelector(getSummaryState, getSummaryLoaded, (state: Sum
 const getSummaryNotificationLoaded = createSelector(getSummaryState, (state: SummaryState) => state.summaryNotificationLoaded);
 
 const getSummaryNotifications = createSelector(getSummaryState, getSummaryNotificationLoaded, (state: SummaryState, isLoaded) =>
-  isLoaded ? state.summaryNotification : { missingPriceInformation: { missingLaborCount: 0, missingNetPriceCount: 0 }});
+  isLoaded ? state.summaryNotification : { missingLaborCount: 0, missingNetPriceCount: 0 });
 
 export const summaryQuery = {
   getSummaryLoaded,

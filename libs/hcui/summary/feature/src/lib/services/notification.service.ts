@@ -32,7 +32,7 @@ export class NotificationService {
 
   missingPriceNotification$ = this.summaryFacade.summaryNotifications$
     .pipe(
-      map(notification => notification.missingPriceInformation.missingNetPriceCount),
+      map(notification => notification.missingNetPriceCount),
       map(missingPriceCount => {
         return missingPriceCount
           ? [
@@ -49,7 +49,7 @@ export class NotificationService {
 
   missingLaborNotification$ = this.summaryFacade.summaryNotifications$
     .pipe(
-      map(notification => notification.missingPriceInformation.missingLaborCount),
+      map(notification => notification.missingLaborCount),
       map(missingLaborCount => {
         return missingLaborCount
           ? [

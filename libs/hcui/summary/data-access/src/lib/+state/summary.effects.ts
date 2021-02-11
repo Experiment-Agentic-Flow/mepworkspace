@@ -134,22 +134,6 @@ export class SummaryEffects {
     },
   });
 
-  @Effect()
-  loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
-    run: (action: LoadSummaryNotification, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimates$]).pipe(
-        take(1),
-        switchMap(([estimate]) => {
-          return this.lineItemSummaryService.getMissingLaborAndNetPriceItemsCoung(estimate.id);
-        }),
-        map((data) => new SummaryNotificationLoaded(data))
-      );
-    },
-    onError: (action: LoadSummaryNotification, error) => {
-      return new SummaryNotificationError(error);
-    },
-  });
-
   saveSummary(state: any) {
     return combineLatest([
       this.estimatesFacade.selectedEstimates$,
@@ -177,4 +161,20 @@ export class SummaryEffects {
       })
     );
   }
+
+  @Effect()
+  loadSummaryNotifications$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummaryNotification, {
+    run: (action: LoadSummaryNotification, state: any) => {
+      return combineLatest([this.estimatesFacade.selectedEstimates$]).pipe(
+        take(1),
+        switchMap(([estimate]) => {
+          return this.lineItemSummaryService.getMissingLaborAndNetPriceItemsCount(estimate.id);
+        }),
+        map((data) => new SummaryNotificationLoaded(data))
+      );
+    },
+    onError: (action: LoadSummaryNotification, error) => {
+      return new SummaryNotificationError(error);
+    },
+  });
 }

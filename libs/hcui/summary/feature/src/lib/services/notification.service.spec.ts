@@ -17,7 +17,7 @@ describe('Notification Service', () => {
     };
 
     const summaryFacadeStub = {
-      pricedItems$: new Subject().asObservable()
+      summaryNotifications$: new Subject().asObservable()
     }
     const stateServiceStub = {
       isPriceUpdateAvailable$: new Subject().asObservable(),
@@ -46,7 +46,7 @@ describe('Notification Service', () => {
     stateService.isLuckinsPriceUpdateAvailable$ = of(false);
 
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of([]);
+    summaryFacade.summaryNotifications$ = of();
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
@@ -63,7 +63,10 @@ describe('Notification Service', () => {
     transloco.translate = () => <any>'Price Missing Message';
 
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[{ netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }]);
+    summaryFacade.summaryNotifications$ = of(<any>{
+       missingLaborCount: 0, 
+       missingNetPriceCount: 1 
+    });
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
@@ -80,10 +83,10 @@ describe('Notification Service', () => {
     transloco.translate = () => <any>'Price Missing Message';
 
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 5, laborHours: 0, fittingId: 2, size: 'B' },
-    ]);
+    summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 1, 
+        missingNetPriceCount: 1
+    });
     const fixture = TestBed.inject(NotificationService);
     expect(fixture).toBeTruthy();
 
@@ -103,13 +106,10 @@ describe('Notification Service', () => {
     transloco.translate = () => <any>'Price Missing Message';
 
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 5, laborHours: 0, fittingId: 2, size: 'B' },
-    ]);
-
-    summaryFacade.summaryNotifications$ = of(<any>{ 
-      missingPriceInformation: { missingLaborCount: 1, missingNetPriceCount: 1}});
+    summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 1, 
+        missingNetPriceCount: 1
+    });
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
@@ -126,11 +126,11 @@ describe('Notification Service', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => <any>'Price Missing Message';
 
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' }
-    ]);
+    const summaryFacade = TestBed.inject(SummaryFacade);    
+    summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 0, 
+        missingNetPriceCount: 1
+    });
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
@@ -147,11 +147,11 @@ describe('Notification Service', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = () => <any>'Price Missing Message';
 
-    const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 0, laborHours: 1, fittingId: 1, size: 'A' },
-      { netPrice: 0, laborHours: 1, fittingId: 2, size: 'B' }
-    ]);
+    const summaryFacade = TestBed.inject(SummaryFacade);    
+    summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 0, 
+        missingNetPriceCount: 2
+    });
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
@@ -169,9 +169,11 @@ describe('Notification Service', () => {
     transloco.translate = () => <any>'Price Missing Message';
 
     const summaryFacade = TestBed.inject(SummaryFacade);
-    summaryFacade.pricedItems$ = of(<any>[
-      { netPrice: 1, laborHours: 1, fittingId: 1, size: '' }
-    ]);
+    summaryFacade.summaryNotifications$ = of(<any>{
+        missingLaborCount: 0, 
+        missingNetPriceCount: 0
+    });
+
     const fixture = TestBed.inject(NotificationService);
 
     fixture.notifications$.pipe().subscribe((d: SummaryNotificationModel[]) => {
