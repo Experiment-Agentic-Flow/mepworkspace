@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { map, take } from 'rxjs/operators';
 import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 
@@ -26,6 +25,7 @@ export class TakeoffAuditTrailGridUkConfig {
     return [
       this.columnDefinitions.catalogNumber,
       this.columnDefinitions.itemDescription,
+      this.columnDefinitions.workBreakdown,
       this.columnDefinitions.size,
       this.columnDefinitions.quantity,
       this.columnDefinitions.price,

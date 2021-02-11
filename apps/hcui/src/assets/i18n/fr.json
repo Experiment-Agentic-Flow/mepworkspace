@@ -608,7 +608,8 @@
         "lessThanOrEqual": "Inférieur ou égal à",
         "greaterThanOrEqual": "Supérieur ou égal à",
         "between": "Entre"
-      }
+      },
+      "workBreakdown": "Subdivision"
     },
     "addItem": {
       "takeoffItem": "Ajouter un article",

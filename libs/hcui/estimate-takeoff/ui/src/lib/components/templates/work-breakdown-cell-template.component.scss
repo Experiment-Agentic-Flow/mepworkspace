@@ -1,0 +1,25 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+span {
+  height: 24px;
+  border-radius: 12px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin-top: auto;
+  margin-bottom: auto;
+  cursor: pointer;
+  background-color: $col_gray_1;
+  color: $col_black;
+
+  & i.ticons-clear {
+    height: 16px;
+    width: 16px;
+    &:hover {
+      color: $col_blue;
+    }
+
+    &:before {
+      vertical-align: middle;
+    }
+  }
+}

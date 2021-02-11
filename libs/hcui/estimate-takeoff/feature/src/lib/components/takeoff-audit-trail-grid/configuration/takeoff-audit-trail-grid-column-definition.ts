@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   DiscountMultiplierCellTemplateComponent,
   PriceLaborUnitCellTemplateComponent,
+  WorkBreakdownCellTemplateComponent
 } from '@hcworkspace/hcui/estimate-takeoff/ui';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/hcui/shared/ui';
 import { TranslocoService } from '@ngneat/transloco';
@@ -21,6 +22,15 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     width: 300
+  });
+
+  workBreakdown = createColumnOptions({
+    dataField: 'wbsTag',
+    caption: this.translocoService.translate('estimateTakeoff.grid.workBreakdown'),
+    customCellTemplate: {
+      templateName: 'workBreakdownTemplate',
+      component: WorkBreakdownCellTemplateComponent
+    }
   });
 
   size = createColumnOptions({

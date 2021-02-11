@@ -608,7 +608,8 @@
         "lessThanOrEqual": "Less than or equal to",
         "greaterThanOrEqual": "Greater than or equal to",
         "between": "Between"
-      }
+      },
+      "workBreakdown": "Work Breakdown"
     },
     "addItem": {
       "takeoffItem": "Takeoff Item",

@@ -13,6 +13,7 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { AuditTrailLoadService } from './audit-trail-load.service';
 import { LogsFacade } from '@hcworkspace/logger';
 import { FilterOptions } from '../models/filter-options';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -59,10 +60,23 @@ export class EstimateLineItemService {
       store: store,
       filter: this.buildFilter(filterOptions),
       reshapeOnPush: true,
+      postProcess: (data) => this.mapWbsItem(data),
     });
 
     return datasource;
   }
+
+  private mapWbsItem(data: any) {
+    data.map((item: Object) => {
+      Object.keys(item).map(key => {
+        if(key.startsWith("mepwbsbase")) {
+          item[`wbsTag`] = <WbsNode[]>[{ nodeName: item[key] }];
+        }
+      })
+    });
+    return data;
+  }
+
   updateCustomItemSubmittedSource(shouldClearForm: boolean) {
     this.customItemSubmittedSource.next(shouldClearForm);
   }
