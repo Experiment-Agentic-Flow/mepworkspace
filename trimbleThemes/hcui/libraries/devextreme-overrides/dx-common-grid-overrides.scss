@@ -1,32 +1,44 @@
-:host ::ng-deep .mep-grid tr.dx-row.dx-header-row td {
-  & div.dx-datagrid-text-content {
-    color: $tb_common_header_font_size;
-    background-color: $tb_common_header_background_color;
-    padding: $tb_common_header_padding_top_bottom $tb_common_header_padding_left_right;
+:host ::ng-deep .mep-grid {
+  tr.dx-row {
+    &.dx-header-row td {
+      div.dx-datagrid-text-content {
+        color: $tb_common_header_font_size;
+        background-color: $tb_common_header_background_color;
+        padding: $tb_common_header_padding_top_bottom $tb_common_header_padding_left_right;
 
-    & div {
-      font-size: $tb_common_header_font_size;
-      font-weight: $tb_common_header_font_weight;
+        div {
+          font-size: $tb_common_header_font_size;
+          font-weight: $tb_common_header_font_weight;
+        }
+      }
     }
   }
-}
 
-:host ::ng-deep .mep-grid .dx-datagrid.dx-gridbase-container div.dx-datagrid-headers {
-  border-bottom: none;
-  & .dx-datagrid-table .dx-row {
-    > td {
-      border-color: $tb_common_header_border_color;
+  .dx-datagrid {
+    &.dx-gridbase-container {
+      div.dx-datagrid-headers {
+        border-bottom: none;
+        .dx-datagrid-table .dx-row {
+          > td {
+            border-color: $tb_common_header_border_color;
+          }
+        }
+      }
     }
-  }
-}
 
-:host ::ng-deep .mep-grid .dx-datagrid .dx-datagrid-content tr.dx-data-row td{
-  padding: $tb_common_row_padding_top_bottom $tb_common_row_padding_left_right;
-  background-color: $tb_common_row_background_color;
-  border-color: $tb_common_row_border_color;
+    .dx-datagrid-content {
+      tr.dx-data-row {
+        td {
+          padding: $tb_common_row_padding_top_bottom $tb_common_row_padding_left_right;
+          background-color: $tb_common_row_background_color;
+          border-color: $tb_common_row_border_color;
 
-  > div.dx-template-wrapper{
-    background-color: $tb_common_row_background_color;
-    color: $tb_common_row_color;
+          > div.dx-template-wrapper {
+            background-color: $tb_common_row_background_color;
+            color: $tb_common_row_color;
+          }
+        }
+      }
+    }
   }
 }
