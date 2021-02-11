@@ -108,7 +108,7 @@ describe('SummaryEffects', () => {
       langChanges$: of(),
     };
     const estimatesFacade = {
-      selectedEstimates$: EMPTY,
+      selectedEstimate$: EMPTY,
     };
     const drawingsFacade = {
       allDrawings$: EMPTY,
@@ -135,7 +135,7 @@ describe('SummaryEffects', () => {
   describe('loadSummary$', () => {
     it('should call getSummaryWithDrawings with the estimate id and list of drawings', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
@@ -155,7 +155,7 @@ describe('SummaryEffects', () => {
 
     it('should dispatch a SummaryLoaded action when summary was successfully retrieved', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -186,7 +186,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummaryLoadError action and notify the user', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
@@ -207,7 +207,7 @@ describe('SummaryEffects', () => {
   describe('saveSummary$', () => {
     it('should call putSummaryWithDrawings with summary from state', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -225,7 +225,7 @@ describe('SummaryEffects', () => {
 
     it('should call putSummary with summary from state and return undefined when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -246,7 +246,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummarySaveError action and notify the user', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -272,7 +272,7 @@ describe('SummaryEffects', () => {
   describe('saveSummaryAndRefresh$', () => {
     it('should call putSummaryWithDrawings with summary from state on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -290,7 +290,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a SummarySaveError action and notify the user on SaveAndRefreshPage', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -318,7 +318,7 @@ describe('SummaryEffects', () => {
   describe('applyPricingUpdate$', () => {
     it('should dispatch ApplyPricingUpdateSuccess and LoadSummary actions after pricing update was successfull', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const summaryService: SummaryService = TestBed.inject(SummaryService);
       summaryService.applyPricingUpdate = () => of(true);
@@ -336,7 +336,7 @@ describe('SummaryEffects', () => {
 
     it('should disptach an ApplyPricingUpdateError action', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
 
       const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
       logsFacade.saveLog = jasmine.createSpy('saveLog');
@@ -358,7 +358,7 @@ describe('SummaryEffects', () => {
   describe('vendorQuoteRequest$', () => {
     it('should call postVendorQuote on RequestVendorQuote and return RequestVendorQuoteSent action when the service returns values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -379,7 +379,7 @@ describe('SummaryEffects', () => {
 
     it('should call postVendorQuote on RequestVendorQuote and return undefined data when the service does not return values', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 
@@ -400,7 +400,7 @@ describe('SummaryEffects', () => {
 
     it('should handle errors by returning a RequestVendorQuoteError action and notify the user on RequestVendorQuote', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
-      estimateFacade.selectedEstimates$ = of(<any>{ id: 'estimate-id' });
+      estimateFacade.selectedEstimate$ = of(<any>{ id: 'estimate-id' });
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       drawingsFacade.allDrawings$ = of([]);
 

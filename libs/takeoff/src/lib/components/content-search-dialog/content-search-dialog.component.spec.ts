@@ -14,7 +14,7 @@ import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 describe('ContentSearchDialogComponent', () => {
   beforeEach(async () => {
     const estimateFacadeStub = {
-      selectedEstimates$: of()
+      selectedEstimate$: of()
     };
 
     const providerFactoryStub = {
@@ -90,7 +90,7 @@ describe('ContentSearchDialogComponent', () => {
   describe('Topaz Preloading', () => {
     it('should pre-load topaz data if estimate region and industry match', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Electrical' });
+      estFacadeStub.selectedEstimate$ = of(<any>{ region: 'US', industry: 'Electrical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -103,7 +103,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate region matches but industry does not', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'US', industry: 'Mechanical' });
+      estFacadeStub.selectedEstimate$ = of(<any>{ region: 'US', industry: 'Mechanical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -116,7 +116,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate industry matches but region does not', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'CH', industry: 'Electrical' });
+      estFacadeStub.selectedEstimate$ = of(<any>{ region: 'CH', industry: 'Electrical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');
@@ -129,7 +129,7 @@ describe('ContentSearchDialogComponent', () => {
 
     it('should NOT pre-load topaz data if estimate industry and region do not match', () => {
       const estFacadeStub = TestBed.inject(EstimatesFacade);
-      estFacadeStub.selectedEstimates$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
+      estFacadeStub.selectedEstimate$ = of(<any>{ region: 'UK', industry: 'Mechanical' });
 
       const topazSearchServiceStub = TestBed.inject(TopazSearchService);
       const fetchSpy = spyOn(topazSearchServiceStub, 'fetchProductLines');

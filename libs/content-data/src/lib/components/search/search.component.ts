@@ -66,7 +66,7 @@ export class SearchComponent implements OnInit {
       manufacturerID: this.searchItem.manufacturerID
     };
 
-    this.contentDataStateService.selectedEstimates$.pipe(
+    this.contentDataStateService.selectedEstimate$.pipe(
       take(1)).subscribe((estimate) => {
       catalogBody.industry = estimate.industry;
       this.facade.loadAll(catalogBody);

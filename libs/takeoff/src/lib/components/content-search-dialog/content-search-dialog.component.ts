@@ -29,7 +29,7 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Pre-load topaz product lines for use during searches
-    this.estimatesFacade.selectedEstimates$
+    this.estimatesFacade.selectedEstimate$
       .pipe(
         take(1),
         filter(estimate => {

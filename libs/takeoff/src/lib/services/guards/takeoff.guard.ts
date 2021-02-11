@@ -21,7 +21,7 @@ export class TakeoffGuard implements CanActivate {
   }
 
   canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+    return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
       switchMap(([selectedEstimate, allDrawings]) => {
         const showTicksheet =
           selectedEstimate?.physicalDrawings?.length > 0 || allDrawings.filter(x => x.isDigitalDrawing).length === 0;

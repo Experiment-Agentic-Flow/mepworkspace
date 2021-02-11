@@ -36,7 +36,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     combineLatest([
       this.licenseFacade.loaded$,
       this.licenseFacade.featureFlagData$,
-      this.stateService.selectedEstimates$,
+      this.stateService.selectedEstimate$,
       translationsLoaded$,
     ]).subscribe(([licenseLoaded, featureFlags, selectedEstimate, _]) => {
       this.contentSearchConfig = {

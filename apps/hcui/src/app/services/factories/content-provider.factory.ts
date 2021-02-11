@@ -38,7 +38,7 @@ export class ContentProviderFactory {
     this.contentProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
       this.licenseFacade.isCHLicenseFlag$,
-      this.estimatesFacade.selectedEstimates$.pipe(filter((estimate) => !!estimate)),
+      this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
       this.appSettingsFacade.companySettings$.pipe(map((x) => x.region)),
       this.licenseFacade.featureAssemblies$,
     ]).pipe(
