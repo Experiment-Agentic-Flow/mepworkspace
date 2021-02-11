@@ -194,21 +194,21 @@ describe('TakeoffAddCustomItemComponent', () => {
     expect(component.priceLaborQuantity).toEqual(expectedPriceLaborQuantity);
   });
 
-  it('should add wbs control when featureWBS is true', () => {
+  it('should add wbs control when featureWbs is true', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
-    component.featureWBS = true;
+    component.featureWbs = true;
     fixture.detectChanges();
 
     expect(component.itemForm.controls.workBreakdown).toBeTruthy();
   });
 
-  it('should not add wbs control when featureWBS is false', () => {
+  it('should not add wbs control when featureWbs is false', () => {
     fixture = TestBed.createComponent(TakeoffAddCustomItemComponent);
     component = fixture.componentInstance;
     component.isFormSubmitted$ = of(false);
-    component.featureWBS = false;
+    component.featureWbs = false;
     fixture.detectChanges();
 
     expect(component.wbsNodes$).toEqual(undefined);
