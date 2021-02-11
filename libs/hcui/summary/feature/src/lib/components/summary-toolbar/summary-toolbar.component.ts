@@ -28,12 +28,9 @@ export class SummaryToolbarComponent implements OnInit {
 
   ngOnInit() {
     this.itemGroupingsList = [
-      { id: 'drawingName', name: this.translocoService.translate('newSummary.grouping.drawing') },
       { id: 'itemType', name: this.translocoService.translate('newSummary.grouping.itemType') },
       { id: 'manufacturer', name: this.translocoService.translate('newSummary.grouping.manufacturer') },
-      { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') },
-      { id: 'vendor', name: this.translocoService.translate('newSummary.grouping.vendor') },
-      { id: 'system', name: this.translocoService.translate('newSummary.grouping.system') }
+      { id: 'material', name: this.translocoService.translate('newSummary.grouping.material') }
     ];
     this.itemGroupingsList.sort((a, b) => (a.name > b.name ? 1 : -1));
     this.notifications$ = this.notificationService.notifications$;
