@@ -61,7 +61,7 @@ describe('AssembliesContentProvider', () => {
         expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
           [{
             dataField: 'assemblyDescription',
-            caption: 'contentProviders.assembly.assemblyDescription'
+            caption: 'contentProviders.assemblies.assemblyDescription'
           }]
         ));
       });

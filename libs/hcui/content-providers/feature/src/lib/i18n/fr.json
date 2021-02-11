@@ -1,6 +1,7 @@
 {
   "assemblies": {
-    "providerName": "Assemblages"
+    "providerName": "Assemblages",
+    "assemblyDescription": "Nom de l'assemblage"
   },
   "buildingData": {
     "catalogNumber": "Référence catalogue",
@@ -52,8 +53,5 @@
     "priceLaborUnit": "Prix / Main d'œuvre par",
     "price": "Prix",
     "laborHours": "Main d'oeuvre (Heures)"
-  },
-  "assembly": {
-    "assemblyDescription": "Nom de l'assemblage"
   }
 }
