@@ -11,14 +11,13 @@ import { EMPTY } from 'rxjs';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class AssembliesContentProvider implements ContentProvider {
-   providerKey = 'assemblies'
-   contentSearchConfig: ContentSearchProviderConfig;
+  providerKey = 'assemblies';
+  contentSearchConfig: ContentSearchProviderConfig;
 
   constructor(assembliesSearchAdapter: AssembliesSearchAdapter, private translocoService: TranslocoService) {
-
     this.translocoService.events$
       .pipe(
-        filter(event => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === scopeName),
         take(1)
       )
       .subscribe(() => {
@@ -30,11 +29,10 @@ export class AssembliesContentProvider implements ContentProvider {
             resultsComponent: {
               componentConfig: {
                 columnDefinitions: this.getGridColumns(),
-              }
+              },
             },
           },
         };
-        
       });
   }
 
@@ -43,6 +41,11 @@ export class AssembliesContentProvider implements ContentProvider {
   }
 
   private getGridColumns(): GridColumn[] {
-    return [];
+    return [
+      {
+        dataField: 'assemblyDescription',
+        caption: this.translocoService.translate(`${scopeName}.assemblies.assemblyDescription`)
+      },
+    ];
   }
 }
