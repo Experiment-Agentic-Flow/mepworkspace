@@ -11,6 +11,15 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
   $clearButtonElement: HTMLElement;
   isAlive = true;
 
+  @HostListener('input', ['$event.target.value'])
+  onValueChanged(value: string) {
+    if (value && value.trim().length > 0) {
+      this.showElement();
+    } else {
+      this.hideElement();
+    }
+  }
+
   constructor(private elementRef: ElementRef, private renderer: Renderer2, @Self() private ngControl: NgControl) {}
 
   ngOnInit(): void {
@@ -42,15 +51,6 @@ export class ClearButtonDirective implements OnInit, OnDestroy {
     }
 
     this.$clearButtonElement = document.getElementById(this.CLEAR_BUTTON_ID);
-  }
-
-  @HostListener('input', ['$event.target.value'])
-  onValueChanged(value: string) {
-    if (value && value.trim().length > 0) {
-      this.showElement();
-    } else {
-      this.hideElement();
-    }
   }
 
   showElement() {

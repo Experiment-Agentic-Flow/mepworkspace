@@ -16,7 +16,7 @@
       >
       <input
         id="quantityInput"
-        class="t-input input-with-icon input-with-clear"
+        class="t-input"
         [class.invalid]="quantity.errors && (quantity.dirty || quantity.touched)"
         (keypress)="onlyNumbers($event)"
         (keyup)="emitCurrentQuantity($event)"
