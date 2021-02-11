@@ -1,64 +1,65 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { ColorselectorComponent } from './colorselector.component';
+import { ColorSelectorComponent } from './colorselector.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
 import { By } from '@angular/platform-browser';
-import { ColorSelectorService } from '../../services/colorselector.service';
 
-describe('ColorselectorComponent', () => {
-  let component: ColorselectorComponent;
-  let fixture: ComponentFixture<ColorselectorComponent>;
-
+describe('ColorSelectorComponent', () => {
+  let component: ColorSelectorComponent;
+  let fixture: ComponentFixture<ColorSelectorComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
-      declarations: [ ColorselectorComponent ],
-      providers: [
-        { provide: ColorSelectorService, useValue: {
-          getColorList(){
-            return [ '#6E0707','#C97800','#144707','#000B69','#45005F','#DE1919','#E9C700','#5CCF3D','#1264DB'];
-          }
-         } },
-      ]
+      declarations: [ColorSelectorComponent],
+      providers: []
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
-  beforeEach(() => {
-
-  });
+  beforeEach(() => { });
 
   it('should create', () => {
-    fixture = TestBed.createComponent(ColorselectorComponent);
+    fixture = TestBed.createComponent(ColorSelectorComponent);
     component = fixture.componentInstance;
     component.systemColor = "red";
     fixture.detectChanges();
+
     expect(component).toBeTruthy();
   });
 
+  it('should set popup styling via onContentReady()', () => {
+    const event = <any>{ component: { content() {} } };
+    const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
+
+    component.onContentReady(event);
+
+    expect(contentSpy).toHaveBeenCalled();
+  });
+
   describe('Constructor', () => {
-    it('should set colors to the list of colors in the ColorselectorService', () => {
-      fixture = TestBed.createComponent(ColorselectorComponent);
+    it('should set colors property to the full list of colors', () => {
+      fixture = TestBed.createComponent(ColorSelectorComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
-      expect(component.colors).toEqual([ '#6E0707','#C97800','#144707','#000B69','#45005F','#DE1919','#E9C700','#5CCF3D','#1264DB']);
+
+      expect(component.colors.length).toEqual(15);
     });
   });
 
   it('should return the color when selected', () => {
-    fixture = TestBed.createComponent(ColorselectorComponent);
+    fixture = TestBed.createComponent(ColorSelectorComponent);
     component = fixture.componentInstance;
     component.systemColor = "red";
     fixture.detectChanges();
     let selectedColor: string;
-    component.selectedColor.subscribe( (color: string) => selectedColor = color );
+    component.selectedColor.subscribe((color: string) => selectedColor = color);
     component.setColor('red');
+
     expect(selectedColor).toBe('red');
   });
 
   it('should not set the cursor to a pointer on the red square if red is the system colour', () => {
-    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
     component.systemColor = "#DE1919";
     component.showPalette();
@@ -69,7 +70,7 @@ describe('ColorselectorComponent', () => {
   });
 
   it('should set the cursor to a pointer on the red square if red is not the system colour', () => {
-    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
     component.systemColor = "#6E0707";
     component.showPalette();
@@ -80,7 +81,7 @@ describe('ColorselectorComponent', () => {
   });
 
   it('should add the tick to the red square if red is the system colour', () => {
-    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
     component.systemColor = "#DE1919";
     component.showPalette();
@@ -91,7 +92,7 @@ describe('ColorselectorComponent', () => {
   });
 
   it('should not add the tick to the red square if red is not the system colour', () => {
-    const fixture = TestBed.createComponent(ColorselectorComponent);
+    const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
     component.systemColor = "#6E0707";
     component.showPalette();
@@ -101,5 +102,34 @@ describe('ColorselectorComponent', () => {
     expect(colorSquare.children.length).toBeLessThan(1);
   });
 
+  describe('getNextAvailableColor', () => {
+    it('should return the first color not in the list of used colors that exists in the list of colors', () => {
+      const fixture = TestBed.createComponent(ColorSelectorComponent);
+      const component = fixture.componentInstance;
 
+      expect(component.getNextAvailableColor(['#6E0707', '#C97800', '#144707', '#000B69', '#45005F'])).toEqual('#DE1919');
+    });
+
+    it('should return the first color in the list of colors if all the colors have been used', () => {
+      expect(
+        component.getNextAvailableColor([
+          '#6E0707',
+          '#C97800',
+          '#144707',
+          '#000B69',
+          '#45005F',
+          '#DE1919',
+          '#E9C700',
+          '#5CCF3D',
+          '#1264DB',
+          '#CF2DEC',
+          '#FB824F',
+          '#C7E26A',
+          '#34A98D',
+          '#6491D2',
+          '#CD9FFC'
+        ])
+      ).toEqual('#6E0707');
+    });
+  });
 });

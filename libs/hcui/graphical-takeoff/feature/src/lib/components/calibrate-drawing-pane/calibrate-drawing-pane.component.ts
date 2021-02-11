@@ -34,7 +34,7 @@ export class CalibrateDrawingPaneComponent implements OnInit {
     }
 
     this.paneForm = this.formBuilder.group({
-      paneInput: [this.paneInputAsNumber, [Validators.min(1), Validators.max(9999999999.999)]]
+      paneInput: [this.paneInputAsNumber, [Validators.min(0.001), Validators.max(9999999999.999), Validators.pattern('\d+([.]\d+)?')]]
     });
   }
 
