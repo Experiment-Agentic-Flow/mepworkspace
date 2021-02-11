@@ -938,7 +938,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -962,7 +962,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
@@ -987,7 +987,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
     actions$ = hot('a', { a: new UpdateEstimateVersion() });
@@ -1014,7 +1014,7 @@ describe('Orchestration effects', () => {
       version: 1,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1043,7 +1043,7 @@ describe('Orchestration effects', () => {
       version: 2,
     };
     const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimates$ = of(estimate);
+    estimatesFacade.selectedEstimate$ = of(estimate);
 
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -1076,7 +1076,7 @@ describe('Orchestration effects', () => {
           version: 1,
         };
         const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
-        estimatesFacade.selectedEstimates$ = of(estimate);
+        estimatesFacade.selectedEstimate$ = of(estimate);
 
         const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 

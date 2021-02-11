@@ -44,7 +44,7 @@ export class SummaryEffects {
   @Effect()
   loadSummary$ = this.dataPersistence.fetch(SummaryActionTypes.LoadSummary, {
     run: (action: LoadSummary, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         switchMap(([estimate, drawings]) => {
           return this.summaryService.getSummaryWithDrawings(drawings, estimate);
@@ -78,7 +78,7 @@ export class SummaryEffects {
   @Effect()
   applyPricingUpdate$ = this.dataPersistence.fetch(SummaryActionTypes.ApplyPricingUpdate, {
     run: (action: ApplyPricingUpdate, state: SummaryPartialState) => {
-      return this.estimatesFacade.selectedEstimates$.pipe(
+      return this.estimatesFacade.selectedEstimate$.pipe(
         take(1),
         switchMap((estimate) => {
           return this.summaryService
@@ -96,7 +96,7 @@ export class SummaryEffects {
   @Effect()
   vendorQuoteRequest$ = this.dataPersistence.optimisticUpdate(SummaryActionTypes.RequestVendorQuote, {
     run: (action: RequestVendorQuote, state: any) => {
-      return combineLatest([this.estimatesFacade.selectedEstimates$, this.drawingsFacade.allDrawings$]).pipe(
+      return combineLatest([this.estimatesFacade.selectedEstimate$, this.drawingsFacade.allDrawings$]).pipe(
         take(1),
         concatMap(([selectedEstimate, drawings]) => {
           const drawingsList = drawings.filter((item) => item.estimateId.indexOf(state.estimates.selectedId) !== -1);
@@ -131,7 +131,7 @@ export class SummaryEffects {
 
   saveSummary(state: any) {
     return combineLatest([
-      this.estimatesFacade.selectedEstimates$,
+      this.estimatesFacade.selectedEstimate$,
       this.drawingsFacade.allDrawings$,
       this.mepAuthenticateFacade.isAuthenticated$,
     ]).pipe(

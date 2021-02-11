@@ -8,7 +8,7 @@ describe('EstimateNameComponent', () => {
 
   beforeEach(async(() => {
     const estimateFacadeStub = {
-      get selectedEstimates$() { return; }
+      get selectedEstimate$() { return; }
     };
 
     TestBed.configureTestingModule({
@@ -20,7 +20,7 @@ describe('EstimateNameComponent', () => {
 
   it('should create', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(empty());
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(empty());
 
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     const subject = testfixture.componentInstance;
@@ -30,7 +30,7 @@ describe('EstimateNameComponent', () => {
 
   it('should display the current estimate name in the header if set', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(of({ name: 'My selected estimate.' }));
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of({ name: 'My selected estimate.' }));
 
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     testfixture.detectChanges();
@@ -42,7 +42,7 @@ describe('EstimateNameComponent', () => {
   it('should not display anything, if there is no currently selected estimate', () => {
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimates$').and.returnValue(empty());
+    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(empty());
 
     const testfixture = TestBed.createComponent(EstimateNameComponent);
     testfixture.detectChanges();
