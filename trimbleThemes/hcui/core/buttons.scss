@@ -120,7 +120,8 @@ $tb_button_delete_active_background_color: $col_red_pale;
   @if $focused_color != null {
     #{'&'}:focus-visible,
     #{'&'}:focus-within,
-    #{'&'}:focus {
+    #{'&'}:focus,
+    #{'&'}:focus:hover {
       @include state($focused_color, $focused_background_color, $focused_border_color);
     }
   }
