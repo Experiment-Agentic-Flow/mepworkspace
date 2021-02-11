@@ -53,6 +53,19 @@ describe('AssembliesContentProvider', () => {
   
       expect(subject.contentSearchConfig.searchAdapter).toBe(mockAdapter);
     });
+
+    describe('Results Component Configuration', () => {
+      it('should display the Assembly Description column', () => {
+        const subject = TestBed.inject(AssembliesContentProvider);
+  
+        expect(subject.contentSearchConfig.components.resultsComponent.componentConfig.columnDefinitions).toEqual(jasmine.arrayContaining(
+          [{
+            dataField: 'assemblyDescription',
+            caption: 'contentProviders.assembly.assemblyDescription'
+          }]
+        ));
+      });
+    });
 });
 
 });
