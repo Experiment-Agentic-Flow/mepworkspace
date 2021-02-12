@@ -3,7 +3,7 @@ import { generateUniqueName } from "../../common/utils/name-helper.util";
 import { login } from "../../authenticate/utils/login-helper.util";
 import { deleteEstimate, duplicateEstimate, createNewEstimate } from "../utils/create-view-delete-estimates-helper.util";
 import { EstimateLaborUnits, EstimateMeasurementUnits } from "../pages/create-estimate-pop-up.page";
-import { navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage } from "../../common/utils/navigation-helper.util";
+import { navigateToSystemsPage, navigateToTicksheetPage, navigateToCloseoutPage, navigateToEstimatesPage } from "../../common/utils/navigation-helper.util";
 import { addSystem } from "../../systems/utils/add-system-helper.util";
 import { SystemsPage } from "../../systems/pages/systems.page";
 import { TicksheetPage } from "../../ticksheet/pages/ticksheet.page";
@@ -118,7 +118,8 @@ describe('Spec05 - Duplicate Estimate Copy None  - region ' + browser.params.log
                 await ticksheetPage.clickStartTakeoffButton();
                 await ticksheetPage.clickTakeoffListSelectCell();
                 expect(await ticksheetPage.isTakeoffListItemDisplayed('Copper, Type L, 95/5 Solder-Chilled Water (Return)')).toBe(false);
-                await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
+                await navigateToEstimatesPage();
+                //await ticksheetPage.clickBackToEstimateButton(duplicateEstimateName);
                 break;
         }
     })

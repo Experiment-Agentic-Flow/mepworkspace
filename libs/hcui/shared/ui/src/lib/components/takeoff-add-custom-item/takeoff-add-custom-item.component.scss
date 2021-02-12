@@ -1,0 +1,14 @@
+@import 'trimbleThemes/hcui/theme.scss';
+
+:host ::ng-deep #customItemSidePanel .header {
+  background-color: $col_gray_light;
+}
+
+:host ::ng-deep #customItemSidePanel .side-panel-right.open {
+  margin-top: 95px;
+  height: calc(100% - 166px);
+}
+
+.wbs-form {
+  margin-top: 16px;
+}

@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 })
 export class ContactsComponent implements OnInit {
   contacts$: Observable<Contact[]>;
+  isContactsPanelOpen: boolean;
 
   constructor(private contactsFacade: ContactsFacade, private router: Router) {}
 
@@ -27,5 +28,13 @@ export class ContactsComponent implements OnInit {
 
   editSelectedContact(event) {
     this.router.navigate(['contacts/details'], { queryParams: { id: event.data.id } });
+  }
+
+  openContactsPanel() {
+    this.isContactsPanelOpen = true;
+  }
+
+  closeContactsPanel() {
+    this.isContactsPanelOpen = false;
   }
 }

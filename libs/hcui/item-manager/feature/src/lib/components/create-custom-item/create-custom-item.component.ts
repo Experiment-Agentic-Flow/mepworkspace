@@ -35,20 +35,24 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
   _selectedItem: CustomItemFormModel
   @Input() set selectedItem(value: CustomItemFormModel){
     this._selectedItem = value;
-    if (this._selectedItem){
-      this.editForm(this._selectedItem);
+    if (this._selectedItem && this.canEdit){
+        this.inEditMode = true;
+        this.editForm(this._selectedItem);
     }
-    else{
-      this.clearForm();
+    else {
+      this.inEditMode = false;
+      this.setFormData();
     }
-
   }
+
+  @Input() canEdit: boolean;
 
   @Output() createCustomItem = new EventEmitter();
   @Output() editCustomItem = new EventEmitter();
   @Output() updateCreateItemFormState = new EventEmitter();
   @Output() cancelEditClicked = new EventEmitter();
 
+  inEditMode = false;
   createCustomItemViewModel: CustomItemFormModel;
   alive = true;
   isElectricalIndustry = false;
@@ -82,10 +86,13 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     private decimalPipe: DecimalPipe
   ) {
     //needs to be created before inputs are set
+    this.setFormData();
+    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
+  }
+
+  setFormData(){
     this.createCustomItemViewModel = this.selectCachedCreateCustomItemFormData || CreateCustomItemComponent.getEmptyCreateCustomItemViewModel();
     this.customItemForm = this.createFormObject(this.createCustomItemViewModel);
-
-    this.isElectricalIndustry = this.industry === DiscriminatorIndustry.Electrical;
   }
 
   public get price() {
@@ -164,7 +171,9 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
 
   //Happens when you change any field on the form.
   public onChange($event) {
-    this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    if(!this.inEditMode){
+      this.updateCreateItemFormState.emit(this.customItemForm.getRawValue()); // getRawValue includes disabled sizes, .value does not (https://stackoverflow.com/questions/40148102/angular-2-disabled-controls-do-not-get-included-in-the-form-value)
+    }
   }
 
   numericOnly(event: KeyboardEvent) {
@@ -238,7 +247,7 @@ export class CreateCustomItemComponent implements OnInit, OnDestroy {
     return this.formBuilder.group({
       description: [viewModel.description, [Validators.required, Validators.maxLength(100)]],
       catalogNumber: viewModel.catalogNumber,
-      price: [viewModel.price, [Validators.min(0.00), Validators.max(99999.00)]],
+      price: [viewModel.price, [Validators.min(0.00), Validators.max(999999.00)]],
       pricePer: viewModel.pricePer,
       labor: [viewModel.labor, [Validators.min(0.00)]],
       sizeOne: viewModel.sizeOne,

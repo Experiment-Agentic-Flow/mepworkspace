@@ -61,6 +61,7 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
   sidePanelOpen = false;
   featureFlagData$ = this.itemManagerStateService.featureFlagData$;
   selectedItem: CustomItemFormModel;
+  canEdit = false;
 
   constructor(
     private itemManagerFacade: ItemManagerFacade,
@@ -113,6 +114,8 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     this.manufacturersList$ = this.itemManagerFacade.manufacturersList$;
 
     this.createCustomItemModalState$.pipe(takeWhile(() => this.alive)).subscribe(state =>this.sidePanelOpen = state); 
+
+    this.featureFlagData$.pipe(takeWhile(() => this.alive)).subscribe(data => this.canEdit = data.TruEst_EditItem);
   }
 
   ngOnInit() {
@@ -146,26 +149,27 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
     // Ignore clicking header cells etc
     if ( e.rowIndex === undefined) { return; }
 
-    // Only select/deselect row when clicking designated selection column cells
-    if ( e.columnIndex === 0 ) {
-      const grid = this.itemListGrid.instance;
-      if ( grid.isRowSelected(e.data.id) ) {
-        // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
-        // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
-        setTimeout(() => {
-          grid.deselectRows(e.data.id);
-          this.selectedItemId = undefined;
-          this.itemManagerFacade.setSelectedItem(undefined);
-          this.selectedItem = undefined;
-        });
-      }
-      else {
-        grid.selectRowsByIndexes([e.rowIndex]);
-        this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
-        this.itemManagerFacade.setSelectedItem(this.selectedItemId);
-        this.selectedItem = grid.getSelectedRowsData()[0];
-      }
+    // TODO: initially setup to do custom row selection with selector cell on left
+    // This custom row select/deselct code maybe can be removed or modified af we move to mep-grid
+
+    const grid = this.itemListGrid.instance;
+    if ( grid.isRowSelected(e.data.id) ) {
+      // bug in dxgrid deselect() when selection mode is single, setTimeout is one way around
+      // https://supportcenter.devexpress.com/ticket/details/t367007/dxdatagrid-how-to-deselect-row-in-single-selection-mode
+      setTimeout(() => {
+        grid.deselectRows(e.data.id);
+        this.selectedItemId = undefined;
+        this.itemManagerFacade.setSelectedItem(undefined);
+        this.selectedItem = undefined;
+      });
     }
+    else {
+      grid.selectRowsByIndexes([e.rowIndex]);
+      this.selectedItemId = grid.getSelectedRowsData()[0]?.id;
+      this.itemManagerFacade.setSelectedItem(this.selectedItemId);
+      this.selectedItem = grid.getSelectedRowsData()[0];
+    }
+    
 
     // HON-6133 for readonly cells with [allowEditing]="false", onCellClick events will trigger row selection
     // so we need to stop events propagating here
@@ -233,6 +237,9 @@ export class ItemManagerListComponent implements OnInit, OnDestroy, ItemManagerC
         result.show().then((dialogResult: any) =>{
           if (dialogResult) {
             this.itemManagerFacade.deletePart(this.selectedPartId);
+            this.selectedItemId = undefined;
+            this.itemManagerFacade.setSelectedItem(undefined);
+            this.selectedItem = undefined;
           }
         });
       }

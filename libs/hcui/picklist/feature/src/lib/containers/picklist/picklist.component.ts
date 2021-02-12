@@ -1,5 +1,5 @@
 import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { takeWhile, map, distinctUntilChanged, mapTo, take } from 'rxjs/operators';
 import * as _ from 'lodash';
 import { Observable, merge } from 'rxjs';
@@ -8,9 +8,8 @@ import { Router } from '@angular/router';
 import { EstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
 import { SystemSetupViewModel, PickListSetupViewModel, PicklistsFacade } from '@hcworkspace/hcui/picklist/data-access';
-import { ColorSelectorService } from '@hcworkspace/share';
 import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
-
+import { ColorSelectorComponent } from '@hcworkspace/hcui/shared/ui';
 
 @Component({
   selector: 'mep-picklist',
@@ -18,6 +17,8 @@ import { ScheduleItemsFacade } from '@hcworkspace/schedule-items';
   styleUrls: ['./picklist.component.scss']
 })
 export class PicklistComponent implements OnInit, OnDestroy {
+  @ViewChild('colorSelector') colorSelector: ColorSelectorComponent;
+
   newSystemAddVisible = false;
   systemSetupViewModels: SystemSetupViewModel[];
   systemSetupViewModelsForEstimateCopy: SystemSetupViewModel[];
@@ -36,7 +37,6 @@ export class PicklistComponent implements OnInit, OnDestroy {
     private picklistFacade: PicklistsFacade,
     navService: PicklistNavigationService,
     public router: Router,
-    private colorSelectorService: ColorSelectorService,
     private scheduleItemsFacade: ScheduleItemsFacade,
     private estimateFacade: EstimatesFacade,
     private appSettingsFacade: ApplicationSettingsFacade
@@ -141,7 +141,7 @@ export class PicklistComponent implements OnInit, OnDestroy {
   }
 
   getNextAvailableColor() {
-    return this.colorSelectorService.getNextAvailableColor(this.getUsedColors());
+    return this.colorSelector.getNextAvailableColor(this.getUsedColors());
   }
 
   isSystemNameValid(systemName: string, id: string): boolean {
@@ -180,4 +180,3 @@ export class PicklistComponent implements OnInit, OnDestroy {
     this.alive = false;
   }
 }
-

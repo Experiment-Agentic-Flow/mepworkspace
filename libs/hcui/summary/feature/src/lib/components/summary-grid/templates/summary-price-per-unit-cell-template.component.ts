@@ -1,0 +1,28 @@
+import { Component, Input } from '@angular/core';
+import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/hcui/shared/ui';
+import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+
+@Component({
+  template: `
+    <div
+      *dxTemplate="let cell of 'summaryPricePerUnitTemplate'"
+      [attr.data-test-row]="cell.rowIndex"
+      [attr.data-test-field]="cell.column.dataField"
+    >
+      {{ formatPricePerUnit(cell.data[cell.column.dataField]) }}
+    </div>
+  `,
+})
+export class SummaryPricePerUnitCellTemplateComponent extends BaseCellTemplateComponent {
+  @Input() extensionMethods: MEPExtensionMethods;
+  @Input() isGroupingApplied: boolean;
+
+  constructor(private translocoLocaleService: TranslocoLocaleService) {
+    super();
+  }
+
+  public formatPricePerUnit = (value) => {
+    const converted = Number(value);
+    return Number.isNaN(converted) ? value : this.translocoLocaleService.localizeNumber(converted, 'decimal');
+  };
+}

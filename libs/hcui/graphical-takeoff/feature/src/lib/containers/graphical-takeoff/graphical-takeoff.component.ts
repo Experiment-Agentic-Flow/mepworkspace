@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { ToolsService } from '@hcworkspace/canvas';
-import { CanvasCommand } from '@hcworkspace/data-models/estimate-models';
+import { CanvasCommand, CANVAS_CALLBACK, COMMAND } from '@hcworkspace/data-models/estimate-models';
 import { DrawingsDataAccessConfig, DrawingsFacade, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { FileUploadedEvent, FileUploadErrorEvent, DrawingListModel} from '@hcworkspace/hcui/drawings/feature';
 import { TakeoffToolbarComponent } from '@hcworkspace/hcui/estimate-takeoff/ui';
@@ -11,6 +11,7 @@ import * as _ from 'lodash';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
+import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -22,6 +23,7 @@ export class GraphicalTakeoffComponent implements OnInit {
   @ViewChild('takeofftoolbar') toolbar: TakeoffToolbarComponent;
   @ViewChild('deleteDialog') dxPopup: DxPopupComponent;
   @ViewChild('canvasToolbar') canvasToolbar: CanvasToolbarComponent;
+  @ViewChild('calibratePane') calibratePane: CalibrateDrawingPaneComponent;
 
   activeBottomPanel: string;
   activeCommand: CanvasCommand = null;
@@ -42,17 +44,30 @@ export class GraphicalTakeoffComponent implements OnInit {
   currentRotation = 0;
   defaultTakeoffToolbarActiveItem = '';
   drawings$: Observable<any>;
+  drawingsAndConversions$: Observable<any>;
   drawingToDelete = null;
   editActiveScale = false;
   editRotation = false;
   isBottomPanelOpen = false;
   isScaleSet = false;
   isMetric = false;
+  isCalibrateCanvasClicked = false;
+  isCalibrationSet = false;
   runActive$ = this.stateService.runActive$;
   scales$: Observable<Scale[]>;
   activeDrawing$: Observable<any>;
-
+  
   tools: Array<CanvasCommand>;
+
+  knownLength = {
+    value: 0,
+    uom: {
+      id: '57868145abcf3357ba547073',
+      name: 'Feet',
+      abbreviation: 'ft',
+      isMetric: false
+    }
+  };
 
   tabs = [{
     name: "tab1",
@@ -86,6 +101,7 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.scales$.pipe(take(1)).subscribe(data => {
       this.isMetric = data[0]?.drawingUoM.isMetric;
+      this.knownLength.uom = data[0]?.drawingUoM;
     });
 
     this.stateService.activeDrawingScale$.pipe(takeWhile(() => this.alive)).subscribe(data => {
@@ -100,17 +116,25 @@ export class GraphicalTakeoffComponent implements OnInit {
       this.defaultTakeoffToolbarActiveItem = 'search';
     }
 
-    // Drawing select populate
+    // List of drawings for the ng select dropdown
     this.drawings$ = combineLatest([this.stateService.selectedDrawing$, this.stateService.allDrawings$]).pipe(
-        map(([selectedDrawing, allDrawings]) => {
-          if (allDrawings && allDrawings.length > 0) {
-            allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
-            if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
-          }
-          else { allDrawings = []; }
+      map(([selectedDrawing, allDrawings]) => {
+        if (allDrawings && allDrawings.length > 0) {
+          allDrawings = allDrawings.sort((a, b) => a.order > b.order ? 1 : a.order < b.order ? -1 : 0);
+          if (!selectedDrawing) { this.stateService.selectDrawing(allDrawings[0].id); }
+        }
+        else { allDrawings = []; }
 
-          return allDrawings;
-        }));
+        return allDrawings;
+      }));
+
+    // List of drawings for upload drawings dialog, needs to include "conversions" list to show converting progress
+    this.drawingsAndConversions$ = combineLatest([this.stateService.allDrawings$, this.stateService.convertingDrawings$]).pipe(
+      map(([allDrawings, convertingDrawings]) => {
+        allDrawings = allDrawings && allDrawings.length > 0 ? allDrawings : [];
+        return [...allDrawings.filter((d) => d.isDigitalDrawing), ...convertingDrawings];
+      })
+    );
 
     // Maybe move this later? In old takeoff.component.ts this is in it's own little wrapper function
     // This is required (!!) by the canvas library in order to load the drawing
@@ -120,6 +144,28 @@ export class GraphicalTakeoffComponent implements OnInit {
 
     this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(estimateId => this.selectedEstimateId = estimateId);
     this.stateService.userId$.pipe(takeWhile(() => this.alive)).subscribe(userId => this.userId = userId);
+  }
+
+  onNotifyUser(event: any) {
+    if (!event) return;
+    switch (event.name) {
+      case CANVAS_CALLBACK.presentCalibratedScaleCallBack:
+        this.calculatedScale = event.data.calculatedScale;
+        if (this.activeCommandId) {
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+      case CANVAS_CALLBACK.calibrationCompleteCallBack:
+        if (this.activeCommandId) {
+          this.clearActiveCommand(this.activeCommandId);
+        }
+        break;
+    }
+  }
+
+  clearActiveCommand(commandId) {
+    this.activeCommandId = null;
+    this.activeCommand = null;
   }
 
   //drawing select related
@@ -199,20 +245,110 @@ export class GraphicalTakeoffComponent implements OnInit {
   }
 
   //Calibration related
+  canvasClickHandler = () => {
+    if(!this.isCalibrateCanvasClicked) {
+      this.isCalibrateCanvasClicked = true;
+    }
+    else {
+      this.isCalibrationSet = true;
+      setTimeout(() => {
+        const inputElement = document.getElementById("paneInput");
+        inputElement.focus();
+      }, 5);
+    }
+  }
+
+  setCalibrationEnabled() {
+    const canvas = document.getElementsByClassName('upper-canvas')[0];
+    canvas.classList.add("canvas-calibrate");
+    canvas.addEventListener('click', this.canvasClickHandler);
+  }
+
+  setCalibrationDisabled() {
+    this.isCalibrationSet = false;
+    const canvas = document.getElementsByClassName("upper-canvas")[0];
+    canvas.removeEventListener('click', this.canvasClickHandler);
+    this.isCalibrateCanvasClicked = false;
+    canvas.classList.remove("canvas-calibrate");
+  }
+
   onCalibrateClicked = ($event) => {
+    this.setCalibrationEnabled();
     this.isCalibratePaneVisible = true;
+    this.onCalibrateScaleEvent($event);
   }
 
   onCalibrateCancel() {
     this.isCalibratePaneVisible = false;
+    this.onCancelCalibrateScaleEvent();
     setTimeout(() => {
       this.canvasToolbar.openScaleSelector();
     }, 5)
   }
 
+  onCalibrateInputChanged = ($event) => {
+    this.knownLength.value = $event;
+    this.onCalibrateKnownLengthChangedEvent(this.knownLength);
+  }
+
   onCalibrateComplete() {
     this.isCalibratePaneVisible = false;
-    //handle logic
+
+    // This was done as part of HON-7084 to get the initial calibration to work.
+    // This is out of scope until HON-7087, though, so just uncomment this once it's needed.
+    /*
+    if (this.calculatedScale) {
+      if (this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / 1.0).toFixed(2) +
+          'cm = ' +
+          (this.calculatedScale.drawingLength / 1.0).toFixed(2) +
+          'm';
+      } else if (!this.calculatedScale.drawingUoM.isMetric) {
+        this.calculatedScale.name =
+          (this.calculatedScale.screenLength / this.calculatedScale.drawingLength).toFixed(2) + '" = 1\'';
+      }
+
+      this.calculatedScale.id = Guid.create().toString();
+      this.calculatedScale.drawingId = this.activeDrawing.id;
+      this.drawingsFacade.saveCalibratedDrawingScale(this.calculatedScale);
+      this.drawingsFacade.editDrawingScale(this.activeDrawing.id, this.calculatedScale, this.activeDrawing.scaleId);
+      this.onScaleChanged(this.calculatedScale);
+    }
+    */
+    this.onCancelCalibrateScaleEvent();
+  }
+
+  onCalibrateScaleEvent(event: any) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.calibrateScaleMode, event, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command);
+  }
+
+  onCancelCalibrateScaleEvent() {
+    this.setCalibrationDisabled();
+    this.calculatedScale = null;
+    const command = this.toolsService.buildSimpleCommand(COMMAND.cleanupCalibration, null, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command);
+  }
+
+  onCalibrateKnownLengthChangedEvent(event: any) {
+    const command = this.toolsService.buildSimpleCommand(COMMAND.setCalibrateKnownLength, event, {
+      displayName: 'set Scale',
+      cssIcon: 'far fa-meh',
+      executeImmediately: true,
+      blocking: false
+    });
+    this.setActiveCommand(command);
   }
   //---------------------------------------------------------
 

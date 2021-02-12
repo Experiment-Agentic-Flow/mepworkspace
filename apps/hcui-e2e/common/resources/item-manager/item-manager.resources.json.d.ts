@@ -1,5 +1,7 @@
 interface Resource {
   AlphaNumericLong: string;
+  DuplicateFolderError: string;
+  DuplicateItemListError: string;
   DuplicateNameError: string;
   Folder: string;
   ItemList: string;
