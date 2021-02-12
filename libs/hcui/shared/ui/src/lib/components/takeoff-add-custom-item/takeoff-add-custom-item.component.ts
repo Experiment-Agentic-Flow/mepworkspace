@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { StateService } from '../../application-services/state.service';
-import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItem, Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, DiscriminatorIndustry, EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { PriceLaborQuantity } from '../../models/price-labor-quantity';
+import { sizeValidator } from '../../validators/size-validator';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
@@ -15,43 +15,34 @@ import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+
   @Output() formSubmitEvent = new EventEmitter();
+
   @Input() isFormSubmitted$: Observable<boolean>;
   @Input() isSpinnerVisible$: Observable<boolean>;
+  @Input() isSwissRegion$: Observable<boolean>;
+  @Input() isEUContent$: Observable<boolean>;
+  @Input() companyIndustry$: Observable<DiscriminatorIndustry>;
+  @Input() currencySymbol$: Observable<string>;
+  @Input() featureWbs: boolean;
+  @Input() wbsNodes$: Observable<WbsNode[]>;
+  @Input() selectedEstimateId: string;
 
-  isSwissRegion$: Observable<boolean>;
-  isEUContent$: Observable<boolean>;
-  companyIndustry$: Observable<DiscriminatorIndustry>;
   itemForm: FormGroup;
   isFormSubmitted: boolean;
   priceLaborQuantity: PriceLaborQuantity;
-  currencySymbol$ = this.stateService.currencySymbol$;
-  featureWBS$: Observable<boolean>;
-  alive = true;
-  wbsNodes$: Observable<WbsNode[]>;
-  selectedEstimateId: string;
 
-  constructor(private formBuilder: FormBuilder, private stateService: StateService) {
-    this.featureWBS$ = this.stateService.featureWBS$;
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedId) => {
-      this.selectedEstimateId = selectedId;
-    });
-  }
+  alive = true;
+
+  constructor(private formBuilder: FormBuilder) {}
 
   ngOnInit() {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
 
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
-      if (featureWBS) {
-        this.wbsNodes$ = this.stateService.customerWbsNodes$;
-        this.itemForm.addControl('workBreakdown', new FormControl(''));
-      }
-    });
-
-    this.isSwissRegion$ = this.stateService.isSwissRegion$;
-    this.isEUContent$ = this.stateService.isEUContent$;
-    this.companyIndustry$ = this.stateService.companyIndustry$;
+    if (this.featureWbs) {
+      this.itemForm.addControl('workBreakdown', new FormControl(''));
+    }
 
     this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
       this.isFormSubmitted = value;
