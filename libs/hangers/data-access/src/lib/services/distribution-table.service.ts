@@ -6,7 +6,7 @@ import { DistributionPreferences } from '../models/distribution-preferences.mode
 import { Table } from '../models/table.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class DistributionTableService {
   baseUrl = 'http://localhost:49791/api/';
@@ -19,6 +19,10 @@ export class DistributionTableService {
 
   getAllTables(): Observable<any> {
     return this.http.get(this.baseUrl + 'Table');
+  }
+
+  checkIfApiIsAvailable() {
+    return this.http.get(this.baseUrl + 'Status/online', { observe: 'response' });
   }
 
   getTable(tableId: string): Observable<any> {
