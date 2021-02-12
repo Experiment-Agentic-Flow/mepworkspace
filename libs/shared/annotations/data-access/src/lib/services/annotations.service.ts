@@ -1,10 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
-import { Annotation } from '../models/Annotation.model';
-import { AnnotationGroup } from '../models/annotation-group.model';
-
-
 
 @Injectable({
   providedIn: 'root'
