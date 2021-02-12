@@ -52,10 +52,20 @@
         [allowSorting]="false"
       >
       </dxi-column>
+      <dxi-column caption="" [allowFiltering]="false" [allowSorting]="false" cellTemplate="commandTemplate"
+        cssClass="editable-cell" alignment="center" width="60px">
+      <div *dxTemplate="let data of 'commandTemplate'">
+        <button (click)="openPurchaseOrdersPanelForEdit(data)"
+        class="btn editPurchaseOrderButton">
+          <i class="ticons ticons-create" id="editPurchaseOrderIcon"></i>
+        </button>
+      </div>
+    </dxi-column>
     </dx-data-grid>
     <div>
       <mep-purchase-orders-panel
         [isPanelOpen]="isPurchaseOrdersPanelOpen"
+        [selectedPurchaseOrder]="selectedPurchaseOrder"
         (closePurchaseOrdersPanel)="closePurchaseOrdersPanel()"
       >
       </mep-purchase-orders-panel>

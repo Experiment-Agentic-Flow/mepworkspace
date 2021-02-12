@@ -52,3 +52,13 @@
   background-color: $col_blue_pale_2;
   cursor: pointer;
 }
+
+.editPurchaseOrderButton {
+  height: 34px;
+  font-size: 20px;
+  align-items: center;
+  padding: 0 10px;
+  color: $col_gray_7;
+  background-color: $col_white;
+  margin: 5px 5px 0 0;
+}
