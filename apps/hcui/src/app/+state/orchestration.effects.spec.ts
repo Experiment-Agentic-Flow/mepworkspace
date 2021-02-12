@@ -62,7 +62,7 @@ import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access'
 import { ROUTER_NAVIGATED, ROUTER_NAVIGATION, ROUTER_REQUEST } from '@ngrx/router-store';
 import * as ContentSearchActions from '@hcworkspace/shared/content-search/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import { EstimateTakeoffFacade, setActivateTakeoff } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import {
   ApplyPricingUpdateSuccess,
   LoadContacts as SummaryLoadContactsAction,
@@ -71,6 +71,7 @@ import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as AnnotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
 import { DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
@@ -670,6 +671,16 @@ describe('Orchestration effects', () => {
     expect(subject.navigateToEstimates$).toBeObservable(hot('a', { a: new UpdateCompanySettingsLoading(false) }));
     expect(routerSpy).toHaveBeenCalledWith(['estimates']);
   });
+
+  describe('loadAnnotationsTemplate', () => {
+    it('should dispatch loadAnnotationsTemplate action on setActivateTakeoff action ', () => {
+      actions$ = hot('a', { a: setActivateTakeoff({activated:true}) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
+    });
+  })
+
 
   it('should dispatch [Wbs] Load Wbs Reference Data on FeatureFlagsByGroupSuccess action when TruEst_Dev_BaseWBS is true ', () => {
     actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_Dev_BaseWBS: true }) });

@@ -36,6 +36,7 @@ import {
 } from '@hcworkspace/application-settings';
 import * as TermsActions from '@hcworkspace/shared/terms-of-service/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
+import * as annotationsActions from '@hcworkspace/shared/annotations/data-access';
 import { RouterNavigationAction, ROUTER_NAVIGATION, ROUTER_REQUEST, ROUTER_NAVIGATED } from '@ngrx/router-store';
 import { EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui/summary/data-access';
@@ -314,6 +315,12 @@ export class OrchestrationEffects {
         }
       }
     })
+  );
+
+  @Effect()
+  loadAnnotationsTemplate$ = this.actions$.pipe(
+    ofType(EstimateTakeoffActions.setActivateTakeoff),
+    map(() => annotationsActions.loadAnnotationsTemplate())
   );
 
   @Effect()

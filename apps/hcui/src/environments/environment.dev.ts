@@ -24,6 +24,7 @@ export const environment: IEnvironment = {
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
+  annotationsURI: "https://dev-services.trimbleplatform.ninja/annotations",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
   applicationSettingsURI: "https://dev-services.trimbleplatform.ninja/applicationsettings",
   authenticationURI: "https://dev-services.trimbleplatform.ninja/authentications",
