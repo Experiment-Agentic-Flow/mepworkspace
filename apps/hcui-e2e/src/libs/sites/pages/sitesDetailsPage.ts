@@ -302,12 +302,12 @@ export class SitesDetailsPage {
   async getSitesTableItems(): Promise<string> {
     return await this.tableSitesItems.getText();
   }
-  async getSitesTableFirstItem(): Promise<string> {
-    return await this.tableSitesItems.get(0).getText();
+  async getSiteFromTable(index: number): Promise<string> {
+    return await this.tableSitesItems.get(index).getText();
   }
-  async getSitesTableSecondItem(): Promise<string> {
-    return await this.tableSitesItems.get(1).getText();
-  }
+  // async getSitesTableSecondItem(): Promise<string> {
+  //   return await this.tableSitesItems.get(1).getText();
+  // }
 
   //Method to ckick on the first site of the list
   async clickFirstSite(): Promise<void> {
@@ -315,7 +315,7 @@ export class SitesDetailsPage {
   }
 
   //Method to delete created site
-  async deleteContact(): Promise<void> {
+  async deleteSite(): Promise<void> {
     return await this.clickDeleteButton();
   }
 

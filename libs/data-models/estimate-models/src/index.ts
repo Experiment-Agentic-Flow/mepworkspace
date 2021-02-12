@@ -3,7 +3,7 @@ export * from './lib/models/settings-models/company-settings.model';
 export * from './lib/models/physical-drawing.model';
 export * from './lib/models/featureToggle-model';
 
-export * from './lib/models/ticksheet/catalog';
+export * from './lib/models/catalog';
 
 export * from './lib/models/thumbnail-model';
 
@@ -22,3 +22,7 @@ export * from './lib/models/product.model';
 export * from './lib/models/regionLocale.model';
 
 export * from './lib/models/quantity-is';
+
+export * from './lib/models/estimate-takeoff/estimate-line-item';
+
+export * from './lib/models/wbs/wbs-metadata';

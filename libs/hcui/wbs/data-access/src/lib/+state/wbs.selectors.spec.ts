@@ -1,3 +1,4 @@
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 import { wbsQuery } from './wbs.selectors';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from './../models/wbsReferenceData';
@@ -23,14 +24,21 @@ describe('Wbs Selectors', () => {
       region: 'US',
       treeId: '3',
       treeName: 'Work Breakdown'
-    }
+    },
   ];
+  const wbsNode: WbsNode = {
+    id: 'nodeId123',
+    treeId: 'treeId123',
+    forestId: 'forestId123',
+    nodeName: 'name Level 1'
+  };
   beforeEach(() => {
     storeState = {
       workBreakdownStructures: <any>{
         wbsReferenceDataList: wbsReferenceDataStub,
-        nodes: [<any>{ nodeName: 'testNode' }]
-      }
+        nodes: [<any>{ nodeName: 'testNode' }],
+        lastCreatedNode: wbsNode
+      },
     };
   });
 
@@ -43,7 +51,7 @@ describe('Wbs Selectors', () => {
     const emptyRefDataState = {
       workBreakdownStructures: {
         customerHasWbsForest: false
-      }
+      },
     };
     const result = wbsQuery.getWbsByRegionIndustryName(emptyRefDataState, {
       region: 'UK',
@@ -70,5 +78,10 @@ describe('Wbs Selectors', () => {
   it('getNodes should return the nodes from state', () => {
     const result = wbsQuery.getNodes(storeState);
     expect(result).toEqual([<any>{ nodeName: 'testNode' }]);
+  });
+
+  it('getLastCreatedNode should return the last created node from state', () => {
+    const result = wbsQuery.getLastCreatedNode(storeState);
+    expect(result).toEqual(wbsNode);
   });
 });

@@ -54,7 +54,7 @@ describe('Spec13 - Delete drawing with takeoff tests', () => {
 
     it('Test01 ensure that title of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {
         await drawingsPage.clickDeleteDrawingButton(0);
-        expect(await removeDrawingPopUpPage.getRemoveDrawingPopUpTitle()).toEqual('Remove Drawing');
+        expect(await removeDrawingPopUpPage.getRemoveDrawingPopUpTitle()).toEqual('Unable to delete drawing');
     });
 
     it('Test02 ensure that content of the dialogue displayed when trying to delete drawing with takeoffs is correct', async () => {

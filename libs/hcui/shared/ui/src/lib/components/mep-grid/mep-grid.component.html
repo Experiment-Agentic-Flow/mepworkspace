@@ -1,10 +1,5 @@
-<ng-container *ngFor="let template of customCellTemplateDirectives">
-  <div>
-    {{template.templateName}}aaaa
-  </div>
-</ng-container>
-
 <dx-data-grid #grid id="mepGrid" [mepGridOptions]="gridOptions" [dataSource]="gridOptions?.dataSource">
+  <dxo-load-panel indicatorSrc='assets/images/blueSpinner.gif' text=""></dxo-load-panel>
   <dxo-grouping [contextMenuEnabled]="false" expandMode="buttonClick" [autoExpandAll]="false"></dxo-grouping>
 
   <mep-common-header-cell-templates [currencySymbol]="gridOptions.currencySymbol"></mep-common-header-cell-templates>
@@ -16,7 +11,7 @@
   <!-- Transform mepCellTemplates into dxTemplates -->
   <ng-container *ngFor="let template of customCellTemplateDirectives">
     <div
-      *dxTemplate="let cell of 'template.templateName'"
+      *dxTemplate="let cell of template.templateName"
       data-test="test"
     >
       <ng-container *ngTemplateOutlet="template.tRef; context: { $implicit: cell }"></ng-container>

@@ -1,4 +1,11 @@
 <div class="col-12 content-search-container px-0" id="contentSearchContainer">
   <mep-content-search data-test="new-content-search"> </mep-content-search>
-  <mep-add-takeoff-item></mep-add-takeoff-item>
+  <mep-takeoff-add-item
+    [estimateLineItem]="estimateLineItem"
+    [viewType]="viewType$ | async"
+    [currencySymbol]="currencySymbol$ | async"
+    [isSliderOpened]="isSliderOpened$ | async"
+    (estimateLineItemSubmitted)="onEstimateLineItemSubmitted($event)"
+    (formCanceled)="onCancelForm()"
+  ></mep-takeoff-add-item>
 </div>

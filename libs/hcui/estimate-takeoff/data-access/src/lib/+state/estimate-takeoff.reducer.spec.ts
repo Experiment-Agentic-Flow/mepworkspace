@@ -1,7 +1,7 @@
 import { using } from 'jasmine-test-cases';
 import { EstimateTakeoffState, initialState, estimatesTakeoffReducer } from './estimate-takeoff.reducer';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { EstimateLineItem } from '../..';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 
 describe('EstimateTakeoff Reducer', () => {
   beforeEach(() => {});
@@ -32,24 +32,6 @@ describe('EstimateTakeoff Reducer', () => {
     expect(result).toBeDefined();
     expect(result.activated).toBe(true);
   });
-
-  it('should set isItemAdded=false in state when addItem is executed', () => {
-    const action = EstimateTakeoffActions.addItem(<any>{});
-    const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-    expect(result).toBeDefined();
-    expect(result.isItemAdded).toBeFalsy();
-  });
-
-  using
-    .cases([true, false])
-    .it('should set isItemAdded in state when addItemSuccess is executed', (isAdded: boolean) => {
-      const action = EstimateTakeoffActions.addItemSuccess({ isItemAdded: isAdded });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isItemAdded).toEqual(isAdded);
-    });
 
   it('should set the selectedEstimateLineItem in state when setSelectedEstimateLineItem is executed', () => {
     const item = <EstimateLineItem>{

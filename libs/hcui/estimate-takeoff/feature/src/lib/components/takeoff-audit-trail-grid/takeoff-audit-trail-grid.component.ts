@@ -1,16 +1,14 @@
-import { ChangeDetectionStrategy, Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { DxLookupOptions, MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
-import { combineLatest, Observable, Subject, BehaviorSubject, of } from 'rxjs';
-import { delayWhen, filter, map, takeWhile } from 'rxjs/operators';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import ArrayStore from 'devextreme/data/array_store';
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/hcui/shared/ui';
+import { takeWhile } from 'rxjs/operators';
 import DataSource from 'devextreme/data/data_source';
 import { TranslocoService } from '@ngneat/transloco';
 import { StateService } from '../../application-services/state.service';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 
 import * as $ from 'jquery';
+import { ToastService } from '@hcworkspace/utils-common';
+import { BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -18,20 +16,24 @@ import * as $ from 'jquery';
   styleUrls: ['./takeoff-audit-trail-grid.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TakeoffAuditTrailGridComponent implements OnInit {
+export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy {
   isAlive = true;
   gridOptions: MEPGridOptions;
-  showDeleteButton = false;
+
+  private showDeleteButtonSource: BehaviorSubject<boolean> = new BehaviorSubject(false);
+  showDeleteButton$ = this.showDeleteButtonSource.asObservable();
+
   selectedItemKeys: any[] = [];
+
   @Input() dataSource: DataSource;
 
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
-  private readonly keyFieldName = 'id';
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private stateService: StateService,
     private gridConfigFactory: TakeoffAuditTrailGridConfigFactory,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private toastService: ToastService
   ) {
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
       this.gridOptions = this.gridConfigFactory.getGridOptions(viewType);
@@ -43,10 +45,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
     };
+
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onToolbarPreparing = (event) => this.onToolbarPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onRowRemoved = (event) => this.onRowRemoved(event);
 
     window.onresize = () => {
       this.addNoDataText({
@@ -56,7 +60,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.buildDataSource();
+    this.gridOptions.dataSource = this.dataSource;
   }
 
   private addNoDataText(event: any) {
@@ -73,10 +77,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
     }
   }
 
-  private buildDataSource() {
-    this.gridOptions.dataSource = this.dataSource;
-  }
-
   onToolbarPreparing(e) {
     const items: [{ location: string; template: string; name?: string; click?: any }] = e.toolbarOptions.items;
 
@@ -88,24 +88,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
 
   onOptionChanged(e) {
     if (e.fullName.indexOf('filterValue') !== -1) {
-      debugger;
       const dataGrid = e.component;
       const selectedKeys = dataGrid.getSelectedRowKeys();
       dataGrid.deselectRows(selectedKeys);
-      this.selectedItemKeys =[];
-      this.showDeleteButton = false;
+      this.selectedItemKeys = [];
+      this.showDeleteButtonSource.next(false);
     }
   }
 
   onSelectionChanged(e) {
-    debugger;
     if (e.selectedRowKeys.length > 0) {
-      this.selectedItemKeys =e.selectedRowKeys;
-      this.showDeleteButton = true;
+      this.selectedItemKeys = e.selectedRowKeys;
+      this.showDeleteButtonSource.next(true);
     }
   }
 
-  deleteSelectedRow(e) {
+  deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowIndex = dxGridInstance.getRowIndexByKey(this.selectedItemKeys[0]);
     dxGridInstance.deleteRow(selectedRowIndex);
@@ -116,6 +114,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit {
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData();
     }
+  }
+
+  onRowRemoved(e) {
+    const itemDescription = e.data.itemDescription;
+    this.toastService.createToast(this.translocoService.translate('estimateTakeoff.deleteItem.successDelete', { itemDescription }), 'success');
+    this.showDeleteButtonSource.next(false);
   }
 
   ngOnDestroy() {

@@ -7,6 +7,8 @@ export class SitesPage {
   labelHeaderAddress = element.all(by.css('.dx-datagrid-text-content')).get(2);
   pageTitle = element(by.id('sites-title'));
   tableSites = element.all(by.className('dx-datagrid-table dx-datagrid-table-fixed'));
+  rowSites = element.all(by.css('.dx-datagrid-table .dx-row.dx-data-row'));
+  sitesName = this.rowSites.all(by.tagName('td')).get(0);
 
   //Method to click on Create New button
   async clickCreateNewButton(): Promise<void> {

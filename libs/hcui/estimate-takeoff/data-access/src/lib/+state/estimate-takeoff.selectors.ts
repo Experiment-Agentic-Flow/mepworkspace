@@ -19,14 +19,8 @@ export const getSelectedEstimateLineItem = createSelector(
   (state: EstimateTakeoffState) => state.selectedEstimateLineItem
 );
 
-export const getIsItemAdded = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isItemAdded
-);
-
 export const estimateTakeoffQuery = {
   getEstimateTakeoffActivated,
   getIsAddTakeoffItemSliderOpened,
-  getSelectedEstimateLineItem,
-  getIsItemAdded
+  getSelectedEstimateLineItem
 };

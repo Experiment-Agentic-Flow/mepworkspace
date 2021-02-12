@@ -1,15 +1,95 @@
-import { Component, OnInit } from '@angular/core';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { combineLatest, from } from 'rxjs';
+import { filter, take, takeWhile } from 'rxjs/operators';
+import { StateService } from '../../application-services/state.service';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-custom-items-overview',
   templateUrl: './custom-items-overview.component.html',
-  styleUrls: ['./custom-items-overview.component.scss']
+  styleUrls: ['./custom-items-overview.component.scss'],
 })
-export class CustomItemsOverviewComponent implements OnInit {
+export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
+  itemsDataSource: DataSource;
+  isAlive = true;
+  isCustomItemSubmitted$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
 
-  constructor() { }
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: 'Custom',
+        };
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
+      });
 
-  ngOnInit() {
+    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
+    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
   }
 
+  ngOnInit() {}
+
+  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateItemService.updateCustomItemSpinnerSource(true);
+
+    const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
+    const node: WbsNode = eventObject.node;
+
+    this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
+      if (featureWBS) {
+        if (node.id == null && node.nodeName == null) {
+          //no tag has been selected
+          this.addEstimateLineItem(estimateLineItem);
+        } else if (node.id != null) {
+          //the selected tag exists
+          this.buildWbsMetadata(estimateLineItem, node);
+          this.addEstimateLineItem(estimateLineItem);
+        } else {
+          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
+          this.stateService.prepareWbsNodeCreation(node.nodeName);
+          this.stateService.wbsLastCreatedNode$
+            .pipe(
+              filter((createdNode) => createdNode != null),
+              take(1)
+            )
+            .subscribe((createdNode) => {
+              this.buildWbsMetadata(estimateLineItem, createdNode);
+              this.addEstimateLineItem(estimateLineItem);
+            });
+        }
+      } else {
+        this.addEstimateLineItem(estimateLineItem);
+      }
+    });
+  }
+  ngOnDestroy(): void {
+    this.isAlive = false;
+  }
+
+  private addEstimateLineItem(estimateItem: EstimateLineItem) {
+    const newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
+    newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
+      if (result && result.id) {
+        this.itemsDataSource.reload();
+        this.estimateItemService.updateCustomItemSubmittedSource(true);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
+      }
+    });
+  }
+
+  private buildWbsMetadata(estimateLineItem: EstimateLineItem, node: WbsNode) {
+    const TREE_KEY: string = 'mepwbsbase';
+    estimateLineItem[`${TREE_KEY}${node.treeId}`] = node.nodeName;
+    estimateLineItem.wbsMetadata[`${TREE_KEY}${node.treeId}`] = {
+      nodeId: node.id,
+      forestId: node.forestId,
+    };
+  }
 }

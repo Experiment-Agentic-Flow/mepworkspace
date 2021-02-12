@@ -5,7 +5,9 @@ import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule, TRANSLOCO_CONFIG } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/hcui/drawings/data-access';
 import { DrawingListModel, FileUploadedEvent, FileUploadErrorEvent } from '@hcworkspace/hcui/drawings/feature';
-import { DxPopupModule } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { DevextremeTestDoublesModule } from '@hcworkspace/devextreme-test-doubles';
+import { DrawingListComponent } from '@hcworkspace/hcui/drawings/feature';
 
 import { DrawingTabComponent } from './drawing-tab.component';
 import { StateService } from '../../application-services/state.service';
@@ -20,13 +22,11 @@ describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
   let fixture: ComponentFixture<DrawingTabComponent>;
 
-
-
   beforeEach(async(() => {
 
     TestBed.configureTestingModule({
-      imports:[ TranslocoTestingModule, NgSelectModule, DxPopupModule, FormsModule ],
-      declarations: [ DrawingTabComponent, FileUploadStubComponent ],
+      imports:[ TranslocoTestingModule, NgSelectModule, DevextremeTestDoublesModule, FormsModule ],
+      declarations: [ DrawingTabComponent, FileUploadStubComponent, MockComponent(DrawingListComponent)],
       providers: [
         {provide: TRANSLOCO_CONFIG, useValue: { missingHandler: { logMissingKey: false }}},
         {provide: StateService, useValue: {clearSession() {}}}
@@ -114,6 +114,13 @@ describe('DrawingTabComponent', () => {
     fixture.detectChanges();
     expect(drawingsDropDownSpy).toHaveBeenCalled();
   }))
+
+  it('closeUploadModal should close the upload drawings modal', () => {
+    const fakeEvent = {};
+    component.popupUploadDrawingVisible = true;
+    component.closeUploadModal(fakeEvent);
+    expect(component.popupUploadDrawingVisible).toEqual(false);
+  })
 
   it('onDeleteClicked should emit the drawing when clicked', () => {
     const deleteDrawingSpy = spyOn(component.deleteDrawing, 'emit');

@@ -1,4 +1,4 @@
-import { EstimateLineItem } from '../models/estimate-line-item';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
@@ -7,7 +7,6 @@ export interface EstimateTakeoffState {
   activated: boolean; // has the EstimateTakeoff been activated
   isAddTakeoffSliderOpened: boolean;
   selectedEstimateLineItem: EstimateLineItem;
-  isItemAdded: boolean;
 }
 
 export interface EstimateTakeoffPartialState {
@@ -18,8 +17,7 @@ export const initialState: EstimateTakeoffState = {
   // set initial required properties
   activated: false,
   isAddTakeoffSliderOpened: false,
-  selectedEstimateLineItem: undefined,
-  isItemAdded: false
+  selectedEstimateLineItem: undefined
 };
 
 export function estimatesTakeoffReducer(
@@ -38,20 +36,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAddTakeoffSliderOpened: action.opened
-      };
-      break;
-    }
-    case EstimateTakeoffActions.addItem.type: {
-      state = {
-        ...state,
-        isItemAdded: false
-      };
-      break;
-    }
-    case EstimateTakeoffActions.addItemSuccess.type: {
-      state = {
-        ...state,
-        isItemAdded: action.isItemAdded
       };
       break;
     }

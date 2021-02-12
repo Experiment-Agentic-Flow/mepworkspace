@@ -76,7 +76,7 @@ export class NavigationHelper {
     await new LogonPage().GetPage(await browser.baseUrl);
   }
 
-  public async LogonAndSetEulaCookie(email: string, password: string) {
+  public async LogonToSite(email: string, password: string) {
     try {
       await this.Logon();
       await this.LogonHelper.Logon(email, password);

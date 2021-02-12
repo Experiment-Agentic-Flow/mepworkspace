@@ -11,7 +11,7 @@
     "default": {
       "runner": "@nrwl/workspace/tasks-runners/default",
       "options": {
-        "cacheableOperations": ["build", "lint", "test", "e2e"]
+        "cacheableOperations": ["build", "lint", "test"]
       }
     }
   },
@@ -166,9 +166,6 @@
     "shared-content-providers-luckins-data-access": {
       "tags": ["scope:shared", "type:data-access"]
     },
-    "shared-content-providers-luckins-feature": {
-      "tags": ["scope:shared", "type:feature"]
-    },
     "hcui-estimates-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -244,14 +241,8 @@
     "shared-terms-of-service-ui": {
       "tags": ["scope:shared", "type:ui"]
     },
-    "shared-content-providers-topaz-feature": {
-      "tags": ["scope:shared", "type:feature"]
-    },
     "shared-ui": {
       "tags": ["scope:shared", "type:ui"]
-    },
-    "shared-content-providers-building-data-feature": {
-      "tags": ["scope:shared", "type:feature"]
     },
     "shared-content-providers-building-data-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -322,9 +313,6 @@
     "hcui-contracts-feature": {
       "tags": ["scope:hcui", "type:feature"]
     },
-    "hcui-content-providers-item-library-feature": {
-      "tags": ["scope:hcui", "type:feature"]
-    },
     "hcui-content-providers-item-library-data-access": {
       "tags": ["scope:hcui", "type:data-access"]
     },
@@ -344,8 +332,8 @@
       "tags": [],
       "implicitDependencies": ["constructionxchange"]
     },
-    "shared-content-providers-assemblies-feature": {
-      "tags": ["scope:shared", "type:feature"]
+    "hcui-estimate-export-data-access": {
+      "tags": ["scope:hcui","type:data-access"]
     },
     "shared-mep-authenticate-data-access": {
       "tags": ["scope:shared", "type:data-access"]
@@ -354,6 +342,12 @@
       "tags": ["scope:hcui", "type:data-access"]
     },
     "hcui-mep-license-feature": {
+      "tags": ["scope:hcui", "type:feature"]
+    },
+    "hcui-content-providers-assemblies-data-access": {
+      "tags": ["scope:hcui", "type:data-access"]
+    },
+    "hcui-content-providers-feature": {
       "tags": ["scope:hcui", "type:feature"]
     }
   }

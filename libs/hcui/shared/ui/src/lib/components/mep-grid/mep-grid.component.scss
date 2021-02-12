@@ -1,4 +1,4 @@
-@import 'theme.scss';
+@import 'trimbleThemes/hcui/theme.scss';
 
 :host ::ng-deep #mepGrid .dx-datagrid-content .dx-datagrid-table .dx-row > td,
 .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
@@ -8,15 +8,4 @@
 
 :host ::ng-deep #mepGrid .dx-datagrid-summary-item {
   margin-right: 12px;
-}
-
-:host ::ng-deep #delete-selected-row {
-  height: 32px;
-  font-size: 14px;
-  margin-right: 8px;
-
-  .dx-button-content {
-    padding-right: 0px;
-    padding-left: 0px;
-  }
 }

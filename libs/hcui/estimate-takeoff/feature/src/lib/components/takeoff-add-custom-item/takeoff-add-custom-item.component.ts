@@ -1,21 +1,23 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-takeoff-add-custom-item',
   templateUrl: './takeoff-add-custom-item.component.html',
-  styleUrls: ['./takeoff-add-custom-item.component.scss']
+  styleUrls: ['./takeoff-add-custom-item.component.scss'],
 })
 export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
+  @Output() formSubmitEvent = new EventEmitter();
+  @Input() isFormSubmitted$: Observable<boolean>;
+  @Input() isSpinnerVisible$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -28,11 +30,10 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   alive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
-  showBusy: boolean;
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.featureWBS$ = this.stateService.featureWBS$;
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe(selectedId => {
+    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedId) => {
       this.selectedEstimateId = selectedId;
     });
   }
@@ -41,7 +42,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.initPriceLaborQuantity();
     this.itemForm = this.createFormObject();
 
-    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe(featureWBS => {
+    this.stateService.featureWBS$.pipe(takeWhile(() => this.alive)).subscribe((featureWBS) => {
       if (featureWBS) {
         this.wbsNodes$ = this.stateService.customerWbsNodes$;
         this.itemForm.addControl('workBreakdown', new FormControl(''));
@@ -52,9 +53,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
 
-    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe(isItemAdded => {
-      if (isItemAdded) {
-        this.showBusy = false;
+    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.isFormSubmitted = value;
+      if (this.isFormSubmitted) {
         this.clearForm();
       }
     });
@@ -63,28 +64,28 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   initPriceLaborQuantity() {
     this.priceLaborQuantity = {
       price: {
-        price: 0
+        price: 0,
       },
       labor: {
-        labor: 0
+        labor: 0,
       },
       quantity: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
   }
 
   public createFormObject(): FormGroup {
     return this.formBuilder.group(
       {
-        description: [Validators.required, Validators.maxLength(100)],
+        description: ['', [Validators.required, Validators.maxLength(100)]],
         catalogNumber: '',
         sizeOne: '',
         sizeTwo: { value: '', disabled: true },
         sizeThree: { value: '', disabled: true },
         itemType: '',
         manufacturer: '',
-        material: ''
+        material: '',
       },
       { validators: sizeValidator }
     );
@@ -94,7 +95,13 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
-      const estimateItem: EstimateLineItem = {
+      const sizesDisplayValue = this.formatSizes(
+        this.itemForm.value.sizeOne,
+        this.itemForm.value.sizeTwo,
+        this.itemForm.value.sizeThree
+      );
+
+      const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
         itemDescription: this.itemForm.value.description,
@@ -111,19 +118,38 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
-        size: null,
+        sizeString: sizesDisplayValue,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
-        quantity: this.priceLaborQuantity.quantity
+        quantity: this.priceLaborQuantity.quantity,
+        wbsMetadata: {},
       };
 
-      this.stateService.addEstimateLineItem(estimateItem);
-      this.showBusy = true;
+      const selectedNode: WbsNode = this.itemForm.value.workBreakdown
+        ? this.itemForm.value.workBreakdown
+        : { id: null, treeId: null, nodeName: null, forestId: null };
+
+      this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
     }
+  }
+
+  formatSizes(sizeOne, sizeTwo, sizeThree) {
+    let sizesFormat = null;
+    if (sizeOne) {
+      sizesFormat = sizeOne;
+    }
+    if (sizeTwo) {
+      sizesFormat = sizesFormat + 'x' + sizeTwo;
+    }
+    if (sizeThree) {
+      sizesFormat = sizesFormat + 'x' + sizeThree;
+    }
+    return sizesFormat;
   }
 
   clearForm() {
     this.itemForm.reset();
+    this.initPriceLaborQuantity();
     this.isFormSubmitted = false;
     setTimeout(() => {
       this.itemCatalogDescription.txtItemDescription.nativeElement.focus();

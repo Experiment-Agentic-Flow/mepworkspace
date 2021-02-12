@@ -1,5 +1,5 @@
 <feature-toggle-provider [features]="featureFlagData$ | async">
-  <mep-ui-slider-panel
+  <mep-slider-panel
     direction="right"
     [canTrapFocus]="true"
     [panelWidth]="345"
@@ -11,7 +11,7 @@
     (open)="onOpen()"
   >
   <ng-template #headerTitleTemplate>
-    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ selectedItemId != null ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}</h2>
+    <h2 *transloco="let t; read: 'createCustomItem'" class="title"> {{ selectedItemId != null && canEdit ? t('editItemPanelTitle') : t('createNewItemPanelTitle') }}</h2>
   </ng-template>
     <ng-template #panelContent>
       <mep-mycontent-custom-item
@@ -28,9 +28,10 @@
         (updateCreateItemFormState)='onUpdateCreateItemFormState($event)'
         (cancelEditClicked)='onCancelEditClicked($event)'
         [selectedItem]="selectedItem"
+        [canEdit]="canEdit"
       ></mep-mycontent-custom-item>
     </ng-template>
-  </mep-ui-slider-panel>
+  </mep-slider-panel>
 
   <mep-filter-grouping-edit-toolbar *featureToggle="'TruEst_EditItem'" id="filterGroupingEditToolbar"
   [showEdit]="selectedItemId"
