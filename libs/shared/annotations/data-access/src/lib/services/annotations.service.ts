@@ -1,5 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { Observable, of } from 'rxjs';
+import { Annotation } from '../models/annotation.model';
 
 @Injectable({
   providedIn: 'root'
@@ -8,13 +9,12 @@ export class AnnotationsService {
 
   headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
 
-  getAnnotationsTemplate(): Observable<any>{
-
-    var annotationTemplate = JSON.parse(this.getAnnotationTemplateData())
+  getAnnotationsTemplate(): Observable<Annotation>{
+    let annotationTemplate = <Annotation>JSON.parse(this.getAnnotationTemplateData())
     return of(annotationTemplate);
   }
 
-  private getAnnotationTemplateData(){
+  private getAnnotationTemplateData(): string {
      return `{
        "type":"triangle",
        "version":1,

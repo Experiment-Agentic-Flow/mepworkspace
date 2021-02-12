@@ -15,6 +15,4 @@ export class AnnotationsFacade {
   loadAnnotationsTemplate() {
     this.store.dispatch(AnnotationActions.loadAnnotationsTemplate());
   }
-
-  
 }
