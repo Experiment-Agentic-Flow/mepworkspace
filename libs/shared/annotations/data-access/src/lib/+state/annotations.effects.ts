@@ -17,22 +17,6 @@ export class AnnotationsEffects {
     private annotationsService: AnnotationsService
   ) {}
 
-  // loadAnnotations$ = createEffect(() => this.actions$.pipe(
-  //   ofType(AnnotationActions.loadAnnotations.type),
-  //   concatMap(action => {
-  //     return this.annotationsService.getAnnotations(action.estimateId,action.drawingId).pipe(
-  //       map(retrievedAnnotations => {
-  //         return AnnotationActions.loadAnnotationsSuccess(retrievedAnnotations);
-  //       }),
-  //       catchError(_ => {
-  //         return of(
-  //           AnnotationActions.loadAnnotationsError("")
-  //         );
-  //       })
-  //     )
-  //   })
-  // ));
-
   loadAnnotationsTemplate$ = createEffect(() => this.actions$.pipe(
     ofType(AnnotationActions.loadAnnotationsTemplate.type),
     concatMap(action => {

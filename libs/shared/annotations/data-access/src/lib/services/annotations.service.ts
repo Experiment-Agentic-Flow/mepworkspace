@@ -13,20 +13,10 @@ export class AnnotationsService {
 
   headers = { headers: { 'No-Toast-On-Error' : 'true' }} ;
 
-  //constructor(@Inject(AnnotationsConfig) private env: AnnotationsConfig, private httpClient: HttpClient) { }
-
-  // getAnnotations(estimateId: string, drawingId: string): Observable<AnnotationGroup[]> {
-  //   //return this.httpClient.get<AnnotationGroup[]>(this.env.AnnotationsURI, this.headers);
-  //   return of(this.getAnnotationData());
-
-
-  // }
-
   getAnnotationsTemplate(): Observable<any>{
 
     var annotationTemplate = JSON.parse(this.getAnnotationTemplateData())
     return of(annotationTemplate);
-
   }
 
   private getAnnotationTemplateData(){
@@ -97,41 +87,6 @@ export class AnnotationsService {
           }
        ]
     }`
-  }
-
-  // saveAnnotation(Annotation: Annotation): Observable<Annotation> {
-  //   return this.httpClient.put<Annotation>(this.env.AnnotationsURI, Annotation, this.headers);
-  // }
-
-  // deleteAnnotation(AnnotationId: string) {
-  //   return this.httpClient.delete(`${this.env.AnnotationsURI}/${AnnotationId}`, this.headers);
-  // }
-
-  private getAnnotationData() : AnnotationGroup[]{
-    return <AnnotationGroup[]>[
-      {
-        id: "ag_123456",
-        drawingId: "draw_123465",
-        estimateId: "estimate_1234646",
-        estimateLineItemId: "lineItem_123565461",
-        annotations: [
-          {
-            id: "an_1",
-            type: "",
-            left: "",
-            top: "",
-            linePattern: "",
-            fill: "",
-            stroke: "",
-            version: ""
-          }
-        ]
-      }
-    ]
-
-
-
-
   }
 
 }
