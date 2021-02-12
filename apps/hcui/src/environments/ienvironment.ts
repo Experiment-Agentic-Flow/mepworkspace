@@ -16,6 +16,7 @@ export interface IEnvironment {
     readonly trialproductSKUs: Array<Product>,
     readonly regionLocales: LocalesRecord,
 
+    readonly annotationsURI: string,
     readonly ampURI: string,
     readonly applicationSettingsURI: string,
     readonly authenticationURI: string,

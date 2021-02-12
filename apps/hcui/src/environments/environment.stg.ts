@@ -23,6 +23,7 @@ export const environment: IEnvironment = {
   ],
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB', CH: 'de-CH' },
 
+  annotationsURI: "https://stg-services.trimbleplatform.ninja/annotations",
   ampURI: "https://ecom-stg.trimblepaas.com/account",
   applicationSettingsURI: "https://stg-services.trimbleplatform.ninja/applicationsettings",
   authenticationURI: "https://stg-services.trimbleplatform.ninja/authentications",
