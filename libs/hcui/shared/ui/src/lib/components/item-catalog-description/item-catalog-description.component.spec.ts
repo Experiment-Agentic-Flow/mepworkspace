@@ -84,20 +84,5 @@ describe('ItemCatalogDescriptionComponent', () => {
       component.form = new FormBuilder().group({});
       expect(component.description).toBeNull();
     });
-
-    it('clearInput() should reset an input', () => {
-      const fixture: ComponentFixture<ItemCatalogDescriptionComponent> = TestBed.createComponent(ItemCatalogDescriptionComponent);
-      const component: ItemCatalogDescriptionComponent = fixture.componentInstance;
-      const fieldName = 'description'
-
-      component.form = new FormBuilder().group({
-        description: 'test',
-        catalogNumber: ''
-      });
-      
-      component.clearInput(fieldName);
-
-      expect(component.form.controls[fieldName].value).toBeFalsy();
-    });
   });
 });
