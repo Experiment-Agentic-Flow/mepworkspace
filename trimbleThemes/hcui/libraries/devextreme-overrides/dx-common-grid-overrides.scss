@@ -2,7 +2,7 @@
   tr.dx-row {
     &.dx-header-row td {
       div.dx-datagrid-text-content {
-        color: $tb_common_header_font_size;
+        color: $tb_common_header_color;
         background-color: $tb_common_header_background_color;
         padding: $tb_common_header_padding_top_bottom $tb_common_header_padding_left_right;
 
@@ -42,6 +42,11 @@
           }
         }
       }
+    }
+
+    .dx-column-lines > td {
+      border-left-color: $tb_common_column_border_color;
+      border-right-color: $tb_common_column_border_color;
     }
   }
 }
