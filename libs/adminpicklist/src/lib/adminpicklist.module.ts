@@ -23,6 +23,7 @@ import { ManagePartsComponent } from './components/manage-parts/manage-parts.com
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { EstimateModelsModule } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateGuard } from '@hcworkspace/shared/mep-authenticate/data-access';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 
 export const adminpicklistRoutes: Route[] = [
   { path: '', component: AdminpicklistComponent, canActivate: [MepAuthenticateGuard] },
@@ -44,6 +45,7 @@ export const adminpicklistRoutes: Route[] = [
     FormsModule,
     ShareModule,
     EstimateModelsModule,
+    HcuiSharedUiModule
   ],
   declarations: [
     AdminpicklistComponent,

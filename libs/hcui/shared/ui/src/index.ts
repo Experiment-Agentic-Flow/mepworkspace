@@ -16,4 +16,6 @@ export * from './lib/components/mep-grid/templates/common/base-cell-template.com
 export * from './lib/components/mep-grid/validation-rules/range-rule';
 export * from './lib/components/mep-grid/extensions/extension-methods';
 export * from './lib/components/takeoff-add-item/takeoff-add-item.component';
-export * from './lib/components/slider-panel/slider-panel.component'
+export * from './lib/components/slider-panel/slider-panel.component';
+export * from './lib/components/colorselector/colorselector.component';
+export * from './lib/components/takeoff-add-custom-item/takeoff-add-custom-item.component';
