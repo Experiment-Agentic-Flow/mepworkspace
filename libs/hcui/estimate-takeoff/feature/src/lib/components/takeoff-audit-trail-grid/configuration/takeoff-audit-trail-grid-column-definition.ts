@@ -24,7 +24,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   size = createColumnOptions({
-    dataField: 'sizes',
+    dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
   });
 

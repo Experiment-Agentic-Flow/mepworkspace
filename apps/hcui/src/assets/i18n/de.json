@@ -1355,6 +1355,7 @@
       "panelTitle": "Bestellung anlegen",
       "cancelButton": "Abbrechen",
       "createButton": "Erstellen",
+      "deleteButton": "Löschen",
       "purchaseOrderNumber": "Bestellnummer",
       "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
       "purchaseOrderDescription": "Bezeichnung",
