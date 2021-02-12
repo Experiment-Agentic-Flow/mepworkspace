@@ -601,6 +601,23 @@ describe('Orchestration effects', () => {
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
   });
 
+  using
+  .cases('/takeoff', '/ticksheet').it('should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action', (url) => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATION,
+      payload: {
+        routerState: {
+          url: url,
+        },
+      },
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(
+      hot('a', { a: new UpdateEstimateVersion() })
+    );
+  });
+
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
