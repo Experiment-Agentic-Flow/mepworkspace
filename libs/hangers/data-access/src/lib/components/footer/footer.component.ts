@@ -3,7 +3,9 @@
  */
 
 import { Component, OnInit } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { Store } from '@ngrx/store';
+import { HangersState } from '../../+state/hangers.reducer';
+import { getValidSelection } from '../../+state/hangers.selectors';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -16,17 +18,26 @@ export class FooterComponent implements OnInit {
   cancelButtonEnableState: boolean;
   cancelButtonTextName: string;
 
-  constructor(private messageHandler: DotNetRequestMessageService) {}
+  constructor(protected store: Store<HangersState>) {}
 
   ngOnInit() {
     this.placeButtonTextName = 'Place';
-    this.placeButtonEnableState = true;
     this.cancelButtonTextName = 'Cancel';
     this.cancelButtonEnableState = true;
+    this.store.select(getValidSelection).subscribe((value: boolean) => {
+      this.placeButtonEnableState = value;
+    });
+
+    this.store.select(getValidSelection).subscribe((value: boolean) => {
+      this.placeButtonEnableState = value;
+    });
   }
 
-  sendPlaceCommand() {
-    this.messageHandler.sendRequest('OnPlaceCommand', [
-      "fitting=x;equaldistance=true/false"]);
+  placeMethod() {
+    console.log('Placing hanger');
+  }
+
+  cancelMethod() {
+    console.log('Cancel');
   }
 }

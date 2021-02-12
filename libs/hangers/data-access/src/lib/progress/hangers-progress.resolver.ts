@@ -8,7 +8,7 @@ import { HangersProgressConfigurator } from './hangers-progress-configurator';
 
 @Injectable()
 export class HangersProgressResolver /* implements Resolve<HangersProgressConfigurator>*/ {
-  constructor(private configurator: HangersProgressConfigurator) {}
+  //constructor(private configurator: HangersProgressConfigurator) {}
 
   // resolve(): HangersProgressConfigurator {
   //   return this.configurator;

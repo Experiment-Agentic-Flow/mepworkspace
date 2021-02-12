@@ -1,6 +1,7 @@
 {
   "assemblies": {
-    "providerName": "Assemblies"
+    "providerName": "Assemblies",
+    "assemblyDescription": "Assembly Description"
   },
   "buildingData": {
     "catalogNumber": "Catalog Number",
