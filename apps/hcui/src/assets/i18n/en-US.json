@@ -1359,6 +1359,7 @@
       "panelTitle": "Create Purchase Order",
       "cancelButton": "Cancel",
       "createButton": "Create",
+      "deleteButton": "Delete",
       "purchaseOrderNumber": "Purchase Order Number",
       "purchaseOrderNumberPlaceholder": "Enter purchase order number",
       "purchaseOrderDescription": "Description",
