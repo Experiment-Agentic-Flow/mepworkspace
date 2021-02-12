@@ -46,10 +46,10 @@ export class ContentSearchEffects {
               pageSize: pageSize
             })
           );
-        } else if (action.payload === '' || action.payload === undefined || action.payload === null || !action.payload) {
-          return of(ContentSearchActions.loadSearchResultsSuccess([]));
-        } else {
+        } else if (action.payload) {
           return this.runSearchQuery(selectedContent,action.payload,filterCategories || []);
+        } else {
+          return of(ContentSearchActions.loadSearchResultsSuccess([]));
         }
       })
     )
