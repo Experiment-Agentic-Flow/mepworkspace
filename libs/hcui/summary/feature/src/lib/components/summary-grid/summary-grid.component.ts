@@ -5,7 +5,6 @@ import {
   EstimateLineItemSummaryService,
   PricedItem,
   SummaryFacade,
-  Vendor,
 } from '@hcworkspace/hcui/summary/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { takeWhile } from 'rxjs/operators';
@@ -13,6 +12,8 @@ import { StateService } from '../../application-services/state.service';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import * as $ from 'jquery';
 import { combineLatest } from 'rxjs';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
 
 type PricedItemField = keyof PricedItem;
 
@@ -29,6 +30,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   isAlive = true;
   gridOptions: MEPGridOptions;
+  gridDataConfig: { store: CustomStore, dataSource: DataSource}
 
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
@@ -64,10 +66,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     combineLatest([this.stateService.selectedEstimateId$, this.stateService.sessionToken$])
       .pipe(takeWhile(() => this.isAlive))
       .subscribe(([selectedEstimateId, sessionToken]) => {
-        this.gridOptions.dataSource = this.estimateLineItemSummaryService.getDataSource(
+        const dataConfig = this.estimateLineItemSummaryService.getDataSourceConfiguration(
           selectedEstimateId,
           sessionToken.accessToken
         );
+        
+        this.gridOptions.dataSource = dataConfig.dataSource;
+        dataConfig.store.on('updating', this.storeUpdating);
       });
   }
 
@@ -101,6 +106,15 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   onEditorPreparing(e) {
     if (e.dataField === 'discountMultiplier' && e.row.data.price === 0) {
       e.component.cancelEditData();
+    }
+  }
+
+  storeUpdating(key, update: any) {
+    const updatePropertyName = Object.keys(update)[0];
+    switch (updatePropertyName) {
+      case "netPrice":
+      case "labor":
+        
     }
   }
 
