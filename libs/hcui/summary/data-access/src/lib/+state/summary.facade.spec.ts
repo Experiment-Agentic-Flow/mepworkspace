@@ -236,14 +236,13 @@ describe('SummaryFacade', () => {
     expect(action).toEqual(new LoadContacts());
   });
 
-  it('loadSummary should dispatch a LoadSummary & LoadSummaryNotification actions', () => {
+  it('loadSummary should dispatch a loadSummaryNotifications & LoadSummaryNotification actions', () => {
     const dispatchSpy = spyOn(storeStub, 'dispatch');
 
     const subject = new SummaryFacade(<any>storeStub);
 
-    subject.loadSummary();
-
-    expect(dispatchSpy).toHaveBeenCalledWith(new LoadSummary());
+    subject.loadSummaryNotifications();
+    
     expect(dispatchSpy).toHaveBeenCalledWith(new LoadSummaryNotification());
   });
 });

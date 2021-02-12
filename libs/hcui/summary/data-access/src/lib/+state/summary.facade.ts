@@ -39,6 +39,9 @@ export class SummaryFacade {
 
   loadSummary() {
     this.store.dispatch(new LoadSummary());
+  }
+
+  loadSummaryNotifications() {
     this.store.dispatch(new LoadSummaryNotification());
   }
 
