@@ -52,6 +52,8 @@ $tb_common_row_border_color: $col_gray_2;
 $tb_common_row_padding_left_right: $spacing-03;
 $tb_common_row_padding_top_bottom: 0px;
 
+$tb_common_column_border_color: $col_gray_2;
+
 // compact grid variables
 $tb_compact_header_border_width: 1px;
 $tb_compact_header_border_style: solid;
@@ -64,6 +66,9 @@ $tb_compact_row_border_style: solid;
 $tb_compact_row_height: 32px;
 $tb_compact_row_read_only_background_color: $col_gray_light;
 $tb_compact_row_read_only_border_color: $col_gray_2;
+
+$tb_compact_column_border_width: 1px;
+$tb_compact_column_border_style: solid;
 
 $tb_compact_edit_cell_border_width: 2px;
 $tb_compact_edit_cell_border_style: solid;
