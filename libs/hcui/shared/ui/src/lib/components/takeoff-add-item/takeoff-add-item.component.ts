@@ -13,6 +13,9 @@ export class TakeoffAddItemComponent implements OnInit, OnChanges, OnDestroy {
   @Input() viewType: ContentViewType;
   @Input() currencySymbol: string;
   @Input() isSliderOpened: boolean;
+  
+  @Input('panelHeight') public panelHeight: string = null;
+  @Input('panelTopPosition') public panelTopPosition: string = null;
 
   @Output() estimateLineItemSubmitted = new EventEmitter();
   @Output() formCanceled = new EventEmitter();
