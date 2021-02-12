@@ -6,7 +6,6 @@ import { createScrollOptions, DxScrollOptions } from './scroll-options';
 import { createSelectionOptions } from './selection-options';
 import { createStateStoreOptions, DxStateStoreOptions } from './state-store-options';
 
-
 // https://js.devexpress.com/Documentation/ApiReference/UI_Widgets/dxDataGrid/
 export interface DxGridOptions {
   dataSource: any;
@@ -21,7 +20,7 @@ export interface DxGridOptions {
   keyExpr: string;
   noDataText: string;
   paging: DxPagingOptions;
-  remoteOperations: boolean;
+  remoteOperations: any;
   selection: {};
   showBorders: boolean;
   showColumnHeaders: boolean;
@@ -32,6 +31,10 @@ export interface DxGridOptions {
   width: number | string;
   onContentReady?: (event) => void;
   onEditorPreparing?: (event) => void;
+  onToolbarPreparing?: (event) => void;
+  onOptionChanged?: (event) => void;
+  onSelectionChanged?: (event) => void;
+  onRowRemoved?: (event) => void;
 }
 
 export interface MEPGridOptions extends DxGridOptions {

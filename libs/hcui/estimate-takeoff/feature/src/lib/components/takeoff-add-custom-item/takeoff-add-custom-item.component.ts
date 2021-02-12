@@ -1,11 +1,10 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { StateService } from '../../application-services/state.service';
 import { PriceLaborQuantity, sizeValidator } from '@hcworkspace/hcui/shared/ui';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem, Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
@@ -17,6 +16,8 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   @ViewChild('itemCatalogDescription') itemCatalogDescription;
   @ViewChild('itemDetails') itemDetails;
   @Output() formSubmitEvent = new EventEmitter();
+  @Input() isFormSubmitted$: Observable<boolean>;
+  @Input() isSpinnerVisible$: Observable<boolean>;
 
   isSwissRegion$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
@@ -29,7 +30,6 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
   alive = true;
   wbsNodes$: Observable<WbsNode[]>;
   selectedEstimateId: string;
-  showBusy: boolean;
 
   constructor(private formBuilder: FormBuilder, private stateService: StateService) {
     this.featureWBS$ = this.stateService.featureWBS$;
@@ -53,9 +53,9 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isEUContent$ = this.stateService.isEUContent$;
     this.companyIndustry$ = this.stateService.companyIndustry$;
 
-    this.stateService.isItemAdded$.pipe(takeWhile(() => this.alive)).subscribe((isItemAdded) => {
-      if (isItemAdded) {
-        this.showBusy = false;
+    this.isFormSubmitted$.pipe(takeWhile(() => this.alive)).subscribe((value) => {
+      this.isFormSubmitted = value;
+      if (this.isFormSubmitted) {
         this.clearForm();
       }
     });
@@ -71,7 +71,7 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
       },
       quantity: 0,
       priceLaborUnit: 1,
-      priceLaborUnitDisplayValue: '1'
+      priceLaborUnitDisplayValue: '1',
     };
   }
 
@@ -95,6 +95,12 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
     this.isFormSubmitted = true;
 
     if (this.itemForm.valid) {
+      const sizesDisplayValue = this.formatSizes(
+        this.itemForm.value.sizeOne,
+        this.itemForm.value.sizeTwo,
+        this.itemForm.value.sizeThree
+      );
+
       const estimateLineItem: EstimateLineItem = {
         catalog: Catalog.Custom,
         catalogNumber: this.itemForm.value.catalogNumber,
@@ -112,16 +118,33 @@ export class TakeoffAddCustomItemComponent implements OnInit, OnDestroy {
         priceLaborUnit: this.priceLaborQuantity.priceLaborUnit,
         priceLaborUnitDisplayValue: this.priceLaborQuantity.priceLaborUnitDisplayValue,
         priceTotal: this.priceLaborQuantity.price.totalPrice,
-        size: null,
+        sizeString: sizesDisplayValue,
         sizes: [this.itemForm.value.sizeOne, this.itemForm.value.sizeTwo, this.itemForm.value.sizeThree],
         unitPrice: this.priceLaborQuantity.price.price,
         quantity: this.priceLaborQuantity.quantity,
         wbsMetadata: {},
       };
-      const selectedNode: WbsNode = this.itemForm.value.workBreakdown;
+
+      const selectedNode: WbsNode = this.itemForm.value.workBreakdown
+        ? this.itemForm.value.workBreakdown
+        : { id: null, treeId: null, nodeName: null, forestId: null };
+
       this.formSubmitEvent.emit({ estimateItem: estimateLineItem, node: selectedNode });
-      this.showBusy = true;
     }
+  }
+
+  formatSizes(sizeOne, sizeTwo, sizeThree) {
+    let sizesFormat = null;
+    if (sizeOne) {
+      sizesFormat = sizeOne;
+    }
+    if (sizeTwo) {
+      sizesFormat = sizesFormat + 'x' + sizeTwo;
+    }
+    if (sizeThree) {
+      sizesFormat = sizesFormat + 'x' + sizeThree;
+    }
+    return sizesFormat;
   }
 
   clearForm() {

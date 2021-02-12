@@ -27,9 +27,9 @@ export class GraphicalPanelBottomComponent implements OnInit {
   ngOnInit() {
     const options = this.contentSearchService.options;
     options.actions.addSearchItem.text = this.translocoService.translateObject('takeoff.addTakeoffButton');
-    // Load contentProviders for the search (this is necessary to render the search bar)
+     // Load search configuration for the content providers (this is necessary to render the search bar)
     this.stateService.contentProviders$.pipe(takeWhile(() => this.alive)).subscribe(providers => {
-      providers.forEach(provider => this.contentSearchService.addContentProvider(provider));
+      providers.forEach(provider => this.contentSearchService.addSearchProvider(provider.contentSearchConfig));
     });
     this.contentSearchService.options.persistSearchState = true;
   }

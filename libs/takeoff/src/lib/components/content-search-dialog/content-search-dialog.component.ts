@@ -52,11 +52,11 @@ export class ContentSearchDialogComponent implements OnInit, OnDestroy {
     options.actions.createNewItem.isVisible = true;
 
     this.stateService.contentProviders$.pipe(take(1)).subscribe(providers => {
-      this.contentSearchService.addContentProviders(providers);
+      this.contentSearchService.addSearchProviders(providers.map(p => p.contentSearchConfig));
     });
 
-    this.contentSearchService.events.searchItemAdded$.subscribe(itemAdded => {
-      this.customItemService.createCustomItemFromCatalog(itemAdded.data.id, itemAdded.providerKey);
+    this.contentSearchService.events.searchItemAdded$.subscribe(addEventArgs => {
+      this.customItemService.createCustomItemFromCatalog(addEventArgs.data.id, addEventArgs.providerKey);
       this.closeDialog();
     });
     this.contentSearchService.events.createNewItem$.subscribe(() => {
