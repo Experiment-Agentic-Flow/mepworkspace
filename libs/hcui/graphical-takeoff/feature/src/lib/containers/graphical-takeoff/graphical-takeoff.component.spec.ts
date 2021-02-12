@@ -163,6 +163,8 @@ describe('GraphicalTakeoffComponent', () => {
       unloadTakeoff() {},
       convertDrawing(){},
       clearSession(){},
+      editDrawingScale() {},
+      saveCalibratedDrawingScale() {},
       userId$: of(),
       contentProviders$: of([{}])
     };
@@ -227,8 +229,7 @@ describe('GraphicalTakeoffComponent', () => {
       suggestedScale$: of({}),
       allDrawings$: of(),
       loadAllScales() {},
-      deleteDrawing() {},
-      editDrawingScale() {}
+      deleteDrawing() {}
     };
 
     const mockDrawingConfig = <any> {
@@ -767,6 +768,78 @@ describe('GraphicalTakeoffComponent', () => {
           component.onCalibrateKnownLengthChangedEvent('test');
 
           expect(commandSpy).toHaveBeenCalled();
+        });
+      });
+
+      describe('onCalibrateComplete', () => {
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with metric scale', () => {
+          const stateService = TestBed.inject(StateService);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: true
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00cm = 1.00m'
+          }));
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+          const stateService = TestBed.inject(StateService);
+
+          component.activeDrawing = {
+            id: 'activeDrawingId',
+            scaleId: 'originalScaleId'
+          };
+
+          component.calculatedScale = {
+            id: 'newScaleId',
+            drawingId: 'drawingId',
+            drawingUoM: {
+              isMetric: false
+            },
+            screenLength: '10',
+            drawingLength: '1'
+          };
+
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
+          spyOn(component, 'onCancelCalibrateScaleEvent');
+
+          component.onCalibrateComplete();
+
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+            name: '10.00" = 1\''
+          }));
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
+          expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
+        });
+
+        it('isCalibratePaneVisible should be set to false', () => {
+          component.isCalibratePaneVisible = true;
+
+          component.onCalibrateComplete();
+
+          expect(component.isCalibratePaneVisible).toBeFalsy();
         });
       });
     });

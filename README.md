@@ -1,114 +1,57 @@
-# mepworkspace
+# Monorepo
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) using [Nrwl Nx](https://nrwl.io/nx).
+## URL to Monorepo Bitbucket:
 
-## Nrwl Extensions for Angular (Nx)
+[https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse](https://bitbucket.trimble.tools/projects/MP/repos/mepworkspace/browse) 
 
-<a href="https://nrwl.io/nx"><img src="https://preview.ibb.co/mW6sdw/nx_logo.png"></a>
+## Helpful Links
 
-Nx is an open source toolkit for enterprise Angular applications.
+NgRx site: [https://ngrx.io/](https://ngrx.io/)
 
-Nx is designed to help you create and build enterprise grade Angular applications. It provides an opinionated approach to application project structure and patterns.
+NgRx Tutorial: [https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents)
 
-## Quick Start & Documentation
+Nx/Nrwl Site: [https://nx.dev/](https://nx.dev/)
 
-[Watch a 5-minute video on how to get started with Nx.](http://nrwl.io/nx)
+Creating a Nx/Nrwl Lib w/ NgRx State: [https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272](https://confluence.trimble.tools/pages/viewpage.action?pageId=85804272)
 
-## Generate your first application
+Monorepo Structure: [https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing](https://docs.google.com/document/d/10D1QD0OVvZvykaT-9w0bgOlT-btH2xrMJk0P52F4DQw/edit?usp=sharing)
 
-Run `ng generate app myapp` to generate an application. When using Nx, you can create multiple applications and libraries in the same CLI workspace. Read more [here](http://nrwl.io/nx).
+Monorepo discussions, literature, and tooling from the Nrwl team: [Getting Started with Angular](https://confluence.trimble.tools/display/MEPG/Getting+Started+with+Angular)
 
-## Development server
+## Creating Project From Scratch
 
-Run `ng serve --project=myapp` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+When starting a Monorepo project from scratch, follow the steps in the Bitbucket URL above.
 
-## Code scaffolding
+Once that is complete, create a pull request to get it merged into the Bitbucket.  The Monorepo team will review all items going into the Monorepo.
 
-Run `ng generate component component-name --project=myapp` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+Once you have an app in the Monorepo, you can fill out a CI/CD form to get the app setup.
 
-## Build
+## Importing Existing Project
 
-Run `ng build --project=myapp` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+When trying to port an existing project into the Monorepo, you first need to rework the file structure to be in line with the structure they use there.
 
-## Running unit tests
+The Monorepo uses a Nx/Nrwl file structure.  You can find out more about the structure by browsing the Monorepo, and checking out Nx/Nrwl.  The Monorepo team also created a document about their structure.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+After configuring the file system, you can create a branch in the Monorepo for your code base, then create a pull request to get it merged in.
 
-## Running end-to-end tests
+Once a pull request is made, the Monorepo team will review everything going into the shared Monorepo space to make sure the code fits with the standard.
 
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-Before running the tests make sure you are serving the app via `ng serve`.
+New extensions will need to be discussed before being added into the Monorepo.
 
-## Further help
+With the project on the Monorepo, you will need to work with DevOps to reconfigure how the app gets built and deployed.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+## Other Info
 
-## Generate a new library
-Libraries are simply a collection of related files that accomplish a certain task, helping to develop in a modular way.
+The Monorepo uses [NgRx](https://ngrx.io/) as a way of managing state between the apps. While they don’t have it as a requirement to be on the Monorepo, it is very strongly recommended.
 
-Run `ng g @nrwl/angular:lib my-lib` to generate a library.
+An intro video to NgRx can be found [here](https://app.pluralsight.com/library/courses/angular-ngrx-getting-started/table-of-contents).
 
-The message `In which directory should the library be generated?` will appear.
+The Monorepo has weekly meetings to discuss what is happening between teams.  This helps make sure everyone is aware of shared changes.
 
-Leave this blank to create the library in a folder with the name of the library under the libs folder
+To be invited to the weekly meetings (1 representative from each team), contact Matthew Dexter, matthew_dexter@trimble.com.
 
-Press return, The message: `Which stylesheet format would you like to use?` will appear:
+In addition, they have two Google Chat rooms.
 
-Choose SASS(.scss) by using the down arrow key. 
+[MEP Monorepo Hotline](https://chat.google.com/room/AAAALWa8jSQ)
 
-Press enter to create the library.
-
-## Generate a new library With Routing
-
-Run `ng g @nrwl/angular:lib my-lib --routing` to generate a library with router configuration.
-
-The message `In which directory should the library be generated?` will appear.
-
-Leave this blank to create the library in a folder with the name of the library under the libs folder
-
-Press return, The message: `Which stylesheet format would you like to use?` will appear:
-
-Choose SASS(.scss) by using the down arrow key. 
-
-Press enter to create the library.
-
-## Generate a new library With Routing and lazy loading
-
-Run `ng g @nrwl/angular:lib my-lib --lazy --routing` to create lazy-loaded libraries and also add RouterModule.forChild
-
-The message `In which directory should the library be generated?` will appear.
-
-Leave this blank to create the library in a folder with the name of the library under the libs folder
-
-Press return, The message: `Which stylesheet format would you like to use?` will appear:
-
-Choose SASS(.scss) by using the down arrow key. 
-
-Press enter to create the library.
-
-## Types Of Libraries
-There are many different types of libraries in a workspace. In order to maintain a certain sense of order, NX recommend having only the below four (4) types of libraries:
-
-`Feature libraries:` Developers should consider feature libraries as libraries that implement smart UI (with injected services) for specific business use cases or pages in an application.
-
-`UI libraries:` A UI library contains only presentational components.
-
-`Data-access libraries:` A data-access library contains services and utilities for interacting with a back-end system. It also includes all the code related to State management.
-
-An example of this in our monorepo is `libs/data-access-content-data`
-
-`Utility libraries:` A utility library contains common utilities and services used by many libraries and applications.
-
-## Smart Vs. Presentational Components
-There are two types of components when we build applications via a uni-directional data flow: those that can communicate with the rest of the application by receiving and sending data (known as "smart" components), and those that only receive data (known as "presentational" or "dumb" components).
-
-## Smart Components
-These components manage or delegate business logic and are injected with services to interface with the rest of the application. These services are used to send out updates by dispatching actions and provide input data via observables. They have child instances of presentational components: the smart components pipe data to the child presentational components and respond to events emitted by the child components to then handle as needed by the application.
-
-## Presentational (dumb) Components
-These components have very little or no business logic. They only rely on Inputs and Outputs to communicate with the outside world. Their only purpose is to render data and to accept user input - but not to process the input. Rather, these components emit events via Outputs to parent components which know how to handle them.
-
-They are highly reusable and are the easiest to test and may be fully generic/domain-agnostic (e.g,. data-table) or have a domain-context (e.g, log-book-table).
-
-Feature libraries contain smart components and ui libraries contain presentational components.
-
+[MEP Monorepo General](https://chat.google.com/room/AAAA9wXSrbQ)
