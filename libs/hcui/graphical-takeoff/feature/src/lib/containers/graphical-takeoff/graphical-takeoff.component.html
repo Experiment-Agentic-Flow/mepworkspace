@@ -145,3 +145,13 @@
   (close)="closeActiveBottomPanel()"
 >
 </hcworkspace-graphical-panel-bottom>
+
+<mep-takeoff-add-item
+  [estimateLineItem]="estimateLineItem"
+  [viewType]="viewType$ | async"
+  [currencySymbol]="currencySymbol$ | async"
+  [isSliderOpened]="isSliderOpened$ | async"
+  (formCanceled)="onCancelForm()"
+  [panelTopPosition]="'48px'"
+  [panelHeight]="'calc(100% - 98px)'"
+></mep-takeoff-add-item>
