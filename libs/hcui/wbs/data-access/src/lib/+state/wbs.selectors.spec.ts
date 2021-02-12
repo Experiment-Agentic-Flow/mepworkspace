@@ -114,6 +114,19 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(expectedwbsReferenceDataList);
   });
 
+  it('getWbsByRegionName should return null when a tree is not found by provided region and treeName', () => {
+    const emptyRefDataState = {
+      workBreakdownStructures: {
+        customerHasWbsForest: false,
+      },
+    };
+    const result = wbsQuery.getWbsByRegionName(emptyRefDataState, {
+      region: 'UK',
+      treeName: 'testTree',
+    });
+    expect(result).toBeNull();
+  });
+
   it('getForestId should return the forest id from state', () => {
     const result = wbsQuery.getForestId(storeState);
     expect(result).toEqual('customer_forest');
