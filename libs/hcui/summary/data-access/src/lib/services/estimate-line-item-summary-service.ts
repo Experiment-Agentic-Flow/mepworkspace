@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { LogsFacade } from '@hcworkspace/logger';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
+import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { SummaryDataAccessConfig } from '../config/summary.config';
 
@@ -10,8 +11,8 @@ import { SummaryDataAccessConfig } from '../config/summary.config';
 export class EstimateLineItemSummaryService {
   constructor(private summaryConfig: SummaryDataAccessConfig, private logsFacade: LogsFacade) {}
 
-  getDataSource(estimateId: string, accessToken: string): DataSource {
-    let options: AspNetData.Options = {
+  getDataSourceConfiguration(estimateId: string, accessToken: string): { store: CustomStore, dataSource: DataSource } {
+    let options: Options = {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${estimateId}`,
@@ -19,15 +20,15 @@ export class EstimateLineItemSummaryService {
       errorHandler: (error) => this.onErrorHandler(error)
     };
     
-    const store = AspNetData.createStore(options);
+    const store = createStore(options);
 
-    const datasource = new DataSource({
+    const dataSource = new DataSource({
       store: store,
       filter: [['estimateId', '=', estimateId]],
       reshapeOnPush: true,
     });
 
-    return datasource;
+    return { store, dataSource };
   }
 
   private onBeforeSend(method: any, options: any, accessToken: string): any {
