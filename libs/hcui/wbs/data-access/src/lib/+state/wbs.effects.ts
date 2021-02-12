@@ -53,11 +53,13 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
       switchMap((action) => {
-        //
-        let firstTreeInForest = action.referenceTreeIdList[0];
-        let additionalTreeIdList: string[];
+        //in order to create a forest, a tree is needed
+        //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
+        //the additional trees which have to be created for the new forest will be created in a different action
+        const firstTreeInForest = action.referenceTreeIdList[0];
+        let additionalTreesForForest: string[];
         if (action.referenceTreeIdList.length > 1) {
-          additionalTreeIdList = action.referenceTreeIdList.slice(1, action.referenceTreeIdList.length);
+          additionalTreesForForest = action.referenceTreeIdList.slice(1, action.referenceTreeIdList.length);
         }
 
         return this.organizerService
@@ -65,13 +67,18 @@ export class WbsEffects {
           .pipe(
             mergeMap((result) => {
               if (result.response.ok) {
-                return [
+                const actionsToReturn: any[] = [
                   WbsActions.createCustomerForestWbsSuccess({ wbsTreeResponse: result.data }),
-                  WbsActions.createAdditionalTreesForForest({
-                    forestId: result.data.forestId,
-                    referenceTreeIdList: additionalTreeIdList,
-                  }),
                 ];
+                if (additionalTreesForForest != null && additionalTreesForForest.length > 0) {
+                  actionsToReturn.push(
+                    WbsActions.createAdditionalTreesForForest({
+                      forestId: result.data.forestId,
+                      referenceTreeIdList: additionalTreesForForest,
+                    })
+                  );
+                }
+                return actionsToReturn;
               } else {
                 return [
                   WbsActions.wbsSetupError({
@@ -221,30 +228,30 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
       switchMap((action) => {
-        const treeToCreate = [];
+        const treesToCreate = [];
         return this.organizerService.listTrees(action.forestId).pipe(
           map((result) => {
             action.referenceTreeIdList.forEach((treeId) => {
               if (result.data.items.find((tree) => tree.id === treeId) == null) {
-                treeToCreate.push(treeId);
+                treesToCreate.push(treeId);
               }
             });
 
-            if (treeToCreate.length > 0) {
+            if (treesToCreate.length > 0) {
               return WbsActions.createAdditionalTreesForForest({
                 forestId: action.forestId,
-                referenceTreeIdList: treeToCreate,
+                referenceTreeIdList: treesToCreate,
               });
             }
             return WbsActions.setCustomerTrees({
               customerTrees: result.data.items,
             });
-          })
+          }),
+          catchError((error) =>
+            of(WbsActions.wbsSetupError({ message: 'List Customer Wbs Trees request failed!', error }))
+          )
         );
-      }),
-      catchError(async (error) =>
-        WbsActions.wbsSetupError({ message: 'List Customer Wbs Trees request failed!', error })
-      )
+      })
     )
   );
 
@@ -259,12 +266,12 @@ export class WbsEffects {
         return zip(...additionalTrees).pipe(
           map((result) =>
             WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result.map((item) => item.data) })
+          ),
+          catchError((error) =>
+            of(WbsActions.wbsSetupError({ message: 'Create Additional Trees For Forest request failed!', error }))
           )
         );
-      }),
-      catchError(async (error) =>
-        WbsActions.wbsSetupError({ message: 'Create Additional Trees For Forest request failed!', error })
-      )
+      })
     )
   );
 
