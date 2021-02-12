@@ -163,6 +163,8 @@ describe('GraphicalTakeoffComponent', () => {
       unloadTakeoff() {},
       convertDrawing(){},
       clearSession(){},
+      editDrawingScale() {},
+      saveCalibratedDrawingScale() {},
       userId$: of(),
       contentProviders$: of([{}])
     };
@@ -227,9 +229,7 @@ describe('GraphicalTakeoffComponent', () => {
       suggestedScale$: of({}),
       allDrawings$: of(),
       loadAllScales() {},
-      deleteDrawing() {},
-      editDrawingScale() {},
-      saveCalibratedDrawingScale() {}
+      deleteDrawing() {}
     };
 
     const mockDrawingConfig = <any> {
@@ -772,8 +772,8 @@ describe('GraphicalTakeoffComponent', () => {
       });
 
       describe('onCalibrateComplete', () => {
-        it('should call saveCalibratedDrawingScale and editDrawingScale from drawingsfacade with metric scale', () => {
-          const drawingsFacade = TestBed.inject(DrawingsFacade);
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with metric scale', () => {
+          const stateService = TestBed.inject(StateService);
 
           component.activeDrawing = {
             id: 'activeDrawingId',
@@ -790,21 +790,21 @@ describe('GraphicalTakeoffComponent', () => {
             drawingLength: '1'
           };
 
-          spyOn(drawingsFacade, 'saveCalibratedDrawingScale');
-          spyOn(drawingsFacade, 'editDrawingScale');
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
           spyOn(component, 'onCancelCalibrateScaleEvent');
 
           component.onCalibrateComplete();
 
-          expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
             name: '10.00cm = 1.00m'
           }));
-          expect(drawingsFacade.editDrawingScale).toHaveBeenCalled();
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
           expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         });
 
-        it('should call saveCalibratedDrawingScale and editDrawingScale from drawingsfacade with imperial scale', () => {
-          const drawingsFacade = TestBed.inject(DrawingsFacade);
+        it('should call saveCalibratedDrawingScale and editDrawingScale from stateService with imperial scale', () => {
+          const stateService = TestBed.inject(StateService);
 
           component.activeDrawing = {
             id: 'activeDrawingId',
@@ -821,16 +821,16 @@ describe('GraphicalTakeoffComponent', () => {
             drawingLength: '1'
           };
 
-          spyOn(drawingsFacade, 'saveCalibratedDrawingScale');
-          spyOn(drawingsFacade, 'editDrawingScale');
+          spyOn(stateService, 'saveCalibratedDrawingScale');
+          spyOn(stateService, 'editDrawingScale');
           spyOn(component, 'onCancelCalibrateScaleEvent');
 
           component.onCalibrateComplete();
 
-          expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
+          expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(jasmine.objectContaining({
             name: '10.00" = 1\''
           }));
-          expect(drawingsFacade.editDrawingScale).toHaveBeenCalled();
+          expect(stateService.editDrawingScale).toHaveBeenCalled();
           expect(component.onCancelCalibrateScaleEvent).toHaveBeenCalled();
         });
 
