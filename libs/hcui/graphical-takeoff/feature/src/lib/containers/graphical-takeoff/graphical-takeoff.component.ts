@@ -216,6 +216,8 @@ export class GraphicalTakeoffComponent implements OnInit {
           this.estimateTakeoffFacade.toggleAddTakeoffItemSlider(true);
         }
       });
+
+      //Dispatch an action to create a new Annotation object
   }
 
   processActiveCommand(command){
@@ -273,6 +275,7 @@ export class GraphicalTakeoffComponent implements OnInit {
         // const rawShapes = this.extractRawShape(this.activeRun);
         // this.takeoffFacade.updateRun(null, rawShapes, this.isEUContent);
         console.log('New Run updated - Count', count);
+          //Dispatch an action to update the current 'Annotation' object
         break;
     }
   }
