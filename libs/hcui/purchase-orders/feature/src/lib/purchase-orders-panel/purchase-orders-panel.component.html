@@ -9,7 +9,7 @@
   [showCloseBtn]="true"
   (close)="this.closePanel()">
   <ng-template #headerTitleTemplate *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
-    <h2 class="title">{{ t('panelTitle') }}</h2>
+    <h2 class="title" #purchaseOrdersPanelTitle></h2>
   </ng-template>
   <ng-template #panelContent *transloco="let t; read: 'purchaseOrders.purchaseOrdersPanel'">
     <div class="panel-content">
@@ -64,8 +64,7 @@
       <button class="t-button secondary-color --small" id="cancelCreateNewPurchaseOrder" (click)="closePanel()">
         {{ t('cancelButton') }}
       </button>
-      <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()">
-        {{ t('createButton') }}
+      <button class="t-button --small" id="createNewPurchaseOrder" (click)="closePanel()" #purchaseOrdersOkButton>
       </button>
     </div>
   </ng-template>
