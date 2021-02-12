@@ -27,7 +27,7 @@ describe('TakeoffAddItemComponent', () => {
     priceTotal: 0,
     priceLaborUnit: 100,
     priceLaborUnitDisplayValue: '100',
-    size: 'No Size',
+    sizeString: 'No Size',
     sizes: [],
     unitPrice: 1,
     quantity: 0,

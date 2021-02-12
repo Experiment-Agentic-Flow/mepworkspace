@@ -1,12 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesSearchAdapter } from './assemblies-search.adapter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AssemblySearchService } from '../services/assembly-search.service';
+import { of } from 'rxjs';
 
 describe('AssembliesSearchAdapter', () => {
+  const assemblySearchSeriveStub = {
+    search() {},
+  };
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [AssembliesSearchAdapter],
+      providers: [
+        AssembliesSearchAdapter,
+        { provide: AssemblySearchService, useFactory: () => assemblySearchSeriveStub },
+      ],
     });
   });
 
@@ -28,11 +36,27 @@ describe('AssembliesSearchAdapter', () => {
   describe('search', () => {
     it('should return search results in the correct fromat', () => {
       const subject = TestBed.inject(AssembliesSearchAdapter);
-      
-      let output = [];
-      subject.runSearchQuery({ searchTerm: 'kit' }).subscribe((searchResults) => (output.push(searchResults)));
+      const assemblySearchService = TestBed.inject(AssemblySearchService);
+      const searchTerm = 'kit';
 
-      expect(output[0]).toEqual({ data: [] });
+      spyOn(assemblySearchService, 'search')
+        .withArgs({ searchWords: searchTerm })
+        .and.returnValue(
+          of([
+            { id: '1', assemblyName: 'assemblyName 1' },
+            { id: '2', assemblyName: 'assemblyName 2' },
+          ])
+        );
+
+      const emits = [];
+      subject.runSearchQuery({ searchTerm }).subscribe((searchResults) => emits.push(searchResults));
+
+      expect(emits[0]).toEqual({
+        data: [
+          { id: '1', assemblyName: 'assemblyName 1' },
+          { id: '2', assemblyName: 'assemblyName 2' },
+        ],
+      });
     });
   });
 });
