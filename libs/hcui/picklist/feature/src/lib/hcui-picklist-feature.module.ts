@@ -23,6 +23,7 @@ import { SystemUpdateComponent } from './components/system-update/system-update.
 import { PicklisteditComponent } from './components/picklistedit/picklistsedit.component';
 import { PicklisteditjobitemComponent } from './components/picklisteditjobitem/picklisteditjobitem.component';
 import { ShareModule } from '@hcworkspace/share';
+import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { AssignScheduleComponent } from './components/assign-schedule/assign-schedule.component';
@@ -51,8 +52,9 @@ export const picklistRoutes: Route[] = [
     NgSelectModule,
     FormsModule,
     ShareModule,
+    HcuiSharedUiModule,
     TranslocoModule,
-    DragDropModule,
+    DragDropModule
   ],
   declarations: [
     PicklistComponent,

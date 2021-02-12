@@ -31,7 +31,7 @@ import { DxSelectBoxModule, DxFormModule, DxCheckBoxModule, DxTemplateModule, Dx
 import { DxDataGridModule, DxTreeListModule} from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { LoadingSpinnerComponent } from './components/loading-spinner/loading-spinner.component';
-import { MatProgressSpinnerModule } from '@angular/material';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @NgModule({
   imports: [

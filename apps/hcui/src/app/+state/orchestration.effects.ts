@@ -435,6 +435,18 @@ export class OrchestrationEffects {
   );
 
   @Effect()
+  takeoffUpdateEstimateVersion$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATION),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      return url.startsWith('/takeoff') || url.startsWith('/ticksheet');
+    }),
+    map(() => new UpdateEstimateVersion())
+  );
+
+  @Effect()
   updateEstimateVersion$ = this.actions$.pipe(
     ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
     concatMap((action) => of(action).pipe(
