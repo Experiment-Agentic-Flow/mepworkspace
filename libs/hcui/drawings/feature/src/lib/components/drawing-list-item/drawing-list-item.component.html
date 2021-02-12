@@ -45,7 +45,7 @@
       {{drawing.createdDate | date : 'HH:mm a'}}
     </div>
 
-    <div class="col-1 drawing-icons">
+    <div *ngIf="!isNewGraphicalTakeoff" class="col-1 drawing-icons">
       <i *ngIf="drawing.createdDate" class="ticons ticons-trash_outline" id="iconDeleteDrawing"
         (click)="deleteDrawing.emit(drawing)" data-test="drawing-delete-button">
       </i>

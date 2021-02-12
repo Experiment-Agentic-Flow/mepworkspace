@@ -4,9 +4,9 @@ import { StateService } from '@hcworkspace/hcui/takeoff/data-access';
 import { Observable } from 'rxjs';
 import { LicenseFacade } from '@hcworkspace/hcui/mep-license/data-access';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { FeatureToggleData } from '@hcworkspace/data-models/estimate-models';
 import { PicklistsFacade, TakeoffPartView } from '@hcworkspace/hcui/picklist/data-access';
+import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffStateService extends StateService {
@@ -14,7 +14,7 @@ export class TakeoffStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isEUContent$: Observable<boolean>;
   isCHLicense$: Observable<boolean>;
-  contentProviders$: Observable<ContentProviderConfig[]>;
+  contentProviders$: Observable<ContentProvider[]>;
   customItem$: Observable<TakeoffPartView>;
   hideSystems$: Observable<boolean>;
 

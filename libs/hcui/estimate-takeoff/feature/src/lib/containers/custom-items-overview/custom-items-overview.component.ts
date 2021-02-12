@@ -1,31 +1,58 @@
-import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
-import { Component, OnInit } from '@angular/core';
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
-import { filter, take } from 'rxjs/operators';
+import { EstimateLineItem } from '@hcworkspace/data-models/estimate-models';
+import { Observable } from 'rxjs';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { EstimateLineItemService, FilterOptions } from '@hcworkspace/hcui/estimate-takeoff/data-access';
+import DataSource from 'devextreme/data/data_source';
+import { combineLatest, from } from 'rxjs';
+import { filter, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
 
 @Component({
   selector: 'mep-custom-items-overview',
   templateUrl: './custom-items-overview.component.html',
   styleUrls: ['./custom-items-overview.component.scss'],
 })
-export class CustomItemsOverviewComponent implements OnInit {
-  constructor(private stateService: StateService) {}
+export class CustomItemsOverviewComponent implements OnInit, OnDestroy {
+  itemsDataSource: DataSource;
+  isAlive = true;
+  isCustomItemSubmitted$: Observable<boolean>;
+  isCustomItemSpinnerVisible$: Observable<boolean>;
+
+  constructor(private stateService: StateService, private estimateItemService: EstimateLineItemService) {
+    combineLatest([this.stateService.selectedEstimateId$, this.stateService.accessToken$])
+      .pipe(takeWhile(() => this.isAlive))
+      .subscribe(([selectedEstimateId, accessToken]) => {
+        const filter: FilterOptions = {
+          estimateId: selectedEstimateId,
+          catalog: 'Custom',
+        };
+        this.itemsDataSource = this.estimateItemService.loadItems(this.itemsDataSource, accessToken, filter);
+      });
+
+    this.isCustomItemSubmitted$ = this.estimateItemService.isCustomItemSubmitted$;
+    this.isCustomItemSpinnerVisible$ = this.estimateItemService.isCustomItemSpinnerVisible$;
+  }
 
   ngOnInit() {}
 
-  onCustomItemFormSubmit(eventObject) {
+  onCustomItemFormSubmit(eventObject: { estimateItem: EstimateLineItem; node: WbsNode }) {
+    this.estimateItemService.updateCustomItemSpinnerSource(true);
+
     const estimateLineItem: EstimateLineItem = eventObject.estimateItem;
     const node: WbsNode = eventObject.node;
 
     this.stateService.featureWBS$.pipe(take(1)).subscribe((featureWBS) => {
       if (featureWBS) {
-        if (node.id != null) {
+        if (node.id == null && node.nodeName == null) {
+          //no tag has been selected
+          this.addEstimateLineItem(estimateLineItem);
+        } else if (node.id != null) {
           //the selected tag exists
           this.buildWbsMetadata(estimateLineItem, node);
-          this.stateService.addEstimateLineItem(estimateLineItem);
+          this.addEstimateLineItem(estimateLineItem);
         } else {
-          //when the selected tag doesn't not exists, the tag will be created (new node) firstly, followed by adding the item to EstimateLineItem service
+          //when the selected tag doesn't exists, the tag will be created (new node creation), followed by adding the item to EstimateLineItem service
           this.stateService.prepareWbsNodeCreation(node.nodeName);
           this.stateService.wbsLastCreatedNode$
             .pipe(
@@ -34,11 +61,25 @@ export class CustomItemsOverviewComponent implements OnInit {
             )
             .subscribe((createdNode) => {
               this.buildWbsMetadata(estimateLineItem, createdNode);
-              this.stateService.addEstimateLineItem(estimateLineItem);
+              this.addEstimateLineItem(estimateLineItem);
             });
         }
       } else {
-        this.stateService.addEstimateLineItem(estimateLineItem);
+        this.addEstimateLineItem(estimateLineItem);
+      }
+    });
+  }
+  ngOnDestroy(): void {
+    this.isAlive = false;
+  }
+
+  private addEstimateLineItem(estimateItem: EstimateLineItem) {
+    const newItemRequest$ = from(this.itemsDataSource.store().insert(estimateItem));
+    newItemRequest$.pipe(take(1)).subscribe((result: EstimateLineItem) => {
+      if (result && result.id) {
+        this.itemsDataSource.reload();
+        this.estimateItemService.updateCustomItemSubmittedSource(true);
+        this.estimateItemService.updateCustomItemSpinnerSource(false);
       }
     });
   }

@@ -1,4 +1,3 @@
-import { ModuleWithProviders, NgModule } from '@angular/core';
 import { DxButtonModule } from 'devextreme-angular';
 import { CommonModule } from '@angular/common';
 import { SharedContentSearchDataAccessModule } from '@hcworkspace/shared/content-search/data-access';
@@ -14,6 +13,7 @@ import { ContentSearchComponent } from './container/content-search/content-searc
 import { UtilsCommonModule } from '@hcworkspace/utils-common';
 import { overrideTranslations, scopeLoader, scopeName } from './transloco.scope';
 import { SharedUiModule } from '@hcworkspace/shared/ui';
+import { NgModule } from '@angular/core';
 
 @NgModule({
   imports: [

@@ -7,4 +7,5 @@ export const summaryConfig: SummaryDataAccessConfig =
   summaryV2_URI: environment.summaryV2_URI,
   pricingUpdateURI: environment.pricingUpdateURI,
   production: environment.production,
+  estimateLineItemURI: environment.estimateLineItemURI
 }

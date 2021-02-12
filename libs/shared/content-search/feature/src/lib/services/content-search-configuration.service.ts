@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { ContentProviderConfig } from "../models/content-provider-config";
+import { ContentSearchProviderConfig } from "../models/content-search-provider-config";
 import { ContentSearchOptions } from "../models/content-search-options";
 
 @Injectable({ providedIn: 'root' })
@@ -14,7 +14,7 @@ export class ContentSearchConfigurationService {
     this.contentSearchOptions = new ContentSearchOptions();
   }
 
-  validateProviderConfig(providerConfig: ContentProviderConfig) {
+  validateProviderConfig(providerConfig: ContentSearchProviderConfig) {
     if (!providerConfig) { throw new Error('Invalid provider configuration'); }
     if (!providerConfig.providerName) { throw new Error('Invalid provider configuration. A name for the provider must be specified'); }
     if (!providerConfig.providerKey) { throw new Error('Invalid provider configuration. A key for the provider must be specified'); }

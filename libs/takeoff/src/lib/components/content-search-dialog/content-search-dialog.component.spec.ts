@@ -42,8 +42,7 @@ describe('ContentSearchDialogComponent', () => {
       langChanges$: of()
     };
     const contentSearchServiceStub = {
-      addContentProvider() {},
-      removeContentProviders() {},
+      addSearchProvider() {},
       options: {
         actions: {
           addSearchItem: {},
@@ -214,10 +213,10 @@ describe('ContentSearchDialogComponent', () => {
 
   it('should configure content search with a provider', () => {
     const providerFactory = TestBed.inject(StateService) as StateService;
-    providerFactory.contentProviders$ = of(<any>[{ providerName: 'content-provider' }]);
+    providerFactory.contentProviders$ = of(<any>[{ contentSearchConfig: { providerName: 'search-provider-name' } }]);
 
     const contentSearchService = TestBed.inject(ContentSearchService) as ContentSearchService;
-    contentSearchService.addContentProviders = jasmine.createSpy('addContentProviders');
+    contentSearchService.addSearchProviders = jasmine.createSpy('addSearchProviders');
 
     const fixture = TestBed.createComponent(ContentSearchDialogComponent);
     const component = fixture.componentInstance;
@@ -231,7 +230,7 @@ describe('ContentSearchDialogComponent', () => {
     popup.onInitialized.emit();
 
     // Assert
-    expect(contentSearchService.addContentProviders).toHaveBeenCalledWith([{ providerName: 'content-provider' }]);
+    expect(contentSearchService.addSearchProviders).toHaveBeenCalledWith([{ providerName: 'search-provider-name' }]);
   });
 
   it('should close the dialog when an item is added', () => {
