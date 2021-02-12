@@ -15,6 +15,7 @@ export class EstimateLineItemSummaryService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, accessToken),
       loadUrl: `${this.summaryConfig.estimateLineItemURI}/summary/${estimateId}`,
+      updateUrl: `${this.summaryConfig.estimateLineItemURI}/records`,
       errorHandler: (error) => this.onErrorHandler(error)
     };
     
