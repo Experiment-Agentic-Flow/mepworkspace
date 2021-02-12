@@ -20,7 +20,7 @@ export interface DxGridOptions {
   keyExpr: string;
   noDataText: string;
   paging: DxPagingOptions;
-  remoteOperations: boolean;
+  remoteOperations: any;
   selection: {};
   showBorders: boolean;
   showColumnHeaders: boolean;
