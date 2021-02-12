@@ -560,6 +560,7 @@
   },
   "graphicalTakeoff":{
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },

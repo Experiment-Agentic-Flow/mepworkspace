@@ -560,6 +560,7 @@
   },
   "graphicalTakeoff":{
     "loading": "Chargement",
+    "filterList": "Filtrer la liste",
     "footer": {
       "scale": "Échelle"
     },
