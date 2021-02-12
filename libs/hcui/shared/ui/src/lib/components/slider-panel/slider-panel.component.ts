@@ -51,6 +51,8 @@ export class SliderPanelComponent implements OnInit {
   @Input('canTrapFocus') public canTrapFocus: boolean= false;
   @Input('direction') public slideDirection: string = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
+  @Input('panelHeight') public panelHeight: string = null;
+  @Input('panelTopPosition') public panelTopPosition: string = null;
   @Input('showCloseBtn') public showCloseBtn = true;
 
   @Input() public showMepBusy = false;

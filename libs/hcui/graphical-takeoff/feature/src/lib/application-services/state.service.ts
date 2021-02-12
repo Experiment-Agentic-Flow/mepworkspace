@@ -2,6 +2,7 @@ import {Drawing, Scale} from '@hcworkspace/hcui/drawings/data-access';
 import { Observable } from "rxjs";
 import { AuditTrailRecord, CanvasCommand, TakeoffViewModel } from "@hcworkspace/data-models/estimate-models";
 import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 
 export abstract class StateService {
   abstract accessToken$: Observable<string>;
@@ -27,4 +28,6 @@ export abstract class StateService {
   abstract unloadTakeoff();
   abstract contentProviders$: Observable<ContentProvider[]>
   abstract convertingDrawings$: Observable<Drawing[]>;
+  abstract contentViewType$: Observable<ContentViewType>;
+  abstract currencySymbol$: Observable<string>;
 }

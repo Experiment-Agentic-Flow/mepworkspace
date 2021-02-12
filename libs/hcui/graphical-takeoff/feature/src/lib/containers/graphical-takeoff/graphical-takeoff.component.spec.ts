@@ -30,6 +30,7 @@ import { UiCommonModule } from "@hcworkspace/ui-common";
 import { Component, EventEmitter, Input, Output} from '@angular/core';
 import { ContentSearchService } from '@hcworkspace/shared/content-search/feature';
 import { CalibrateDrawingPaneComponent } from '../../components/calibrate-drawing-pane/calibrate-drawing-pane.component';
+import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -164,7 +165,9 @@ describe('GraphicalTakeoffComponent', () => {
       convertDrawing(){},
       clearSession(){},
       userId$: of(),
-      contentProviders$: of([{}])
+      contentProviders$: of([{}]),
+      contentViewType$: of(),
+      currencySymbol$: of()
     };
 
     const MEPCanvasStub = {
@@ -238,7 +241,21 @@ describe('GraphicalTakeoffComponent', () => {
       options: {
         persistSearchState: false
       },
-      addSearchProvider() {}
+      addSearchProvider() {},
+      events: {
+        searchItemAdded$: of({})
+      }
+    };
+
+    const estimateTakeoffFacadeStub = {
+      isAddTakeoffItemSliderOpened$: of(false),
+      getSelectedEstimateLineItem$: of({}),
+      toggleAddTakeoffItemSlider: () => {},
+      resetSelectedEstimateLineItem: () => {}
+    };
+
+    const estimateLineItemServiceStub = {
+      createEstimateLineItemFromCatalog: () => {}
     };
 
     TestBed.configureTestingModule({
@@ -255,6 +272,8 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: MEPCanvas, useFactory: () => MEPCanvasStub },
         { provide: DrawingsDataAccessConfig, useFactory: () => mockDrawingConfig },
         { provide: ContentSearchService, useFactory: () => contentSearchServiceStub},
+        { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub }
       ]
     })
     .compileComponents();
@@ -839,8 +858,24 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(stateService.selectDrawing).toHaveBeenCalledWith("selectedDrawingId_1234");
     });
+  });
 
-    
+  describe('estimateLineItem form', () => {
+
+    it('onCancelForm should call estimateTakeoffFacade', () => {
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+
+      spyOn(estimateTakeoffFacade, 'toggleAddTakeoffItemSlider');
+      spyOn(estimateTakeoffFacade, 'resetSelectedEstimateLineItem');
+
+      component.onCancelForm();
+
+      expect(estimateTakeoffFacade.toggleAddTakeoffItemSlider).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.resetSelectedEstimateLineItem).toHaveBeenCalled();
+    })
 
   });
 
