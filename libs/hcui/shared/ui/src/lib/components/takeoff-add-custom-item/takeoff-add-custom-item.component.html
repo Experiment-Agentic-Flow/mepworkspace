@@ -27,7 +27,7 @@
           (quantitySubmitted)="onFormSubmit()"
         ></mep-item-quantity>
       </div>
-      <div class="wbs-form" *ngIf="featureWBS$ | async">
+      <div class="wbs-form" *ngIf="featureWbs">
         <mep-work-breakdown-selection #workBreakdownSelection [form]="itemForm" [items]="wbsNodes$ | async">
         </mep-work-breakdown-selection>
       </div>
