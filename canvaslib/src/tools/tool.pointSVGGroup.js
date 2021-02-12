@@ -6,6 +6,8 @@ var MEPCanvas = (function(self) {
  *  canvas.manager.js init calls bindToolPointSVGGroup
  *  set self.tool.name = 'pointGroup' to activate
  * 
+ *  Primary use is for the Count takeoff workflow.  Each click creates a new circle the quantity of which is used to update the audit trail entry.
+ * 
  *  Callbacks:
  *            self.CALLBACK.getCurrentRunCallBack
  *            self.CALLBACK.cancelRunCallBack
