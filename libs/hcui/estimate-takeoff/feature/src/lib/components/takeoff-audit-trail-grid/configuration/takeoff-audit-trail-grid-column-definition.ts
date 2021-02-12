@@ -15,20 +15,20 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoff.grid.catalogueNumber'),
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   itemDescription = createColumnOptions({
     dataField: 'itemDescription',
     caption: this.translocoService.translate('estimateTakeoff.grid.itemDescription'),
     width: 300,
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   quantity = createColumnOptions({
@@ -36,7 +36,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'quantity',
     caption: this.translocoService.translate('estimateTakeoff.grid.quantity'),
     cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell'
+    allowEditing: true,
   });
 
   price = createColumnOptions({
@@ -45,7 +45,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   discountMultiplier = createColumnOptions({
@@ -72,7 +72,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoff.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowEditing: true,
     editorOptions: { format: '#0.00', step: 0 },
     validationRules: [
       createRangeRule({
@@ -81,6 +80,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.netPrice'),
       }),
     ],
+    cssClass: 'read-only-cell',
   });
 
   labor = createColumnOptions({
@@ -90,7 +90,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoff.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
-    allowEditing: true,
     editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
       createRangeRule({
@@ -98,13 +97,14 @@ export class TakeoffAuditTrailGridColumnDefinition {
         message: this.translocoService.translate('estimateTakeoff.laborGreater'),
       }),
     ],
+    cssClass: 'read-only-cell',
   });
 
   pricePerUnit = createColumnOptions({
     dataField: 'priceLaborUnitDisplayValue',
     caption: this.translocoService.translate('estimateTakeoff.grid.priceLaborUnit'),
     customCellTemplate: { templateName: 'priceLaborUnitTemplate', component: PriceLaborUnitCellTemplateComponent },
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   totalPrice = createColumnOptions({
@@ -114,7 +114,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     summaryDecimalPlaces: 2,
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 
   totalLabor = createColumnOptions({
@@ -125,6 +125,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     )})`,
     cellTemplate: 'precisionThreeCell',
     summaryDecimalPlaces: 3,
-    cssClass: 'read-only-cell'
+    cssClass: 'read-only-cell',
   });
 }

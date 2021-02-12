@@ -12,6 +12,10 @@
         }
       }
     }
+
+    &.dx-data-row{
+      border-color: $tb_common_row_border_color;
+    }
   }
 
   .dx-datagrid {
@@ -31,7 +35,6 @@
         td {
           padding: $tb_common_row_padding_top_bottom $tb_common_row_padding_left_right;
           background-color: $tb_common_row_background_color;
-          border-color: $tb_common_row_border_color;
 
           > div.dx-template-wrapper {
             background-color: $tb_common_row_background_color;
