@@ -560,6 +560,7 @@
   },
   "graphicalTakeoff":{
     "loading": "Loading",
+    "filterList": "Filter list",
     "footer": {
       "scale": "Scale"
     },
@@ -568,7 +569,6 @@
     },
     "upload": "Upload",
     "uploadYourDrawingsModalTitle": "Upload your drawings"
-
   },
   "estimateTakeoff": {
     "deleteItemAuditTrailButton": "Delete",
