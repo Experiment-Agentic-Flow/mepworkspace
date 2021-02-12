@@ -3,7 +3,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/hcui/estimate-takeoff/data
 import { Injectable } from '@angular/core';
 import { Effect, Actions, ofType, createEffect } from '@ngrx/effects';
 import { Router } from '@angular/router';
-import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take } from 'rxjs/operators';
+import { tap, filter, switchMapTo, map, switchMap, withLatestFrom, mergeMap, catchError, take, concatMap } from 'rxjs/operators';
 
 import {
   EstimatesActionTypes,
@@ -12,6 +12,7 @@ import {
   LoadEstimateFinalPricing,
   EstimateFinalPricingLoaded,
   LoadFinalPricingError,
+  EditEstimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { CloseoutActionTypes, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 
@@ -41,6 +42,8 @@ import { ApplyPricingUpdateSuccess, SummaryActionTypes } from '@hcworkspace/hcui
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { CookieService } from 'ngx-cookie-service';
 import * as OrchestrationActions from './orchestration.actions';
+import { DrawingsActionTypes, DrawingsFacade, fromDrawingsActions, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MepAuthenticateFacade,
   MepCredentialService,
@@ -66,6 +69,7 @@ export class OrchestrationEffects {
     private mcaaFacade: McaaFacade,
     private cookieService: CookieService,
     private appSettingsFacade: ApplicationSettingsFacade,
+    private drawingFacade: DrawingsFacade,
     private aptrinsicService: AptrinsicService
   ) {}
 
@@ -429,6 +433,47 @@ export class OrchestrationEffects {
     ofType(OrchestrationActions.navigateToCustomers),
     tap(() => this.router.navigate(['customers']))
   );
+
+  @Effect()
+  takeoffUpdateEstimateVersion$ = this.actions$.pipe(
+    ofType(ROUTER_NAVIGATION),
+    map((r: RouterNavigationAction) => ({
+      url: r.payload.routerState.url,
+    })),
+    filter(({ url }) => {
+      return url.startsWith('/takeoff') || url.startsWith('/ticksheet');
+    }),
+    map(() => new UpdateEstimateVersion())
+  );
+
+  @Effect()
+  updateEstimateVersion$ = this.actions$.pipe(
+    ofType(DrawingsActionTypes.UpdateEstimateVersion, EstimatesActionTypes.DuplicatedUpdateEstimateVersion),
+    concatMap((action) => of(action).pipe(
+      withLatestFrom(this.licenseFacade.featureNewTakeoff$, this.estimatesFacade.selectedEstimates$, this.licenseFacade.featureScheduleItems$, this.drawingFacade.allDrawings$),
+      filter(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+        const hasDigitalDrawing = allDrawings.filter(d => d.isDigitalDrawing);
+        if( featureNewTakeoff === false){
+          return false;
+        }
+        if(hasDigitalDrawing.length !== 0 ){
+          return false;
+        }
+        if(selectedEstimate.version == 2){
+           return false;
+        }
+        if((selectedEstimate.region === 'US' || selectedEstimate.region === 'CA') && selectedEstimate.industry === DiscriminatorIndustry.Mechanical){
+          return false;
+        }
+        return true;
+      }),
+    )),
+    map(([action, featureNewTakeoff, selectedEstimate, featureScheduleItems, allDrawings]) => {
+      selectedEstimate.version = 2;
+      return new EditEstimate(selectedEstimate,featureScheduleItems );
+    })
+  );
+
 
   navigateApiError(errorString: any) {
     const errorStringText = JSON.stringify(errorString);

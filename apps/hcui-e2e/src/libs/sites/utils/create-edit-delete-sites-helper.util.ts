@@ -12,12 +12,14 @@ export async function createNewSite(siteName: string, addrLine1: string, addrLin
     await sitesDetailsPage.enterValueInCityField(cityName);
     await sitesDetailsPage.enterValueInStateField(stateName);
     await sitesDetailsPage.enterValueInPostalCodeField(postalCode);
-    await sitesDetailsPage.clickDropdownCountry();
-    await sitesDetailsPage.selectOneCountry();
-    await sitesDetailsPage.clickSaveButton();     
-}
+    if(postalCode === "PO123") {
+        await sitesDetailsPage.clickDropdownCountry();
+        await sitesDetailsPage.selectOneCountry(); 
+    }  
+        await sitesDetailsPage.clickSaveButton();  
+    }         
 
-export async function createSiteWithMandatoryField(siteName: string) {
+    export async function createSiteWithMandatoryField(siteName: string) {
     const sitesPage = new SitesPage();
     const sitesDetailsPage = new SitesDetailsPage();
     await sitesPage.clickCreateNewButton();
@@ -59,10 +61,12 @@ export async function editSite(siteName: string, addrLine1: string, addrLine2: s
     await sitesDetailsPage.enterValueInCityField(cityName);
     await sitesDetailsPage.enterValueInStateField(stateName);
     await sitesDetailsPage.enterValueInPostalCodeField(postalCode);
-    await sitesDetailsPage.clickDropdownCountry();
-    await sitesDetailsPage.selectOtherCountry();
-    await sitesDetailsPage.clickSaveButton();     
-}
+    if(postalCode === "EditedPO123") {
+        await sitesDetailsPage.clickDropdownCountry();
+        await sitesDetailsPage.selectOtherCountry();
+        }
+        await sitesDetailsPage.clickSaveButton();     
+    }       
 
 export async function editMandatoryFieldForSite(siteName: string) {
     const sitesDetailsPage = new SitesDetailsPage();
@@ -88,13 +92,21 @@ export async function cancelEditSite(siteName: string, addrLine1: string, addrLi
     await sitesDetailsPage.clickCancelButton();     
 }
 
-export async function deleteSite() {
+export async function deleteSite(siteName: String) {
     const sitesPage = new SitesPage();
     const sitesDetailsPage = new SitesDetailsPage();
-    await sitesDetailsPage.clickFirstSite();
-    await sitesDetailsPage.clickDeleteButton();
-    await sitesDetailsPage.isAlertDialogDisplayed();
-    await sitesDetailsPage.acceptAlert();     
+    //await sitesDetailsPage.clickFirstSite();
+    let noOfSites = await sitesPage.rowSites.count();
+    for (let sitesNumber = 0; sitesNumber < noOfSites; sitesNumber++) {
+        const siteNameText = await sitesPage.sitesName.getText();
+        if (siteNameText === siteName) {
+            await sitesPage.sitesName.click();
+            await sitesDetailsPage.clickDeleteButton();
+            await sitesDetailsPage.isAlertDialogDisplayed();
+            await sitesDetailsPage.acceptAlert();
+        }
+    }
 }
+
 
 

@@ -1,6 +1,6 @@
 import { HcuiSharedUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiEstimateTakeoffUiModule } from '@hcworkspace/hcui/estimate-takeoff/ui';
-import { FeatureFlagGuard, UtilsCommonModule } from '@hcworkspace/utils-common';
+import { FeatureFlagGuard } from '@hcworkspace/utils-common';
 import { RouterModule, Route } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -16,7 +16,6 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { AddTakeoffItemComponent } from './components/add-takeoff-item/add-takeoff-item.component';
 import { EstimateTakeoffConfig } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { UiCommonModule } from '@hcworkspace/ui-common';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
@@ -112,7 +111,6 @@ export const estimateTakeoffRoutes: Route[] = [
     TakeoffSearchComponent,
     TakeoffAuditTrailComponent,
     TakeoffAddCustomItemComponent,
-    AddTakeoffItemComponent,
     CustomItemGridComponent,
     CustomItemsOverviewComponent,
     TakeoffAuditTrailGridComponent,

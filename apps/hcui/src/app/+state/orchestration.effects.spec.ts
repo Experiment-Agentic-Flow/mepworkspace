@@ -38,6 +38,9 @@ import {
   EstimateFinalPricingLoaded,
   EstimatesFacade,
   LoadFinalPricingError,
+  DuplicatedUpdateEstimateVersion,
+  EditEstimate,
+  Estimate
 } from '@hcworkspace/hcui/estimates/data-access';
 import { ApiErrorCloseout, CloseoutService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateViewModel, DuplicateEstimateViewModel } from '@hcworkspace/hcui/estimates/data-access';
@@ -70,6 +73,8 @@ import { CompanySettings, EstimationSettings } from '@hcworkspace/data-models/es
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import * as OrchestrationActions from './orchestration.actions';
+import { DrawingsFacade, UpdateEstimateVersion } from '@hcworkspace/hcui/drawings/data-access';
+import { using } from 'jasmine-test-cases';
 import {
   GetSession,
   LoginIsValid,
@@ -131,6 +136,10 @@ describe('Orchestration effects', () => {
       aptrinsicIdentify() {},
     };
 
+    const drawingFacadeStub: DrawingsFacade = <any>{
+      allDrawings$: of([])
+    };
+
     TestBed.configureTestingModule({
       providers: [
         OrchestrationEffects,
@@ -145,6 +154,7 @@ describe('Orchestration effects', () => {
         { provide: McaaFacade, useFactory: () => mcaaFacadeStub },
         { provide: CookieService, useFactory: () => cookieServiceStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         provideMockActions(() => actions$),
       ],
@@ -591,6 +601,23 @@ describe('Orchestration effects', () => {
     expect(subject.clearSearchContent$).toBeObservable(hot('a', { a: ContentSearchActions.cancelSearch() }));
   });
 
+  using
+  .cases('/takeoff', '/ticksheet').it('should be starts with /takeoff or /ticksheet to dispatch UpdateEstimateVersion  on ROUTER_NAVIGATION action', (url) => {
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+    const routerNavigatedAction = {
+      type: ROUTER_NAVIGATION,
+      payload: {
+        routerState: {
+          url: url,
+        },
+      },
+    };
+    actions$ = hot('a', { a: routerNavigatedAction });
+    expect(subject.takeoffUpdateEstimateVersion$).toBeObservable(
+      hot('a', { a: new UpdateEstimateVersion() })
+    );
+  });
+
   it('should dispatch GetSession on ClearCompanySettings action', () => {
     const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
 
@@ -895,6 +922,173 @@ describe('Orchestration effects', () => {
     );
   });
 
+  it('should dispatch EditEstimate on EstimatesActionTypes.DuplicatedUpdateEstimateVersion action', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: 'estimateName',
+      id: 'estimateId',
+      region: 'UK',
+      industry: 'Electrical',
+      version: 1,
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new DuplicatedUpdateEstimateVersion() });
+    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
+  });
+
+  it('should dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: 'estimateName',
+      id: 'estimateId',
+      region: 'CA',
+      industry: 'Electrical',
+      version: 1,
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new UpdateEstimateVersion() });
+    expect(subject.updateEstimateVersion$).toBeObservable(hot('a', { a: new EditEstimate(estimate, true) }));
+  });
+
+  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when featureNewTakeoff is false', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(false);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: 'estimateName',
+      id: 'estimateId',
+      region: 'CA',
+      industry: 'Electrical',
+      version: 1,
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new UpdateEstimateVersion() });
+    const result = [];
+    subject.updateEstimateVersion$.subscribe((data) => {
+      result.push(data);
+    });
+    expect(result[0]).toEqual(undefined);
+  });
+
+  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when estimate has digital drawings ', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: true }]);
+
+    const estimate = <Estimate>{
+      name: 'estimateName',
+      id: 'estimateId',
+      region: 'CA',
+      industry: 'Electrical',
+      version: 1,
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new UpdateEstimateVersion() });
+
+    const result = [];
+    subject.updateEstimateVersion$.subscribe((data) => {
+      result.push(data);
+    });
+    expect(result[0]).toEqual(undefined);
+  });
+
+  it('should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when estimate version is 2 ', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureScheduleItems$ = of(true);
+    licenseFacade.featureNewTakeoff$ = of(true);
+
+    const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+    drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+
+    const estimate = <Estimate>{
+      name: 'estimateName1',
+      id: 'estimateId1',
+      region: 'CA',
+      industry: 'Electrical',
+      version: 2,
+    };
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    estimatesFacade.selectedEstimates$ = of(estimate);
+
+    const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+    actions$ = hot('a', { a: new UpdateEstimateVersion() });
+
+    const result = [];
+    subject.updateEstimateVersion$.subscribe((data) => {
+      result.push(data);
+    });
+    expect(result[0]).toEqual(undefined);
+  });
+
+  using
+    .cases('US', 'UK')
+    .it(
+      'should not dispatch EditEstimate on DrawingsActionTypes.UpdateEstimateVersion action when region is US/CA industry is Mechanical',
+      (regionValue) => {
+        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureScheduleItems$ = of(true);
+        licenseFacade.featureNewTakeoff$ = of(true);
+
+        const drawingFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+        drawingFacade.allDrawings$ = <any>of([{ isDigitalDrawing: false }]);
+
+        const estimate = <Estimate>{
+          name: 'estimateName',
+          id: 'estimateId',
+          region: regionValue,
+          industry: 'Mechanical',
+          version: 1,
+        };
+        const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+        estimatesFacade.selectedEstimates$ = of(estimate);
+
+        const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+
+        actions$ = hot('a', { a: new UpdateEstimateVersion() });
+
+        const result = [];
+        subject.updateEstimateVersion$.subscribe((data) => {
+          result.push(data);
+        });
+        expect(result[0]).toEqual(undefined);
+      }
+    );
   describe('sendGainSightInfo', () => {
     it('should setup the gain sight with customer details', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);

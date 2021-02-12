@@ -273,7 +273,15 @@
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",
-    "nextTakeOff": "Weiter: Stückliste erstellen"
+    "nextTakeOff": "Weiter: Stückliste erstellen",
+    "calibrate": {
+      "title": "Zeichnung kalibrieren",
+      "message": "Klicken Sie auf die Zeichnung, um die Entfernung zwischen zwei bekannten Punkten einzuzeichnen.",
+      "labelUS": "Entfernung in Fuss",
+      "labelMetric": "Entfernung in Metern",
+      "placeholder": "Entfernung eingeben",
+      "setScale": "Masstab setzen"
+    }
   },
   "settingsMenu": {
     "picklistManagement": "Artikelverwaltung",
@@ -685,7 +693,7 @@
       "drawNotificationMessage": "Klicken Sie, um zwei Punkte einer bekannten Entfernung zu zeichnen.",
       "noScale": "Kein Masstab",
       "noScaleSet": "Kein Massstab gesetzt",
-      "calibrateDrawing": "Calibrate Drawing"
+      "calibrateDrawing": "Zeichnung kalibrieren"
     }
   },
   "breakdownFactoring": {
@@ -895,7 +903,13 @@
     "lastNameRequired": "Nachname muss angegeben werden",
     "emailIsInvalid": "E-Mail ist ungültig",
     "oneOrMoreContactsHasInvalidEmail": "Ein oder mehrere Kontakte haben eine ungültige E-Mail-Adresse",
-    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu"
+    "pleaseAddContact": "Bitte fügen Sie zuerst einen Kontakt hinzu",
+    "sidePanelButton": "Kontakt Erstellen",
+    "contactsPanel": {
+      "panelTitle": "Kontakt Erstellen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen"
+    }
   },
   "createCustomItem": {
     "createNewItemPanelTitle": "Ein Artikel erstellen",
@@ -906,7 +920,7 @@
     "pricingSectionHeader": "Preis und Arbeit",
     "priceLabel": "Preis",
     "pricePlaceholder": "0.00",
-    "priceValidationRangeMessage": "Der Preis muss eine Zahl zwischen 0,00 und 99999,00 sein",
+    "priceValidationRangeMessage": "Preis muss zwischen 0.00 und 999'999.00 liegen",
     "pricePerLabel": "Preis / Arbeitseinheit",
     "pricePerPlaceholder": " ",
     "laborLabel": "Arbeit",
@@ -942,18 +956,6 @@
       "cancelButton": "Abbrechen",
       "deleteItemListErrorMessage": "Error with item deletion"
     }
-  },
-  "itemLibraryProvider": {
-    "providerName": "Artikelbibliothek",
-    "catalogueNumber": "Katalognummer",
-    "itemDescription": "Artikel Bezeichnung",
-    "material": "Material",
-    "itemType": "Elementtyp",
-    "size": "Abmessung",
-    "manufacturer": "Hersteller",
-    "price": "Preis",
-    "labor": "Arbeit (Std)",
-    "priceLaborUnit": "Preis / Arbeitseinheit"
   },
   "sites": {
     "title": "Standorte",
@@ -1279,7 +1281,8 @@
   },
   "itemQuantity": {
     "quantity": "Menge",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein"
+    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
+    "quantityPlaceholder": "Menge eingeben"
   },
   "pricingLabor": {
     "pricingAndLabor": "Preisgestaltung und Arbeit",
@@ -1309,12 +1312,12 @@
       "finalPricingSheet": "Endgültige Preisgestaltung",
       "estimateExport": "Offert Export",
       "estimateName": "Offerten-Name",
-      "estimateNumber": "Offerten-ID",
+      "estimateNumber": "Estimate Number",
       "laborUnits": "Arbeitseinheiten",
       "measurementUnits": "Mengeneinheiten",
       "contentLanguage": "Katalogsprache",
       "totalLaborHours": "Arbeitsstunden insgesamt",
-      "estimateTotal": "Projekt insgesamt",
+      "projectTotal": "Projekt insgesamt",
       "finalTotalMarkup": "Endgültige Gesamtaufschläge und Steuern",
       "material": "Material",
       "labor": "Arbeit",
@@ -1331,6 +1334,41 @@
       "subContractors": "Subunternehmer",
       "estimateExportError": "Failed to export estimate",
       "readExcelTemplateError": "Failed to read excel template"
+    },
+    "drawings": {
+      "drawingsSheet": "Zeichnungen",
+      "drawing": "Zeichnung",
+      "uploaded": "Hochgeladen"
+    }
+  },
+  "purchaseOrders": {
+    "title": "Bestellungen",
+    "createPurchaseOrderButton": "Bestellung anlegen",
+    "noPurchaseOrders": "Es sind keine Bestellungen zur Anzeige vorhanden. Tippen Sie auf die Schaltfläche \"Bestellung anlegen\", um eine neue Bestellung anzulegen ",
+    "poNumber": "Bestellnummer",
+    "status": "Status",
+    "supplier": "Lieferant",
+    "description":"Bezeichnung",
+    "dateRequired": "Datum erforderlich",
+    "creationDate":"Datum der Erstellung",
+    "draft": "In Bearbeitung",
+    "confirmed": "Bestätigt",
+    "purchaseOrdersPanel": {
+      "panelTitle": "Bestellung anlegen",
+      "cancelButton": "Abbrechen",
+      "createButton": "Erstellen",
+      "deleteButton": "Löschen",
+      "purchaseOrderNumber": "Bestellnummer",
+      "purchaseOrderNumberPlaceholder": "Bestellnummer eingeben",
+      "purchaseOrderDescription": "Bezeichnung",
+      "purchaseOrderDescriptionPlaceholder": "Beschreibung eingeben",
+      "purchaseOrderStatus": "Status",
+      "purchaseOrderInternalNotes": "Interne Notizen",
+      "purchaseOrderInternalNotesPlaceholder": "Interne Notizen eingeben",
+      "statuses": {
+        "draft": "In Bearbeitung",
+        "confirmed": "Bestätigt"
+      }
     }
   }
 }

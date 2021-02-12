@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { WbsStateApiService } from './wbs-state.service';
 import { EMPTY, of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/application-settings';
+import { EstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared/mep-authenticate/data-access';
 
 describe('WbsStateService', () => {
@@ -11,6 +13,11 @@ describe('WbsStateService', () => {
 
   const appSettingsFacadeStub = <any>{
     companySettings$: EMPTY
+  };
+
+  const estimatesFacadeStub = <any>{
+    selectedEstimateIndustry$: EMPTY,
+    selectedEstimateRegion$: EMPTY
   };
 
   beforeEach(() =>
@@ -24,8 +31,12 @@ describe('WbsStateService', () => {
         {
           provide: ApplicationSettingsFacade,
           useFactory: () => appSettingsFacadeStub
-        }
-      ]
+        },
+        {
+          provide: EstimatesFacade,
+          useFactory: () => estimatesFacadeStub
+        },
+      ],
     })
   );
 
@@ -51,5 +62,29 @@ describe('WbsStateService', () => {
     subject.companySettings$.subscribe(result => emit.push(result));
 
     expect(emit[0]).toEqual(<any>{});
+  });
+
+  it('should return selectedEstimateIndustry$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const industry = DiscriminatorIndustry.Electrical;
+    estimatesFacade.selectedEstimateIndustry$ = of(industry);
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.estimateIndustry$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(industry);
+  });
+
+  it('should return selectedEstimateRegion$ from EstimatesFacade', () => {
+    const estimatesFacade: EstimatesFacade = TestBed.inject(EstimatesFacade);
+    const region = 'UK';
+    estimatesFacade.selectedEstimateRegion$ = of(region);
+    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
+
+    const emit = [];
+    subject.estimateRegion$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(region);
   });
 });

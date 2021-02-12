@@ -1,12 +1,11 @@
-import { EstimateLineItem } from '@hcworkspace/hcui/estimate-takeoff/data-access';
 import { Observable } from 'rxjs';
-import { ContentProviderConfig } from '@hcworkspace/shared/content-search/feature';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode } from '@hcworkspace/hcui/wbs/data-access';
+import { ContentProvider } from '@hcworkspace/hcui/content-providers/feature';
 
 export abstract class StateService {
-  abstract contentProviders$: Observable<ContentProviderConfig[]>;
+  abstract contentProviders$: Observable<ContentProvider[]>;
   abstract currencySymbol$: Observable<string>;
   abstract selectedEstimateId$: Observable<string>;
   abstract accessToken$: Observable<string>;
@@ -16,6 +15,6 @@ export abstract class StateService {
   abstract isSwissRegion$: Observable<boolean>;
   abstract featureWBS$: Observable<boolean>;
   abstract customerWbsNodes$: Observable<WbsNode[]>;
-  abstract isItemAdded$: Observable<boolean>;
-  abstract addEstimateLineItem(estimateItem: EstimateLineItem);
+  abstract wbsLastCreatedNode$: Observable<WbsNode>;
+  abstract prepareWbsNodeCreation(nodeName: string);
 }

@@ -26,7 +26,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   });
 
   size = createColumnOptions({
-    dataField: 'sizes',
+    dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoff.grid.size'),
     cssClass: 'read-only-cell'
   });
@@ -52,6 +52,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
     alignment: 'right',
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('estimateTakeoff.grid.discountMultiplier'),
+    customCellTemplate: {
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent,
+    },
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0 },
     validationRules: [
