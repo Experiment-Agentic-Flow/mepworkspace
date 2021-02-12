@@ -7,7 +7,7 @@ import { getCurrencySymbol } from '@angular/common';
 import { from, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { RowTemplate } from '../models/row-template.model';
-import { BOM } from '../models/bom.model';
+import { Bom } from '../models/bom.model';
 import { saveAs } from 'file-saver';
 import {
   BomSheetTemplate,
@@ -148,14 +148,15 @@ export class EstimateExportService {
     const bomData = this.getBomData(this.itemRollUp(pricedItems));
 
     let columnWidth = 10;
+    const additionalWidth = 5;
 
     const itemTypeValues = [bomData.itemType.translatedHeader, ...bomData.itemType.values];
     worksheet.getColumn('A').values = itemTypeValues;
     itemTypeValues.forEach((entry) => {
       columnWidth = bomData.itemType.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('A').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('A').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const catalogNumberValues = [bomData.catalogNumber.translatedHeader, ...bomData.catalogNumber.values];
@@ -163,8 +164,8 @@ export class EstimateExportService {
     catalogNumberValues.forEach((entry) => {
       columnWidth = bomData.catalogNumber.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('B').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('B').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const itemDescriptionValues = [bomData.itemDescription.translatedHeader, ...bomData.itemDescription.values];
@@ -172,8 +173,8 @@ export class EstimateExportService {
     itemDescriptionValues.forEach((entry) => {
       columnWidth = bomData.itemDescription.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('C').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('C').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const sizeValues = [bomData.size.translatedHeader, ...bomData.size.values];
@@ -181,24 +182,24 @@ export class EstimateExportService {
     sizeValues.forEach((entry) => {
       columnWidth = bomData.size.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('D').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('D').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const manufacturerValues = [bomData.manufacturer.translatedHeader, ...bomData.manufacturer.values];
     worksheet.getColumn('E').values = manufacturerValues;
     manufacturerValues.forEach((entry) => {
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('E').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('E').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const vendorValues = [bomData.vendor.translatedHeader, ...bomData.vendor.values];
     worksheet.getColumn('F').values = vendorValues;
     vendorValues.forEach((entry) => {
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('F').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('F').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
@@ -225,8 +226,8 @@ export class EstimateExportService {
     priceLaborUnitValues.forEach((entry) => {
       columnWidth = bomData.priceLaborUnit.translatedHeader.length;
       columnWidth = typeof entry === 'string' && entry.length > columnWidth ? entry.length : columnWidth;
-      worksheet.getColumn('K').width = columnWidth + 5;
-      columnWidth = 5;
+      worksheet.getColumn('K').width = columnWidth + additionalWidth;
+      columnWidth = additionalWidth;
     });
 
     const laborValues = [bomData.labor.translatedHeader, ...bomData.labor.values];
@@ -459,9 +460,9 @@ export class EstimateExportService {
   }
 
   getBomData(pricedItemList: PricedItemViewModel[]) {
-    let bomList: BOM[];
+    let bomList: Bom[];
     bomList = pricedItemList.map((pricedItem) => {
-        const bom: BOM = {
+        const bom: Bom = {
         itemType: pricedItem.itemType,
         catalogNumber: pricedItem.catalogueNumber,
         itemDescription: pricedItem.itemDescription,

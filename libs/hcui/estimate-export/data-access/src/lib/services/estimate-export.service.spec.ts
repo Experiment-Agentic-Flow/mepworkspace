@@ -337,59 +337,59 @@ describe('EstimateExportService', () => {
     it('should update BOM worksheet with BOM information', () => {
       const bomData: BomSheetTemplate = {
         itemType: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'itemTypeTestValue'],
           translatedHeader: 'Item type',
         },
         catalogNumber: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'catalogNumberTestValue'],
           translatedHeader: 'Catalog Number',
         },
         itemDescription: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'itemDescriptionTestValue'],
           translatedHeader: 'Item Description',
         },
         size: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'sizeTestValue'],
           translatedHeader: 'Size',
         },
         manufacturer: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'manufacturerTestValue'],
           translatedHeader: 'Manufacturer',
         },
         vendor: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'vendorTestValue'],
           translatedHeader: 'Vendor',
         },
         quantity: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'quantityTestValue'],
           translatedHeader: 'Quantity',
         },
         price: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'priceTestValue'],
           translatedHeader: 'Price',
         },
         discountMultiplier: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'discountMultiplierTestValue'],
           translatedHeader: 'Discount Multiplier',
         },
         netPrice: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'netPriceTestValue'],
           translatedHeader: 'Net Price',
         },
         priceLaborUnit: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'priceLaborUnitTestValue'],
           translatedHeader: 'Price Labor Unit',
         },
         labor: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'laborTestValue'],
           translatedHeader: 'Labor',
         },
         totalPrice: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'totalPriceTestValue'],
           translatedHeader: 'Total Price',
         },
         totalLabor: {
-          values: ['test', 'testTestTesttestTestTesttestTestTest'],
+          values: ['test', 'totalLaborTestValue'],
           translatedHeader: 'Total Labor',
         },
       };
@@ -433,7 +433,9 @@ describe('EstimateExportService', () => {
 
       const estimateExportService = TestBed.inject(EstimateExportService);
       spyOn(estimateExportService, 'getBomData').and.returnValue(bomData);
+
       estimateExportService.exportBom(worksheet, pricedItems);
+
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(bomData.itemType.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(bomData.catalogNumber.translatedHeader);
