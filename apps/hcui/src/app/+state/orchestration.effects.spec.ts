@@ -656,11 +656,18 @@ describe('Orchestration effects', () => {
   });
 
   describe('loadAnnotationsTemplate', () => {
-    it('should dispatch loadAnnotationsTemplate action on setActivateTakeoff action ', () => {
-      actions$ = hot('a', { a: setActivateTakeoff({activated:true}) });
+    it('should dispatch loadAnnotationsTemplate action on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is true ', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: true }) });
       const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
   
       expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: AnnotationsActions.loadAnnotationsTemplate() }));
+    });
+
+    it('should dispatch Redirect to estimates on FeatureFlagsByGroupSuccess action when TruEst_NewGraphicalTakeoff is false ', () => {
+      actions$ = hot('a', { a: new FeatureFlagsByGroupSuccess(<any>{ TruEst_NewGraphicalTakeoff: false }) });
+      const subject: OrchestrationEffects = TestBed.inject(OrchestrationEffects);
+  
+      expect(subject.loadAnnotationsTemplate$).toBeObservable(hot('a', { a: OrchestrationActions.navigateToEstimates() }));
     });
   })
 

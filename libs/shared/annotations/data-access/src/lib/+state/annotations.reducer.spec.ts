@@ -15,7 +15,7 @@ describe('EstimateTakeoff Reducer', () => {
       });
 
     describe('loadAnnotationsTemplateSuccess$', () => {
-        it('should set annotationsTemplate and annotationsTemplateLoaded to true in state if loadAnnotationsTemplateSuccess action is executed', () => {
+        it('should set annotationsTemplate in state if loadAnnotationsTemplateSuccess action is executed', () => {
             const template = {
                                 "type":"triangle",
                                 "version":1,
@@ -32,8 +32,7 @@ describe('EstimateTakeoff Reducer', () => {
             const result: AnnotationsState = annotationsReducer(initialState, action);
             expect(result).toBeDefined();
             expect(result.annotationsTemplate).toEqual(template);
-
-            expect(result.annotationsTemplateLoaded).toEqual(true);
+            
         });
 
     });

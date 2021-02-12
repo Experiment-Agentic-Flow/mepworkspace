@@ -317,10 +317,16 @@ export class OrchestrationEffects {
     })
   );
 
-  @Effect()
+ @Effect()
   loadAnnotationsTemplate$ = this.actions$.pipe(
-    ofType(EstimateTakeoffActions.setActivateTakeoff),
-    map(() => annotationsActions.loadAnnotationsTemplate())
+    ofType(LicenseActionTypes.FeatureFlagsByGroupSuccess),
+    map((action: FeatureFlagsByGroupSuccess) => {
+      if (action.payload.TruEst_NewGraphicalTakeoff) {
+        return annotationsActions.loadAnnotationsTemplate();
+      } else {
+        return OrchestrationActions.navigateToEstimates();
+      }
+    })
   );
 
   @Effect()
