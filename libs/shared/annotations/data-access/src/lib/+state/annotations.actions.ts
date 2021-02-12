@@ -1,11 +1,12 @@
 import { createAction, union } from '@ngrx/store';
+import { Annotation } from '../models/annotation.model';
 
 export const loadAnnotationsTemplate = createAction(
   '[Annotations] Load Annotation Templates'
 );
 export const loadAnnotationsTemplateSuccess = createAction(
-  '[Annotations] Load Annotation Temnplates Success',
-  (payload: any) => ({payload})
+  '[Annotations] Load Annotation Templates Success',
+  (payload: Annotation) => ({payload})
 );
 
 export const loadAnnotationsTemplateError = createAction(
@@ -15,7 +16,7 @@ export const loadAnnotationsTemplateError = createAction(
 
 const allAnnotationActions = union({  
   loadAnnotationsTemplate,
-  loadAnnotationsTemplateSuccess: loadAnnotationsTemplateSuccess,
+  loadAnnotationsTemplateSuccess,
   loadAnnotationsTemplateError
 });
 

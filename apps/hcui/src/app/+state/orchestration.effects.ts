@@ -21,7 +21,7 @@ import {
   CollapseTicksheetPanel,
   TakeoffSetCustomSize,
 } from '@hcworkspace/hcui/takeoff/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { PicklistsActionTypes, CustomSizeAdded } from '@hcworkspace/hcui/picklist/data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared/contacts/data-access';
 import {
@@ -324,7 +324,7 @@ export class OrchestrationEffects {
       if (action.payload.TruEst_NewGraphicalTakeoff) {
         return annotationsActions.loadAnnotationsTemplate();
       } else {
-        return OrchestrationActions.navigateToEstimates();
+        return EMPTY;
       }
     })
   );
